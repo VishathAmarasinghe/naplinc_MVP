@@ -1,0 +1,75 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: naplinc-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: naplinc
+      POSTGRES_PASSWORD: naplinc_password
+      POSTGRES_DB: naplinc
+    ports:
+      - "5433:5432"
+    volumes:
+      - naplinc_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U naplinc -d naplinc"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  pgadmin:
+    image: dpage/pgadmin4:8
+    container_name: naplinc-pgadmin
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGADMIN_DEFAULT_EMAIL: vishathakila2001@gmail.com
+      PGADMIN_DEFAULT_PASSWORD: admin_password
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    ports:
+      - "5050:80"
+    volumes:
+      - naplinc_pgadmin_data:/var/lib/pgadmin
+
+  redis:
+    image: redis:7-alpine
+    container_name: naplinc-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - naplinc_redis_data:/data
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redisinsight:
+    image: redis/redisinsight:latest
+    container_name: naplinc-redisinsight
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "5540:5540"
+    volumes:
+      - naplinc_redisinsight_data:/data
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: naplinc-mailpit
+    restart: unless-stopped
+    ports:
+      - "8025:8025" # Web UI
+      - "1025:1025" # SMTP
+
+volumes:
+  naplinc_postgres_data:
+  naplinc_pgadmin_data:
+  naplinc_redis_data:
+  naplinc_redisinsight_data:
