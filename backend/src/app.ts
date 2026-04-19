@@ -1,19 +1,42 @@
+import path from 'path';
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import cookieParser from 'cookie-parser';
+import passport from 'passport';
 import userRoutes from './modules/users/users.routes';
+import authRoutes from './modules/auth/auth.routes';
+import workspaceRoutes from './modules/workspaces/workspaces.routes';
+import { configurePassport } from './shared/config/passport';
 
 const app = express();
 
+// Initialize Passport
+configurePassport();
+
 // Middleware
-app.use(helmet());
-app.use(cors());
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  })
+);
+app.use(cors({
+  origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+  credentials: true,
+}));
 app.use(morgan('dev'));
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
+app.use(cookieParser());
+app.use(passport.initialize());
+
+// Public files (workspace images, etc.) — stored under `uploads/` at the project root
+app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
 // Routes
 app.use('/api/users', userRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/workspaces', workspaceRoutes);
 
 // Main Root / Health Check
 app.get('/health', (req: Request, res: Response) => {

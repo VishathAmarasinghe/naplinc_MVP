@@ -9,6 +9,7 @@ import Checkbox from '@mui/material/Checkbox';
 import FormLabel from '@mui/material/FormLabel';
 import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
+import FormHelperText from '@mui/material/FormHelperText';
 import Link from '@mui/material/Link';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
@@ -19,6 +20,13 @@ import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import { styled } from '@mui/material/styles';
 import { NaplincLogo } from '@/components/auth/NaplincLogo';
 import { GoogleIcon, LinkedInIcon } from '@/components/auth/SocialIcons';
+
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { register, clearError, selectAuth } from '@/store/slices/auth';
+import { useRouter } from 'next/navigation';
+import { emitToast } from '@/utils/toastEvents';
+
+const PRIVACY_POLICY_URL = 'https://naplinc.com/privacy-policy';
 
 const Card = styled(MuiCard)(({ theme }) => ({
   display: 'flex',
@@ -37,6 +45,10 @@ const Card = styled(MuiCard)(({ theme }) => ({
 }));
 
 export default function SignUpCard() {
+  const dispatch = useAppDispatch();
+  const router = useRouter();
+  const { loading, isAuthenticated } = useAppSelector(selectAuth);
+
   const [nameError, setNameError] = React.useState(false);
   const [nameErrorMessage, setNameErrorMessage] = React.useState('');
   const [emailError, setEmailError] = React.useState(false);
@@ -47,6 +59,17 @@ export default function SignUpCard() {
   const [confirmErrorMessage, setConfirmErrorMessage] = React.useState('');
   const [showPassword, setShowPassword] = React.useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
+  const [privacyAccepted, setPrivacyAccepted] = React.useState(false);
+  const [privacyError, setPrivacyError] = React.useState('');
+
+  React.useEffect(() => {
+    if (isAuthenticated) {
+      router.push('/dashboard');
+    }
+    return () => {
+      dispatch(clearError());
+    };
+  }, [isAuthenticated, router, dispatch]);
 
   const validateInputs = () => {
     const name = document.getElementById('fullName') as HTMLInputElement | null;
@@ -91,19 +114,35 @@ export default function SignUpCard() {
       setConfirmErrorMessage('');
     }
 
+    if (!privacyAccepted) {
+      setPrivacyError('Please Agree To The Privacy Policy.');
+      isValid = false;
+    } else {
+      setPrivacyError('');
+    }
+
     return isValid;
   };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!validateInputs()) return;
+    
     const data = new FormData(event.currentTarget);
-    console.log({
-      fullName: data.get('fullName'),
-      email: data.get('email'),
-      password: data.get('password'),
-      terms: data.get('terms'),
-    });
+    const email = data.get('email') as string;
+    const password = data.get('password') as string;
+    const fullName = data.get('fullName') as string;
+
+    dispatch(register({ email, password, name: fullName }));
+  };
+
+  const handleSocialLogin = (provider: 'google' | 'linkedin') => {
+    if (!privacyAccepted) {
+      setPrivacyError('Please Agree To The Privacy Policy.');
+      emitToast('Please Agree To The Privacy Policy Before Continuing.', 'warning');
+      return;
+    }
+    window.location.href = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'}/auth/${provider}`;
   };
 
   return (
@@ -222,23 +261,44 @@ export default function SignUpCard() {
             }}
           />
         </FormControl>
-        <FormControlLabel
-          control={<Checkbox name="terms" value="accepted" color="primary" required />}
-          label={
-            <Typography variant="body2" color="text.secondary">
-              I agree to the{' '}
-              <Link href="#" underline="hover">
-                Terms
-              </Link>{' '}
-              and{' '}
-              <Link href="#" underline="hover">
-                Privacy Policy
-              </Link>
-            </Typography>
-          }
-        />
-        <Button type="submit" fullWidth variant="contained" size="large">
-          Create account
+        <FormControl required error={Boolean(privacyError)} variant="standard" sx={{ width: '100%' }}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={privacyAccepted}
+                onChange={(e) => {
+                  setPrivacyAccepted(e.target.checked);
+                  if (e.target.checked) setPrivacyError('');
+                }}
+                color="primary"
+              />
+            }
+            label={
+              <Typography variant="body2" component="span" color="text.secondary">
+                I agree to the{' '}
+                <Link
+                  href={PRIVACY_POLICY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  underline="hover"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  Privacy Policy
+                </Link>
+                .
+              </Typography>
+            }
+          />
+          {privacyError ? <FormHelperText>{privacyError}</FormHelperText> : null}
+        </FormControl>
+        <Button 
+          type="submit" 
+          fullWidth 
+          variant="contained" 
+          size="large"
+          disabled={loading}
+        >
+          {loading ? 'Creating account...' : 'Create account'}
         </Button>
         <Typography sx={{ textAlign: 'center' }}>
           Already have an account?{' '}
@@ -252,7 +312,7 @@ export default function SignUpCard() {
           fullWidth
           variant="outlined"
           type="button"
-          onClick={() => alert('Sign up with Google')}
+          onClick={() => handleSocialLogin('google')}
           startIcon={<GoogleIcon />}
         >
           Sign up with Google
@@ -261,7 +321,7 @@ export default function SignUpCard() {
           fullWidth
           variant="outlined"
           type="button"
-          onClick={() => alert('Sign up with LinkedIn')}
+          onClick={() => handleSocialLogin('linkedin')}
           startIcon={<LinkedInIcon />}
         >
           Sign up with LinkedIn

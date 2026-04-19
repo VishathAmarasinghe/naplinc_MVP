@@ -9,7 +9,11 @@ export interface NotificationItem {
 export interface TeamOption {
   id: string;
   name: string;
-  plan?: 'Free' | 'Pro' | 'Enterprise';
+  /** Billing or workspace plan label from the API (e.g. Free, Pro). */
+  plan?: string;
+  /** Workspace photo URL from the API (optional). */
+  imageUrl?: string | null;
+  /** When set, overrides `imageUrl` and the default workspace icon. */
   icon?: ReactNode;
 }
 
@@ -17,6 +21,8 @@ export interface TopbarProps {
   team?: TeamOption;
   onTeamChange?: (teamId: string) => void;
   teams?: TeamOption[];
+  /** When set, the workspace menu includes "Add Workspace" and calls this (e.g. navigate to workspace profile). */
+  onAddWorkspace?: () => void;
   searchPlaceholder?: string;
   searchShortcut?: string;
   onSearchClick?: () => void;
@@ -29,8 +35,11 @@ export interface TopbarProps {
     name?: string;
     avatar?: string;
     email?: string;
+    /** @deprecated Use profile menu / onLogout instead */
     onClick?: () => void;
   };
+  /** Called when the user chooses Log Out from the profile menu */
+  onLogout?: () => void;
   sidebarOpen?: boolean;
   sidebarWidth?: number;
   sidebarCollapsedWidth?: number;

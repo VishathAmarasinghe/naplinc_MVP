@@ -18,6 +18,18 @@ const typography = {
 };
 
 const components = {
+  /** Align helper / error text with the field edge (default theme indents ~14px). */
+  MuiFormHelperText: {
+    styleOverrides: {
+      root: ({ theme }: { theme: Theme }) => ({
+        marginLeft: 0,
+        marginRight: 0,
+        paddingLeft: 0,
+        paddingRight: 0,
+        marginTop: theme.spacing(0.5),
+      }),
+    },
+  },
   MuiDrawer: {
     styleOverrides: {
       paper: ({ theme }: { theme: Theme }) => ({

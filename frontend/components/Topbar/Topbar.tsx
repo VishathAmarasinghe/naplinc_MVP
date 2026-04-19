@@ -14,6 +14,7 @@ import {
   MenuItem,
   ListItemIcon,
   ListItemText,
+  Divider,
   Badge,
   Avatar,
   ToggleButton,
@@ -29,7 +30,10 @@ import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import PeopleIcon from '@mui/icons-material/People';
 import LocalFloristIcon from '@mui/icons-material/LocalFlorist';
-import { TopbarProps } from './types';
+import LogoutIcon from '@mui/icons-material/Logout';
+import AddIcon from '@mui/icons-material/Add';
+import WorkspacesOutlinedIcon from '@mui/icons-material/WorkspacesOutlined';
+import { TopbarProps, type TeamOption } from './types';
 import { SIDEBAR_WIDTHS, TOPBAR_HEIGHT, TOPBAR_DIMENSIONS } from '../../constants';
 import { useColorMode, type ColorMode } from '../ThemeProvider';
 
@@ -41,17 +45,6 @@ const StyledAppBar = styled(AppBar)(({ theme }) => ({
   boxShadow: 'none',
   borderBottom: `1px solid ${theme.palette.divider}`,
   zIndex: theme.zIndex.drawer + 1,
-}));
-
-const TeamIcon = styled(Box)(({ theme }) => ({
-  width: TOPBAR_DIMENSIONS.TEAM_ICON_SIZE,
-  height: TOPBAR_DIMENSIONS.TEAM_ICON_SIZE,
-  borderRadius: theme.shape.borderRadius,
-  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  marginRight: theme.spacing(1),
 }));
 
 const TeamSelector = styled(Box)(({ theme }) => ({
@@ -121,14 +114,92 @@ const ProfileAvatar = styled(Avatar)(({ theme }) => ({
   height: TOPBAR_DIMENSIONS.PROFILE_AVATAR_SIZE,
   cursor: 'pointer',
   border: `${TOPBAR_DIMENSIONS.PROFILE_AVATAR_BORDER}px solid ${theme.palette.primary.main}`,
+  fontSize: '0.95rem',
+  fontWeight: 600,
   '&:hover': {
-    opacity: 0.8,
+    opacity: 0.88,
   },
 }));
+
+function getProfileMenuInitial(profile: TopbarProps['profile']): string {
+  if (!profile) return 'U';
+  const fromName = profile.name?.trim();
+  if (fromName) return fromName.charAt(0).toUpperCase();
+  const fromEmail = profile.email?.trim();
+  if (fromEmail) return fromEmail.charAt(0).toUpperCase();
+  return 'U';
+}
+
+const TEAM_FALLBACK_GRADIENT = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+
+function TeamMark({ team, size }: { team: Pick<TeamOption, 'name' | 'imageUrl' | 'icon'>; size: number }) {
+  const [imgFailed, setImgFailed] = React.useState(false);
+
+  React.useEffect(() => {
+    setImgFailed(false);
+  }, [team.imageUrl, team.icon]);
+
+  if (team.icon) {
+    return (
+      <Box
+        sx={{
+          width: size,
+          height: size,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexShrink: 0,
+        }}
+      >
+        {team.icon}
+      </Box>
+    );
+  }
+
+  const url = team.imageUrl?.trim();
+  if (url && !imgFailed) {
+    return (
+      <Avatar
+        variant="rounded"
+        src={url}
+        alt=""
+        onError={() => setImgFailed(true)}
+        sx={{
+          width: size,
+          height: size,
+          borderRadius: 1,
+          fontSize: Math.max(12, size * 0.38),
+          flexShrink: 0,
+          border: (t) => `1px solid ${t.palette.divider}`,
+        }}
+      >
+        {team.name?.trim().charAt(0).toUpperCase() || 'W'}
+      </Avatar>
+    );
+  }
+
+  return (
+    <Box
+      sx={{
+        width: size,
+        height: size,
+        borderRadius: 1,
+        flexShrink: 0,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: TEAM_FALLBACK_GRADIENT,
+      }}
+    >
+      <WorkspacesOutlinedIcon sx={{ fontSize: Math.max(16, size * 0.58), color: '#fff' }} />
+    </Box>
+  );
+}
 
 export default function Topbar({
   team,
   onTeamChange,
+  onAddWorkspace,
   teams = [],
   sidebarOpen = true,
   sidebarWidth = SIDEBAR_WIDTHS.EXPANDED,
@@ -142,16 +213,28 @@ export default function Topbar({
   notifications = [],
   onNotificationClick,
   profile,
+  onLogout,
 }: TopbarProps) {
   const theme = useTheme();
   const { mode, setMode } = useColorMode();
   const [teamMenuAnchor, setTeamMenuAnchor] = React.useState<null | HTMLElement>(null);
   const [languageMenuAnchor, setLanguageMenuAnchor] = React.useState<null | HTMLElement>(null);
+  const [profileMenuAnchor, setProfileMenuAnchor] = React.useState<null | HTMLElement>(null);
+  const [avatarImgFailed, setAvatarImgFailed] = React.useState(false);
+
+  React.useEffect(() => {
+    setAvatarImgFailed(false);
+  }, [profile?.avatar]);
 
   const handleTeamClick = (event: React.MouseEvent<HTMLElement>) => {
-    if (teams.length > 0) {
+    if (teams.length > 0 || onAddWorkspace) {
       setTeamMenuAnchor(event.currentTarget);
     }
+  };
+
+  const handleAddWorkspaceClick = () => {
+    handleTeamMenuClose();
+    onAddWorkspace?.();
   };
 
   const handleTeamMenuClose = () => {
@@ -180,6 +263,20 @@ export default function Topbar({
       onLanguageChange(langCode);
     }
     handleLanguageMenuClose();
+  };
+
+  const handleProfileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
+    setProfileMenuAnchor(event.currentTarget);
+  };
+
+  const handleProfileMenuClose = () => {
+    setProfileMenuAnchor(null);
+  };
+
+  const handleLogoutClick = () => {
+    handleProfileMenuClose();
+    onLogout?.();
+    profile?.onClick?.();
   };
 
   const currentLanguage = languages.find((lang) => lang.code === language) || languages[0];
@@ -213,28 +310,9 @@ export default function Topbar({
       >
         {/* Left Side - Team Selector */}
         <TeamSelector onClick={handleTeamClick}>
-          <TeamIcon>
-              <Box
-                sx={{
-                  width: TOPBAR_DIMENSIONS.TEAM_ICON_INNER_SIZE,
-                  height: TOPBAR_DIMENSIONS.TEAM_ICON_INNER_SIZE,
-                  background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
-                  borderRadius: '4px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Box
-                  sx={{
-                    width: TOPBAR_DIMENSIONS.TEAM_ICON_INNER_NESTED_SIZE,
-                    height: TOPBAR_DIMENSIONS.TEAM_ICON_INNER_NESTED_SIZE,
-                    background: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
-                    borderRadius: '2px',
-                  }}
-                />
-              </Box>
-          </TeamIcon>
+          <Box sx={{ mr: 1, flexShrink: 0, display: 'flex', alignItems: 'center' }}>
+            <TeamMark team={currentTeam} size={TOPBAR_DIMENSIONS.TEAM_ICON_SIZE} />
+          </Box>
           <Typography
             variant="body1"
             sx={{
@@ -251,7 +329,7 @@ export default function Topbar({
             size="small"
             sx={{ mr: 0.5 }}
           />
-          {teams.length > 0 && (
+          {(teams.length > 0 || onAddWorkspace) && (
             <ArrowDropDownIcon
               sx={{
                 fontSize: TOPBAR_DIMENSIONS.DROPDOWN_ICON_SIZE,
@@ -424,18 +502,59 @@ export default function Topbar({
 
           {/* Profile Avatar */}
           {profile && (
-            <ProfileAvatar
-              src={profile.avatar}
-              alt={profile.name || 'Profile'}
-              onClick={profile.onClick}
-              sx={{
-                ml: notifications.length > 0 ? 0 : 0.5,
-              }}
-            >
-              {!profile.avatar && profile.name
-                ? profile.name.charAt(0).toUpperCase()
-                : 'U'}
-            </ProfileAvatar>
+            <>
+              <ProfileAvatar
+                src={
+                  profile.avatar && !avatarImgFailed ? profile.avatar : undefined
+                }
+                alt={profile.name || profile.email || 'Profile'}
+                onClick={handleProfileMenuOpen}
+                aria-controls={profileMenuAnchor ? 'account-menu' : undefined}
+                aria-haspopup="true"
+                aria-expanded={Boolean(profileMenuAnchor) ? 'true' : undefined}
+                slotProps={{
+                  img: {
+                    onError: () => setAvatarImgFailed(true),
+                  },
+                }}
+                sx={{
+                  ml: notifications.length > 0 ? 0 : 0.5,
+                }}
+              >
+                {getProfileMenuInitial(profile)}
+              </ProfileAvatar>
+              <Menu
+                id="account-menu"
+                anchorEl={profileMenuAnchor}
+                open={Boolean(profileMenuAnchor)}
+                onClose={handleProfileMenuClose}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+                slotProps={{
+                  paper: {
+                    sx: { mt: 1, minWidth: 220 },
+                  },
+                }}
+              >
+                <Box sx={{ px: 2, py: 1.5, maxWidth: 280 }}>
+                  <Typography variant="subtitle2" fontWeight={600} noWrap>
+                    {profile.name || 'User'}
+                  </Typography>
+                  {profile.email ? (
+                    <Typography variant="caption" color="text.secondary" noWrap display="block">
+                      {profile.email}
+                    </Typography>
+                  ) : null}
+                </Box>
+                <Divider />
+                <MenuItem onClick={handleLogoutClick}>
+                  <ListItemIcon>
+                    <LogoutIcon fontSize="small" />
+                  </ListItemIcon>
+                  <ListItemText primary="Log Out" />
+                </MenuItem>
+              </Menu>
+            </>
           )}
         </Box>
       </Toolbar>
@@ -468,11 +587,9 @@ export default function Topbar({
             onClick={() => handleTeamSelect(teamOption.id)}
             selected={currentTeam.id === teamOption.id}
           >
-            {teamOption.icon && (
-              <ListItemIcon sx={{ minWidth: 36 }}>
-                {teamOption.icon}
-              </ListItemIcon>
-            )}
+            <ListItemIcon sx={{ minWidth: 40 }}>
+              <TeamMark team={teamOption} size={28} />
+            </ListItemIcon>
             <ListItemText
               primary={teamOption.name}
               secondary={teamOption.plan}
@@ -486,6 +603,22 @@ export default function Topbar({
             />
           </MenuItem>
         ))}
+        {onAddWorkspace ? (
+          <>
+            {teams.length > 0 ? <Divider /> : null}
+            <MenuItem onClick={handleAddWorkspaceClick}>
+              <ListItemIcon sx={{ minWidth: 40 }}>
+                <AddIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText
+                primary="Add Workspace"
+                secondary="Workspace Profile"
+                primaryTypographyProps={{ fontSize: '0.875rem', fontWeight: 500 }}
+                secondaryTypographyProps={{ fontSize: '0.75rem' }}
+              />
+            </MenuItem>
+          </>
+        ) : null}
       </Menu>
 
       {/* Language Selection Menu */}

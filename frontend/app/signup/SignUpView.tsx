@@ -6,9 +6,27 @@ import { alpha, useTheme } from '@mui/material/styles';
 import { AuthThemeToggle } from '@/components/auth/AuthThemeToggle';
 import Content from './components/Content';
 import SignUpCard from './components/SignUpCard';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { getMe, selectAuth } from '@/store/slices/auth';
 
 export default function SignUpView() {
   const theme = useTheme();
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+  const { isAuthenticated, authInitialized } = useAppSelector(selectAuth);
+
+  useEffect(() => {
+    dispatch(getMe());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (authInitialized && isAuthenticated) {
+      router.replace('/dashboard');
+    }
+  }, [authInitialized, isAuthenticated, router]);
+
   const p = theme.palette.primary.main;
   const isDark = theme.palette.mode === 'dark';
 

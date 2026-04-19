@@ -5,9 +5,14 @@ import { Sidebar } from '../components/Sidebar';
 import { Topbar } from '../components/Topbar';
 import { sampleMenuData } from '../components/Sidebar/sampleData';
 import { SIDEBAR_DIMENSIONS, SIDEBAR_WIDTHS } from '../constants';
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { getActiveIdsFromPath, navigateToMenuItem } from '../utils/routing';
+
+import { useAppDispatch, useAppSelector } from '../store/hooks';
+import { getMe, logout, selectAuth, switchWorkspace } from '../store/slices/auth';
+import type { TeamOption } from '../components/Topbar/types';
+import { CircularProgress } from '@mui/material';
 
 interface LayoutWrapperProps {
   children: React.ReactNode;
@@ -16,7 +21,22 @@ interface LayoutWrapperProps {
 export default function LayoutWrapper({ children }: LayoutWrapperProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const dispatch = useAppDispatch();
+  const { user, loading, isAuthenticated, authInitialized } = useAppSelector(selectAuth);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
+
+  // Initialize session (HttpOnly cookie from API domain)
+  useEffect(() => {
+    dispatch(getMe());
+  }, [dispatch]);
+
+  // Invalid or expired session (Cookie Present But /Auth/Me Failed)
+  useEffect(() => {
+    if (authInitialized && !isAuthenticated) {
+      dispatch(logout());
+      router.replace('/signin');
+    }
+  }, [authInitialized, isAuthenticated, dispatch, router]);
 
   // Get active IDs from current pathname
   const { activeItemId, activeSubItemId } = getActiveIdsFromPath(
@@ -47,6 +67,51 @@ export default function LayoutWrapper({ children }: LayoutWrapperProps) {
   const handleSidebarOpenChange = (open: boolean) => {
     setSidebarOpen(open);
   };
+
+  const handleLogout = async () => {
+    await dispatch(logout());
+    router.replace('/signin');
+  };
+
+  const teams = useMemo<TeamOption[]>(() => {
+    const w = user?.workspaces;
+    if (!Array.isArray(w) || w.length === 0) return [];
+    return w.map((ws: { id: string; name: string; plan?: string; imageUrl?: string | null }) => ({
+      id: ws.id,
+      name: ws.name,
+      plan: ws.plan || 'Free',
+      imageUrl: ws.imageUrl ?? undefined,
+    }));
+  }, [user?.workspaces]);
+
+  const currentTeam = useMemo<TeamOption>(() => {
+    if (teams.length === 0) {
+      return { id: '-', name: 'Workspace', plan: 'Free' };
+    }
+    const id = user?.activeWorkspaceId;
+    const found = id ? teams.find((t) => t.id === id) : undefined;
+    return found ?? teams[0];
+  }, [teams, user?.activeWorkspaceId]);
+
+  const handleTeamChange = useCallback(
+    (teamId: string) => {
+      if (!teamId || teamId === user?.activeWorkspaceId) return;
+      void dispatch(switchWorkspace(teamId));
+    },
+    [dispatch, user?.activeWorkspaceId]
+  );
+
+  const handleAddWorkspaceFromTopbar = useCallback(() => {
+    router.push('/settings/workspace/workspace-profile');
+  }, [router]);
+
+  if (loading && !isAuthenticated) {
+    return (
+      <Box sx={{ display: 'flex', height: '100vh', alignItems: 'center', justifyContent: 'center' }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
 
   return (
     <Box sx={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
@@ -84,16 +149,10 @@ export default function LayoutWrapper({ children }: LayoutWrapperProps) {
           sidebarOpen={sidebarOpen}
           sidebarWidth={SIDEBAR_WIDTHS.EXPANDED}
           sidebarCollapsedWidth={SIDEBAR_WIDTHS.COLLAPSED}
-          team={{
-            id: 'team1',
-            name: 'Team 1',
-            plan: 'Free',
-          }}
-          teams={[
-            { id: 'team1', name: 'Team 1', plan: 'Free' },
-            { id: 'team2', name: 'Team 2', plan: 'Pro' },
-            { id: 'team3', name: 'Team 3', plan: 'Enterprise' },
-          ]}
+          team={currentTeam}
+          teams={teams}
+          onTeamChange={teams.length > 1 ? handleTeamChange : undefined}
+          onAddWorkspace={handleAddWorkspaceFromTopbar}
           searchPlaceholder="Search"
           searchShortcut="⌘K"
           language="en"
@@ -108,13 +167,16 @@ export default function LayoutWrapper({ children }: LayoutWrapperProps) {
             { id: 'flower', count: 2 },
           ]}
           profile={{
-            name: 'John Doe',
-            avatar: undefined,
-            email: 'john.doe@example.com',
+            name: user?.name || 'User',
+            avatar: user?.imageUrl || undefined,
+            email: user?.email || '',
           }}
+          onLogout={handleLogout}
         />
         <Toolbar />
-        {children}
+        <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          {children}
+        </Box>
       </Box>
     </Box>
   );

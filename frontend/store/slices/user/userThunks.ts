@@ -7,6 +7,7 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import { APIService } from '@/services/api';
 import { UserEndpoints } from '@/services/endpoints/user';
 import { User, CreateUserPayload, UpdateUserPayload } from './user.types';
+import { emitToast } from '@/utils/toastEvents';
 
 /**
  * Fetch all users (READ)
@@ -19,10 +20,10 @@ export const fetchUsers = createAsyncThunk(
         UserEndpoints.GET_USERS
       );
       return response.data;
-    } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message || error.message || 'Failed to fetch users'
-      );
+    } catch (error: unknown) {
+      const message = APIService.getErrorMessage(error);
+      emitToast(message, 'error');
+      return rejectWithValue(message);
     }
   }
 );
@@ -38,10 +39,10 @@ export const fetchUserById = createAsyncThunk(
         UserEndpoints.GET_USER_BY_ID(id)
       );
       return response.data;
-    } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message || error.message || 'Failed to fetch user'
-      );
+    } catch (error: unknown) {
+      const message = APIService.getErrorMessage(error);
+      emitToast(message, 'error');
+      return rejectWithValue(message);
     }
   }
 );
@@ -57,11 +58,12 @@ export const createUser = createAsyncThunk(
         UserEndpoints.CREATE_USER,
         payload
       );
+      emitToast('User created successfully.', 'success');
       return response.data;
-    } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message || error.message || 'Failed to create user'
-      );
+    } catch (error: unknown) {
+      const message = APIService.getErrorMessage(error);
+      emitToast(message, 'error');
+      return rejectWithValue(message);
     }
   }
 );
@@ -78,11 +80,12 @@ export const updateUser = createAsyncThunk(
         UserEndpoints.UPDATE_USER(id),
         updateData
       );
+      emitToast('User updated successfully.', 'success');
       return response.data;
-    } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message || error.message || 'Failed to update user'
-      );
+    } catch (error: unknown) {
+      const message = APIService.getErrorMessage(error);
+      emitToast(message, 'error');
+      return rejectWithValue(message);
     }
   }
 );
@@ -95,11 +98,12 @@ export const deleteUser = createAsyncThunk(
   async (id: string, { rejectWithValue }) => {
     try {
       await APIService.getInstance().delete(UserEndpoints.DELETE_USER(id));
+      emitToast('User deleted successfully.', 'success');
       return id; // Return the deleted user ID
-    } catch (error: any) {
-      return rejectWithValue(
-        error.response?.data?.message || error.message || 'Failed to delete user'
-      );
+    } catch (error: unknown) {
+      const message = APIService.getErrorMessage(error);
+      emitToast(message, 'error');
+      return rejectWithValue(message);
     }
   }
 );

@@ -1,6 +1,8 @@
 /**
  * API Service - Centralized HTTP client using Axios
  * Handles all API communication with interceptors for auth, errors, etc.
+ *
+ * Error messages are normalized for user-facing toasts (see APIService.getErrorMessage).
  */
 
 import axios, {
@@ -11,8 +13,65 @@ import axios, {
   InternalAxiosRequestConfig,
 } from 'axios';
 
+type BackendErrorEnvelope = {
+  error?: {
+    code?: string;
+    message?: string;
+    details?: unknown;
+  };
+};
+
+type NaplincErrorBody =
+  | { error?: string; message?: string }
+  | BackendErrorEnvelope;
+
+const DEFAULT_ERROR_MESSAGE = 'Something went wrong. Please try again.';
+
+function getErrorMessageInternal(error: AxiosError<NaplincErrorBody>): string {
+  if (!error) return DEFAULT_ERROR_MESSAGE;
+
+  const data = error.response?.data;
+
+  if (data && typeof data === 'object' && 'error' in data && data.error && typeof data.error === 'object') {
+    const msg = (data as BackendErrorEnvelope).error?.message;
+    if (msg && typeof msg === 'string') return msg;
+  }
+
+  if (data && typeof data === 'object') {
+    const d = data as { message?: unknown; error?: string };
+    const rawMessage = d.message;
+    if (Array.isArray(rawMessage) && rawMessage.length > 0 && typeof rawMessage[0] === 'string') {
+      return rawMessage[0];
+    }
+    if (typeof rawMessage === 'string') return rawMessage;
+    if (d.error && typeof d.error === 'string') return d.error;
+  }
+
+  if (error.code === 'ECONNABORTED' || error.message?.toLowerCase().includes('timeout')) {
+    return 'Request timed out. Please try again.';
+  }
+  if (error.code === 'ERR_NETWORK' || !error.response) {
+    return 'Network error. Please check your connection and try again.';
+  }
+
+  const status = error.response?.status;
+  if (status === 403) return 'You do not have permission to perform this action.';
+  if (status === 404) return 'The requested resource was not found.';
+  if (status && status >= 500) return 'Server error. Please try again later.';
+  if (error.message) return error.message;
+
+  return DEFAULT_ERROR_MESSAGE;
+}
+
 export class APIService {
   private static instance: AxiosInstance;
+
+  /**
+   * Normalize API / network errors for display in toasts or alerts.
+   */
+  public static getErrorMessage(error: unknown): string {
+    return getErrorMessageInternal(error as AxiosError<NaplincErrorBody>);
+  }
 
   /**
    * Initialize the API service with base URL and configuration
@@ -48,16 +107,13 @@ export class APIService {
           return response;
         },
         (error: AxiosError) => {
-          // Handle 401 Unauthorized - redirect to login
           if (error.response?.status === 401) {
             if (typeof window !== 'undefined') {
               localStorage.removeItem('token');
-              // You can dispatch a logout action here if needed
               window.location.href = '/signin';
             }
           }
 
-          // Handle other errors
           return Promise.reject(error);
         }
       );
@@ -95,4 +151,3 @@ export class APIService {
     };
   }
 }
-

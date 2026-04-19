@@ -12,6 +12,11 @@ export interface MenuItem {
   title: string;
   icon: ReactNode;
   path?: string;
+  /**
+   * When true, any pathname equal to `path` or starting with `path + '/'`
+   * highlights this item (for nested routes such as `/settings/...`).
+   */
+  matchChildPaths?: boolean;
   subItems?: MenuSubItem[];
   badge?: string | number;
   badgeColor?: 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning';

@@ -32,12 +32,7 @@ export const findMenuItemByPath = (
 
   for (const section of sections) {
     for (const item of section.items) {
-      // Check if pathname matches item path
-      if (item.path && normalizedPath === item.path) {
-        return { item, section };
-      }
-
-      // Check sub-items
+      // Check sub-items first (more specific than parent path matches)
       if (item.subItems) {
         for (const subItem of item.subItems) {
           if (subItem.path && normalizedPath === subItem.path) {
@@ -45,7 +40,38 @@ export const findMenuItemByPath = (
           }
         }
       }
+
+      // Exact item path
+      if (item.path && normalizedPath === item.path) {
+        return { item, section };
+      }
     }
+  }
+
+  // Longest-prefix match for items that own nested routes (e.g. `/settings/...`)
+  let best:
+    | { item: MenuItem; section: MenuSection; prefixLen: number }
+    | null = null;
+
+  for (const section of sections) {
+    for (const item of section.items) {
+      if (!item.matchChildPaths || !item.path) {
+        continue;
+      }
+      const base = item.path.replace(/\/$/, '');
+      const np = normalizedPath;
+      if (np === base || np.startsWith(`${base}/`)) {
+        const prefixLen = base.length;
+        if (!best || prefixLen > best.prefixLen) {
+          best = { item, section, prefixLen };
+        }
+      }
+    }
+  }
+
+  if (best) {
+    const { item, section } = best;
+    return { item, section };
   }
 
   return null;

@@ -21,6 +21,10 @@ import ForgotPassword from './ForgotPassword';
 import { NaplincLogo } from '@/components/auth/NaplincLogo';
 import { GoogleIcon, LinkedInIcon } from '@/components/auth/SocialIcons';
 
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { login, clearError, selectAuth } from '@/store/slices/auth';
+import { useRouter } from 'next/navigation';
+
 const Card = styled(MuiCard)(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
@@ -38,12 +42,25 @@ const Card = styled(MuiCard)(({ theme }) => ({
 }));
 
 export default function SignInCard() {
+  const dispatch = useAppDispatch();
+  const router = useRouter();
+  const { loading, isAuthenticated } = useAppSelector(selectAuth);
+
   const [emailError, setEmailError] = React.useState(false);
   const [emailErrorMessage, setEmailErrorMessage] = React.useState('');
   const [passwordError, setPasswordError] = React.useState(false);
   const [passwordErrorMessage, setPasswordErrorMessage] = React.useState('');
   const [open, setOpen] = React.useState(false);
   const [showPassword, setShowPassword] = React.useState(false);
+
+  React.useEffect(() => {
+    if (isAuthenticated) {
+      router.push('/dashboard');
+    }
+    return () => {
+      dispatch(clearError());
+    };
+  }, [isAuthenticated, router, dispatch]);
 
   const handleClickOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
@@ -74,14 +91,19 @@ export default function SignInCard() {
     return isValid;
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!validateInputs()) return;
+    
     const data = new FormData(event.currentTarget);
-    console.log({
-      email: data.get('email'),
-      password: data.get('password'),
-    });
+    const email = data.get('email') as string;
+    const password = data.get('password') as string;
+
+    dispatch(login({ email, password }));
+  };
+
+  const handleSocialLogin = (provider: 'google' | 'linkedin') => {
+    window.location.href = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'}/auth/${provider}`;
   };
 
   return (
@@ -171,8 +193,14 @@ export default function SignInCard() {
         </FormControl>
         <FormControlLabel control={<Checkbox value="remember" color="primary" />} label="Remember me" />
         <ForgotPassword open={open} handleClose={handleClose} />
-        <Button type="submit" fullWidth variant="contained" size="large">
-          Sign in
+        <Button 
+          type="submit" 
+          fullWidth 
+          variant="contained" 
+          size="large"
+          disabled={loading}
+        >
+          {loading ? 'Signing in...' : 'Sign in'}
         </Button>
         <Typography sx={{ textAlign: 'center' }}>
           Don&apos;t have an account?{' '}
@@ -186,7 +214,7 @@ export default function SignInCard() {
           fullWidth
           variant="outlined"
           type="button"
-          onClick={() => alert('Sign in with Google')}
+          onClick={() => handleSocialLogin('google')}
           startIcon={<GoogleIcon />}
         >
           Sign in with Google
@@ -195,7 +223,7 @@ export default function SignInCard() {
           fullWidth
           variant="outlined"
           type="button"
-          onClick={() => alert('Sign in with LinkedIn')}
+          onClick={() => handleSocialLogin('linkedin')}
           startIcon={<LinkedInIcon />}
         >
           Sign in with LinkedIn

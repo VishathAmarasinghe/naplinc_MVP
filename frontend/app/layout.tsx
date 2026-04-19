@@ -7,6 +7,7 @@ import "@fontsource/roboto/700.css";
 import "./globals.css";
 import ThemeProvider from "../components/ThemeProvider";
 import { StoreProvider } from "../store/StoreProvider";
+import { ToastProvider } from "../contexts/ToastContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -35,7 +36,7 @@ export default function RootLayout({
       >
         <StoreProvider>
           <ThemeProvider>
-            {children}
+            <ToastProvider>{children}</ToastProvider>
           </ThemeProvider>
         </StoreProvider>
       </body>

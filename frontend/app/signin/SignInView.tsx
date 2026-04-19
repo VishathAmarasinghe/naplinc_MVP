@@ -5,9 +5,30 @@ import Stack from '@mui/material/Stack';
 import { alpha, useTheme } from '@mui/material/styles';
 import { AuthThemeToggle } from '@/components/auth/AuthThemeToggle';
 import SignInCard from './components/SignInCard';
+import { useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { getMe, selectAuth } from '@/store/slices/auth';
 
 export default function SignInView() {
   const theme = useTheme();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const dispatch = useAppDispatch();
+  const { isAuthenticated, authInitialized } = useAppSelector(selectAuth);
+
+  useEffect(() => {
+    dispatch(getMe());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (authInitialized && isAuthenticated) {
+      const from = searchParams.get('from');
+      const target = from && from.startsWith('/') && !from.startsWith('//') ? from : '/dashboard';
+      router.replace(target);
+    }
+  }, [authInitialized, isAuthenticated, router, searchParams]);
+
   const p = theme.palette.primary.main;
   const isDark = theme.palette.mode === 'dark';
 

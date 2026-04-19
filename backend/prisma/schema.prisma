@@ -7,12 +7,101 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum WorkspaceMemberRole {
+  OWNER
+  ADMIN
+  CLIENT
+  TEAM_MEMBER
+  CONTENT_MANAGER
+}
+
+enum WorkspaceMemberState {
+  ACTIVE
+  INACTIVE
+}
+
+enum WorkspaceInviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+}
+
 model User {
+  id                 String    @id @default(uuid())
+  email              String    @unique
+  password           String?
+  name               String?
+  imageUrl           String?
+  role               UserRole  @default(USER)
+  googleId           String?   @unique
+  linkedinId         String?   @unique
+  resetToken         String?   @unique
+  resetTokenExpires  DateTime?
+  activeWorkspaceId  String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  activeWorkspace Workspace? @relation("ActiveWorkspace", fields: [activeWorkspaceId], references: [id], onDelete: SetNull)
+  ownedWorkspaces Workspace[] @relation("WorkspaceOwner")
+  memberships     WorkspaceMember[]
+  invitesSent     WorkspaceInvite[] @relation("InviteInviter")
+
+  @@map("users")
+}
+
+model Workspace {
   id        String   @id @default(uuid())
-  email     String   @unique
-  name      String?
+  name      String
+  imageUrl  String?
+  plan      String   @default("Free")
+  ownerId   String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@map("users")
+  owner          User                @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  members        WorkspaceMember[]
+  invites        WorkspaceInvite[]
+  activeForUsers User[]              @relation("ActiveWorkspace")
+
+  @@map("workspaces")
+}
+
+model WorkspaceMember {
+  id          String                 @id @default(uuid())
+  workspaceId String
+  userId      String
+  role        WorkspaceMemberRole
+  state       WorkspaceMemberState   @default(ACTIVE)
+  joinedAt    DateTime               @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+  @@map("workspace_members")
+}
+
+model WorkspaceInvite {
+  id            String                 @id @default(uuid())
+  workspaceId   String
+  email         String
+  role          WorkspaceMemberRole
+  tokenHash     String                 @unique
+  status        WorkspaceInviteStatus  @default(PENDING)
+  invitedById   String
+  expiresAt     DateTime
+  createdAt     DateTime               @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  invitedBy User      @relation("InviteInviter", fields: [invitedById], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, email])
+  @@map("workspace_invites")
 }

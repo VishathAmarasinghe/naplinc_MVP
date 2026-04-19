@@ -1,5 +1,8 @@
 import app from './app';
 import { config } from './shared/config';
+import { syncSchemaOnBoot } from './shared/database/syncSchemaOnBoot';
+
+syncSchemaOnBoot();
 
 const startServer = () => {
   app.listen(config.port, () => {

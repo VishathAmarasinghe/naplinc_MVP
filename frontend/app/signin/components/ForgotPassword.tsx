@@ -7,23 +7,48 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 import OutlinedInput from '@mui/material/OutlinedInput';
 
+import { useAppDispatch } from '@/store/hooks';
+import { forgotPassword } from '@/store/slices/auth';
+import CircularProgress from '@mui/material/CircularProgress';
+
 interface ForgotPasswordProps {
   open: boolean;
   handleClose: () => void;
 }
 
 export default function ForgotPassword({ open, handleClose }: ForgotPasswordProps) {
+  const dispatch = useAppDispatch();
+  const [loading, setLoading] = React.useState(false);
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setLoading(true);
+
+    const form = event.currentTarget as HTMLFormElement;
+    const data = new FormData(form);
+    const email = data.get('email') as string;
+
+    try {
+      await dispatch(forgotPassword(email)).unwrap();
+      handleClose();
+    } catch {
+      // Error toast is emitted from the forgotPassword thunk
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <Dialog
       open={open}
-      onClose={handleClose}
+      onClose={() => {
+        if (loading) return;
+        handleClose();
+      }}
       slotProps={{
         paper: {
           component: 'form',
-          onSubmit: (event: React.SubmitEvent<HTMLFormElement>) => {
-            event.preventDefault();
-            handleClose();
-          },
+          onSubmit: handleSubmit,
           sx: { backgroundImage: 'none' },
         },
       }}
@@ -33,8 +58,7 @@ export default function ForgotPassword({ open, handleClose }: ForgotPasswordProp
         sx={{ display: 'flex', flexDirection: 'column', gap: 2, width: '100%' }}
       >
         <DialogContentText>
-          Enter your account&apos;s email address, and we&apos;ll send you a link to
-          reset your password.
+          Enter your account&apos;s email address, and we&apos;ll send you a link to reset your password.
         </DialogContentText>
         <OutlinedInput
           autoFocus
@@ -42,16 +66,18 @@ export default function ForgotPassword({ open, handleClose }: ForgotPasswordProp
           margin="dense"
           id="email"
           name="email"
-          // label="Email address"
           placeholder="Email address"
           type="email"
           fullWidth
+          disabled={loading}
         />
       </DialogContent>
       <DialogActions sx={{ pb: 3, px: 3 }}>
-        <Button onClick={handleClose}>Cancel</Button>
-        <Button variant="contained" type="submit">
-          Continue
+        <Button onClick={handleClose} disabled={loading}>
+          Cancel
+        </Button>
+        <Button variant="contained" type="submit" disabled={loading}>
+          {loading ? <CircularProgress size={24} color="inherit" /> : 'Continue'}
         </Button>
       </DialogActions>
     </Dialog>

@@ -5,6 +5,10 @@ node_modules/
 # Build
 dist/
 
+# User-uploaded files (tracked empty dirs via .gitkeep)
+uploads/workspaces/*
+!uploads/workspaces/.gitkeep
+
 # Environment
 .env
 

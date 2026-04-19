@@ -75,6 +75,13 @@ export const sampleMenuData: MenuSection[] = [
         icon: <PlayCircleIcon />,
         path: '/course',
       },
+      {
+        id: 'settings',
+        title: 'Settings',
+        icon: <SettingsIcon />,
+        path: '/settings',
+        matchChildPaths: true,
+      },
     ],
   },
   {
