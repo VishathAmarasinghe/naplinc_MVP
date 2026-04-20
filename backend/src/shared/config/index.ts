@@ -39,6 +39,32 @@ export const config = {
       clientId: process.env.LINKEDIN_CLIENT_ID,
       clientSecret: process.env.LINKEDIN_CLIENT_SECRET,
       callbackUrl: process.env.LINKEDIN_CALLBACK_URL,
+      /** Redirect URI for workspace LinkedIn connections (3-legged OAuth), distinct from sign-in callback. */
+      connectCallbackUrl:
+        process.env.LINKEDIN_CONNECT_CALLBACK_URL ||
+        `${publicBaseUrl}/api/workspaces/linkedin/oauth/callback`,
+      /** Version header for `https://api.linkedin.com/rest/...` (e.g. identityMe). Must match your LinkedIn app product version. */
+      restApiVersion: process.env.LINKEDIN_REST_API_VERSION || '202604',
+      /**
+       * Space-separated in env. LinkedIn does not accept `offline_access` on the v2 authorize URL (invalid_scope_error).
+       * `r_profile_basicinfo` enables GET /rest/identityMe (headline, photo, name) on supported app products.
+       */
+      connectScopes: (() => {
+        const raw = (
+          process.env.LINKEDIN_CONNECT_SCOPES || 'openid profile email w_member_social r_profile_basicinfo'
+        )
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean)
+          .filter((s) => s.toLowerCase() !== 'offline_access');
+        return raw.length > 0
+          ? raw
+          : ['openid', 'profile', 'email', 'w_member_social', 'r_profile_basicinfo'];
+      })(),
     },
+  },
+  openai: {
+    apiKey: process.env.OPENAI_API_KEY,
+    model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
   },
 };

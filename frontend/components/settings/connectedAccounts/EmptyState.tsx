@@ -1,26 +1,40 @@
 'use client';
 
-import { Box, Button, Paper, Typography } from '@mui/material';
+import { Box, Paper, Stack, Typography } from '@mui/material';
 
 interface EmptyStateProps {
   title: string;
   description: string;
-  onConnect: () => void;
-  buttonText: string;
 }
 
-export function EmptyState({ title, description, onConnect, buttonText }: EmptyStateProps) {
+export function EmptyState({ title, description }: EmptyStateProps) {
   return (
-    <Paper variant="outlined" sx={{ p: 3, borderRadius: 2, bgcolor: 'action.hover' }}>
-      <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>
-        {title}
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        {description}
-      </Typography>
-      <Button variant="contained" onClick={onConnect}>
-        {buttonText}
-      </Button>
-    </Paper>
+      <Stack
+        alignItems="center"
+        sx={{
+          px: { xs: 2, sm: 4 },
+          py: { xs: 4, sm: 5 },
+          textAlign: 'center',
+        }}
+      >
+        <Box
+          component="img"
+          src="/emptyImage.png"
+          alt=""
+          sx={{
+            width: 'min(100%, 280px)',
+            maxHeight: { xs: 180, sm: 200 },
+            objectFit: 'contain',
+            display: 'block',
+            mb: 3,
+          }}
+        />
+        <Typography variant="h6" sx={{ fontWeight: 700, mb: 1, color: 'text.primary', maxWidth: 420 }}>
+          {title}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 440, lineHeight: 1.6 }}>
+          {description}
+        </Typography>
+</Stack>
   );
 }

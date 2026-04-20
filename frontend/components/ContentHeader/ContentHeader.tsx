@@ -73,7 +73,7 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
   return (
     <Box
       sx={{
-        mb: 3,
+        mb: showTitle ? 3 : 2,
         display: 'flex',
         flexDirection: 'column',
         gap: 1.5,

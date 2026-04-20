@@ -32,6 +32,18 @@ enum WorkspaceInviteStatus {
   CANCELLED
 }
 
+enum LinkedInConnectionKind {
+  PERSONAL
+  ORGANIZATION
+}
+
+enum PostGenerationRunStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
 model User {
   id                 String    @id @default(uuid())
   email              String    @unique
@@ -49,8 +61,10 @@ model User {
 
   activeWorkspace Workspace? @relation("ActiveWorkspace", fields: [activeWorkspaceId], references: [id], onDelete: SetNull)
   ownedWorkspaces Workspace[] @relation("WorkspaceOwner")
-  memberships     WorkspaceMember[]
-  invitesSent     WorkspaceInvite[] @relation("InviteInviter")
+  memberships         WorkspaceMember[]
+  invitesSent         WorkspaceInvite[] @relation("InviteInviter")
+  linkedinConnections LinkedInConnection[] @relation("LinkedInConnectedBy")
+  postGenerationRuns  PostGenerationRun[]
 
   @@map("users")
 }
@@ -66,10 +80,59 @@ model Workspace {
 
   owner          User                @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Restrict)
   members        WorkspaceMember[]
-  invites        WorkspaceInvite[]
-  activeForUsers User[]              @relation("ActiveWorkspace")
+  invites              WorkspaceInvite[]
+  activeForUsers       User[]               @relation("ActiveWorkspace")
+  linkedinConnections  LinkedInConnection[]
+  postGenerationRuns   PostGenerationRun[]
 
   @@map("workspaces")
+}
+
+model PostGenerationRun {
+  id            String                  @id @default(uuid())
+  workspaceId   String
+  userId        String
+  status         PostGenerationRunStatus  @default(PENDING)
+  intake         Json
+  normalized     Json?
+  brief          Json?
+  draft          Json?
+  final          Json?
+  validation     Json?
+  errorMessage   String?                  @db.Text
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt])
+  @@index([userId])
+  @@map("post_generation_runs")
+}
+
+model LinkedInConnection {
+  id                   String                 @id @default(uuid())
+  workspaceId        String
+  connectedByUserId  String
+  kind                 LinkedInConnectionKind @default(PERSONAL)
+  linkedinSub          String
+  personUrn            String?
+  displayName          String?
+  headline             String?
+  avatarUrl            String?
+  accessToken          String                 @db.Text
+  refreshToken         String?                @db.Text
+  accessTokenExpiresAt DateTime?
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  connectedBy User      @relation("LinkedInConnectedBy", fields: [connectedByUserId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, linkedinSub])
+  @@index([workspaceId])
+  @@map("linkedin_connections")
 }
 
 model WorkspaceMember {

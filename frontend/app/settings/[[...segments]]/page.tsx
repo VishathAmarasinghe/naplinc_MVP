@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import {
   DEFAULT_SETTINGS_PATH,
@@ -24,7 +25,11 @@ export default async function SettingsSegmentPage({ params }: PageProps) {
 
   // Route specific components
   if (relativePath === 'workspace/connected-accounts') {
-    return <ConnectedAccounts />;
+    return (
+      <Suspense fallback={<div style={{ padding: 48, textAlign: 'center' }}>Loading…</div>}>
+        <ConnectedAccounts />
+      </Suspense>
+    );
   }
 
   return <p>{label}</p>;
