@@ -7,13 +7,15 @@ import { AuthThemeToggle } from '@/components/auth/AuthThemeToggle';
 import Content from './components/Content';
 import SignUpCard from './components/SignUpCard';
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { getMe, selectAuth } from '@/store/slices/auth';
+import { resolvePostLoginTarget } from '@/lib/postLoginRedirect';
 
 export default function SignUpView() {
   const theme = useTheme();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const dispatch = useAppDispatch();
   const { isAuthenticated, authInitialized } = useAppSelector(selectAuth);
 
@@ -23,9 +25,10 @@ export default function SignUpView() {
 
   useEffect(() => {
     if (authInitialized && isAuthenticated) {
-      router.replace('/dashboard');
+      const target = resolvePostLoginTarget(searchParams);
+      router.replace(target);
     }
-  }, [authInitialized, isAuthenticated, router]);
+  }, [authInitialized, isAuthenticated, router, searchParams]);
 
   const p = theme.palette.primary.main;
   const isDark = theme.palette.mode === 'dark';

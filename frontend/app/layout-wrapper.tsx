@@ -13,10 +13,13 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { getMe, logout, selectAuth, switchWorkspace } from '../store/slices/auth';
 import type { TeamOption } from '../components/Topbar/types';
 import { CircularProgress } from '@mui/material';
+import { emitToast } from '@/utils/toastEvents';
 
 interface LayoutWrapperProps {
   children: React.ReactNode;
 }
+
+const STUDIO_URL = (process.env.NEXT_PUBLIC_STUDIO_URL || '').trim();
 
 export default function LayoutWrapper({ children }: LayoutWrapperProps) {
   const pathname = usePathname();
@@ -60,6 +63,19 @@ export default function LayoutWrapper({ children }: LayoutWrapperProps) {
     }
 
     if (foundItem) {
+      if (foundItem.item.id === 'naplinc-studio' && !foundItem.subItem) {
+        if (!STUDIO_URL) {
+          emitToast('Set NEXT_PUBLIC_STUDIO_URL to open Naplinc Studio.', 'warning');
+          router.push('/content-creation/naplinc-studio');
+          return;
+        }
+
+        const newTab = window.open(STUDIO_URL, '_blank', 'noopener,noreferrer');
+        if (!newTab) {
+          emitToast('Popup blocked. Please allow popups and try again.', 'warning');
+        }
+        return;
+      }
       navigateToMenuItem(router, foundItem.item, foundItem.subItem);
     }
   };

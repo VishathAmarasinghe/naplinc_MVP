@@ -1,0 +1,70 @@
+import { ContentPlan } from './types';
+
+export const mockContentPlans: ContentPlan[] = [
+  {
+    id: 'plan-personal-branding-apr',
+    topic: 'Personal Branding For SaaS Founders',
+    goal: 'Build Authority',
+    postCount: 7,
+    status: 'in_progress',
+    createdAt: '2026-04-18T10:30:00.000Z',
+    audiences: ['Early-stage founders', 'SaaS operators'],
+    audienceNotes: 'Keep examples practical and based on execution lessons.',
+    insight: 'This plan focuses on story-led lessons and practical operating tips to improve engagement quality.',
+    items: [
+      {
+        id: 'item-1',
+        dayLabel: 'Day 1',
+        title: 'The Mistake I Made While Building In Public',
+        type: 'text',
+        description: 'Share a quick failure story and one operational lesson for founders.',
+        status: 'ready',
+      },
+      {
+        id: 'item-2',
+        dayLabel: 'Day 2',
+        title: '3 Signals Your Product Positioning Is Not Landing',
+        type: 'carousel',
+        description: 'Teach readers how to self-audit positioning with concrete examples.',
+        status: 'writing',
+      },
+      {
+        id: 'item-3',
+        dayLabel: 'Day 3',
+        title: 'What I Would Do Differently In My First 90 Days',
+        type: 'question',
+        description: 'Prompt conversation by inviting audience takes on early-stage priorities.',
+        status: 'idea',
+      },
+    ],
+  },
+  {
+    id: 'plan-linkedin-growth-mar',
+    topic: 'LinkedIn Growth Foundations',
+    goal: 'Increase Reach',
+    postCount: 5,
+    status: 'draft',
+    createdAt: '2026-03-21T09:10:00.000Z',
+    audiences: ['Creators', 'Marketers'],
+    audienceNotes: 'Focus on repeatable frameworks, not generic motivational copy.',
+    insight: 'The sequence combines educational posts and audience prompts to increase profile visits.',
+    items: [
+      {
+        id: 'item-4',
+        dayLabel: 'Day 1',
+        title: 'A Simple Weekly Content Operating Rhythm',
+        type: 'text',
+        description: 'Explain the repeatable posting cadence and where most people fail.',
+        status: 'idea',
+      },
+      {
+        id: 'item-5',
+        dayLabel: 'Day 2',
+        title: 'How To Turn One Insight Into Three Post Formats',
+        type: 'carousel',
+        description: 'Repurpose one idea into text, carousel, and question style content.',
+        status: 'idea',
+      },
+    ],
+  },
+];

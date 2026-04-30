@@ -23,7 +23,7 @@ import { GoogleIcon, LinkedInIcon } from '@/components/auth/SocialIcons';
 
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { register, clearError, selectAuth } from '@/store/slices/auth';
-import { useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { emitToast } from '@/utils/toastEvents';
 
 const PRIVACY_POLICY_URL = 'https://naplinc.com/privacy-policy';
@@ -46,8 +46,8 @@ const Card = styled(MuiCard)(({ theme }) => ({
 
 export default function SignUpCard() {
   const dispatch = useAppDispatch();
-  const router = useRouter();
-  const { loading, isAuthenticated } = useAppSelector(selectAuth);
+  const searchParams = useSearchParams();
+  const { loading } = useAppSelector(selectAuth);
 
   const [nameError, setNameError] = React.useState(false);
   const [nameErrorMessage, setNameErrorMessage] = React.useState('');
@@ -63,13 +63,10 @@ export default function SignUpCard() {
   const [privacyError, setPrivacyError] = React.useState('');
 
   React.useEffect(() => {
-    if (isAuthenticated) {
-      router.push('/dashboard');
-    }
     return () => {
       dispatch(clearError());
     };
-  }, [isAuthenticated, router, dispatch]);
+  }, [dispatch]);
 
   const validateInputs = () => {
     const name = document.getElementById('fullName') as HTMLInputElement | null;
@@ -142,7 +139,9 @@ export default function SignUpCard() {
       emitToast('Please Agree To The Privacy Policy Before Continuing.', 'warning');
       return;
     }
-    window.location.href = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'}/auth/${provider}`;
+    const qs = searchParams.toString();
+    const base = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'}/auth/${provider}`;
+    window.location.href = qs ? `${base}?${qs}` : base;
   };
 
   return (

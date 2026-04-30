@@ -1,8 +1,10 @@
 import app from './app';
 import { config } from './shared/config';
 import { syncSchemaOnBoot } from './shared/database/syncSchemaOnBoot';
+import { initializeLangSmith } from './shared/observability/langsmith';
 
 syncSchemaOnBoot();
+initializeLangSmith();
 
 const startServer = () => {
   app.listen(config.port, () => {

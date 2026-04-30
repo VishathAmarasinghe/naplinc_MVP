@@ -3,7 +3,7 @@ import path from 'path';
 
 dotenv.config({ path: path.join(__dirname, '../../../.env') });
 
-const port = parseInt(process.env.PORT || '3001', 10);
+const port = parseInt(process.env.PORT || '5500', 10);
 
 /** Public origin for absolute URLs stored in the database (workspace images, etc.). */
 const publicBaseUrl = (process.env.API_PUBLIC_URL || `http://localhost:${port}`).replace(/\/$/, '');
@@ -66,5 +66,56 @@ export const config = {
   openai: {
     apiKey: process.env.OPENAI_API_KEY,
     model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+    embeddingModel: process.env.OPENAI_EMBEDDING_MODEL || 'text-embedding-3-large',
+  },
+  llm: {
+    provider: (process.env.LLM_PROVIDER || 'openai').toLowerCase(),
+    smallModel: process.env.LLM_SMALL_MODEL || process.env.OPENAI_MODEL || 'gpt-4o-mini',
+    largeModel: process.env.LLM_LARGE_MODEL || process.env.OPENAI_MODEL || 'gpt-4o-mini',
+  },
+  langsmith: {
+    enabled: process.env.LANGSMITH_TRACING === 'true' || process.env.LANGCHAIN_TRACING_V2 === 'true',
+    apiKey: process.env.LANGSMITH_API_KEY || process.env.LANGCHAIN_API_KEY,
+    project:
+      process.env.LANGSMITH_PROJECT ||
+      process.env.LANGCHAIN_PROJECT ||
+      'naplinc-content-planning',
+    endpoint: process.env.LANGSMITH_ENDPOINT || process.env.LANGCHAIN_ENDPOINT,
+  },
+  contentPlanning: {
+    maxConcurrentRunsPerWorkspace: parseInt(
+      process.env.CONTENT_PLAN_MAX_CONCURRENT_RUNS_PER_WORKSPACE || "3",
+      10
+    ),
+    maxNotesPerRun: parseInt(process.env.CONTENT_PLAN_MAX_NOTES || "100", 10),
+    maxLinksPerRun: parseInt(process.env.CONTENT_PLAN_MAX_LINKS || "50", 10),
+    maxAssetsPerRun: parseInt(process.env.CONTENT_PLAN_MAX_ASSETS || "100", 10),
+    maxIngestedCharsPerRun: parseInt(
+      process.env.CONTENT_PLAN_MAX_INGESTED_CHARS || "800000",
+      10
+    ),
+    maxChunksPerRun: parseInt(process.env.CONTENT_PLAN_MAX_CHUNKS || "2000", 10),
+    maxEmbeddingTokensPerRun: parseInt(
+      process.env.CONTENT_PLAN_MAX_EMBEDDING_TOKENS || "300000",
+      10
+    ),
+    retrievalTopK: parseInt(process.env.CONTENT_PLAN_RETRIEVAL_TOP_K || "30", 10),
+    retrievalTopKDegraded: parseInt(
+      process.env.CONTENT_PLAN_RETRIEVAL_TOP_K_DEGRADED || "15",
+      10
+    ),
+    queuePressureDegradedThreshold: parseInt(
+      process.env.CONTENT_PLAN_QUEUE_PRESSURE_DEGRADED_THRESHOLD || "40",
+      10
+    ),
+    queuePressureRejectThreshold: parseInt(
+      process.env.CONTENT_PLAN_QUEUE_PRESSURE_REJECT_THRESHOLD || "120",
+      10
+    ),
+    embeddingVersion: process.env.CONTENT_PLAN_EMBEDDING_VERSION || "v2",
+    reindexBatchSize: parseInt(
+      process.env.CONTENT_PLAN_REINDEX_BATCH_SIZE || "200",
+      10
+    ),
   },
 };

@@ -9,6 +9,7 @@ import { useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { getMe, selectAuth } from '@/store/slices/auth';
+import { resolvePostLoginTarget } from '@/lib/postLoginRedirect';
 
 export default function SignInView() {
   const theme = useTheme();
@@ -23,8 +24,7 @@ export default function SignInView() {
 
   useEffect(() => {
     if (authInitialized && isAuthenticated) {
-      const from = searchParams.get('from');
-      const target = from && from.startsWith('/') && !from.startsWith('//') ? from : '/dashboard';
+      const target = resolvePostLoginTarget(searchParams);
       router.replace(target);
     }
   }, [authInitialized, isAuthenticated, router, searchParams]);

@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+
 import SignUpView from './SignUpView';
 
 export const metadata = {
@@ -6,5 +8,9 @@ export const metadata = {
 };
 
 export default function SignUpPage() {
-  return <SignUpView />;
+  return (
+    <Suspense fallback={null}>
+      <SignUpView />
+    </Suspense>
+  );
 }

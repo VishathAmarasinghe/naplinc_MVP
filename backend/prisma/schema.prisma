@@ -44,6 +44,63 @@ enum PostGenerationRunStatus {
   FAILED
 }
 
+enum ContentPlanStatus {
+  DRAFT
+  IN_PROGRESS
+  COMPLETED
+  ARCHIVED
+}
+
+enum ContentPlanRunStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum KnowledgeSourceType {
+  NOTE
+  LINK
+  FILE
+  IMAGE_OCR
+}
+
+enum AgentStepStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+  SKIPPED
+}
+
+enum ContentPlanItemType {
+  TEXT
+  CAROUSEL
+  QUESTION
+}
+
+enum ContentPlanItemStatus {
+  IDEA
+  WRITING
+  READY
+  SCHEDULED
+  PUBLISHED
+}
+
+enum CanvasTemplateVisibility {
+  PRIVATE
+  WORKSPACE
+  PUBLISHED
+}
+
+enum CanvasTemplatePublishStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model User {
   id                 String    @id @default(uuid())
   email              String    @unique
@@ -65,6 +122,16 @@ model User {
   invitesSent         WorkspaceInvite[] @relation("InviteInviter")
   linkedinConnections LinkedInConnection[] @relation("LinkedInConnectedBy")
   postGenerationRuns  PostGenerationRun[]
+  createdCanvasProjects CanvasProject[] @relation("CanvasProjectCreatedBy")
+  editedCanvasProjects  CanvasProject[] @relation("CanvasProjectLastEditedBy")
+  ownedCanvasTemplates CanvasTemplate[] @relation("CanvasTemplateOwner")
+  sharedCanvasTemplates CanvasTemplateWorkspaceShare[] @relation("CanvasTemplateSharedBy")
+  canvasTemplateUsages CanvasTemplateUsage[]
+  uploadedWorkspaceAssets WorkspaceUploadAsset[] @relation("WorkspaceUploadAssetCreatedBy")
+  createdWorkspaceBrandKits WorkspaceBrandKit[] @relation("WorkspaceBrandKitCreatedBy")
+  createdContentPlans ContentPlan[] @relation("ContentPlanCreatedBy")
+  contentPlanRuns ContentPlanRun[]
+  contentPlanStepLogs AgentStepLog[]
 
   @@map("users")
 }
@@ -84,8 +151,150 @@ model Workspace {
   activeForUsers       User[]               @relation("ActiveWorkspace")
   linkedinConnections  LinkedInConnection[]
   postGenerationRuns   PostGenerationRun[]
+  canvasProjects       CanvasProject[]
+  canvasTemplates      CanvasTemplate[]
+  receivedTemplateShares CanvasTemplateWorkspaceShare[] @relation("CanvasTemplateShareWorkspace")
+  canvasTemplateUsages CanvasTemplateUsage[]
+  uploadAssets        WorkspaceUploadAsset[]
+  brandKits           WorkspaceBrandKit[]
+  contentPlans        ContentPlan[]
+  contentPlanRuns     ContentPlanRun[]
+  planKnowledgeDocuments PlanKnowledgeDocument[]
+  planKnowledgeChunks PlanKnowledgeChunk[]
+  runPolicySnapshots  RunPolicySnapshot[]
+  runDecisionLogs     RunDecisionLog[]
+  toolCallAudits      ToolCallAudit[]
+  promptAudits        PromptAudit[]
+  retrievalAudits     RetrievalAudit[]
 
   @@map("workspaces")
+}
+
+model CanvasProject {
+  id             String   @id @default(uuid())
+  workspaceId    String
+  createdById    String
+  lastEditedById String
+  name           String
+  canvasTypeKey  String
+  scene          Json
+  sceneVersion   Int      @default(1)
+  preview        Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy    User      @relation("CanvasProjectCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+  lastEditedBy User      @relation("CanvasProjectLastEditedBy", fields: [lastEditedById], references: [id], onDelete: Cascade)
+  templateUsages CanvasTemplateUsage[]
+
+  @@index([workspaceId, updatedAt])
+  @@index([workspaceId, canvasTypeKey])
+  @@map("canvas_projects")
+}
+
+model CanvasTemplate {
+  id            String                     @id @default(uuid())
+  workspaceId   String
+  ownerUserId   String
+  name          String
+  description   String?
+  canvasTypeKey String
+  scene         Json
+  preview       Json?
+  tags          Json?
+  visibility    CanvasTemplateVisibility   @default(PRIVATE)
+  publishStatus CanvasTemplatePublishStatus @default(DRAFT)
+  createdAt     DateTime                   @default(now())
+  updatedAt     DateTime                   @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  owner     User      @relation("CanvasTemplateOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  shares    CanvasTemplateWorkspaceShare[]
+  usages    CanvasTemplateUsage[]
+
+  @@index([workspaceId, updatedAt])
+  @@index([visibility, updatedAt])
+  @@index([ownerUserId, updatedAt])
+  @@map("canvas_templates")
+}
+
+model CanvasTemplateWorkspaceShare {
+  id             String   @id @default(uuid())
+  templateId     String
+  workspaceId    String
+  sharedByUserId String
+  createdAt      DateTime @default(now())
+
+  template     CanvasTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  workspace    Workspace      @relation("CanvasTemplateShareWorkspace", fields: [workspaceId], references: [id], onDelete: Cascade)
+  sharedByUser User           @relation("CanvasTemplateSharedBy", fields: [sharedByUserId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, workspaceId])
+  @@index([workspaceId])
+  @@map("canvas_template_workspace_shares")
+}
+
+model CanvasTemplateUsage {
+  id           String   @id @default(uuid())
+  templateId   String
+  projectId    String
+  usedByUserId String
+  workspaceId  String
+  usedAt       DateTime @default(now())
+
+  template   CanvasTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  project    CanvasProject  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  usedByUser User           @relation(fields: [usedByUserId], references: [id], onDelete: Cascade)
+  workspace  Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([templateId, usedAt])
+  @@index([workspaceId, usedAt])
+  @@map("canvas_template_usages")
+}
+
+model WorkspaceUploadAsset {
+  id          String   @id @default(uuid())
+  workspaceId String
+  createdById String
+  url         String
+  mimeType    String
+  sizeBytes   Int
+  width       Int?
+  height      Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy User      @relation("WorkspaceUploadAssetCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+  knowledgeDocuments PlanKnowledgeDocument[]
+
+  @@index([workspaceId, createdAt, id])
+  @@index([createdById, createdAt])
+  @@map("workspace_upload_assets")
+}
+
+model WorkspaceBrandKit {
+  id                  String   @id @default(uuid())
+  workspaceId         String
+  createdById         String
+  profileName         String
+  profileHandle       String?
+  profileImageUrl     String?
+  primaryFontFamily   String
+  secondaryFontFamily String
+  backgroundColor     String
+  primaryColor        String
+  secondaryColor      String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy User      @relation("WorkspaceBrandKitCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt, id])
+  @@index([createdById, createdAt])
+  @@map("workspace_brand_kits")
 }
 
 model PostGenerationRun {
@@ -109,6 +318,263 @@ model PostGenerationRun {
   @@index([workspaceId, createdAt])
   @@index([userId])
   @@map("post_generation_runs")
+}
+
+model ContentPlan {
+  id          String            @id @default(uuid())
+  workspaceId String
+  createdById String
+  topic       String
+  goal        String
+  postCount   Int
+  status      ContentPlanStatus @default(DRAFT)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  workspace          Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy          User                   @relation("ContentPlanCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+  runs               ContentPlanRun[]
+  items              ContentPlanItem[]
+  knowledgeDocuments PlanKnowledgeDocument[]
+  knowledgeChunks    PlanKnowledgeChunk[]
+  runPolicySnapshots RunPolicySnapshot[]
+  runDecisionLogs    RunDecisionLog[]
+  toolCallAudits     ToolCallAudit[]
+  promptAudits       PromptAudit[]
+  retrievalAudits    RetrievalAudit[]
+
+  @@index([workspaceId, createdAt, id])
+  @@index([workspaceId, status, createdAt])
+  @@index([createdById, createdAt])
+  @@map("content_plans")
+}
+
+model ContentPlanRun {
+  id           String               @id @default(uuid())
+  planId       String
+  workspaceId  String
+  userId       String
+  idempotencyKey String?
+  queueJobId    String?
+  status       ContentPlanRunStatus @default(PENDING)
+  intake       Json
+  normalized   Json?
+  strategy     Json?
+  final        Json?
+  errorMessage String?              @db.Text
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  plan     ContentPlan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+  workspace Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     ContentPlanItem[]
+  stepLogs  AgentStepLog[]
+  policySnapshots RunPolicySnapshot[]
+  decisionLogs    RunDecisionLog[]
+  toolAudits      ToolCallAudit[]
+  promptAudits    PromptAudit[]
+  retrievalAudits RetrievalAudit[]
+
+  @@index([planId, createdAt, id])
+  @@index([workspaceId, createdAt])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@unique([workspaceId, userId, planId, idempotencyKey])
+  @@map("content_plan_runs")
+}
+
+model PlanKnowledgeDocument {
+  id           String              @id @default(uuid())
+  planId       String
+  workspaceId  String
+  sourceType   KnowledgeSourceType
+  sourceLabel  String?
+  sourceUrl    String?
+  assetId      String?
+  rawText      String?             @db.Text
+  metadataJson Json?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  plan      ContentPlan          @relation(fields: [planId], references: [id], onDelete: Cascade)
+  workspace Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  asset     WorkspaceUploadAsset? @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  chunks    PlanKnowledgeChunk[]
+
+  @@index([planId, createdAt, id])
+  @@index([workspaceId, planId, sourceType])
+  @@index([assetId])
+  @@map("plan_knowledge_documents")
+}
+
+model PlanKnowledgeChunk {
+  id               String   @id @default(uuid())
+  planId           String
+  workspaceId      String
+  documentId       String
+  chunkIndex       Int
+  text             String   @db.Text
+  tokenCount       Int
+  embedding        Json?
+  embeddingModel   String?
+  embeddingDim     Int?
+  embeddingVersion String?
+  metadataJson     Json?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  plan      ContentPlan           @relation(fields: [planId], references: [id], onDelete: Cascade)
+  workspace Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  document  PlanKnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, chunkIndex])
+  @@index([planId, documentId, chunkIndex])
+  @@index([workspaceId, planId, createdAt])
+  @@map("plan_knowledge_chunks")
+}
+
+model ContentPlanItem {
+  id            String                @id @default(uuid())
+  planId        String
+  runId         String?
+  sequence      Int
+  title         String
+  type          ContentPlanItemType   @default(TEXT)
+  description   String                @db.Text
+  status        ContentPlanItemStatus @default(IDEA)
+  citationsJson Json?
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  plan ContentPlan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+  run  ContentPlanRun? @relation(fields: [runId], references: [id], onDelete: SetNull)
+
+  @@index([planId, sequence])
+  @@index([runId, sequence])
+  @@map("content_plan_items")
+}
+
+model AgentStepLog {
+  id         String          @id @default(uuid())
+  runId      String
+  userId     String
+  agentName  String
+  stepLabel  String
+  status     AgentStepStatus @default(PENDING)
+  inputRef   Json?
+  outputRef  Json?
+  latencyMs  Int?
+  tokenUsage Json?
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  run  ContentPlanRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  user User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([runId, createdAt])
+  @@index([userId, createdAt])
+  @@index([agentName, status, createdAt])
+  @@map("agent_step_logs")
+}
+
+model RunPolicySnapshot {
+  id          String   @id @default(uuid())
+  runId       String
+  workspaceId String
+  planId      String
+  policyJson  Json
+  createdAt   DateTime @default(now())
+
+  run       ContentPlanRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  workspace Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  plan      ContentPlan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([runId, createdAt])
+  @@index([workspaceId, planId, createdAt])
+  @@map("run_policy_snapshots")
+}
+
+model RunDecisionLog {
+  id               String   @id @default(uuid())
+  runId            String
+  workspaceId      String
+  planId           String
+  sequence         Int
+  decisionJson     Json
+  validationStatus String
+  createdAt        DateTime @default(now())
+
+  run       ContentPlanRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  workspace Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  plan      ContentPlan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([runId, sequence])
+  @@index([workspaceId, planId, createdAt])
+  @@map("run_decision_logs")
+}
+
+model ToolCallAudit {
+  id            String   @id @default(uuid())
+  runId         String
+  workspaceId   String
+  planId        String
+  stage         String
+  toolName      String
+  status        String
+  inputSummary  String?
+  outputSummary String?
+  durationMs    Int?
+  errorMessage  String?  @db.Text
+  createdAt     DateTime @default(now())
+
+  run       ContentPlanRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  workspace Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  plan      ContentPlan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([runId, createdAt])
+  @@index([workspaceId, planId, createdAt])
+  @@index([toolName, status, createdAt])
+  @@map("tool_call_audits")
+}
+
+model PromptAudit {
+  id            String   @id @default(uuid())
+  runId         String
+  workspaceId   String
+  planId        String
+  promptId      String
+  promptVersion String
+  promptHash    String
+  createdAt     DateTime @default(now())
+
+  run       ContentPlanRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  workspace Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  plan      ContentPlan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([runId, createdAt])
+  @@index([promptId, promptVersion, createdAt])
+  @@map("prompt_audits")
+}
+
+model RetrievalAudit {
+  id            String   @id @default(uuid())
+  runId         String
+  workspaceId   String
+  planId        String
+  queryText     String   @db.Text
+  chunksSelected Int
+  documentsFound Int
+  topSourcesJson Json?
+  createdAt      DateTime @default(now())
+
+  run       ContentPlanRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  workspace Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  plan      ContentPlan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([runId, createdAt])
+  @@index([workspaceId, planId, createdAt])
+  @@map("retrieval_audits")
 }
 
 model LinkedInConnection {

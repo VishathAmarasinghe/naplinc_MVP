@@ -8,9 +8,20 @@ import passport from 'passport';
 import userRoutes from './modules/users/users.routes';
 import authRoutes from './modules/auth/auth.routes';
 import workspaceRoutes from './modules/workspaces/workspaces.routes';
+import { publicCanvasTemplatesRoutes } from './modules/canvasTemplates/canvasTemplates.routes';
 import { configurePassport } from './shared/config/passport';
 
 const app = express();
+
+const parseAllowedOrigins = (): string[] => {
+  const csv = process.env.FRONTEND_URLS || process.env.FRONTEND_URL || 'http://localhost:3000';
+  return csv
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+};
+
+const allowedOrigins = parseAllowedOrigins();
 
 // Initialize Passport
 configurePassport();
@@ -22,11 +33,23 @@ app.use(
   })
 );
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+  origin: (origin, callback) => {
+    // Allow server-to-server/non-browser requests (no Origin header).
+    if (!origin) {
+      callback(null, true);
+      return;
+    }
+    const normalized = origin.replace(/\/+$/, '');
+    if (allowedOrigins.includes(normalized)) {
+      callback(null, true);
+      return;
+    }
+    callback(new Error(`CORS blocked for origin: ${origin}`));
+  },
   credentials: true,
 }));
 app.use(morgan('dev'));
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '10mb' }));
 app.use(cookieParser());
 app.use(passport.initialize());
 
@@ -37,6 +60,7 @@ app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 app.use('/api/users', userRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/workspaces', workspaceRoutes);
+app.use('/api/canvas-templates', publicCanvasTemplatesRoutes);
 
 // Main Root / Health Check
 app.get('/health', (req: Request, res: Response) => {

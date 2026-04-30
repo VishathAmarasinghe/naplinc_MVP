@@ -9,6 +9,8 @@ import {
   Description as DescriptionIcon,
   PlayCircle as PlayCircleIcon,
   AutoAwesome as AutoAwesomeIcon,
+  Draw as DrawIcon,
+  EditCalendar as EditCalendarIcon,
   Settings as SettingsIcon,
 } from '@mui/icons-material';
 import { MenuSection } from './types';
@@ -86,6 +88,25 @@ export const sampleMenuData: MenuSection[] = [
             path: '/content-creation/text-post',
           },
         ],
+      },
+      {
+        id: 'naplinc-studio',
+        title: 'Naplinc Studio',
+        icon: <DrawIcon />,
+        path: '/content-creation/naplinc-studio',
+      },
+    ],
+  },
+  {
+    id: 'content-planning',
+    title: 'CONTENT PLANNING',
+    items: [
+      {
+        id: 'content-planning-home',
+        title: 'Content Planning',
+        icon: <EditCalendarIcon />,
+        path: '/content-planning',
+        matchChildPaths: true,
       },
     ],
   },

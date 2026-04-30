@@ -23,7 +23,7 @@ import { GoogleIcon, LinkedInIcon } from '@/components/auth/SocialIcons';
 
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { login, clearError, selectAuth } from '@/store/slices/auth';
-import { useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 
 const Card = styled(MuiCard)(({ theme }) => ({
   display: 'flex',
@@ -43,8 +43,8 @@ const Card = styled(MuiCard)(({ theme }) => ({
 
 export default function SignInCard() {
   const dispatch = useAppDispatch();
-  const router = useRouter();
-  const { loading, isAuthenticated } = useAppSelector(selectAuth);
+  const searchParams = useSearchParams();
+  const { loading } = useAppSelector(selectAuth);
 
   const [emailError, setEmailError] = React.useState(false);
   const [emailErrorMessage, setEmailErrorMessage] = React.useState('');
@@ -54,13 +54,10 @@ export default function SignInCard() {
   const [showPassword, setShowPassword] = React.useState(false);
 
   React.useEffect(() => {
-    if (isAuthenticated) {
-      router.push('/dashboard');
-    }
     return () => {
       dispatch(clearError());
     };
-  }, [isAuthenticated, router, dispatch]);
+  }, [dispatch]);
 
   const handleClickOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
@@ -103,7 +100,9 @@ export default function SignInCard() {
   };
 
   const handleSocialLogin = (provider: 'google' | 'linkedin') => {
-    window.location.href = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'}/auth/${provider}`;
+    const qs = searchParams.toString();
+    const base = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'}/auth/${provider}`;
+    window.location.href = qs ? `${base}?${qs}` : base;
   };
 
   return (
