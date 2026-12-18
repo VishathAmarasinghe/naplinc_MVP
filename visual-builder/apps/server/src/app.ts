@@ -5,6 +5,7 @@ import { validateBlockData } from '@vb/blocks';
 import type { ApplyOptions } from '@vb/ops';
 import type { BrandKit } from '@vb/schema';
 import { NotFoundError, PathError, type Storage } from '@vb/store';
+import { assetRoutes } from './routes/assets.ts';
 import { brandRoutes } from './routes/brand.ts';
 import { fileRoutes } from './routes/files.ts';
 import { iconRoutes } from './routes/icons.ts';
@@ -19,6 +20,7 @@ export function createApp(input: AppDeps): Hono {
   const deps: AppDeps = { ...input, validateBlock: input.validateBlock ?? validateBlockData };
   const app = new Hono();
   app.route('/api/projects', projectRoutes(deps));
+  app.route('/api/projects', assetRoutes(deps));
   app.route('/api/brand', brandRoutes(deps));
   app.route('/api/icons', iconRoutes(deps.icons ?? emptyIconIndex));
   app.route('/files', fileRoutes(deps));
