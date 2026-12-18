@@ -1,5 +1,5 @@
 import { afterAll, expect, test } from 'vitest';
-import type { RunEvent } from '@vb/schema';
+import { AGENT_MAX_POLISH_ROUNDS, AGENT_MAX_STEPS, AGENT_POLISH_STEPS, type RunEvent } from '@vb/schema';
 import { closeSharedMeasurer, nodeById, testEnv } from '../../test/helpers.ts';
 import { RunBudget } from '../models/budget.ts';
 import { readTrace } from '../trace/trace.ts';
@@ -32,12 +32,12 @@ test('live: "make this bolder" with the headline selected sets font-weight >= 70
   } finally { await env.cleanup(); }
 }, 60000);
 
-test('live: "make the title stand out more" finishes within 8 tool calls and commits a change', async () => {
+test('live: "make the title stand out more" finishes within 8 tool calls (plus polish rounds) and commits a change', async () => {
   const { env, r, events, ms, usd } = await live('make the title stand out more', null);
   try {
-    const tools = events.filter((e) => e.type === 'step_started').map((e) => (e as { node: string }).node);
+    const tools = events.filter((e) => e.type === 'step_started' && e.node !== 'design_review').map((e) => (e as { node: string }).node);
     console.log(`stand out: ${ms} ms, $${usd}, tools: ${tools.join(', ')}; reply: ${r.reply}`);
-    expect(tools.length).toBeLessThanOrEqual(8);
+    expect(tools.length).toBeLessThanOrEqual(AGENT_MAX_STEPS + AGENT_MAX_POLISH_ROUNDS * AGENT_POLISH_STEPS);
     expect(r.result?.applied.length ?? 0).toBeGreaterThan(0);
   } finally { await env.cleanup(); }
-}, 120000);
+}, 240000);

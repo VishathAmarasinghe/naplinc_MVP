@@ -210,11 +210,22 @@ The chat agent calls these in a loop (`models.step` with the tools bound, one ca
 | `check_layout` | Measured problems | Measures the draft in Chromium and returns the layout check items |
 | `screenshot` | To look at a page after a risky change | Renders the draft page in Chromium and returns the PNG as an image the model sees (`low` or `high` detail; can hide text) |
 | `undo_last_version` | “Undo that” when nothing was edited yet | Restores the previous version |
+| `load_skill` | Before work an on-demand skill covers (carousels) | Returns the full text of a skill the prompt only lists |
 | `generate` (step 5) | New idea, notes or link | Starts the generation graph; ends the chat turn |
 | `restyle` (step 5) | “More playful”, “calmer” | `design` + `check` + `fix` + `convert` for the current content; result saved as a new version |
 | `export` (step 6) | Export request | Commits the draft, runs all checks, then exports if claims pass |
 
 “Undo that”, a selection that no longer exists, and a long first message on an empty design are answered by code before the loop, with no model call.
+
+### Design skills and the design review (spec 04b)
+
+The agent works like a designer: the request is done when the page looks finished, not when the change is made.
+
+- **Skills.** Design knowledge lives in `skills/<name>/SKILL.md` (front matter `name`, `description`, `version`, `date`, `core`), written from Anthropic's design guidance, published critique skills and research on vision-model design judgement. `social-post-design` (core) is always in the chat agent's prompt, filled with the brand's type scale, margin and spacing unit. `design-review` (core) is the reviewer's rubric. `carousel-design` loads on demand through `load_skill`. Traces record skill versions with the prompt version, e.g. `5+social-post-design@1`.
+- **Measured design checks** (`runDesignChecks` in `@vb/checks`), the exact things a vision model misses: `squashed` (error: a part under 2px), `widow` (one word alone on the last line, from the measurer's line counts), `alignment` (edges or centres 1–8px apart), `typeScale` (a size not on the scale).
+- **Design review** (`designReview`, node `design_review`, vision tier). It screenshots up to 3 pages at high detail, runs the layout and design checks, and asks for six scores from 1 to 5 (hierarchy, focus, balance, typography, spacing, polish) and up to 6 findings ranked P0–P2, each naming a part and a fix. Code decides the result: it passes when there is no P0, no measured error that the saved version did not already have, every score is at least 3 and the average is at least 3.5.
+- **The gate.** When the agent stops calling tools, or runs out of calls, code checks whether any part moved or resized by more than 1px on a touched page. If nothing moved (a colour, a weight), the turn ends as before. Otherwise the review runs ("Reviewing the design"). On a fail, the findings, measured problems, fix hints, the named parts' JSON and the review screenshots go back to the agent for a polish round of up to 4 tool calls, at most 2 rounds (so at most 3 reviews). Polish may adjust any unlocked part but never changes text, and it keeps the user's change. If the cost cap is reached or the review errors, the change stays and the reply says the review was skipped.
+- **What the user sees.** The change card lists the user's change, then "Also adjusted" (`ops_applied.polishFrom`), then "Design review: passed", "passed after polish" or "N issues open". The Debug Run tab shows each review round with scores, summary and findings, and the screenshots the reviewer saw.
 
 ### Prompts and structured outputs
 
@@ -225,7 +236,7 @@ The chat agent calls these in a loop (`models.step` with the tools bound, one ca
 
 ### Model routing
 
-`models.json` maps each node to a model, so models can be swapped per node and compared in the batch runner. Strong model: `brief`, `facts`, `concepts`, `design`, `fix`, `fallback`, `restyle`. Cheap model: `chat_agent` (the chat loop) and the claim check. Vision model: the visual review inside `check`.
+`models.json` maps each node to a model, so models can be swapped per node and compared in the batch runner. Strong model: `brief`, `facts`, `concepts`, `design`, `fix`, `fallback`, `restyle`. Cheap model: `chat_agent` (the chat loop) and the claim check. Vision model: `design_review` (the chat agent's design review) and the visual review inside `check`.
 
 ### Failure handling
 

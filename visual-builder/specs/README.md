@@ -10,6 +10,7 @@
 | [02-renderer.md](02-renderer.md) | 2. Renderer | `render()` for every node type, ten smart blocks, icons, backgrounds; canvas shows a design; undo and redo | — |
 | [03-canvas-editing.md](03-canvas-editing.md) | 3. Canvas editing | Every hand edit, image upload and crop, live layout checks, Debug JSON | S10–S14, S17–S19, S22 |
 | [04-agent-foundation.md](04-agent-foundation.md) | 4. Agent foundation | Playwright measuring and screenshots, model client with traces and costs, chat agent loop (read, edit, check, screenshot) with one commit per message and locks reported | S11, S15 (chat part) |
+| [04b-design-quality.md](04b-design-quality.md) | 4b. Designer agent | Design skills (`skills/`), measured design checks, a code-decided design review after every change that moves something, up to 2 polish rounds, card shows what was also adjusted | S11 (live designer test) |
 | [05-generation-graph.md](05-generation-graph.md) | 5. Generation graph | Ingest to three converted concepts, interrupts, checkpointer and resume, carousels, restyle | S1, S6, S8, S9, S20, S21, S23 |
 | [06-checks-fixes-export.md](06-checks-fixes-export.md) | 6. Checks and fixes | Claim check, contrast over images, visual review, similarity, fix loop, fallback, auto-fit, export | S2–S5, S7, S15, S16 |
 | [07-batch-evaluation.md](07-batch-evaluation.md) | 7. Batch runner | All 23 scenarios, the 20-input batch with blind scoring, gap tracker filled in | All |

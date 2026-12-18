@@ -15,7 +15,7 @@ const cutStrings = (v: unknown): unknown => {
 };
 
 /** The subtree as plain data; a node whose own JSON (children excluded) is over 8 KB has its long strings cut. */
-function capped(n: Node): unknown {
+export function capped(n: Node): unknown {
   const { children, ...own } = n as Node & { children?: Node[] };
   const body = JSON.stringify(own).length > NODE_CAP ? (cutStrings(own) as object) : own;
   return children ? { ...body, children: children.map(capped) } : body;

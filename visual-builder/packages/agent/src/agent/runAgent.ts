@@ -117,19 +117,14 @@ export async function runAgent(rt: Runtime, input: AgentInput): Promise<AgentRes
     for (const im of images) messages.push({ role: 'user', text: `Screenshot of ${im.caption}:`, images: [im] });
 
     if (steps >= stepLimit) {
-      // Out of polish calls: review what the polish did before the agent replies.
-      if (gate.polishing) {
-        const out = await gate.check();
-        if (out.kind === 'polish') { messages.push(out.message); stepLimit = steps + AGENT_POLISH_STEPS; continue; }
-        messages.push(out.kind === 'final' ? out.message : { role: 'user', text: STEP_LIMIT_NOTE, images: [] });
-        const last = await ask(false);
-        if (last === 'cost') return finish('', 'cost');
-        return finish(out.kind === 'skipped' ? `${last.text.trim()}\n\n${out.note}` : last.text, 'done');
-      }
-      messages.push({ role: 'user', text: STEP_LIMIT_NOTE, images: [] });
+      // Out of calls: the review still runs (and may grant a polish round) before the agent replies.
+      const stopped = gate.polishing ? 'done' : 'steps';
+      const out = await gate.check();
+      if (out.kind === 'polish') { messages.push(out.message); stepLimit = steps + AGENT_POLISH_STEPS; continue; }
+      messages.push(out.kind === 'final' ? out.message : { role: 'user', text: STEP_LIMIT_NOTE, images: [] });
       const last = await ask(false);
       if (last === 'cost') return finish('', 'cost');
-      return finish(last.text, 'steps');
+      return finish(out.kind === 'skipped' ? `${last.text.trim()}\n\n${out.note}` : last.text, stopped);
     }
   }
 }

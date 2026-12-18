@@ -61,6 +61,7 @@ describe('review gate', () => {
     expect(text).toMatch(/^Design review round 1 did not pass/);
     expect(text).toContain('P1 p1 n2: The title crowds the page. Fix: Use 56px.');
     expect(text).toMatch(/keep the user's change and the text as it is/);
+    expect(text).toMatch(/Current JSON of the parts named above \(edit from it; do not read them again\):\n<untrusted_source id="parts">\{"id":"n2"[^\n]*"font-size":"56px"/);
     const ev = applied(env.events)!;
     expect(ev.result.applied).toHaveLength(2);
     expect(ev.polishFrom).toBe(1);
@@ -91,6 +92,15 @@ describe('review gate', () => {
     expect(applied(env.events)!.polishFrom).toBeUndefined();
   }), 60000);
 
+  test('the step limit still runs the review before the final reply', () => withEnv([
+    size('n2', 56), ...Array.from({ length: 7 }, () => new FakeToolTurn([{ name: 'read_design', args: {} }])), pass, 'Calmer title; done.',
+  ], async (env) => {
+    const r = await run(env);
+    expect(r).toMatchObject({ reply: 'Calmer title; done.', stopped: 'steps' });
+    expect(reviews(env.events).map((e) => [e.round, e.passed])).toEqual([[1, true]]);
+    expect(String(env.fake.calls[9]!.at(-1)!.content)).toMatch(/^Step limit reached/);
+  }), 60000);
+
   test('cost cap during the review: draft committed, reply ends with "The design review was skipped: cost cap reached."', () => withEnv([size('n2', 56), 'Made the title calmer.', pass], async (env) => {
     // Each fake call costs 2e-5 US$ at the cheap tier: two agent calls fit, the review is blocked.
     const r = await run(env, { budget: new RunBudget(0.00003) });
@@ -105,4 +115,14 @@ describe('review gate', () => {
     expect(r.reply).toBe('Made the title calmer.\n\nThe design review did not run.');
     expect(r.result?.applied).toHaveLength(1);
   }), 60000);
+});
+
+test('fixHints gives one how-to line per measured problem kind present, in a fixed order', async () => {
+  const { fixHints } = await import('./reviewGate.ts');
+  const c = (check: string) => ({ check, severity: 'error', pageId: 'p1', message: 'm' }) as never;
+  expect(fixHints([])).toEqual([]);
+  const hints = fixHints([c('widow'), c('squashed'), c('squashed'), c('contrast')]);
+  expect(hints).toHaveLength(2);
+  expect(hints[0]).toMatch(/^squashed: .*style\.flex-shrink.*"0"/);
+  expect(hints[1]).toMatch(/^widow: .*style\.width/);
 });

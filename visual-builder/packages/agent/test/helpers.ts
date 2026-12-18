@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,16 +46,26 @@ export type TestEnv = { rt: Runtime; root: string; fake: FakeChatModel; projectI
 
 /** A temporary workspace with the brand kit and models.json, a project holding `design`, and a fake model. */
 /** With live: true the real OpenAI model is used (OPENAI_API_KEY from visual-builder/.env). */
-export async function testEnv(opts: { design?: Design; responses?: FakeResponse[]; live?: boolean } = {}): Promise<TestEnv> {
+/**
+ * With ownFiles: true the env gets its own Chromium serving files from its own root (fonts and icons linked from the real
+ * workspace), so the project's assets render; the shared measurer serves the real workspace only.
+ */
+export async function testEnv(opts: { design?: Design; responses?: FakeResponse[]; live?: boolean; ownFiles?: boolean } = {}): Promise<TestEnv> {
   const root = await mkdtemp(join(tmpdir(), 'vb-agent-'));
   await writeFile(join(root, 'brand.json'), JSON.stringify(brandJson));
   await writeFile(join(root, 'models.json'), JSON.stringify(modelsJson));
+  let own: Measurer | null = null;
+  if (opts.ownFiles) {
+    for (const dir of ['fonts', 'icons']) await symlink(join(REAL_WORKSPACE, dir), join(root, dir));
+    own = await createMeasurer({ filesRoot: root, poolSize: 2 });
+  }
   const fake = new FakeChatModel(opts.responses ?? []);
   if (opts.live) process.loadEnvFile(fileURLToPath(new URL('../../../.env', import.meta.url)));
   const rt = await createRuntime({
-    workspace: root, measurer: await sharedMeasurer(), promptsDir: PROMPTS_DIR, skillsDir: SKILLS_DIR,
+    workspace: root, measurer: own ?? (await sharedMeasurer()), promptsDir: PROMPTS_DIR, skillsDir: SKILLS_DIR,
     ...(opts.live ? { apiKey: process.env.OPENAI_API_KEY } : { chatFactory: () => fake }),
   });
   const meta = await rt.store.createProject({ name: 'Test', design: opts.design ?? sampleDesign() });
-  return { rt, root, fake, projectId: meta.id, events: [], cleanup: () => rm(root, { recursive: true, force: true }) };
+  const cleanup = async () => { await own?.close(); await rm(root, { recursive: true, force: true }); };
+  return { rt, root, fake, projectId: meta.id, events: [], cleanup };
 }

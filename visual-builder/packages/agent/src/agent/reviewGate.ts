@@ -4,6 +4,8 @@ import { BudgetExceededError } from '../models/budget.ts';
 import type { AgentMessage } from '../models/client.ts';
 import { untrusted } from '../prompts/untrusted.ts';
 import { designReview, measuredText } from '../review/designReview.ts';
+import { findNode } from '@vb/ops';
+import { capped } from '../tools/readPart.ts';
 import type { LoopState } from '../tools/types.ts';
 
 /** What the loop does after the agent stops calling tools. */
@@ -15,6 +17,25 @@ export type GateOutcome =
 
 export const REVIEW_SKIPPED_COST = 'The design review was skipped: cost cap reached.';
 export const REVIEW_DID_NOT_RUN = 'The design review did not run.';
+
+/** Parts the review names, most important first, at most this many in the polish message. */
+const MAX_PARTS_SHOWN = 6;
+
+/** How to fix each kind of measured problem with the edit ops, for the cheap agent model. Order is the order shown. */
+const FIX_HINTS: [CheckItem['check'], string][] = [
+  ['squashed', 'a full flex container is squeezing the part: set its style.flex-shrink to "0", then make room by reducing gaps, margins or nearby sizes.'],
+  ['overflow', 'text or a part is past the page edge or cut off: make the text box wider (style.width), step the size down the scale, or reduce gaps above it.'],
+  ['margin', 'a part is inside the page margin: shift it with move.x / move.y or reduce what pushes it (gaps, sizes) so it sits inside the margin.'],
+  ['widow', 'one word sits alone on the last line: change the text box width (style.width or style.max-width) so the break falls at a natural phrase.'],
+  ['alignment', 'two edges almost line up: give them the same left edge, width or alignment so they line up exactly.'],
+  ['typeScale', 'use a size from the type scale for style.font-size.'],
+];
+
+/** One how-to line per measured problem kind present. */
+export function fixHints(checks: CheckItem[]): string[] {
+  const kinds = new Set(checks.map((c) => c.check));
+  return FIX_HINTS.filter(([k]) => kinds.has(k)).map(([k, hint]) => `${k}: ${hint}`);
+}
 
 const findingLine = (f: DesignFinding) => `- ${f.priority} ${f.pageId}${f.partId ? ` ${f.partId}` : ''}: ${f.problem} Fix: ${f.fix}`;
 
@@ -73,6 +94,8 @@ export class ReviewGate {
     this.opsAtRoundStart = draft.ops.length;
     this.s.polishing = true;
     const scores = Object.entries(review.scores).map(([k, v]) => `${k} ${v}`).join(', ');
+    const named = [...new Set([...review.newErrors.map((c) => c.nodeId), ...review.findings.map((f) => f.partId)].filter((id): id is string => Boolean(id)))];
+    const parts = named.map((id) => findNode(draft.design, id)?.node).filter((n) => n !== undefined).slice(0, MAX_PARTS_SHOWN);
     return {
       kind: 'polish',
       message: {
@@ -82,7 +105,9 @@ export class ReviewGate {
           `Summary: ${untrusted(review.summary, 'review_summary')}`,
           `Findings:\n${untrusted(review.findings.map(findingLine).join('\n') || 'none', 'review')}`,
           `Measured problems:\n${untrusted(measuredText(review.checks, review.newErrors), 'measured')}`,
-          `Fix the P0 and P1 findings and the new measured errors; keep the user's change and the text as it is. You have up to ${AGENT_POLISH_STEPS} more tool calls; then answer the user: what you changed and what you also adjusted. The screenshots the reviewer saw are below.`,
+          ...(fixHints(review.checks).length ? [`How to fix the measured problems:\n${fixHints(review.checks).map((h) => `- ${h}`).join('\n')}`] : []),
+          ...(parts.length ? [`Current JSON of the parts named above (edit from it; do not read them again):\n${untrusted(parts.map((n) => JSON.stringify(capped(n))).join('\n'), 'parts')}`] : []),
+          `Fix the P0 and P1 findings and the new measured errors; keep the user's change and the text as it is. You have up to ${AGENT_POLISH_STEPS} more tool calls: put the fixes in one apply_edit, look once if you need to, then answer the user: what you changed and what you also adjusted. The screenshots the reviewer saw are below.`,
         ].join('\n\n'),
       },
     };
