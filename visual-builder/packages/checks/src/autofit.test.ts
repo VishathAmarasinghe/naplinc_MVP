@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Design, ElementNode, PageMeasurement } from '@vb/schema';
-import { autoFit } from './autofit.ts';
+import { autoFit, fitIssues } from './autofit.ts';
 import { brand, node, page, sample } from './testkit.ts';
 
 /** A page with a 600px-tall box holding a long text (n2) and a short one (n4); each line of text is its size × 1.2 tall. */
@@ -52,6 +52,39 @@ describe('autoFit', () => {
     // n2 goes first, a type-scale step and then 2px steps; n4 only once n2 is at 22.
     expect(seen.slice(0, 4)).toEqual(['72/28', '56/28', '54/28', '52/28']);
     expect(seen.indexOf('22/28')).toBeLessThan(seen.indexOf('22/22'));
+  });
+
+  test('a part pushed past the bottom edge shrinks the longest text on the page, not the part itself', async () => {
+    // n4 (short body) is pushed off the page by the long headline n2 above it.
+    const measure = async (d: Design) => {
+      const h2 = sizeOf(d, 'n2'), h4 = sizeOf(d, 'n4');
+      const bottom = 64 + 4 * h2 * 1.2 + 6 * h4 * 1.2 + 900;
+      return page([
+        node('n2', { name: 'Headline', fontSizePx: h2, minFontSizePx: h2, textLength: 120, box: { x: 64, y: 64, w: 952, h: 4 * h2 * 1.2 } }),
+        node('n4', { name: 'Body', fontSizePx: h4, minFontSizePx: h4, textLength: 40, box: { x: 64, y: bottom - 6 * h4 * 1.2, w: 952, h: 6 * h4 * 1.2 } }),
+      ]);
+    };
+    // bottom = 64 + 4.8·h + 1101.6: 1511.2 at 72px, 1434.4 at 56px, … on the page at 38px (1348), inside the 1286 margin at 24px (1280.8)
+    const r = await autoFit({ design: fakeDesign(), pageId: 'p1', brand, measure });
+    expect(r).toEqual({ result: 'fixed', ops: [{ op: 'set', id: 'n2', path: 'style.font-size', value: '24px' }] });
+  });
+
+  test('text below the bottom margin (but on the page) is too much content too', async () => {
+    const measure = async (d: Design) => {
+      const h2 = sizeOf(d, 'n2');
+      return page([
+        node('n2', { name: 'Headline', fontSizePx: h2, minFontSizePx: h2, textLength: 120, box: { x: 64, y: 64, w: 952, h: 4 * h2 * 1.2 } }),
+        // bottom = 64 + 4.8·h + 900: 1309.6 at 72px (past the 1286 margin, inside the page), 1232.8 at 56px
+        node('n4', { name: 'Body', fontSizePx: 28, minFontSizePx: 28, textLength: 40, box: { x: 64, y: 64 + 4 * h2 * 1.2 + 860, w: 952, h: 40 } }),
+      ]);
+    };
+    const r = await autoFit({ design: fakeDesign(), pageId: 'p1', brand, measure });
+    expect(r).toEqual({ result: 'fixed', ops: [{ op: 'set', id: 'n2', path: 'style.font-size', value: '56px' }] });
+  });
+
+  test('a free part past a side margin is not a fit problem', async () => {
+    const m = page([node('n2', { free: true, kind: 'element', name: 'Badge', box: { x: 20, y: 300, w: 100, h: 40 } })]);
+    expect(fitIssues(m)).toEqual([]);
   });
 
   test('maxSteps stops it early with what it managed', async () => {

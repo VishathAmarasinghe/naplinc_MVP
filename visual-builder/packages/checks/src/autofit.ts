@@ -1,5 +1,5 @@
-import { MIN_BODY_PX, type BrandKit, type Design, type MeasuredNode, type Node, type Operation, type PageMeasurement } from '@vb/schema';
-import { checkOverflow } from './layout.ts';
+import { MIN_BODY_PX, type BrandKit, type CheckItem, type Design, type MeasuredNode, type Node, type Operation, type PageMeasurement } from '@vb/schema';
+import { checkMargins, checkOverflow } from './layout.ts';
 
 export type AutoFitArgs = {
   design: Design;
@@ -8,6 +8,19 @@ export type AutoFitArgs = {
   measure: (d: Design) => Promise<PageMeasurement>;
   maxSteps?: number;
 };
+
+/**
+ * What Auto-fit can fix: overflow and cut-off text, plus laid-out parts pushed below the bottom margin
+ * (too much content for the safe area). Free parts past a margin are placed by hand: shrinking text will not move them.
+ */
+export function fitIssues(m: PageMeasurement): CheckItem[] {
+  const laidOut = new Set(m.nodes.filter((n) => !n.free).map((n) => n.id));
+  const bottom = checkMargins(m).filter((i) => i.nodeId && laidOut.has(i.nodeId) && i.message.endsWith('bottom margin'));
+  return [...checkOverflow(m), ...bottom];
+}
+
+/** True when the problem is one Auto-fit can try: overflow, or a laid-out part below the bottom margin. */
+export const isFitIssue = (item: CheckItem) => item.check === 'overflow' || (item.check === 'margin' && item.message.endsWith('bottom margin'));
 
 function findIn(node: Node, id: string): Node | null {
   if (node.id === id) return node;
@@ -26,7 +39,9 @@ function candidates(m: PageMeasurement, overflowing: MeasuredNode[], canShrink: 
     for (let p = n.parentId; p; p = byId.get(p)?.parentId) if (p === anc) return true;
     return false;
   };
-  const picked = texts.filter((t) => overflowing.some((o) => o.id === t.id || inside(t, o.id)));
+  // A cut-off frame is fixed by its own text; a part pushed past the page edge by the text of the whole page.
+  const clippedOnly = overflowing.filter((o) => Math.max(o.clipped.x, o.clipped.y) > 1);
+  const picked = texts.filter((t) => clippedOnly.some((o) => o.id === t.id || inside(t, o.id)));
   return picked.length ? picked : texts;
 }
 
@@ -42,10 +57,10 @@ export async function autoFit({ design, pageId, brand, measure, maxSteps = 20 }:
   const ops = () => [...changed].map(([id, size]): Operation => ({ op: 'set', id, path: 'style.font-size', value: `${size}px` }));
 
   let m = await measure(d);
-  if (!root || checkOverflow(m).length === 0) return { ops: [], result: 'not-overflow' };
+  if (!root || fitIssues(m).length === 0) return { ops: [], result: 'not-overflow' };
 
   for (let step = 0; step < maxSteps; step++) {
-    const overflow = checkOverflow(m);
+    const overflow = fitIssues(m);
     if (overflow.length === 0) return { ops: ops(), result: 'fixed' };
     const hit = new Set(overflow.map((i) => i.nodeId));
     const shrinkable = candidates(m, m.nodes.filter((n) => hit.has(n.id)), (n) => (n.fontSizePx ?? 0) > MIN_BODY_PX && !!findIn(root, n.id))
@@ -62,5 +77,5 @@ export async function autoFit({ design, pageId, brand, measure, maxSteps = 20 }:
     changed.set(target.id, next);
     m = await measure(d);
   }
-  return { ops: ops(), result: checkOverflow(m).length === 0 ? 'fixed' : 'split-needed' };
+  return { ops: ops(), result: fitIssues(m).length === 0 ? 'fixed' : 'split-needed' };
 }

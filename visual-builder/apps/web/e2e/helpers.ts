@@ -6,9 +6,9 @@ import { makePng } from './png.ts';
 export const WORKSPACE = '.tmp-e2e-workspace';
 export const frame = (page: Page) => page.frameLocator('[data-testid="canvas-frame"]');
 
-/** A project holding the sample design, with its photo a1 seeded the way an upload would store it. */
-export async function seedProject(request: APIRequestContext, name: string) {
-  const res = await request.post('/api/projects', { data: { name, format: 'carousel', design: sample } });
+/** A project holding the sample design (or another), with the photo a1 seeded the way an upload would store it. */
+export async function seedProject(request: APIRequestContext, name: string, design: unknown = sample) {
+  const res = await request.post('/api/projects', { data: { name, format: 'carousel', design } });
   expect(res.status()).toBe(201);
   const meta = (await res.json()) as { id: string };
   const png = makePng(800, 400, (x, y) => [180 + (x % 60), 160 + (y % 80), 120]);

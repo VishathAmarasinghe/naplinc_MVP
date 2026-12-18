@@ -49,7 +49,7 @@ function fullBleed(n: MeasuredNode, m: PageMeasurement): boolean {
 }
 
 /** Named and text parts must sit inside the 64px margins. */
-export function checkMargins(m: PageMeasurement, _brand: BrandKit): CheckItem[] {
+export function checkMargins(m: PageMeasurement, _brand?: BrandKit): CheckItem[] {
   const items: CheckItem[] = [];
   for (const n of m.nodes) {
     if (isRoot(n) || n.decoration || (!n.name && n.kind !== 'text')) continue;

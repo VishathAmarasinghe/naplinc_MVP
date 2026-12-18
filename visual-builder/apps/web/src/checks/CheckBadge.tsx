@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CircleAlert, CircleCheck, Wand2 } from 'lucide-react';
-import { autoFit, hasImageLayer } from '@vb/checks';
+import { autoFit, hasImageLayer, isFitIssue } from '@vb/checks';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useRenderCtx } from '../canvas/useRenderCtx.ts';
@@ -52,13 +52,13 @@ export function CheckBadge({ pageId }: { pageId: string }) {
         {first ? <CircleAlert className="size-3.5 shrink-0" /> : <CircleCheck className="size-3.5 shrink-0" />}
         <span className="min-w-0 flex-1 truncate">{first ? first.message : 'All checks pass'}</span>
         {first && items.length > 1 && <span className="shrink-0 text-red-700/80">+{items.length - 1} more</span>}
-        {first?.check === 'overflow' && (
+        {first && isFitIssue(first) && (
           <Button size="xs" variant="outline" disabled={fitting || !ctx} onClick={() => void fit()}>
             <Wand2 /> {fitting ? 'Fitting…' : 'Auto-fit'}
           </Button>
         )}
       </div>
-      {splitNeeded && first?.check === 'overflow' && (
+      {splitNeeded && first && isFitIssue(first) && (
         <div className="flex items-center gap-2 text-xs">
           <span>This page has too much content. Split it into two pages?</span>
           <Button size="xs" variant="outline" disabled title="Splitting pages comes later">Split</Button>
