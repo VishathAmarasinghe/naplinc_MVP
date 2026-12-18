@@ -1,0 +1,52 @@
+import { z } from 'zod';
+import { CheckReportSchema } from './agent.ts';
+
+export const RUN_STATUSES = ['running', 'interrupted', 'done', 'failed', 'needs_text', 'cancelled'] as const;
+export type RunStatus = (typeof RUN_STATUSES)[number];
+
+export const CostEntrySchema = z.object({
+  node: z.string(), branch: z.string().optional(), model: z.string(),
+  inputTokens: z.number().int().min(0), outputTokens: z.number().int().min(0), usd: z.number().min(0), ms: z.number().min(0),
+}).strict();
+export type CostEntry = z.infer<typeof CostEntrySchema>;
+
+export const RunErrorSchema = z.object({ node: z.string(), branch: z.string().optional(), message: z.string(), retryable: z.boolean() }).strict();
+export type RunError = z.infer<typeof RunErrorSchema>;
+
+// `ops_applied.result` is an OpResult; it is checked loosely here because operations are validated by @vb/ops.
+const OpResultLoose = z.object({
+  version: z.number().int(), applied: z.array(z.unknown()), skipped: z.array(z.unknown()), entryId: z.string().nullable(),
+}).passthrough();
+
+export const RunEventSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('step_started'), node: z.string(), branch: z.string().optional(), ms: z.number().optional(), usd: z.number().optional() }).strict(),
+  z.object({ type: z.literal('step_done'), node: z.string(), branch: z.string().optional(), ms: z.number().optional(), usd: z.number().optional() }).strict(),
+  z.object({ type: z.literal('message_delta'), text: z.string() }).strict(),
+  z.object({ type: z.literal('interrupt'), kind: z.enum(['question', 'approve_brief', 'pick_concept']), data: z.unknown() }).strict(),
+  z.object({ type: z.literal('concept_ready'), conceptId: z.string(), idea: z.string(), thumbnail: z.string() }).strict(),
+  z.object({ type: z.literal('ops_applied'), result: OpResultLoose, author: z.enum(['user', 'agent']) }).strict(),
+  z.object({ type: z.literal('check_report'), report: CheckReportSchema }).strict(),
+  z.object({ type: z.literal('cost_update'), totalUsd: z.number().min(0) }).strict(),
+  z.object({ type: z.literal('error'), error: RunErrorSchema }).strict(),
+  z.object({ type: z.literal('done') }).strict(),
+  z.object({ type: z.literal('proposal'), kind: z.literal('split'), data: z.unknown() }).strict(),
+  z.object({ type: z.literal('run_status'), runId: z.string(), status: z.enum(RUN_STATUSES) }).strict(),
+]);
+export type RunEvent = z.infer<typeof RunEventSchema>;
+
+export const AssetSchema = z.object({
+  id: z.string().min(1), file: z.string().min(1), preview: z.string().min(1), mime: z.string().min(1),
+  width: z.number().int().positive(), height: z.number().int().positive(), brightness: z.number().min(0).max(1), createdAt: z.string(),
+}).strict();
+export type Asset = z.infer<typeof AssetSchema>;
+
+export const ProjectMetaSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]{1,64}$/),
+  name: z.string().min(1),
+  createdAt: z.string(),
+  head: z.number().int().min(1),
+  latest: z.number().int().min(1),
+  undo: z.array(z.number().int().min(1)),
+  redo: z.array(z.number().int().min(1)),
+}).strict();
+export type ProjectMeta = z.infer<typeof ProjectMetaSchema>;

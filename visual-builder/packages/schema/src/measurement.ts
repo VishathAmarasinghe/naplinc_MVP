@@ -1,0 +1,28 @@
+import { z } from 'zod';
+import { HexSchema } from './design.ts';
+
+const Box = z.object({ x: z.number(), y: z.number(), w: z.number(), h: z.number() }).strict();
+
+export const MeasuredNodeSchema = z.object({
+  id: z.string(),
+  itemId: z.string().optional(),
+  name: z.string().optional(),
+  role: z.string().optional(),
+  kind: z.enum(['text', 'element', 'image', 'icon', 'block', 'blockItem', 'spacer']),
+  box: Box,
+  clipped: z.object({ x: z.number().min(0), y: z.number().min(0) }).strict(),
+  fontSizePx: z.number().optional(),
+  minFontSizePx: z.number().optional(),
+  color: HexSchema.optional(),
+  bgColor: HexSchema.nullable().optional(),
+  textLength: z.number().int().min(0).optional(),
+  free: z.boolean(),
+  parentId: z.string().optional(),
+  decoration: z.boolean(),
+}).strict();
+export type MeasuredNode = z.infer<typeof MeasuredNodeSchema>;
+
+export const PageMeasurementSchema = z.object({
+  pageId: z.string(), w: z.number(), h: z.number(), nodes: z.array(MeasuredNodeSchema), fontsReady: z.boolean(),
+}).strict();
+export type PageMeasurement = z.infer<typeof PageMeasurementSchema>;

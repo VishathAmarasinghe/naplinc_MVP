@@ -1,0 +1,13 @@
+{
+  "tiers": {
+    "strong": { "provider": "openai", "model": "gpt-5", "inputPerMTok": 1.25, "cachedInputPerMTok": 0.125, "outputPerMTok": 10, "reasoningEffort": "medium" },
+    "cheap": { "provider": "openai", "model": "gpt-5-mini", "inputPerMTok": 0.25, "cachedInputPerMTok": 0.025, "outputPerMTok": 2, "reasoningEffort": "low" },
+    "vision": { "provider": "openai", "model": "gpt-5", "inputPerMTok": 1.25, "cachedInputPerMTok": 0.125, "outputPerMTok": 10, "reasoningEffort": "low" }
+  },
+  "embedding": { "provider": "openai", "model": "text-embedding-3-small", "inputPerMTok": 0.02 },
+  "nodes": {
+    "brief": "strong", "facts": "strong", "concepts": "strong", "design": "strong", "fix": "strong", "fallback": "strong", "restyle": "strong",
+    "router": "cheap", "claim_check": "cheap", "edit_selection": "cheap", "edit_design": "cheap",
+    "visual_review": "vision"
+  }
+}
