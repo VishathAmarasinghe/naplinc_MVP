@@ -11,12 +11,13 @@ export type AutoFitArgs = {
 
 /**
  * What Auto-fit can fix: overflow and cut-off text, plus laid-out parts pushed below the bottom margin
- * (too much content for the safe area). Free parts past a margin are placed by hand: shrinking text will not move them.
+ * (too much content for the safe area). Free parts past a margin or the page edge are placed by hand: shrinking text will not move them.
  */
 export function fitIssues(m: PageMeasurement): CheckItem[] {
   const laidOut = new Set(m.nodes.filter((n) => !n.free).map((n) => n.id));
+  const placedByHand = (i: CheckItem) => !!i.nodeId && !laidOut.has(i.nodeId) && i.message.endsWith(' edge');
   const bottom = checkMargins(m).filter((i) => i.nodeId && laidOut.has(i.nodeId) && i.message.endsWith('bottom margin'));
-  return [...checkOverflow(m), ...bottom];
+  return [...checkOverflow(m).filter((i) => !placedByHand(i)), ...bottom];
 }
 
 /** True when the problem is one Auto-fit can try: overflow, or a laid-out part below the bottom margin. */

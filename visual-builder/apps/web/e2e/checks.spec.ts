@@ -87,3 +87,20 @@ test('a long unbroken word in the headline turns the badge red as soon as it is 
   await expect(badge).toContainText(/(Headline|Page) (text is cut off by \d+px|is \d+px past the right (edge|margin))/);
   await expect(badge.getByRole('button', { name: 'Auto-fit' })).toBeVisible();
 });
+
+test('a free part moved off the edge is named, with no Auto-fit or page cut-off message', async ({ page, request }) => {
+  const name = `Free edge ${Date.now()}`;
+  const meta = await seedProject(request, name);
+  // Free the full-width caption and push it 185px past the right edge (as a hand drag can).
+  const ops = [
+    { op: 'free', id: 'n10', position: { x: 64, y: 1225, w: 952, z: 1 }, spacer: { w: 952, h: 38 }, inherited: {} },
+    { op: 'set', id: 'n10', path: 'position.x', value: 313 },
+  ];
+  expect((await request.post(`/api/projects/${meta.id}/ops`, { data: { baseVersion: 1, author: 'user', ops } })).status()).toBe(200);
+  await open(page, name);
+  await expect(frame(page).getByText('all your doors')).toBeVisible();
+  const badge = page.getByTestId('check-badge');
+  await expect(badge).toContainText(/is 185px past the right edge/);
+  await expect(badge).not.toContainText('cut off');
+  await expect(badge.getByRole('button', { name: 'Auto-fit' })).toHaveCount(0);
+});

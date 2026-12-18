@@ -10,17 +10,19 @@ import { offscreenMeasure } from './offscreenMeasure.ts';
 
 const NONE: never[] = [];
 
-/** Green when the page passes; red with the first problem otherwise, with Auto-fit when it is overflow. */
+/** Green when the page passes; red with the first problem otherwise, with Auto-fit when it is overflow Auto-fit can work on. */
 export function CheckBadge({ pageId }: { pageId: string }) {
   const items = useChecks((s) => (s.pageId === pageId ? s.items : NONE));
   const measured = useChecks((s) => s.pageId === pageId);
   const lastMs = useChecks((s) => s.lastMs);
+  const canFit = useChecks((s) => s.pageId === pageId && s.canFit);
   const photo = useProject((s) => !!s.design?.pages.find((p) => p.id === pageId && hasImageLayer(p)));
   const ctx = useRenderCtx('canvas');
   const [fitting, setFitting] = useState(false);
   const [splitNeeded, setSplitNeeded] = useState(false);
   if (!measured) return null;
   const first = items[0];
+  const offerFit = !!first && canFit && isFitIssue(first);
 
   const fit = async () => {
     const { design, brand, applyOps, showToast } = useProject.getState();
@@ -52,13 +54,13 @@ export function CheckBadge({ pageId }: { pageId: string }) {
         {first ? <CircleAlert className="size-3.5 shrink-0" /> : <CircleCheck className="size-3.5 shrink-0" />}
         <span className="min-w-0 flex-1 truncate">{first ? first.message : 'All checks pass'}</span>
         {first && items.length > 1 && <span className="shrink-0 text-red-700/80">+{items.length - 1} more</span>}
-        {first && isFitIssue(first) && (
+        {offerFit && (
           <Button size="xs" variant="outline" disabled={fitting || !ctx} onClick={() => void fit()}>
             <Wand2 /> {fitting ? 'Fitting…' : 'Auto-fit'}
           </Button>
         )}
       </div>
-      {splitNeeded && first && isFitIssue(first) && (
+      {splitNeeded && offerFit && (
         <div className="flex items-center gap-2 text-xs">
           <span>This page has too much content. Split it into two pages?</span>
           <Button size="xs" variant="outline" disabled title="Splitting pages comes later">Split</Button>

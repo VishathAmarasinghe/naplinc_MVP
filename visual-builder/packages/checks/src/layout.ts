@@ -26,6 +26,22 @@ function worstEdge(b: MeasuredNode['box'], x0: number, y0: number, x1: number, y
   return px(worst.by) >= 1 ? worst : null;
 }
 
+/**
+ * The page's own clipping, leaving out an axis where only free or decoration parts stick out: those are placed by hand
+ * (and named by their own edge check), so they are not page text cut off.
+ */
+function rootClip(m: PageMeasurement, root: MeasuredNode): { x: number; y: number } {
+  const out = (n: MeasuredNode) => ({
+    x: n.box.x < -1 || n.box.x + n.box.w > m.w + 1,
+    y: n.box.y < -1 || n.box.y + n.box.h > m.h + 1,
+  });
+  const others = m.nodes.filter((n) => n !== root);
+  const placed = others.filter((n) => n.free || n.decoration).map(out);
+  const laidOut = others.filter((n) => !n.free && !n.decoration).map(out);
+  const onlyPlaced = (axis: 'x' | 'y') => placed.some((o) => o[axis]) && !laidOut.some((o) => o[axis]);
+  return { x: onlyPlaced('x') ? 0 : root.clipped.x, y: onlyPlaced('y') ? 0 : root.clipped.y };
+}
+
 /** Boxes past the page edge (decorations may bleed) and text cut off by its frame. */
 export function checkOverflow(m: PageMeasurement): CheckItem[] {
   const items: CheckItem[] = [];
@@ -35,7 +51,8 @@ export function checkOverflow(m: PageMeasurement): CheckItem[] {
       if (w) items.push(item(m, n, 'overflow', `${nameOf(n)} is ${px(w.by)}px past the ${w.edge} edge`, { px: px(w.by) }));
     }
     if (n.kind === 'image' || n.kind === 'icon' || n.kind === 'spacer') continue; // a crop is on purpose
-    const cut = Math.max(n.clipped.x, n.clipped.y);
+    const clipped = isRoot(n) ? rootClip(m, n) : n.clipped;
+    const cut = Math.max(clipped.x, clipped.y);
     if (px(cut) >= 1 && cut > 1) items.push(item(m, n, 'overflow', `${nameOf(n)} text is cut off by ${px(cut)}px`, { px: px(cut) }));
   }
   return items;

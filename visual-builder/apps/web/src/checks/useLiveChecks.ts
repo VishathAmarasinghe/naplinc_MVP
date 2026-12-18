@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { measurePage } from '@vb/measure/dom';
-import { runLayoutChecks } from '@vb/checks';
+import { fitIssues, runLayoutChecks } from '@vb/checks';
 import type { PageMeasurement } from '@vb/schema';
 import { usePreviewStore } from '../canvas/usePreview.ts';
 import { useProject } from '../state/projectStore.ts';
@@ -22,7 +22,7 @@ export function useLiveChecks(pageId: string, doc: Document | null): void {
         lastMs = performance.measure('vb:edit-to-checks', 'vb:redraw-start').duration;
         performance.clearMarks('vb:redraw-start');
       }
-      useChecks.getState().set({ pageId, items, lastMs, fontsReady: m.fontsReady });
+      useChecks.getState().set({ pageId, items, canFit: fitIssues(m).length > 0, lastMs, fontsReady: m.fontsReady });
     };
     run();
     // Measure again once late fonts arrive: text sizes change with them.

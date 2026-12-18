@@ -87,6 +87,16 @@ describe('autoFit', () => {
     expect(fitIssues(m)).toEqual([]);
   });
 
+  test('a free part past the page edge is not a fit problem', async () => {
+    const m = page([node('n10', { free: true, name: 'Source', box: { x: 313, y: 1286, w: 952, h: 38 } })]);
+    expect(fitIssues(m)).toEqual([]);
+  });
+
+  test('free text cut off by its own frame is still a fit problem', async () => {
+    const m = page([node('n10', { free: true, name: 'Note', clipped: { x: 0, y: 30 } })]);
+    expect(fitIssues(m).map((i) => i.message)).toEqual(['Note text is cut off by 30px']);
+  });
+
   test('maxSteps stops it early with what it managed', async () => {
     const r = await autoFit({ design: fakeDesign(), pageId: 'p1', brand, measure: measureWith(50), maxSteps: 2 });
     expect(r).toEqual({ result: 'split-needed', ops: [{ op: 'set', id: 'n2', path: 'style.font-size', value: '54px' }] });

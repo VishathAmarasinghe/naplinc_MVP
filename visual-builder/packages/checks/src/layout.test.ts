@@ -28,6 +28,25 @@ describe('overflow', () => {
     ]));
     expect(items).toEqual([]);
   });
+
+  test('a free part hanging off the page is named, not reported as the page text cut off', () => {
+    const m = page([node('n10', { name: 'Source', free: true, box: { x: 313, y: 1286, w: 952, h: 38 } })]);
+    m.nodes[0]!.clipped = { x: 185, y: 0 };
+    expect(checkOverflow(m).map((i) => i.message)).toEqual(['Source is 185px past the right edge']);
+  });
+
+  test('page clipping from laid-out parts still counts when a free part also hangs off', () => {
+    const m = page([
+      node('n10', { name: 'Source', free: true, box: { x: 313, y: 600, w: 952, h: 38 } }),
+      node('n4', { name: 'Steps', kind: 'element', box: { x: 64, y: 1200, w: 952, h: 200 } }),
+    ]);
+    m.nodes[0]!.clipped = { x: 185, y: 50 };
+    expect(checkOverflow(m).map((i) => i.message)).toEqual([
+      'Page text is cut off by 50px',
+      'Source is 185px past the right edge',
+      'Steps is 50px past the bottom edge',
+    ]);
+  });
 });
 
 describe('margins', () => {
