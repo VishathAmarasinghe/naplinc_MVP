@@ -316,7 +316,7 @@ function convertNode(rt: Runtime, branchState): Promise<Partial<BranchState>>;
   5. Only after that, `ensureFooter` (brand name if `footer.showBrand`; source label node `role: 'source'` if `showSource` and the page has claims).
   Then assemble the `Design` (`newDesign` tokens from `themeTokens(brand, theme)`, `nextId` from `IdGen`).
 - `convertNode` writes `concepts/c<n>/design.json` and `lost.json`.
-- **Regenerate a part** (doc: Decorative SVG): add `{ op: 'replaceHtml'; id: string; html: string }` to `LlmOp` (spec 04 Task 6). `toOperations` turns it into `replace { id, node }`, where `node` is the result of `sanitise` and then `toDesignPage` on the HTML (same names kept where present; fresh ids). The `edit_selection` prompt offers it only for selected SVG or decorative groups.
+- **Regenerate a part** (doc: Decorative SVG): add `{ op: 'replaceHtml'; id: string; html: string }` to `LlmOp` (spec 04 Task 3). `toOperations` turns it into `replace { id, node }`, where `node` is the result of `sanitise` and then `toDesignPage` on the HTML (same names kept where present; fresh ids). The `chat_agent` prompt offers it only for selected SVG or decorative groups.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -395,7 +395,7 @@ function checkNodeV1(rt: Runtime, b: BranchState, s: GraphState): Promise<CheckR
   - `POST /api/runs/:runId/cancel` sets `cancelled` (add `'cancelled'` to `RunStatus` in spec 01 Task 4).
 - A chat message while a run is interrupted on `question` becomes the answer. Interrupted on another kind, it gets the reply "Approve the brief or pick a concept first, or cancel the run."
 - `GET /api/projects/:id/concepts/:cid` → `{ concept, design, checks }` for previews.
-- `generate` tool: builds `RunInput` from the message (a URL anywhere in the message → `link`; more than 40 words → `notes`; else `idea`; format from `ChatInput.format`, set by the composer's single/carousel toggle) and calls `startRun`.
+- `generate` tool: an `AgentTool<{}>` (spec 04 Task 3) registered with `registerAgentTool`. It builds `RunInput` from `state.message` (a URL anywhere in the message → `link`; more than 40 words → `notes`; else `idea`; format from `state.format`, set by the composer's single/carousel toggle), calls `startRun`, and returns `endTurn: true`, so the chat agent's turn ends and the graph's cards take over. It is also what the empty-design shortcut runs (spec 04 Task 7).
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -449,7 +449,7 @@ test('a page failing twice is left out and reported', ...);
 - Test: `packages/agent/src/tools/textInventory.test.ts`, `restyle.test.ts`
 
 **Interfaces:**
-- Produces: `textInventory(design: Design): string[]` (every run text joined per node, whitespace-normalised, sorted; footer nodes excluded), `restyleTool: ChatTool`.
+- Produces: `textInventory(design: Design): string[]` (every run text joined per node, whitespace-normalised, sorted; footer nodes excluded), `restyleTool: AgentTool<{ instruction: string }>` (spec 04 Task 3; argument schema added to `packages/schema/src/llm/agentTools.ts`; registered with `registerAgentTool`). Like `undo_last_version`, it refuses while `state.draft.changed`, and it returns `endTurn: true` after saving.
 - Flow:
   1. Load the current design, plus `source/brief.json` and `facts.json` if present.
   2. Call `design` with the restyle instruction and "use exactly these texts" (the inventory with node names).

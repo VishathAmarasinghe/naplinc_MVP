@@ -116,7 +116,7 @@ test('S17 integration: photo + overlay 0.55 -> pass; overlay 0 with bright photo
 **Files:**
 - Create: `packages/checks/src/claims.ts`
 - Create: `packages/schema/src/llm/claimJudge.ts`, `packages/agent/src/checks/claimCheck.ts`, `prompts/claim_check.md`
-- Modify: `packages/agent/src/tools/editSelection.ts` and `editDesign.ts` (after commit, run the code part and send `setClaims`)
+- Modify: `packages/agent/src/agent/runAgent.ts` (after `commitDraft` returns a result, run the code part and send `setClaims`)
 - Test: `packages/checks/src/claims.test.ts`, `packages/agent/src/checks/claimCheck.test.ts`, `claimCheck.live.test.ts`
 
 **Interfaces:**
@@ -342,7 +342,7 @@ function exportDesign(rt: Runtime, args: { projectId: string; format: 'png' | 'p
   6. Time each page; over 5 s is logged as a warning.
 - Exporters are a registry, `EXPORTERS: Record<string, (rt, design, version) => Promise<string[]>>` with `png` and `pdf` (PPTX and GIF are Later). `exportDesign` looks the format up there.
 - `POST /api/projects/:id/export` `{ format }` → `ExportResult`. Files are served under `/files/projects/<id>/exports/`.
-- Chat tool `export`: replies with links, or with the blocking claims and their reasons.
+- Chat tool `export`: an `AgentTool<{ format: 'png' | 'pdf' }>` (spec 04 Task 3) registered with `registerAgentTool`. It first calls `commitDraft` (emitting `ops_applied` when that commits), so the export includes this message's edits. It then returns the links, or the blocking claims and their reasons, with `endTurn: true`.
 - `ExportCard` lists files as links, or blockers with "Show" (selects the node) buttons.
 
 - [ ] **Step 1: Write the failing tests**

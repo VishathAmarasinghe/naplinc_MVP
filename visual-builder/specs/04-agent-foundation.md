@@ -2,30 +2,32 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Server-side measuring with Playwright, an OpenAI model client that records every call's tokens, cost and time, a chat endpoint that streams events, and a chat agent that routes each message to `edit_selection`, `edit_design`, `explain` or `undo`, applying edits through `ops` with locks reported.
+**Goal:** Server-side measuring and screenshots with Playwright, an OpenAI model client that records every call's tokens, cost and time, and a chat agent that works in a think–act–look loop: it reads the design, edits a working draft, measures it, screenshots it and sees the image, repeats until done, then commits once through `ops` with locks reported.
 
-**Architecture:** `@vb/agent` exposes a `Runtime` (store, brand, icons, measurer, model client, prompts) that the server creates once. A chat message is a run: the router (one cheap structured-output call, with code shortcuts) picks a tool from a registry. Edit tools ask the cheap model for operations, dry-run them in memory, render and measure the affected pages, retry once if they introduced new layout errors, then commit through `applyBatch` as `author: 'agent'`.
+**Architecture:** `@vb/agent` exposes a `Runtime` (store, brand, icons, measurer, model client, prompts) that the server creates once. A chat message is a run. After a few code shortcuts, `runAgent` loops: one `models.step` call with the agent tools bound, then the tool calls run against an in-memory `Draft` of the design, and their results (text, or a screenshot as an image) go back into the conversation. A reply with no tool call ends the loop, and the draft's ops are committed in one `applyBatch` as `author: 'agent'`. Limits: 8 tool calls, 4 screenshots, the run cost cap.
 
-**Tech Stack:** `playwright` (Chromium), `pixelmatch`, `pngjs`, `@langchain/openai`, `@langchain/core`, Hono `streamSSE`.
+**Tech Stack:** `playwright` (Chromium), `pixelmatch`, `pngjs`, `@langchain/openai`, `@langchain/core`, Hono `streamSSE`. No LangGraph in this step (the loop is plain code so every call goes through `ModelClient`); spec 05 brings LangGraph for the generation graph.
 
-**Spec:** `docs/architecture.md` (Agent design: chat agent tools, prompts and structured outputs, model routing, failure handling; Build decisions 1, 6, 8). Global constraints: `specs/README.md`. Interfaces from specs 01–03.
+**Spec:** `docs/superpowers/specs/2026-12-18-chat-agent-loop-design.md` (the approved chat agent design; it wins over `docs/architecture.md` on the chat agent). `docs/architecture.md` (Agent design: prompts and structured outputs, model routing, failure handling; Build decisions 1, 6, 8). Global constraints: `specs/README.md`. Interfaces from specs 01–03.
 
 ## Global Constraints
 
 All of `specs/README.md` § Global constraints, plus:
 - OpenAI only, through `@langchain/openai`. Model names and prices are read from `workspace/models.json`; code never hardcodes a model name. When filling `models.json`, check OpenAI's current model list and pricing pages, and record the date in a `"checkedAt"` field.
-- All model-output schemas live in `packages/schema/src/llm/` and pass `findOptionalFields(schema) === []` (spec 01 Task 4).
+- All model-output and tool-argument schemas live in `packages/schema/src/llm/` and pass `findOptionalFields(schema) === []` (spec 01 Task 4).
 - Prompts live in `prompts/<node>.md` with a first-line header `<!-- version: <n> | date: <YYYY-MM-DD> | change: <text> -->`. The trace records the version. Fixed content (rules, allow-list, brand kit) comes first and per-request content last, so OpenAI's prompt caching applies.
 - Tests that call OpenAI are named `*.live.test.ts` and run only with `npm run test:live`. Every other test uses `FakeChatModel` (Task 2).
-- The chat agent never writes files or designs directly: designs change only through `applyBatch` (spec 01 Task 5).
+- The chat agent never writes files or designs directly: designs change only through `applyBatch` (spec 01 Task 5), files only through `store`.
+- Agent limits, added to `packages/schema/src/constants.ts`: `AGENT_MAX_STEPS = 8` (tool calls per message), `AGENT_MAX_SCREENSHOTS = 4` (per message), `AGENT_KEEP_IMAGES = 2` (images kept in the conversation). The cost cap per message is `COST_CAP_USD.single`.
+- Text taken from the design (outline, part JSON, check messages) reaches the model inside `untrusted()` (Task 2).
 
 ## Review Focus
 
-1. **A chat message arrives while another run is active on the same project.** Expect a 409 `{ error: 'busy' }` and nothing queued silently. Test in Task 3.
-2. **The browser disconnects mid-stream.** Expect the run to finish and save its result; the next page load shows the new version and the chat log entry. Test in Task 3.
-3. **The model returns ops for node ids that do not exist** (hallucinated ids). Expect them reported as skipped `missing` in the change card, with the valid ops applied. Test in Task 6.
-4. **OpenAI returns 429 or times out.** Expect 2 retries with backoff (1 s, 3 s), then a chat error message "The model did not respond; try again", and no partial edit. Test in Task 2.
-5. **The user's selection points at a node that was deleted by an undo meanwhile.** Expect the edit to fall back to asking "Select a part first" rather than editing something else. Test in Task 7.
+1. **A chat message arrives while another run is active on the same project.** Expect a 409 `{ error: 'busy' }` and nothing queued silently. Test in Task 7.
+2. **The browser disconnects mid-run.** Expect the loop to finish and commit; the next page load shows the new version and the chat log entry. Test in Task 7.
+3. **The model sends ops for node ids that do not exist** (hallucinated ids). Expect them reported to the agent and in the change card as skipped `missing`, with the valid ops applied. Test in Task 3.
+4. **OpenAI returns 429 or times out after the agent has already edited the draft.** Expect 2 retries with backoff (1 s, 3 s), then the chat error "The model did not respond; try again", and nothing committed. Test in Task 6.
+5. **The user's selection points at a node that an undo deleted meanwhile.** Expect "Select a part on the canvas first, then ask again." with no model call, rather than editing something else. Test in Task 7.
 
 ---
 
@@ -95,14 +97,14 @@ git add visual-builder && git commit -m "visual-builder: Playwright measurer, ru
 
 ---
 
-### Task 2: Model client, models.json, prompts, costs and traces
+### Task 2: Model client with tool-calling steps, models.json, prompts, costs and traces
 
 **Files:**
-- Create: `packages/agent/src/models/client.ts`, `retry.ts`, `cost.ts`, `budget.ts`, `fake.ts`
+- Create: `packages/agent/src/models/client.ts`, `retry.ts`, `cost.ts`, `budget.ts`, `fake.ts`, `messages.ts`
 - Create: `packages/agent/src/prompts/loader.ts`, `untrusted.ts`
 - Create: `packages/agent/src/trace/trace.ts`
-- Create: `workspace/models.json`
-- Create: `apps/server/src/routes/runs.ts` (`GET /api/runs/:runId/trace`)
+- Modify: `workspace/models.json`, `packages/schema/src/models.ts` (add `checkedAt: z.string()` to `ModelsConfigSchema`)
+- Create: `apps/server/src/routes/runs.ts` (`GET /api/projects/:id/runs/:runId/trace`)
 - Test: `packages/agent/src/models/client.test.ts`, `cost.test.ts`, `prompts/loader.test.ts`, `untrusted.test.ts`, `trace/trace.test.ts`, `models/client.live.test.ts`
 
 **Interfaces:**
@@ -111,9 +113,18 @@ git add visual-builder && git commit -m "visual-builder: Playwright measurer, ru
 
 ```ts
 type CallCtx = { runId: string; projectId: string; node: string; branch?: string; budget?: RunBudget; promptVersion: string };
+type ImagePart = { png: Buffer; detail: 'low' | 'high'; caption: string };          // caption is used in traces instead of the bytes
+type ToolCall = { id: string; name: string; args: unknown };                        // args parsed from JSON, not yet validated
+type AgentMessage =
+  | { role: 'user'; text: string; images: ImagePart[] }
+  | { role: 'assistant'; text: string; toolCalls: ToolCall[] }
+  | { role: 'tool'; toolCallId: string; text: string };
+type ToolSpec = { name: string; description: string; schema: z.ZodType };
+
 interface ModelClient {
-  structured<T>(ctx: CallCtx, args: { schema: z.ZodType<T>; schemaName: string; system: string; user: string; images?: { png: Buffer; detail: 'low' | 'high' }[] }): Promise<{ data: T; cost: CostEntry }>;
+  structured<T>(ctx: CallCtx, args: { schema: z.ZodType<T>; schemaName: string; system: string; user: string; images?: ImagePart[] }): Promise<{ data: T; cost: CostEntry }>;
   text(ctx: CallCtx, args: { system: string; user: string; onDelta?: (t: string) => void }): Promise<{ text: string; cost: CostEntry }>;
+  step(ctx: CallCtx, args: { system: string; messages: AgentMessage[]; tools: ToolSpec[] }): Promise<{ message: { text: string; toolCalls: ToolCall[] }; cost: CostEntry }>;
   embed(ctx: CallCtx, texts: string[]): Promise<{ vectors: number[][]; cost: CostEntry }>;
 }
 type ChatFactory = (tier: ModelsConfig['tiers'][keyof ModelsConfig['tiers']]) => BaseChatModel;
@@ -121,7 +132,11 @@ function createModelClient(opts: { config: ModelsConfig; trace: TraceSink; apiKe
 class RunBudget { constructor(capUsd: number); add(c: CostEntry): void; get totalUsd(): number; get exceeded(): boolean }
 class BudgetExceededError extends Error {}   class ModelOutputError extends Error {}   class ModelUnavailableError extends Error {}
 function costUsd(tier: TierConfig, usage: { input: number; cachedInput: number; output: number }): number;
-class FakeChatModel /* BaseChatModel */ { constructor(responses: (string | object | Error)[]) }   // returns queued outputs in order; records prompts
+
+// fake.ts
+class FakeToolTurn { constructor(calls: { name: string; args: unknown }[], text?: string) }   // text defaults to ''
+class FakeChatModel /* BaseChatModel */ { constructor(responses: (string | object | Error | FakeToolTurn)[]); readonly calls: BaseMessage[][] }
+// returns queued outputs in order; a FakeToolTurn becomes an AIMessage with tool_calls (ids 'call_1', 'call_2', …); records every prompt in `calls`
 
 interface PromptLoader { load(node: string): { version: string; text: string }; fill(text: string, vars: Record<string, string>): string }  // fill throws on a missing {{var}}
 function createPromptLoader(dir: string): PromptLoader;
@@ -130,22 +145,29 @@ function untrusted(text: string, label: string): string;   // '<untrusted_source
 interface TraceSink { write(projectId: string, runId: string, entry: TraceEntry): Promise<void> }
 type TraceEntry = { at: string; node: string; branch?: string; promptVersion: string; model: string; system: string; user: string; output: unknown;
   inputTokens: number; cachedInputTokens: number; outputTokens: number; usd: number; ms: number; error?: string; attempt: number };
-function fileTraceSink(store: Storage): TraceSink;   // appends to projects/<id>/runs/<runId>/trace.jsonl
+function fileTraceSink(store: Storage): TraceSink;   // appendProjectLine(projectId, `runs/${runId}/trace.jsonl`, entry)
 ```
 
-- `workspace/models.json`: tiers `strong`, `cheap`, `vision`, plus `embedding` with model names and per-million-token prices from OpenAI's pricing page, and `checkedAt`. `nodes` maps:
+- `workspace/models.json`: tiers `strong`, `cheap`, `vision`, plus `embedding`, with model names and per-million-token prices from OpenAI's pricing page, and `checkedAt`. The `cheap` model must accept image input (the agent sees screenshots). `nodes` maps:
   - `brief`, `facts`, `concepts`, `design`, `design_page`, `fix`, `fallback`, `restyle`, `split` → `strong`
-  - `route`, `edit_selection`, `edit_design`, `explain`, `claim_check` → `cheap`
+  - `chat_agent`, `claim_check` → `cheap`
   - `visual_review`, `library_import` → `vision`
-- `structured`:
+  - Remove the old `router`, `edit_selection` and `edit_design` entries.
+- All three call kinds share:
   1. Look up the tier from `config.nodes[ctx.node]`; an unknown node throws.
   2. If the budget is exceeded, throw `BudgetExceededError` before calling.
-  3. Use `ChatOpenAI({ model, timeout: 60000, maxRetries: 0 })` and `withStructuredOutput(schema, { name: schemaName, method: 'jsonSchema', strict: true, includeRaw: true })`. Images go in as `image_url` content parts with base64 PNG data URLs.
+  3. `ChatOpenAI({ model, timeout: 60000, maxRetries: 0 })`, plus `reasoningEffort` when the tier sets it. Images go in as `image_url` content parts with base64 PNG data URLs and the part's `detail`.
   4. Retry on 429, 5xx and timeouts: 2 retries, waiting 1000 ms and then 3000 ms. After that, throw `ModelUnavailableError`.
-  5. On a parse or validation failure: one repair call with the validation error appended to the user message. Then throw `ModelOutputError`.
-  6. Usage comes from `raw.usage_metadata` (`input_tokens`, `output_tokens`, `input_token_details.cache_read`).
-  7. Every attempt writes a trace entry; the final cost is added to the budget.
+  5. Usage comes from `usage_metadata` (`input_tokens`, `output_tokens`, `input_token_details.cache_read`).
+  6. Every attempt writes a trace entry. Images appear in `user` as `[image: <caption>, <detail>]`, never as bytes. The final cost is added to the budget.
+- `structured`: `withStructuredOutput(schema, { name: schemaName, method: 'jsonSchema', strict: true, includeRaw: true })`. On a parse or validation failure, one repair call with the validation error appended to the user message, then `ModelOutputError`.
+- `step`:
+  - `messages.ts` maps `AgentMessage` to LangChain messages (`HumanMessage` with text and image parts, `AIMessage` with `tool_calls`, `ToolMessage`).
+  - When `tools` is not empty, bind them with `bindTools(tools as structured tools from their Zod schemas, { strict: true, parallel_tool_calls: false })`. With an empty `tools` list, call the model without tools.
+  - Return the text content and the tool calls with their `args` as parsed JSON. The client does not validate tool args; the loop does (Task 6).
+  - Check the installed `@langchain/openai` version's types for the `bindTools` option names.
 - `costUsd = ((input − cached) × inputPerMTok + cached × cachedInputPerMTok + output × outputPerMTok) / 1e6`, rounded to 6 decimals.
+- `GET /api/projects/:id/runs/:runId/trace` returns the parsed `trace.jsonl` lines as an array (`[]` when missing).
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -157,136 +179,42 @@ test('429 twice then success: 3 attempts, waits 1000 and 3000 ms (fake timers)',
 test('three 429s -> ModelUnavailableError', ...);
 test('exceeded budget throws BudgetExceededError without calling the model', ...);
 test('unknown node name throws', ...);
+test('step returns tool calls from a FakeToolTurn with ids and parsed args', ...);
+test('step with an image sends an image_url part with the detail, and the trace shows "[image: p1, low]" not bytes', ...);
+test('step with an empty tools list makes a call without tools bound', ...);
+test('step maps assistant tool calls and tool results back into the next call in order', ...);
 expect(costUsd({ inputPerMTok: 2, cachedInputPerMTok: 0.5, outputPerMTok: 8 } as any, { input: 1_000_000, cachedInput: 500_000, output: 100_000 })).toBe(2.05);
+test('models.json parses with ModelsConfigSchema and maps chat_agent to cheap', ...);
 test('prompt loader parses version header and fill throws on missing var', ...);
 test('untrusted escapes a closing tag inside the text', ...);
 test('trace entries append one JSON object per line', ...);
 // live
 test('live: cheap tier returns a structured { ok: boolean } and cost > 0', ...);
+test('live: cheap tier step with one tool returns a tool call for "call the ping tool"', ...);
 ```
 
-- [ ] **Step 2–5:** Run (FAIL), implement, run (PASS), commit `"visual-builder: OpenAI model client with retries, costs, budget, prompts and traces"`.
+- [ ] **Step 2: Run** `npx vitest run packages/agent/src/models packages/agent/src/prompts packages/agent/src/trace` — Expected: FAIL (modules missing).
+- [ ] **Step 3: Implement** the files above.
+- [ ] **Step 4: Run** the same command — Expected: PASS. Then `npm run test:live -- client` — Expected: PASS.
+- [ ] **Step 5: Commit** `git add visual-builder && git commit -m "visual-builder: OpenAI model client with tool steps, retries, costs, budget, prompts and traces" -- visual-builder/`
 
 ---
 
-### Task 3: Chat endpoint, event stream and chat log
+### Task 3: Working draft and `apply_edit`
 
 **Files:**
-- Create: `packages/agent/src/chat/handleMessage.ts`, `events.ts`, `tools.ts` (registry), `chatLog.ts`, `runRegistry.ts`
-- Create: `apps/server/src/routes/chat.ts`
-- Test: `packages/agent/src/chat/handleMessage.test.ts`, `apps/server/src/routes/chat.test.ts`
-
-**Interfaces:**
-- Consumes: `Runtime`, `RunEvent` (spec 01 Task 4).
-- Produces:
-
-```ts
-interface EventSink { emit(e: RunEvent): void }
-type ChatInput = { projectId: string; message: string; selection: { nodeId: string; itemId?: string } | null; format: 'single' | 'carousel'; runId: string };
-type ToolContext = { rt: Runtime; input: ChatInput; sink: EventSink; budget: RunBudget; design: Design; instruction: string };
-type ChatTool = { name: ToolName; run(ctx: ToolContext): Promise<{ reply: string }> };
-type ToolName = 'generate' | 'edit_selection' | 'edit_design' | 'restyle' | 'explain' | 'export' | 'undo' | 'clarify';
-function registerTool(tool: ChatTool): void; function getTool(name: ToolName): ChatTool | undefined;
-function handleChatMessage(rt: Runtime, input: ChatInput, sink: EventSink): Promise<void>;
-interface RunRegistry { begin(projectId: string, runId: string, kind: 'chat' | 'generate'): boolean; end(projectId: string, runId: string): void; active(projectId: string): string | null }
-```
-
-- `POST /api/chat` `{ projectId, message, selection, format }`: if `runRegistry.active(projectId)` → 409 `{ error: 'busy', runId }`. Otherwise it creates `runId = 'r' + Date.now().toString(36) + '-' + 4 random chars` and streams with `streamSSE`, one SSE `data:` line of JSON per `RunEvent`.
-- The run continues if the client disconnects. Events are also appended to `runs/<runId>/events.jsonl` so the Debug panel can replay them.
-- `handleChatMessage`:
-  1. Append the user message to `chat.jsonl` (`{ role, text, at, runId }`).
-  2. Emit `step_started { node: 'route' }`; route (Task 4); emit `step_done`.
-  3. Run the tool.
-  4. Emit `message_delta` chunks with the reply and append the assistant message.
-  5. Emit `cost_update` and `done`.
-- Errors become `error` events with a friendly message (`ModelUnavailableError` → "The model did not respond; try again"; `BudgetExceededError` → "Cost cap reached for this request").
-- Unregistered tools reply "That isn't available yet in this prototype."
-
-- [ ] **Step 1: Write the failing tests**
-
-```ts
-test('stream emits step_started route, step_done, message_delta, cost_update, done in order', ...);
-test('second message while a run is active -> 409 busy', ...);
-test('client abort mid-stream: run completes and chat.jsonl has the assistant reply', ...);
-test('unregistered tool replies "That isn\'t available yet in this prototype."', ...);
-test('ModelUnavailableError becomes an error event with the friendly message', ...);
-```
-
-- [ ] **Step 2–5:** Run (FAIL), implement, run (PASS), commit `"visual-builder: chat endpoint with event stream, run registry and chat log"`.
-
----
-
-### Task 4: Router
-
-**Files:**
-- Create: `packages/schema/src/llm/route.ts`, `packages/agent/src/chat/router.ts`, `prompts/route.md`
-- Test: `packages/agent/src/chat/router.test.ts`, `router.live.test.ts`
-
-**Interfaces:**
-- Produces: `RouteLlm = { tool: ToolName; instruction: string; reply: string | null }` (strict; `reply` used only by `clarify`), and `route(rt, ctx: { message: string; selectionSummary: string | null; recentChat: { role: string; text: string }[]; hasContent: boolean; lastCheckSummary: string | null; runId: string; projectId: string }): Promise<RouteLlm>`.
-- Code shortcuts before the model:
-  - `/^\s*(undo|undo that|undo it)\s*[.!]?\s*$/i` → `undo`.
-  - An empty design (only an empty root on every page) with a message longer than 3 words → `generate`.
-- Prompt rules (written in `prompts/route.md`):
-  - a change to "this/it/the selected" with a selection → `edit_selection`
-  - a change to many parts ("all titles", "every page") → `edit_design`
-  - style mood words ("calmer", "more playful") → `restyle`
-  - questions about the design or checks → `explain`
-  - new ideas, notes or links → `generate`
-  - export requests → `export`
-  - otherwise `clarify` with one short question
-- The last 6 chat messages are included.
-
-- [ ] **Step 1: Write the failing tests** (FakeChatModel for the model path)
-
-```ts
-test('"undo that" routes to undo without a model call', ...);
-test('empty design and a long message routes to generate without a model call', ...);
-test('model output is returned as-is for other messages', ...);
-test('RouteLlm has no optional fields', () => expect(findOptionalFields(RouteLlm)).toEqual([]));
-// live: table of 12 messages with expected tools, at least 11/12 correct
-```
-
-- [ ] **Step 2–5:** Run (FAIL), implement, run (PASS), commit `"visual-builder: chat router"`.
-
----
-
-### Task 5: `explain` and `undo` tools
-
-**Files:**
-- Create: `packages/agent/src/tools/explain.ts`, `undo.ts`, `outline.ts`, `prompts/explain.md`
-- Test: `packages/agent/src/tools/explain.test.ts`, `undo.test.ts`, `outline.test.ts`
-
-**Interfaces:**
-- `outlineDesign(design: Design): string` is created here (rules in Task 8, which reuses it).
-- `explain` reads `checks/latest.json`, a compact design outline (`outlineDesign`) and the last trace's node, cost and time summary. It calls `models.text` on node `explain`, streaming `onDelta` into `message_delta` events. Answers cite part names and pixel numbers from the check report.
-- `undo` calls `store.undo`; with nothing to undo it replies "Nothing to undo." Otherwise it emits `ops_applied { result: { version, applied: [], skipped: [], entryId: null }, author: 'agent' }` so the canvas reloads, and replies "Restored version N."
-
-- [ ] **Step 1: Write the failing tests**
-
-```ts
-test('explain passes the failing check message into the prompt and streams the reply', ...);
-test('undo with history emits ops_applied and replies "Restored version 1."', ...);
-test('undo without history replies "Nothing to undo."', ...);
-```
-
-- [ ] **Step 2–5:** Run (FAIL), implement, run (PASS), commit `"visual-builder: explain and undo chat tools"`.
-
----
-
-### Task 6: Agent edit core: model ops, dry run, retry, commit
-
-**Files:**
-- Create: `packages/schema/src/llm/edit.ts`, `packages/agent/src/edit/toOperations.ts`, `dryRun.ts`, `applyAgentEdit.ts`
+- Create: `packages/schema/src/llm/edit.ts` (`LlmOp`, `ApplyEditArgs`)
+- Create: `packages/agent/src/edit/toOperations.ts`, `draft.ts`, `commit.ts`
+- Create: `packages/agent/src/tools/applyEdit.ts`, `packages/agent/src/tools/types.ts`
 - Create: `packages/ops/src/describe.ts` (in `@vb/ops` so the web app can use it too)
-- Test: `packages/agent/src/edit/toOperations.test.ts`, `applyAgentEdit.test.ts`, `packages/ops/src/describe.test.ts`
+- Test: `packages/agent/src/edit/toOperations.test.ts`, `draft.test.ts`, `commit.test.ts`, `packages/agent/src/tools/applyEdit.test.ts`, `packages/ops/src/describe.test.ts`
 
 **Interfaces:**
-- Consumes: `apply`, `applyBatch`, `validateBlockData`, `measureDesign`, `runLayoutChecks`.
+- Consumes: `apply`, `ApplyOutcome` (`@vb/ops`), `applyBatch` (`@vb/store`), `validateBlockData`, `measureDesign` (Task 1), `runLayoutChecks`, `Operation`, `SkippedOp`, `OpResult`, `CheckItem`.
 - Produces:
 
 ```ts
-// strict model schema
+// @vb/schema llm/edit.ts (strict)
 type LlmOp =
   | { op: 'set'; id: string; path: string; valueJson: string }
   | { op: 'setRuns'; id: string; runs: { text: string; mark: 'primary' | 'accent' | null; bold: boolean | null; italic: boolean | null }[] }
@@ -294,147 +222,407 @@ type LlmOp =
   | { op: 'move'; id: string; parentId: string; afterId: string | null }
   | { op: 'setToken'; name: string; value: string }
   | { op: 'blockItem'; id: string; path: string; action: 'add' | 'remove' | 'move'; itemId: string | null; itemJson: string | null; afterId: string | null };
-type LlmEditOutput = { summary: string; ops: LlmOp[] };
+type ApplyEditArgs = { summary: string; ops: LlmOp[] };
 
+// @vb/agent
 function toOperations(ops: LlmOp[]): { ops: Operation[]; invalid: { op: LlmOp; reason: string }[] };
-function dryRun(rt: Runtime, projectId: string, design: Design, ops: Operation[]):
-  Promise<{ outcome: ApplyOutcome; newErrors: CheckItem[]; pages: string[] }>;   // errors present after but not before, on pages touched
-function applyAgentEdit(rt: Runtime, args: { projectId: string; design: Design; attempt: (feedback: string | null) => Promise<LlmEditOutput>; label: string; runId: string; sink: EventSink }):
-  Promise<{ result: OpResult; remainingErrors: CheckItem[]; summary: string }>;
-// in @vb/ops
-function describeOp(op: Operation, design: Design): string;   // 'Set Headline font-size to 96px'
-function describeSkipped(s: SkippedOp, design: Design): string;   // 'Skipped: Headline text is hand-edited (locked)'
+class Draft {
+  constructor(rt: Runtime, projectId: string, base: Design);
+  readonly projectId: string;
+  get base(): Design; get design(): Design; get ops(): Operation[]; get changed(): boolean;
+  apply(ops: Operation[]): ApplyOutcome;                 // apply(this.design, ops, { author: 'agent', validateBlock: validateBlockData }); keeps only applied ops
+  newErrors(pageIds: string[]): Promise<CheckItem[]>;    // layout errors on these pages in `design` that are not in `base` (base results cached per page)
+  rebase(design: Design): void;                          // after undo_last_version; only allowed while !changed
+}
+function touchedPages(design: Design, ops: Operation[]): string[];   // pages holding any target node; every page for setToken
+function commitDraft(rt: Runtime, draft: Draft, args: { label: string }): Promise<OpResult | null>;   // null when no ops
+
+// tools/types.ts: shared by every agent tool (Tasks 4–7 and specs 05–06)
+interface EventSink { emit(e: RunEvent): void }
+type AgentToolName = 'read_design' | 'read_part' | 'check_layout' | 'screenshot' | 'apply_edit' | 'undo_last_version' | 'generate' | 'restyle' | 'export';
+type LoopState = { rt: Runtime; projectId: string; runId: string; message: string; format: 'single' | 'carousel'; draft: Draft; sink: EventSink; budget: RunBudget; screenshots: number; skipped: SkippedOp[] };
+type ToolOutput = { text: string; image: ImagePart | null; endTurn: boolean };
+type AgentTool<A> = { name: AgentToolName; description: string; schema: z.ZodType<A>; label(args: A, s: LoopState): string; run(args: A, s: LoopState): Promise<ToolOutput> };
+
+// tools/applyEdit.ts
+const applyEditTool: AgentTool<ApplyEditArgs>;   // label: 'Applying 1 change' / 'Applying {n} changes'
+
+// @vb/ops
+function describeOp(op: Operation, design: Design): string;        // 'Set Headline font-size to 96px'
+function describeSkipped(s: SkippedOp, design: Design): string;    // 'Skipped: Headline text is hand-edited (locked)'
 ```
 
-- `applyAgentEdit`:
-  1. `attempt(null)`, `toOperations`, `dryRun`.
-  2. If there are `newErrors`, call `attempt(feedback)` once, where `feedback` lists the error messages and the invalid ops, and dry-run again. The second attempt is used even if it still has errors (they go into `remainingErrors`).
-  3. Commit with `applyBatch(..., { baseVersion: design.version, author: 'agent', label })`. On a 409, reload the design and re-apply the same ops once.
-  4. Emit `ops_applied` with the result.
-- Pages touched: pages containing any op's target node, or every page for `setToken`.
+- `apply_edit` run:
+  1. `toOperations(args.ops)`, then `draft.apply(ops)`.
+  2. `newErrors(touchedPages(...))`.
+  3. Push skipped ops onto `state.skipped`.
+  4. Return text with four sections, each omitted when empty: `Applied:` (`describeOp` lines), `Skipped:` (`describeSkipped` lines), `Invalid:` (op JSON and reason), `New layout errors:` (check messages wrapped in `untrusted(…, 'checks')`).
+  5. `image: null`, `endTurn: false`.
+- `commitDraft`: `applyBatch(store, projectId, { baseVersion: draft.base.version, author: 'agent', ops: draft.ops, label }, { validateBlock })`. On 409, `new Draft(rt, projectId, latest)`, re-apply the same ops once and commit against the latest version. A second 409 throws. Afterwards the draft is based on the saved design with no pending ops, so a later `commitDraft` in the same message commits only newer edits (spec 06's `export` tool commits before exporting). Emits nothing (the caller emits `ops_applied`).
 
 - [ ] **Step 1: Write the failing tests**
 
 ```ts
 test('toOperations parses valueJson and reports bad JSON as invalid', ...);
-test('ops on unknown ids come back skipped missing; valid ops still commit', ...);
-test('locked field op is skipped and described as hand-edited', ...);
-test('first attempt adds an overflow -> second attempt called with the overflow message in feedback', ...);
-test('409 on commit reloads and re-applies once', ...);
+test('LlmOp and ApplyEditArgs have no optional fields', ...);
+test('draft.apply keeps applied ops only; base design is unchanged', ...);
+test('apply_edit with ops on unknown ids reports them under Skipped as missing; valid ops are applied', ...);
+test('apply_edit on a locked field reports "hand-edited (locked)" and records it in state.skipped', ...);
+test('apply_edit that makes a title overflow lists it under New layout errors; an overflow present before is not listed', ...);
+test('commitDraft with no ops returns null and writes no version', ...);
+test('commitDraft commits all ops of the message as one version with author agent and the label', ...);
+test('commitDraft on 409 reloads and re-applies once; a user lock added meanwhile makes that op skipped', ...);
 test('describeOp covers every op kind with the node name', ...);
-test('LlmEditOutput has no optional fields', ...);
 ```
 
-- [ ] **Step 2–5:** Run (FAIL), implement, run (PASS), commit `"visual-builder: agent edit core with dry run, retry and lock reporting"`.
+- [ ] **Step 2: Run** `npx vitest run packages/agent/src/edit packages/agent/src/tools packages/ops/src/describe.test.ts` — Expected: FAIL.
+- [ ] **Step 3: Implement** the files above.
+- [ ] **Step 4: Run** the same command — Expected: PASS.
+- [ ] **Step 5: Commit** `"visual-builder: working draft, apply_edit tool and single commit"`
 
 ---
 
-### Task 7: `edit_selection` tool
+### Task 4: Read tools, `check_layout`, `undo_last_version` and the tool registry
 
 **Files:**
-- Create: `packages/agent/src/tools/editSelection.ts`, `prompts/edit_selection.md`
-- Test: `packages/agent/src/tools/editSelection.test.ts`, `editSelection.live.test.ts`
+- Create: `packages/schema/src/llm/agentTools.ts` (argument schemas for every tool in this spec; `ApplyEditArgs` is re-exported from `edit.ts`)
+- Create: `packages/agent/src/tools/outline.ts`, `readDesign.ts`, `readPart.ts`, `checkLayout.ts`, `undoLastVersion.ts`, `registry.ts`
+- Test: `packages/agent/src/tools/outline.test.ts`, `readPart.test.ts`, `checkLayout.test.ts`, `undoLastVersion.test.ts`, `registry.test.ts`
 
 **Interfaces:**
-- Consumes: `applyAgentEdit` (Task 6).
-- Input to the model, in this order:
-  1. Fixed rules: allowed `set` paths, tokens only as `$name`, typeScale steps, brand voice.
-  2. The design token names.
-  3. The selected node subtree as JSON, with `locked` shown and each node capped at 8 KB.
-  4. The instruction.
-- No selection, or a selection id not found in the current design → reply "Select a part on the canvas first, then ask again." with no model call.
-- Selection with `itemId` → the subtree is the block node, and the prompt names the item.
-
-- [ ] **Step 1: Write the failing tests**
+- Consumes: `AgentTool`, `LoopState`, `ToolOutput`, `Draft` (Task 3), `measureDesign` (Task 1), `runLayoutChecks`, `untrusted` (Task 2), `store.undo`.
+- Produces:
 
 ```ts
-test('no selection replies with the select-first message and makes no model call', ...);
-test('deleted selection id behaves like no selection', ...);
-test('prompt contains the subtree JSON and lists locked fields', ...);
-// live: "make this bolder" on a selected headline sets font-weight >= 700 within 8 s and under $0.02
+// @vb/schema llm/agentTools.ts (strict, no optional fields)
+type ReadDesignArgs = {};
+type ReadPartArgs = { id: string };
+type CheckLayoutArgs = { pages: string[] };                                        // [] = every page
+type ScreenshotArgs = { pageId: string; detail: 'low' | 'high'; hideText: boolean };   // used by Task 5
+type UndoLastVersionArgs = {};
+
+function outlineDesign(design: Design): string;
+const readDesignTool: AgentTool<ReadDesignArgs>;             // label 'Reading the design'
+const readPartTool: AgentTool<ReadPartArgs>;                 // label 'Looking at {node name}'
+const checkLayoutTool: AgentTool<CheckLayoutArgs>;           // label 'Checking layout'
+const undoLastVersionTool: AgentTool<UndoLastVersionArgs>;   // label 'Restoring the previous version'
+function registerAgentTool(tool: AgentTool<any>): void;      // specs 05–06 register generate, restyle, export
+function agentTools(): AgentTool<any>[];                     // registration order
+function toolSpecs(tools: AgentTool<any>[]): ToolSpec[];
 ```
 
-- [ ] **Step 2–5:** Run (FAIL), implement, run (PASS), commit `"visual-builder: edit_selection tool"`.
-
----
-
-### Task 8: `edit_design` tool and design outline
-
-**Files:**
-- Create: `packages/agent/src/tools/editDesign.ts`, `prompts/edit_design.md`
-- Modify: `packages/agent/src/tools/outline.ts` (Task 5) if the rules below need more than Task 5 built
-- Test: `packages/agent/src/tools/outline.test.ts` (extend), `editDesign.test.ts`
-
-**Interfaces:**
-- Produces: `outlineDesign(design: Design): string`. Per page, it lists one line per text-bearing or named node: `n2 [title] "Headline" h1 72px $ink — "One key opens all your doors" (locked: runs)`, with text truncated to 120 characters. Block nodes show `block timeline/circles 4 items`. It never includes styles beyond size and colour.
-- `edit_design` sends the outline plus the instruction (node `edit_design`) and uses `applyAgentEdit`.
+- `outlineDesign`: per page a header line `page p1 (1 of 3)`, then one line per text-bearing or named node, e.g. `n2 [title] "Headline" h1 72px $ink — "One key opens all your doors" (locked: runs)`.
+  - Text is truncated to 120 characters.
+  - Block nodes show `block timeline/circles 4 items`.
+  - No styles beyond size and colour.
+- `read_design` returns `untrusted(outlineDesign(draft.design), 'design')`.
+- `read_part`:
+  - Returns the node subtree from the draft as JSON with each node's `locked` fields shown, inside `untrusted(…, 'part')`.
+  - A node whose own JSON (children excluded) is over 8 KB has strings longer than 200 characters cut to 200 plus `…`.
+  - An unknown id returns `Part <id> not found. Use read_design to see the ids.`
+- `check_layout`: `measureDesign` on the draft for the pages, then `runLayoutChecks`. Returns one line per item, `p1 error overflow n2 "Headline": <message>`, inside `untrusted(…, 'checks')`, or `No layout problems.` It does not write `checks/latest.json`, because that file describes the saved design.
+- `undo_last_version`:
+  - With `draft.changed`: returns `Refused: this message already changed the design; finish or ask the user to undo.`
+  - Otherwise: `store.undo`, then `draft.rebase(restored)`, and emit `ops_applied { result: { version, applied: [], skipped: [], entryId: null }, author: 'agent' }`. Returns `Restored version N.`
+  - With nothing to undo: `Nothing to undo.`
+- The registry starts with, in order: `read_design`, `read_part`, `check_layout`, `apply_edit`, `undo_last_version`. Task 5 inserts `screenshot` after `check_layout`. Each tool's `description` is one sentence saying when to use it.
 
 - [ ] **Step 1: Write the failing tests**
 
 ```ts
 test('outline lists every named and text node with id, role, size, colour and text', ...);
-test('outline marks locked fields', ...);
-test('edit_design passes the outline, applies ops and reports skipped locked nodes', ...);
+test('outline marks locked fields and summarises blocks', ...);
+test('read_part returns the subtree with locked fields; unknown id returns the not-found text', ...);
+test('read_design and read_part wrap design text in untrusted_source', ...);
+test('check_layout on the draft reports an overflow the draft introduced; with no problems says "No layout problems."', ...);
+test('undo_last_version restores, rebases the draft and emits ops_applied; refuses once the draft changed', ...);
+test('every tool argument schema has no optional fields', ...);
+test('agentTools() returns the five tools in registration order and toolSpecs keeps names and descriptions', ...);
 ```
 
-- [ ] **Step 2–5:** Run (FAIL), implement, run (PASS), commit `"visual-builder: edit_design tool and design outline"`.
+- [ ] **Step 2: Run** `npx vitest run packages/agent/src/tools` — Expected: FAIL.
+- [ ] **Step 3: Implement** the files above.
+- [ ] **Step 4: Run** the same command — Expected: PASS.
+- [ ] **Step 5: Commit** `"visual-builder: agent read tools, layout check, undo and tool registry"`
 
 ---
 
-### Task 9: Chat panel, change cards and Debug run view
+### Task 5: `screenshot` tool and image handling
+
+**Files:**
+- Create: `packages/agent/src/tools/screenshot.ts`, `packages/agent/src/agent/images.ts`
+- Modify: `packages/agent/src/tools/registry.ts` (register `screenshot` fourth)
+- Test: `packages/agent/src/tools/screenshot.test.ts`, `packages/agent/src/agent/images.test.ts`
+
+**Interfaces:**
+- Consumes: `Measurer.screenshot` (Task 1), `serverRenderCtx` (Task 1), `renderPage` (spec 02 Task 9), `ScreenshotArgs` (Task 4), `ImagePart`, `AgentMessage` (Task 2), `AGENT_MAX_SCREENSHOTS`, `AGENT_KEEP_IMAGES`.
+- Produces:
+
+```ts
+const screenshotTool: AgentTool<ScreenshotArgs>;   // label 'Looking at page {n}' (n = 1-based page position)
+function trimImages(messages: AgentMessage[], keep: number): AgentMessage[];
+```
+
+- `screenshot` run:
+  1. If `state.screenshots >= AGENT_MAX_SCREENSHOTS`, return `Screenshot limit reached for this message.` with `image: null`.
+  2. An unknown `pageId` returns `Page <id> not found.`
+  3. Otherwise render the draft page with `serverRenderCtx(rt, projectId, 'export')`, then call `measurer.screenshot(html, { hideText })`.
+  4. Save the PNG with `store.writeProjectFile(projectId, \`runs/${runId}/shots/${n}-${pageId}.png\`, png)`, where `n` is the 1-based screenshot count, and increment `state.screenshots`.
+  5. Return text `Screenshot of <pageId> attached below.` and `image: { png, detail, caption: pageId }`.
+- The loop (Task 6) delivers each image as a **user** message right after the tool results, because Chat Completions accepts images only in user messages. That message's text is `Screenshot of <pageId>:`.
+- `trimImages`: keeps the last `keep` images across all messages. Each older image is removed from its message and the message text gets ` [earlier screenshot of <caption> removed]`. It returns new arrays and never mutates the input.
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+test('screenshot renders the draft (not the saved design): a draft colour change shows in the PNG pixels', ...);
+test('screenshot saves runs/<runId>/shots/1-p1.png and returns the image with the requested detail', ...);
+test('fifth screenshot in one message returns the limit text and no image', ...);
+test('unknown pageId returns "Page x not found." and no image', ...);
+test('trimImages keeps the latest 2 images and replaces older ones with the removed note', ...);
+test('agentTools() has screenshot fourth, after check_layout', ...);
+```
+
+- [ ] **Step 2: Run** `npx vitest run packages/agent/src/tools/screenshot.test.ts packages/agent/src/agent/images.test.ts` — Expected: FAIL.
+- [ ] **Step 3: Implement** the files above.
+- [ ] **Step 4: Run** the same command — Expected: PASS.
+- [ ] **Step 5: Commit** `"visual-builder: screenshot tool with image limits"`
+
+---
+
+### Task 6: The agent loop
+
+**Files:**
+- Create: `packages/agent/src/agent/runAgent.ts`, `context.ts`, `prompts/chat_agent.md`
+- Modify: `packages/schema/src/run.ts` (step events gain `label: z.string().optional()`; new event `{ type: 'agent_note', text: string }`), `packages/schema/src/constants.ts` (`AGENT_MAX_STEPS`, `AGENT_MAX_SCREENSHOTS`, `AGENT_KEEP_IMAGES`)
+- Test: `packages/agent/src/agent/runAgent.test.ts`, `context.test.ts`, `runAgent.live.test.ts`
+
+**Interfaces:**
+- Consumes: `ModelClient.step`, `RunBudget`, `BudgetExceededError` (Task 2), `Draft`, `commitDraft`, `LoopState`, `AgentTool` (Task 3), `agentTools`, `toolSpecs` (Task 4), `trimImages` (Task 5), `describeOp`, `describeSkipped`.
+- Produces:
+
+```ts
+type AgentInput = {
+  projectId: string; runId: string; message: string; format: 'single' | 'carousel';
+  selection: { nodeId: string; itemId?: string } | null;    // already checked to exist (Task 7)
+  recentChat: { role: string; text: string }[];             // last 6
+  lastCheckSummary: string | null;
+  design: Design; sink: EventSink; budget: RunBudget;
+};
+type AgentResult = { reply: string; result: OpResult | null; stopped: 'done' | 'steps' | 'cost' | 'tool' };
+function runAgent(rt: Runtime, input: AgentInput): Promise<AgentResult>;
+function buildRequestMessage(input: AgentInput): string;    // context.ts
+```
+
+- `buildRequestMessage`, in this order:
+  - design token names
+  - the selection as `n2 [title] "Headline"` (with `item <itemId>` when set) or `none`
+  - the last check summary or `none`
+  - the recent chat
+  - the message, last
+
+  Design text inside it (part names, chat) goes through `untrusted()`.
+- `prompts/chat_agent.md` (version 1), fixed content only:
+  - role: an editor for one 1080×1350 design, working through tools
+  - tool-use rules: read before editing; one `apply_edit` may hold many ops; after a visual or layout change, take a `screenshot` (low detail unless checking fine detail) and fix what looks wrong before answering; for questions, answer without editing
+  - allowed `set` paths, tokens only as `$name`, typeScale steps, brand voice
+  - lock rule: "Locked fields are skipped. Tell the user which parts you left alone instead of retrying."
+  - "this/it" means the selection; with no selection and a request about "this", ask the user to select a part
+  - final answer: 1–3 sentences on what changed and anything left open; a question back to the user is a final answer
+- `runAgent` loop:
+  1. Create the `Draft` and `LoopState`. The messages start as `[{ role: 'user', text: buildRequestMessage(input), images: [] }]`. `steps = 0`.
+  2. Call `models.step({ node: 'chat_agent', promptVersion, budget, … }, { system, messages: trimImages(messages, AGENT_KEEP_IMAGES), tools: toolSpecs(agentTools()) })`.
+  3. Append the assistant message. If it has text and tool calls, emit `agent_note { text }`.
+  4. No tool calls: the text is the reply; go to step 7 with `stopped: 'done'`.
+  5. For each tool call in order:
+     - emit `step_started { node: name, label }`
+     - validate `args` with the tool's schema; invalid args → tool result `Invalid arguments: <first issue>`; an unknown name → `Unknown tool <name>.`
+     - otherwise `run`, then append the tool result
+     - emit `step_done { node, ms, usd }`
+     - `steps += 1`
+     - after the calls, append one user message per image returned (`Screenshot of <caption>:`)
+     - a tool output with `endTurn` → reply = its text, go to step 7 with `stopped: 'tool'`
+  6. If `steps >= AGENT_MAX_STEPS`: append the user text `Step limit reached. Reply to the user now: what you changed and what is still open.`, make one `step` call with `tools: []`, and use its text as the reply with `stopped: 'steps'`. Otherwise go to step 2.
+  7. `commitDraft(rt, draft, { label: first apply_edit summary or 'Chat edit' })`. When the result is not null, emit `ops_applied { result, author: 'agent' }`. Return.
+- A `BudgetExceededError` from any `step` call stops the loop with `stopped: 'cost'`. The draft is committed and code writes the reply: `I stopped because this request reached its cost cap.`, then `Done:` with `describeOp` lines for the committed ops, then `Still open:` with the draft's remaining new layout errors. Sections with no lines are left out.
+- Any other error (`ModelUnavailableError`, `ModelOutputError`, a throwing tool) propagates. Nothing is committed.
+
+- [ ] **Step 1: Write the failing tests** (FakeChatModel with `FakeToolTurn`)
+
+```ts
+test('read_design -> apply_edit -> screenshot -> text: one commit, events step_started/step_done per tool in order, ops_applied once', ...);
+test('the screenshot image arrives as a user message in the next model call', ...);
+test('text alongside tool calls is emitted as agent_note', ...);
+test('a model that calls tools forever stops after 8, gets one call with no tools, commits, stopped "steps"', ...);
+test('invalid tool args come back as "Invalid arguments: …" and the loop continues', ...);
+test('ops on a locked field: the reply comes from the model and the commit result lists the skipped op', ...);
+test('429 three times after an apply_edit: ModelUnavailableError propagates and no version is written', ...);
+test('budget exceeded mid-loop: draft committed, code-written reply starts "I stopped because this request reached its cost cap."', ...);
+test('a tool returning endTurn ends the loop with its text as the reply', ...);   // registered test tool
+test('a question with no edits commits nothing and returns result null', ...);
+test('buildRequestMessage puts the message last and the selection as n2 [title] "Headline"', ...);
+// live
+test('live: "make this bolder" with the headline selected sets font-weight >= 700 within 8 s and under $0.02', ...);
+test('live: "make the title stand out more" finishes within 8 tool calls and commits a change', ...);
+```
+
+- [ ] **Step 2: Run** `npx vitest run packages/agent/src/agent` — Expected: FAIL.
+- [ ] **Step 3: Implement** the files above.
+- [ ] **Step 4: Run** the same command — Expected: PASS. Then `npm run test:live -- runAgent` — Expected: PASS.
+- [ ] **Step 5: Commit** `"visual-builder: chat agent loop with tools, screenshots and limits"`
+
+---
+
+### Task 7: Chat endpoint, shortcuts, event stream and chat log
+
+**Files:**
+- Create: `packages/agent/src/chat/handleMessage.ts`, `shortcuts.ts`, `events.ts`, `chatLog.ts`, `runRegistry.ts`
+- Create: `apps/server/src/routes/chat.ts`
+- Modify: `apps/server/src/routes/runs.ts` (add `GET /api/projects/:id/runs/:runId/shots/:name`, PNG, name must match `^\d+-[\w-]+\.png$`)
+- Test: `packages/agent/src/chat/handleMessage.test.ts`, `shortcuts.test.ts`, `apps/server/src/routes/chat.test.ts`
+
+**Interfaces:**
+- Consumes: `Runtime`, `RunEvent` (spec 01 Task 4, extended in Task 6), `EventSink` (Task 3), `runAgent`, `AgentInput` (Task 6), `agentTools` (Task 4), `store.undo`.
+- Produces:
+
+```ts
+type ChatInput = { projectId: string; message: string; selection: { nodeId: string; itemId?: string } | null; format: 'single' | 'carousel'; runId: string };
+type Shortcut = { kind: 'undo' } | { kind: 'stale_selection' } | { kind: 'generate' } | null;
+function shortcut(input: ChatInput, design: Design): Shortcut;
+function handleChatMessage(rt: Runtime, input: ChatInput, sink: EventSink): Promise<void>;
+interface RunRegistry { begin(projectId: string, runId: string, kind: 'chat' | 'generate'): boolean; end(projectId: string, runId: string): void; active(projectId: string): string | null }
+```
+
+- `shortcut`, checked in this order:
+  1. `/^\s*(undo|undo that|undo it)\s*[.!]?\s*$/i` → `undo`.
+  2. A selection whose `nodeId` is not in the design → `stale_selection`.
+  3. An empty design (only an empty root on every page) with a message longer than 3 words → `generate`.
+  4. Otherwise `null`.
+- `POST /api/chat` `{ projectId, message, selection, format }`:
+  - If `runRegistry.active(projectId)` → 409 `{ error: 'busy', runId }`.
+  - Otherwise create `runId = 'r' + Date.now().toString(36) + '-' + 4 random chars` and stream with `streamSSE`, one SSE `data:` line of JSON per `RunEvent`.
+  - The run continues if the client disconnects. Events are also appended to `runs/<runId>/events.jsonl` so the Debug panel can replay them.
+- `handleChatMessage`:
+  1. Append the user message to `chat.jsonl` (`{ role, text, at, runId }`).
+  2. Run the shortcut, if any, with no model call:
+     - `undo` calls `store.undo` and emits `ops_applied` as `undo_last_version` does. The reply is `Restored version N.` or `Nothing to undo.`
+     - `stale_selection` replies `Select a part on the canvas first, then ask again.`
+     - `generate` runs the registered `generate` tool with a `LoopState` built from the input (its text is the reply), or replies `That isn't available yet in this prototype.` when none is registered.
+  3. Otherwise call `runAgent` with a `RunBudget(COST_CAP_USD[input.format === 'carousel' ? 'carousel' : 'single'])`, the last 6 chat messages, and the summary of `checks/latest.json` (or `null`).
+  4. Emit `message_delta` chunks with the reply and append the assistant message to `chat.jsonl`.
+  5. Emit `cost_update` and `done`.
+- Errors become `error` events with a friendly message, and the run still ends with `done`:
+  - `ModelUnavailableError` → "The model did not respond; try again"
+  - anything else → "Something went wrong; nothing was changed"
+- The registry entry ends in a `finally`.
+
+- [ ] **Step 1: Write the failing tests**
+
+```ts
+test('"undo that" restores the previous version with no model call', ...);
+test('a selection id missing from the design replies with the select-first message and makes no model call', ...);
+test('empty design and a long message without a generate tool replies "That isn\'t available yet in this prototype."', ...);
+test('stream emits agent step events, message_delta, cost_update, done in order', ...);
+test('second message while a run is active -> 409 busy', ...);
+test('client abort mid-stream: run completes, the version is saved and chat.jsonl has the assistant reply', ...);
+test('ModelUnavailableError becomes an error event with the friendly message, then done', ...);
+test('shots route serves a saved PNG and rejects "../x.png"', ...);
+```
+
+- [ ] **Step 2: Run** `npx vitest run packages/agent/src/chat apps/server/src/routes` — Expected: FAIL.
+- [ ] **Step 3: Implement** the files above.
+- [ ] **Step 4: Run** the same command — Expected: PASS.
+- [ ] **Step 5: Commit** `"visual-builder: chat endpoint with shortcuts, event stream, run registry and chat log"`
+
+---
+
+### Task 8: Chat panel, change cards and Debug run view
 
 **Files:**
 - Create: `apps/web/src/chat/ChatPanel.tsx`, `sse.ts`, `MessageList.tsx`, `StepList.tsx`, `ChangeCard.tsx`, `stepLabels.ts`
 - Create: `apps/web/src/debug/RunTab.tsx`
 - Modify: `apps/web/src/layout/ChatPanel.tsx`, `apps/web/src/debug/DebugPanel.tsx`
-- Test: `apps/web/src/chat/sse.test.ts`, `apps/web/e2e/chat.spec.ts` (server started with a fake model: `VB_FAKE_MODEL=fixtures/fake-edit.json` makes `createRuntime` use `FakeChatModel` with those responses)
+- Test: `apps/web/src/chat/sse.test.ts`, `apps/web/e2e/chat.spec.ts`. For the e2e test, the server starts with `VB_FAKE_MODEL=fixtures/fake-edit.json`, which makes `createRuntime` use `FakeChatModel`. Each JSON entry is either `{ "toolCalls": [...], "text": "..." }` (a `FakeToolTurn`) or a string (a final reply).
 
-**UI:** build the panel from shadcn AI Elements patterns (`npx shadcn@latest add -c apps/web …`): Chat for the scrolling message list, Message for each turn, Prompt Input for the composer (with Attachment for uploaded images), Reasoning/Task/Plan for the step list, Tool for applied ops, Suggestion for quick replies, Confirmation for interrupts. The patterns are fed our own `RunEvent`s from `postChat`, not the AI SDK's `useChat`. The canvas itself stays the renderer's sandboxed iframe: no Tailwind inside it.
+**UI:** build the panel from shadcn AI Elements patterns (`npx shadcn@latest add -c apps/web …`):
+- Chat for the scrolling message list, Message for each turn
+- Prompt Input for the composer (with Attachment for uploaded images)
+- Reasoning/Task/Plan for the step list
+- Tool for applied ops
+- Suggestion for quick replies
+- Confirmation for interrupts
+
+The patterns are fed our own `RunEvent`s from `postChat`, not the AI SDK's `useChat`. The canvas itself stays the renderer's sandboxed iframe: no Tailwind inside it.
 
 **Interfaces:**
 - Produces: `postChat(body, onEvent: (e: RunEvent) => void, signal?: AbortSignal): Promise<void>` (fetch + `ReadableStream`, parsing `data:` lines; `EventSource` cannot POST).
-- `stepLabels`: `route` → "Reading your message", `brief` → "Writing the brief", `facts` → "Checking the facts", `concepts` → "Thinking of three concepts", `design` → "Concept {branch} of 3", `check` → "Checking concept {branch}", `fix` → "Fixing concept {branch}", `convert` → "Making concept {branch} editable", `export` → "Exporting".
-- `ChangeCard` for `ops_applied` with author `agent`: a list of `describeOp` lines (from `@vb/ops`), skipped lines from `describeSkipped` in muted text, and an Undo button → `api.revertEntry(entryId)`.
+- Step list:
+  - An agent step shows its event `label` ("Reading the design", "Looking at page 2", "Applying 3 changes").
+  - `agent_note` text shows muted under the current step.
+  - `stepLabels` is the fallback for events without a label (generation nodes in spec 05): `brief` → "Writing the brief", `facts` → "Checking the facts", `concepts` → "Thinking of three concepts", `design` → "Concept {branch} of 3", `check` → "Checking concept {branch}", `fix` → "Fixing concept {branch}", `convert` → "Making concept {branch} editable", `export` → "Exporting".
+- `ChangeCard` for `ops_applied` with author `agent` and a non-null `entryId`:
+  - a list of `describeOp` lines (from `@vb/ops`)
+  - skipped lines from `describeSkipped`, in muted text
+  - an Undo button → `api.revertEntry(projectId, entryId)`, which reverts the whole message's change
 - The selection is sent with every message. On `ops_applied`, the store reloads the design.
-- `RunTab` in the Debug panel shows, for the last run: the events, the trace table (node, model, tokens, cost, ms, prompt version) from `/api/runs/:runId/trace`, and the total cost and time.
+- `RunTab` in the Debug panel shows, for the last run:
+  - the events
+  - the trace table (node, model, tokens, cost, ms, prompt version) from `/api/projects/:id/runs/:runId/trace`
+  - screenshot thumbnails from the `shots` route, in order
+  - the total cost and time
 
 - [ ] **Step 1: Write the failing tests**
 
 ```ts
 test('sse parser handles events split across chunks', ...);
-test('chat e2e with fake model: select headline, "make this bolder", change card lists the op; Undo reverts', ...);
-test('Debug run tab shows the trace row for edit_selection with cost', ...);
+test('chat e2e with fake model: select headline, "make this bolder", steps show "Reading the design" and "Applying 1 change", change card lists the op; Undo reverts', ...);
+test('Debug run tab shows one trace row per chat_agent step with cost, and the screenshot thumbnail', ...);
 ```
 
-- [ ] **Step 2–5:** Run (FAIL), implement, run (PASS), commit `"visual-builder: chat panel with streaming steps, change cards and run debug view"`.
+- [ ] **Step 2: Run** `npx vitest run apps/web/src/chat && npm run test:e2e -- chat` — Expected: FAIL.
+- [ ] **Step 3: Implement** the files above.
+- [ ] **Step 4: Run** the same commands — Expected: PASS.
+- [ ] **Step 5: Commit** `"visual-builder: chat panel with live agent steps, change cards and run debug view"`
 
 ---
 
-### Task 10: Scenario checks for this step
+### Task 9: Scenario checks and the architecture doc
 
 **Files:**
 - Create: `apps/server/test/scenarios/s11.test.ts` (fake model), `s11.live.test.ts`, `s15-chat.test.ts`
-- Test: those files
+- Modify: `docs/architecture.md`. The current lines say the chat agent picks one tool per message:
+  - Agent design: the "chat agent on top" bullet
+  - the Chat agent tools table
+  - the Framework decision row for the chat agent
+  - the Model routing line
+  - build step 4
+
+  Rewrite them to the loop, its tools, `chat_agent` on the cheap tier, and a plain loop for chat, with LangGraph for generation. Link the design doc.
+- Test: those scenario files
 
 - [ ] **Step 1: Write the tests**
 
 ```ts
 test('S11: hand-edited title is unchanged after "make all text punchier"; the card lists it as skipped', async () => {
-  // user setRuns on n2 (auto-locks runs); fake model returns setRuns for n2 and n7; n2 skipped locked, n7 applied
+  // user setRuns on n2 (auto-locks runs); fake model: read_design, then apply_edit with setRuns for n2 and n7, then a reply
+  // n2 skipped locked, n7 applied, one version
 });
 test('S11 live: same flow with the real cheap model', ...);
 test('S15 (chat part): runs containing "<script>alert(1)</script>" render escaped; Debug JSON with a <script> tag node is rejected (tag not allowed)', ...);
 ```
 
-- [ ] **Step 2: Run**
-
-Run: `npx vitest run apps/server/test/scenarios && npm run test:live -- s11`
-Expected: PASS.
-
-- [ ] **Step 3: Commit** — `git add visual-builder && git commit -m "visual-builder: step 4 scenario tests" -- visual-builder/`
+- [ ] **Step 2: Run** `npx vitest run apps/server/test/scenarios && npm run test:live -- s11` — Expected: PASS.
+- [ ] **Step 3: Update** `docs/architecture.md` as listed above.
+- [ ] **Step 4: Run** `npm test && npm run typecheck` — Expected: PASS.
+- [ ] **Step 5: Commit** — `git add visual-builder && git commit -m "visual-builder: step 4 scenario tests and chat agent loop in the architecture doc" -- visual-builder/`
 
 ---
 
 ## Done when
 
-In the app, selecting a part and typing "make this bolder" applies a change card with Undo in under 8 seconds; hand-edited fields are skipped and reported; every model call appears in the Debug run view with tokens, cost and time; `npm test`, `npm run typecheck` and the S11 tests pass.
+In the app:
+- Selecting a part and typing "make this bolder" applies a change card with Undo in under 8 seconds.
+- "Make the title stand out more" shows the agent reading, editing and looking at a screenshot before it answers.
+- Hand-edited fields are skipped and reported.
+- Every model call and screenshot appears in the Debug run view with tokens, cost and time.
+- `npm test`, `npm run typecheck` and the S11 tests pass.
