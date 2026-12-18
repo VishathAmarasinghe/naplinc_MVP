@@ -11,4 +11,5 @@ export * from './scenario.ts';
 export * from './measurement.ts';
 export * from './models.ts';
 export * from './llm/strict.ts';
+export * from './llm/agentTools.ts';
 export * from './llm/edit.ts';

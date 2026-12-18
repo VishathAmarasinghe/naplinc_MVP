@@ -1,0 +1,26 @@
+import type { ToolSpec } from '../models/client.ts';
+import { applyEditTool } from './applyEdit.ts';
+import { checkLayoutTool } from './checkLayout.ts';
+import { readDesignTool } from './readDesign.ts';
+import { readPartTool } from './readPart.ts';
+import type { AgentTool } from './types.ts';
+import { undoLastVersionTool } from './undoLastVersion.ts';
+
+/** The tools every chat message gets, in the order the model sees them. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const BUILTIN: AgentTool<any>[] = [readDesignTool, readPartTool, checkLayoutTool, applyEditTool, undoLastVersionTool];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const extra = new Map<string, AgentTool<any>>();
+
+/** Specs 05–06 register generate, restyle and export here. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function registerAgentTool(tool: AgentTool<any>): void { extra.set(tool.name, tool); }
+export function unregisterAgentTool(name: string): void { extra.delete(name); }
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function agentTools(): AgentTool<any>[] { return [...BUILTIN, ...extra.values()]; }
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function toolSpecs(tools: AgentTool<any>[]): ToolSpec[] {
+  return tools.map((t) => ({ name: t.name, description: t.description, schema: t.schema }));
+}
