@@ -44,4 +44,5 @@ export const api = {
   listOps: (id: string) => request<OpsLogEntry[]>('GET', `${p(id)}/ops`),
   revertEntry: (id: string, entryId: string) => request<OpsResponse>('POST', `${p(id)}/ops/${encodeURIComponent(entryId)}/revert`),
   getBrand: () => request<BrandKit>('GET', '/api/brand'),
+  iconSvgs: (names: string[]) => request<Record<string, string>>('GET', `/api/icons/svg?names=${names.map(encodeURIComponent).join(',')}`),
 };

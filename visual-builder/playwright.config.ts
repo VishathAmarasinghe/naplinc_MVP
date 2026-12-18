@@ -12,8 +12,8 @@ export default defineConfig({
   use: { baseURL: `http://127.0.0.1:${ports.web}`, trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    // A fresh workspace each run, holding copies of the brand kit and model routing.
-    command: `rm -rf ${workspace} && mkdir -p ${workspace} && cp workspace/brand.json workspace/models.json ${workspace}/ && npm run dev:e2e`,
+    // A fresh workspace each run: copies of the brand kit and model routing, plus synced icons and fonts.
+    command: `rm -rf ${workspace} && mkdir -p ${workspace} && cp workspace/brand.json workspace/models.json ${workspace}/ && VB_WORKSPACE=${workspace} npm run sync-assets && npm run dev:e2e`,
     url: `http://127.0.0.1:${ports.web}`,
     env: { VB_WORKSPACE: workspace, VB_PORT: ports.server, VB_WEB_PORT: ports.web },
     reuseExistingServer: false,
