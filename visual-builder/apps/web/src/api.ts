@@ -53,5 +53,6 @@ export const api = {
     return data as Asset;
   },
   getBrand: () => request<BrandKit>('GET', '/api/brand'),
+  searchIcons: (q: string, limit = 24) => request<{ name: string; score: number }[]>('GET', `/api/icons/search?q=${encodeURIComponent(q)}&limit=${limit}`),
   iconSvgs: (names: string[]) => request<Record<string, string>>('GET', `/api/icons/svg?names=${names.map(encodeURIComponent).join(',')}`),
 };

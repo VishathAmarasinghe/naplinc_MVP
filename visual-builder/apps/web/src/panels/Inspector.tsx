@@ -2,6 +2,9 @@ import { allocId, findNode, isElement } from '@vb/ops';
 import type { Asset, ImageNode } from '@vb/schema';
 import { useProject } from '../state/projectStore.ts';
 import { BackgroundPanel } from './BackgroundPanel.tsx';
+import { BlockPanel } from './BlockPanel.tsx';
+import { IconPicker } from './IconPicker.tsx';
+import { PanelTitle } from './controls.tsx';
 import { ImagePanel } from './ImagePanel.tsx';
 import { StylePanel } from './StylePanel.tsx';
 import { ThemePanel } from './ThemePanel.tsx';
@@ -34,6 +37,17 @@ export function Inspector() {
       <UploadButton label="Add image" variant="secondary" onUploaded={addImage} />
       {node && !isRoot && !selection?.itemId && isElement(node) && <StylePanel nodeId={node.id} />}
       {node && type === 'image' && <ImagePanel nodeId={node.id} />}
+      {node && type === 'block' && <BlockPanel nodeId={node.id} itemId={selection?.itemId} />}
+      {node && type === 'icon' && (
+        <section aria-label="Icon" className="space-y-2">
+          <PanelTitle>Icon</PanelTitle>
+          <IconPicker
+            label="Icon"
+            value={(node as { icon: string }).icon}
+            onPick={(name) => void useProject.getState().applyOps([{ op: 'set', id: node.id, path: 'icon', value: name }], 'Icon')}
+          />
+        </section>
+      )}
       {(!node || isRoot) && (
         <>
           <BackgroundPanel pageId={pageId} />

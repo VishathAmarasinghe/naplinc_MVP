@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { CanvasPanel } from './layout/CanvasPanel.tsx';
 import { ChatPanel } from './layout/ChatPanel.tsx';
 import { TopBar } from './layout/TopBar.tsx';
@@ -23,6 +24,7 @@ export function App() {
   }, [message, showToast]);
 
   return (
+    <TooltipProvider>
     <div className="flex h-screen flex-col bg-muted/40 text-foreground">
       <TopBar />
       <main className="flex min-h-0 flex-1">
@@ -31,5 +33,6 @@ export function App() {
       </main>
       <Toaster position="bottom-center" />
     </div>
+    </TooltipProvider>
   );
 }

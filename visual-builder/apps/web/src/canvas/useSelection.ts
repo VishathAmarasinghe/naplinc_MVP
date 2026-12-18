@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
-import type { Design } from '@vb/schema';
+import { findNode } from '@vb/ops';
+import type { BlockNode, Design } from '@vb/schema';
+import { canRemove, listOfItem } from '../panels/blockOps.ts';
 import { useProject } from '../state/projectStore.ts';
 import { arrowMove } from './reorder.ts';
 import { selectOnClick, selectOnDoubleClick, selectParent, type Hit, type Selection } from './selection.ts';
@@ -15,7 +17,16 @@ export const isPageRoot = (design: Design, sel: Selection) => sel !== null && !s
 
 export function deleteSelection(): void {
   const { design, selection, applyOps, select } = useProject.getState();
-  if (!design || !selection || selection.itemId || isPageRoot(design, selection)) return;
+  if (!design || !selection || isPageRoot(design, selection)) return;
+  if (selection.itemId) {
+    // A block item is removed from its list, within the list's minimum.
+    const block = findNode(design, selection.nodeId)?.node as BlockNode | undefined;
+    const at = block ? listOfItem(block, selection.itemId) : null;
+    if (!block || !at || !canRemove(block, at.path)) return;
+    select({ nodeId: selection.nodeId });
+    void applyOps([{ op: 'blockItem', id: block.id, path: at.path, action: 'remove', itemId: selection.itemId }], 'Remove item');
+    return;
+  }
   select(null);
   void applyOps([{ op: 'delete', id: selection.nodeId }], 'Delete');
 }

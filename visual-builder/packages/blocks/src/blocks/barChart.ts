@@ -7,6 +7,8 @@ const schema = z.object({ items: list(item, 2, 8), unit: text(6), caption: text(
 type Data = z.infer<typeof schema>;
 
 const PLOT_H = 420;
+/** Tallest bar: the plot height less room for the value label above it. */
+const BAR_MAX = 360;
 
 export const barChart: BlockDef<Data> = {
   name: 'barChart',
@@ -40,7 +42,7 @@ export const barChart: BlockDef<Data> = {
       plot = data.items.map((it, i) => `<div${itemAttr(it.id)}${style('flex:1;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0', `font-size:${size}px`)}>`
         + `<div${style(`height:${PLOT_H}px`, 'width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px')}>`
         + `<span${style('font-weight:700')}>${value(it.value)}</span>`
-        + `<div${style(`height:${pct(it.value, max)}%`, 'width:100%;max-width:120px;border-radius:8px 8px 0 0', `background:${color(i)}`)}></div></div>`
+        + `<div${style(`height:${Math.round((pct(it.value, max) / 100) * BAR_MAX)}px;flex:none`, 'width:100%;max-width:120px;border-radius:8px 8px 0 0', `background:${color(i)}`)}></div></div>`
         + `<span${fieldAttr(`items.${i}.label`)}>${esc(it.label)}</span></div>`).join('');
       plot = `<div${style('display:flex;align-items:flex-end;gap:24px;width:100%')}>${plot}</div>`;
     }

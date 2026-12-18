@@ -41,8 +41,10 @@ describe('sequence blocks', () => {
   test('barChart vertical heights proportional', () => {
     const data = { items: [{ id: 'b1', label: 'A', value: 25 }, { id: 'b2', label: 'B', value: 100 }], unit: 'k', caption: null };
     const html = getBlock('barChart').render(data, 'vertical', env());
-    expect(html).toContain('height:25%');
-    expect(html).toContain('height:100%');
+    // Bars are sized in px in a 360px area that leaves room for the value label, and never shrink:
+    // the tallest bar keeps its full height, so heights stay proportional on the page.
+    expect(html).toContain('height:90px;flex:none');
+    expect(html).toContain('height:360px;flex:none');
     expect(html).toContain('25k');
     const h = getBlock('barChart').render(data, 'horizontal', env());
     expect(h).toContain('width:25%');
