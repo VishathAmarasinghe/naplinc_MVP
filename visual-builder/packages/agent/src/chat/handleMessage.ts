@@ -1,0 +1,74 @@
+import { COST_CAP_USD } from '@vb/schema';
+import { runAgent } from '../agent/runAgent.ts';
+import { Draft } from '../edit/draft.ts';
+import { ModelUnavailableError, RunBudget } from '../models/budget.ts';
+import type { Runtime } from '../runtime.ts';
+import { agentTools } from '../tools/registry.ts';
+import type { EventSink, LoopState } from '../tools/types.ts';
+import { appendChat, readChat } from './chatLog.ts';
+import { shortcut, type ChatInput } from './shortcuts.ts';
+
+export type { ChatInput } from './shortcuts.ts';
+
+const SELECT_FIRST = 'Select a part on the canvas first, then ask again.';
+const NOT_YET = "That isn't available yet in this prototype.";
+
+async function lastCheckSummary(rt: Runtime, projectId: string): Promise<string | null> {
+  const buf = await rt.store.readProjectFile(projectId, 'checks/latest.json');
+  if (!buf) return null;
+  try {
+    const report = JSON.parse(buf.toString('utf8')) as { pages?: { pageId: string; items: { severity: string; message: string }[] }[] };
+    const items = (report.pages ?? []).flatMap((p) => p.items.map((i) => ({ ...i, pageId: p.pageId })));
+    if (!items.length) return 'No layout problems.';
+    const errors = items.filter((i) => i.severity === 'error').length;
+    return `${errors} errors, ${items.length - errors} warnings. ` + items.slice(0, 5).map((i) => `${i.pageId}: ${i.message}`).join('; ');
+  } catch {
+    return null;
+  }
+}
+
+/** Split a reply into small chunks for message_delta events. */
+const chunks = (text: string) => text.match(/[\s\S]{1,80}(\s|$)|[\s\S]{1,80}/g) ?? [text];
+
+/** One chat message: shortcuts or the agent loop, then the reply, cost and done. Errors become a friendly error event. */
+export async function handleChatMessage(rt: Runtime, input: ChatInput, sink: EventSink): Promise<void> {
+  const budget = new RunBudget(COST_CAP_USD[input.format === 'carousel' ? 'carousel' : 'single']);
+  try {
+    const recentChat = (await readChat(rt.store, input.projectId)).slice(-6).map((m) => ({ role: m.role, text: m.text }));
+    await appendChat(rt.store, input.projectId, { role: 'user', text: input.message, runId: input.runId });
+    const design = await rt.store.loadDesign(input.projectId);
+    const cut = shortcut(input, design);
+    let reply: string;
+    if (cut?.kind === 'undo') {
+      const restored = await rt.store.undo(input.projectId);
+      if (restored) sink.emit({ type: 'ops_applied', result: { version: restored.meta.head, applied: [], skipped: [], entryId: null }, author: 'agent' });
+      reply = restored ? `Restored version ${restored.meta.head}.` : 'Nothing to undo.';
+    } else if (cut?.kind === 'stale_selection') {
+      reply = SELECT_FIRST;
+    } else if (cut?.kind === 'generate') {
+      const tool = agentTools().find((t) => t.name === 'generate');
+      if (!tool) reply = NOT_YET;
+      else {
+        const state: LoopState = {
+          rt, projectId: input.projectId, runId: input.runId, message: input.message, format: input.format,
+          draft: new Draft(rt, input.projectId, design), sink, budget, screenshots: 0, skipped: [],
+        };
+        reply = (await tool.run(tool.schema.parse({}), state)).text;
+      }
+    } else {
+      const r = await runAgent(rt, {
+        projectId: input.projectId, runId: input.runId, message: input.message, format: input.format, selection: input.selection,
+        recentChat, lastCheckSummary: await lastCheckSummary(rt, input.projectId), design, sink, budget,
+      });
+      reply = r.reply;
+    }
+    for (const text of chunks(reply)) sink.emit({ type: 'message_delta', text });
+    await appendChat(rt.store, input.projectId, { role: 'assistant', text: reply, runId: input.runId });
+  } catch (err) {
+    const unavailable = err instanceof ModelUnavailableError;
+    if (!unavailable) console.error('[chat]', err);
+    sink.emit({ type: 'error', error: { node: 'chat', message: unavailable ? 'The model did not respond; try again' : 'Something went wrong; nothing was changed', retryable: unavailable } });
+  }
+  sink.emit({ type: 'cost_update', totalUsd: budget.totalUsd });
+  sink.emit({ type: 'done' });
+}

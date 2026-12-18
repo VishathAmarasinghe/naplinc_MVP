@@ -19,3 +19,8 @@ export { agentTools, registerAgentTool, unregisterAgentTool, toolSpecs } from '.
 export { trimImages } from './agent/images.ts';
 export { runAgent, type AgentInput, type AgentResult } from './agent/runAgent.ts';
 export { buildRequestMessage } from './agent/context.ts';
+export { handleChatMessage, type ChatInput } from './chat/handleMessage.ts';
+export { shortcut, type Shortcut } from './chat/shortcuts.ts';
+export { appendChat, readChat, type ChatEntry } from './chat/chatLog.ts';
+export { createRunRegistry, newRunId, type RunRegistry } from './chat/runRegistry.ts';
+export { recordingSink } from './chat/events.ts';

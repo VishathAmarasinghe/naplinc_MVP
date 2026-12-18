@@ -1,0 +1,67 @@
+import { afterAll, expect, test } from 'vitest';
+import brandJson from '../../../../workspace/brand.json' with { type: 'json' };
+import { FakeToolTurn, readChat, type FakeResponse } from '@vb/agent';
+import { loadBrand, type RunEvent } from '@vb/schema';
+import { closeSharedMeasurer, testEnv, type TestEnv } from '../../../../packages/agent/test/helpers.ts';
+import { createApp } from '../app.ts';
+
+afterAll(closeSharedMeasurer);
+
+const withApp = async (responses: FakeResponse[], fn: (env: TestEnv, app: ReturnType<typeof createApp>) => Promise<void>) => {
+  const env = await testEnv({ responses });
+  try { await fn(env, createApp({ store: env.rt.store, brand: loadBrand(brandJson), runtime: env.rt })); } finally { await env.cleanup(); }
+};
+const post = (app: ReturnType<typeof createApp>, body: unknown, signal?: AbortSignal) =>
+  app.request('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal });
+const parseSse = (text: string): RunEvent[] => text.split('\n').filter((l) => l.startsWith('data:')).map((l) => JSON.parse(l.slice(5)));
+const waitFor = async (check: () => Promise<boolean>, ms = 10000) => {
+  const end = Date.now() + ms;
+  while (Date.now() < end) { if (await check()) return; await new Promise((r) => setTimeout(r, 50)); }
+  throw new Error('timed out');
+};
+
+test('POST /api/chat streams RunEvents as SSE data lines ending with done', () => withApp(['Hello! Select a part to edit.'], async (env, app) => {
+  const res = await post(app, { projectId: env.projectId, message: 'hi', selection: null, format: 'carousel' });
+  expect(res.status).toBe(200);
+  expect(res.headers.get('content-type')).toContain('text/event-stream');
+  const events = parseSse(await res.text());
+  expect(events.map((e) => e.type)).toEqual(['message_delta', 'cost_update', 'done']);
+  const runId = (await readChat(env.rt.store, env.projectId))[0]!.runId;
+  expect(runId).toMatch(/^r[0-9a-z]+-[0-9a-z]{4}$/);
+  const log = (await env.rt.store.readProjectFile(env.projectId, `runs/${runId}/events.jsonl`))!.toString('utf8').trim().split('\n');
+  expect(log.map((l) => JSON.parse(l).type)).toEqual(['message_delta', 'cost_update', 'done']);
+}));
+
+test('second message while a run is active -> 409 busy', () => withApp([new FakeToolTurn([{ name: 'read_design', args: {} }]), 'done'], async (env, app) => {
+  const first = post(app, { projectId: env.projectId, message: 'look at it', selection: null, format: 'carousel' });
+  await waitFor(async () => env.fake.calls.length > 0);
+  const second = await post(app, { projectId: env.projectId, message: 'again', selection: null, format: 'carousel' });
+  expect(second.status).toBe(409);
+  expect(await second.json()).toMatchObject({ error: 'busy' });
+  await (await first).text();
+}));
+
+test('client abort mid-stream: run completes, the version is saved and chat.jsonl has the assistant reply', () => withApp([
+  new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Bolder', ops: [{ op: 'set', id: 'n2', path: 'style.font-weight', valueJson: '"800"' }] } }]),
+  new FakeToolTurn([{ name: 'check_layout', args: { pages: [] } }]),
+  'Made it bolder.',
+], async (env, app) => {
+  const ac = new AbortController();
+  const res = await post(app, { projectId: env.projectId, message: 'make this bolder', selection: { nodeId: 'n2' }, format: 'carousel' }, ac.signal);
+  const reader = res.body!.getReader();
+  await reader.read();
+  ac.abort();
+  await reader.cancel().catch(() => {});
+  await waitFor(async () => (await readChat(env.rt.store, env.projectId)).some((m) => m.role === 'assistant'));
+  expect((await readChat(env.rt.store, env.projectId)).at(-1)!.text).toBe('Made it bolder.');
+  expect((await env.rt.store.listVersions(env.projectId)).length).toBe(2);
+}), 30000);
+
+test('shots route serves a saved PNG and rejects "../x.png"', () => withApp([], async (env, app) => {
+  await env.rt.store.writeProjectFile(env.projectId, 'runs/r1/shots/1-p1.png', Buffer.from([137, 80, 78, 71]));
+  const ok = await app.request(`/api/projects/${env.projectId}/runs/r1/shots/1-p1.png`);
+  expect(ok.status).toBe(200);
+  expect(ok.headers.get('content-type')).toBe('image/png');
+  expect((await app.request(`/api/projects/${env.projectId}/runs/r1/shots/..%2Fx.png`)).status).toBe(400);
+  expect((await app.request(`/api/projects/${env.projectId}/runs/r1/shots/2-p9.png`)).status).toBe(404);
+}));

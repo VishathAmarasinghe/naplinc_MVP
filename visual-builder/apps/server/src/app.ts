@@ -8,6 +8,7 @@ import type { BrandKit } from '@vb/schema';
 import { NotFoundError, PathError, type Storage } from '@vb/store';
 import { assetRoutes } from './routes/assets.ts';
 import { brandRoutes } from './routes/brand.ts';
+import { chatRoutes } from './routes/chat.ts';
 import { checkRoutes } from './routes/check.ts';
 import { fileRoutes } from './routes/files.ts';
 import { iconRoutes } from './routes/icons.ts';
@@ -25,7 +26,10 @@ export function createApp(input: AppDeps): Hono {
   app.route('/api/projects', projectRoutes(deps));
   app.route('/api/projects', assetRoutes(deps));
   app.route('/api/projects', runRoutes(deps.store));
-  if (deps.runtime) app.route('/api/projects', checkRoutes(deps.runtime));
+  if (deps.runtime) {
+    app.route('/api/projects', checkRoutes(deps.runtime));
+    app.route('/api', chatRoutes(deps.runtime));
+  }
   app.route('/api/brand', brandRoutes(deps));
   app.route('/api/icons', iconRoutes(deps.icons ?? emptyIconIndex));
   app.route('/files', fileRoutes(deps));

@@ -8,13 +8,27 @@ export function assertRunId(runId: string): void {
   if (!RUN_ID.test(runId)) throw new PathError(`invalid run id "${runId}"`);
 }
 
-/** Run records: GET /:id/runs/:runId/trace. */
+const SHOT = /^\d+-[\w-]+\.png$/;
+
+/** Run records: GET /:id/runs/:runId/trace and the agent's screenshots /:id/runs/:runId/shots/:name. */
 export function runRoutes(store: Storage): Hono {
-  return new Hono().get('/:id/runs/:runId/trace', async (c) => {
-    const id = c.req.param('id');
-    const runId = c.req.param('runId');
-    assertProjectId(id);
-    assertRunId(runId);
-    return c.json(await readTrace(store, id, runId));
-  });
+  return new Hono()
+    .get('/:id/runs/:runId/trace', async (c) => {
+      const id = c.req.param('id');
+      const runId = c.req.param('runId');
+      assertProjectId(id);
+      assertRunId(runId);
+      return c.json(await readTrace(store, id, runId));
+    })
+    .get('/:id/runs/:runId/shots/:name', async (c) => {
+      const id = c.req.param('id');
+      const runId = c.req.param('runId');
+      const name = c.req.param('name');
+      assertProjectId(id);
+      assertRunId(runId);
+      if (!SHOT.test(name)) throw new PathError(`invalid screenshot name "${name}"`);
+      const buf = await store.readProjectFile(id, `runs/${runId}/shots/${name}`);
+      if (!buf) return c.json({ error: 'not_found' }, 404);
+      return c.body(new Uint8Array(buf), 200, { 'content-type': 'image/png', 'x-content-type-options': 'nosniff', 'cache-control': 'no-cache' });
+    });
 }
