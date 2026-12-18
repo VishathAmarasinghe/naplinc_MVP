@@ -19,7 +19,7 @@ describe('element nodes', () => {
   test('headline with accent run', () => {
     const h1 = { ...(kids[0] as ElementNode) };
     delete h1.style;
-    expect(renderNode(h1, env)).toBe('<h1 data-vb-id="n2" data-name="Headline" data-role="title"><span>One key opens</span><span data-mark="accent" style="color:var(--accent)">all your doors</span></h1>');
+    expect(renderNode(h1, env)).toBe('<h1 data-vb-id="n2" data-name="Headline" data-role="title"><span>One key opens </span><span data-mark="accent" style="color:var(--accent)">all your doors</span></h1>');
   });
 
   test('style is emitted with tokens resolved', () => {

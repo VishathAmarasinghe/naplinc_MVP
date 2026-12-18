@@ -68,7 +68,7 @@ test('double-click a selected title to type; Enter saves and locks the runs; Esc
   await expect(page.getByText('version 2')).toBeVisible();
   const saved = await (await request.get(`/api/projects/${meta.id}`)).json();
   const n2 = saved.design.pages[0].root.children[0];
-  expect(n2.runs).toEqual([{ text: 'One key opens' }, { text: 'all your doors ', mark: 'accent' }, { text: 'today', mark: 'primary' }]);
+  expect(n2.runs).toEqual([{ text: 'One key opens ' }, { text: 'all your doors ', mark: 'accent' }, { text: 'today', mark: 'primary' }]);
   expect(n2.locked).toContain('runs');
   await expect(frame(page).locator('[data-vb-id="n2"] [data-mark="primary"]')).toHaveText('today');
 

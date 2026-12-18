@@ -139,7 +139,7 @@ describe('commitText', () => {
   });
 
   test('unchanged text sends nothing', async () => {
-    await commitText('n2', [{ text: 'One key opens' }, { text: 'all your doors', mark: 'accent' }]);
+    await commitText('n2', [{ text: 'One key opens ' }, { text: 'all your doors', mark: 'accent' }]);
     expect(sent).toEqual([]);
   });
 });

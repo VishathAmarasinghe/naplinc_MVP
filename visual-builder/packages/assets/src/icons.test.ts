@@ -19,6 +19,11 @@ describe('icon index', () => {
     expect(names.indexOf('tabler:keyboard')).toBeLessThan(names.indexOf('tabler:search'));
   });
 
+  test('a whole word in the name beats the letters inside a longer word', () => {
+    const names = index.search('key').map((h) => h.name);
+    expect(names.slice(0, 3)).toEqual(['tabler:key', 'tabler:smart-key', 'tabler:keyboard']);
+  });
+
   test('multi-word queries sum per token and drop stopwords', () => {
     const hits = index.search('a secure password for the login');
     expect(hits[0]!.name).toBe('tabler:key');

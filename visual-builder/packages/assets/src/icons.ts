@@ -28,7 +28,8 @@ function score(name: string, keywords: string[], tokens: string[]): number {
   let total = 0;
   for (const t of tokens) {
     if (name === t) total += 100;
-    else if (name.includes(t)) total += 30;
+    else if (name.split('-').includes(t)) total += 50; // a whole word of the name: smart-key for "key"
+    else if (name.includes(t)) total += 30; // letters inside a longer word: keyboard for "key"
     if (keywords.includes(t)) total += 20;
     else if (keywords.some((k) => k.startsWith(t))) total += 10;
   }

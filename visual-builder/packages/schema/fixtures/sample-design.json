@@ -23,7 +23,7 @@
         "children": [
           { "id": "n2", "tag": "h1", "role": "title", "name": "Headline",
             "style": { "font-size": "72px" },
-            "runs": [ { "text": "One key opens" }, { "text": "all your doors", "mark": "accent" } ] },
+            "runs": [ { "text": "One key opens " }, { "text": "all your doors", "mark": "accent" } ] },
           { "id": "n3", "type": "block", "block": "timeline", "design": "circles", "name": "Steps",
             "data": { "items": [
               { "id": "i20", "title": "Research", "text": "Talk to five real users.", "icon": "tabler:search" },

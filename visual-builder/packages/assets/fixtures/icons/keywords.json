@@ -1,8 +1,45 @@
 {
-  "key": ["password", "login", "authentication", "secure", "unlock"],
-  "keyboard": ["computer", "laptop", "device", "type"],
-  "trending-up": ["trend", "up", "growth", "increase", "rise", "chart"],
-  "chart-bar": ["statistics", "diagram", "graph", "growthchart"],
-  "lock": ["security", "password", "secure", "admin"],
-  "search": ["find", "magnifier", "magnifying glass", "key"]
+  "key": [
+    "password",
+    "login",
+    "authentication",
+    "secure",
+    "unlock"
+  ],
+  "keyboard": [
+    "computer",
+    "laptop",
+    "device",
+    "type"
+  ],
+  "trending-up": [
+    "trend",
+    "up",
+    "growth",
+    "increase",
+    "rise",
+    "chart"
+  ],
+  "chart-bar": [
+    "statistics",
+    "diagram",
+    "graph",
+    "growthchart"
+  ],
+  "lock": [
+    "security",
+    "password",
+    "secure",
+    "admin"
+  ],
+  "search": [
+    "find",
+    "magnifier",
+    "magnifying glass",
+    "key"
+  ],
+  "smart-key": [
+    "car",
+    "remote"
+  ]
 }
