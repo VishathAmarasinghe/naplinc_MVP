@@ -13,3 +13,4 @@ export * from './models.ts';
 export * from './llm/strict.ts';
 export * from './llm/agentTools.ts';
 export * from './llm/edit.ts';
+export * from './llm/skills.ts';

@@ -7,7 +7,7 @@ import type { Runtime } from '../runtime.ts';
 
 export interface EventSink { emit(e: RunEvent): void }
 
-export type AgentToolName = 'read_design' | 'read_part' | 'check_layout' | 'screenshot' | 'apply_edit' | 'undo_last_version' | 'generate' | 'restyle' | 'export';
+export type AgentToolName = 'read_design' | 'read_part' | 'check_layout' | 'screenshot' | 'apply_edit' | 'undo_last_version' | 'load_skill' | 'generate' | 'restyle' | 'export';
 
 /** What every tool can see and change during one chat message. */
 export type LoopState = {

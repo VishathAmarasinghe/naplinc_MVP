@@ -12,6 +12,7 @@ import { createRuntime, type Runtime } from '../src/runtime.ts';
 
 export const REAL_WORKSPACE = fileURLToPath(new URL('../../../workspace', import.meta.url));
 export const PROMPTS_DIR = fileURLToPath(new URL('../../../prompts', import.meta.url));
+export const SKILLS_DIR = fileURLToPath(new URL('../../../skills', import.meta.url));
 
 let shared: Measurer | null = null;
 /** One Chromium per test file; call closeSharedMeasurer in afterAll. */
@@ -52,7 +53,7 @@ export async function testEnv(opts: { design?: Design; responses?: FakeResponse[
   const fake = new FakeChatModel(opts.responses ?? []);
   if (opts.live) process.loadEnvFile(fileURLToPath(new URL('../../../.env', import.meta.url)));
   const rt = await createRuntime({
-    workspace: root, measurer: await sharedMeasurer(), promptsDir: PROMPTS_DIR,
+    workspace: root, measurer: await sharedMeasurer(), promptsDir: PROMPTS_DIR, skillsDir: SKILLS_DIR,
     ...(opts.live ? { apiKey: process.env.OPENAI_API_KEY } : { chatFactory: () => fake }),
   });
   const meta = await rt.store.createProject({ name: 'Test', design: opts.design ?? sampleDesign() });

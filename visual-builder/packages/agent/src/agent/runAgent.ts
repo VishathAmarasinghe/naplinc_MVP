@@ -8,6 +8,7 @@ import type { AgentMessage, ImagePart, StepMessage } from '../models/client.ts';
 import type { Runtime } from '../runtime.ts';
 import { agentTools, toolSpecs } from '../tools/registry.ts';
 import type { LoopState } from '../tools/types.ts';
+import { brandVars, onDemandSkillList, skillText } from '../skills/fill.ts';
 import { buildRequestMessage, type AgentInput } from './context.ts';
 import { trimImages } from './images.ts';
 
@@ -19,17 +20,15 @@ const STEP_LIMIT_NOTE = 'Step limit reached. Reply to the user now: what you cha
 /** The chat agent: think, call tools against a working draft, look, repeat; then commit the draft once. */
 export async function runAgent(rt: Runtime, input: AgentInput): Promise<AgentResult> {
   const prompt = rt.prompts.load('chat_agent');
-  const system = rt.prompts.fill(prompt.text, {
-    typeScale: Object.entries(rt.brand.typeScale).map(([k, v]) => `${k} ${v}px`).join(', '),
-    minBody: String(rt.brand.minBody),
-    voice: rt.brand.voice,
-  });
-  const ctx: CallCtx = { runId: input.runId, projectId: input.projectId, node: 'chat_agent', promptVersion: prompt.version, budget: input.budget };
+  const design = skillText(rt, 'social-post-design');
+  const system = rt.prompts.fill(prompt.text, { ...brandVars(rt.brand), skillList: onDemandSkillList(rt), designSkill: design.text });
+  const ctx: CallCtx = { runId: input.runId, projectId: input.projectId, node: 'chat_agent', promptVersion: `${prompt.version}+${design.tag}`, budget: input.budget };
   const state: LoopState = {
     rt, projectId: input.projectId, runId: input.runId, message: input.message, format: input.format,
     draft: new Draft(rt, input.projectId, input.design), sink: input.sink, budget: input.budget, screenshots: 0, skipped: [],
   };
-  const tools = agentTools();
+  const hasOnDemand = rt.skills.list().some((k) => !k.core);
+  const tools = agentTools().filter((t) => hasOnDemand || t.name !== 'load_skill');
   const byName = new Map(tools.map((t) => [t.name as string, t]));
   const messages: AgentMessage[] = [{ role: 'user', text: buildRequestMessage(input), images: [] }];
   let label: string | null = null;

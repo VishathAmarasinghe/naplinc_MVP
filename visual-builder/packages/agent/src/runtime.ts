@@ -6,10 +6,13 @@ import { loadBrand, ModelsConfigSchema, type BrandKit } from '@vb/schema';
 import { FileStore, type Storage } from '@vb/store';
 import { createModelClient, type ChatFactory, type ModelClient } from './models/client.ts';
 import { createPromptLoader, type PromptLoader } from './prompts/loader.ts';
+import { createSkillLoader, type SkillLoader } from './skills/loader.ts';
 import { fileTraceSink } from './trace/trace.ts';
 
 /** visual-builder/prompts */
 export const DEFAULT_PROMPTS_DIR = fileURLToPath(new URL('../../../prompts', import.meta.url));
+/** visual-builder/skills */
+export const DEFAULT_SKILLS_DIR = fileURLToPath(new URL('../../../skills', import.meta.url));
 
 export type Runtime = {
   store: Storage;
@@ -18,6 +21,7 @@ export type Runtime = {
   measurer: Measurer;
   models: ModelClient;
   prompts: PromptLoader;
+  skills: SkillLoader;
   workspace: string;
 };
 
@@ -27,6 +31,7 @@ export type RuntimeOptions = {
   /** Tests pass FakeChatModel through this. */
   chatFactory?: ChatFactory;
   promptsDir?: string;
+  skillsDir?: string;
   /** Reuse a running measurer (tests); otherwise one is launched. */
   measurer?: Measurer;
 };
@@ -43,6 +48,7 @@ export async function createRuntime(opts: RuntimeOptions): Promise<Runtime> {
   const config = ModelsConfigSchema.parse(JSON.parse(modelsBuf.toString('utf8')));
   const models = createModelClient({ config, trace: fileTraceSink(store), apiKey: opts.apiKey, chatFactory: opts.chatFactory });
   const prompts = createPromptLoader(opts.promptsDir ?? DEFAULT_PROMPTS_DIR);
+  const skills = createSkillLoader(opts.skillsDir ?? DEFAULT_SKILLS_DIR);
   const measurer = opts.measurer ?? (await createMeasurer({ filesRoot: opts.workspace }));
-  return { store, brand, icons, measurer, models, prompts, workspace: opts.workspace };
+  return { store, brand, icons, measurer, models, prompts, skills, workspace: opts.workspace };
 }
