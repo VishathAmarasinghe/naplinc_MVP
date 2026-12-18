@@ -45,9 +45,9 @@ const errorMessage = (e: unknown) => (e instanceof Error ? e.message : String(e)
 let opsQueue: Promise<unknown> = Promise.resolve();
 
 export const useProject = create<ProjectState & ProjectActions>()((set, get) => {
-  async function sendOps(ops: Operation[], label?: string): Promise<OpResult | null> {
+  async function sendOps(ops: Operation[], label: string | undefined, projectId: string | undefined): Promise<OpResult | null> {
     const { meta, design } = get();
-    if (!meta || !design) return null;
+    if (!meta || !design || meta.id !== projectId) return null; // the project changed while this batch waited
     try {
       const res = await api.applyOps(meta.id, { baseVersion: design.version, author: 'user', ops, ...(label ? { label } : {}) });
       if (get().meta?.id !== meta.id) return null; // switched project while it was saving
@@ -117,7 +117,8 @@ export const useProject = create<ProjectState & ProjectActions>()((set, get) => 
 
   applyOps(ops, label) {
     // One batch at a time: each is sent on the version the previous one produced, never two on the same base.
-    const run = opsQueue.then(() => sendOps(ops, label));
+    const projectId = get().meta?.id;
+    const run = opsQueue.then(() => sendOps(ops, label, projectId));
     opsQueue = run.catch(() => null);
     return run;
   },

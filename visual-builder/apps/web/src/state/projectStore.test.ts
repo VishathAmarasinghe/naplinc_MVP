@@ -65,6 +65,25 @@ describe('useProject', () => {
     expect(useProject.getState().design!.version).toBe(3);
   });
 
+  test('a batch still waiting when the project changes is dropped, not sent to the new project', async () => {
+    const urls: string[] = [];
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      urls.push(url);
+      const body = JSON.parse(String(init!.body)) as { baseVersion: number; ops: unknown[] };
+      await new Promise((r) => setTimeout(r, 5));
+      const v = body.baseVersion + 1;
+      return new Response(JSON.stringify({ version: v, applied: body.ops, skipped: [], entryId: `e${v}`, design: at(v, '$accent') }), { status: 200 });
+    });
+    const op = { op: 'set' as const, id: 'n2', path: 'style.color', value: '$accent' };
+    const first = useProject.getState().applyOps([op]);
+    const second = useProject.getState().applyOps([op]);
+    await new Promise((r) => setTimeout(r, 1)); // the first is on the wire, the second waits
+    useProject.setState({ meta: { ...meta, id: 'other-project' }, design: v1() });
+    await first;
+    expect(await second).toBeNull();
+    expect(urls).toEqual(['/api/projects/post-abc123/ops']);
+  });
+
   test('applyOps on 200 sets design and lastResult', async () => {
     const saved = at(2, '$accent');
     const result = { version: 2, applied: [{ op: 'set', id: 'n2', path: 'style.color', value: '$accent' }], skipped: [], entryId: 'e1' };

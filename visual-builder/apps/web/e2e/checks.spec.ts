@@ -72,3 +72,18 @@ test('a cut-off headline turns the badge red with Auto-fit, which shrinks it unt
   expect(size).toBeLessThan(120);
   expect(size).toBeGreaterThanOrEqual(22);
 });
+
+test('a long unbroken word in the headline turns the badge red as soon as it is saved, with Auto-fit', async ({ page, request }) => {
+  const name = `Long word ${Date.now()}`;
+  const meta = await seedProject(request, name);
+  await open(page, name);
+  const badge = page.getByTestId('check-badge');
+  await expect(badge).toContainText('Key is 40px past the left margin');
+  const word = 'Supercalifragilisticexpialidociously';
+  const res = await request.post(`/api/projects/${meta.id}/ops`, { data: { baseVersion: 1, author: 'user', ops: [{ op: 'setRuns', id: 'n2', runs: [{ text: word }] }] } });
+  expect(res.status()).toBe(200);
+  await page.reload();
+  await expect(badge).toHaveAttribute('data-state', 'error');
+  await expect(badge).toContainText(/(Headline|Page) (text is cut off by \d+px|is \d+px past the right (edge|margin))/);
+  await expect(badge.getByRole('button', { name: 'Auto-fit' })).toBeVisible();
+});
