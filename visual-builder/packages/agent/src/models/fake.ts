@@ -1,0 +1,76 @@
+import { BaseChatModel } from '@langchain/core/language_models/chat_models';
+import { AIMessage, type BaseMessage } from '@langchain/core/messages';
+import type { ChatResult } from '@langchain/core/outputs';
+import { RunnableLambda } from '@langchain/core/runnables';
+
+/** A queued model turn that calls tools. */
+export class FakeToolTurn {
+  constructor(readonly calls: { name: string; args: unknown }[], readonly text = '') {}
+}
+
+export type FakeResponse = string | object | Error | FakeToolTurn;
+
+/**
+ * A chat model for tests: returns the queued responses in order and records every prompt in `calls`.
+ * Strings are text replies, objects are JSON replies, Errors are thrown, FakeToolTurns become tool calls.
+ */
+export class FakeChatModel extends BaseChatModel {
+  readonly calls: BaseMessage[][] = [];
+  boundTools: unknown[] | null = null;
+  boundKwargs: Record<string, unknown> | null = null;
+  private queue: FakeResponse[];
+  private nextCallId = 1;
+  private usage: { input: number; cachedInput: number; output: number };
+
+  constructor(responses: FakeResponse[], opts: { usage?: { input: number; cachedInput: number; output: number } } = {}) {
+    super({});
+    this.queue = [...responses];
+    this.usage = opts.usage ?? { input: 100, cachedInput: 0, output: 20 };
+  }
+
+  _llmType(): string { return 'fake'; }
+
+  get remaining(): number { return this.queue.length; }
+
+  private nextMessage(messages: BaseMessage[]): AIMessage {
+    this.calls.push(messages);
+    if (!this.queue.length) throw new Error('FakeChatModel: no more queued responses');
+    const r = this.queue.shift()!;
+    if (r instanceof Error) throw r;
+    const usage_metadata = {
+      input_tokens: this.usage.input, output_tokens: this.usage.output, total_tokens: this.usage.input + this.usage.output,
+      input_token_details: { cache_read: this.usage.cachedInput },
+    };
+    if (r instanceof FakeToolTurn) {
+      return new AIMessage({
+        content: r.text,
+        tool_calls: r.calls.map((c) => ({ id: `call_${this.nextCallId++}`, name: c.name, args: c.args as Record<string, unknown>, type: 'tool_call' as const })),
+        usage_metadata,
+      });
+    }
+    return new AIMessage({ content: typeof r === 'string' ? r : JSON.stringify(r), usage_metadata });
+  }
+
+  async _generate(messages: BaseMessage[]): Promise<ChatResult> {
+    const message = this.nextMessage(messages);
+    return { generations: [{ text: typeof message.content === 'string' ? message.content : '', message }] };
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  override bindTools(tools: unknown[], kwargs?: Record<string, unknown>): any {
+    this.boundTools = tools;
+    this.boundKwargs = kwargs ?? {};
+    return this;
+  }
+
+  /** Mirrors includeRaw: { raw, parsed } with parsed null when the reply is not JSON; validation is the caller's job. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  override withStructuredOutput(): any {
+    return RunnableLambda.from(async (input: BaseMessage[]) => {
+      const raw = this.nextMessage(input);
+      let parsed: unknown = null;
+      try { parsed = JSON.parse(String(raw.content)); } catch { parsed = null; }
+      return { raw, parsed };
+    });
+  }
+}

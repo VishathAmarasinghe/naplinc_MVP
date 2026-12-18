@@ -77,7 +77,7 @@ describe('run, library, scenario, measurement and models schemas', () => {
   });
   test('workspace/models.json parses and routes every node to a tier', () => {
     const m = ModelsConfigSchema.parse(modelsJson);
-    for (const node of ['brief', 'facts', 'concepts', 'design', 'fix', 'fallback', 'restyle', 'router', 'claim_check', 'edit_selection', 'edit_design', 'visual_review']) {
+    for (const node of ['brief', 'facts', 'concepts', 'design', 'design_page', 'fix', 'fallback', 'restyle', 'split', 'chat_agent', 'claim_check', 'visual_review', 'library_import']) {
       expect(m.tiers[m.nodes[node]!], node).toBeTruthy();
     }
   });

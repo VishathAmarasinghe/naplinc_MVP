@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import brandJson from '../../../../workspace/brand.json' with { type: 'json' };
+import modelsJson from '../../../../workspace/models.json' with { type: 'json' };
 import sampleJson from '../../../../packages/schema/fixtures/sample-design.json' with { type: 'json' };
 import { createRuntime, type Runtime } from '@vb/agent';
 import { loadBrand, type CheckItem, type Design, type ProjectMeta } from '@vb/schema';
@@ -14,7 +15,9 @@ let rt: Runtime;
 let app: ReturnType<typeof createApp>;
 beforeAll(async () => {
   root = await mkdtemp(join(tmpdir(), 'vb-check-'));
-  await (await import('node:fs/promises')).writeFile(join(root, 'brand.json'), JSON.stringify(brandJson));
+  const fs = await import('node:fs/promises');
+  await fs.writeFile(join(root, 'brand.json'), JSON.stringify(brandJson));
+  await fs.writeFile(join(root, 'models.json'), JSON.stringify(modelsJson));
   rt = await createRuntime({ workspace: root });
   app = createApp({ store: rt.store, brand: loadBrand(brandJson), runtime: rt });
 }, 60000);

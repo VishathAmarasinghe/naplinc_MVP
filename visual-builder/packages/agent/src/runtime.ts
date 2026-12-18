@@ -1,20 +1,32 @@
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createIconIndex, emptyIconIndex, type IconIndex } from '@vb/assets';
 import { createMeasurer, type Measurer } from '@vb/measure/node';
-import { loadBrand, type BrandKit } from '@vb/schema';
+import { loadBrand, ModelsConfigSchema, type BrandKit } from '@vb/schema';
 import { FileStore, type Storage } from '@vb/store';
+import { createModelClient, type ChatFactory, type ModelClient } from './models/client.ts';
+import { createPromptLoader, type PromptLoader } from './prompts/loader.ts';
+import { fileTraceSink } from './trace/trace.ts';
+
+/** visual-builder/prompts */
+export const DEFAULT_PROMPTS_DIR = fileURLToPath(new URL('../../../prompts', import.meta.url));
 
 export type Runtime = {
   store: Storage;
   brand: BrandKit;
   icons: IconIndex;
   measurer: Measurer;
+  models: ModelClient;
+  prompts: PromptLoader;
   workspace: string;
 };
 
 export type RuntimeOptions = {
   workspace: string;
   apiKey?: string;
+  /** Tests pass FakeChatModel through this. */
+  chatFactory?: ChatFactory;
+  promptsDir?: string;
   /** Reuse a running measurer (tests); otherwise one is launched. */
   measurer?: Measurer;
 };
@@ -26,6 +38,11 @@ export async function createRuntime(opts: RuntimeOptions): Promise<Runtime> {
   if (!brandBuf) throw new Error(`Missing brand.json in ${opts.workspace}`);
   const brand = loadBrand(JSON.parse(brandBuf.toString('utf8')));
   const icons = await createIconIndex(join(opts.workspace, 'icons', 'tabler')).catch(() => emptyIconIndex);
+  const modelsBuf = await store.readWorkspaceFile('models.json');
+  if (!modelsBuf) throw new Error(`Missing models.json in ${opts.workspace}`);
+  const config = ModelsConfigSchema.parse(JSON.parse(modelsBuf.toString('utf8')));
+  const models = createModelClient({ config, trace: fileTraceSink(store), apiKey: opts.apiKey, chatFactory: opts.chatFactory });
+  const prompts = createPromptLoader(opts.promptsDir ?? DEFAULT_PROMPTS_DIR);
   const measurer = opts.measurer ?? (await createMeasurer({ filesRoot: opts.workspace }));
-  return { store, brand, icons, measurer, workspace: opts.workspace };
+  return { store, brand, icons, measurer, models, prompts, workspace: opts.workspace };
 }

@@ -12,6 +12,7 @@ import { checkRoutes } from './routes/check.ts';
 import { fileRoutes } from './routes/files.ts';
 import { iconRoutes } from './routes/icons.ts';
 import { projectRoutes } from './routes/projects.ts';
+import { runRoutes } from './routes/runs.ts';
 
 export type AppDeps = { store: Storage; brand: BrandKit; validateBlock?: ApplyOptions['validateBlock']; icons?: IconIndex; runtime?: Runtime };
 
@@ -23,6 +24,7 @@ export function createApp(input: AppDeps): Hono {
   const app = new Hono();
   app.route('/api/projects', projectRoutes(deps));
   app.route('/api/projects', assetRoutes(deps));
+  app.route('/api/projects', runRoutes(deps.store));
   if (deps.runtime) app.route('/api/projects', checkRoutes(deps.runtime));
   app.route('/api/brand', brandRoutes(deps));
   app.route('/api/icons', iconRoutes(deps.icons ?? emptyIconIndex));
