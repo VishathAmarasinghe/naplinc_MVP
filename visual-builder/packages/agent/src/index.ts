@@ -16,3 +16,4 @@ export { applyEditTool } from './tools/applyEdit.ts';
 export type { AgentTool, AgentToolName, EventSink, LoopState, ToolOutput } from './tools/types.ts';
 export { outlineDesign } from './tools/outline.ts';
 export { agentTools, registerAgentTool, unregisterAgentTool, toolSpecs } from './tools/registry.ts';
+export { trimImages } from './agent/images.ts';

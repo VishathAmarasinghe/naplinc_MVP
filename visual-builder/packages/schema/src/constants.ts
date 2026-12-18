@@ -29,3 +29,9 @@ export const BLOCK_NAMES = [
 export const NODE_ROLES = [
   'title', 'subtitle', 'body', 'caption', 'label', 'number', 'source', 'brand', 'decoration', 'group',
 ] as const;
+
+/** Chat agent loop limits, per chat message. */
+export const AGENT_MAX_STEPS = 8;
+export const AGENT_MAX_SCREENSHOTS = 4;
+/** Screenshots kept as images in the agent's conversation; older ones become a short note. */
+export const AGENT_KEEP_IMAGES = 2;
