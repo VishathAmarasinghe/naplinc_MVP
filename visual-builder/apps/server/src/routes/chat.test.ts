@@ -32,13 +32,20 @@ test('POST /api/chat streams RunEvents as SSE data lines ending with done', () =
   expect(log.map((l) => JSON.parse(l).type)).toEqual(['message_delta', 'cost_update', 'done']);
 }));
 
-test('second message while a run is active -> 409 busy', () => withApp([new FakeToolTurn([{ name: 'read_design', args: {} }]), 'done'], async (env, app) => {
+test('second message while a run is active -> 409 busy', () => withApp(['done'], async (env, app) => {
+  // Hold the first run's model call until the second request has been answered.
+  let release!: () => void;
+  const gate = new Promise<void>((r) => { release = r; });
+  const fake = env.fake as unknown as { _generate: (...a: unknown[]) => Promise<unknown> };
+  const original = fake._generate.bind(env.fake);
+  fake._generate = async (...a: unknown[]) => { await gate; return original(...a); };
   const first = post(app, { projectId: env.projectId, message: 'look at it', selection: null, format: 'carousel' });
-  await waitFor(async () => env.fake.calls.length > 0);
+  await waitFor(async () => (await readChat(env.rt.store, env.projectId)).length > 0);
   const second = await post(app, { projectId: env.projectId, message: 'again', selection: null, format: 'carousel' });
   expect(second.status).toBe(409);
   expect(await second.json()).toMatchObject({ error: 'busy' });
-  await (await first).text();
+  release();
+  expect(parseSse(await (await first).text()).at(-1)).toEqual({ type: 'done' });
 }));
 
 test('client abort mid-stream: run completes, the version is saved and chat.jsonl has the assistant reply', () => withApp([
