@@ -116,6 +116,40 @@ describe('usePreview', () => {
     expect(sent).toEqual([]);
   });
 
+  test('a cancel during a slider drag (page switch) drops the rest of that drag', async () => {
+    usePreviewStore.getState().preview([zoom(2)]);
+    usePreviewStore.getState().cancel({ untilCommit: true });
+    usePreviewStore.getState().preview([zoom(2.5)]); // the slider keeps moving
+    expect(usePreviewStore.getState().previewDesign).toBeNull();
+    await usePreviewStore.getState().commit(); // released
+    expect(sent).toEqual([]);
+    usePreviewStore.getState().preview([zoom(3)]); // a new drag works again
+    await usePreviewStore.getState().commit();
+    expect(sent).toEqual([{ ops: [zoom(3)] }]);
+  });
+
+  test('a second gesture that starts while the first commit is in flight is still sent', async () => {
+    let release!: () => void;
+    useProject.setState({
+      applyOps: async (ops: Operation[]) => {
+        sent.push({ ops });
+        await new Promise<void>((r) => { release = r; });
+        useProject.setState({ design: { ...useProject.getState().design!, version: useProject.getState().design!.version + 1 } });
+        return { version: 2, applied: ops, skipped: [], entryId: 'e1' };
+      },
+    });
+    usePreviewStore.getState().preview([zoom(2)]);
+    const first = usePreviewStore.getState().commit();
+    usePreviewStore.getState().preview([zoom(2.5)]);
+    release();
+    await first;
+    expect(usePreviewStore.getState().previewDesign).not.toBeNull(); // the second gesture's preview stays
+    const second = usePreviewStore.getState().commit();
+    release();
+    await second;
+    expect(sent).toEqual([{ ops: [zoom(2)] }, { ops: [zoom(2.5)] }]);
+  });
+
   test('commit after the project changed sends nothing', async () => {
     usePreviewStore.getState().preview([zoom(2)]);
     useProject.setState({ meta: { ...useProject.getState().meta!, id: 'other-xyz789' } });

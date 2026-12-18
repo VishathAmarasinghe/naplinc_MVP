@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { findNode } from '@vb/ops';
-import type { Design } from '@vb/schema';
+import { computeCrop, type Crop } from '@vb/renderer';
+import type { Design, ImageNode } from '@vb/schema';
+import { dragFocus } from '../panels/imageMath.ts';
 import { useProject } from '../state/projectStore.ts';
 import type { Rect } from './bridge.ts';
 import { useCanvasStore } from './canvasStore.ts';
@@ -18,7 +20,8 @@ type Gesture =
   | { kind: 'pending'; nodeId: string; clientX: number; clientY: number; projectId: string }
   | { kind: 'free'; nodeId: string; start: { x: number; y: number }; rect: Rect; nudge: { x: number; y: number }; projectId: string }
   | { kind: 'reorder'; nodeId: string; parentId: string; parentRect: Rect; axis: 'x' | 'y'; siblings: Sibling[]; afterId: string | null; projectId: string }
-  | { kind: 'width'; nodeId: string; rect: Rect; projectId: string };
+  | { kind: 'width'; nodeId: string; rect: Rect; projectId: string }
+  | { kind: 'focus'; nodeId: string; start: { x: number; y: number }; focus: { x: number; y: number }; crop: Crop; flip: boolean; projectId: string };
 
 const isFree = (design: Design, id: string) => !!(findNode(design, id)?.node as { position?: unknown } | undefined)?.position;
 
@@ -67,7 +70,7 @@ export function useGestures() {
 
     const cancel = () => {
       if (!g) return;
-      if (g.kind === 'free' || g.kind === 'width') usePreviewStore.getState().cancel();
+      if (g.kind === 'free' || g.kind === 'width' || g.kind === 'focus') usePreviewStore.getState().cancel();
       end();
     };
 
@@ -122,6 +125,9 @@ export function useGestures() {
       } else if (now.kind === 'reorder') {
         now.afterId = dropAfterId(now.siblings, p, now.axis, now.nodeId);
         setDrop(dropLine(now));
+      } else if (now.kind === 'focus') {
+        const f = dragFocus(now.crop, now.focus, p.x - now.start.x, p.y - now.start.y, now.flip);
+        usePreviewStore.getState().preview([{ op: 'set', id: now.nodeId, path: 'focus', value: f }]);
       } else if (now.kind === 'width') {
         const edge = snapEdge(p.x, 'x');
         const w = Math.max(MIN_W, Math.round(edge.at - now.rect.x));
@@ -141,6 +147,7 @@ export function useGestures() {
       }
       if (cur.kind === 'free') void usePreviewStore.getState().commit('Move');
       else if (cur.kind === 'width') void usePreviewStore.getState().commit('Resize');
+      else if (cur.kind === 'focus') void usePreviewStore.getState().commit('Reposition');
       else if (cur.afterId !== currentAfterId(design, cur.nodeId)) {
         void applyOps([{ op: 'move', id: cur.nodeId, parentId: cur.parentId, afterId: cur.afterId }], 'Reorder');
       }
@@ -154,6 +161,17 @@ export function useGestures() {
         if (e.button !== 0 || !design || !meta || !selection || selection.itemId || !hitNodeId) return;
         if (design.pages.some((p) => p.root.id === selection.nodeId)) return;
         if (!pathTo(design, hitNodeId)?.some((n) => n.id === selection.nodeId)) return;
+        if (useCanvasStore.getState().cropNodeId === selection.nodeId) {
+          const img = findNode(design, selection.nodeId)?.node as ImageNode | undefined;
+          const asset = img ? useProject.getState().assets[img.asset] : undefined;
+          const start = pagePoint(e.nativeEvent);
+          if (!img || img.type !== 'image' || !start) return;
+          const natural = asset ? { w: asset.width, h: asset.height } : { w: img.frame.w, h: img.frame.h };
+          suppressClick = true;
+          g = { kind: 'focus', nodeId: img.id, start, focus: img.focus, crop: computeCrop(natural, img.frame, img.focus, img.zoom, img.flip), flip: !!img.flip, projectId: meta.id };
+          listen();
+          return;
+        }
         g = { kind: 'pending', nodeId: selection.nodeId, clientX: e.clientX, clientY: e.clientY, projectId: meta.id };
         listen();
       },

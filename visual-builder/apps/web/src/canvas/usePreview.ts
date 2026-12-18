@@ -10,8 +10,11 @@ type PreviewState = {
   pending: Operation[];
   /** Project and version the preview started from; a commit to anything else is dropped. */
   base: { projectId: string; version: number } | null;
+  /** Set when a gesture in progress was cancelled from outside (page or project switch): its remaining previews and its commit do nothing. */
+  blocked: boolean;
   preview(ops: Operation[]): void;
-  cancel(): void;
+  /** Drops the preview. `untilCommit`: a gesture in progress keeps running (a slider still held), so ignore it until its release. */
+  cancel(opts?: { untilCommit?: boolean }): void;
   commit(label?: string): Promise<void>;
 };
 
@@ -34,38 +37,43 @@ function merge(pending: Operation[], next: Operation[]): Operation[] {
   return out;
 }
 
-const cleared = (): Pick<PreviewState, 'previewDesign' | 'pending' | 'base'> => ({ previewDesign: null, pending: [], base: null });
+const cleared = (): Pick<PreviewState, 'previewDesign' | 'pending' | 'base' | 'blocked'> => ({ previewDesign: null, pending: [], base: null, blocked: false });
 
 export const usePreviewStore = create<PreviewState>()((set, get) => ({
   ...cleared(),
 
   preview(ops) {
+    if (get().blocked) return;
     const { meta, design } = useProject.getState();
     if (!meta || !design) return;
     const base = get().base;
-    const sameBase = base !== null && base.projectId === meta.id && base.version === design.version;
-    const pending = merge(sameBase ? get().pending : [], ops);
+    // Ops are re-applied to the latest design each time: a commit landing mid-gesture does not lose this gesture's ops.
+    const pending = merge(base?.projectId === meta.id ? get().pending : [], ops);
     const out = apply(design, pending, { author: 'user', validateBlock: validateBlockData });
     set({ previewDesign: out.design, pending, base: { projectId: meta.id, version: design.version } });
   },
 
-  cancel() {
-    set(cleared());
+  cancel(opts) {
+    const inProgress = get().pending.length > 0;
+    set({ ...cleared(), blocked: !!opts?.untilCommit && inProgress });
   },
 
   async commit(label) {
-    const { pending, base } = get();
-    const { meta, design } = useProject.getState();
-    const valid = base !== null && meta?.id === base.projectId && design?.version === base.version;
-    if (!valid || pending.length === 0) {
+    const { pending, base, blocked } = get();
+    const { meta } = useProject.getState();
+    if (blocked || base === null || meta?.id !== base.projectId || pending.length === 0) {
       set(cleared());
       return;
     }
+    set({ pending: [] }); // a gesture that starts now collects its own ops
     try {
       await useProject.getState().applyOps(pending, label);
     } finally {
-      // Keep the preview on screen until the saved design arrives, then drop it.
-      if (get().pending === pending) set(cleared());
+      // Keep the preview on screen until the saved design arrives; a newer gesture keeps its own preview.
+      const rest = get().pending;
+      const design = useProject.getState().design;
+      if (rest.length === 0 || !design) set(cleared());
+      else set({ previewDesign: apply(design, rest, { author: 'user', validateBlock: validateBlockData }).design });
     }
   },
 }));

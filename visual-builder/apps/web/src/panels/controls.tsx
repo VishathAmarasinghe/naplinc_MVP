@@ -1,0 +1,29 @@
+import { Label } from '@/components/ui/label';
+import { Slider } from '@/components/ui/slider';
+
+const one = (v: number | readonly number[]) => (Array.isArray(v) ? (v as number[])[0]! : (v as number));
+
+/** A labelled slider: moving it previews, releasing it commits once. */
+export function SliderRow({ label, value, min, max, step, format, onPreview, onCommit, disabled }: {
+  label: string; value: number; min: number; max: number; step: number; format?: (v: number) => string;
+  onPreview: (v: number) => void; onCommit: () => void; disabled?: boolean;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between">
+        <Label className="text-xs">{label}</Label>
+        <span className="text-xs text-muted-foreground tabular-nums">{format ? format(value) : value}</span>
+      </div>
+      <Slider
+        label={label}
+        min={min} max={max} step={step} value={[value]} disabled={disabled}
+        onValueChange={(v) => onPreview(one(v))}
+        onValueCommitted={() => onCommit()}
+      />
+    </div>
+  );
+}
+
+export function PanelTitle({ children }: { children: React.ReactNode }) {
+  return <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{children}</h3>;
+}

@@ -40,7 +40,41 @@ export const initialProjectState = (): ProjectState => ({
 const storage = (): Storage | null => (typeof localStorage === 'undefined' ? null : localStorage);
 const errorMessage = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-export const useProject = create<ProjectState & ProjectActions>()((set, get) => ({
+let opsQueue: Promise<unknown> = Promise.resolve();
+
+export const useProject = create<ProjectState & ProjectActions>()((set, get) => {
+  async function sendOps(ops: Operation[], label?: string): Promise<OpResult | null> {
+    const { meta, design } = get();
+    if (!meta || !design) return null;
+    try {
+      const res = await api.applyOps(meta.id, { baseVersion: design.version, author: 'user', ops, ...(label ? { label } : {}) });
+      if (get().meta?.id !== meta.id) return null; // switched project while it was saving
+      const { design: saved, ...result } = res;
+      const cur = get().meta!;
+      const nextMeta = result.entryId === null ? cur : { ...cur, head: result.version, latest: result.version, undo: [...cur.undo, cur.head], redo: [] };
+      set({ design: saved, lastResult: result, meta: nextMeta });
+      return result;
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 409) {
+        const latest = (e.body as { latest?: Design }).latest ?? null;
+        set({ design: latest ?? get().design, toast: STALE_TOAST });
+        try {
+          const fresh = await api.getProject(meta.id);
+          set({ meta: fresh.meta, design: fresh.design, assets: fresh.assets });
+        } catch {
+          // Keep the design from the 409 body.
+        }
+      } else if (e instanceof ApiError && e.status === 400) {
+        const skipped = (e.body as { skipped?: SkippedOp[] }).skipped;
+        set({ toast: skipped?.[0]?.message ?? e.message });
+      } else {
+        set({ toast: errorMessage(e) });
+      }
+      return null;
+    }
+  }
+
+  return {
   ...initialProjectState(),
 
   async init() {
@@ -78,33 +112,11 @@ export const useProject = create<ProjectState & ProjectActions>()((set, get) => 
     }
   },
 
-  async applyOps(ops, label) {
-    const { meta, design } = get();
-    if (!meta || !design) return null;
-    try {
-      const res = await api.applyOps(meta.id, { baseVersion: design.version, author: 'user', ops, ...(label ? { label } : {}) });
-      const { design: saved, ...result } = res;
-      const nextMeta = result.entryId === null ? meta : { ...meta, head: result.version, latest: result.version, undo: [...meta.undo, meta.head], redo: [] };
-      set({ design: saved, lastResult: result, meta: nextMeta });
-      return result;
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 409) {
-        const latest = (e.body as { latest?: Design }).latest ?? null;
-        set({ design: latest ?? get().design, toast: STALE_TOAST });
-        try {
-          const fresh = await api.getProject(meta.id);
-          set({ meta: fresh.meta, design: fresh.design, assets: fresh.assets });
-        } catch {
-          // Keep the design from the 409 body.
-        }
-      } else if (e instanceof ApiError && e.status === 400) {
-        const skipped = (e.body as { skipped?: SkippedOp[] }).skipped;
-        set({ toast: skipped?.[0]?.message ?? e.message });
-      } else {
-        set({ toast: errorMessage(e) });
-      }
-      return null;
-    }
+  applyOps(ops, label) {
+    // One batch at a time: each is sent on the version the previous one produced, never two on the same base.
+    const run = opsQueue.then(() => sendOps(ops, label));
+    opsQueue = run.catch(() => null);
+    return run;
   },
 
   async undo() {
@@ -126,7 +138,8 @@ export const useProject = create<ProjectState & ProjectActions>()((set, get) => 
   showToast(message) {
     set({ toast: message });
   },
-}));
+};
+});
 
 async function step(
   get: () => ProjectState & ProjectActions,

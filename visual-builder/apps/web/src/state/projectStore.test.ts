@@ -49,6 +49,22 @@ describe('useProject', () => {
     expect(s.meta!.head).toBe(3);
   });
 
+  test('batches sent at the same time go one after another, each on the version before it', async () => {
+    const bases: number[] = [];
+    vi.stubGlobal('fetch', async (_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init!.body)) as { baseVersion: number; ops: unknown[] };
+      bases.push(body.baseVersion);
+      await new Promise((r) => setTimeout(r, 5));
+      const v = body.baseVersion + 1;
+      return new Response(JSON.stringify({ version: v, applied: body.ops, skipped: [], entryId: `e${v}`, design: at(v, '$accent') }), { status: 200 });
+    });
+    const op = { op: 'set' as const, id: 'n2', path: 'style.color', value: '$accent' };
+    const [a, b] = await Promise.all([useProject.getState().applyOps([op]), useProject.getState().applyOps([op])]);
+    expect(bases).toEqual([1, 2]);
+    expect([a?.version, b?.version]).toEqual([2, 3]);
+    expect(useProject.getState().design!.version).toBe(3);
+  });
+
   test('applyOps on 200 sets design and lastResult', async () => {
     const saved = at(2, '$accent');
     const result = { version: 2, applied: [{ op: 'set', id: 'n2', path: 'style.color', value: '$accent' }], skipped: [], entryId: 'e1' };

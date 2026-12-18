@@ -52,12 +52,18 @@ export function EditorCanvas({ pageId }: { pageId: string }) {
   // A gesture in progress never carries over to another page or project.
   useEffect(() => {
     cancelGesture();
-    usePreviewStore.getState().cancel();
+    usePreviewStore.getState().cancel({ untilCommit: true }); // a slider may still be held
     editingRef.current?.stop();
     setHover(null);
   }, [pageId, projectId, cancelGesture]);
 
   useCanvasKeys(cancelGesture);
+
+  // Reposition mode belongs to the selected image only.
+  useEffect(() => {
+    const crop = useCanvasStore.getState().cropNodeId;
+    if (crop && (selection?.nodeId !== crop || selection.itemId)) useCanvasStore.getState().setCropNode(null);
+  }, [selection]);
 
   const startEditing = useCallback((bridge: CanvasBridge, nodeId: string, at: { x: number; y: number }) => {
     editingRef.current?.stop();
@@ -112,6 +118,7 @@ type LayerProps = {
 function EditorLayer({ doc, scale, pageId, hover, setHover, click, doubleClick, editing, startEditing, gestures }: LayerProps) {
   const design = useProject((s) => s.design);
   const selection = useProject((s) => s.selection);
+  const cropping = useCanvasStore((s) => s.cropNodeId);
   const bridge = useMemo(() => (doc ? new CanvasBridge(doc, scale) : null), [doc, scale]);
   useEffect(() => {
     useCanvasStore.getState().setBridge(bridge);
@@ -144,11 +151,13 @@ function EditorLayer({ doc, scale, pageId, hover, setHover, click, doubleClick, 
         onClick={(e) => !gestures.takeClickSuppressed() && click(hitAt(e))}
         onDoubleClick={(e) => {
           const hit = hitAt(e);
-          if (doubleClick(hit) && hit && isTextNode(design, hit.nodeId)) startEditing(bridge, hit.nodeId, pointOf(e));
+          if (!doubleClick(hit) || !hit) return;
+          if (isTextNode(design, hit.nodeId)) startEditing(bridge, hit.nodeId, pointOf(e));
+          else if ((findNode(design, hit.nodeId)?.node as { type?: string } | undefined)?.type === 'image') useCanvasStore.getState().setCropNode(hit.nodeId);
         }}
       />
       <Overlay
-        scale={scale} selection={selRect} hover={hoverRect} label={selection && !editing ? nameOf(design, selection.nodeId) : undefined}
+        scale={scale} selection={selRect} hover={hoverRect} label={selection && !editing ? (cropping === selection.nodeId ? 'Drag to reposition the picture' : nameOf(design, selection.nodeId)) : undefined}
         drop={gestures.drop} guides={gestures.guides} handle={handleRect} onHandleDown={gestures.handleDown}
       />
       {editing && editRect && <TextEditBar doc={editing.doc} rect={editRect} scale={scale} />}

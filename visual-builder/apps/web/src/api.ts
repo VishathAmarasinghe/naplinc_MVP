@@ -43,6 +43,15 @@ export const api = {
   restoreVersion: (id: string, n: number) => request<MetaAndDesign>('POST', `${p(id)}/versions/${n}/restore`),
   listOps: (id: string) => request<OpsLogEntry[]>('GET', `${p(id)}/ops`),
   revertEntry: (id: string, entryId: string) => request<OpsResponse>('POST', `${p(id)}/ops/${encodeURIComponent(entryId)}/revert`),
+  /** Multipart upload; the server checks the type and size and strips metadata. */
+  uploadAsset: async (id: string, file: File): Promise<Asset> => {
+    const form = new FormData();
+    form.append('file', file);
+    const res = await fetch(`${p(id)}/assets`, { method: 'POST', body: form });
+    const data: unknown = await res.json().catch(() => null);
+    if (!res.ok) throw new ApiError(res.status, data);
+    return data as Asset;
+  },
   getBrand: () => request<BrandKit>('GET', '/api/brand'),
   iconSvgs: (names: string[]) => request<Record<string, string>>('GET', `/api/icons/svg?names=${names.map(encodeURIComponent).join(',')}`),
 };
