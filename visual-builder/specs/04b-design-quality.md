@@ -15,7 +15,7 @@
 All of `specs/README.md` § Global constraints and spec 04's, plus:
 - Skills live in `visual-builder/skills/<name>/SKILL.md` with front matter `name`, `description`, `version`, `date`; no other location.
 - Model-output and tool-argument schemas live in `packages/schema/src/llm/` and pass `findOptionalFields(schema) === []`.
-- Pass rule for a review: no `P0` finding, no measured `error`, every score ≥ 3, average ≥ 3.5. Decided by code.
+- Pass rule for a review: no `P0` finding, no *new* measured `error` (not on the saved version), every score ≥ 3, average ≥ 3.5. Decided by code.
 - Polish rounds per message: `AGENT_MAX_POLISH_ROUNDS = 2`; extra tool calls per polish round: `AGENT_POLISH_STEPS = 4` (constants in `packages/schema/src/constants.ts`).
 - Polish never changes text: during a polish round, `setRuns` and `set` on `data.*` string fields are skipped `invalid` with "Polish keeps the text as it is".
 - Movement tolerance: a page "moved" when any measured part's box changed by more than 1 px, or a part appeared or disappeared.

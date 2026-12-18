@@ -162,7 +162,7 @@ test('ClaimJudgeLlm has no optional fields', ...);
 
 ### Task 4: Visual review
 
-> **Since spec 04b:** `designReview` (`packages/agent/src/review/designReview.ts`) and the `design-review` / `social-post-design` skills already give a vision review with six scores, findings ranked P0–P2 and a code-decided pass using the same threshold. Build this task on them, by reusing `designReview` with the brief and concept added to its request text, instead of writing a second reviewer and prompt.
+> **Since spec 04b:** `designReview` (`packages/agent/src/review/designReview.ts`) and the `design-review` / `social-post-design` skills already give a vision review with six scores, findings ranked P0–P2 and a code-decided pass using the same score threshold; its measured-error rule counts only errors the saved version did not have (`newErrors`), so decide here whether a generated concept (no saved version) counts every error. Build this task on them, by reusing `designReview` with the brief and concept added to its request text, instead of writing a second reviewer and prompt.
 
 **Files:**
 - Create: `packages/schema/src/llm/visualReview.ts`, `packages/agent/src/checks/visualReview.ts`, `prompts/visual_review.md`

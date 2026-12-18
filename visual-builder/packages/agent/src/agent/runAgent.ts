@@ -62,7 +62,9 @@ export async function runAgent(rt: Runtime, input: AgentInput): Promise<AgentRes
       reply = [
         'I stopped because this request reached its cost cap.',
         committed?.applied.length ? `Done:\n${committed.applied.map((op) => `- ${describeOp(op, committedBase)}`).join('\n')}` : '',
-        open.length ? `Still open:\n${open.map((i) => `- ${i.message}`).join('\n')}` : '',
+        open.length || gate.lastOpen.length
+          ? `Still open:\n${[...open.map((i) => `- ${i.message}`), ...gate.lastOpen].join('\n')}` : '',
+        gate.reviewed ? 'The design review was not finished: cost cap reached.' : '',
       ].filter(Boolean).join('\n\n');
     }
     return { reply: reply.trim() || 'Done.', result: committed ? result : null, stopped };

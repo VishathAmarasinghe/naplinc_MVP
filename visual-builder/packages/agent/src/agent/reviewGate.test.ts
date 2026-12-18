@@ -1,7 +1,9 @@
 import { HumanMessage } from '@langchain/core/messages';
 import { afterAll, describe, expect, test } from 'vitest';
 import type { RunEvent } from '@vb/schema';
-import { closeSharedMeasurer, testEnv, type TestEnv } from '../../test/helpers.ts';
+import { apply } from '@vb/ops';
+import { AGENT_KEEP_IMAGES, type CheckItem, type Design } from '@vb/schema';
+import { closeSharedMeasurer, sampleDesign, testEnv, type TestEnv } from '../../test/helpers.ts';
 import { RunBudget } from '../models/budget.ts';
 import { FakeToolTurn, type FakeResponse } from '../models/fake.ts';
 import { runAgent, type AgentInput } from './runAgent.ts';
@@ -110,6 +112,17 @@ describe('review gate', () => {
     expect(env.fake.calls).toHaveLength(2);
   }), 60000);
 
+  test('cost cap during a polish round: draft committed, reply says the review was not finished and lists its open findings', () => withEnv([size('n2', 56), 'Made the title calmer.', fail, 'never reached'], async (env) => {
+    // Two cheap agent calls fit under the cap and so does the review; the review (vision prices) pushes the total past it.
+    const r = await run(env, { budget: new RunBudget(0.0002) });
+    expect(r.stopped).toBe('cost');
+    expect(r.reply.split('\n')[0]).toBe('I stopped because this request reached its cost cap.');
+    expect(r.reply).toContain('The design review was not finished: cost cap reached.');
+    expect(r.reply).toMatch(/Still open:[\s\S]*The title crowds the page\./);
+    expect(r.result?.applied).toHaveLength(1);
+    expect(reviews(env.events)).toHaveLength(1);
+  }), 60000);
+
   test('a review that errors leaves the change in place and says the review did not run', () => withEnv([size('n2', 56), 'Made the title calmer.', { nonsense: true }, { still: 'bad' }], async (env) => {
     const r = await run(env);
     expect(r.reply).toBe('Made the title calmer.\n\nThe design review did not run.');
@@ -119,10 +132,33 @@ describe('review gate', () => {
 
 test('fixHints gives one how-to line per measured problem kind present, in a fixed order', async () => {
   const { fixHints } = await import('./reviewGate.ts');
-  const c = (check: string) => ({ check, severity: 'error', pageId: 'p1', message: 'm' }) as never;
-  expect(fixHints([])).toEqual([]);
-  const hints = fixHints([c('widow'), c('squashed'), c('squashed'), c('contrast')]);
+  const c = (check: string): CheckItem => ({ check, severity: 'error', pageId: 'p1', message: 'm' }) as CheckItem;
+  expect(fixHints([], [])).toEqual([]);
+  const sq = c('squashed');
+  const widow: CheckItem = { ...c('widow'), severity: 'warning' };
+  // An old error (not among the new ones) gets no hint; warnings always do.
+  expect(fixHints([sq, widow], [])).toEqual([expect.stringMatching(/^widow: /)]);
+  const hints = fixHints([widow, sq, sq, c('contrast')], [sq]);
   expect(hints).toHaveLength(2);
   expect(hints[0]).toMatch(/^squashed: .*style\.flex-shrink.*"0"/);
   expect(hints[1]).toMatch(/^widow: .*style\.width/);
 });
+
+test('a carousel review sends at most 3 pages, and the polish message keeps only as many images as the agent keeps', async () => {
+  const four: Design = apply(apply(sampleDesign(), [{ op: 'duplicatePage', pageId: 'p11' }], { author: 'agent' }).design, [{ op: 'duplicatePage', pageId: 'p11' }], { author: 'agent' }).design;
+  expect(four.pages).toHaveLength(4);
+  const pad = edit(four.pages.map((p) => ({ op: 'set', id: p.root.id, path: 'style.padding-top', valueJson: '"120px"' })), 'More room');
+  const env = await testEnv({ design: four, responses: [pad, 'Added room.', fail, 'Left it.'] });
+  try {
+    await run(env);
+    const shots = (await env.rt.store.readProjectFile(env.projectId, 'runs/r1/shots.jsonl'))!.toString().trim().split('\n').map((l) => JSON.parse(l));
+    expect(shots.map((x) => x.pageId)).toEqual(four.pages.slice(0, 3).map((p) => p.id));
+    const polish = env.fake.calls[3]!.at(-1) as HumanMessage;
+    const images = (polish.content as { type: string }[]).filter((p) => p.type === 'image_url');
+    expect(images).toHaveLength(AGENT_KEEP_IMAGES);
+    // The cover (first page) is among the images the agent sees, not trimmed away.
+    const text = (polish.content as { type: string; text?: string }[]).filter((p) => p.type === 'text').map((p) => p.text).join('');
+    expect(text).not.toMatch(/earlier screenshot of p1 removed/);
+    expect(text).toContain(`Screenshots below: ${four.pages.slice(0, AGENT_KEEP_IMAGES).map((p) => p.id).join(', ')}.`);
+  } finally { await env.cleanup(); }
+}, 60000);

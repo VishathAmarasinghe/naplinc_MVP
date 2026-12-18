@@ -31,3 +31,16 @@ test('moved: a size change moves page p1; a colour change, no ops or a page that
     expect(await draft.moved(['p1', 'p11'])).toEqual(['p1']);
   } finally { await env.cleanup(); }
 }, 60000);
+
+test('moved: colour-only ops (setToken, style.color) return [] without measuring', async () => {
+  const env = await testEnv();
+  try {
+    const draft = new Draft(env.rt, env.projectId, await env.rt.store.loadDesign(env.projectId));
+    let measured = 0;
+    const real = env.rt.measurer.measure.bind(env.rt.measurer);
+    env.rt.measurer.measure = (html, id) => { measured += 1; return real(html, id); };
+    draft.apply([{ op: 'setToken', name: 'accent', value: '#FF0000' }, { op: 'set', id: 'n2', path: 'style.color', value: '$ink' }]);
+    expect(await draft.moved(['p1', 'p11'])).toEqual([]);
+    expect(measured).toBe(0);
+  } finally { await env.cleanup(); }
+}, 60000);

@@ -52,7 +52,7 @@ The chat agent carries out requests literally. In the real-model UI test, "make 
 
 New check kinds next to the layout checks, from the same measurement:
 
-- `squashed` (error): a non-spacer part narrower or shorter than 2 px.
+- `squashed` (error): a non-spacer part narrower or shorter than 1 px (a deliberate 1px hairline is fine).
 - `widow` (warning): a text part of 2+ lines whose last line holds a single word. The measurer gains `lines` and `lastLineWords` for text nodes.
 - `alignment` (warning): two parts on a page whose left edges, right edges or centres are 1–8 px apart, which looks like a near miss rather than a choice.
 - `typeScale` (warning): a font size not in the brand type scale.
@@ -61,7 +61,7 @@ New check kinds next to the layout checks, from the same measurement:
 
 - `designReview(rt, { design, pageIds, request, checks, ctx })` screenshots the pages and sends them to the vision tier (node `design_review`) with the review skill and the core skill as the system prompt. The model also gets the outline and the measured problems, and is told not to repeat measured problems.
 - Output (strict schema): `scores` (six areas, 1–5), `findings` (at most 6: priority, pageId, partId or null, problem, fix), `summary`.
-- Pass rule decided by code: no P0 finding, no measured error, every score ≥ 3, and an average ≥ 3.5. This is the same threshold spec 06 uses.
+- Pass rule decided by code: no P0 finding, no *new* measured error (errors the saved version already had are listed but do not fail), every score ≥ 3, and an average ≥ 3.5. Scores use the same threshold as spec 06. (Changed during the build: the sample design already carries layout errors, which would otherwise fail every review.)
 
 ### Loop
 

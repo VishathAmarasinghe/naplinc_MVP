@@ -1,4 +1,4 @@
-import { AGENT_MAX_POLISH_ROUNDS, AGENT_POLISH_STEPS, type CheckItem, type DesignFinding } from '@vb/schema';
+import { AGENT_KEEP_IMAGES, AGENT_MAX_POLISH_ROUNDS, AGENT_POLISH_STEPS, type CheckItem, type DesignFinding } from '@vb/schema';
 import { touchedPages } from '../edit/draft.ts';
 import { BudgetExceededError } from '../models/budget.ts';
 import type { AgentMessage } from '../models/client.ts';
@@ -31,9 +31,12 @@ const FIX_HINTS: [CheckItem['check'], string][] = [
   ['typeScale', 'use a size from the type scale for style.font-size.'],
 ];
 
-/** One how-to line per measured problem kind present. */
-export function fixHints(checks: CheckItem[]): string[] {
-  const kinds = new Set(checks.map((c) => c.check));
+const checkKey = (c: CheckItem) => `${c.check}|${c.pageId}|${c.nodeId ?? ''}`;
+
+/** One how-to line per measured problem kind present among the warnings and the new errors (old errors get none). */
+export function fixHints(checks: CheckItem[], newErrors: CheckItem[]): string[] {
+  const fresh = new Set(newErrors.map(checkKey));
+  const kinds = new Set(checks.filter((c) => c.severity === 'warning' || fresh.has(checkKey(c))).map((c) => c.check));
   return FIX_HINTS.filter(([k]) => kinds.has(k)).map(([k, hint]) => `${k}: ${hint}`);
 }
 
@@ -49,10 +52,13 @@ export class ReviewGate {
   private opsAtRoundStart = 0;
   /** Index in the draft's ops where polish began; null when there was no polish. */
   polishStart: number | null = null;
+  /** The last failed review's open P0/P1 findings and new measured errors, one line each; empty when none failed. */
+  lastOpen: string[] = [];
 
   constructor(private readonly s: LoopState) {}
 
   get polishing(): boolean { return this.polishRounds > 0; }
+  get reviewed(): boolean { return this.reviews > 0; }
 
   async check(): Promise<GateOutcome> {
     const { draft } = this.s;
@@ -77,9 +83,10 @@ export class ReviewGate {
     }
     this.s.sink.emit({ type: 'step_done', node: 'design_review', ms: Date.now() - started });
     this.s.sink.emit({ type: 'design_review', round, passed: review.passed, scores: { ...review.scores }, findings: review.findings, summary: review.summary });
-    if (review.passed) return { kind: 'done' };
+    if (review.passed) { this.lastOpen = []; return { kind: 'done' }; }
 
     const open = [...review.findings.filter((f) => f.priority !== 'P2').map(findingLine), ...review.newErrors.map((c: CheckItem) => `- ${c.pageId} ${c.message}`)];
+    this.lastOpen = open;
     if (this.polishRounds >= AGENT_MAX_POLISH_ROUNDS) {
       return {
         kind: 'final',
@@ -95,19 +102,22 @@ export class ReviewGate {
     this.s.polishing = true;
     const scores = Object.entries(review.scores).map(([k, v]) => `${k} ${v}`).join(', ');
     const named = [...new Set([...review.newErrors.map((c) => c.nodeId), ...review.findings.map((f) => f.partId)].filter((id): id is string => Boolean(id)))];
+    const hints = fixHints(review.checks, review.newErrors);
+    // The agent keeps only AGENT_KEEP_IMAGES images; send the first pages so the cover is never the one trimmed.
+    const images = review.images.slice(0, AGENT_KEEP_IMAGES);
     const parts = named.map((id) => findNode(draft.design, id)?.node).filter((n) => n !== undefined).slice(0, MAX_PARTS_SHOWN);
     return {
       kind: 'polish',
       message: {
-        role: 'user', images: review.images,
+        role: 'user', images,
         text: [
           `Design review round ${round} did not pass. Scores (1-5): ${scores}.`,
           `Summary: ${untrusted(review.summary, 'review_summary')}`,
           `Findings:\n${untrusted(review.findings.map(findingLine).join('\n') || 'none', 'review')}`,
           `Measured problems:\n${untrusted(measuredText(review.checks, review.newErrors), 'measured')}`,
-          ...(fixHints(review.checks).length ? [`How to fix the measured problems:\n${fixHints(review.checks).map((h) => `- ${h}`).join('\n')}`] : []),
+          ...(hints.length ? [`How to fix the measured problems:\n${hints.map((h) => `- ${h}`).join('\n')}`] : []),
           ...(parts.length ? [`Current JSON of the parts named above (edit from it; do not read them again):\n${untrusted(parts.map((n) => JSON.stringify(capped(n))).join('\n'), 'parts')}`] : []),
-          `Fix the P0 and P1 findings and the new measured errors; keep the user's change and the text as it is. You have up to ${AGENT_POLISH_STEPS} more tool calls: put the fixes in one apply_edit, look once if you need to, then answer the user: what you changed and what you also adjusted. The screenshots the reviewer saw are below.`,
+          `Fix the P0 and P1 findings and the new measured errors; keep the user's change and the text as it is. You have up to ${AGENT_POLISH_STEPS} more tool calls: put the fixes in one apply_edit, look once if you need to, then answer the user: what you changed and what you also adjusted. Screenshots below: ${images.map((im) => im.caption).join(', ')}.`,
         ].join('\n\n'),
       },
     };

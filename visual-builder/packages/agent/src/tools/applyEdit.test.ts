@@ -86,3 +86,19 @@ test('during polish, setRuns is skipped "Polish keeps the text as it is" and oth
     expect(outside.text).toMatch(/^Applied:/);
   } finally { await env.cleanup(); }
 }, 60000);
+
+test('during polish, deleting a text part, clearing block data and adding or removing items are skipped; deleting a decoration applies', async () => {
+  const env = await testEnv();
+  try {
+    const s = { ...(await state(env)), polishing: true };
+    const out = await applyEditTool.run({ summary: 'x', ops: [
+      { op: 'delete', id: 'n2' },
+      { op: 'set', id: 'n3', path: 'data.items', valueJson: 'null' },
+      { op: 'set', id: 'n3', path: 'data', valueJson: '{"items":[]}' },
+      { op: 'blockItem', id: 'n3', path: 'items', action: 'remove', itemId: 'i20', itemJson: null, afterId: null },
+      { op: 'delete', id: 'n7' },
+    ] }, s);
+    expect(s.draft.ops).toEqual([{ op: 'delete', id: 'n7' }]);
+    expect(out.text.match(/Polish keeps the text as it is/g)).toHaveLength(4);
+  } finally { await env.cleanup(); }
+}, 60000);

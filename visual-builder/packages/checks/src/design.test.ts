@@ -11,7 +11,9 @@ describe('design checks', () => {
     ]);
     const items = checkSquashed(m);
     expect(items).toEqual([expect.objectContaining({ check: 'squashed', severity: 'error', nodeId: 'n7', message: 'Underline is squashed to 0px high' })]);
-    expect(checkSquashed(page([node('n7', { name: 'Rule', kind: 'element', box: { x: 64, y: 400, w: 1, h: 80 } })]))[0]!.message).toBe('Rule is squashed to 1px wide');
+    expect(checkSquashed(page([node('n7', { name: 'Rule', kind: 'element', box: { x: 64, y: 400, w: 0.4, h: 80 } })]))[0]!.message).toBe('Rule is squashed to 0px wide');
+    // A deliberate 1px hairline is not squashed.
+    expect(checkSquashed(page([node('n8', { name: 'Hairline', kind: 'element', box: { x: 64, y: 400, w: 952, h: 1 } })]))).toEqual([]);
   });
 
   test('checkWidows flags a 3-line body whose last line is one word; a 1-line title is fine', () => {

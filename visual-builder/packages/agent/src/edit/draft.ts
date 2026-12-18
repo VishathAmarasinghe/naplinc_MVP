@@ -51,7 +51,7 @@ export class Draft {
    * disappeared. Pages new to the draft count as moved; pages it deleted do not.
    */
   async moved(pageIds: string[]): Promise<string[]> {
-    if (!this.changed) return [];
+    if (!this.changed || this._ops.every(colourOnly)) return [];
     const ids = pageIds.filter((id) => this._design.pages.some((p) => p.id === id));
     if (!ids.length) return [];
     const missing = ids.filter((id) => !this.baseBoxes.has(id) && this._base.pages.some((p) => p.id === id));
@@ -80,6 +80,9 @@ export class Draft {
 }
 
 const MOVE_TOLERANCE_PX = 1;
+const COLOUR_PATHS = new Set(['style.color', 'style.background-color', 'color', 'palette']);
+/** Ops that only recolour, so nothing can move: skip measuring (a theme colour touches every page). */
+const colourOnly = (op: Operation) => op.op === 'setToken' || op.op === 'setTheme' || (op.op === 'set' && COLOUR_PATHS.has(op.path));
 const boxKey = (n: PageMeasurement['nodes'][number]) => `${n.id}|${n.itemId ?? ''}`;
 
 function boxesDiffer(a: PageMeasurement, b: PageMeasurement): boolean {
