@@ -1,0 +1,70 @@
+import { useState } from 'react';
+import { CircleAlert, CircleCheck, Wand2 } from 'lucide-react';
+import { autoFit, hasImageLayer } from '@vb/checks';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { useRenderCtx } from '../canvas/useRenderCtx.ts';
+import { useProject } from '../state/projectStore.ts';
+import { useChecks } from './checksStore.ts';
+import { offscreenMeasure } from './offscreenMeasure.ts';
+
+const NONE: never[] = [];
+
+/** Green when the page passes; red with the first problem otherwise, with Auto-fit when it is overflow. */
+export function CheckBadge({ pageId }: { pageId: string }) {
+  const items = useChecks((s) => (s.pageId === pageId ? s.items : NONE));
+  const measured = useChecks((s) => s.pageId === pageId);
+  const lastMs = useChecks((s) => s.lastMs);
+  const photo = useProject((s) => !!s.design?.pages.find((p) => p.id === pageId && hasImageLayer(p)));
+  const ctx = useRenderCtx('canvas');
+  const [fitting, setFitting] = useState(false);
+  const [splitNeeded, setSplitNeeded] = useState(false);
+  if (!measured) return null;
+  const first = items[0];
+
+  const fit = async () => {
+    const { design, brand, applyOps, showToast } = useProject.getState();
+    if (!design || !brand || !ctx) return;
+    setFitting(true);
+    try {
+      const r = await autoFit({ design, pageId, brand, measure: (d) => offscreenMeasure(d, pageId, ctx) });
+      if (r.ops.length) await applyOps(r.ops, 'Auto-fit');
+      setSplitNeeded(r.result === 'split-needed');
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : String(e));
+    } finally {
+      setFitting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-1">
+      <div
+        role="status"
+        data-testid="check-badge"
+        data-state={first ? 'error' : 'pass'}
+        data-ms={lastMs === null ? undefined : Math.round(lastMs)}
+        className={cn(
+          'flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs',
+          first ? 'border-red-300 bg-red-50 text-red-900' : 'border-emerald-300 bg-emerald-50 text-emerald-900',
+        )}
+      >
+        {first ? <CircleAlert className="size-3.5 shrink-0" /> : <CircleCheck className="size-3.5 shrink-0" />}
+        <span className="min-w-0 flex-1 truncate">{first ? first.message : 'All checks pass'}</span>
+        {first && items.length > 1 && <span className="shrink-0 text-red-700/80">+{items.length - 1} more</span>}
+        {first?.check === 'overflow' && (
+          <Button size="xs" variant="outline" disabled={fitting || !ctx} onClick={() => void fit()}>
+            <Wand2 /> {fitting ? 'Fitting…' : 'Auto-fit'}
+          </Button>
+        )}
+      </div>
+      {splitNeeded && first?.check === 'overflow' && (
+        <div className="flex items-center gap-2 text-xs">
+          <span>This page has too much content. Split it into two pages?</span>
+          <Button size="xs" variant="outline" disabled title="Splitting pages comes later">Split</Button>
+        </div>
+      )}
+      {photo && <p className="text-[11px] text-muted-foreground">Contrast is estimated over photos</p>}
+    </div>
+  );
+}

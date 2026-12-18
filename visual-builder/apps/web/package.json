@@ -18,7 +18,10 @@
     "tw-animate-css": "1.5.0",
     "zustand": "5.1.0",
     "@vb/renderer": "0.0.0",
-    "@vb/blocks": "0.0.0"
+    "@vb/blocks": "0.0.0",
+    "@vb/ops": "0.0.0",
+    "@vb/measure": "0.0.0",
+    "@vb/checks": "0.0.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",

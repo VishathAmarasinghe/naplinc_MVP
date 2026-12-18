@@ -1,0 +1,74 @@
+import { expect, test, type Page } from '@playwright/test';
+import { measurePage } from '../../../packages/measure/src/dom/index.ts';
+import { frame, open, seedProject } from './helpers.ts';
+
+/** Runs measurePage from the parent page against the canvas frame's document (the frame itself runs no scripts). */
+const measureCanvas = (page: Page, pageId: string) =>
+  page.evaluate(([src, id]) => {
+    const doc = (document.querySelector('[data-testid="canvas-frame"]') as HTMLIFrameElement).contentDocument!;
+    // eslint-disable-next-line no-new-func
+    return new Function(`return (${src})`)()(id, doc);
+  }, [measurePage.toString(), pageId] as const);
+
+test('measurePage in the browser reports the sample design with fontsReady true', async ({ page, request }) => {
+  const name = `Measure ${Date.now()}`;
+  await seedProject(request, name);
+  await open(page, name);
+  await expect(frame(page).getByText('all your doors')).toBeVisible();
+  const m = await measureCanvas(page, 'p1');
+  expect(m).toMatchObject({ pageId: 'p1', w: 1080, h: 1350, fontsReady: true });
+  const byId = Object.fromEntries(m.nodes.filter((n: { itemId?: string }) => !n.itemId).map((n: { id: string }) => [n.id, n]));
+  expect(byId.n1).toMatchObject({ kind: 'element', box: { x: 0, y: 0, w: 1080, h: 1350 } });
+  expect(byId.n1.parentId).toBeUndefined();
+  expect(byId.n2).toMatchObject({ kind: 'text', parentId: 'n1', free: false, clipped: { x: 0, y: 0 } });
+  expect(byId.n2.fontSizePx).toBeGreaterThanOrEqual(56);
+  expect(byId.n2.color).toMatch(/^#[0-9A-F]{6}$/);
+  expect(byId.n3).toMatchObject({ kind: 'block' });
+  expect(m.nodes.filter((n: { kind: string }) => n.kind === 'blockItem').map((n: { itemId: string }) => n.itemId)).toEqual(['i20', 'i21']);
+  expect(byId.n6).toMatchObject({ kind: 'icon' });
+  // The sample nudges its Key part 40px left (move x −40): the badge names it with exact pixels.
+  await expect(page.getByTestId('check-badge')).toContainText('Key is 40px past the left margin');
+});
+
+test('edit to redraw with checks under 300 ms', async ({ page, request }) => {
+  const name = `Timing ${Date.now()}`;
+  await seedProject(request, name);
+  await open(page, name);
+  await expect(frame(page).getByText('all your doors')).toBeVisible();
+  const badge = page.getByTestId('check-badge');
+  await expect(badge).toHaveAttribute('data-ms', /\d+/);
+  const before = Number(await badge.getAttribute('data-ms'));
+  // Select the headline and make it larger: one commit, one redraw, one checks run.
+  const box = (await frame(page).locator('[data-vb-id="n2"]').boundingBox())!;
+  await page.mouse.click(box.x + 20, box.y + 20);
+  await page.getByRole('region', { name: 'Style' }).getByRole('button', { name: 'Larger text' }).click();
+  await expect(page.getByText('version 2')).toBeVisible();
+  await expect.poll(async () => Number(await badge.getAttribute('data-ms'))).not.toBe(before);
+  const ms = Number(await badge.getAttribute('data-ms'));
+  expect(ms).toBeLessThan(300);
+});
+
+test('a cut-off headline turns the badge red with Auto-fit, which shrinks it until it fits', async ({ page, request }) => {
+  const name = `Autofit ${Date.now()}`;
+  const meta = await seedProject(request, name);
+  // A fixed-height headline box that cannot hold its text at 120px.
+  const ops = [
+    { op: 'set', id: 'n2', path: 'style.font-size', value: '120px' },
+    { op: 'set', id: 'n2', path: 'style.height', value: '300px' },
+    { op: 'set', id: 'n2', path: 'style.overflow', value: 'hidden' },
+  ];
+  expect((await request.post(`/api/projects/${meta.id}/ops`, { data: { baseVersion: 1, author: 'user', ops } })).status()).toBe(200);
+  await open(page, name);
+  const badge = page.getByTestId('check-badge');
+  await expect(badge).toHaveAttribute('data-state', 'error');
+  await expect(badge).toContainText(/text is cut off by \d+px/);
+  await badge.getByRole('button', { name: 'Auto-fit' }).click();
+  await expect(page.getByText('version 3')).toBeVisible();
+  // Only the sample's own nudged Key part is left.
+  await expect(badge).toContainText('Key is 40px past the left margin');
+  await expect(badge).not.toContainText('cut off');
+  const saved = (await (await request.get(`/api/projects/${meta.id}`)).json()).design.pages[0].root.children[0];
+  const size = parseFloat(saved.style['font-size']);
+  expect(size).toBeLessThan(120);
+  expect(size).toBeGreaterThanOrEqual(22);
+});

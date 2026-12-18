@@ -1,4 +1,5 @@
 import { EditorCanvas } from '../canvas/EditorCanvas.tsx';
+import { CheckBadge } from '../checks/CheckBadge.tsx';
 import { PageStrip } from '../canvas/PageStrip.tsx';
 import { Toolbar } from '../canvas/Toolbar.tsx';
 import { Inspector } from '../panels/Inspector.tsx';
@@ -15,8 +16,11 @@ export function CanvasPanel() {
         <>
           <Toolbar />
           <div className="flex min-h-0 flex-1">
-            <div className="min-w-0 flex-1 p-6">
-              <EditorCanvas pageId={pageId} />
+            <div className="flex min-w-0 flex-1 flex-col gap-3 p-6 pt-3">
+              <CheckBadge pageId={pageId} />
+              <div className="min-h-0 flex-1">
+                <EditorCanvas pageId={pageId} />
+              </div>
             </div>
             <Inspector />
           </div>

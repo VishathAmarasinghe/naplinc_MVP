@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useLiveChecks } from '../checks/useLiveChecks.ts';
 import { findNode, isElement } from '@vb/ops';
 import type { Design } from '@vb/schema';
 import { useProject } from '../state/projectStore.ts';
@@ -37,6 +38,7 @@ export function EditorCanvas({ pageId }: { pageId: string }) {
   const { click, doubleClick } = useSelection(pageId);
   const gestures = useGestures();
   const cancelGesture = gestures.cancel;
+  useLiveChecks(pageId, doc);
 
   const onFrameReady = useCallback((d: Document) => {
     setDoc(d);
