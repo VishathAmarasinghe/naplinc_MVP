@@ -1,0 +1,55 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import brandJson from '../../../workspace/brand.json' with { type: 'json' };
+import modelsJson from '../../../workspace/models.json' with { type: 'json' };
+import sampleJson from '../../schema/fixtures/sample-design.json' with { type: 'json' };
+import { createMeasurer, type Measurer } from '@vb/measure/node';
+import type { Design, Node, RunEvent } from '@vb/schema';
+import { FakeChatModel, type FakeResponse } from '../src/models/fake.ts';
+import { createRuntime, type Runtime } from '../src/runtime.ts';
+
+export const REAL_WORKSPACE = fileURLToPath(new URL('../../../workspace', import.meta.url));
+export const PROMPTS_DIR = fileURLToPath(new URL('../../../prompts', import.meta.url));
+
+let shared: Measurer | null = null;
+/** One Chromium per test file; call closeSharedMeasurer in afterAll. */
+export async function sharedMeasurer(): Promise<Measurer> {
+  shared ??= await createMeasurer({ filesRoot: REAL_WORKSPACE, poolSize: 2 });
+  return shared;
+}
+export async function closeSharedMeasurer(): Promise<void> {
+  await shared?.close();
+  shared = null;
+}
+
+export function sampleDesign(edit?: (d: Design) => void): Design {
+  const d = structuredClone(sampleJson) as unknown as Design;
+  edit?.(d);
+  return d;
+}
+
+/** The node with this id on any page (mutable, for setting up fixtures). */
+export function nodeById(d: Design, id: string): Node & { style?: Record<string, string>; locked?: string[] } {
+  const stack: Node[] = d.pages.map((p) => p.root);
+  while (stack.length) {
+    const n = stack.pop()!;
+    if (n.id === id) return n as Node & { style?: Record<string, string> };
+    if ('children' in n && Array.isArray(n.children)) stack.push(...(n.children as Node[]));
+  }
+  throw new Error(`no node ${id}`);
+}
+
+export type TestEnv = { rt: Runtime; root: string; fake: FakeChatModel; projectId: string; events: RunEvent[]; cleanup: () => Promise<void> };
+
+/** A temporary workspace with the brand kit and models.json, a project holding `design`, and a fake model. */
+export async function testEnv(opts: { design?: Design; responses?: FakeResponse[] } = {}): Promise<TestEnv> {
+  const root = await mkdtemp(join(tmpdir(), 'vb-agent-'));
+  await writeFile(join(root, 'brand.json'), JSON.stringify(brandJson));
+  await writeFile(join(root, 'models.json'), JSON.stringify(modelsJson));
+  const fake = new FakeChatModel(opts.responses ?? []);
+  const rt = await createRuntime({ workspace: root, chatFactory: () => fake, measurer: await sharedMeasurer(), promptsDir: PROMPTS_DIR });
+  const meta = await rt.store.createProject({ name: 'Test', design: opts.design ?? sampleDesign() });
+  return { rt, root, fake, projectId: meta.id, events: [], cleanup: () => rm(root, { recursive: true, force: true }) };
+}

@@ -9,3 +9,8 @@ export { FakeChatModel, FakeToolTurn, type FakeResponse } from './models/fake.ts
 export { createPromptLoader, type PromptLoader } from './prompts/loader.ts';
 export { untrusted } from './prompts/untrusted.ts';
 export { fileTraceSink, readTrace, type TraceEntry, type TraceSink } from './trace/trace.ts';
+export { Draft, touchedPages } from './edit/draft.ts';
+export { commitDraft } from './edit/commit.ts';
+export { toOperations } from './edit/toOperations.ts';
+export { applyEditTool } from './tools/applyEdit.ts';
+export type { AgentTool, AgentToolName, EventSink, LoopState, ToolOutput } from './tools/types.ts';

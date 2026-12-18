@@ -1,0 +1,83 @@
+import { validateBlockData } from '@vb/blocks';
+import { apply, findNode, type ApplyOutcome } from '@vb/ops';
+import type { CheckItem, Design, Operation } from '@vb/schema';
+import { layoutCheck } from '../renderCtx.ts';
+import type { Runtime } from '../runtime.ts';
+
+const key = (i: CheckItem) => `${i.pageId}|${i.check}|${i.nodeId ?? ''}`;
+
+/** The in-memory working copy one chat message edits. Only applied ops are kept; they are committed once at the end. */
+export class Draft {
+  private _base: Design;
+  private _design: Design;
+  private _ops: Operation[] = [];
+  private baseErrors = new Map<string, CheckItem[]>();
+
+  constructor(private readonly rt: Runtime, readonly projectId: string, base: Design) {
+    this._base = base;
+    this._design = base;
+  }
+
+  get base(): Design { return this._base; }
+  get design(): Design { return this._design; }
+  get ops(): Operation[] { return [...this._ops]; }
+  get changed(): boolean { return this._ops.length > 0; }
+
+  apply(ops: Operation[]): ApplyOutcome {
+    const out = apply(this._design, ops, { author: 'agent', validateBlock: validateBlockData });
+    this._design = out.design;
+    this._ops.push(...out.applied);
+    return out;
+  }
+
+  /** Layout errors on these pages of the draft that the base did not have. */
+  async newErrors(pageIds: string[]): Promise<CheckItem[]> {
+    const ids = pageIds.filter((id) => this._design.pages.some((p) => p.id === id));
+    if (!ids.length) return [];
+    const missing = ids.filter((id) => !this.baseErrors.has(id));
+    const inBase = missing.filter((id) => this._base.pages.some((p) => p.id === id));
+    if (inBase.length) {
+      for (const r of await layoutCheck(this.rt, this.projectId, this._base, inBase)) this.baseErrors.set(r.pageId, r.items.filter((i) => i.severity === 'error'));
+    }
+    for (const id of missing) if (!this.baseErrors.has(id)) this.baseErrors.set(id, []);
+    const before = new Set(ids.flatMap((id) => this.baseErrors.get(id)!.map(key)));
+    const now = (await layoutCheck(this.rt, this.projectId, this._design, ids)).flatMap((r) => r.items).filter((i) => i.severity === 'error');
+    return now.filter((i) => !before.has(key(i)));
+  }
+
+  /** After undo_last_version: start again from the restored design. Only while nothing is pending. */
+  rebase(design: Design): void {
+    if (this.changed) throw new Error('Draft.rebase: the draft has pending changes');
+    this.reset(design);
+  }
+
+  /** After a commit: the saved design becomes the base and nothing is pending. */
+  reset(design: Design): void {
+    this._base = design;
+    this._design = design;
+    this._ops = [];
+    this.baseErrors.clear();
+  }
+}
+
+/** Pages holding any op's target node (in either design); every page for setToken, setTheme and setFormat. */
+export function touchedPages(design: Design, ops: Operation[]): string[] {
+  const out = new Set<string>();
+  const pageOf = (id: string) => findNode(design, id)?.page.id;
+  for (const op of ops) {
+    switch (op.op) {
+      case 'setToken': case 'setTheme': case 'setFormat':
+        design.pages.forEach((p) => out.add(p.id));
+        break;
+      case 'insert': { const p = pageOf(op.parentId); if (p) out.add(p); break; }
+      case 'move': { for (const id of [op.id, op.parentId]) { const p = pageOf(id); if (p) out.add(p); } break; }
+      case 'addPage': out.add(op.page.id); break;
+      case 'duplicatePage': case 'deletePage': case 'movePage': case 'setBackground': case 'setPage':
+        out.add(op.pageId);
+        break;
+      case 'setClaims': break;
+      default: { const p = pageOf(op.id); if (p) out.add(p); }
+    }
+  }
+  return design.pages.map((p) => p.id).filter((id) => out.has(id));
+}

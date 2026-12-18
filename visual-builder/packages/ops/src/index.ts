@@ -4,3 +4,4 @@ export { allocId, bumpNextId, maxIdNumber } from './ids.ts';
 export { touchedField, isLocked, fieldMatches, subtreeHasLock } from './locks.ts';
 export { isAllowedPath, nodeKind, getAt, setAt } from './paths.ts';
 export { deepEqual } from './inverse.ts';
+export { describeOp, describeSkipped } from './describe.ts';
