@@ -1,7 +1,10 @@
-import { ArrowUpLeft, Redo2, Trash2, Undo2 } from 'lucide-react';
+import { findNode } from '@vb/ops';
+import { ArrowUpLeft, LayoutList, Move, Redo2, Trash2, Undo2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useProject } from '../state/projectStore.ts';
+import { useCanvasStore } from './canvasStore.ts';
+import { freeOp } from './freeMove.ts';
 import { deleteSelection, goToParent, isPageRoot } from './useSelection.ts';
 
 /** Project name and version, with Undo and Redo through the version history. */
@@ -13,6 +16,14 @@ export function Toolbar() {
   const selection = useProject((s) => s.selection);
   if (!meta || !design) return null;
   const canDelete = selection !== null && !selection.itemId && !isPageRoot(design, selection);
+  const node = canDelete ? findNode(design, selection!.nodeId)?.node : undefined;
+  const isFree = !!(node as { position?: unknown } | undefined)?.position;
+  const freeMove = () => {
+    const bridge = useCanvasStore.getState().bridge;
+    const { design: d, applyOps } = useProject.getState();
+    if (bridge && d && selection) void applyOps([freeOp(bridge, d, selection.nodeId)], 'Free move');
+  };
+  const backToLayout = () => selection && void useProject.getState().applyOps([{ op: 'attach', id: selection.nodeId }], 'Back to layout');
   return (
     <div className="flex items-center gap-3 border-b bg-background px-4 py-2">
       <span className="truncate font-heading text-sm font-semibold">{meta.name}</span>
@@ -22,6 +33,16 @@ export function Toolbar() {
         <Button variant="ghost" size="sm" aria-label="Select parent" disabled={selection === null} onClick={goToParent}>
           <ArrowUpLeft /> Parent
         </Button>
+        {node && !isFree && (
+          <Button variant="ghost" size="sm" onClick={freeMove}>
+            <Move /> Free move
+          </Button>
+        )}
+        {node && isFree && (
+          <Button variant="ghost" size="sm" onClick={backToLayout}>
+            <LayoutList /> Back to layout
+          </Button>
+        )}
         <Button variant="ghost" size="sm" aria-label="Delete" disabled={!canDelete} onClick={deleteSelection}>
           <Trash2 /> Delete
         </Button>

@@ -3,7 +3,9 @@ import { findNode, isElement } from '@vb/ops';
 import type { Design } from '@vb/schema';
 import { useProject } from '../state/projectStore.ts';
 import { CanvasBridge, type Hit } from './bridge.ts';
+import { useCanvasStore } from './canvasStore.ts';
 import { CanvasView } from './CanvasView.tsx';
+import { useGestures } from './drag.ts';
 import { Overlay } from './Overlay.tsx';
 import { selectOnClick, pathTo } from './selection.ts';
 import { TextEditBar } from './TextEditBar.tsx';
@@ -33,6 +35,8 @@ export function EditorCanvas({ pageId }: { pageId: string }) {
   const editingRef = useRef(editing);
   editingRef.current = editing;
   const { click, doubleClick } = useSelection(pageId);
+  const gestures = useGestures();
+  const cancelGesture = gestures.cancel;
 
   const onFrameReady = useCallback((d: Document) => {
     setDoc(d);
@@ -47,12 +51,13 @@ export function EditorCanvas({ pageId }: { pageId: string }) {
 
   // A gesture in progress never carries over to another page or project.
   useEffect(() => {
+    cancelGesture();
     usePreviewStore.getState().cancel();
     editingRef.current?.stop();
     setHover(null);
-  }, [pageId, projectId]);
+  }, [pageId, projectId, cancelGesture]);
 
-  useCanvasKeys();
+  useCanvasKeys(cancelGesture);
 
   const startEditing = useCallback((bridge: CanvasBridge, nodeId: string, at: { x: number; y: number }) => {
     editingRef.current?.stop();
@@ -76,10 +81,10 @@ export function EditorCanvas({ pageId }: { pageId: string }) {
     (scale: number) => (
       <EditorLayer
         doc={doc} scale={scale} pageId={pageId} hover={hover} setHover={setHover}
-        click={click} doubleClick={doubleClick} editing={editing} startEditing={startEditing}
+        click={click} doubleClick={doubleClick} editing={editing} startEditing={startEditing} gestures={gestures}
       />
     ),
-    [doc, pageId, hover, click, doubleClick, editing, startEditing],
+    [doc, pageId, hover, click, doubleClick, editing, startEditing, gestures],
   );
 
   return (
@@ -101,12 +106,17 @@ type LayerProps = {
   doubleClick: (h: Hit | null) => boolean;
   editing: Editing | null;
   startEditing: (bridge: CanvasBridge, nodeId: string, at: { x: number; y: number }) => void;
+  gestures: ReturnType<typeof useGestures>;
 };
 
-function EditorLayer({ doc, scale, pageId, hover, setHover, click, doubleClick, editing, startEditing }: LayerProps) {
+function EditorLayer({ doc, scale, pageId, hover, setHover, click, doubleClick, editing, startEditing, gestures }: LayerProps) {
   const design = useProject((s) => s.design);
   const selection = useProject((s) => s.selection);
   const bridge = useMemo(() => (doc ? new CanvasBridge(doc, scale) : null), [doc, scale]);
+  useEffect(() => {
+    useCanvasStore.getState().setBridge(bridge);
+  }, [bridge]);
+  useEffect(() => () => useCanvasStore.getState().setBridge(null), []);
   if (!bridge || !design) return null;
 
   const pointOf = (e: ReactPointerEvent | React.MouseEvent) => bridge.toPagePoint(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect());
@@ -119,6 +129,8 @@ function EditorLayer({ doc, scale, pageId, hover, setHover, click, doubleClick, 
   const selRect = selection ? bridge.rectOf(selection.nodeId, selection.itemId) : null;
   const hoverRect = hoverTarget && !sameAsSelection ? bridge.rectOf(hoverTarget.nodeId, hoverTarget.itemId) : null;
   const editRect = editing ? bridge.rectOf(editing.nodeId) : null;
+  const selNode = selection && !selection.itemId ? findNode(design, selection.nodeId)?.node : undefined;
+  const handleRect = selNode && (selNode as { position?: unknown }).position && !editing ? selRect : null;
 
   return (
     <>
@@ -128,13 +140,17 @@ function EditorLayer({ doc, scale, pageId, hover, setHover, click, doubleClick, 
         style={{ pointerEvents: editing ? 'none' : 'auto' }}
         onPointerMove={(e) => setHover(hitAt(e))}
         onPointerLeave={() => setHover(null)}
-        onClick={(e) => click(hitAt(e))}
+        onPointerDown={(e) => gestures.down(e, hitAt(e)?.nodeId ?? null)}
+        onClick={(e) => !gestures.takeClickSuppressed() && click(hitAt(e))}
         onDoubleClick={(e) => {
           const hit = hitAt(e);
           if (doubleClick(hit) && hit && isTextNode(design, hit.nodeId)) startEditing(bridge, hit.nodeId, pointOf(e));
         }}
       />
-      <Overlay scale={scale} selection={selRect} hover={hoverRect} label={selection && !editing ? nameOf(design, selection.nodeId) : undefined} />
+      <Overlay
+        scale={scale} selection={selRect} hover={hoverRect} label={selection && !editing ? nameOf(design, selection.nodeId) : undefined}
+        drop={gestures.drop} guides={gestures.guides} handle={handleRect} onHandleDown={gestures.handleDown}
+      />
       {editing && editRect && <TextEditBar doc={editing.doc} rect={editRect} scale={scale} />}
     </>
   );

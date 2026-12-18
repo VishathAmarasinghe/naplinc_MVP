@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import type { Design } from '@vb/schema';
 import { useProject } from '../state/projectStore.ts';
+import { arrowMove } from './reorder.ts';
 import { selectOnClick, selectOnDoubleClick, selectParent, type Hit, type Selection } from './selection.ts';
 
 /** True when typing goes to a field of the app, not to the canvas. */
@@ -47,19 +48,25 @@ export function useSelection(pageId: string) {
   };
 }
 
-/** Escape, Delete and undo/redo while the canvas has the keyboard. Text editing handles its own keys. */
-export function useCanvasKeys(extra?: (e: KeyboardEvent) => boolean) {
+const ARROWS: Record<string, 'prev' | 'next'> = { ArrowUp: 'prev', ArrowLeft: 'prev', ArrowDown: 'next', ArrowRight: 'next' };
+
+/** Escape, Delete, arrow-key reorder and undo/redo while the canvas has the keyboard. Text editing handles its own keys. */
+export function useCanvasKeys(cancelGesture?: () => void) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (isTypingTarget(e.target)) return;
-      if (extra?.(e)) return;
       const mod = e.metaKey || e.ctrlKey;
       const s = useProject.getState();
       if (mod && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         void (e.shiftKey ? s.redo() : s.undo());
       } else if (e.key === 'Escape') {
+        cancelGesture?.();
         s.select(null);
+      } else if (ARROWS[e.key] && s.design && s.selection && !s.selection.itemId) {
+        const op = arrowMove(s.design, s.selection.nodeId, ARROWS[e.key]!);
+        e.preventDefault();
+        if (op) void s.applyOps([op], 'Reorder');
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && s.selection) {
         e.preventDefault();
         deleteSelection();
@@ -67,5 +74,5 @@ export function useCanvasKeys(extra?: (e: KeyboardEvent) => boolean) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [extra]);
+  }, [cancelGesture]);
 }
