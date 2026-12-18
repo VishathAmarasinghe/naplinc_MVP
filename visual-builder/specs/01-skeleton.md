@@ -6,7 +6,7 @@
 
 **Architecture:** npm workspaces under `visual-builder/`. `@vb/schema` holds every Zod schema and constant; `@vb/ops` applies id-based operations purely; `@vb/store` writes project folders and owns the single "apply a batch" service; `apps/server` exposes it over HTTP; `apps/web` is a Vite React shell that talks only to the server.
 
-**Tech Stack:** Node 22, TypeScript strict, Zod 3, Hono + `@hono/node-server`, Vite + React 18, zustand, Vitest, `@playwright/test`, `tsx`, `concurrently`.
+**Tech Stack:** Node 22, TypeScript strict, Zod 3, Hono + `@hono/node-server`, Vite + React 19, Tailwind CSS 4 + shadcn/ui (Base UI, `nova` preset, Lucide icons), sonner for toasts, zustand, Vitest, `@playwright/test`, `tsx`, `concurrently`.
 
 **Spec:** `docs/architecture.md` (sections: Files on disk, Core types, Operations and local server API, Build decisions). Global constraints: `specs/README.md`.
 
@@ -439,7 +439,7 @@ git add visual-builder/apps/server && git commit -m "visual-builder: Hono server
 ### Task 7: Web shell
 
 **Files:**
-- Create: `apps/web/index.html`, `vite.config.ts` (proxy `/api` and `/files` to `http://127.0.0.1:8787`), `src/main.tsx`, `src/App.tsx`, `src/api.ts`, `src/state/projectStore.ts`, `src/layout/TopBar.tsx`, `src/layout/CanvasPanel.tsx`, `src/layout/ChatPanel.tsx`, `src/layout/NewProjectDialog.tsx`, `src/styles.css`
+- Create: `apps/web/index.html`, `vite.config.ts` (proxy `/api` and `/files` to `http://127.0.0.1:8787`), `src/main.tsx`, `src/App.tsx`, `src/api.ts`, `src/state/projectStore.ts`, `src/layout/TopBar.tsx`, `src/layout/CanvasPanel.tsx`, `src/layout/ChatPanel.tsx`, `src/layout/NewProjectDialog.tsx`, `src/index.css` (Tailwind + shadcn theme), `components.json`, `src/components/ui/*` (shadcn: button, select, dialog, input, label, radio-group, sonner, separator, badge), `src/lib/utils.ts`
 - Create: root `dev` script: `concurrently -n server,web "tsx watch apps/server/src/index.ts" "vite --config apps/web/vite.config.ts"`
 - Create: `playwright.config.ts` (webServer runs `npm run dev` with `VB_WORKSPACE=.tmp-e2e-workspace`, a fresh copy of `workspace/brand.json` and `models.json`)
 - Test: `apps/web/src/state/projectStore.test.ts`, `apps/web/e2e/shell.spec.ts`
@@ -449,7 +449,7 @@ git add visual-builder/apps/server && git commit -m "visual-builder: Hono server
 - Produces:
   - `api` object in `src/api.ts` with one typed function per endpoint (`listProjects`, `createProject`, `getProject`, `applyOps`, `undo`, `redo`, `listVersions`, `restoreVersion`, `revertEntry`, `getBrand`), each throwing `ApiError { status, body }` on non-2xx.
   - zustand store `useProject` with `{ meta, design, assets, brand, selection: { nodeId: string; itemId?: string } | null, currentPageId, lastResult, load(id), applyOps(ops: Operation[], label?: string): Promise<OpResult | null>, undo(), redo(), select(sel), setPage(id) }`. `applyOps` sends `baseVersion = design.version` and `author: 'user'`. On 409 it replaces the design with `latest` and shows the toast "The design changed elsewhere; reloaded the latest version". On 400 it shows the first skipped op's message.
-- Layout: top bar (project picker `<select>`, "New project" button opening a dialog with name and single/carousel, a disabled "Scenario" picker until spec 07); canvas panel 60% wide, chat panel 40%. No browser dialogs (`alert`, `confirm`, `prompt`) anywhere in the app.
+- Layout: top bar (project picker as a shadcn `Select`, "New project" button opening a dialog with name and single/carousel, a disabled "Scenario" picker until spec 07); canvas panel 60% wide, chat panel 40%. No browser dialogs (`alert`, `confirm`, `prompt`) anywhere in the app.
 
 - [ ] **Step 1: Write the failing tests**
 

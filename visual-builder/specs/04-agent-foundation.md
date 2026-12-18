@@ -389,6 +389,8 @@ test('edit_design passes the outline, applies ops and reports skipped locked nod
 - Modify: `apps/web/src/layout/ChatPanel.tsx`, `apps/web/src/debug/DebugPanel.tsx`
 - Test: `apps/web/src/chat/sse.test.ts`, `apps/web/e2e/chat.spec.ts` (server started with a fake model: `VB_FAKE_MODEL=fixtures/fake-edit.json` makes `createRuntime` use `FakeChatModel` with those responses)
 
+**UI:** build the panel from shadcn AI Elements patterns (`npx shadcn@latest add -c apps/web …`): Chat for the scrolling message list, Message for each turn, Prompt Input for the composer (with Attachment for uploaded images), Reasoning/Task/Plan for the step list, Tool for applied ops, Suggestion for quick replies, Confirmation for interrupts. The patterns are fed our own `RunEvent`s from `postChat`, not the AI SDK's `useChat`. The canvas itself stays the renderer's sandboxed iframe: no Tailwind inside it.
+
 **Interfaces:**
 - Produces: `postChat(body, onEvent: (e: RunEvent) => void, signal?: AbortSignal): Promise<void>` (fetch + `ReadableStream`, parsing `data:` lines; `EventSource` cannot POST).
 - `stepLabels`: `route` → "Reading your message", `brief` → "Writing the brief", `facts` → "Checking the facts", `concepts` → "Thinking of three concepts", `design` → "Concept {branch} of 3", `check` → "Checking concept {branch}", `fix` → "Fixing concept {branch}", `convert` → "Making concept {branch} editable", `export` → "Exporting".

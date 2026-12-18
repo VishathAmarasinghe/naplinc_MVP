@@ -877,7 +877,8 @@ One language, one repository, one command to start: TypeScript end to end, runni
 
 | Part | Choice | Why |
 | --- | --- | --- |
-| Front end | Vite, React, TypeScript | Fast to build; no routing or server rendering needed |
+| Front end | Vite, React 19, TypeScript, Tailwind CSS 4, shadcn/ui | Fast to build; no routing or server rendering needed; ready-made accessible components |
+| Chat UI | shadcn AI Elements (Chat, Message, Prompt Input, Attachment, Reasoning, Tool, Suggestion, Plan, Confirmation) | Agent chat patterns copied into the app and fed our own run events |
 | Local server | Node with Hono | File access, Playwright and agent runs; streams chat over server-sent events |
 | Agent framework | LangGraph.js (`@langchain/langgraph`) | Fixed graph, parallel branches with `Send`, interrupts, checkpointer, streaming |
 | Model access | `@langchain/openai` (OpenAI for now) with strict structured output from Zod schemas | Works inside LangGraph nodes; models swappable through `models.json` |

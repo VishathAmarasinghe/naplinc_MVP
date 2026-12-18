@@ -1,8 +1,8 @@
-/** Chat area (40%). The chat agent arrives in spec 04. */
+/** Chat area (40%). Built from shadcn AI Elements (Chat, Message, Prompt Input, …) in spec 04. */
 export function ChatPanel() {
   return (
-    <aside className="chat-panel" data-testid="chat-panel" aria-label="Chat">
-      <div className="placeholder muted">Chat comes in step 4.</div>
+    <aside data-testid="chat-panel" aria-label="Chat" className="flex min-w-0 basis-2/5 items-center justify-center border-l bg-background">
+      <p className="text-sm text-muted-foreground">Chat comes in step 4.</p>
     </aside>
   );
 }

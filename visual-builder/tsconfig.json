@@ -1,7 +1,12 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "noEmit": true
+    "noEmit": true,
+    "paths": {
+      "@/*": [
+        "./apps/web/src/*"
+      ]
+    }
   },
   "include": [
     "apps/*/src",
