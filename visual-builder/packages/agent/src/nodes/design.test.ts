@@ -1,0 +1,93 @@
+import { afterAll, expect, test } from 'vitest';
+import { closeSharedMeasurer, testEnv } from '../../test/helpers.ts';
+import { baseState, branchOf, designLlm, PAGE_HTML, sampleBrief, sampleConcept, sampleFacts } from '../../test/graphState.ts';
+import { designNode } from './design.ts';
+
+afterAll(closeSharedMeasurer);
+
+const prompts = (env: { fake: { calls: { content: unknown }[][] } }, i: number) => env.fake.calls[i]!.map((m) => String(m.content));
+
+test('prompt puts the fixed rules before the per-run brief', async () => {
+  const env = await testEnv({ responses: [designLlm(), designLlm()] });
+  try {
+    const s = baseState(env.projectId, { brief: sampleBrief(), facts: sampleFacts(), answer: 'I got locked out in 2025' });
+    const out = await designNode(env.rt, s, branchOf(sampleConcept()));
+    const [system, user] = prompts(env, 0);
+    // fixed: rules, then allow-list, then blocks, then brand; nothing from the run
+    const order = ['data-name="Page"', 'Allowed', 'bigStat', env.rt.brand.fonts.heading.family].map((t) => system!.indexOf(t));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(system).not.toContain('One leaked password');
+    expect(user).toContain('One leaked password unlocks every account');
+    expect(user).toContain('f1: 62% reuse passwords');
+    expect(user).not.toContain('f2: 70%');   // not approved
+    expect(user).toContain('I got locked out in 2025');
+    expect(user).toContain('One key opens every door you own');
+    // a second run with another brief sends the identical system prompt (cacheable)
+    await designNode(env.rt, baseState(env.projectId, { brief: sampleBrief({ coreMessage: 'Other message' }) }), branchOf(sampleConcept({ id: 'c2' })));
+    expect(prompts(env, 1)[0]).toBe(system);
+
+    expect(out.draft).toMatchObject({
+      conceptId: 'c1', approach: 'free', round: 0, usedFactIds: ['f1'],
+      pages: [{ id: 'p1', html: PAGE_HTML, background: [{ type: 'gradient', angle: 160, from: '$bg', to: '$bg-dark' }] }],
+    });
+    expect(out.draft.tokens['bg']).toBe(env.rt.brand.themes[env.rt.brand.defaultTheme]!['bg']);
+    expect((await env.rt.store.readProjectFile(env.projectId, 'concepts/c1/design.html'))!.toString('utf8')).toBe(PAGE_HTML);
+  } finally { await env.cleanup(); }
+});
+
+test('carousel design asks for the cover only and stores pagePlan', async () => {
+  const two = designLlm();
+  two.pages.push({ ...two.pages[0]!, role: 'content' });
+  const env = await testEnv({ responses: [two] });
+  try {
+    const plan = [{ role: 'cover' as const, message: 'Reuse is a skeleton key' }, { role: 'content' as const, message: 'Step one' }, { role: 'closing' as const, message: 'Use a manager' }];
+    const s = baseState(env.projectId, { input: { kind: 'notes', text: 'n', format: 'carousel', pages: 3 }, brief: sampleBrief({ format: 'carousel', pages: 3 }) });
+    const out = await designNode(env.rt, s, branchOf(sampleConcept({ pages: plan })));
+    expect(prompts(env, 0)[1]).toContain('cover only');
+    expect(prompts(env, 0)[1]).toContain('Reuse is a skeleton key');
+    expect(out.draft.pages).toHaveLength(1);
+    expect(out.draft.pagePlan).toEqual(plan);
+  } finally { await env.cleanup(); }
+});
+
+test('invalid blockJson triggers repair with the block validation message', async () => {
+  const bad = designLlm({ pages: [{ role: 'cover', html: null, blockJson: JSON.stringify({ block: 'bigStat', design: 'plain', data: { nope: 1 } }), background: [] }] });
+  const goodData = { value: '62%', label: 'reuse passwords', icon: null };
+  const good = designLlm({ pages: [{ role: 'cover', html: null, blockJson: JSON.stringify({ block: 'bigStat', design: 'plain', data: goodData }), background: [] }] });
+  const env = await testEnv({ responses: [bad, good] });
+  try {
+    const out = await designNode(env.rt, baseState(env.projectId, { brief: sampleBrief(), facts: sampleFacts() }), branchOf(sampleConcept({ approach: 'block', block: 'bigStat' })));
+    const repair = prompts(env, 1)[1]!;
+    expect(repair).toContain('Your previous output was invalid');
+    expect(repair).toMatch(/bigStat/);
+    expect(out.draft.approach).toBe('block');
+    expect(out.draft.pages[0]!.block).toMatchObject({ type: 'block', block: 'bigStat', design: 'plain', data: goodData });
+    expect(out.draft.pages[0]!.html).toBeUndefined();
+  } finally { await env.cleanup(); }
+});
+
+test('blockJson list items without ids get ids; the prompt shows example data per block', async () => {
+  const data = { before: { title: 'Before', points: [{ text: 'One password' }] }, after: { title: 'After', points: [{ text: 'A manager' }, { id: 'x', text: 'Unique logins' }] } };
+  const env = await testEnv({ responses: [designLlm({ pages: [{ role: 'cover', html: null, blockJson: JSON.stringify({ block: 'beforeAfter', design: 'twoPanels', data }), background: [] }] })] });
+  try {
+    const out = await designNode(env.rt, baseState(env.projectId, { brief: sampleBrief() }), branchOf(sampleConcept({ approach: 'block', block: 'beforeAfter' })));
+    expect(env.fake.calls).toHaveLength(1);
+    const block = out.draft.pages[0]!.block!.data as { before: { points: { id: string }[] }; after: { points: { id: string }[] } };
+    expect(block.before.points.map((p) => p.id)).toEqual(['i1']);
+    expect(block.after.points.map((p) => p.id)).toEqual(['i2', 'x']);
+    expect(String(env.fake.calls[0]![0]!.content)).toMatch(/beforeAfter[^\n]*\n\s*Example: \{"block":"beforeAfter"/);
+  } finally { await env.cleanup(); }
+});
+
+test('"null" and empty strings in html or blockJson count as null', async () => {
+  const env = await testEnv({ responses: [designLlm({ pages: [{ role: 'cover', html: PAGE_HTML, blockJson: 'null', background: [] }] }), designLlm({ pages: [{ role: 'cover', html: ' ', blockJson: JSON.stringify({ block: 'bigStat', design: 'plain', data: { value: '62%', label: 'reuse', icon: null } }), background: [] }] })] });
+  try {
+    const a = await designNode(env.rt, baseState(env.projectId, { brief: sampleBrief() }), branchOf(sampleConcept()));
+    expect(a.draft.pages[0]).toMatchObject({ html: PAGE_HTML });
+    expect(a.draft.pages[0]!.block).toBeUndefined();
+    const b = await designNode(env.rt, baseState(env.projectId, { brief: sampleBrief() }), branchOf(sampleConcept()));
+    expect(b.draft.pages[0]!.block!.block).toBe('bigStat');
+    expect(env.fake.calls).toHaveLength(2);
+  } finally { await env.cleanup(); }
+});

@@ -18,7 +18,11 @@ export type ToolSpec = { name: string; description: string; schema: z.ZodType };
 export type StepMessage = { text: string; toolCalls: ToolCall[] };
 
 export interface ModelClient {
-  structured<T>(ctx: CallCtx, args: { schema: z.ZodType<T>; schemaName: string; system: string; user: string; images?: ImagePart[] }): Promise<{ data: T; cost: CostEntry }>;
+  /**
+   * `schema` is sent to the model and must be plain (no refinements: strict outputs reject them); `check` adds validation
+   * code runs on the parsed data, and its message goes through the same one repair call.
+   */
+  structured<T>(ctx: CallCtx, args: { schema: z.ZodType<T>; schemaName: string; system: string; user: string; images?: ImagePart[]; check?: (data: T) => string | null }): Promise<{ data: T; cost: CostEntry }>;
   text(ctx: CallCtx, args: { system: string; user: string; onDelta?: (t: string) => void }): Promise<{ text: string; cost: CostEntry }>;
   step(ctx: CallCtx, args: { system: string; messages: AgentMessage[]; tools: ToolSpec[] }): Promise<{ message: StepMessage; cost: CostEntry }>;
   embed(ctx: CallCtx, texts: string[]): Promise<{ vectors: number[][]; cost: CostEntry }>;
@@ -111,7 +115,7 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
   const settle = (ctx: CallCtx, cost: CostEntry) => { ctx.budget?.add(cost); return cost; };
 
   return {
-    async structured<T>(ctx: CallCtx, args: { schema: z.ZodType<T>; schemaName: string; system: string; user: string; images?: ImagePart[] }) {
+    async structured<T>(ctx: CallCtx, args: { schema: z.ZodType<T>; schemaName: string; system: string; user: string; images?: ImagePart[]; check?: (data: T) => string | null }) {
       const tier = tierFor(ctx.node);
       guard(ctx);
       const runnable = chatFor(tier).withStructuredOutput(args.schema as z.ZodType<Record<string, unknown>>, {
@@ -124,7 +128,9 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
       const check = (parsed: unknown) => {
         if (parsed === null || parsed === undefined) return { ok: false as const, error: 'The output was not valid JSON.' };
         const r = args.schema.safeParse(parsed);
-        return r.success ? { ok: true as const, data: r.data } : { ok: false as const, error: issueText(r.error) };
+        if (!r.success) return { ok: false as const, error: issueText(r.error) };
+        const problem = args.check?.(r.data);
+        return problem ? { ok: false as const, error: problem } : { ok: true as const, data: r.data };
       };
 
       const first = await ask(args.user);

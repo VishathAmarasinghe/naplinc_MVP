@@ -1,5 +1,5 @@
-import type { Brief, BriefLlm, ConceptsLlm } from '@vb/schema';
-import type { GraphState } from '../src/graph/types.ts';
+import type { Brief, BriefLlm, Concept, ConceptsLlm, DesignLlm, Fact } from '@vb/schema';
+import type { BranchState, GraphState } from '../src/graph/types.ts';
 
 export const sampleBrief = (over: Partial<Brief> = {}): Brief => ({
   audience: 'Office workers', coreMessage: 'One leaked password unlocks every account you reuse it on.', angle: 'skeleton key',
@@ -45,3 +45,24 @@ export function conceptsLlm(variant: 'first' | 'more' | 'carousel' = 'first', pa
     })),
   };
 }
+
+
+export const sampleFacts = (): Fact[] => [
+  { id: 'f1', claim: '62% reuse passwords', quote: '62% reuse the same password', sourceId: 's1', paragraphId: 'p1', numbers: [{ raw: '62%', value: 62, unit: '%' }], approved: true },
+  { id: 'f2', claim: '70% reuse passwords', quote: '70% reuse passwords', sourceId: 's2', paragraphId: 'p1', numbers: [{ raw: '70%', value: 70, unit: '%' }], approved: false, conflictsWith: ['f1'] },
+];
+
+export const sampleConcept = (over: Partial<Concept> = {}): Concept => ({
+  id: 'c1', strategy: 'metaphor', idea: 'One key opens every door you own', visual: 'A brass key and a row of doors', approach: 'free',
+  borrows: [], newIdea: 'outline doors', ...over,
+});
+
+export const branchOf = (concept: Concept): BranchState => ({ conceptId: concept.id, concept, lost: [], reports: [], rounds: 0, status: 'running', roundTrip: [] });
+
+export const PAGE_HTML = '<div data-name="Page" style="position:relative;width:1080px;height:1350px;padding:64px 64px 144px"><h1 data-name="Headline" data-fact="f1" style="font-size:96px">62% reuse <span data-mark="accent">one key</span></h1></div>';
+
+export const designLlm = (over: Partial<DesignLlm> = {}): DesignLlm => ({
+  pages: [{ role: 'cover', html: PAGE_HTML, blockJson: null, background: [{ type: 'gradient', color: null, angle: 160, from: 'var(--bg)', to: '$bg-dark', gap: null, opacity: null }] }],
+  usedFactIds: ['f1', 'f2', 'f9'],
+  ...over,
+});

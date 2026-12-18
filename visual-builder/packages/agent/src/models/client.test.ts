@@ -134,3 +134,13 @@ test('models.json parses with ModelsConfigSchema and maps chat_agent to cheap', 
   expect(config.nodes['router']).toBeUndefined();
   expect(config.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 });
+
+test('structured: a failing check() goes through the one repair call with its message; still failing throws', async () => {
+  const fake = new FakeChatModel([{ ok: false }, { ok: true }, { ok: false }, { ok: false }]);
+  const c = client(fake);
+  const check = (d: { ok: boolean }) => (d.ok ? null : 'ok must be true');
+  const r = await c.structured(ctx(), { schema: Ok, schemaName: 'ok', system: 's', user: 'u', check });
+  expect(r.data).toEqual({ ok: true });
+  expect(String(fake.calls[1]!.at(-1)!.content)).toContain('Your previous output was invalid: ok must be true');
+  await expect(c.structured(ctx(), { schema: Ok, schemaName: 'ok', system: 's', user: 'u', check })).rejects.toThrow(/ok must be true/);
+});
