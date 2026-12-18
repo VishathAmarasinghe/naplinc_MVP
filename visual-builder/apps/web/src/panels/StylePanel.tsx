@@ -1,14 +1,30 @@
 import { useEffect, useState } from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Minus, Plus } from 'lucide-react';
 import { findNode, isElement } from '@vb/ops';
-import type { ElementNode, Hex } from '@vb/schema';
+import type { ElementNode, Hex, Operation } from '@vb/schema';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCanvasStore } from '../canvas/canvasStore.ts';
+import { usePreviewStore } from '../canvas/usePreview.ts';
 import { useProject } from '../state/projectStore.ts';
+import { SliderRow } from './controls.tsx';
 import { nextSize, styleSizePx } from './typeSteps.ts';
+
+const ALIGNS = [
+  { value: 'left', label: 'Align left', Icon: AlignLeft },
+  { value: 'center', label: 'Align centre', Icon: AlignCenter },
+  { value: 'right', label: 'Align right', Icon: AlignRight },
+  { value: 'justify', label: 'Justify', Icon: AlignJustify },
+] as const;
+const WEIGHTS = [
+  { value: '400', label: 'Regular' },
+  { value: '500', label: 'Medium' },
+  { value: '600', label: 'Semibold' },
+  { value: '700', label: 'Bold' },
+  { value: '800', label: 'Black' },
+];
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 /** Base tokens only (variants follow their base). */
@@ -23,7 +39,8 @@ export function StylePanel({ nodeId }: { nodeId: string }) {
   const design = useProject((s) => s.design);
   const brand = useProject((s) => s.brand);
   const bridge = useCanvasStore((s) => s.bridge);
-  const node = design ? findNode(design, nodeId)?.node : undefined;
+  const preview = usePreviewStore((s) => s.previewDesign);
+  const node = design ? findNode(preview ?? design, nodeId)?.node : undefined;
   const color = (node && isElement(node) ? node.style?.color : undefined) ?? '';
   const [hex, setHex] = useState(HEX.test(color) ? color : '');
   useEffect(() => setHex(HEX.test(color) ? color : ''), [color, nodeId]);
@@ -39,6 +56,27 @@ export function StylePanel({ nodeId }: { nodeId: string }) {
     const px = nextSize(styleSizePx(el.style?.['font-size'], computedPx()), brand.typeScale, dir, el.role, brand.minBody);
     if (px !== null) setStyle(nodeId, 'font-size', `${px}px`, 'Text size');
   };
+  const computed = (prop: 'textAlign' | 'fontWeight' | 'lineHeight' | 'fontSize' | 'letterSpacing') => {
+    const e = bridge?.element(nodeId);
+    return e ? bridge!.doc.defaultView!.getComputedStyle(e)[prop] : '';
+  };
+  const align = el.style?.['text-align'] ?? computed('textAlign');
+  const weight = el.style?.['font-weight'] ?? (computed('fontWeight') || '400');
+  const lineHeight = (() => {
+    const own = Number.parseFloat(el.style?.['line-height'] ?? '');
+    if (Number.isFinite(own) && !/px|em|%/.test(el.style?.['line-height'] ?? '')) return own;
+    const lh = Number.parseFloat(computed('lineHeight'));
+    const fs = Number.parseFloat(computed('fontSize'));
+    return Number.isFinite(lh) && fs > 0 ? Math.round((lh / fs) * 20) / 20 : 1.2;
+  })();
+  const letterSpacing = (() => {
+    const v = el.style?.['letter-spacing'] ?? '';
+    const n = Number.parseFloat(v);
+    return Number.isFinite(n) && v.endsWith('em') ? n : 0;
+  })();
+  const op = (prop: string, value: string): Operation => ({ op: 'set', id: nodeId, path: `style.${prop}`, value });
+  const live = (prop: string, value: string) => usePreviewStore.getState().preview([op(prop, value)]);
+  const commit = (label: string) => () => void usePreviewStore.getState().commit(label);
   const families = [...new Set([brand.fonts.heading.family, brand.fonts.body.family, brand.fonts.mono.family])];
   const fontValue = el.style?.['font-family']?.replace(/^['"]|['"]$/g, '') ?? null;
 
@@ -78,6 +116,36 @@ export function StylePanel({ nodeId }: { nodeId: string }) {
           <Button type="submit" size="sm" variant="outline" disabled={!HEX.test(hex)}>Set</Button>
         </form>
       </div>
+      <div className="space-y-1.5">
+        <Label>Alignment</Label>
+        <div role="group" aria-label="Text alignment" className="flex gap-1">
+          {ALIGNS.map(({ value, label, Icon }) => (
+            <Button
+              key={value} size="icon-sm" variant={align === value || (value === 'left' && align === 'start') ? 'secondary' : 'outline'}
+              aria-label={label} aria-pressed={align === value} onClick={() => setStyle(nodeId, 'text-align', value, 'Text alignment')}
+            >
+              <Icon />
+            </Button>
+          ))}
+        </div>
+      </div>
+      <div className="space-y-1.5">
+        <Label>Weight</Label>
+        <Select items={WEIGHTS} value={WEIGHTS.some((w) => w.value === weight) ? weight : null} onValueChange={(w) => w && setStyle(nodeId, 'font-weight', w as string, 'Text weight')}>
+          <SelectTrigger aria-label="Weight" className="h-7 w-full"><SelectValue placeholder="Inherited" /></SelectTrigger>
+          <SelectContent>
+            {WEIGHTS.map((w) => <SelectItem key={w.value} value={w.value}>{w.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+      <SliderRow
+        label="Line spacing" value={lineHeight} min={0.9} max={2} step={0.05} format={(v) => v.toFixed(2)}
+        onPreview={(v) => live('line-height', String(Math.round(v * 100) / 100))} onCommit={commit('Line spacing')}
+      />
+      <SliderRow
+        label="Letter spacing" value={letterSpacing} min={-0.05} max={0.3} step={0.01} format={(v) => `${v.toFixed(2)}em`}
+        onPreview={(v) => live('letter-spacing', `${Math.round(v * 100) / 100}em`)} onCommit={commit('Letter spacing')}
+      />
       <div className="space-y-1.5">
         <Label>Font</Label>
         <Select items={families.map((f) => ({ value: f, label: f }))} value={fontValue} onValueChange={(f) => f && setStyle(nodeId, 'font-family', `'${f as string}'`, 'Font')}>

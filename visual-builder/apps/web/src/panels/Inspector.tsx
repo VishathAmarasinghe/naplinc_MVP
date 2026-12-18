@@ -3,6 +3,7 @@ import type { Asset, ImageNode } from '@vb/schema';
 import { useProject } from '../state/projectStore.ts';
 import { BackgroundPanel } from './BackgroundPanel.tsx';
 import { BlockPanel } from './BlockPanel.tsx';
+import { BoxPanel } from './BoxPanel.tsx';
 import { IconPicker } from './IconPicker.tsx';
 import { PanelTitle } from './controls.tsx';
 import { ImagePanel } from './ImagePanel.tsx';
@@ -36,6 +37,7 @@ export function Inspector() {
     <aside aria-label="Inspector" className="w-64 shrink-0 space-y-6 overflow-y-auto border-l bg-background p-4">
       <UploadButton label="Add image" variant="secondary" onUploaded={addImage} />
       {node && !isRoot && !selection?.itemId && isElement(node) && <StylePanel nodeId={node.id} />}
+      {node && !selection?.itemId && isElement(node) && <BoxPanel nodeId={node.id} isRoot={isRoot} />}
       {node && type === 'image' && <ImagePanel nodeId={node.id} />}
       {node && type === 'block' && <BlockPanel nodeId={node.id} itemId={selection?.itemId} />}
       {node && type === 'icon' && (

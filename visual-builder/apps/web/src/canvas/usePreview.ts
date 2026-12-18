@@ -37,6 +37,9 @@ function merge(pending: Operation[], next: Operation[]): Operation[] {
   return out;
 }
 
+/** Batches sent but not yet saved, by project: the preview keeps showing them until they land. */
+let saving: { projectId: string; ops: Operation[] }[] = [];
+
 const cleared = (): Pick<PreviewState, 'previewDesign' | 'pending' | 'base' | 'blocked'> => ({ previewDesign: null, pending: [], base: null, blocked: false });
 
 export const usePreviewStore = create<PreviewState>()((set, get) => ({
@@ -49,7 +52,8 @@ export const usePreviewStore = create<PreviewState>()((set, get) => ({
     const base = get().base;
     // Ops are re-applied to the latest design each time: a commit landing mid-gesture does not lose this gesture's ops.
     const pending = merge(base?.projectId === meta.id ? get().pending : [], ops);
-    const out = apply(design, pending, { author: 'user', validateBlock: validateBlockData });
+    const onTheWay = saving.filter((b) => b.projectId === meta.id).flatMap((b) => b.ops);
+    const out = apply(design, [...onTheWay, ...pending], { author: 'user', validateBlock: validateBlockData });
     set({ previewDesign: out.design, pending, base: { projectId: meta.id, version: design.version } });
   },
 
@@ -66,12 +70,15 @@ export const usePreviewStore = create<PreviewState>()((set, get) => ({
       return;
     }
     set({ pending: [] }); // a gesture that starts now collects its own ops
+    const batch = { projectId: base.projectId, ops: pending };
+    saving.push(batch);
     try {
       await useProject.getState().applyOps(pending, label);
     } finally {
-      // Keep the preview on screen until the saved design arrives; a newer gesture keeps its own preview.
-      const rest = get().pending;
-      const design = useProject.getState().design;
+      saving = saving.filter((b) => b !== batch);
+      // Keep showing what is still on its way (later commits, a gesture in progress) on top of the saved design.
+      const { design, meta: now } = useProject.getState();
+      const rest = [...saving.filter((b) => b.projectId === now?.id).flatMap((b) => b.ops), ...get().pending];
       if (rest.length === 0 || !design) set(cleared());
       else set({ previewDesign: apply(design, rest, { author: 'user', validateBlock: validateBlockData }).design });
     }

@@ -87,14 +87,37 @@ function allMarked(runs: Run[], start: number, end: number, mark: Mark): boolean
   return true;
 }
 
-/** Wraps the selected text in `span[data-mark]`, or unwraps it when it already has that mark. `null` clears any highlight. */
-export function toggleMark(doc: Document, mark: Mark | null): void {
+type RunStyle = { bold?: true; italic?: true; color?: string };
+
+/** Sets (or, with undefined, removes) bold, italic or colour on characters [start, end) of the runs. */
+export function styleRange(runs: Run[], start: number, end: number, key: keyof RunStyle, value: RunStyle[keyof RunStyle] | undefined): Run[] {
+  const out: Run[] = [];
+  let pos = 0;
+  for (const r of runs) {
+    const a = pos;
+    const b = pos + r.text.length;
+    pos = b;
+    const s = Math.max(a, start);
+    const e = Math.min(b, end);
+    if (s >= e) {
+      out.push(r);
+      continue;
+    }
+    const { [key]: _old, ...rest } = r;
+    const mid = (value === undefined ? { ...rest } : { ...rest, [key]: value }) as Run;
+    if (s > a) out.push({ ...r, text: r.text.slice(0, s - a) });
+    out.push({ ...mid, text: r.text.slice(s - a, e - a) });
+    if (e < b) out.push({ ...r, text: r.text.slice(e - a) });
+  }
+  return normalizeRuns(out);
+}
+
+/** Re-renders the edited element's runs after `change`, keeping the selection on the same characters. */
+function restyleSelection(doc: Document, change: (runs: Run[], start: number, end: number) => Run[]): void {
   const at = editingRoot(doc);
   if (!at) return;
   const { root, start, end } = at;
-  const runs = domToRuns(root);
-  const next = mark && allMarked(runs, start, end, mark) ? markRange(runs, start, end, null) : markRange(runs, start, end, mark);
-  root.innerHTML = renderRuns(next);
+  root.innerHTML = renderRuns(change(domToRuns(root), start, end));
   const a = domPosition(root, start);
   const b = domPosition(root, end);
   const range = doc.createRange();
@@ -103,6 +126,31 @@ export function toggleMark(doc: Document, mark: Mark | null): void {
   const sel = doc.getSelection()!;
   sel.removeAllRanges();
   sel.addRange(range);
+}
+
+/** Wraps the selected text in `span[data-mark]`, or unwraps it when it already has that mark. `null` clears any highlight. */
+export function toggleMark(doc: Document, mark: Mark | null): void {
+  restyleSelection(doc, (runs, start, end) =>
+    mark && allMarked(runs, start, end, mark) ? markRange(runs, start, end, null) : markRange(runs, start, end, mark));
+}
+
+/** Bold or italic on the selected words; off again when they all have it. */
+export function toggleWordStyle(doc: Document, key: 'bold' | 'italic'): void {
+  restyleSelection(doc, (runs, start, end) => {
+    let pos = 0;
+    let all = true;
+    for (const r of runs) {
+      const a = pos;
+      pos += r.text.length;
+      if (Math.max(a, start) < Math.min(pos, end) && !r[key]) all = false;
+    }
+    return styleRange(runs, start, end, key, all ? undefined : true);
+  });
+}
+
+/** A colour ($token or hex) on the selected words; `null` goes back to the part's colour. */
+export function colourWords(doc: Document, color: string | null): void {
+  restyleSelection(doc, (runs, start, end) => styleRange(runs, start, end, 'color', color ?? undefined));
 }
 
 /**

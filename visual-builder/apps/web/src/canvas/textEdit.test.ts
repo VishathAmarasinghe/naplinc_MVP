@@ -5,7 +5,7 @@ import { renderRuns } from '@vb/renderer';
 import sampleJson from '../../../../packages/schema/fixtures/sample-design.json' with { type: 'json' };
 import { CanvasBridge } from './bridge.ts';
 import { domToRuns } from './domToRuns.ts';
-import { commitText, startTextEdit, toggleMark } from './textEdit.ts';
+import { colourWords, commitText, startTextEdit, toggleMark, toggleWordStyle } from './textEdit.ts';
 import { initialProjectState, useProject } from '../state/projectStore.ts';
 
 function setup(runs: Run[]) {
@@ -116,6 +116,32 @@ describe('toggleMark', () => {
     selectChars(doc, el, 0, 13);
     toggleMark(doc, null);
     expect(domToRuns(el)).toEqual([{ text: 'One key opens' }]);
+  });
+});
+
+describe('word styles', () => {
+  test('bold toggles on the selected word and off again; italic works the same way', () => {
+    const { doc, el } = setup([{ text: 'One key opens' }]);
+    el.setAttribute('contenteditable', 'true');
+    selectChars(doc, el, 4, 7);
+    toggleWordStyle(doc, 'bold');
+    expect(domToRuns(el)).toEqual([{ text: 'One ' }, { text: 'key', bold: true }, { text: ' opens' }]);
+    expect(doc.getSelection()!.toString()).toBe('key');
+    toggleWordStyle(doc, 'italic');
+    expect(domToRuns(el)).toEqual([{ text: 'One ' }, { text: 'key', bold: true, italic: true }, { text: ' opens' }]);
+    toggleWordStyle(doc, 'bold');
+    expect(domToRuns(el)).toEqual([{ text: 'One ' }, { text: 'key', italic: true }, { text: ' opens' }]);
+  });
+
+  test('a colour on selected words, kept with their highlight; null goes back to the part colour', () => {
+    const { doc, el } = setup([{ text: 'One ' }, { text: 'key', mark: 'accent' }, { text: ' opens' }]);
+    el.setAttribute('contenteditable', 'true');
+    selectChars(doc, el, 4, 13);
+    colourWords(doc, '$accent2');
+    expect(domToRuns(el)).toEqual([{ text: 'One ' }, { text: 'key', mark: 'accent', color: '$accent2' }, { text: ' opens', color: '$accent2' }]);
+    selectChars(doc, el, 0, 13);
+    colourWords(doc, null);
+    expect(domToRuns(el)).toEqual([{ text: 'One ' }, { text: 'key', mark: 'accent' }, { text: ' opens' }]);
   });
 });
 

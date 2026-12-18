@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { apply, findNode } from '@vb/ops';
 import type { Design, Operation } from '@vb/schema';
 import sampleJson from '../../../../packages/schema/fixtures/sample-design.json' with { type: 'json' };
 import { CanvasBridge } from './bridge.ts';
@@ -148,6 +149,32 @@ describe('usePreview', () => {
     release();
     await second;
     expect(sent).toEqual([{ ops: [zoom(2)] }, { ops: [zoom(2.5)] }]);
+  });
+
+  test('while a later commit is still saving, the preview keeps its value after an earlier one lands', async () => {
+    const releases: (() => void)[] = [];
+    useProject.setState({
+      applyOps: async (ops: Operation[]) => {
+        sent.push({ ops });
+        await new Promise<void>((r) => releases.push(r));
+        const d = useProject.getState().design!;
+        useProject.setState({ design: apply(d, ops, { author: 'user' }).design });
+        return { version: 2, applied: ops, skipped: [], entryId: 'e1' };
+      },
+    });
+    const shownZoom = () => (findNode(usePreviewStore.getState().previewDesign ?? useProject.getState().design!, 'n4')!.node as { zoom: number }).zoom;
+    usePreviewStore.getState().preview([zoom(2)]);
+    const first = usePreviewStore.getState().commit();
+    usePreviewStore.getState().preview([zoom(2.5)]);
+    const second = usePreviewStore.getState().commit();
+    releases[0]!();
+    await first;
+    expect(shownZoom()).toBe(2.5); // not the 2 the first commit saved
+    await vi.waitFor(() => expect(releases).toHaveLength(2));
+    releases[1]!();
+    await second;
+    expect(shownZoom()).toBe(2.5);
+    expect(usePreviewStore.getState().previewDesign).toBeNull();
   });
 
   test('commit after the project changed sends nothing', async () => {
