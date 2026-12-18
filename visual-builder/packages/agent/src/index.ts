@@ -25,3 +25,5 @@ export { appendChat, readChat, type ChatEntry } from './chat/chatLog.ts';
 export { createRunRegistry, newRunId, type RunRegistry } from './chat/runRegistry.ts';
 export { recordingSink } from './chat/events.ts';
 export { fakeResponsesFromJson, fakeChatFactoryFromFile } from './models/fakeFile.ts';
+export { designReview, reviewPasses, measuredText, REVIEW_MAX_PAGES, type DesignReviewArgs, type DesignReviewResult } from './review/designReview.ts';
+export { createSkillLoader, type Skill, type SkillLoader } from './skills/loader.ts';

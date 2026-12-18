@@ -43,6 +43,7 @@
     "chat_agent": "cheap",
     "claim_check": "cheap",
     "visual_review": "vision",
+    "design_review": "vision",
     "library_import": "vision"
   },
   "checkedAt": "2026-12-18"

@@ -32,6 +32,11 @@ export const RunEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('done') }).strict(),
   z.object({ type: z.literal('proposal'), kind: z.literal('split'), data: z.unknown() }).strict(),
   z.object({ type: z.literal('run_status'), runId: z.string(), status: z.enum(RUN_STATUSES) }).strict(),
+  z.object({
+    type: z.literal('design_review'), round: z.number().int().min(1), passed: z.boolean(), scores: z.record(z.number()),
+    findings: z.array(z.object({ priority: z.enum(['P0', 'P1', 'P2']), pageId: z.string(), partId: z.string().nullable(), problem: z.string(), fix: z.string() }).strict()),
+    summary: z.string(),
+  }).strict(),
 ]);
 export type RunEvent = z.infer<typeof RunEventSchema>;
 
