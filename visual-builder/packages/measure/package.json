@@ -1,0 +1,7 @@
+{
+  "name": "@vb/measure",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { "./dom": "./src/dom/index.ts", "./node": "./src/node/index.ts" }
+}

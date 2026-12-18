@@ -1,0 +1,30 @@
+{
+  "name": "visual-builder",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node -e \"console.log('not yet implemented')\"",
+    "test": "vitest run",
+    "test:live": "vitest run --config vitest.live.config.ts",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc -p tsconfig.json",
+    "scenarios": "node -e \"console.log('not yet implemented')\"",
+    "import-library": "node -e \"console.log('not yet implemented')\"",
+    "sync-assets": "node -e \"console.log('not yet implemented')\""
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.20.8",
+    "concurrently": "10.1.0",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}
