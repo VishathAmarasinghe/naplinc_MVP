@@ -11,3 +11,8 @@ test('fake model file: { toolCalls, text } entries become FakeToolTurns and stri
   expect(() => fakeResponsesFromJson({})).toThrow(/a JSON list/);
   expect(() => fakeResponsesFromJson([{ text: 'x' }])).toThrow(/entry 0/);
 });
+
+test('fake model file: { json } entries become JSON replies (structured outputs such as the design review)', () => {
+  const r = fakeResponsesFromJson([{ json: { summary: 'ok' } }]);
+  expect(r[0]).toEqual({ summary: 'ok' });
+});

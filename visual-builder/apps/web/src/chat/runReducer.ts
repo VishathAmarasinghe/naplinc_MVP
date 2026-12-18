@@ -2,15 +2,17 @@ import type { Operation, RunEvent, SkippedOp } from '@vb/schema';
 import { stepLabel } from './stepLabels.ts';
 
 export type Step = { node: string; branch?: string; label: string; done: boolean; notes: string[] };
-export type Change = { entryId: string | null; version: number; applied: Operation[]; skipped: SkippedOp[] };
+/** polishFrom: index in applied where the ops the agent made while polishing after a design review begin. */
+export type Change = { entryId: string | null; version: number; applied: Operation[]; skipped: SkippedOp[]; polishFrom: number | null };
+export type DesignReview = Extract<RunEvent, { type: 'design_review' }>;
 /** One assistant answer, built from the run's events. */
 export type AssistantTurn = {
-  runId: string | null; text: string; notes: string[]; steps: Step[]; changes: Change[];
+  runId: string | null; text: string; notes: string[]; steps: Step[]; changes: Change[]; reviews: DesignReview[];
   error: string | null; costUsd: number | null; running: boolean;
 };
 
 export const newTurn = (runId: string | null = null): AssistantTurn => ({
-  runId, text: '', notes: [], steps: [], changes: [], error: null, costUsd: null, running: true,
+  runId, text: '', notes: [], steps: [], changes: [], reviews: [], error: null, costUsd: null, running: true,
 });
 
 export function reduceRun(t: AssistantTurn, e: RunEvent): AssistantTurn {
@@ -37,8 +39,10 @@ export function reduceRun(t: AssistantTurn, e: RunEvent): AssistantTurn {
       if (e.author !== 'agent') return t;
       const r = e.result as { version: number; applied: Operation[]; skipped: SkippedOp[]; entryId: string | null };
       if (!r.applied.length && !r.skipped.length) return t;
-      return { ...t, changes: [...t.changes, { entryId: r.entryId, version: r.version, applied: r.applied, skipped: r.skipped }] };
+      return { ...t, changes: [...t.changes, { entryId: r.entryId, version: r.version, applied: r.applied, skipped: r.skipped, polishFrom: e.polishFrom ?? null }] };
     }
+    case 'design_review':
+      return { ...t, reviews: [...t.reviews, e] };
     case 'cost_update':
       return { ...t, costUsd: e.totalUsd };
     case 'error':
@@ -48,4 +52,13 @@ export function reduceRun(t: AssistantTurn, e: RunEvent): AssistantTurn {
     default:
       return t;
   }
+}
+
+/** The card's one line about the design review: null when no review ran. */
+export function reviewLine(reviews: DesignReview[]): string | null {
+  const last = reviews.at(-1);
+  if (!last) return null;
+  if (last.passed) return reviews.length > 1 ? 'Design review: passed after polish' : 'Design review: passed';
+  const open = last.findings.filter((f) => f.priority !== 'P2').length;
+  return open ? `Design review: ${open} issue${open === 1 ? '' : 's'} open` : 'Design review: not passed';
 }

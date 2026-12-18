@@ -32,6 +32,7 @@ export function RunTab() {
   if (!data) return <p className="text-xs text-muted-foreground">Loading run {runId}…</p>;
   const total = data.trace.reduce((s, t) => s + t.usd, 0);
   const ms = data.trace.reduce((s, t) => s + t.ms, 0);
+  const reviews = data.events.filter((e): e is Extract<RunEvent, { type: 'design_review' }> => e.type === 'design_review');
 
   return (
     <div data-testid="run-tab" className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto text-xs">
@@ -61,6 +62,21 @@ export function RunTab() {
             <a key={s.name} href={api.shotUrl(projectId, runId, s.name)} target="_blank" rel="noreferrer">
               <img src={api.shotUrl(projectId, runId, s.name)} alt={`Screenshot ${i + 1} of page ${s.pageId}`} className="h-24 rounded border" />
             </a>
+          ))}
+        </div>
+      )}
+      {reviews.length > 0 && (
+        <div data-testid="run-reviews" className="flex flex-col gap-1">
+          {reviews.map((r) => (
+            <div key={r.round} data-testid="review-round" className="rounded border p-2">
+              <p className="font-medium">
+                Design review {r.round}: {r.passed ? 'passed' : 'not passed'} ({Object.entries(r.scores).map(([k, v]) => `${k} ${v}`).join(', ')})
+              </p>
+              <p className="text-muted-foreground">{r.summary}</p>
+              <ul>
+                {r.findings.map((f, i) => <li key={i}>{f.priority} {f.pageId}{f.partId ? ` ${f.partId}` : ''}: {f.problem} Fix: {f.fix}</li>)}
+              </ul>
+            </div>
           ))}
         </div>
       )}

@@ -33,7 +33,7 @@ export function MessageList({ items }: { items: ChatItem[] }) {
           <Message key={it.id} align="start">
             <MessageContent>
               <StepList turn={it.turn} />
-              {it.turn.changes.map((c, i) => <ChangeCard key={i} change={c} />)}
+              {it.turn.changes.map((c, i) => <ChangeCard key={i} change={c} reviews={it.turn.reviews} />)}
               {it.turn.text && <p className="whitespace-pre-wrap">{it.turn.text}</p>}
               {it.turn.error && <p role="alert" className="text-destructive">{it.turn.error}</p>}
               {it.turn.running && !it.turn.text && !it.turn.steps.length && (

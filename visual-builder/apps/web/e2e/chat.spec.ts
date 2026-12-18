@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { clickPart, frame, open, seedProject, selection } from './helpers.ts';
 
-// The e2e server runs with VB_FAKE_MODEL=apps/web/e2e/fixtures/fake-edit.json: one scripted chat turn
-// (read_design, apply_edit n2 font-weight 900, screenshot p1, reply). Both tests share that one run.
+// The e2e server runs with VB_FAKE_MODEL=apps/web/e2e/fixtures/fake-edit.json, one scripted queue for every test in order:
+// run 1 (read_design, apply_edit n2 font-weight 900, screenshot p1, reply; nothing moves, so no design review), then
+// run 2 (apply_edit n2 56px, reply, failed review, polish: centre n2, reply, passed review).
 test.describe.configure({ mode: 'serial' });
 const name = `Chat ${Date.now()}`;
 
@@ -54,4 +55,28 @@ test('Debug run tab shows one trace row per chat_agent step with cost, and the s
   await expect(tab.getByRole('img', { name: 'Screenshot 1 of page p1' })).toBeVisible();
   await expect(tab.getByTestId('run-total')).toContainText('$0.00060');
   await expect(tab.getByTestId('run-events')).toContainText('ops_applied');
+});
+
+test('"make the title calmer": "Reviewing the design" step, an "Also adjusted" list and "Design review: passed after polish"; the Run tab shows both rounds', async ({ page }) => {
+  await open(page, name);
+  const chat = page.getByTestId('chat-panel');
+  await chat.getByRole('textbox', { name: 'Message' }).fill('make the title calmer');
+  await chat.getByRole('button', { name: 'Send' }).click();
+
+  await expect(chat.getByText('Made the title calmer and centred it to line up with the image.')).toBeVisible();
+  await expect(chat.getByTestId('step-list').last().getByText('Reviewing the design').first()).toBeVisible();
+  const card = chat.getByTestId('change-card').last();
+  await expect(card).toContainText('Calmer title');
+  await expect(card).toContainText('Set Headline font-size to 56px');
+  await expect(card.getByTestId('also-adjusted')).toContainText('Set Headline text-align to center');
+  await expect(card.getByTestId('review-line')).toHaveText('Design review: passed after polish');
+  await expect(frame(page).locator('[data-vb-id="n2"]')).toHaveCSS('text-align', 'center');
+
+  await page.getByRole('button', { name: 'Debug' }).click();
+  await page.getByRole('tab', { name: 'Run' }).click();
+  const rounds = page.getByTestId('run-tab').getByTestId('review-round');
+  await expect(rounds).toHaveCount(2);
+  await expect(rounds.nth(0)).toContainText('Design review 1: not passed');
+  await expect(rounds.nth(0)).toContainText('P1 p1 n2: The title sits off-centre over the centred image. Fix: Centre the title.');
+  await expect(rounds.nth(1)).toContainText('Design review 2: passed');
 });

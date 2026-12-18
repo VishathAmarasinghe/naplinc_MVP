@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { RunEvent } from '@vb/schema';
-import { newTurn, reduceRun } from './runReducer.ts';
+import { newTurn, reduceRun, reviewLine } from './runReducer.ts';
 import { stepLabel } from './stepLabels.ts';
 
 const run = (events: RunEvent[]) => events.reduce(reduceRun, newTurn());
@@ -56,4 +56,34 @@ test('stepLabels: the event label wins; generation nodes fall back with the bran
   expect(stepLabel({ node: 'convert', branch: '1' })).toBe('Making concept 1 editable');
   expect(stepLabel({ node: 'export' })).toBe('Exporting');
   expect(stepLabel({ node: 'mystery' })).toBe('mystery');
+});
+
+const review = (round: number, passed: boolean, priorities: ('P0' | 'P1' | 'P2')[] = []): RunEvent => ({
+  type: 'design_review', round, passed, scores: { hierarchy: 4 }, summary: 's',
+  findings: priorities.map((priority) => ({ priority, pageId: 'p1', partId: 'n2', problem: 'x', fix: 'y' })),
+});
+
+test('reducer keeps design_review events in order and polishFrom on the change', () => {
+  const centre = { op: 'set', id: 'n2', path: 'style.text-align', value: 'center' };
+  const t = run([
+    { type: 'step_started', node: 'design_review', label: 'Reviewing the design' },
+    review(1, false, ['P1']),
+    review(2, true),
+    { type: 'ops_applied', author: 'agent', polishFrom: 1, result: { version: 2, applied: [set, centre], skipped: [], entryId: 'e1' } },
+  ]);
+  expect(t.reviews.map((r) => [r.round, r.passed])).toEqual([[1, false], [2, true]]);
+  expect(t.changes[0]!.polishFrom).toBe(1);
+  expect(run([{ type: 'ops_applied', author: 'agent', result: { version: 2, applied: [set], skipped: [], entryId: 'e1' } }]).changes[0]!.polishFrom).toBeNull();
+  expect(stepLabel({ node: 'design_review' })).toBe('Reviewing the design');
+  expect(stepLabel({ node: 'load_skill' })).toBe('Reading a skill');
+});
+
+test('reviewLine: none, passed, passed after polish, N issues open', () => {
+  const lines = (evs: RunEvent[]) => reviewLine(run(evs).reviews);
+  expect(lines([])).toBeNull();
+  expect(lines([review(1, true)])).toBe('Design review: passed');
+  expect(lines([review(1, false, ['P1']), review(2, true)])).toBe('Design review: passed after polish');
+  expect(lines([review(1, false, ['P1']), review(2, false, ['P0', 'P1', 'P2'])])).toBe('Design review: 2 issues open');
+  expect(lines([review(1, false, ['P1'])])).toBe('Design review: 1 issue open');
+  expect(lines([review(1, false, ['P2'])])).toBe('Design review: not passed');
 });
