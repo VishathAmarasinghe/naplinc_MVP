@@ -16,4 +16,6 @@ export * from './llm/edit.ts';
 export * from './llm/skills.ts';
 export * from './llm/designReview.ts';
 export * from './llm/libraryDescribe.ts';
+export * from './llm/brief.ts';
+export * from './llm/facts.ts';
 export * from './untrusted.ts';
