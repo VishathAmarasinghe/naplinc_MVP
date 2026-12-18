@@ -11,6 +11,8 @@
     "@vb/store": "0.0.0",
     "@vb/ops": "0.0.0",
     "@vb/blocks": "0.0.0",
-    "@vb/assets": "0.0.0"
+    "@vb/assets": "0.0.0",
+    "@vb/agent": "0.0.0",
+    "@vb/measure": "0.0.0"
   }
 }

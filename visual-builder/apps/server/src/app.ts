@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import type { Runtime } from '@vb/agent';
 import { ZodError } from 'zod';
 import { emptyIconIndex, type IconIndex } from '@vb/assets';
 import { validateBlockData } from '@vb/blocks';
@@ -7,11 +8,12 @@ import type { BrandKit } from '@vb/schema';
 import { NotFoundError, PathError, type Storage } from '@vb/store';
 import { assetRoutes } from './routes/assets.ts';
 import { brandRoutes } from './routes/brand.ts';
+import { checkRoutes } from './routes/check.ts';
 import { fileRoutes } from './routes/files.ts';
 import { iconRoutes } from './routes/icons.ts';
 import { projectRoutes } from './routes/projects.ts';
 
-export type AppDeps = { store: Storage; brand: BrandKit; validateBlock?: ApplyOptions['validateBlock']; icons?: IconIndex };
+export type AppDeps = { store: Storage; brand: BrandKit; validateBlock?: ApplyOptions['validateBlock']; icons?: IconIndex; runtime?: Runtime };
 
 export class BadRequest extends Error {}
 
@@ -21,6 +23,7 @@ export function createApp(input: AppDeps): Hono {
   const app = new Hono();
   app.route('/api/projects', projectRoutes(deps));
   app.route('/api/projects', assetRoutes(deps));
+  if (deps.runtime) app.route('/api/projects', checkRoutes(deps.runtime));
   app.route('/api/brand', brandRoutes(deps));
   app.route('/api/icons', iconRoutes(deps.icons ?? emptyIconIndex));
   app.route('/files', fileRoutes(deps));
