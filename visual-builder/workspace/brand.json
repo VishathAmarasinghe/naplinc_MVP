@@ -1,0 +1,27 @@
+{
+  "name": "Your brand", "handle": "@yourname",
+  "defaultTheme": "night",
+  "themes": {
+    "night": { "bg": "#14122B", "bg-dark": "#0B0A18", "bg-light": "#232046", "panel": "#232046",
+               "ink": "#FFFFFF", "ink-muted": "#C9C5E8",
+               "accent": "#FFC94A", "accent-dark": "#C99A1C", "accent-light": "#FFE3A1", "on-accent": "#2A1E00",
+               "accent2": "#5B4BDB", "on-accent2": "#FFFFFF" },
+    "light": { "bg": "#F4F2EC", "bg-dark": "#E4E0D6", "bg-light": "#FFFFFF", "panel": "#FFFFFF",
+               "ink": "#17182B", "ink-muted": "#55566B",
+               "accent": "#E4572E", "accent-dark": "#B83E1B", "accent-light": "#F7C4B3", "on-accent": "#1A0A00",
+               "accent2": "#1F8A70", "on-accent2": "#FFFFFF" }
+  },
+  "fonts": {
+    "heading": { "family": "Outfit", "weights": [600, 700], "files": "fonts/outfit/*.woff2" },
+    "body":    { "family": "Outfit", "weights": [400, 500], "files": "fonts/outfit/*.woff2" },
+    "mono":    { "family": "JetBrains Mono", "weights": [400, 700], "files": "fonts/jetbrains-mono/*.woff2" }
+  },
+  "typeScale": { "caption": 22, "body": 28, "lead": 34, "h3": 44, "h2": 56, "h1": 72, "display": 96, "hero": 120 },
+  "minBody": 22,
+  "lineHeight": { "heading": 1.1, "body": 1.35 },
+  "spacing": { "unit": 8, "margin": 64 },
+  "radius": { "small": 12, "medium": 24, "large": 40 },
+  "footer": { "showBrand": true, "showSource": true },
+  "iconSet": "tabler",
+  "voice": "Plain, specific and practical. No hype words, no emoji."
+}
