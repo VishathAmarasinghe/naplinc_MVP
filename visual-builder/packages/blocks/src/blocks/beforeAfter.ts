@@ -31,6 +31,7 @@ export const beforeAfter: BlockDef<Data> = {
     { path: 'after.title', label: 'After title', kind: 'text' },
     { path: 'text', label: 'After point', kind: 'text', list: 'after.points' },
   ],
+  fixedIcons: ['tabler:check', 'tabler:x'],
   sample: {
     before: { title: 'Before', points: [{ id: 'x1', text: 'Copy data by hand every Monday' }, { id: 'x2', text: 'Errors found weeks later' }] },
     after: { title: 'After', points: [{ id: 'y1', text: 'A script runs at 7am' }, { id: 'y2', text: 'Errors flagged the same day' }] },

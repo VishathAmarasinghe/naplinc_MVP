@@ -29,6 +29,7 @@ export const twoColumnBrief: BlockDef<Data> = {
     { path: 'takeaway.title', label: 'Takeaway title', kind: 'text' },
     { path: 'takeaway.text', label: 'Takeaway text', kind: 'text' },
   ],
+  fixedIcons: ['tabler:check'],
   sample: {
     points: [
       { id: 'q1', icon: 'tabler:clock', title: 'Saves time', text: 'Two hours back every week.' },

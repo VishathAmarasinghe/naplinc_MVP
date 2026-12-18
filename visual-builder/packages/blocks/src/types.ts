@@ -22,6 +22,8 @@ export type BlockDef<T> = {
   /** Lists inside the data by path (e.g. 'items', 'before.points') with their size limits and item schema. */
   lists: Record<string, { min: number; max: number; item: z.ZodTypeAny }>;
   editor: FieldSpec[];
+  /** Icons the design draws itself (not from the data), so the browser can fetch them ahead. */
+  fixedIcons?: readonly string[];
   /** Valid data, used by tests and the canvas "add block" menu. */
   sample: T;
   /** Pure: the same input gives the same HTML. Lays out at 100% of the container width. */
