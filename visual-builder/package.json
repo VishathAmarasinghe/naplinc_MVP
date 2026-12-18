@@ -10,7 +10,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "node -e \"console.log('not yet implemented')\"",
+    "dev": "concurrently -k -n server,web \"tsx watch apps/server/src/index.ts\" \"vite --config apps/web/vite.config.ts\"",
     "test": "vitest run",
     "test:live": "vitest run --config vitest.live.config.ts",
     "test:e2e": "playwright test",

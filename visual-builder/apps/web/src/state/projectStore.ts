@@ -1,0 +1,146 @@
+import { create } from 'zustand';
+import type { Asset, BrandKit, Design, Operation, OpResult, ProjectMeta, SkippedOp } from '@vb/schema';
+import { api, ApiError } from '../api.ts';
+
+export type Selection = { nodeId: string; itemId?: string } | null;
+
+export type ProjectState = {
+  projects: ProjectMeta[];
+  meta: ProjectMeta | null;
+  design: Design | null;
+  assets: Record<string, Asset>;
+  brand: BrandKit | null;
+  selection: Selection;
+  currentPageId: string | null;
+  lastResult: OpResult | null;
+  toast: string | null;
+};
+
+export type ProjectActions = {
+  init(): Promise<void>;
+  refreshProjects(): Promise<void>;
+  createProject(name: string, format: 'single' | 'carousel'): Promise<void>;
+  load(id: string): Promise<void>;
+  applyOps(ops: Operation[], label?: string): Promise<OpResult | null>;
+  undo(): Promise<void>;
+  redo(): Promise<void>;
+  select(sel: Selection): void;
+  setPage(id: string): void;
+  showToast(message: string | null): void;
+};
+
+export const STALE_TOAST = 'The design changed elsewhere; reloaded the latest version';
+const LAST_PROJECT_KEY = 'vb.projectId';
+
+export const initialProjectState = (): ProjectState => ({
+  projects: [], meta: null, design: null, assets: {}, brand: null,
+  selection: null, currentPageId: null, lastResult: null, toast: null,
+});
+
+const storage = (): Storage | null => (typeof localStorage === 'undefined' ? null : localStorage);
+const errorMessage = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+export const useProject = create<ProjectState & ProjectActions>()((set, get) => ({
+  ...initialProjectState(),
+
+  async init() {
+    try {
+      const [brand, projects] = await Promise.all([api.getBrand(), api.listProjects()]);
+      set({ brand, projects });
+      const last = storage()?.getItem(LAST_PROJECT_KEY);
+      if (last && projects.some((p) => p.id === last)) await get().load(last);
+    } catch (e) {
+      set({ toast: `Could not reach the server: ${errorMessage(e)}` });
+    }
+  },
+
+  async refreshProjects() {
+    set({ projects: await api.listProjects() });
+  },
+
+  async createProject(name, format) {
+    try {
+      const meta = await api.createProject({ name, format });
+      await get().refreshProjects();
+      await get().load(meta.id);
+    } catch (e) {
+      set({ toast: errorMessage(e) });
+    }
+  },
+
+  async load(id) {
+    try {
+      const { meta, design, assets } = await api.getProject(id);
+      set({ meta, design, assets, selection: null, lastResult: null, currentPageId: design.pages[0]?.id ?? null });
+      storage()?.setItem(LAST_PROJECT_KEY, id);
+    } catch (e) {
+      set({ toast: errorMessage(e) });
+    }
+  },
+
+  async applyOps(ops, label) {
+    const { meta, design } = get();
+    if (!meta || !design) return null;
+    try {
+      const res = await api.applyOps(meta.id, { baseVersion: design.version, author: 'user', ops, ...(label ? { label } : {}) });
+      const { design: saved, ...result } = res;
+      const nextMeta = result.entryId === null ? meta : { ...meta, head: result.version, latest: result.version, undo: [...meta.undo, meta.head], redo: [] };
+      set({ design: saved, lastResult: result, meta: nextMeta });
+      return result;
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 409) {
+        const latest = (e.body as { latest?: Design }).latest ?? null;
+        set({ design: latest ?? get().design, toast: STALE_TOAST });
+        try {
+          const fresh = await api.getProject(meta.id);
+          set({ meta: fresh.meta, design: fresh.design, assets: fresh.assets });
+        } catch {
+          // Keep the design from the 409 body.
+        }
+      } else if (e instanceof ApiError && e.status === 400) {
+        const skipped = (e.body as { skipped?: SkippedOp[] }).skipped;
+        set({ toast: skipped?.[0]?.message ?? e.message });
+      } else {
+        set({ toast: errorMessage(e) });
+      }
+      return null;
+    }
+  },
+
+  async undo() {
+    await step(get, set, 'undo');
+  },
+
+  async redo() {
+    await step(get, set, 'redo');
+  },
+
+  select(sel) {
+    set({ selection: sel });
+  },
+
+  setPage(id) {
+    set({ currentPageId: id, selection: null });
+  },
+
+  showToast(message) {
+    set({ toast: message });
+  },
+}));
+
+async function step(
+  get: () => ProjectState & ProjectActions,
+  set: (s: Partial<ProjectState>) => void,
+  action: 'undo' | 'redo',
+): Promise<void> {
+  const { meta } = get();
+  if (!meta) return;
+  try {
+    const r = await api[action](meta.id);
+    const pageStillThere = r.design.pages.some((p) => p.id === get().currentPageId);
+    set({ meta: r.meta, design: r.design, selection: null, ...(pageStillThere ? {} : { currentPageId: r.design.pages[0]?.id ?? null }) });
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 409) return; // nothing to undo or redo
+    set({ toast: errorMessage(e) });
+  }
+}

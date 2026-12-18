@@ -2,5 +2,17 @@
   "name": "@vb/app-web",
   "version": "0.0.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@vb/schema": "0.0.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.33",
+    "@types/react-dom": "18.3.7",
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.4.4"
+  }
 }

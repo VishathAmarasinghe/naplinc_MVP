@@ -1,0 +1,94 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import brandJson from '../../../../workspace/brand.json' with { type: 'json' };
+import { loadBrand, newDesign, type Design, type ProjectMeta } from '@vb/schema';
+import { initialProjectState, useProject } from './projectStore.ts';
+
+const brand = loadBrand(brandJson);
+const meta: ProjectMeta = { id: 'post-abc123', name: 'Post', createdAt: '2026-12-18T00:00:00.000Z', head: 1, latest: 1, undo: [], redo: [] };
+const v1 = (): Design => {
+  const d = newDesign(brand, 'single');
+  d.pages[0]!.root.children = [{ id: 'n2', tag: 'h1', runs: [{ text: 'Hello' }] }];
+  d.nextId = 3;
+  return d;
+};
+const at = (version: number, color: string): Design => {
+  const d = v1();
+  d.version = version;
+  (d.pages[0]!.root.children![0] as { style?: Record<string, string> }).style = { color };
+  return d;
+};
+
+type Route = { status: number; body: unknown };
+let routes: Record<string, Route>;
+let calls: { method: string; url: string; body: unknown }[];
+
+beforeEach(() => {
+  routes = {};
+  calls = [];
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    const method = init?.method ?? 'GET';
+    calls.push({ method, url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
+    const r = routes[`${method} ${url}`];
+    if (!r) return new Response(JSON.stringify({ error: 'not_found' }), { status: 404 });
+    return new Response(JSON.stringify(r.body), { status: r.status, headers: { 'content-type': 'application/json' } });
+  });
+  useProject.setState({ ...initialProjectState(), meta, design: v1(), assets: {}, brand, currentPageId: 'p1' });
+});
+afterEach(() => vi.unstubAllGlobals());
+
+describe('useProject', () => {
+  test('applyOps on 409 swaps in latest design and sets toast', async () => {
+    const latest = at(3, '$ink');
+    routes['POST /api/projects/post-abc123/ops'] = { status: 409, body: { error: 'stale', latest } };
+    routes['GET /api/projects/post-abc123'] = { status: 200, body: { meta: { ...meta, head: 3, latest: 3 }, design: latest, assets: {} } };
+    const r = await useProject.getState().applyOps([{ op: 'set', id: 'n2', path: 'style.color', value: '$accent' }]);
+    expect(r).toBeNull();
+    const s = useProject.getState();
+    expect(s.design).toEqual(latest);
+    expect(s.toast).toBe('The design changed elsewhere; reloaded the latest version');
+    expect(s.meta!.head).toBe(3);
+  });
+
+  test('applyOps on 200 sets design and lastResult', async () => {
+    const saved = at(2, '$accent');
+    const result = { version: 2, applied: [{ op: 'set', id: 'n2', path: 'style.color', value: '$accent' }], skipped: [], entryId: 'e1' };
+    routes['POST /api/projects/post-abc123/ops'] = { status: 200, body: { ...result, design: saved } };
+    const r = await useProject.getState().applyOps([{ op: 'set', id: 'n2', path: 'style.color', value: '$accent' }], 'Colour');
+    expect(r).toEqual(result);
+    const s = useProject.getState();
+    expect(s.design).toEqual(saved);
+    expect(s.lastResult).toEqual(result);
+    expect(s.meta).toMatchObject({ head: 2, latest: 2, undo: [1], redo: [] });
+    expect(calls[0]!.body).toEqual({ baseVersion: 1, author: 'user', ops: result.applied, label: 'Colour' });
+  });
+
+  test('applyOps on 400 shows the first skipped message and keeps the design', async () => {
+    routes['POST /api/projects/post-abc123/ops'] = {
+      status: 400, body: { error: 'invalid', skipped: [{ op: {}, reason: 'missing', message: 'node n9 not found' }] },
+    };
+    const before = useProject.getState().design;
+    expect(await useProject.getState().applyOps([{ op: 'delete', id: 'n9' }])).toBeNull();
+    expect(useProject.getState().toast).toBe('node n9 not found');
+    expect(useProject.getState().design).toBe(before);
+  });
+
+  test('undo replaces meta and design; nothing to undo is quiet', async () => {
+    routes['POST /api/projects/post-abc123/undo'] = { status: 200, body: { meta: { ...meta, head: 1, redo: [2] }, design: v1() } };
+    useProject.setState({ meta: { ...meta, head: 2, latest: 2, undo: [1] }, design: at(2, '$ink') });
+    await useProject.getState().undo();
+    expect(useProject.getState().design!.version).toBe(1);
+    expect(useProject.getState().meta!.redo).toEqual([2]);
+    routes['POST /api/projects/post-abc123/redo'] = { status: 409, body: { error: 'nothing_to_redo' } };
+    useProject.setState({ toast: null });
+    await useProject.getState().redo();
+    expect(useProject.getState().toast).toBeNull();
+  });
+
+  test('select and setPage', () => {
+    useProject.getState().select({ nodeId: 'n2' });
+    expect(useProject.getState().selection).toEqual({ nodeId: 'n2' });
+    useProject.getState().setPage('p1');
+    expect(useProject.getState().currentPageId).toBe('p1');
+    expect(useProject.getState().selection).toBeNull();
+  });
+});
