@@ -24,3 +24,4 @@ export { shortcut, type Shortcut } from './chat/shortcuts.ts';
 export { appendChat, readChat, type ChatEntry } from './chat/chatLog.ts';
 export { createRunRegistry, newRunId, type RunRegistry } from './chat/runRegistry.ts';
 export { recordingSink } from './chat/events.ts';
+export { fakeResponsesFromJson, fakeChatFactoryFromFile } from './models/fakeFile.ts';

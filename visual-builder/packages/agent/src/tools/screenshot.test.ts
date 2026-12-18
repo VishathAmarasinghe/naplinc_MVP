@@ -33,6 +33,8 @@ test('screenshot saves runs/<runId>/shots/1-p1.png and returns the image with th
     const saved = await env.rt.store.readProjectFile(env.projectId, 'runs/r9/shots/1-p1.png');
     expect(saved?.equals(out.image!.png)).toBe(true);
     expect(PNG.sync.read(saved!).width).toBe(1080);
+    const index = (await env.rt.store.readProjectFile(env.projectId, 'runs/r9/shots.jsonl'))!.toString('utf8').trim();
+    expect(JSON.parse(index)).toEqual({ name: '1-p1.png', pageId: 'p1' });
     expect(screenshotTool.label({ pageId: 'p11', detail: 'low', hideText: false }, s)).toBe('Looking at page 2');
   } finally { await env.cleanup(); }
 }, 60000);

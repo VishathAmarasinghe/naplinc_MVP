@@ -10,6 +10,7 @@ import { useRenderCtx } from '../canvas/useRenderCtx.ts';
 import { useChecks } from '../checks/checksStore.ts';
 import { useProject } from '../state/projectStore.ts';
 import { JsonTab } from './JsonTab.tsx';
+import { RunTab } from './RunTab.tsx';
 
 /** Sends a batch through the project store; the refusal reason, or null when saved. */
 async function send(ops: Operation[], label: string): Promise<string | null> {
@@ -58,6 +59,7 @@ export function DebugPanel() {
             <TabsTrigger value="html">HTML</TabsTrigger>
             <TabsTrigger value="op">Last operation</TabsTrigger>
             <TabsTrigger value="timing">Timing</TabsTrigger>
+            <TabsTrigger value="run">Run</TabsTrigger>
           </TabsList>
           <TabsContent value="node" className="flex min-h-0 flex-1 flex-col">
             {node ? (
@@ -93,6 +95,9 @@ export function DebugPanel() {
           </TabsContent>
           <TabsContent value="op" className="flex min-h-0 flex-1 flex-col">
             <JsonTab label="Last operation" value={lastEntry} />
+          </TabsContent>
+          <TabsContent value="run" className="flex min-h-0 flex-1 flex-col">
+            <RunTab />
           </TabsContent>
           <TabsContent value="timing">
             <p className="text-xs" data-testid="timing">

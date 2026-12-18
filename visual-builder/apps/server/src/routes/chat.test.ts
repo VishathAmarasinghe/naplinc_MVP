@@ -25,11 +25,15 @@ test('POST /api/chat streams RunEvents as SSE data lines ending with done', () =
   expect(res.status).toBe(200);
   expect(res.headers.get('content-type')).toContain('text/event-stream');
   const events = parseSse(await res.text());
-  expect(events.map((e) => e.type)).toEqual(['message_delta', 'cost_update', 'done']);
+  expect(events.map((e) => e.type)).toEqual(['run_status', 'message_delta', 'cost_update', 'done', 'run_status']);
   const runId = (await readChat(env.rt.store, env.projectId))[0]!.runId;
   expect(runId).toMatch(/^r[0-9a-z]+-[0-9a-z]{4}$/);
-  const log = (await env.rt.store.readProjectFile(env.projectId, `runs/${runId}/events.jsonl`))!.toString('utf8').trim().split('\n');
-  expect(log.map((l) => JSON.parse(l).type)).toEqual(['message_delta', 'cost_update', 'done']);
+  expect(events[0]).toEqual({ type: 'run_status', runId, status: 'running' });
+  expect(events.at(-1)).toEqual({ type: 'run_status', runId, status: 'done' });
+  const log = await (await app.request(`/api/projects/${env.projectId}/runs/${runId}/events`)).json() as RunEvent[];
+  expect(log.map((e) => e.type)).toEqual(['run_status', 'message_delta', 'cost_update', 'done', 'run_status']);
+  const chat = await (await app.request(`/api/projects/${env.projectId}/chat`)).json() as { role: string; text: string }[];
+  expect(chat.map((m) => [m.role, m.text])).toEqual([['user', 'hi'], ['assistant', 'Hello! Select a part to edit.']]);
 }));
 
 test('second message while a run is active -> 409 busy', () => withApp(['done'], async (env, app) => {
@@ -45,7 +49,7 @@ test('second message while a run is active -> 409 busy', () => withApp(['done'],
   expect(second.status).toBe(409);
   expect(await second.json()).toMatchObject({ error: 'busy' });
   release();
-  expect(parseSse(await (await first).text()).at(-1)).toEqual({ type: 'done' });
+  expect(parseSse(await (await first).text()).at(-1)).toMatchObject({ type: 'run_status', status: 'done' });
 }));
 
 test('client abort mid-stream: run completes, the version is saved and chat.jsonl has the assistant reply', () => withApp([
@@ -64,8 +68,11 @@ test('client abort mid-stream: run completes, the version is saved and chat.json
   expect((await env.rt.store.listVersions(env.projectId)).length).toBe(2);
 }), 30000);
 
-test('shots route serves a saved PNG and rejects "../x.png"', () => withApp([], async (env, app) => {
+test('shots route serves a saved PNG and rejects "../x.png"; the list route reads the shot index', () => withApp([], async (env, app) => {
   await env.rt.store.writeProjectFile(env.projectId, 'runs/r1/shots/1-p1.png', Buffer.from([137, 80, 78, 71]));
+  expect(await (await app.request(`/api/projects/${env.projectId}/runs/r1/shots`)).json()).toEqual([]);
+  await env.rt.store.appendProjectLine(env.projectId, 'runs/r1/shots.jsonl', { name: '1-p1.png', pageId: 'p1' });
+  expect(await (await app.request(`/api/projects/${env.projectId}/runs/r1/shots`)).json()).toEqual([{ name: '1-p1.png', pageId: 'p1' }]);
   const ok = await app.request(`/api/projects/${env.projectId}/runs/r1/shots/1-p1.png`);
   expect(ok.status).toBe(200);
   expect(ok.headers.get('content-type')).toBe('image/png');

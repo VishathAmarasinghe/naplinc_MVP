@@ -1,0 +1,6 @@
+[
+  { "toolCalls": [{ "name": "read_design", "args": {} }], "text": "Checking the headline first." },
+  { "toolCalls": [{ "name": "apply_edit", "args": { "summary": "Bolder headline", "ops": [{ "op": "set", "id": "n2", "path": "style.font-weight", "valueJson": "\"900\"" }] } }] },
+  { "toolCalls": [{ "name": "screenshot", "args": { "pageId": "p1", "detail": "low", "hideText": false } }] },
+  "Made the headline bolder."
+]

@@ -27,9 +27,16 @@ export function chatRoutes(rt: Runtime, registry: RunRegistry = createRunRegistr
     let wake: (() => void) | null = null;
     let finished = false;
     const sink = recordingSink(rt.store, body.projectId, runId, (e) => { queue.push(e); wake?.(); });
+    sink.emit({ type: 'run_status', runId, status: 'running' });
     // The run is not tied to the response: a closed connection only stops the writes.
     void handleChatMessage(rt, { ...body, runId }, sink)
-      .finally(async () => { await sink.flush(); registry.end(body.projectId, runId); finished = true; wake?.(); });
+      .finally(async () => {
+        sink.emit({ type: 'run_status', runId, status: 'done' });
+        await sink.flush();
+        registry.end(body.projectId, runId);
+        finished = true;
+        wake?.();
+      });
 
     return streamSSE(c, async (stream) => {
       let open = true;

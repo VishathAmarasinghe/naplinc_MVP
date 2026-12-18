@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { Asset, BrandKit, Design, Operation, OpResult, ProjectMeta, SkippedOp } from '@vb/schema';
+import { findNode } from '@vb/ops';
 import { api, ApiError } from '../api.ts';
 
 export type Selection = { nodeId: string; itemId?: string } | null;
@@ -23,6 +24,8 @@ export type ProjectActions = {
   refreshProjects(): Promise<void>;
   createProject(name: string, format: 'single' | 'carousel'): Promise<void>;
   load(id: string): Promise<void>;
+  /** Re-reads the open project after a change made elsewhere (the agent); keeps the page and the selection when they still exist. */
+  reloadDesign(): Promise<void>;
   applyOps(ops: Operation[], label?: string): Promise<OpResult | null>;
   undo(): Promise<void>;
   redo(): Promise<void>;
@@ -110,6 +113,23 @@ export const useProject = create<ProjectState & ProjectActions>()((set, get) => 
       const { meta, design, assets } = await api.getProject(id);
       set({ meta, design, assets, selection: null, lastResult: null, currentPageId: design.pages[0]?.id ?? null });
       storage()?.setItem(LAST_PROJECT_KEY, id);
+    } catch (e) {
+      set({ toast: errorMessage(e) });
+    }
+  },
+
+  async reloadDesign() {
+    const id = get().meta?.id;
+    if (!id) return;
+    try {
+      const { meta, design, assets } = await api.getProject(id);
+      if (get().meta?.id !== id) return;
+      const { currentPageId, selection } = get();
+      set({
+        meta, design, assets,
+        currentPageId: design.pages.some((pg) => pg.id === currentPageId) ? currentPageId : design.pages[0]?.id ?? null,
+        selection: selection && findNode(design, selection.nodeId) ? selection : null,
+      });
     } catch (e) {
       set({ toast: errorMessage(e) });
     }

@@ -37,6 +37,17 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('useProject', () => {
+  test('reloadDesign keeps the page and a selection that still exists, and drops one that does not', async () => {
+    routes[`GET /api/projects/${meta.id}`] = { status: 200, body: { meta: { ...meta, head: 2, latest: 2 }, design: at(2, '#ff0000'), assets: {} } };
+    useProject.setState({ selection: { nodeId: 'n2' } });
+    await useProject.getState().reloadDesign();
+    expect(useProject.getState()).toMatchObject({ currentPageId: 'p1', selection: { nodeId: 'n2' }, meta: { head: 2 } });
+    expect(useProject.getState().design!.version).toBe(2);
+    useProject.setState({ selection: { nodeId: 'n404' } });
+    await useProject.getState().reloadDesign();
+    expect(useProject.getState().selection).toBeNull();
+  });
+
   test('applyOps on 409 swaps in latest design and sets toast', async () => {
     const latest = at(3, '$ink');
     routes['POST /api/projects/post-abc123/ops'] = { status: 409, body: { error: 'stale', latest } };

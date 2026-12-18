@@ -18,6 +18,7 @@ export const screenshotTool: AgentTool<ScreenshotArgs> = {
     const png = await s.rt.measurer.screenshot(html, { hideText: args.hideText });
     s.screenshots += 1;
     await s.rt.store.writeProjectFile(s.projectId, `runs/${s.runId}/shots/${s.screenshots}-${args.pageId}.png`, png);
+    await s.rt.store.appendProjectLine(s.projectId, `runs/${s.runId}/shots.jsonl`, { name: `${s.screenshots}-${args.pageId}.png`, pageId: args.pageId });
     return { text: `Screenshot of ${args.pageId} attached below.`, image: { png, detail: args.detail, caption: args.pageId }, endTurn: false };
   },
 };

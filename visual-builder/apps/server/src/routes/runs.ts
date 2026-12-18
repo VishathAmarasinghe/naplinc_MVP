@@ -8,6 +8,12 @@ export function assertRunId(runId: string): void {
   if (!RUN_ID.test(runId)) throw new PathError(`invalid run id "${runId}"`);
 }
 
+async function readJsonLines(store: Storage, id: string, path: string): Promise<unknown[]> {
+  const buf = await store.readProjectFile(id, path);
+  if (!buf) return [];
+  return buf.toString('utf8').split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l) as unknown);
+}
+
 const SHOT = /^\d+-[\w-]+\.png$/;
 
 /** Run records: GET /:id/runs/:runId/trace and the agent's screenshots /:id/runs/:runId/shots/:name. */
@@ -19,6 +25,25 @@ export function runRoutes(store: Storage): Hono {
       assertProjectId(id);
       assertRunId(runId);
       return c.json(await readTrace(store, id, runId));
+    })
+    .get('/:id/runs/:runId/events', async (c) => {
+      const id = c.req.param('id');
+      const runId = c.req.param('runId');
+      assertProjectId(id);
+      assertRunId(runId);
+      return c.json(await readJsonLines(store, id, `runs/${runId}/events.jsonl`));
+    })
+    .get('/:id/runs/:runId/shots', async (c) => {
+      const id = c.req.param('id');
+      const runId = c.req.param('runId');
+      assertProjectId(id);
+      assertRunId(runId);
+      return c.json(await readJsonLines(store, id, `runs/${runId}/shots.jsonl`));
+    })
+    .get('/:id/chat', async (c) => {
+      const id = c.req.param('id');
+      assertProjectId(id);
+      return c.json(await readJsonLines(store, id, 'chat.jsonl'));
     })
     .get('/:id/runs/:runId/shots/:name', async (c) => {
       const id = c.req.param('id');

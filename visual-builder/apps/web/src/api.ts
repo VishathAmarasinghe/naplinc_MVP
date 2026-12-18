@@ -1,4 +1,4 @@
-import type { Asset, BrandKit, Design, OpBatch, OpResult, OpsLogEntry, ProjectMeta } from '@vb/schema';
+import type { Asset, BrandKit, Design, OpBatch, OpResult, OpsLogEntry, ProjectMeta, RunEvent } from '@vb/schema';
 
 export class ApiError extends Error {
   constructor(readonly status: number, readonly body: unknown) {
@@ -29,7 +29,16 @@ export type MetaAndDesign = { meta: ProjectMeta; design: Design };
 export type VersionInfo = { version: number; at: string; author: 'user' | 'agent'; label?: string };
 export type OpsResponse = OpResult & { design: Design };
 
+export type ChatEntry = { role: 'user' | 'assistant'; text: string; at: string; runId: string };
+/** One model call of a run, as the server's trace.jsonl records it. */
+export type TraceRow = {
+  at: string; node: string; branch?: string; promptVersion: string; model: string;
+  inputTokens: number; cachedInputTokens: number; outputTokens: number; usd: number; ms: number; error?: string; attempt: number;
+};
+export type ShotInfo = { name: string; pageId: string };
+
 const p = (id: string) => `/api/projects/${encodeURIComponent(id)}`;
+const run = (id: string, runId: string) => `${p(id)}/runs/${encodeURIComponent(runId)}`;
 
 /** One typed function per server endpoint; each throws ApiError on a non-2xx response. */
 export const api = {
@@ -52,6 +61,11 @@ export const api = {
     if (!res.ok) throw new ApiError(res.status, data);
     return data as Asset;
   },
+  getChat: (id: string) => request<ChatEntry[]>('GET', `${p(id)}/chat`),
+  runEvents: (id: string, runId: string) => request<RunEvent[]>('GET', `${run(id, runId)}/events`),
+  runTrace: (id: string, runId: string) => request<TraceRow[]>('GET', `${run(id, runId)}/trace`),
+  runShots: (id: string, runId: string) => request<ShotInfo[]>('GET', `${run(id, runId)}/shots`),
+  shotUrl: (id: string, runId: string, name: string) => `${run(id, runId)}/shots/${encodeURIComponent(name)}`,
   getBrand: () => request<BrandKit>('GET', '/api/brand'),
   searchIcons: (q: string, limit = 24) => request<{ name: string; score: number }[]>('GET', `/api/icons/search?q=${encodeURIComponent(q)}&limit=${limit}`),
   iconSvgs: (names: string[]) => request<Record<string, string>>('GET', `/api/icons/svg?names=${names.map(encodeURIComponent).join(',')}`),

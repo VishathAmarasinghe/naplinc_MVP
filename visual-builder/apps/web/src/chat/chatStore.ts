@@ -1,0 +1,87 @@
+import { create } from 'zustand';
+import { api, ApiError } from '../api.ts';
+import { useProject } from '../state/projectStore.ts';
+import { newTurn, reduceRun, type AssistantTurn } from './runReducer.ts';
+import { postChat } from './sse.ts';
+
+export type ChatItem = { id: number; role: 'user'; text: string } | { id: number; role: 'assistant'; turn: AssistantTurn };
+
+type ChatState = {
+  projectId: string | null;
+  items: ChatItem[];
+  running: boolean;
+  /** Entry ids of agent changes reverted from their card. */
+  undone: Record<string, true>;
+  /** The run the Debug panel shows: the last one sent or found in the chat log. */
+  lastRunId: string | null;
+  /** Bumped when a run ends, so views of the run reload. */
+  runSeq: number;
+  load(projectId: string): Promise<void>;
+  send(message: string): Promise<void>;
+  undoChange(entryId: string): Promise<void>;
+};
+
+let nextId = 1;
+const BUSY = 'Another request is still running on this project. Wait for it to finish, then send again.';
+
+export const useChat = create<ChatState>((set, get) => {
+  const updateTurn = (id: number, f: (t: AssistantTurn) => AssistantTurn) =>
+    set({ items: get().items.map((it) => (it.id === id && it.role === 'assistant' ? { ...it, turn: f(it.turn) } : it)) });
+
+  return {
+    projectId: null, items: [], running: false, undone: {}, lastRunId: null, runSeq: 0,
+
+    async load(projectId) {
+      set({ projectId, items: [], undone: {}, lastRunId: null });
+      try {
+        const log = await api.getChat(projectId);
+        if (get().projectId !== projectId) return;
+        set({
+          items: log.map((m) => (m.role === 'user'
+            ? { id: nextId++, role: 'user' as const, text: m.text }
+            : { id: nextId++, role: 'assistant' as const, turn: { ...newTurn(m.runId), text: m.text, running: false } })),
+          lastRunId: log.at(-1)?.runId ?? null,
+        });
+      } catch {
+        // No chat log yet: start empty.
+      }
+    },
+
+    async send(message) {
+      const project = useProject.getState();
+      const projectId = project.meta?.id;
+      if (!projectId || !project.design || get().running || !message.trim()) return;
+      const turnId = nextId + 1;
+      set({ running: true, items: [...get().items, { id: nextId++, role: 'user', text: message }, { id: nextId++, role: 'assistant', turn: newTurn() }] });
+      try {
+        await postChat(
+          { projectId, message, selection: project.selection, format: project.design.format.kind },
+          (e) => {
+            if (get().projectId !== projectId) return;
+            updateTurn(turnId, (t) => reduceRun(t, e));
+            if (e.type === 'run_status') set({ lastRunId: e.runId });
+            if (e.type === 'ops_applied') void useProject.getState().reloadDesign();
+          },
+        );
+      } catch (e) {
+        const msg = e instanceof ApiError && e.status === 409 ? BUSY : 'The chat did not answer; try again';
+        updateTurn(turnId, (t) => ({ ...t, error: msg }));
+      } finally {
+        updateTurn(turnId, (t) => ({ ...t, running: false, steps: t.steps.map((s) => ({ ...s, done: true })) }));
+        set({ running: false, runSeq: get().runSeq + 1 });
+      }
+    },
+
+    async undoChange(entryId) {
+      const projectId = get().projectId;
+      if (!projectId) return;
+      try {
+        await api.revertEntry(projectId, entryId);
+        set({ undone: { ...get().undone, [entryId]: true } });
+        await useProject.getState().reloadDesign();
+      } catch (e) {
+        useProject.getState().showToast(e instanceof ApiError ? e.message : 'The change could not be undone');
+      }
+    },
+  };
+});
