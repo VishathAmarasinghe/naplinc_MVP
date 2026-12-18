@@ -14,6 +14,8 @@ export type ProjectState = {
   currentPageId: string | null;
   lastResult: OpResult | null;
   toast: string | null;
+  /** Why the last batch was refused, until the next one is saved (shown inline by the Debug panel). */
+  lastError: string | null;
 };
 
 export type ProjectActions = {
@@ -34,7 +36,7 @@ const LAST_PROJECT_KEY = 'vb.projectId';
 
 export const initialProjectState = (): ProjectState => ({
   projects: [], meta: null, design: null, assets: {}, brand: null,
-  selection: null, currentPageId: null, lastResult: null, toast: null,
+  selection: null, currentPageId: null, lastResult: null, toast: null, lastError: null,
 });
 
 const storage = (): Storage | null => (typeof localStorage === 'undefined' ? null : localStorage);
@@ -52,12 +54,12 @@ export const useProject = create<ProjectState & ProjectActions>()((set, get) => 
       const { design: saved, ...result } = res;
       const cur = get().meta!;
       const nextMeta = result.entryId === null ? cur : { ...cur, head: result.version, latest: result.version, undo: [...cur.undo, cur.head], redo: [] };
-      set({ design: saved, lastResult: result, meta: nextMeta });
+      set({ design: saved, lastResult: result, meta: nextMeta, lastError: null });
       return result;
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) {
         const latest = (e.body as { latest?: Design }).latest ?? null;
-        set({ design: latest ?? get().design, toast: STALE_TOAST });
+        set({ design: latest ?? get().design, toast: STALE_TOAST, lastError: STALE_TOAST });
         try {
           const fresh = await api.getProject(meta.id);
           set({ meta: fresh.meta, design: fresh.design, assets: fresh.assets });
@@ -66,9 +68,10 @@ export const useProject = create<ProjectState & ProjectActions>()((set, get) => 
         }
       } else if (e instanceof ApiError && e.status === 400) {
         const skipped = (e.body as { skipped?: SkippedOp[] }).skipped;
-        set({ toast: skipped?.[0]?.message ?? e.message });
+        const message = skipped?.[0]?.message ?? e.message;
+        set({ toast: message, lastError: message });
       } else {
-        set({ toast: errorMessage(e) });
+        set({ toast: errorMessage(e), lastError: errorMessage(e) });
       }
       return null;
     }

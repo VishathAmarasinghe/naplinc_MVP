@@ -85,7 +85,16 @@ describe('useProject', () => {
     const before = useProject.getState().design;
     expect(await useProject.getState().applyOps([{ op: 'delete', id: 'n9' }])).toBeNull();
     expect(useProject.getState().toast).toBe('node n9 not found');
+    expect(useProject.getState().lastError).toBe('node n9 not found');
     expect(useProject.getState().design).toBe(before);
+  });
+
+  test('a successful batch clears the last error', async () => {
+    useProject.setState({ lastError: 'old problem' });
+    const saved = at(2, '$accent');
+    routes['POST /api/projects/post-abc123/ops'] = { status: 200, body: { version: 2, applied: [], skipped: [], entryId: 'e1', design: saved } };
+    await useProject.getState().applyOps([{ op: 'set', id: 'n2', path: 'style.color', value: '$accent' }]);
+    expect(useProject.getState().lastError).toBeNull();
   });
 
   test('undo replaces meta and design; nothing to undo is quiet', async () => {
