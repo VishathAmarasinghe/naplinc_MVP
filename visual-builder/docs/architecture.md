@@ -145,7 +145,7 @@ The batch runner is a command-line entry into the same agent loop and tools, wit
 
 ## Agent design
 
-The agent is a **tool-calling chat agent on top of a fixed workflow graph**, built with LangGraph.js. The chat agent decides what each message needs; the generation work runs as a plan-and-execute workflow whose plan is fixed in code, combining a sequential chain, a parallel fan-out over three concepts, an evaluator-optimizer loop per concept, and human checkpoints.
+The agent is a **tool-calling chat agent on top of a fixed workflow graph**. The chat agent is a plain think–act–look loop in code; the generation graph is built with LangGraph.js. The chat agent decides what each message needs; the generation work runs as a plan-and-execute workflow whose plan is fixed in code, combining a sequential chain, a parallel fan-out over three concepts, an evaluator-optimizer loop per concept, and human checkpoints.
 
 ### Why this pattern
 
@@ -153,16 +153,16 @@ The agent is a **tool-calling chat agent on top of a fixed workflow graph**, bui
 - **Parallel branches** give three different concepts in the time of one.
 - **Evaluator-optimizer loop:** a design is generated, checked by code and a vision model, then fixed, at most twice. This is the step our tests showed is essential, because first renders are rarely right.
 - **Human checkpoints** (interrupts) pause the graph to ask the one question, approve the facts and pick a concept, then resume where it stopped.
-- **A chat agent on top** handles open-ended requests (“make this bolder”, “try a calmer style”, “why is page 3 red?”) by choosing among a small set of tools, one of which starts the graph.
+- **A chat agent on top** handles open-ended requests (“make this bolder”, “try a calmer style”, “why is page 3 red?”) in a loop: it reads the design, edits a working draft, measures it, takes a screenshot of the page and looks at the image, and repeats until the request is done (at most 8 tool calls and 4 screenshots per message, within the cost cap). The whole message is then saved as one version, with locked parts reported as skipped. One of its tools, `generate`, starts the graph and ends the chat turn. Design: [`docs/superpowers/specs/2026-12-18-chat-agent-loop-design.md`](superpowers/specs/2026-12-18-chat-agent-loop-design.md).
 
 ### Framework decision
 
 | Option | What it gives | Verdict |
 | --- | --- | --- |
-| LangGraph.js | `StateGraph`, `Send` for parallel fan-out, `interrupt` with a checkpointer, streaming of steps and tokens, per-node retries | **Use** for the generation graph and the chat agent |
+| LangGraph.js | `StateGraph`, `Send` for parallel fan-out, `interrupt` with a checkpointer, streaming of steps and tokens, per-node retries | **Use** for the generation graph |
 | Deep Agents (`deepagents`) | Planning to-do tool, virtual filesystem, subagents, long-term memory on top of LangGraph | **Not now.** Built for open-ended, long-running tasks; adds hidden planning and context we would have to test around. Reconsider if open research is added later |
 | LangChain agent helpers alone | A quick tool-calling agent | Good for the chat agent only; no durable workflow or interrupts on their own |
-| Hand-written loop | Full control, no dependency | Would rebuild interrupts, checkpoints, parallel branches and streaming by hand |
+| Hand-written loop | Full control, no dependency | Would rebuild interrupts, checkpoints, parallel branches and streaming by hand for generation. **Use** for the chat agent: its loop needs none of those, and plain code keeps every model call going through `ModelClient` (tokens, cost, trace, limits) |
 
 Check the current LangGraph.js API names when building, pin package versions, and keep interrupts at node boundaries with tests around them, because interrupt and checkpoint bugs have been reported in recent versions.
 
@@ -200,15 +200,21 @@ type RunState = {
 
 ### Chat agent tools
 
-| Tool | When the agent uses it | What it calls |
+The chat agent calls these in a loop (`models.step` with the tools bound, one call at a time). Edits go to an in-memory draft; the draft is committed once at the end of the message.
+
+| Tool | When the agent uses it | What it does |
 | --- | --- | --- |
-| `generate` | New idea, notes or link | Starts the generation graph |
-| `edit_selection` | A change to the selected part(s) | Cheap model returns `Operation[]`; locks applied; layout checks run; one retry with the error if a check fails |
-| `edit_design` | A change across the design (“all titles shorter”) | Same as above, over all matching nodes |
-| `restyle` | “More playful”, “calmer” | `design` + `check` + `fix` + `convert` for the current content; result saved as a new version |
-| `explain` | Questions about the design or checks | Reads the latest check report and trace |
-| `export` | Export request | Runs all checks, then exports if claims pass |
-| `undo` | “Undo that” | Restores the previous version |
+| `read_design` | To see the design | An outline of every page: one line per named or text part with id, role, size, colour, text and locked fields, and each block item with its path and text |
+| `read_part` | Exact styles or JSON of one part | The part's JSON (8 KB cap) |
+| `apply_edit` | Any change | Applies operations to the draft; reports what applied, what was skipped (locked, missing, invalid) and new layout errors |
+| `check_layout` | Measured problems | Measures the draft in Chromium and returns the layout check items |
+| `screenshot` | To look at a page after a risky change | Renders the draft page in Chromium and returns the PNG as an image the model sees (`low` or `high` detail; can hide text) |
+| `undo_last_version` | “Undo that” when nothing was edited yet | Restores the previous version |
+| `generate` (step 5) | New idea, notes or link | Starts the generation graph; ends the chat turn |
+| `restyle` (step 5) | “More playful”, “calmer” | `design` + `check` + `fix` + `convert` for the current content; result saved as a new version |
+| `export` (step 6) | Export request | Commits the draft, runs all checks, then exports if claims pass |
+
+“Undo that”, a selection that no longer exists, and a long first message on an empty design are answered by code before the loop, with no model call.
 
 ### Prompts and structured outputs
 
@@ -219,7 +225,7 @@ type RunState = {
 
 ### Model routing
 
-`models.json` maps each node to a model, so models can be swapped per node and compared in the batch runner. Strong model: `brief`, `facts`, `concepts`, `design`, `fix`, `fallback`, `restyle`. Cheap model: chat agent routing, claim check, `edit_selection`, `edit_design`. Vision model: the visual review inside `check`.
+`models.json` maps each node to a model, so models can be swapped per node and compared in the batch runner. Strong model: `brief`, `facts`, `concepts`, `design`, `fix`, `fallback`, `restyle`. Cheap model: `chat_agent` (the chat loop) and the claim check. Vision model: the visual review inside `check`.
 
 ### Failure handling
 
@@ -916,7 +922,7 @@ visual-builder/
     measure/             Playwright wrapper: measure boxes, screenshot, PDF, pixel diff
     assets/              upload pipeline (sharp), icon search, background layers helpers
     library/             library item loading, pick_library, import script
-    agent/               LangGraph.js graph, nodes, chat agent tools, model routing, cost tracking
+    agent/               chat agent loop and tools, LangGraph.js generation graph and nodes, model client, routing, cost tracking
     store/               file storage behind the Storage interface (the later LinkedIn app swaps this)
   prompts/               <node>.md, versioned with a header line: version, date, change note
   scripts/
@@ -940,7 +946,7 @@ The prototype is built in seven steps, each ending with something that runs; at 
 1. **Skeleton.** Vite app with the two-panel layout, Hono server, `workspace/` folder, Zod schemas for design JSON and operations, `POST /ops` with versions and `ops.jsonl`, project open and save.
 2. **Renderer.** `render()` for nodes, runs, image nodes, icon nodes, background layers and all ten smart blocks; canvas shows a design from file; undo and redo.
 3. **Canvas editing.** Selection, text and highlight editing, reorder, free move with spacer and snapping, tokens, image crop and filters with blur warning, icon search, smart-block editing, page strip, Debug JSON panel, live layout checks. Run S10–S14, S17–S19 and S22.
-4. **Agent foundation.** LangGraph.js chat agent with `edit_selection`, `edit_design`, `explain` and `undo`; streaming events; traces; `models.json`; locks reported as skipped. Run S11 and S15.
+4. **Agent foundation.** Playwright measuring and screenshots on the server; the OpenAI model client with traces and costs; `models.json`; the chat agent loop with `read_design`, `read_part`, `apply_edit`, `check_layout`, `screenshot` and `undo_last_version`; streaming events; change cards; locks reported as skipped. Run S11 and S15.
 5. **Generation graph.** `ingest`, `brief`, `ask_question`, `facts`, `approve_brief`, `pick_library`, `concepts`, three parallel branches with `design`, sanitiser and `convert`, `pick_concept`, `restyle`; SQLite checkpointer and resume endpoint. Run S1, S6, S8, S9, S20, S21 and S23.
 6. **Checks and fixes.** Playwright measuring, contrast over images, claim check, visual review, fix loop, fallback to smart block, export with fidelity check. Run S2–S5, S7 and S16.
 7. **Batch runner and evaluation.** `npm run scenarios`, HTML report with blind human scoring, 20 inputs, references on and off. Run everything and fill the gap tracker.

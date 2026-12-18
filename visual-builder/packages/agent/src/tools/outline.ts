@@ -35,6 +35,21 @@ function line(n: Node): string | null {
   return out;
 }
 
+/** One line per block item: its id, the path to set its fields, and its text fields (icons left out). */
+function itemLines(n: Node): string[] {
+  if (n.type !== 'block') return [];
+  const items = (n.data as { items?: unknown } | null)?.items;
+  if (!Array.isArray(items)) return [];
+  return items.flatMap((it, i) => {
+    if (!it || typeof it !== 'object') return [];
+    const { id, ...rest } = it as Record<string, unknown>;
+    const fields = Object.entries(rest)
+      .filter(([k, v]) => typeof v === 'string' && k !== 'icon' && v.trim())
+      .map(([k, v]) => `${k} "${clip(String(v).replace(/\s+/g, ' ').trim())}"`);
+    return [`item ${String(id)} at data.items.${i}${fields.length ? ` — ${fields.join(', ')}` : ''}`];
+  });
+}
+
 /** A compact outline of the design for the agent: one line per named or text-bearing part, indented by depth. */
 export function outlineDesign(design: Design): string {
   const out: string[] = [];
@@ -43,6 +58,7 @@ export function outlineDesign(design: Design): string {
     const visit = (n: Node, depth: number) => {
       const l = line(n);
       if (l) out.push('  '.repeat(depth) + l);
+      for (const it of itemLines(n)) out.push('  '.repeat(depth + 1) + it);
       if (n.type === undefined || n.type === 'element') for (const c of n.children ?? []) visit(c, l ? depth + 1 : depth);
     };
     visit(page.root, 0);

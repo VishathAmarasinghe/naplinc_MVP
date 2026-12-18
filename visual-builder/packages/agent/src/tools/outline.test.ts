@@ -21,6 +21,11 @@ describe('outlineDesign', () => {
     expect(out).toContain('n3 "Steps" block timeline/circles 2 items');
   });
 
+  test('outline lists each block item with its text fields, so text edits need no read_part', () => {
+    const out = outlineDesign(sampleDesign());
+    expect(out).toContain('  n3 "Steps" block timeline/circles 2 items\n    item i20 at data.items.0 — title "Research", text "Talk to five real users."\n    item i21 at data.items.1 — title "Build", text "Ship the smallest useful thing."');
+  });
+
   test('outline truncates long text to 120 characters', () => {
     const long = 'word '.repeat(60).trim();
     const out = outlineDesign(sampleDesign((d) => { (nodeById(d, 'n2') as { runs?: { text: string }[] }).runs = [{ text: long }]; }));
