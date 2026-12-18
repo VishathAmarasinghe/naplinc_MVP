@@ -1,0 +1,54 @@
+{
+  "id": "ref-news-01",
+  "kind": "reference",
+  "category": "news-post",
+  "version": 1,
+  "format": "1080x1350",
+  "preview": "preview.png",
+  "html": "design.html",
+  "tags": {
+    "goodFor": [
+      "news",
+      "single statistic"
+    ],
+    "style": [
+      "bold",
+      "dark",
+      "photo-led"
+    ]
+  },
+  "ideas": [
+    "photo fades into solid colour",
+    "key words in highlight boxes"
+  ],
+  "layout": {
+    "zones": [
+      {
+        "role": "photo",
+        "area": [
+          0,
+          0,
+          1,
+          0.62
+        ]
+      },
+      {
+        "role": "headline",
+        "area": [
+          0.05,
+          0.58,
+          0.9,
+          0.28
+        ]
+      }
+    ],
+    "density": "low",
+    "colourRoles": [
+      "dark base",
+      "one bright accent"
+    ]
+  },
+  "rights": "own",
+  "origin": "demo",
+  "status": "ready"
+}

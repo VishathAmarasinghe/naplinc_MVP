@@ -17,7 +17,7 @@
     "test:e2e": "playwright test",
     "typecheck": "tsc -p tsconfig.json",
     "scenarios": "node -e \"console.log('not yet implemented')\"",
-    "import-library": "node -e \"console.log('not yet implemented')\"",
+    "import-library": "tsx scripts/import-library.ts",
     "sync-assets": "tsx scripts/sync-assets.ts"
   },
   "devDependencies": {

@@ -1,0 +1,43 @@
+{
+  "id": "tpl-cover-01",
+  "kind": "template",
+  "category": "carousel-cover",
+  "version": 1,
+  "format": "1080x1350",
+  "preview": "preview.png",
+  "html": "design.html",
+  "tags": {
+    "goodFor": [
+      "how-to",
+      "guide"
+    ],
+    "style": [
+      "bold",
+      "gradient"
+    ]
+  },
+  "ideas": [
+    "huge two-line title over a diagonal gradient"
+  ],
+  "layout": {
+    "zones": [
+      {
+        "role": "title",
+        "area": [
+          0.05,
+          0.3,
+          0.9,
+          0.4
+        ]
+      }
+    ],
+    "density": "low",
+    "colourRoles": [
+      "dark base",
+      "one bright accent"
+    ]
+  },
+  "rights": "own",
+  "origin": "inhouse",
+  "status": "ready"
+}

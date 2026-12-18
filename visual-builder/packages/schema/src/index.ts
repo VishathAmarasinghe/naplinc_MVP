@@ -15,3 +15,5 @@ export * from './llm/agentTools.ts';
 export * from './llm/edit.ts';
 export * from './llm/skills.ts';
 export * from './llm/designReview.ts';
+export * from './llm/libraryDescribe.ts';
+export * from './untrusted.ts';
