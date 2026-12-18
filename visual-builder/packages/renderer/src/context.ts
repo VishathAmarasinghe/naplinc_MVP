@@ -9,7 +9,7 @@ export type RenderCtx = {
   icon: (name: string) => string | undefined;
   /** Preview file URL for an asset id. */
   assetUrl: (assetId: string) => string;
-  /** Natural size and average brightness (0–1) of each asset's preview. */
+  /** Original size (for the crop ratio and blur warning) and average brightness (0–1) of each asset. */
   assets: Record<string, { width: number; height: number; brightness: number }>;
   /** '/files' in the browser, 'http://vb.local/files' on the server. */
   filesBaseUrl: string;
