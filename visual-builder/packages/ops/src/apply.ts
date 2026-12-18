@@ -12,6 +12,8 @@ import { findNode, findPage, isElement, isInSubtree, prevSiblingId, subtreeIds, 
 
 export type ApplyOptions = {
   author: 'user' | 'agent';
+  /** User ops lock the fields they touch unless this is false (reverting an agent change). */
+  autoLock?: boolean;
   /** Returns an error message for invalid block data, or null. */
   validateBlock?: (block: BlockName, data: unknown) => string | null;
 };
@@ -61,7 +63,7 @@ export function apply(design: Design, ops: Operation[], opts: ApplyOptions): App
     try {
       if (opts.author === 'agent') checkLocks(draft, op);
       const { inverse, recorded } = execute(draft, op, opts);
-      if (opts.author === 'user') autoLock(draft, recorded);
+      if (opts.author === 'user' && opts.autoLock !== false) autoLock(draft, recorded);
       bumpNextId(draft);
       const check = DesignSchema.safeParse(draft);
       if (!check.success) fail('invalid', issueMessage(check.error));

@@ -19,6 +19,8 @@ export type ApplyBatchOptions = {
   validateBlock?: ApplyOptions['validateBlock'];
   /** For reverting a change: in a user batch, `conflict` skips do not cause a 400. */
   tolerateConflicts?: boolean;
+  /** false: a user batch does not lock what it touches (reverting an agent change). */
+  autoLock?: boolean;
 };
 
 /** The single "apply a batch" service: stale check, apply, save a version, log the entry. */
@@ -28,7 +30,11 @@ export function applyBatch(store: Storage, projectId: string, batch: OpBatch, op
     const design = await store.loadDesign(projectId);
     if (batch.baseVersion !== meta.head) return { status: 409, latest: design };
 
-    const out = apply(design, batch.ops, { author: batch.author, ...(opts.validateBlock ? { validateBlock: opts.validateBlock } : {}) });
+    const out = apply(design, batch.ops, {
+      author: batch.author,
+      ...(opts.validateBlock ? { validateBlock: opts.validateBlock } : {}),
+      ...(opts.autoLock === false ? { autoLock: false } : {}),
+    });
     if (batch.author === 'user') {
       const blocking = out.skipped.filter((s) => !(opts.tolerateConflicts && s.reason === 'conflict'));
       if (blocking.length > 0) return { status: 400, skipped: out.skipped };

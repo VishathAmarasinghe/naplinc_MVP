@@ -1,4 +1,5 @@
 import { COST_CAP_USD } from '@vb/schema';
+import { withProjectLock } from '@vb/store';
 import { runAgent } from '../agent/runAgent.ts';
 import { Draft } from '../edit/draft.ts';
 import { ModelUnavailableError, RunBudget } from '../models/budget.ts';
@@ -40,7 +41,7 @@ export async function handleChatMessage(rt: Runtime, input: ChatInput, sink: Eve
     const cut = shortcut(input, design);
     let reply: string;
     if (cut?.kind === 'undo') {
-      const restored = await rt.store.undo(input.projectId);
+      const restored = await withProjectLock(rt.store, input.projectId, () => rt.store.undo(input.projectId));
       if (restored) sink.emit({ type: 'ops_applied', result: { version: restored.meta.head, applied: [], skipped: [], entryId: null }, author: 'agent' });
       reply = restored ? `Restored version ${restored.meta.head}.` : 'Nothing to undo.';
     } else if (cut?.kind === 'stale_selection') {

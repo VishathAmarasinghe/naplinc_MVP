@@ -10,8 +10,14 @@ export const checkLayoutTool: AgentTool<CheckLayoutArgs> = {
   label: () => 'Checking layout',
   async run(args, s) {
     // The saved design's checks/latest.json is not written here: this measures the unsaved draft.
-    const results = await layoutCheck(s.rt, s.projectId, s.draft.design, args.pages);
+    // A made-up page id is reported back to the model, not thrown: a throw would end the run and drop the draft.
+    const ids = s.draft.design.pages.map((p) => p.id);
+    const unknown = args.pages.filter((p) => !ids.includes(p));
+    const known = args.pages.filter((p) => ids.includes(p));
+    const notFound = unknown.map((p) => `Page ${p} not found. Pages: ${ids.join(', ')}.`);
+    if (unknown.length && !known.length) return textOutput(notFound.join('\n'));
+    const results = await layoutCheck(s.rt, s.projectId, s.draft.design, known);
     const lines = results.flatMap((r) => r.items.map((i) => `${i.pageId} ${i.severity} ${i.check} ${i.nodeId ?? '-'} "${i.nodeName ?? ''}": ${i.message}`));
-    return textOutput(lines.length ? untrusted(lines.join('\n'), 'checks') : 'No layout problems.');
+    return textOutput([...notFound, lines.length ? untrusted(lines.join('\n'), 'checks') : 'No layout problems.'].join('\n'));
   },
 };

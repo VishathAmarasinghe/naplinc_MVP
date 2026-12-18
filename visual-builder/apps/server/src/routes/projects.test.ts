@@ -87,6 +87,24 @@ describe('projects API', () => {
     expect(JSON.stringify(restored).replace(/,"locked":\[[^\]]*\]/g, '')).toBe(JSON.stringify(original));
   });
 
+  test('reverting an agent change locks nothing, so the agent can edit the same fields again; reverting a user edit still locks', async () => {
+    const { id } = await create();
+    await ops(id, 1, [{ op: 'set', id: 'n2', path: 'style.font-weight', value: '900' }, { op: 'setToken', name: 'accent', value: '#FF0000' }, { op: 'setRuns', id: 'n10', runs: [{ text: 'New source' }] }], 'agent');
+    expect((await json('POST', `/api/projects/${id}/ops/e1/revert`)).status).toBe(200);
+    const d = await getDesign(id);
+    const node = (nid: string) => JSON.stringify(d).includes(`"id":"${nid}"`) && (d.pages[0]!.root.children!.find((n) => n.id === nid) as { locked?: string[] });
+    expect(node('n2')).not.toHaveProperty('locked');
+    expect(node('n10')).not.toHaveProperty('locked');
+    expect(d.lockedTokens ?? []).toEqual([]);
+    const again = await ops(id, 3, [{ op: 'set', id: 'n2', path: 'style.font-weight', value: '800' }], 'agent');
+    expect(((await again.json()) as { applied: unknown[]; skipped: unknown[] })).toMatchObject({ applied: [expect.anything()], skipped: [] });
+
+    await ops(id, 4, [{ op: 'set', id: 'n2', path: 'style.color', value: '$accent' }]);
+    expect((await json('POST', `/api/projects/${id}/ops/e3/revert`)).status).toBe(200);
+    const after = (await getDesign(id)).pages[0]!.root.children!.find((n) => n.id === 'n2') as { locked?: string[] };
+    expect(after.locked).toContain('style.color');
+  });
+
   test('revert after a later user edit to the same field -> that op skipped conflict, others applied', async () => {
     const { id } = await create();
     await ops(id, 1, [{ op: 'set', id: 'n2', path: 'style.color', value: '$accent' }, { op: 'set', id: 'n2', path: 'name', value: 'AI title' }], 'agent');

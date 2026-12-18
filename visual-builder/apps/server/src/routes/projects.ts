@@ -68,7 +68,8 @@ export function projectRoutes(deps: AppDeps): Hono {
     const entry = (await store.readOpsLog(id)).find((e) => e.id === entryId);
     if (!entry) throw new NotFoundError(`entry ${entryId} not found`);
     const batch: OpBatch = { baseVersion: meta.head, author: 'user', ops: entry.inverse, label: `Undo ${entry.label ?? entryId}` };
-    return batchResponse(c, await applyBatch(store, id, batch, { ...blockOpts, tolerateConflicts: true }));
+    // Undoing the agent's change is not a hand edit: it must not lock those fields against the agent.
+    return batchResponse(c, await applyBatch(store, id, batch, { ...blockOpts, tolerateConflicts: true, autoLock: entry.author !== 'agent' }));
   });
 
   for (const action of ['undo', 'redo'] as const) {

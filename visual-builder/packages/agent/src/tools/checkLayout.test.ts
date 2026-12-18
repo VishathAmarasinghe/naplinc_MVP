@@ -24,3 +24,16 @@ test('check_layout on the draft reports an overflow the draft introduced; with n
     expect(checkLayoutTool.label({ pages: [] }, s)).toBe('Checking layout');
   } finally { await env.cleanup(); }
 }, 60000);
+
+test('check_layout with unknown page ids reports them and checks only the known ones, instead of throwing', async () => {
+  const env = await testEnv({ design: sampleDesign((d) => {
+    const root = nodeById(d, 'n12') as { children: { id: string }[] };
+    root.children = root.children.filter((c) => c.id !== 'n14' && c.id !== 'n15');
+    d.claims = d.claims.filter((c) => c.nodeId !== 'n17');
+  }) });
+  try {
+    const s = await loopState(env);
+    expect((await checkLayoutTool.run({ pages: ['page-1', 'p11'] }, s)).text).toBe('Page page-1 not found. Pages: p1, p11.\nNo layout problems.');
+    expect((await checkLayoutTool.run({ pages: ['3'] }, s)).text).toBe('Page 3 not found. Pages: p1, p11.');
+  } finally { await env.cleanup(); }
+});
