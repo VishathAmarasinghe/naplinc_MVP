@@ -25,7 +25,7 @@ export const applyEditTool: AgentTool<ApplyEditArgs> = {
     if (!args.ops.length) return textOutput('No operations given.');
     const before = s.draft.design;
     const textOps = s.polishing ? args.ops.filter(isTextEdit) : [];
-    const { ops, invalid } = toOperations(args.ops.filter((op) => !textOps.includes(op)));
+    const { ops, invalid } = toOperations(args.ops.filter((op) => !textOps.includes(op)), before);
     invalid.unshift(...textOps.map((op) => ({ op, reason: POLISH_KEEPS_TEXT })));
     const out = s.draft.apply(ops);
     s.skipped.push(...out.skipped);

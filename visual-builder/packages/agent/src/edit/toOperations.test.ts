@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { ApplyEditArgsSchema, findOptionalFields, LlmOpSchema } from '@vb/schema';
+import { sampleDesign } from '../../test/helpers.ts';
 import { toOperations } from './toOperations.ts';
 
 test('toOperations parses valueJson and reports bad JSON as invalid', () => {
@@ -8,7 +9,7 @@ test('toOperations parses valueJson and reports bad JSON as invalid', () => {
     { op: 'set', id: 'n2', path: 'style.color', valueJson: '{bad' },
     { op: 'setRuns', id: 'n9', runs: [{ text: 'Hi', mark: null, bold: true, italic: null }] },
     { op: 'blockItem', id: 'n3', path: 'items', action: 'remove', itemId: 'i20', itemJson: null, afterId: null },
-  ]);
+  ], sampleDesign());
   expect(ops).toEqual([
     { op: 'set', id: 'n2', path: 'style.font-size', value: '96px' },
     { op: 'setRuns', id: 'n9', runs: [{ text: 'Hi', bold: true }] },
@@ -21,4 +22,23 @@ test('toOperations parses valueJson and reports bad JSON as invalid', () => {
 test('LlmOp and ApplyEditArgs have no optional fields', () => {
   expect(findOptionalFields(LlmOpSchema)).toEqual([]);
   expect(findOptionalFields(ApplyEditArgsSchema)).toEqual([]);
+});
+
+test('move.y alone becomes set move {x: 0, y: -28}; with an existing move keeps its x', () => {
+  const { ops, invalid } = toOperations([
+    { op: 'set', id: 'n2', path: 'move.y', valueJson: '-28' },
+    { op: 'set', id: 'n5', path: 'move.y', valueJson: '12' },
+    { op: 'set', id: 'n5', path: 'move.x', valueJson: '"oops"' },
+    { op: 'set', id: 'n404', path: 'move.x', valueJson: '5' },
+    { op: 'set', id: 'n9', path: 'move.x', valueJson: '10' },
+    { op: 'set', id: 'n9', path: 'move.y', valueJson: '20' },
+  ], sampleDesign());
+  expect(ops).toEqual([
+    { op: 'set', id: 'n2', path: 'move', value: { x: 0, y: -28 } },
+    { op: 'set', id: 'n5', path: 'move', value: { x: -40, y: 12 } },
+    { op: 'set', id: 'n404', path: 'move', value: { x: 5, y: 0 } },
+    { op: 'set', id: 'n9', path: 'move', value: { x: 10, y: 0 } },
+    { op: 'set', id: 'n9', path: 'move', value: { x: 10, y: 20 } },
+  ]);
+  expect(invalid.map((i) => i.reason)).toEqual(['move.x must be a number of pixels']);
 });

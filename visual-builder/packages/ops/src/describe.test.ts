@@ -43,4 +43,10 @@ describe('describeOp', () => {
     expect(describeSkipped({ op: { op: 'set', id: 'n2', path: 'style.color', value: 'red' }, reason: 'invalid', message: 'bad colour' }, design)).toBe('Skipped: Set Headline color to red (bad colour)');
     expect(describeSkipped({ op: { op: 'set', id: 'n2', path: 'style.color', value: 'red' }, reason: 'conflict', message: '' }, design)).toBe('Skipped: Headline changed meanwhile');
   });
+
+  test('describeSkipped invalid drops "pages.0.root.children.5: " and rewrites "Invalid input"', () => {
+    const op = { op: 'set' as const, id: 'n2', path: 'move', value: { y: 3 } };
+    expect(describeSkipped({ op, reason: 'invalid', message: 'pages.0.root.children.5: Invalid input' }, design)).toBe('Skipped: Set Headline move to {"y":3} (that value is not allowed here)');
+    expect(describeSkipped({ op, reason: 'invalid', message: 'pages.0.root.children.1.style.color: Expected string, received number' }, design)).toBe('Skipped: Set Headline move to {"y":3} (Expected string, received number)');
+  });
 });

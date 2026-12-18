@@ -42,6 +42,12 @@ export function describeOp(op: Operation, design: Design): string {
 }
 
 /** Why an operation was skipped, for the change card: 'Skipped: Headline text is hand-edited (locked)'. */
+/** A validation message without its schema path, in plain words. */
+function plainReason(message: string): string {
+  const m = message.replace(/^[\w.]+: /, '');
+  return m === 'Invalid input' ? 'that value is not allowed here' : m;
+}
+
 export function describeSkipped(s: SkippedOp, design: Design): string {
   const op = s.op;
   const id = 'id' in op ? op.id : null;
@@ -56,7 +62,7 @@ export function describeSkipped(s: SkippedOp, design: Design): string {
     case 'missing':
       return id && !findNode(design, id) ? `Skipped: part ${id} does not exist` : `Skipped: ${describeOp(op, design)} (${s.message})`;
     case 'invalid':
-      return `Skipped: ${describeOp(op, design)} (${s.message})`;
+      return `Skipped: ${describeOp(op, design)} (${plainReason(s.message)})`;
     case 'conflict':
       return `Skipped: ${id ? partName(design, id) : describeOp(op, design)} changed meanwhile`;
   }
