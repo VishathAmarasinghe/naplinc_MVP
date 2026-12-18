@@ -1,6 +1,7 @@
 import { EditorCanvas } from '../canvas/EditorCanvas.tsx';
 import { PageStrip } from '../canvas/PageStrip.tsx';
 import { Toolbar } from '../canvas/Toolbar.tsx';
+import { Inspector } from '../panels/Inspector.tsx';
 import { useProject } from '../state/projectStore.ts';
 
 /** Canvas area (60%): toolbar, the current page, and the page strip. */
@@ -13,8 +14,11 @@ export function CanvasPanel() {
       {design && pageId ? (
         <>
           <Toolbar />
-          <div className="min-h-0 flex-1 p-6">
-            <EditorCanvas pageId={pageId} />
+          <div className="flex min-h-0 flex-1">
+            <div className="min-w-0 flex-1 p-6">
+              <EditorCanvas pageId={pageId} />
+            </div>
+            <Inspector />
           </div>
           <PageStrip />
         </>

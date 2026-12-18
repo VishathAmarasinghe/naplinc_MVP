@@ -161,3 +161,33 @@ test('free move, drag with snapping and clamping, width handle, back to layout',
   await expect(page.getByText('version 6')).toBeVisible();
   expect((await node('n5')).position!.w).toBe(1016 - (before.x - 40)); // right edge on screen at the 1016 margin
 });
+
+test('style panel: size steps, token colour, hex colour and font', async ({ page, request }) => {
+  const name = `Style ${Date.now()}`;
+  const meta = await seedProject(request, name);
+  await open(page, name);
+  await expect(frame(page).getByText('all your doors')).toBeVisible();
+  const style = async () => (await (await request.get(`/api/projects/${meta.id}`)).json()).design.pages[0].root.children[0].style;
+
+  await clickPart(page, '[data-vb-id="n2"]');
+  const panel = page.getByRole('region', { name: 'Style' });
+  await expect(panel.getByTestId('font-size')).toHaveText('72px');
+  await panel.getByRole('button', { name: 'Larger text' }).click();
+  await expect(panel.getByTestId('font-size')).toHaveText('96px');
+  await expect(frame(page).locator('[data-vb-id="n2"]')).toHaveCSS('font-size', '96px');
+
+  await panel.getByRole('button', { name: 'Colour accent2' }).click();
+  await expect(page.getByText('version 3')).toBeVisible();
+  expect((await style()).color).toBe('$accent2');
+
+  await panel.getByRole('textbox', { name: 'Hex colour' }).fill('#12345g');
+  await expect(panel.getByRole('button', { name: 'Set' })).toBeDisabled();
+  await panel.getByRole('textbox', { name: 'Hex colour' }).fill('#123456');
+  await panel.getByRole('button', { name: 'Set' }).click();
+  await expect(frame(page).locator('[data-vb-id="n2"]')).toHaveCSS('color', 'rgb(18, 52, 86)');
+
+  await panel.getByRole('combobox', { name: 'Font' }).click();
+  await page.getByRole('option', { name: 'JetBrains Mono' }).click();
+  await expect(page.getByText('version 5')).toBeVisible();
+  expect((await style())['font-family']).toBe("'JetBrains Mono'");
+});
