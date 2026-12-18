@@ -34,6 +34,8 @@ export type RuntimeOptions = {
   skillsDir?: string;
   /** Reuse a running measurer (tests); otherwise one is launched. */
   measurer?: Measurer;
+  /** Tests and fake runs replace OpenAI embeddings. */
+  embedImpl?: (texts: string[]) => Promise<number[][]>;
 };
 
 /** Everything the agent needs, created once by the server. */
@@ -46,7 +48,7 @@ export async function createRuntime(opts: RuntimeOptions): Promise<Runtime> {
   const modelsBuf = await store.readWorkspaceFile('models.json');
   if (!modelsBuf) throw new Error(`Missing models.json in ${opts.workspace}`);
   const config = ModelsConfigSchema.parse(JSON.parse(modelsBuf.toString('utf8')));
-  const models = createModelClient({ config, trace: fileTraceSink(store), apiKey: opts.apiKey, chatFactory: opts.chatFactory });
+  const models = createModelClient({ config, trace: fileTraceSink(store), apiKey: opts.apiKey, chatFactory: opts.chatFactory, embedImpl: opts.embedImpl });
   const prompts = createPromptLoader(opts.promptsDir ?? DEFAULT_PROMPTS_DIR);
   const skills = createSkillLoader(opts.skillsDir ?? DEFAULT_SKILLS_DIR);
   const measurer = opts.measurer ?? (await createMeasurer({ filesRoot: opts.workspace }));

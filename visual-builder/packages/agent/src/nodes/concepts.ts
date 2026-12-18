@@ -1,0 +1,95 @@
+import { libraryPayload } from '@vb/library';
+import { ConceptsLlmSchema, type Concept, type ConceptsLlm, type CostEntry } from '@vb/schema';
+import type { GraphState, NodeCtx } from '../graph/types.ts';
+import type { Runtime } from '../runtime.ts';
+import { fileTraceSink } from '../trace/trace.ts';
+import { conceptsDiffer } from './conceptsDiffer.ts';
+
+type Cliches = Record<string, string[]>;
+
+async function cliches(rt: Runtime, topicTags: string[]): Promise<string[]> {
+  const buf = await rt.store.readWorkspaceFile('cliches.json');
+  let all: Cliches = {};
+  try { all = buf ? (JSON.parse(buf.toString('utf8')) as Cliches) : {}; } catch { all = {}; }
+  return [...new Set([...(all.general ?? []), ...topicTags.flatMap((t) => all[t] ?? [])])];
+}
+
+/** The library item files a model may see, read through the store. */
+export const libraryReader = (rt: Runtime) => (itemId: string, file: string) => rt.store.readWorkspaceFile(`library/${itemId}/${file}`).catch(() => null);
+
+export function factsForPrompt(s: GraphState): string {
+  const facts = s.facts.filter((f) => f.approved);
+  return facts.length ? facts.map((f) => `- ${f.id}: ${f.claim} (quote: "${f.quote}")`).join('\n') : '(none: use no numbers or statistics)';
+}
+
+const nextNumber = (concepts: Concept[]) => concepts.reduce((n, c) => Math.max(n, Number(c.id.replace(/^c/, '')) || 0), 0) + 1;
+
+function toConcepts(data: ConceptsLlm, s: GraphState): Concept[] {
+  const first = nextNumber(s.concepts);
+  const known = new Set((s.library?.items ?? []).map((i) => i.item.id));
+  const carousel = s.input.format === 'carousel';
+  const wanted = s.brief?.pages;
+  return data.concepts.map((c, i) => {
+    const block = c.approach === 'block' && c.block ? c.block : undefined;
+    let pages = carousel && c.pages ? c.pages : undefined;
+    if (pages && wanted && pages.length > wanted) pages = [...pages.slice(0, wanted - 1), pages[pages.length - 1]!];
+    return {
+      id: `c${first + i}`, strategy: c.strategy, idea: c.idea, visual: c.visual, approach: block ? 'block' : 'free', ...(block ? { block } : {}),
+      borrows: c.borrows.filter((b) => known.has(b.itemId)), newIdea: c.newIdea, ...(pages ? { pages } : {}),
+    } satisfies Concept;
+  });
+}
+
+function planProblem(concepts: Concept[], s: GraphState): string | null {
+  if (s.input.format !== 'carousel') return null;
+  const n = s.brief?.pages ?? 3;
+  const bad = concepts.filter((c) => !c.pages || c.pages.length < Math.max(3, n) || c.pages.length > 8 || c.pages[0]!.role !== 'cover');
+  return bad.length ? `each carousel page plan needs exactly ${n} pages starting with the cover (${bad.map((c) => c.id).join(', ')} did not)` : null;
+}
+
+/** Three different concepts (ids continue from earlier ones); checked by code, regenerated once. Writes concepts/c<n>/concept.json. */
+export async function conceptsNode(rt: Runtime, s: GraphState, ctx: NodeCtx = {}): Promise<Partial<GraphState>> {
+  const prompt = rt.prompts.load('concepts');
+  const brief = s.brief!;
+  const lib = s.library && s.references !== 'off' ? await libraryPayload(s.library, libraryReader(rt)) : { text: '', images: [] };
+  const avoid = await cliches(rt, brief.topicTags);
+  const user = [
+    `Format: ${s.input.format}${s.input.format === 'carousel' ? `, ${brief.pages ?? 5} pages` : ''}.`,
+    `Brief: audience ${brief.audience}. Core message: "${brief.coreMessage}". Angle: ${brief.angle}. Tone: ${brief.tone}.`,
+    brief.strategyHints.length ? `Strategies that suit it: ${brief.strategyHints.join(', ')}.` : '',
+    brief.mustInclude.length ? `Must include: ${brief.mustInclude.map((m) => `"${m}"`).join('; ')}.` : '',
+    `Approved facts:\n${factsForPrompt(s)}`,
+    s.answer ? `The user's answer to our question: "${s.answer}"` : '',
+    `Visual clichés to avoid: ${avoid.join('; ')}.`,
+    lib.text ? `Library items to study:\n${lib.text}` : 'No library items this time (borrows stays empty).',
+    s.excludeIdeas.length ? `Already shown to the user; do not repeat or resemble these ideas:\n${s.excludeIdeas.map((i) => `- ${i}`).join('\n')}` : '',
+  ].filter(Boolean).join('\n\n');
+  const call = { runId: s.runId, projectId: s.projectId, node: 'concepts', promptVersion: prompt.version, budget: ctx.budget };
+  const costs: CostEntry[] = [];
+  const embed = async (texts: string[]) => {
+    const r = await rt.models.embed(call, texts);
+    costs.push(r.cost);
+    return r.vectors;
+  };
+  const ask = async (u: string) => {
+    const r = await rt.models.structured(call, { schema: ConceptsLlmSchema, schemaName: 'concepts', system: prompt.text, user: u, images: lib.images });
+    costs.push(r.cost);
+    return toConcepts(r.data, s);
+  };
+  const problemOf = async (cs: Concept[]) => planProblem(cs, s) ?? (await conceptsDiffer(cs, embed)).reason;
+  const logProblem = (reason: string, attempt: number) => fileTraceSink(rt.store).write(s.projectId, s.runId, {
+    at: new Date().toISOString(), node: 'concepts', promptVersion: prompt.version, model: 'code', system: '', user: '', output: { differ: reason },
+    inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, usd: 0, ms: 0, attempt,
+  });
+
+  let concepts = await ask(user);
+  const problem = await problemOf(concepts);
+  if (problem) {
+    await logProblem(problem, 1);
+    concepts = await ask(`${user}\n\nYour previous concepts were rejected: ${problem}. Write three new concepts that fix this.`);
+    const again = await problemOf(concepts);
+    if (again) await logProblem(`${again} (accepted after one retry)`, 2);
+  }
+  for (const c of concepts) await rt.store.writeProjectFile(s.projectId, `concepts/${c.id}/concept.json`, JSON.stringify(c, null, 2));
+  return { concepts: [...s.concepts, ...concepts], costs };
+}

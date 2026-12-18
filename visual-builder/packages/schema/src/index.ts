@@ -18,4 +18,5 @@ export * from './llm/designReview.ts';
 export * from './llm/libraryDescribe.ts';
 export * from './llm/brief.ts';
 export * from './llm/facts.ts';
+export * from './llm/concepts.ts';
 export * from './untrusted.ts';
