@@ -1,7 +1,7 @@
 ---
 name: design-review
 description: How to critique a rendered post: six areas scored 1-5 with anchors and findings ranked P0-P2, each with a concrete fix.
-version: 1
+version: 2
 date: 2026-12-18
 core: true
 ---
@@ -25,6 +25,8 @@ List at most 6, most important first. Each names the page, the part id when ther
 - **P0**: broken. Text cut off or covered, a part squashed or missing, unreadable contrast, overlapping parts.
 - **P1**: clearly weak. A bad line break, misaligned parts, an unbalanced page, a cramped or crowded area, a focal point that competes.
 - **P2**: polish. Small improvements that would lift it.
+
+Mark a finding `needsUser: true` when only the user can fix it: a missing or placeholder photo ("Missing image"), missing content, a missing fact. The design agent cannot upload images or write new copy, so these go to the user, not to polish. Score the rest of the page as if that content were in place. Everything else is `needsUser: false`.
 
 Do not report a problem the user's request asked for (if they asked for a bigger title, a big title is not a finding; what it does to the page may be). Never suggest rewriting the text.
 

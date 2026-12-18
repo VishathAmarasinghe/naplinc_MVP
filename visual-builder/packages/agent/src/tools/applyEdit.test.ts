@@ -2,6 +2,7 @@ import { afterAll, expect, test } from 'vitest';
 import { closeSharedMeasurer, nodeById, sampleDesign, testEnv, type TestEnv } from '../../test/helpers.ts';
 import { Draft } from '../edit/draft.ts';
 import { RunBudget } from '../models/budget.ts';
+import type { LlmOp } from '@vb/schema';
 import { applyEditTool } from './applyEdit.ts';
 import type { LoopState } from './types.ts';
 
@@ -100,5 +101,27 @@ test('during polish, deleting a text part, clearing block data and adding or rem
     ] }, s);
     expect(s.draft.ops).toEqual([{ op: 'delete', id: 'n7' }]);
     expect(out.text.match(/Polish keeps the text as it is/g)).toHaveLength(4);
+  } finally { await env.cleanup(); }
+}, 60000);
+
+test('keeping a highlighted title\'s words but dropping its highlight is refused unless the user asked about highlighting; new words may drop it', async () => {
+  const env = await testEnv();
+  try {
+    const plain: LlmOp = { op: 'setRuns', id: 'n2', runs: [{ text: 'One key opens all your doors', mark: null, bold: null, italic: null }] };
+    const s = await state(env);
+    const out = await applyEditTool.run({ summary: 'x', ops: [plain] }, s);
+    expect(s.draft.ops).toEqual([]);
+    expect(out.text).toMatch(/keeps the highlight on "all your doors"/);
+    const asked = { ...(await state(env)), message: 'remove the yellow highlight from the title' };
+    await applyEditTool.run({ summary: 'x', ops: [plain] }, asked);
+    expect(asked.draft.ops).toHaveLength(1);
+    // Keeping a highlight (on any words) is fine.
+    const kept = await state(env);
+    await applyEditTool.run({ summary: 'x', ops: [{ op: 'setRuns', id: 'n2', runs: [{ text: 'One key opens ', mark: null, bold: null, italic: null }, { text: 'every door', mark: 'accent', bold: null, italic: null }] }] }, kept);
+    expect(kept.draft.ops).toHaveLength(1);
+    // New words are a rewrite, not a lost highlight.
+    const rewrite = await state(env);
+    await applyEditTool.run({ summary: 'x', ops: [{ op: 'setRuns', id: 'n2', runs: [{ text: 'Every door, one key', mark: null, bold: null, italic: null }] }] }, rewrite);
+    expect(rewrite.draft.ops).toHaveLength(1);
   } finally { await env.cleanup(); }
 }, 60000);

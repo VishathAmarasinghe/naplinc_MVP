@@ -204,3 +204,11 @@ In the app with the real model:
 ## Follow-up (decided 2026-12-18)
 
 The live 96px run showed the reviewer finds the right problems, but the cheap fixer guesses when it edits JSON. Decision: the chat agent will later edit pages as HTML/CSS, and code will convert the result back to JSON (design: `docs/superpowers/specs/2026-12-18-agent-html-editing-design.md`, planned as spec 05b after spec 05 Task 7). Until then this spec's flow (JSON operations plus review) stays as it is. The 96px live result recorded in that design is the baseline 05b must beat.
+
+### Fixes after the Chrome check (2026-12-18, branch `vb/04c-designer-fixes`)
+
+The real-model run on the "UI test agent" project found four problems, now fixed:
+- **Needs you.** A finding only the user can fix (a missing photo) never fails the review or starts a polish round; it is listed in the reply under "Needs you" (`DesignFinding.needsUser`, design-review skill v2).
+- **Highlights kept.** Rewriting highlighted text without any highlight is refused unless the user's message is about highlighting or colour.
+- **Net changes only.** The version and the card hold one op per part and field (`netOps`); a field set back to where it started is dropped.
+- **Moves in words.** "Shifted Key 24px left of its place" instead of the JSON offset.

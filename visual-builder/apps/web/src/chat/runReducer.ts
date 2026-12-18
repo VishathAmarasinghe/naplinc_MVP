@@ -58,7 +58,9 @@ export function reduceRun(t: AssistantTurn, e: RunEvent): AssistantTurn {
 export function reviewLine(reviews: DesignReview[]): string | null {
   const last = reviews.at(-1);
   if (!last) return null;
-  if (last.passed) return reviews.length > 1 ? 'Design review: passed after polish' : 'Design review: passed';
-  const open = last.findings.filter((f) => f.priority !== 'P2').length;
-  return open ? `Design review: ${open} issue${open === 1 ? '' : 's'} open` : 'Design review: not passed';
+  const needs = last.findings.filter((f) => f.needsUser).length;
+  const tail = needs ? ` · ${needs} need${needs === 1 ? 's' : ''} you` : '';
+  if (last.passed) return (reviews.length > 1 ? 'Design review: passed after polish' : 'Design review: passed') + tail;
+  const open = last.findings.filter((f) => f.priority !== 'P2' && !f.needsUser).length;
+  return (open ? `Design review: ${open} issue${open === 1 ? '' : 's'} open` : 'Design review: not passed') + tail;
 }

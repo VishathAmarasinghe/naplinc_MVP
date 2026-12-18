@@ -2,6 +2,7 @@ import { describeOp } from '@vb/ops';
 import { AGENT_KEEP_IMAGES, AGENT_MAX_STEPS, AGENT_POLISH_STEPS, type CheckItem, type OpResult } from '@vb/schema';
 import { commitDraft } from '../edit/commit.ts';
 import { Draft, touchedPages } from '../edit/draft.ts';
+import { netOps } from '../edit/netOps.ts';
 import { BudgetExceededError } from '../models/budget.ts';
 import type { CallCtx } from '../models/client.ts';
 import type { AgentMessage, ImagePart, StepMessage } from '../models/client.ts';
@@ -52,11 +53,13 @@ export async function runAgent(rt: Runtime, input: AgentInput): Promise<AgentRes
     const committedBase = state.draft.base;
     const pendingOps = state.draft.ops;
     if (stopped === 'cost' && pendingOps.length) open = await state.draft.newErrors(touchedPages(state.draft.design, pendingOps));
-    const committed = await commitDraft(rt, state.draft, { label: label ?? 'Chat edit' });
+    // Only the net change is saved and shown: a field polish set and then set back does not reach the card.
+    const net = netOps(committedBase, pendingOps, gate.polishStart);
+    const committed = await commitDraft(rt, state.draft, { label: label ?? 'Chat edit', ops: net.ops });
     const result = committed
       ? { ...committed, skipped: [...state.skipped, ...committed.skipped] }
       : state.skipped.length ? { version: committedBase.version, applied: [], skipped: [...state.skipped], entryId: null } : null;
-    const polishFrom = committed && gate.polishStart !== null && committed.applied.length > gate.polishStart ? gate.polishStart : undefined;
+    const polishFrom = committed && net.markAt !== null && committed.applied.length > net.markAt ? net.markAt : undefined;
     if (result) input.sink.emit({ type: 'ops_applied', result, author: 'agent', ...(polishFrom !== undefined ? { polishFrom } : {}) });
     if (stopped === 'cost') {
       reply = [
@@ -67,6 +70,7 @@ export async function runAgent(rt: Runtime, input: AgentInput): Promise<AgentRes
         gate.reviewed ? 'The design review was not finished: cost cap reached.' : '',
       ].filter(Boolean).join('\n\n');
     }
+    if (gate.needsYou.length) reply = [reply.trim(), `Needs you:\n${gate.needsYou.join('\n')}`].filter(Boolean).join('\n\n');
     return { reply: reply.trim() || 'Done.', result: committed ? result : null, stopped };
   };
 

@@ -5,7 +5,7 @@
   "Made the headline bolder.",
   {"toolCalls": [{"name": "apply_edit", "args": {"summary": "Calmer title", "ops": [{"op": "set", "id": "n2", "path": "style.font-size", "valueJson": "\"56px\""}]}}]},
   "Made the title calmer.",
-  {"json": {"scores": {"hierarchy": 2, "focus": 2, "balance": 2, "typography": 2, "spacing": 2, "polish": 2}, "findings": [{"priority": "P1", "pageId": "p1", "partId": "n2", "problem": "The title sits off-centre over the centred image.", "fix": "Centre the title."}], "summary": "The title and the image do not line up."}},
+  {"json": {"scores": {"hierarchy": 2, "focus": 2, "balance": 2, "typography": 2, "spacing": 2, "polish": 2}, "findings": [{"priority": "P1", "pageId": "p1", "partId": "n2", "problem": "The title sits off-centre over the centred image.", "fix": "Centre the title.", "needsUser": false}], "summary": "The title and the image do not line up."}},
   {"toolCalls": [{"name": "apply_edit", "args": {"summary": "Centre the title", "ops": [{"op": "set", "id": "n2", "path": "style.text-align", "valueJson": "\"center\""}]}}]},
   "Made the title calmer and centred it to line up with the image.",
   {"json": {"scores": {"hierarchy": 4, "focus": 4, "balance": 4, "typography": 4, "spacing": 4, "polish": 4}, "findings": [], "summary": "Balanced and clear."}}

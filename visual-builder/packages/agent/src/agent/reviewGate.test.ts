@@ -15,7 +15,8 @@ const size = (id: string, px: number, summary = 'Edit') => edit([{ op: 'set', id
 const colour = (id: string, token: string) => edit([{ op: 'set', id, path: 'style.color', valueJson: `"$${token}"` }], 'Recolour');
 const scores = (v: number) => ({ hierarchy: v, focus: v, balance: v, typography: v, spacing: v, polish: v });
 const pass = { scores: scores(4), findings: [], summary: 'Looks finished.' };
-const fail = { scores: scores(2), findings: [{ priority: 'P1', pageId: 'p1', partId: 'n2', problem: 'The title crowds the page.', fix: 'Use 56px.' }], summary: 'Crowded.' };
+const needsYou = (v: number) => ({ scores: scores(v), findings: [{ priority: 'P0', pageId: 'p1', partId: 'n2', problem: 'The photo is missing.', fix: 'Upload the photo.', needsUser: true }], summary: 'The photo is missing.' });
+const fail = { scores: scores(2), findings: [{ priority: 'P1', pageId: 'p1', partId: 'n2', problem: 'The title crowds the page.', fix: 'Use 56px.', needsUser: false }], summary: 'Crowded.' };
 
 async function run(env: TestEnv, over: Partial<AgentInput> = {}) {
   const design = await env.rt.store.loadDesign(env.projectId);
@@ -121,6 +122,44 @@ describe('review gate', () => {
     expect(r.reply).toMatch(/Still open:[\s\S]*The title crowds the page\./);
     expect(r.result?.applied).toHaveLength(1);
     expect(reviews(env.events)).toHaveLength(1);
+  }), 60000);
+
+  test('a P0 only the user can fix does not fail the review or start polish; the reply lists it under "Needs you"', () => withEnv([size('n2', 56), 'Made the title calmer.', needsYou(4)], async (env) => {
+    const r = await run(env);
+    expect(r.reply).toBe('Made the title calmer.\n\nNeeds you:\n- p1 n2: The photo is missing. Upload the photo.');
+    expect(reviews(env.events).map((e) => e.passed)).toEqual([true]);
+    expect(env.fake.calls).toHaveLength(3);
+  }), 60000);
+
+  test('a failed review whose open findings all need the user starts no polish round', () => withEnv([size('n2', 56), 'Made the title calmer.', needsYou(2)], async (env) => {
+    const r = await run(env);
+    expect(reviews(env.events).map((e) => e.passed)).toEqual([false]);
+    expect(env.fake.calls).toHaveLength(3);
+    expect(r.reply).toMatch(/^Made the title calmer\.\n\nNeeds you:\n- p1 n2: The photo is missing\./);
+    expect(applied(env.events)!.polishFrom).toBeUndefined();
+  }), 60000);
+
+  test('a polish message lists only findings the agent can fix', () => withEnv([
+    size('n2', 56), 'First.',
+    { scores: scores(2), findings: [{ priority: 'P0', pageId: 'p1', partId: 'n4', problem: 'The photo is missing.', fix: 'Upload it.', needsUser: true }, { priority: 'P1', pageId: 'p1', partId: 'n2', problem: 'The title crowds the page.', fix: 'Use 56px.', needsUser: false }], summary: 'Crowded.' },
+    'Left it.',
+  ], async (env) => {
+    await run(env);
+    const text = ((env.fake.calls[3]!.at(-1) as HumanMessage).content as { type: string; text?: string }[]).filter((p) => p.type === 'text').map((p) => p.text).join('');
+    expect(text).toContain('P1 p1 n2: The title crowds the page.');
+    expect(text).not.toContain('The photo is missing');
+  }), 60000);
+
+  test('a polish change later undone does not reach the card: only the net change is saved', () => withEnv([
+    size('n2', 56), 'First.', fail,
+    edit([{ op: 'set', id: 'n2', path: 'style.text-align', valueJson: '"center"' }], 'Centre'), 'Second.', fail,
+    edit([{ op: 'set', id: 'n2', path: 'style.text-align', valueJson: 'null' }], 'Uncentre'), 'Third.', fail,
+    'Final.',
+  ], async (env) => {
+    await run(env);
+    const ev = applied(env.events)!;
+    expect(ev.result.applied).toEqual([{ op: 'set', id: 'n2', path: 'style.font-size', value: '56px' }]);
+    expect(ev.polishFrom).toBeUndefined();
   }), 60000);
 
   test('a review that errors leaves the change in place and says the review did not run', () => withEnv([size('n2', 56), 'Made the title calmer.', { nonsense: true }, { still: 'bad' }], async (env) => {

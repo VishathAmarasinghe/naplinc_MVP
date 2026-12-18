@@ -1,15 +1,15 @@
 import { validateBlockData } from '@vb/blocks';
-import type { OpResult } from '@vb/schema';
+import type { Operation, OpResult } from '@vb/schema';
 import { applyBatch } from '@vb/store';
 import type { Runtime } from '../runtime.ts';
 import type { Draft } from './draft.ts';
 
 /**
- * Save every op of the message as one version (author agent). On 409 the same ops are applied once more to the latest
+ * Save the message's ops (`args.ops`, default every draft op) as one version (author agent). On 409 the same ops are applied once more to the latest
  * version; a second 409 throws. Afterwards the draft is based on the saved design with nothing pending.
  */
-export async function commitDraft(rt: Runtime, draft: Draft, args: { label: string }): Promise<OpResult | null> {
-  const ops = draft.ops;
+export async function commitDraft(rt: Runtime, draft: Draft, args: { label: string; ops?: Operation[] }): Promise<OpResult | null> {
+  const ops = args.ops ?? draft.ops;
   if (!ops.length) return null;
   const batch = (baseVersion: number) => applyBatch(rt.store, draft.projectId, { baseVersion, author: 'agent', ops, label: args.label }, { validateBlock: validateBlockData });
   let res = await batch(draft.base.version);

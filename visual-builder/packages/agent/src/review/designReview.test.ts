@@ -8,7 +8,7 @@ import { designReview, reviewPasses } from './designReview.ts';
 afterAll(closeSharedMeasurer);
 
 const scores = (v: number, over: Record<string, number> = {}) => ({ hierarchy: v, focus: v, balance: v, typography: v, spacing: v, polish: v, ...over });
-const finding = (over: Record<string, unknown> = {}) => ({ priority: 'P1', pageId: 'p1', partId: 'n2', problem: 'The title breaks badly.', fix: 'Widen it to 952px.', ...over });
+const finding = (over: Record<string, unknown> = {}) => ({ priority: 'P1', pageId: 'p1', partId: 'n2', problem: 'The title breaks badly.', fix: 'Widen it to 952px.', needsUser: false, ...over });
 const err: CheckItem = { check: 'squashed', severity: 'error', pageId: 'p1', nodeId: 'n7', message: 'Underline is squashed to 0px high' };
 const warn: CheckItem = { ...err, check: 'widow', severity: 'warning', message: 'Headline ends with one word on its last line' };
 
@@ -18,6 +18,8 @@ describe('reviewPasses', () => {
     expect(reviewPasses(scores(4), [], [])).toBe(true);
     expect(reviewPasses(scores(4), [finding({ priority: 'P1' }) as never], [warn])).toBe(true);
     expect(reviewPasses(scores(4), [finding({ priority: 'P0' }) as never], [])).toBe(false);
+    // A P0 only the user can fix (a missing photo) does not fail the review.
+    expect(reviewPasses(scores(4), [finding({ priority: 'P0', needsUser: true }) as never], [])).toBe(true);
     expect(reviewPasses(scores(4), [], [err])).toBe(false); // the third argument is the new measured errors
     expect(reviewPasses(scores(4, { balance: 2 }), [], [])).toBe(false);
     expect(reviewPasses(scores(3, { polish: 5, focus: 3.4 * 6 - 3 * 4 - 5 }), [], [])).toBe(false); // average 3.4
@@ -64,7 +66,7 @@ describe('designReview', () => {
       const shots = (await env.rt.store.readProjectFile(env.projectId, 'runs/r1/shots.jsonl'))!.toString().trim().split('\n').map((l) => JSON.parse(l));
       expect(shots.map((s) => s.name)).toEqual(['review-1-p1.png', 'review-1-p11.png']);
       const trace = (await env.rt.store.readProjectFile(env.projectId, 'runs/r1/trace.jsonl'))!.toString().trim().split('\n').map((l) => JSON.parse(l));
-      expect(trace[0]).toMatchObject({ node: 'design_review', promptVersion: '1+design-review@1+social-post-design@1' });
+      expect(trace[0]).toMatchObject({ node: 'design_review', promptVersion: '1+design-review@2+social-post-design@1' });
     } finally { await env.cleanup(); }
   }, 60000);
 

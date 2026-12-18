@@ -40,6 +40,9 @@ export function fixHints(checks: CheckItem[], newErrors: CheckItem[]): string[] 
   return FIX_HINTS.filter(([k]) => kinds.has(k)).map(([k, hint]) => `${k}: ${hint}`);
 }
 
+/** A finding only the user can fix, as the reply shows it. */
+const needsYouLine = (f: DesignFinding) => `- ${f.pageId}${f.partId ? ` ${f.partId}` : ''}: ${f.problem} ${f.fix}`;
+
 const findingLine = (f: DesignFinding) => `- ${f.priority} ${f.pageId}${f.partId ? ` ${f.partId}` : ''}: ${f.problem} Fix: ${f.fix}`;
 
 /**
@@ -54,6 +57,8 @@ export class ReviewGate {
   polishStart: number | null = null;
   /** The last failed review's open P0/P1 findings and new measured errors, one line each; empty when none failed. */
   lastOpen: string[] = [];
+  /** The last review's findings only the user can fix (a missing photo), one line each, for the reply. */
+  needsYou: string[] = [];
 
   constructor(private readonly s: LoopState) {}
 
@@ -83,10 +88,14 @@ export class ReviewGate {
     }
     this.s.sink.emit({ type: 'step_done', node: 'design_review', ms: Date.now() - started });
     this.s.sink.emit({ type: 'design_review', round, passed: review.passed, scores: { ...review.scores }, findings: review.findings, summary: review.summary });
+    this.needsYou = review.findings.filter((f) => f.needsUser).map(needsYouLine);
+    const fixable = review.findings.filter((f) => !f.needsUser);
     if (review.passed) { this.lastOpen = []; return { kind: 'done' }; }
 
-    const open = [...review.findings.filter((f) => f.priority !== 'P2').map(findingLine), ...review.newErrors.map((c: CheckItem) => `- ${c.pageId} ${c.message}`)];
+    const open = [...fixable.filter((f) => f.priority !== 'P2').map(findingLine), ...review.newErrors.map((c: CheckItem) => `- ${c.pageId} ${c.message}`)];
     this.lastOpen = open;
+    // Nothing the agent can fix: no polish round; what only the user can fix is listed in the reply.
+    if (!open.length && this.needsYou.length) return { kind: 'done' };
     if (this.polishRounds >= AGENT_MAX_POLISH_ROUNDS) {
       return {
         kind: 'final',
@@ -101,7 +110,7 @@ export class ReviewGate {
     this.opsAtRoundStart = draft.ops.length;
     this.s.polishing = true;
     const scores = Object.entries(review.scores).map(([k, v]) => `${k} ${v}`).join(', ');
-    const named = [...new Set([...review.newErrors.map((c) => c.nodeId), ...review.findings.map((f) => f.partId)].filter((id): id is string => Boolean(id)))];
+    const named = [...new Set([...review.newErrors.map((c) => c.nodeId), ...fixable.map((f) => f.partId)].filter((id): id is string => Boolean(id)))];
     const hints = fixHints(review.checks, review.newErrors);
     // The agent keeps only AGENT_KEEP_IMAGES images; send the first pages so the cover is never the one trimmed.
     const images = review.images.slice(0, AGENT_KEEP_IMAGES);
@@ -113,7 +122,7 @@ export class ReviewGate {
         text: [
           `Design review round ${round} did not pass. Scores (1-5): ${scores}.`,
           `Summary: ${untrusted(review.summary, 'review_summary')}`,
-          `Findings:\n${untrusted(review.findings.map(findingLine).join('\n') || 'none', 'review')}`,
+          `Findings:\n${untrusted(fixable.map(findingLine).join('\n') || 'none', 'review')}`,
           `Measured problems:\n${untrusted(measuredText(review.checks, review.newErrors), 'measured')}`,
           ...(hints.length ? [`How to fix the measured problems:\n${hints.map((h) => `- ${h}`).join('\n')}`] : []),
           ...(parts.length ? [`Current JSON of the parts named above (edit from it; do not read them again):\n${untrusted(parts.map((n) => JSON.stringify(capped(n))).join('\n'), 'parts')}`] : []),

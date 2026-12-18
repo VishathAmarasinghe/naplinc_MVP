@@ -20,11 +20,14 @@ export type DesignReviewResult = {
   checks: CheckItem[]; newErrors: CheckItem[]; images: ImagePart[];
 };
 
-/** Pass rule (spec 04b, same threshold as spec 06): no P0, no new measured error, every score ≥ 3, average ≥ 3.5. */
+/**
+ * Pass rule (spec 04b, same threshold as spec 06): no P0 the agent can fix, no new measured error, every score ≥ 3,
+ * average ≥ 3.5. A P0 only the user can fix (a missing photo) is reported to them instead.
+ */
 export function reviewPasses(scores: DesignReviewScores, findings: DesignFinding[], newErrors: CheckItem[]): boolean {
   const values = Object.values(scores);
   const avg = values.reduce((a, b) => a + b, 0) / values.length;
-  return !findings.some((f) => f.priority === 'P0') && !newErrors.some((c) => c.severity === 'error')
+  return !findings.some((f) => f.priority === 'P0' && !f.needsUser) && !newErrors.some((c) => c.severity === 'error')
     && values.every((v) => v >= 3) && avg >= 3.5 - 1e-9;
 }
 

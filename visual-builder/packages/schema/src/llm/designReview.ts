@@ -10,6 +10,7 @@ export const DesignFindingSchema = z.object({
   partId: z.string().nullable().describe('Part id from the outline, or null for the page as a whole.'),
   problem: z.string().describe('The problem as a designer would say it.'),
   fix: z.string().describe('One concrete fix in terms of the design: a size from the scale, a width, a gap, an alignment or a position.'),
+  needsUser: z.boolean().describe('true when only the user can fix it: a missing or placeholder photo, missing content or facts. The design agent cannot upload images or write new copy.'),
 }).strict();
 export type DesignFinding = z.infer<typeof DesignFindingSchema>;
 

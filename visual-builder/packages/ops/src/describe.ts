@@ -14,10 +14,20 @@ const field = (path: string) => path.split('.').pop() ?? path;
 const short = (s: string, n = 60) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 const show = (v: unknown) => short(typeof v === 'string' ? v : JSON.stringify(v));
 
+/** A move offset (style shift from the part's place in the layout) in words: 'Shifted Key 24px left of its place'. */
+function describeMove(name: string, value: unknown): string {
+  const v = (value ?? {}) as { x?: number; y?: number };
+  const x = Math.round(v.x ?? 0), y = Math.round(v.y ?? 0);
+  if (!x && !y) return `Put ${name} back in its place`;
+  const parts = [x ? `${Math.abs(x)}px ${x < 0 ? 'left' : 'right'}` : '', y ? `${Math.abs(y)}px ${y < 0 ? 'up' : 'down'}` : ''].filter(Boolean);
+  return `Shifted ${name} ${parts.join(' and ')} ${y ? 'from' : 'of'} its place`;
+}
+
 /** One plain line per operation, naming the part: 'Set Headline font-size to 96px'. */
 export function describeOp(op: Operation, design: Design): string {
   switch (op.op) {
-    case 'set': return op.value === undefined ? `Removed ${partName(design, op.id)} ${field(op.path)}` : `Set ${partName(design, op.id)} ${field(op.path)} to ${show(op.value)}`;
+    case 'set': if (op.path === 'move') return describeMove(partName(design, op.id), op.value);
+      return op.value === undefined ? `Removed ${partName(design, op.id)} ${field(op.path)}` : `Set ${partName(design, op.id)} ${field(op.path)} to ${show(op.value)}`;
     case 'setRuns': return `Changed ${partName(design, op.id)} text to "${short(op.runs.map((r) => r.text).join(''))}"`;
     case 'insert': return `Added ${nameOf(op.node)} to ${partName(design, op.parentId)}`;
     case 'delete': return `Deleted ${partName(design, op.id)}`;

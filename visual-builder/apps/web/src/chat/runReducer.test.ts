@@ -58,9 +58,9 @@ test('stepLabels: the event label wins; generation nodes fall back with the bran
   expect(stepLabel({ node: 'mystery' })).toBe('mystery');
 });
 
-const review = (round: number, passed: boolean, priorities: ('P0' | 'P1' | 'P2')[] = []): RunEvent => ({
+const review = (round: number, passed: boolean, priorities: ('P0' | 'P1' | 'P2')[] = [], needsUser = 0): RunEvent => ({
   type: 'design_review', round, passed, scores: { hierarchy: 4 }, summary: 's',
-  findings: priorities.map((priority) => ({ priority, pageId: 'p1', partId: 'n2', problem: 'x', fix: 'y' })),
+  findings: priorities.map((priority, i) => ({ priority, pageId: 'p1', partId: 'n2', problem: 'x', fix: 'y', needsUser: i < needsUser })),
 });
 
 test('reducer keeps design_review events in order and polishFrom on the change', () => {
@@ -86,4 +86,7 @@ test('reviewLine: none, passed, passed after polish, N issues open', () => {
   expect(lines([review(1, false, ['P1']), review(2, false, ['P0', 'P1', 'P2'])])).toBe('Design review: 2 issues open');
   expect(lines([review(1, false, ['P1'])])).toBe('Design review: 1 issue open');
   expect(lines([review(1, false, ['P2'])])).toBe('Design review: not passed');
+  // Findings only the user can fix are counted apart.
+  expect(lines([review(1, true, ['P0'], 1)])).toBe('Design review: passed · 1 needs you');
+  expect(lines([review(1, false, ['P0', 'P1'], 1)])).toBe('Design review: 1 issue open · 1 needs you');
 });

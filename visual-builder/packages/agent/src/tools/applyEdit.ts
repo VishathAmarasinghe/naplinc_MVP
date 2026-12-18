@@ -35,6 +35,23 @@ function isTextEdit(op: LlmOp, design: Design): boolean {
   }
 }
 
+/** The user's message talks about highlighting or colour, so the agent may remove a highlight. */
+const ASKS_ABOUT_HIGHLIGHT = /\b(highlight\w*|accent\w*|colou?r\w*|mark\w*|emphas\w*|plain|yellow)\b/i;
+
+/**
+ * Keeping a text's words but dropping every highlight (mark) loses the design's emphasis: refused unless the user asked
+ * about highlighting. New words are a rewrite and may drop it. The reason names the words so the agent can mark them.
+ */
+function dropsHighlight(op: LlmOp, design: Design, message: string): string | null {
+  if (op.op !== 'setRuns' || ASKS_ABOUT_HIGHLIGHT.test(message)) return null;
+  const node = findNode(design, op.id)?.node as { runs?: { text: string; mark?: string }[] } | undefined;
+  const marked = (node?.runs ?? []).filter((r) => r.mark).map((r) => r.text.trim());
+  if (!marked.length || op.runs.some((r) => r.mark)) return null;
+  const words = (runs: { text: string }[]) => runs.map((r) => r.text).join('').replace(/\s+/g, ' ').trim();
+  if (words(op.runs) !== words(node!.runs!)) return null;
+  return `keeps the highlight on "${marked.join('", "')}": give the highlighted words their mark again (mark "accent" or "primary"); only the user can ask to remove a highlight`;
+}
+
 const section = (title: string, lines: string[]) => (lines.length ? `${title}:\n${lines.map((l) => `- ${l}`).join('\n')}` : '');
 
 export const applyEditTool: AgentTool<ApplyEditArgs> = {
@@ -46,8 +63,9 @@ export const applyEditTool: AgentTool<ApplyEditArgs> = {
     if (!args.ops.length) return textOutput('No operations given.');
     const before = s.draft.design;
     const textOps = s.polishing ? args.ops.filter((op) => isTextEdit(op, before)) : [];
-    const { ops, invalid } = toOperations(args.ops.filter((op) => !textOps.includes(op)), before);
-    invalid.unshift(...textOps.map((op) => ({ op, reason: POLISH_KEEPS_TEXT })));
+    const highlight = new Map(args.ops.filter((op) => !textOps.includes(op)).map((op) => [op, dropsHighlight(op, before, s.message)] as const).filter(([, r]) => r !== null));
+    const { ops, invalid } = toOperations(args.ops.filter((op) => !textOps.includes(op) && !highlight.has(op)), before);
+    invalid.unshift(...textOps.map((op) => ({ op, reason: POLISH_KEEPS_TEXT })), ...[...highlight].map(([op, reason]) => ({ op, reason: reason! })));
     const out = s.draft.apply(ops);
     s.skipped.push(...out.skipped);
     const pages = [...new Set([...touchedPages(before, out.applied), ...touchedPages(s.draft.design, out.applied)])];

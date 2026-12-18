@@ -46,7 +46,16 @@ describe('describeOp', () => {
 
   test('describeSkipped invalid drops "pages.0.root.children.5: " and rewrites "Invalid input"', () => {
     const op = { op: 'set' as const, id: 'n2', path: 'move', value: { y: 3 } };
-    expect(describeSkipped({ op, reason: 'invalid', message: 'pages.0.root.children.5: Invalid input' }, design)).toBe('Skipped: Set Headline move to {"y":3} (that value is not allowed here)');
-    expect(describeSkipped({ op, reason: 'invalid', message: 'pages.0.root.children.1.style.color: Expected string, received number' }, design)).toBe('Skipped: Set Headline move to {"y":3} (Expected string, received number)');
+    expect(describeSkipped({ op, reason: 'invalid', message: 'pages.0.root.children.5: Invalid input' }, design)).toBe('Skipped: Shifted Headline 3px down from its place (that value is not allowed here)');
+    expect(describeSkipped({ op, reason: 'invalid', message: 'pages.0.root.children.1.style.color: Expected string, received number' }, design)).toBe('Skipped: Shifted Headline 3px down from its place (Expected string, received number)');
   });
+});
+
+test('describeOp: a move offset reads as a nudge, not JSON', () => {
+  const d = design;
+  expect(describeOp({ op: 'set', id: 'n5', path: 'move', value: { x: -24, y: 0 } }, d)).toBe('Shifted Key 24px left of its place');
+  expect(describeOp({ op: 'set', id: 'n10', path: 'move', value: { x: 0, y: -43 } }, d)).toBe('Shifted Source 43px up from its place');
+  expect(describeOp({ op: 'set', id: 'n9', path: 'move', value: { x: 12, y: 8 } }, d)).toBe('Shifted Label 12px right and 8px down from its place');
+  expect(describeOp({ op: 'set', id: 'n9', path: 'move', value: { x: 0, y: 0 } }, d)).toBe('Put Label back in its place');
+  expect(describeOp({ op: 'set', id: 'n9', path: 'move' }, d)).toBe('Put Label back in its place');
 });
