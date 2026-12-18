@@ -1,4 +1,4 @@
-import { CanvasView } from '../canvas/CanvasView.tsx';
+import { EditorCanvas } from '../canvas/EditorCanvas.tsx';
 import { PageStrip } from '../canvas/PageStrip.tsx';
 import { Toolbar } from '../canvas/Toolbar.tsx';
 import { useProject } from '../state/projectStore.ts';
@@ -14,7 +14,7 @@ export function CanvasPanel() {
         <>
           <Toolbar />
           <div className="min-h-0 flex-1 p-6">
-            <CanvasView pageId={pageId} />
+            <EditorCanvas pageId={pageId} />
           </div>
           <PageStrip />
         </>

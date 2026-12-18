@@ -1,27 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
-import { FileStore } from '@vb/store';
-import sample from './fixtures/sample-design.json' with { type: 'json' };
-import { makePng } from './png.ts';
-
-const WORKSPACE = '.tmp-e2e-workspace';
-const frame = (page: Page) => page.frameLocator('[data-testid="canvas-frame"]');
-
-/** A project holding the sample design, with its photo a1 seeded the way an upload would store it. */
-async function seedProject(request: APIRequestContext, name: string) {
-  const res = await request.post('/api/projects', { data: { name, format: 'carousel', design: sample } });
-  expect(res.status()).toBe(201);
-  const meta = (await res.json()) as { id: string };
-  const png = makePng(800, 400, (x, y) => [180 + (x % 60), 160 + (y % 80), 120]);
-  const asset = await new FileStore(WORKSPACE).saveAsset(meta.id, { original: png, preview: png, ext: 'png' }, { mime: 'image/png', width: 800, height: 400, brightness: 0.8 });
-  expect(asset.id).toBe('a1');
-  return meta;
-}
-
-async function open(page: Page, name: string) {
-  await page.goto('/');
-  await page.getByRole('combobox', { name: 'Project' }).click();
-  await page.getByRole('option', { name }).click();
-}
+import { expect, test } from '@playwright/test';
+import { frame, open, seedProject } from './helpers.ts';
 
 test('canvas shows the sample design and undo restores a change', async ({ page, request }) => {
   const name = `Canvas ${Date.now()}`;
