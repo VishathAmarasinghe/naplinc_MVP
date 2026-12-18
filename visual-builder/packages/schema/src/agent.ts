@@ -79,6 +79,7 @@ export type LostItem = z.infer<typeof LostItemSchema>;
 
 export const CHECK_KINDS = [
   'schema', 'sanitise', 'overflow', 'margin', 'textSize', 'overlap', 'contrast', 'claim', 'similarity', 'roundTrip', 'export', 'consistency',
+  'squashed', 'widow', 'alignment', 'typeScale',
 ] as const;
 
 export const CheckItemSchema = z.object({

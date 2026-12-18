@@ -57,6 +57,23 @@ describe('measurer', () => {
     expect(blocked).toContain('https://example.com/x.png');
   });
 
+  test('measurer reports lines and lastLineWords for a wrapped title ending in one word', async () => {
+    // Monospace 50px: every character is the same width, so the wrap is predictable.
+    const t = (id: string, chars: number, text: string) =>
+      `<p data-vb-id="${id}" style="width:${chars}ch;font:400 50px/1.1 monospace">${text}</p>`;
+    const html = page(`<div data-vb-page="p1" style="width:1080px;height:1350px"><div data-vb-id="root">${[
+      t('a', 10, 'aaaa bbbb c'),
+      t('b', 30, 'One line only'),
+      t('c', 10, 'aaaa bbbb cc dd'),
+    ].join('')}</div></div>`);
+    const r = await m.measure(html, 'p1');
+    const by = (id: string) => r.nodes.find((n) => n.id === id)!;
+    expect(by('a')).toMatchObject({ lines: 2, lastLineWords: 1 });
+    expect(by('b')).toMatchObject({ lines: 1, lastLineWords: 3 });
+    expect(by('c')).toMatchObject({ lines: 2, lastLineWords: 2 });
+    expect(by('root').lines).toBeUndefined();
+  });
+
   test('pdf of two pages has 2 pages', async () => {
     const pdf = (await m.pdf([page('<p>one</p>'), page('<p>two</p>')])).toString('latin1');
     const pages = pdf.match(/\/Type\s*\/Page(?!s)/g) ?? [];

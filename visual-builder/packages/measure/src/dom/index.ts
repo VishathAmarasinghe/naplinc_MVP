@@ -6,7 +6,7 @@ type MeasuredKind = 'text' | 'element' | 'image' | 'icon' | 'block' | 'blockItem
 export type DomMeasuredNode = {
   id: string; itemId?: string; name?: string; role?: string; kind: MeasuredKind; box: Box;
   clipped: { x: number; y: number }; fontSizePx?: number; minFontSizePx?: number; color?: string; bgColor?: string | null;
-  textLength?: number; free: boolean; parentId?: string; decoration: boolean;
+  textLength?: number; lines?: number; lastLineWords?: number; free: boolean; parentId?: string; decoration: boolean;
 };
 export type DomPageMeasurement = { pageId: string; w: number; h: number; nodes: DomMeasuredNode[]; fontsReady: boolean };
 
@@ -73,6 +73,30 @@ export function measurePage(pageId: string, doc?: Document): DomPageMeasurement 
     return min;
   };
 
+  /** Rendered lines of a text part, and how many words sit on the last one (words grouped by their line's top). */
+  const lineInfo = (el: Element): { lines: number; lastLineWords: number } => {
+    const tops: number[] = [];
+    const counts: number[] = [];
+    const walker = d.createTreeWalker(el, 4 /* NodeFilter.SHOW_TEXT */);
+    const range = d.createRange();
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      const text = t.textContent ?? '';
+      for (const w of text.matchAll(/\S+/g)) {
+        range.setStart(t, w.index!);
+        range.setEnd(t, w.index! + w[0].length);
+        const rects = Array.from(range.getClientRects()).filter((rc) => rc.width > 0);
+        if (!rects.length) continue;
+        const top = rects[rects.length - 1]!.top;
+        const tol = rects[rects.length - 1]!.height / 2;
+        const i = tops.findIndex((y) => Math.abs(y - top) < tol);
+        if (i === -1) { tops.push(top); counts.push(1); } else counts[i]! += 1;
+      }
+    }
+    if (!tops.length) return { lines: 0, lastLineWords: 0 };
+    const last = tops.indexOf(Math.max(...tops));
+    return { lines: tops.length, lastLineWords: counts[last]! };
+  };
+
   const rootEl = pageEl.querySelector('[data-vb-id]');
   const nodes: DomMeasuredNode[] = [];
   for (const el of Array.from(pageEl.querySelectorAll<HTMLElement>('[data-vb-id],[data-vb-item]'))) {
@@ -116,6 +140,7 @@ export function measurePage(pageId: string, doc?: Document): DomPageMeasurement 
       n.bgColor = bgBehind(el);
       n.textLength = (el.innerText ?? el.textContent ?? '').length;
     }
+    if (isText) Object.assign(n, lineInfo(el));
     nodes.push(n);
   }
   return { pageId, w: pageEl.offsetWidth, h: pageEl.offsetHeight, nodes, fontsReady: d.fonts ? d.fonts.status === 'loaded' : true };

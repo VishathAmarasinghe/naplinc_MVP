@@ -16,6 +16,9 @@ export const MeasuredNodeSchema = z.object({
   color: HexSchema.optional(),
   bgColor: HexSchema.nullable().optional(),
   textLength: z.number().int().min(0).optional(),
+  /** Text parts: rendered line count and the number of words on the last line. */
+  lines: z.number().int().min(0).optional(),
+  lastLineWords: z.number().int().min(0).optional(),
   free: z.boolean(),
   parentId: z.string().optional(),
   decoration: z.boolean(),
