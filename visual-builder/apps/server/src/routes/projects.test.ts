@@ -175,4 +175,16 @@ describe('projects API', () => {
     expect(res.status).toBe(200);
     expect(((await res.json()) as { themes: Record<string, Record<string, string>> }).themes['night']!['accent2-dark']).toBe('#4438A4');
   });
+
+  test('block data that fails its block schema is rejected (validateBlockData wired by default)', async () => {
+    const design = structuredClone(sampleJson) as unknown as Design;
+    design.pages[0]!.root.children!.push({ id: 'n30', type: 'block', block: 'bigStat', design: 'plain', data: { value: '38%', label: 'x', icon: null } });
+    design.nextId = 31;
+    const { id } = await create({ name: 'Blocks', format: 'carousel', design });
+    const res = await ops(id, 1, [{ op: 'set', id: 'n30', path: 'data.value', value: '123456789' }]);
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { skipped: { reason: string; message: string }[] };
+    expect(body.skipped[0]!.reason).toBe('invalid');
+    expect(JSON.stringify(body.skipped[0])).toContain('value: ');
+  });
 });

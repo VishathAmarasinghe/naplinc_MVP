@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { ZodError } from 'zod';
+import { validateBlockData } from '@vb/blocks';
 import type { ApplyOptions } from '@vb/ops';
 import type { BrandKit } from '@vb/schema';
 import { NotFoundError, PathError, type Storage } from '@vb/store';
@@ -11,7 +12,9 @@ export type AppDeps = { store: Storage; brand: BrandKit; validateBlock?: ApplyOp
 
 export class BadRequest extends Error {}
 
-export function createApp(deps: AppDeps): Hono {
+export function createApp(input: AppDeps): Hono {
+  // Block data is checked against the block registry unless a test passes its own validator.
+  const deps: AppDeps = { ...input, validateBlock: input.validateBlock ?? validateBlockData };
   const app = new Hono();
   app.route('/api/projects', projectRoutes(deps));
   app.route('/api/brand', brandRoutes(deps));

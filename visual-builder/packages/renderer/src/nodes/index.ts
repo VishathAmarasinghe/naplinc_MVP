@@ -1,4 +1,5 @@
 import type { ElementNode, Node } from '@vb/schema';
+import { renderBlock } from './block.ts';
 import { renderElement } from './element.ts';
 import { renderImage } from './image.ts';
 import { renderSpacer } from './spacer.ts';
@@ -14,8 +15,8 @@ export function renderNode(node: Node, env: NodeEnv): string {
   switch (node.type) {
     case 'spacer': return renderSpacer(node);
     case 'image': return renderImage(node, env);
+    case 'block': return renderBlock(node, env);
     case 'icon':
-    case 'block':
       return `<!-- ${node.type} -->`;
     default: return renderElement(node as ElementNode, env, child);
   }
