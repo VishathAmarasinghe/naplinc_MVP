@@ -15,6 +15,8 @@ type Props = {
   onFrameReady?: (doc: Document, scale: number) => void;
   /** Drawn over the page, in the same box as the frame (selection, handles, guides). */
   overlay?: (scale: number) => ReactNode;
+  /** Changing it forces a redraw of the same design (to drop unsaved typing in the frame). */
+  nonce?: number;
 };
 
 function useFitScale(ref: React.RefObject<HTMLDivElement | null>, fixed: number | undefined): number {
@@ -40,7 +42,7 @@ let frameSeq = 0;
  * A redraw loads into a second, hidden frame and swaps when ready, so edits never flash an empty page.
  * The canvas shows the local preview (a drag or slider in progress) when there is one.
  */
-export function CanvasView({ pageId, mode = 'canvas', scale: fixed, onFrameReady, overlay }: Props) {
+export function CanvasView({ pageId, mode = 'canvas', scale: fixed, onFrameReady, overlay, nonce = 0 }: Props) {
   const thumb = mode === 'thumbnail';
   const committed = useProject((s) => s.design);
   const previewDesign = usePreviewStore((s) => s.previewDesign);
@@ -51,8 +53,8 @@ export function CanvasView({ pageId, mode = 'canvas', scale: fixed, onFrameReady
   const srcDoc = useMemo(() => {
     if (!design || !ctx || !design.pages.some((p) => p.id === pageId)) return null;
     if (!thumb) performance.mark('vb:redraw-start');
-    return withCsp(renderPage(design, pageId, ctx));
-  }, [design, ctx, pageId, thumb]);
+    return withCsp(renderPage(design, pageId, ctx)) + (nonce ? `<!-- redraw ${nonce} -->` : '');
+  }, [design, ctx, pageId, thumb, nonce]);
 
   const [frames, setFrames] = useState<Frame[]>([]);
   const [shownId, setShownId] = useState<number | null>(null);
