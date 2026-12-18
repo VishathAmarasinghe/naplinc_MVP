@@ -198,3 +198,9 @@ In the app with the real model:
 - "Make this bolder" stays under 8 seconds.
 - The Debug run view shows each review round with its scores and findings.
 - `npm test`, `npm run typecheck`, `npm run test:e2e` and the live designer tests pass.
+
+---
+
+## Follow-up (decided 2026-12-18)
+
+The live 96px run showed the reviewer finds the right problems, but the cheap fixer guesses when it edits JSON. Decision: the chat agent will later edit pages as HTML/CSS, and code will convert the result back to JSON (design: `docs/superpowers/specs/2026-12-18-agent-html-editing-design.md`, planned as spec 05b after spec 05 Task 7). Until then this spec's flow (JSON operations plus review) stays as it is. The 96px live result recorded in that design is the baseline 05b must beat.

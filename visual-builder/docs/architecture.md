@@ -56,6 +56,7 @@ These decisions settle questions left open in the first draft. Where an older li
 13. **Images.** The stored preview is at most 2160px on its longest side (not 1080px), so zoom up to 2× stays sharp; canvas and export use the same preview file, so export fidelity compares identical pixels. The original is kept for the blur warning and reprocessing.
 14. **Marks.** `accent` draws the words in the accent colour; `primary` draws them in a highlight box (accent background, `on-accent` text).
 15. **Location.** The prototype lives in `visual-builder/` inside the naplinc repository (no separate repo). Build specs are in `visual-builder/specs/`.
+16. **Chat edits move to HTML later (decided Dec 18, 2026, deferred).** After spec 05's converter exists, the chat agent reads a page as HTML/CSS and edits it with find-and-replace (`read_html`, `edit_html`). Code sanitises the result, converts it back to JSON keeping node ids, and turns the difference into ordinary ops, so locks, Undo, change cards and the design review stay as they are. `apply_edit` stays for theme colours, images, smart block contents, pages and format. Until then chat edits use `apply_edit` only. Design: `docs/superpowers/specs/2026-12-18-agent-html-editing-design.md`; plan: spec 05b.
 
 ## The screen
 
@@ -959,6 +960,7 @@ The prototype is built in seven steps, each ending with something that runs; at 
 3. **Canvas editing.** Selection, text and highlight editing, reorder, free move with spacer and snapping, tokens, image crop and filters with blur warning, icon search, smart-block editing, page strip, Debug JSON panel, live layout checks. Run S10–S14, S17–S19 and S22.
 4. **Agent foundation.** Playwright measuring and screenshots on the server; the OpenAI model client with traces and costs; `models.json`; the chat agent loop with `read_design`, `read_part`, `apply_edit`, `check_layout`, `screenshot` and `undo_last_version`; streaming events; change cards; locks reported as skipped. Run S11 and S15.
 5. **Generation graph.** `ingest`, `brief`, `ask_question`, `facts`, `approve_brief`, `pick_library`, `concepts`, three parallel branches with `design`, sanitiser and `convert`, `pick_concept`, `restyle`; SQLite checkpointer and resume endpoint. Run S1, S6, S8, S9, S20, S21 and S23.
+5b. **Agent edits as HTML** (after step 5's converter). `read_html` and `edit_html` on top of the converter, with id-keeping conversion and a page diff into ops; compare against the 4b live baseline and keep it as the default only if it does better.
 6. **Checks and fixes.** Playwright measuring, contrast over images, claim check, visual review, fix loop, fallback to smart block, export with fidelity check. Run S2–S5, S7 and S16.
 7. **Batch runner and evaluation.** `npm run scenarios`, HTML report with blind human scoring, 20 inputs, references on and off. Run everything and fill the gap tracker.
 

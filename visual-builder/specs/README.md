@@ -12,6 +12,7 @@
 | [04-agent-foundation.md](04-agent-foundation.md) | 4. Agent foundation | Playwright measuring and screenshots, model client with traces and costs, chat agent loop (read, edit, check, screenshot) with one commit per message and locks reported | S11, S15 (chat part) |
 | [04b-design-quality.md](04b-design-quality.md) | 4b. Designer agent | Design skills (`skills/`), measured design checks, a code-decided design review after every change that moves something, up to 2 polish rounds, card shows what was also adjusted | S11 (live designer test) |
 | [05-generation-graph.md](05-generation-graph.md) | 5. Generation graph | Ingest to three converted concepts, interrupts, checkpointer and resume, carousels, restyle | S1, S6, S8, S9, S20, S21, S23 |
+| 05b-html-editing.md (not written yet; design: [agent HTML editing](../docs/superpowers/specs/2026-12-18-agent-html-editing-design.md)) | 5b. Agent edits as HTML | **Deferred until spec 05 Task 7 lands.** `read_html` / `edit_html` tools: the chat agent edits a page as HTML/CSS find-and-replace, code converts it back to JSON and diffs it into ordinary ops (locks, Undo, card unchanged); live comparison against the 04b baseline | S11 (live comparison) |
 | [06-checks-fixes-export.md](06-checks-fixes-export.md) | 6. Checks and fixes | Claim check, contrast over images, visual review, similarity, fix loop, fallback, auto-fit, export | S2–S5, S7, S15, S16 |
 | [07-batch-evaluation.md](07-batch-evaluation.md) | 7. Batch runner | All 23 scenarios, the 20-input batch with blind scoring, gap tracker filled in | All |
 

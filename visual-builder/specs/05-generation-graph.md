@@ -316,6 +316,10 @@ function convertNode(rt: Runtime, branchState): Promise<Partial<BranchState>>;
   5. Only after that, `ensureFooter` (brand name if `footer.showBrand`; source label node `role: 'source'` if `showSource` and the page has claims).
   Then assemble the `Design` (`newDesign` tokens from `themeTokens(brand, theme)`, `nextId` from `IdGen`).
 - `convertNode` writes `concepts/c<n>/design.json` and `lost.json`.
+- **Later reuse (spec 05b, agent HTML editing; see `docs/superpowers/specs/2026-12-18-agent-html-editing-design.md`):** the chat agent will edit existing pages as HTML through this converter. Two choices here make that cheap, so build them now:
+  - `toDesignPage` takes an option `keepIds: Set<string>`: an element whose `data-vb-id` is in the set keeps that id (first occurrence only), and every other element gets a fresh id.
+  - Placeholder parsing (`placeholderToNode`) is a separate function, so a `data-block-ref="<id>"` tag can map back to an existing node later.
+  Nothing else from 05b is built in this spec.
 - **Regenerate a part** (doc: Decorative SVG): add `{ op: 'replaceHtml'; id: string; html: string }` to `LlmOp` (spec 04 Task 3). `toOperations` turns it into `replace { id, node }`, where `node` is the result of `sanitise` and then `toDesignPage` on the HTML (same names kept where present; fresh ids). The `chat_agent` prompt offers it only for selected SVG or decorative groups.
 
 - [ ] **Step 1: Write the failing tests**
