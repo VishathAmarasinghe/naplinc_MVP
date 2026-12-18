@@ -44,12 +44,17 @@ export function nodeById(d: Design, id: string): Node & { style?: Record<string,
 export type TestEnv = { rt: Runtime; root: string; fake: FakeChatModel; projectId: string; events: RunEvent[]; cleanup: () => Promise<void> };
 
 /** A temporary workspace with the brand kit and models.json, a project holding `design`, and a fake model. */
-export async function testEnv(opts: { design?: Design; responses?: FakeResponse[] } = {}): Promise<TestEnv> {
+/** With live: true the real OpenAI model is used (OPENAI_API_KEY from visual-builder/.env). */
+export async function testEnv(opts: { design?: Design; responses?: FakeResponse[]; live?: boolean } = {}): Promise<TestEnv> {
   const root = await mkdtemp(join(tmpdir(), 'vb-agent-'));
   await writeFile(join(root, 'brand.json'), JSON.stringify(brandJson));
   await writeFile(join(root, 'models.json'), JSON.stringify(modelsJson));
   const fake = new FakeChatModel(opts.responses ?? []);
-  const rt = await createRuntime({ workspace: root, chatFactory: () => fake, measurer: await sharedMeasurer(), promptsDir: PROMPTS_DIR });
+  if (opts.live) process.loadEnvFile(fileURLToPath(new URL('../../../.env', import.meta.url)));
+  const rt = await createRuntime({
+    workspace: root, measurer: await sharedMeasurer(), promptsDir: PROMPTS_DIR,
+    ...(opts.live ? { apiKey: process.env.OPENAI_API_KEY } : { chatFactory: () => fake }),
+  });
   const meta = await rt.store.createProject({ name: 'Test', design: opts.design ?? sampleDesign() });
   return { rt, root, fake, projectId: meta.id, events: [], cleanup: () => rm(root, { recursive: true, force: true }) };
 }

@@ -17,3 +17,5 @@ export type { AgentTool, AgentToolName, EventSink, LoopState, ToolOutput } from 
 export { outlineDesign } from './tools/outline.ts';
 export { agentTools, registerAgentTool, unregisterAgentTool, toolSpecs } from './tools/registry.ts';
 export { trimImages } from './agent/images.ts';
+export { runAgent, type AgentInput, type AgentResult } from './agent/runAgent.ts';
+export { buildRequestMessage } from './agent/context.ts';
