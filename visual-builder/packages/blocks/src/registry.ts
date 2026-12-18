@@ -1,14 +1,19 @@
 import type { BlockName } from '@vb/schema';
 import { barChart } from './blocks/barChart.ts';
+import { beforeAfter } from './blocks/beforeAfter.ts';
 import { bigStat } from './blocks/bigStat.ts';
 import { compare } from './blocks/compare.ts';
 import { dotGrid } from './blocks/dotGrid.ts';
 import { numberedList } from './blocks/numberedList.ts';
 import { ring } from './blocks/ring.ts';
 import { timeline } from './blocks/timeline.ts';
+import { tree } from './blocks/tree.ts';
+import { twoColumnBrief } from './blocks/twoColumnBrief.ts';
 import type { BlockDef } from './types.ts';
 
-const REGISTRY: Partial<Record<BlockName, BlockDef<any>>> = { bigStat, dotGrid, ring, compare, barChart, timeline, numberedList };
+const REGISTRY: Record<BlockName, BlockDef<any>> = {
+  bigStat, dotGrid, ring, compare, barChart, timeline, numberedList, beforeAfter, tree, twoColumnBrief,
+};
 
 export class UnknownBlockError extends Error {}
 

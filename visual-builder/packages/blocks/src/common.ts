@@ -45,3 +45,7 @@ export function iconBox(env: BlockEnv, name: string, size: number, color: string
   if (svg === undefined) return `<span data-vb-missing-icon="${esc(name)}"${style(box, 'border:2px dashed currentColor;border-radius:8px')}></span>`;
   return `<span data-icon="${esc(name)}"${style(box)}>${svgFill(svg)}</span>`;
 }
+
+/** Text with at most `max` words. */
+export const maxWords = (max: number) =>
+  z.string().min(1).refine((s) => s.trim().split(/\s+/).filter(Boolean).length <= max, `at most ${max} words`);

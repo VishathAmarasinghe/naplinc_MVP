@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { blockDescriptionsForPrompt, getBlock, validateBlockData } from './registry.ts';
 import { PALETTES } from './palettes.ts';
+import { BLOCK_NAMES } from '@vb/schema';
 
 describe('block registry', () => {
   test('getBlock returns the definition by name', () => {
@@ -12,6 +13,10 @@ describe('block registry', () => {
     expect(validateBlockData('bigStat', { value: '123456789', label: 'x', icon: null })).toMatch(/^value: /);
     expect(validateBlockData('bigStat', { value: '38%', label: 'x', icon: null })).toBeNull();
     expect(validateBlockData('bigStat', { value: '38%', label: 'x', icon: null, extra: 1 })).toMatch(/extra/);
+  });
+
+  test('every block name in the schema has a definition', () => {
+    for (const name of BLOCK_NAMES) expect(getBlock(name).name).toBe(name);
   });
 
   test('palettes', () => {
