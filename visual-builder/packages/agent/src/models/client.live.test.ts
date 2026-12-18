@@ -1,10 +1,12 @@
+import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
+import { PNG } from 'pngjs';
 import { z } from 'zod';
 import modelsJson from '../../../../workspace/models.json' with { type: 'json' };
 import { ModelsConfigSchema } from '@vb/schema';
 import { createModelClient } from './client.ts';
 
-process.loadEnvFile?.(new URL('../../../../.env', import.meta.url).pathname);
+process.loadEnvFile(fileURLToPath(new URL('../../../../.env', import.meta.url)));
 const config = ModelsConfigSchema.parse(modelsJson);
 const client = createModelClient({ config, trace: { write: async () => {} }, apiKey: process.env.OPENAI_API_KEY });
 const ctx = { runId: 'live', projectId: 'live', node: 'chat_agent', promptVersion: 'live' };
@@ -23,5 +25,16 @@ describe('live OpenAI', () => {
       tools: [{ name: 'ping', description: 'Ping with a word.', schema: z.object({ word: z.string() }).strict() }],
     });
     expect(message.toolCalls[0]).toMatchObject({ name: 'ping', args: { word: 'hello' } });
+  }, 60000);
+
+  test('live: cheap tier sees an image sent in a user message', async () => {
+    const png = new PNG({ width: 64, height: 64 });
+    for (let i = 0; i < png.data.length; i += 4) { png.data[i] = 220; png.data[i + 1] = 20; png.data[i + 2] = 20; png.data[i + 3] = 255; }
+    const { message } = await client.step(ctx, {
+      system: 'Answer with one lowercase word.',
+      messages: [{ role: 'user', text: 'What colour is this square?', images: [{ png: PNG.sync.write(png), detail: 'low', caption: 'square' }] }],
+      tools: [],
+    });
+    expect(message.text.toLowerCase()).toContain('red');
   }, 60000);
 });

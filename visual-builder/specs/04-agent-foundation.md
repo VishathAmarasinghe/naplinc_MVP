@@ -156,7 +156,7 @@ function fileTraceSink(store: Storage): TraceSink;   // appendProjectLine(projec
 - All three call kinds share:
   1. Look up the tier from `config.nodes[ctx.node]`; an unknown node throws.
   2. If the budget is exceeded, throw `BudgetExceededError` before calling.
-  3. `ChatOpenAI({ model, timeout: 60000, maxRetries: 0 })`, plus `reasoningEffort` when the tier sets it. Images go in as `image_url` content parts with base64 PNG data URLs and the part's `detail`.
+  3. `ChatOpenAI({ model, timeout: 60000, maxRetries: 0, useResponsesApi: true })`, plus `reasoning: { effort }` when the tier sets it. (Current models reject function tools with a reasoning effort on Chat Completions.) Images go in as `image_url` content parts with base64 PNG data URLs and the part's `detail`.
   4. Retry on 429, 5xx and timeouts: 2 retries, waiting 1000 ms and then 3000 ms. After that, throw `ModelUnavailableError`.
   5. Usage comes from `usage_metadata` (`input_tokens`, `output_tokens`, `input_token_details.cache_read`).
   6. Every attempt writes a trace entry. Images appear in `user` as `[image: <caption>, <detail>]`, never as bytes. The final cost is added to the budget.
@@ -369,7 +369,7 @@ function trimImages(messages: AgentMessage[], keep: number): AgentMessage[];
   3. Otherwise render the draft page with `serverRenderCtx(rt, projectId, 'export')`, then call `measurer.screenshot(html, { hideText })`.
   4. Save the PNG with `store.writeProjectFile(projectId, \`runs/${runId}/shots/${n}-${pageId}.png\`, png)`, where `n` is the 1-based screenshot count, and increment `state.screenshots`.
   5. Return text `Screenshot of <pageId> attached below.` and `image: { png, detail, caption: pageId }`.
-- The loop (Task 6) delivers each image as a **user** message right after the tool results, because Chat Completions accepts images only in user messages. That message's text is `Screenshot of <pageId>:`.
+- The loop (Task 6) delivers each image as a **user** message right after the tool results, because user messages are the one place every OpenAI API and LangChain version accept images (the client uses the Responses API, Task 2). That message's text is `Screenshot of <pageId>:`.
 - `trimImages`: keeps the last `keep` images across all messages. Each older image is removed from its message and the message text gets ` [earlier screenshot of <caption> removed]`. It returns new arrays and never mutates the input.
 
 - [ ] **Step 1: Write the failing tests**

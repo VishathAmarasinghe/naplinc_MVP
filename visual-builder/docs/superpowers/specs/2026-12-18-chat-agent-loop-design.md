@@ -84,7 +84,7 @@ agent step (model call with tools) ──► tool calls? ── no ──► fin
 - `detail: 'low'` by default per the prompt; `high` when the agent needs to inspect fine detail.
 - Each PNG is saved to `runs/<runId>/shots/<n>-<pageId>.png` for the Debug view.
 - Only the latest 2 images stay in the conversation; older ones are replaced with the text `[earlier screenshot of <pageId> removed]` to cap cost.
-- Chat Completions accepts images only in user messages, so the tool result says "Screenshot of <pageId> attached below." and the loop adds a user message carrying the image right after it. Always done this way, so there is one code path.
+- User messages are the one place images are accepted on every OpenAI API, so the tool result says "Screenshot of <pageId> attached below." and the loop adds a user message carrying the image right after it. Always done this way, so there is one code path.
 
 ### Context and prompt (`prompts/chat_agent.md`, versioned header)
 

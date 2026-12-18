@@ -49,8 +49,8 @@ function defaultChat(tier: TierConfig, apiKey?: string): BaseChatModel {
     apiKey,
     timeout: MODEL_TIMEOUT_MS,
     maxRetries: 0,
-    // Chat Completions only: one message format for images and tool calls.
-    useResponsesApi: false,
+    // Responses API: current models accept function tools together with a reasoning effort only there.
+    useResponsesApi: true,
     ...(tier.reasoningEffort ? { reasoning: { effort: tier.reasoningEffort } } : {}),
   });
 }

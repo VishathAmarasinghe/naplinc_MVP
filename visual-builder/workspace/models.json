@@ -2,25 +2,25 @@
   "tiers": {
     "strong": {
       "provider": "openai",
-      "model": "gpt-5",
-      "inputPerMTok": 1.25,
-      "cachedInputPerMTok": 0.125,
+      "model": "gpt-6.2-sol",
+      "inputPerMTok": 2,
+      "cachedInputPerMTok": 0.1,
       "outputPerMTok": 10,
       "reasoningEffort": "medium"
     },
     "cheap": {
       "provider": "openai",
-      "model": "gpt-5-mini",
-      "inputPerMTok": 0.25,
-      "cachedInputPerMTok": 0.025,
-      "outputPerMTok": 2,
+      "model": "gpt-6-luna",
+      "inputPerMTok": 0.1,
+      "cachedInputPerMTok": 0.01,
+      "outputPerMTok": 0.5,
       "reasoningEffort": "low"
     },
     "vision": {
       "provider": "openai",
-      "model": "gpt-5",
-      "inputPerMTok": 1.25,
-      "cachedInputPerMTok": 0.125,
+      "model": "gpt-6.2-sol",
+      "inputPerMTok": 2,
+      "cachedInputPerMTok": 0.1,
       "outputPerMTok": 10,
       "reasoningEffort": "low"
     }
