@@ -28,15 +28,16 @@ const withEnv = async (responses: FakeResponse[], fn: (env: TestEnv) => Promise<
 };
 
 describe('runAgent', () => {
+  // A colour change moves nothing, so no design review runs (reviewGate.test.ts covers the review).
   test('read_design -> apply_edit -> screenshot -> text: one commit, events step_started/step_done per tool in order, ops_applied once', () => withEnv([
-    new FakeToolTurn([{ name: 'read_design', args: {} }]), bigger,
-    new FakeToolTurn([{ name: 'screenshot', args: { pageId: 'p1', detail: 'low', hideText: false } }]), 'Made the headline bigger.',
+    new FakeToolTurn([{ name: 'read_design', args: {} }]), edit([{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }], 'Accent headline'),
+    new FakeToolTurn([{ name: 'screenshot', args: { pageId: 'p1', detail: 'low', hideText: false } }]), 'Made the headline orange.',
   ], async (env) => {
-    const r = await run(env);
-    expect(r).toMatchObject({ reply: 'Made the headline bigger.', stopped: 'done' });
+    const r = await run(env, { message: 'Make the headline orange' });
+    expect(r).toMatchObject({ reply: 'Made the headline orange.', stopped: 'done' });
     expect(r.result?.applied).toHaveLength(1);
     expect((await env.rt.store.listVersions(env.projectId)).length).toBe(2);
-    expect((await env.rt.store.readOpsLog(env.projectId)).at(-1)?.label).toBe('Bigger headline');
+    expect((await env.rt.store.readOpsLog(env.projectId)).at(-1)?.label).toBe('Accent headline');
     expect(env.events.map((e) => (e.type === 'step_started' || e.type === 'step_done' ? `${e.type}:${e.node}` : e.type))).toEqual([
       'step_started:read_design', 'step_done:read_design', 'step_started:apply_edit', 'step_done:apply_edit',
       'step_started:screenshot', 'step_done:screenshot', 'ops_applied',

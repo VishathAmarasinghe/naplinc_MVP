@@ -1,7 +1,7 @@
 import { validateBlockData } from '@vb/blocks';
 import { apply, findNode, type ApplyOutcome } from '@vb/ops';
-import type { CheckItem, Design, Operation } from '@vb/schema';
-import { layoutCheck } from '../renderCtx.ts';
+import type { CheckItem, Design, Operation, PageMeasurement } from '@vb/schema';
+import { layoutCheck, measureDesign } from '../renderCtx.ts';
 import type { Runtime } from '../runtime.ts';
 
 const key = (i: CheckItem) => `${i.pageId}|${i.check}|${i.nodeId ?? ''}`;
@@ -12,6 +12,7 @@ export class Draft {
   private _design: Design;
   private _ops: Operation[] = [];
   private baseErrors = new Map<string, CheckItem[]>();
+  private baseBoxes = new Map<string, PageMeasurement>();
 
   constructor(private readonly rt: Runtime, readonly projectId: string, base: Design) {
     this._base = base;
@@ -45,6 +46,23 @@ export class Draft {
     return now.filter((i) => !before.has(key(i)));
   }
 
+  /**
+   * Pages among `pageIds` where a part moved or resized by more than 1px compared with the base, or a part appeared or
+   * disappeared. Pages new to the draft count as moved; pages it deleted do not.
+   */
+  async moved(pageIds: string[]): Promise<string[]> {
+    if (!this.changed) return [];
+    const ids = pageIds.filter((id) => this._design.pages.some((p) => p.id === id));
+    if (!ids.length) return [];
+    const missing = ids.filter((id) => !this.baseBoxes.has(id) && this._base.pages.some((p) => p.id === id));
+    if (missing.length) for (const [id, { m }] of Object.entries(await measureDesign(this.rt, this.projectId, this._base, missing))) this.baseBoxes.set(id, m);
+    const now = await measureDesign(this.rt, this.projectId, this._design, ids);
+    return ids.filter((id) => {
+      const before = this.baseBoxes.get(id);
+      return !before || boxesDiffer(before, now[id]!.m);
+    });
+  }
+
   /** After undo_last_version: start again from the restored design. Only while nothing is pending. */
   rebase(design: Design): void {
     if (this.changed) throw new Error('Draft.rebase: the draft has pending changes');
@@ -57,7 +75,20 @@ export class Draft {
     this._design = design;
     this._ops = [];
     this.baseErrors.clear();
+    this.baseBoxes.clear();
   }
+}
+
+const MOVE_TOLERANCE_PX = 1;
+const boxKey = (n: PageMeasurement['nodes'][number]) => `${n.id}|${n.itemId ?? ''}`;
+
+function boxesDiffer(a: PageMeasurement, b: PageMeasurement): boolean {
+  if (a.nodes.length !== b.nodes.length) return true;
+  const before = new Map(a.nodes.map((n) => [boxKey(n), n.box]));
+  return b.nodes.some((n) => {
+    const o = before.get(boxKey(n));
+    return !o || (['x', 'y', 'w', 'h'] as const).some((k) => Math.abs(o[k] - n.box[k]) > MOVE_TOLERANCE_PX);
+  });
 }
 
 /** Pages holding any op's target node (in either design); every page for setToken, setTheme and setFormat. */

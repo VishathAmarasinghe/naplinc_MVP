@@ -8,6 +8,6 @@ export async function loopState(env: TestEnv, over: Partial<LoopState> = {}): Pr
   return {
     rt: env.rt, projectId: env.projectId, runId: 'r1', message: 'm', format: 'carousel',
     draft: new Draft(env.rt, env.projectId, await env.rt.store.loadDesign(env.projectId)),
-    sink: { emit: (e) => env.events.push(e) }, budget: new RunBudget(1), screenshots: 0, skipped: [], ...over,
+    sink: { emit: (e) => env.events.push(e) }, budget: new RunBudget(1), screenshots: 0, skipped: [], polishing: false, ...over,
   };
 }

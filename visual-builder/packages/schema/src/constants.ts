@@ -35,3 +35,6 @@ export const AGENT_MAX_STEPS = 8;
 export const AGENT_MAX_SCREENSHOTS = 4;
 /** Screenshots kept as images in the agent's conversation; older ones become a short note. */
 export const AGENT_KEEP_IMAGES = 2;
+/** Design review (spec 04b): fix rounds after a failed review, and extra tool calls per round. */
+export const AGENT_MAX_POLISH_ROUNDS = 2;
+export const AGENT_POLISH_STEPS = 4;

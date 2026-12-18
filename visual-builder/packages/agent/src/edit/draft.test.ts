@@ -18,3 +18,16 @@ test('draft.apply keeps applied ops only; base design is unchanged', async () =>
     expect(JSON.stringify(base)).not.toContain('96px');
   } finally { await env.cleanup(); }
 });
+
+test('moved: a size change moves page p1; a colour change, no ops or a page that is not touched move nothing', async () => {
+  const env = await testEnv();
+  try {
+    const base = await env.rt.store.loadDesign(env.projectId);
+    const draft = new Draft(env.rt, env.projectId, base);
+    expect(await draft.moved(['p1'])).toEqual([]);
+    draft.apply([{ op: 'set', id: 'n2', path: 'style.color', value: '$accent' }]);
+    expect(await draft.moved(['p1'])).toEqual([]);
+    draft.apply([{ op: 'set', id: 'n2', path: 'style.font-size', value: '56px' }]);
+    expect(await draft.moved(['p1', 'p11'])).toEqual(['p1']);
+  } finally { await env.cleanup(); }
+}, 60000);

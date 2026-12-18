@@ -52,7 +52,7 @@ export async function handleChatMessage(rt: Runtime, input: ChatInput, sink: Eve
       else {
         const state: LoopState = {
           rt, projectId: input.projectId, runId: input.runId, message: input.message, format: input.format,
-          draft: new Draft(rt, input.projectId, design), sink, budget, screenshots: 0, skipped: [],
+          draft: new Draft(rt, input.projectId, design), sink, budget, screenshots: 0, skipped: [], polishing: false,
         };
         reply = (await tool.run(tool.schema.parse({}), state)).text;
       }

@@ -1,9 +1,18 @@
 import { describeOp, describeSkipped } from '@vb/ops';
-import { ApplyEditArgsSchema, type ApplyEditArgs } from '@vb/schema';
+import { ApplyEditArgsSchema, type ApplyEditArgs, type LlmOp } from '@vb/schema';
 import { touchedPages } from '../edit/draft.ts';
 import { toOperations } from '../edit/toOperations.ts';
 import { untrusted } from '../prompts/untrusted.ts';
 import { textOutput, type AgentTool } from './types.ts';
+
+export const POLISH_KEEPS_TEXT = 'Polish keeps the text as it is';
+
+/** A text change: setRuns, or a string set on block data (titles, labels, item text). */
+function isTextEdit(op: LlmOp): boolean {
+  if (op.op === 'setRuns') return true;
+  if (op.op !== 'set' || !op.path.startsWith('data.')) return false;
+  try { return typeof JSON.parse(op.valueJson) === 'string'; } catch { return false; }
+}
 
 const section = (title: string, lines: string[]) => (lines.length ? `${title}:\n${lines.map((l) => `- ${l}`).join('\n')}` : '');
 
@@ -15,7 +24,9 @@ export const applyEditTool: AgentTool<ApplyEditArgs> = {
   async run(args, s) {
     if (!args.ops.length) return textOutput('No operations given.');
     const before = s.draft.design;
-    const { ops, invalid } = toOperations(args.ops);
+    const textOps = s.polishing ? args.ops.filter(isTextEdit) : [];
+    const { ops, invalid } = toOperations(args.ops.filter((op) => !textOps.includes(op)));
+    invalid.unshift(...textOps.map((op) => ({ op, reason: POLISH_KEEPS_TEXT })));
     const out = s.draft.apply(ops);
     s.skipped.push(...out.skipped);
     const pages = [...new Set([...touchedPages(before, out.applied), ...touchedPages(s.draft.design, out.applied)])];

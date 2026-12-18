@@ -1,5 +1,5 @@
 import { describeOp } from '@vb/ops';
-import { AGENT_KEEP_IMAGES, AGENT_MAX_STEPS, type CheckItem, type OpResult } from '@vb/schema';
+import { AGENT_KEEP_IMAGES, AGENT_MAX_STEPS, AGENT_POLISH_STEPS, type CheckItem, type OpResult } from '@vb/schema';
 import { commitDraft } from '../edit/commit.ts';
 import { Draft, touchedPages } from '../edit/draft.ts';
 import { BudgetExceededError } from '../models/budget.ts';
@@ -11,6 +11,7 @@ import type { LoopState } from '../tools/types.ts';
 import { brandVars, onDemandSkillList, skillText } from '../skills/fill.ts';
 import { buildRequestMessage, type AgentInput } from './context.ts';
 import { trimImages } from './images.ts';
+import { ReviewGate } from './reviewGate.ts';
 
 export type { AgentInput } from './context.ts';
 export type AgentResult = { reply: string; result: OpResult | null; stopped: 'done' | 'steps' | 'cost' | 'tool' };
@@ -25,7 +26,7 @@ export async function runAgent(rt: Runtime, input: AgentInput): Promise<AgentRes
   const ctx: CallCtx = { runId: input.runId, projectId: input.projectId, node: 'chat_agent', promptVersion: `${prompt.version}+${design.tag}`, budget: input.budget };
   const state: LoopState = {
     rt, projectId: input.projectId, runId: input.runId, message: input.message, format: input.format,
-    draft: new Draft(rt, input.projectId, input.design), sink: input.sink, budget: input.budget, screenshots: 0, skipped: [],
+    draft: new Draft(rt, input.projectId, input.design), sink: input.sink, budget: input.budget, screenshots: 0, skipped: [], polishing: false,
   };
   const hasOnDemand = rt.skills.list().some((k) => !k.core);
   const tools = agentTools().filter((t) => hasOnDemand || t.name !== 'load_skill');
@@ -33,6 +34,8 @@ export async function runAgent(rt: Runtime, input: AgentInput): Promise<AgentRes
   const messages: AgentMessage[] = [{ role: 'user', text: buildRequestMessage(input), images: [] }];
   let label: string | null = null;
   let steps = 0;
+  let stepLimit = AGENT_MAX_STEPS;
+  const gate = new ReviewGate(state);
 
   const ask = async (withTools: boolean): Promise<StepMessage | 'cost'> => {
     try {
@@ -53,7 +56,8 @@ export async function runAgent(rt: Runtime, input: AgentInput): Promise<AgentRes
     const result = committed
       ? { ...committed, skipped: [...state.skipped, ...committed.skipped] }
       : state.skipped.length ? { version: committedBase.version, applied: [], skipped: [...state.skipped], entryId: null } : null;
-    if (result) input.sink.emit({ type: 'ops_applied', result, author: 'agent' });
+    const polishFrom = committed && gate.polishStart !== null && committed.applied.length > gate.polishStart ? gate.polishStart : undefined;
+    if (result) input.sink.emit({ type: 'ops_applied', result, author: 'agent', ...(polishFrom !== undefined ? { polishFrom } : {}) });
     if (stopped === 'cost') {
       reply = [
         'I stopped because this request reached its cost cap.',
@@ -68,7 +72,16 @@ export async function runAgent(rt: Runtime, input: AgentInput): Promise<AgentRes
     const message = await ask(true);
     if (message === 'cost') return finish('', 'cost');
     messages.push({ role: 'assistant', text: message.text, toolCalls: message.toolCalls });
-    if (!message.toolCalls.length) return finish(message.text, 'done');
+    if (!message.toolCalls.length) {
+      const out = await gate.check();
+      if (out.kind === 'done') return finish(message.text, 'done');
+      if (out.kind === 'skipped') return finish(`${message.text.trim()}\n\n${out.note}`, 'done');
+      messages.push(out.message);
+      if (out.kind === 'polish') { stepLimit = steps + AGENT_POLISH_STEPS; continue; }
+      const last = await ask(false);
+      if (last === 'cost') return finish('', 'cost');
+      return finish(last.text, 'done');
+    }
     if (message.text.trim()) input.sink.emit({ type: 'agent_note', text: message.text.trim() });
 
     const images: ImagePart[] = [];
@@ -103,7 +116,16 @@ export async function runAgent(rt: Runtime, input: AgentInput): Promise<AgentRes
     }
     for (const im of images) messages.push({ role: 'user', text: `Screenshot of ${im.caption}:`, images: [im] });
 
-    if (steps >= AGENT_MAX_STEPS) {
+    if (steps >= stepLimit) {
+      // Out of polish calls: review what the polish did before the agent replies.
+      if (gate.polishing) {
+        const out = await gate.check();
+        if (out.kind === 'polish') { messages.push(out.message); stepLimit = steps + AGENT_POLISH_STEPS; continue; }
+        messages.push(out.kind === 'final' ? out.message : { role: 'user', text: STEP_LIMIT_NOTE, images: [] });
+        const last = await ask(false);
+        if (last === 'cost') return finish('', 'cost');
+        return finish(out.kind === 'skipped' ? `${last.text.trim()}\n\n${out.note}` : last.text, 'done');
+      }
       messages.push({ role: 'user', text: STEP_LIMIT_NOTE, images: [] });
       const last = await ask(false);
       if (last === 'cost') return finish('', 'cost');

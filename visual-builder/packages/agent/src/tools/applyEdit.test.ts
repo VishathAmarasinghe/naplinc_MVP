@@ -10,7 +10,7 @@ afterAll(closeSharedMeasurer);
 const state = async (env: TestEnv): Promise<LoopState> => ({
   rt: env.rt, projectId: env.projectId, runId: 'r1', message: 'm', format: 'carousel',
   draft: new Draft(env.rt, env.projectId, await env.rt.store.loadDesign(env.projectId)),
-  sink: { emit: (e) => env.events.push(e) }, budget: new RunBudget(1), screenshots: 0, skipped: [],
+  sink: { emit: (e) => env.events.push(e) }, budget: new RunBudget(1), screenshots: 0, skipped: [], polishing: false,
 });
 
 test('apply_edit with ops on unknown ids reports them under Skipped as missing; valid ops are applied', async () => {
@@ -67,5 +67,22 @@ test('apply_edit lists ops with bad JSON under Invalid', async () => {
     const s = await state(env);
     const out = await applyEditTool.run({ summary: 'x', ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '{oops' }] }, s);
     expect(out.text).toMatch(/Invalid:\n- .*valueJson is not valid JSON/);
+  } finally { await env.cleanup(); }
+}, 60000);
+
+test('during polish, setRuns is skipped "Polish keeps the text as it is" and other ops apply', async () => {
+  const env = await testEnv();
+  try {
+    const s = { ...(await state(env)), polishing: true };
+    const out = await applyEditTool.run({ summary: 'x', ops: [
+      { op: 'setRuns', id: 'n2', runs: [{ text: 'New words', mark: null, bold: null, italic: null }] },
+      { op: 'set', id: 'n3', path: 'data.items.0.title', valueJson: '"Rewritten"' },
+      { op: 'set', id: 'n2', path: 'style.font-size', valueJson: '"56px"' },
+    ] }, s);
+    expect(s.draft.ops).toEqual([{ op: 'set', id: 'n2', path: 'style.font-size', value: '56px' }]);
+    expect(out.text).toMatch(/Applied:\n- Set Headline font-size to 56px/);
+    expect(out.text.match(/Polish keeps the text as it is/g)).toHaveLength(2);
+    const outside = await applyEditTool.run({ summary: 'x', ops: [{ op: 'set', id: 'n3', path: 'data.items.0.title', valueJson: '"Rewritten"' }] }, await state(env));
+    expect(outside.text).toMatch(/^Applied:/);
   } finally { await env.cleanup(); }
 }, 60000);
