@@ -32,3 +32,16 @@ test('create a carousel project, reload, it is selected and listed', async ({ pa
   expect(Math.round((canvas!.width / (canvas!.width + chat!.width)) * 100)).toBe(60);
   expect(dialogs).toEqual([]);
 });
+
+test('switch between two projects with the picker', async ({ page, request }) => {
+  const a = await (await request.post('/api/projects', { data: { name: `Alpha ${Date.now()}`, format: 'single' } })).json();
+  const b = await (await request.post('/api/projects', { data: { name: `Beta ${Date.now()}`, format: 'carousel' } })).json();
+  await page.goto('/');
+  const picker = page.getByLabel('Project');
+  await picker.selectOption(a.id);
+  await expect(page.getByTestId('canvas-panel')).toContainText(a.name);
+  await expect(page.getByTestId('canvas-panel')).toContainText('single');
+  await picker.selectOption(b.id);
+  await expect(page.getByTestId('canvas-panel')).toContainText(b.name);
+  await expect(page.getByTestId('canvas-panel')).toContainText('carousel');
+});
