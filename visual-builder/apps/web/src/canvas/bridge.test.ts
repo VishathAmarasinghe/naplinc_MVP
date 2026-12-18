@@ -100,6 +100,14 @@ describe('usePreview', () => {
     expect(sent).toEqual([{ ops: [zoom(2.5)] }]);
   });
 
+  test('repeated token previews keep only the latest value per token', async () => {
+    usePreviewStore.getState().preview([{ op: 'setToken', name: 'accent', value: '#111111' }]);
+    usePreviewStore.getState().preview([{ op: 'setToken', name: 'accent', value: '#00AA88' }]);
+    expect(usePreviewStore.getState().previewDesign!.tokens['accent-dark']).toBe('#008066');
+    await usePreviewStore.getState().commit();
+    expect(sent).toEqual([{ ops: [{ op: 'setToken', name: 'accent', value: '#00AA88' }] }]);
+  });
+
   test('cancel restores the committed design', async () => {
     usePreviewStore.getState().preview([zoom(2)]);
     usePreviewStore.getState().cancel();

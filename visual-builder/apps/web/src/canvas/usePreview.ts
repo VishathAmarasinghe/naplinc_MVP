@@ -15,11 +15,19 @@ type PreviewState = {
   commit(label?: string): Promise<void>;
 };
 
-/** A `set` of the same node and path replaces the earlier one, so a long drag commits its last value only. */
+/** Two ops that write the same thing: the later one replaces the earlier. */
+function sameTarget(a: Operation, b: Operation): boolean {
+  if (a.op === 'set' && b.op === 'set') return a.id === b.id && a.path === b.path;
+  if (a.op === 'setToken' && b.op === 'setToken') return a.name === b.name;
+  if (a.op === 'setBackground' && b.op === 'setBackground') return a.pageId === b.pageId;
+  return false;
+}
+
+/** A `set` of the same node and path (or the same token or background) replaces the earlier one, so a long drag commits its last value only. */
 function merge(pending: Operation[], next: Operation[]): Operation[] {
   const out = [...pending];
   for (const op of next) {
-    const i = op.op === 'set' ? out.findIndex((o) => o.op === 'set' && o.id === op.id && o.path === op.path) : -1;
+    const i = out.findIndex((o) => sameTarget(o, op));
     if (i >= 0) out.splice(i, 1);
     out.push(op);
   }
