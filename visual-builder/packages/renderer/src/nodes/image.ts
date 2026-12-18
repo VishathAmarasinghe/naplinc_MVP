@@ -8,7 +8,7 @@ import type { NodeEnv } from './types.ts';
 /** Frame style; a free image takes position and width from its page coordinates instead. */
 function frameStyle(node: ImageNode, env: NodeEnv): Record<string, string> {
   const radius = shapeCss(node.frame.shape, node.frame, env.ctx.brand).slice('border-radius:'.length);
-  const placed = node.position
+  const placed: Record<string, string> = node.position
     ? { overflow: 'hidden' }
     : { position: 'relative', overflow: 'hidden', width: `${node.frame.w}px` };
   return { ...placed, height: `${node.frame.h}px`, 'border-radius': radius, flex: 'none' };
