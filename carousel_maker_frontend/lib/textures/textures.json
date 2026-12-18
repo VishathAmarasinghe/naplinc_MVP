@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "defaultOpacity": 1,
+  "textures": [
+    {
+      "id": "noise-1",
+      "name": "Noise 1",
+      "featured": true,
+      "assetPath": "noice-1.svg"
+    },
+    {
+      "id": "noise-2",
+      "name": "Noise 2",
+      "featured": true,
+      "assetPath": "noice-2.svg",
+      "defaultOpacity": 0.6
+    },
+    {
+      "id": "line-texture",
+      "name": "Line Texture",
+      "featured": true,
+      "assetPath": "line-texture.svg",
+      "defaultOpacity": 0.4
+    },
+    {
+      "id": "noise-3",
+      "name": "Noise 3",
+      "featured": false,
+      "assetPath": "noice-3.svg"
+    },
+    {
+      "id": "gradient-texture",
+      "name": "Gradient Texture",
+      "featured": false,
+      "assetPath": "gradient-texture.svg",
+      "colorSource": "accent",
+      "defaultOpacity": 0.65
+    },
+    {
+      "id": "texture-wave",
+      "name": "Wave Texture",
+      "featured": false,
+      "assetPath": "texture-wave.svg",
+      "colorSource": "background",
+      "defaultOpacity": 0.8
+    }
+  ]
+}

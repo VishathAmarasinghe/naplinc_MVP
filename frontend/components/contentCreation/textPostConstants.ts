@@ -52,6 +52,26 @@ export const LENGTH_OPTIONS: SelectOption[] = [
   { value: 'long', label: 'Long' },
 ];
 
+export const AUDIENCE_PRESET_CHIPS = [
+  'B2B Founders',
+  'SaaS Leaders',
+  'Marketing Professionals',
+  'Sales Teams',
+  'Product Managers',
+  'Engineers',
+  'HR Leaders',
+  'Job Seekers',
+  'C-Level Executives',
+  'Small Business Owners',
+  'Consultants',
+  'Investors',
+] as const;
+
+export const IDEA_INPUT_PROMPT = 'Describe what you want to write about...';
+
+export const IDEA_INPUT_EXAMPLE =
+  'Last week I realized most developers spend too much time optimizing tiny details instead of shipping fast. I want to write about how speed matters more than perfection early on.';
+
 export const EMOJI_POLICY_OPTIONS: SelectOption[] = [
   { value: 'none', label: 'None' },
   { value: 'minimal', label: 'Minimal' },

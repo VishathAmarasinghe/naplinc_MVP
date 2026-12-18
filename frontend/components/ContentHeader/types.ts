@@ -16,6 +16,8 @@ export interface ContentHeaderProps {
   activeSubItemId?: string;
   /** Custom page title (overrides menu item title) */
   title?: string;
+  /** Custom description */
+  description?: string;
   /** Custom breadcrumb items (overrides auto-generated breadcrumbs) */
   breadcrumbs?: BreadcrumbItem[];
   /** Show breadcrumb section */

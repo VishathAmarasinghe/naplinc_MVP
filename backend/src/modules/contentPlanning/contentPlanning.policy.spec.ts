@@ -17,7 +17,7 @@ export function runContentPlanningPolicySpecs() {
 
   assertActionAllowed({
     policy,
-    stage: "finalizer",
+    stage: "finalizer_guard",
     toolName: "scorePlanQualityTool",
   });
 
@@ -25,9 +25,15 @@ export function runContentPlanningPolicySpecs() {
     () =>
       assertActionAllowed({
         policy,
-        stage: "planner",
-        toolName: "enforceUniquenessTool",
+        stage: "finalizer_guard",
+        toolName: "queryPlanKnowledgeTool",
       }),
-    "Planner stage should reject finalizer-only tool"
+    "Finalizer guard stage should reject retrieval tools"
   );
+
+  assertActionAllowed({
+    policy,
+    stage: "planner_orchestrator",
+    toolName: "finalizePlanFallbackTool",
+  });
 }

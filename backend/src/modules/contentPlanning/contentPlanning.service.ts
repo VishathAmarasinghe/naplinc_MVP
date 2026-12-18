@@ -1,14 +1,10 @@
 import prisma from "../../shared/database/prisma";
-import type { Response } from "express";
+import type { Request, Response } from "express";
 import { workspacesService } from "../workspaces/workspaces.service";
 import { enqueueContentPlanRun } from "./contentPlanning.queue";
 import { getContentPlanQueuePressure } from "./contentPlanning.queue";
-import { extractAssetText, fetchLinkContentWithRetry } from "./contentPlanning.ingestion";
-import {
-  chunkTextSemanticAware,
-  embedTextsWithRetry,
-  estimateTokenCount,
-} from "./contentPlanning.embedding";
+import { ingestPlanKnowledgeFromIntake } from "./contentPlanning.planKnowledgeIngestion";
+import { embedTextsWithRetry } from "./contentPlanning.embedding";
 import { config } from "../../shared/config";
 import {
   executeAutonomousPlanningGraph,
@@ -20,7 +16,16 @@ import type {
   CreateContentPlanInput,
   CreateContentPlanRunInput,
   ListContentPlansInput,
+  UpdateContentPlanManualInput,
+  UpdateContentPlanStatusInput,
 } from "./contentPlanning.types";
+import {
+  buildInitialOrchestratorState,
+  compileContentPlanningOrchestrator,
+  runContentPlanningOrchestrator,
+  type ContentPlanningOrchestratorState,
+} from "./agent2/contentPlanningOrchestrator.graph";
+import { persistAgent2OrchestratorRun } from "./agent2/orchestratorPersistence";
 
 type CreatePlanParams = {
   userId: string;
@@ -40,6 +45,26 @@ type GetPlanParams = {
   planId: string;
 };
 
+type DeletePlanParams = {
+  userId: string;
+  workspaceId: string;
+  planId: string;
+};
+
+type UpdatePlanStatusParams = {
+  userId: string;
+  workspaceId: string;
+  planId: string;
+  input: UpdateContentPlanStatusInput;
+};
+
+type UpdatePlanManualParams = {
+  userId: string;
+  workspaceId: string;
+  planId: string;
+  input: UpdateContentPlanManualInput;
+};
+
 type CreateRunParams = {
   userId: string;
   workspaceId: string;
@@ -55,6 +80,23 @@ type GetRunParams = {
 };
 
 export class ContentPlanningService {
+  private mapManualTypeToPlanItemType(
+    type: UpdateContentPlanManualInput["posts"][number]["type"]
+  ): "TEXT" | "CAROUSEL" | "QUESTION" {
+    if (type === "carousel") return "CAROUSEL";
+    if (type === "question") return "QUESTION";
+    return "TEXT";
+  }
+
+  private mapStatusUpdateToDbStatus(
+    status: UpdateContentPlanStatusInput["status"]
+  ): "DRAFT" | "IN_PROGRESS" | "COMPLETED" | "ARCHIVED" {
+    if (status === "draft") return "DRAFT";
+    if (status === "in_review") return "IN_PROGRESS";
+    if (status === "approved") return "COMPLETED";
+    return "ARCHIVED";
+  }
+
   private asNumberArray(value: unknown): number[] | null {
     if (!Array.isArray(value)) return null;
     const nums = value.filter((x) => typeof x === "number") as number[];
@@ -86,6 +128,52 @@ export class ContentPlanningService {
     return new Date().toISOString();
   }
 
+  private mapLinkedInTypeToPlanItemType(postType: unknown): "TEXT" | "CAROUSEL" | "QUESTION" {
+    const u = String(postType ?? "TEXT").toUpperCase();
+    if (u === "QUESTION" || u === "POLL") return "QUESTION";
+    if (["CAROUSEL", "MULTI_IMAGE", "IMAGE", "VIDEO", "DOCUMENT", "ARTICLE"].includes(u)) {
+      return "CAROUSEL";
+    }
+    return "TEXT";
+  }
+
+  /**
+   * Replaces plan items with rows derived from agent2 `posts` and marks the plan in progress.
+   */
+  private async persistAgent2PlanItemsAndStatus(params: {
+    planId: string;
+    runId: string;
+    posts: Record<string, unknown>[];
+  }): Promise<void> {
+    const { planId, runId, posts } = params;
+    const rows = posts.map((raw, index) => {
+      const title =
+        typeof raw.title === "string" && raw.title.trim()
+          ? raw.title.trim()
+          : `Post ${index + 1}`;
+      const hook = typeof raw.hook === "string" ? raw.hook.trim() : "";
+      const angle = typeof raw.angle === "string" ? raw.angle.trim() : "";
+      const description = (hook || angle || title).slice(0, 8000);
+      return {
+        planId,
+        runId,
+        sequence: index,
+        title: title.slice(0, 500),
+        type: this.mapLinkedInTypeToPlanItemType(raw.type),
+        description,
+        status: "IDEA" as const,
+      };
+    });
+    await prisma.$transaction([
+      (prisma as any).contentPlanItem.deleteMany({ where: { planId } }),
+      (prisma as any).contentPlanItem.createMany({ data: rows }),
+      (prisma as any).contentPlan.update({
+        where: { id: planId },
+        data: { status: "IN_PROGRESS" },
+      }),
+    ]);
+  }
+
   private async sleep(ms: number): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, ms));
   }
@@ -101,6 +189,8 @@ export class ContentPlanningService {
       create: (args: any) => Promise<any>;
       findMany: (args: any) => Promise<any[]>;
       findFirst: (args: any) => Promise<any>;
+      update: (args: any) => Promise<any>;
+      delete: (args: any) => Promise<any>;
     };
   }
 
@@ -249,7 +339,69 @@ export class ContentPlanningService {
     );
   }
 
+  /** Marks RUNNING runs older than `staleRunningRunMinutes` as FAILED so capacity is not wedged after crashes disconnects restarts */
+  private async reclaimStaleWorkspaceRunningRuns(workspaceId: string): Promise<number> {
+    const minutesRaw = Number(config.contentPlanning.staleRunningRunMinutes);
+    const minutes = Number.isFinite(minutesRaw)
+      ? Math.min(Math.max(Math.floor(minutesRaw), 1), 1440)
+      : 45;
+    const cutoff = new Date(Date.now() - minutes * 60_000);
+    const result = await prisma.contentPlanRun.updateMany({
+      where: {
+        workspaceId,
+        status: "RUNNING",
+        createdAt: { lt: cutoff },
+      },
+      data: {
+        status: "FAILED",
+        errorMessage:
+          `Stale run: still RUNNING after ${minutes}m (released for new concurrent runs — likely crashed tab or server restart.)`.slice(
+            0,
+            4000
+          ),
+      },
+    });
+    const n = result.count ?? 0;
+    if (n > 0) {
+      this.logOpsMetric("stale_workspace_runs_reclaimed", {
+        workspaceId,
+        count: n,
+        olderThanMinutes: minutes,
+      });
+    }
+    return n;
+  }
+
+  /**
+   * When the SSE client disappears, flip RUNNING → FAILED iff still RUNNING so slots free immediately.
+   * Safe if the run completes right after — terminal persist overwrites FAILED with COMPLETED where applicable.
+   */
+  private attachRunReleaseOnHttpClose(
+    req: Request,
+    workspaceId: string,
+    runId: string
+  ): () => void {
+    const handler = (): void => {
+      void prisma.contentPlanRun
+        .updateMany({
+          where: { id: runId, workspaceId, status: "RUNNING" },
+          data: {
+            status: "FAILED",
+            errorMessage:
+              "Client disconnected before the run finished — capacity freed. Start a new run if you still need results.".slice(
+                0,
+                4000
+              ),
+          },
+        })
+        .catch(() => undefined);
+    };
+    req.on("close", handler);
+    return () => req.removeListener("close", handler);
+  }
+
   private async assertWorkspaceRunCapacity(workspaceId: string): Promise<void> {
+    await this.reclaimStaleWorkspaceRunningRuns(workspaceId);
     const runs = this.getContentPlanRunDelegate();
     const running = await runs.count({
       where: {
@@ -300,6 +452,19 @@ export class ContentPlanningService {
           }
         : {}),
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      include: {
+        runs: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: {
+            id: true,
+            status: true,
+            strategy: true,
+            final: true,
+            intake: true,
+          },
+        },
+      },
     });
     const hasMore = rows.length > limit;
     const items = hasMore ? rows.slice(0, limit) : rows;
@@ -316,12 +481,194 @@ export class ContentPlanningService {
         items: {
           orderBy: { sequence: "asc" },
         },
+        runs: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: {
+            id: true,
+            status: true,
+            strategy: true,
+            final: true,
+            intake: true,
+            errorMessage: true,
+            createdAt: true,
+          },
+        },
       },
     });
     if (!row) {
       throw new Error("Not found");
     }
     return row;
+  }
+
+  async deletePlan({ userId, workspaceId, planId }: DeletePlanParams) {
+    await workspacesService.assertWorkspaceAccess(userId, workspaceId);
+    const plans = this.getContentPlanDelegate();
+    const row = await plans.findFirst({
+      where: { id: planId, workspaceId },
+      select: { id: true },
+    });
+    if (!row) throw new Error("Not found");
+    await plans.delete({ where: { id: planId } });
+    return { id: planId };
+  }
+
+  async updatePlanStatus({
+    userId,
+    workspaceId,
+    planId,
+    input,
+  }: UpdatePlanStatusParams) {
+    await workspacesService.assertWorkspaceAccess(userId, workspaceId);
+    const plans = this.getContentPlanDelegate();
+    const dbStatus = this.mapStatusUpdateToDbStatus(input.status);
+    const row = await plans.findFirst({
+      where: { id: planId, workspaceId },
+      select: { id: true },
+    });
+    if (!row) {
+      throw new Error("Not found");
+    }
+    return plans.update({
+      where: { id: planId },
+      data: { status: dbStatus },
+    });
+  }
+
+  async updatePlanManual({
+    userId,
+    workspaceId,
+    planId,
+    input,
+  }: UpdatePlanManualParams) {
+    await workspacesService.assertWorkspaceAccess(userId, workspaceId);
+    const plans = this.getContentPlanDelegate();
+    const row = await plans.findFirst({
+      where: { id: planId, workspaceId },
+      include: {
+        runs: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: { id: true, final: true, strategy: true, intake: true },
+        },
+      },
+    });
+    if (!row) {
+      throw new Error("Not found");
+    }
+
+    const latestRun = Array.isArray(row.runs) && row.runs.length > 0 ? row.runs[0] : null;
+    const nextPosts = input.posts.map((post, index) => {
+      const trimmedTitle = post.title.trim();
+      return {
+        ...post,
+        title: trimmedTitle || `Post ${index + 1}`,
+        type: post.type,
+        angle: post.angle?.trim() || "",
+        goal: post.goal?.trim() || "",
+        hook: post.hook?.trim() || "",
+        cta: post.cta?.trim() || "",
+        why_this_format: post.why_this_format?.trim() || "",
+      };
+    });
+
+    await prisma.$transaction(async (tx) => {
+      await (tx as any).contentPlan.update({
+        where: { id: planId },
+        data: {
+          topic: input.topic,
+          goal: input.goal,
+          postCount: nextPosts.length,
+        },
+      });
+
+      if (latestRun?.id) {
+        const finalRoot =
+          latestRun.final && typeof latestRun.final === "object"
+            ? ({ ...(latestRun.final as Record<string, unknown>) } as Record<string, unknown>)
+            : ({} as Record<string, unknown>);
+        const currentPostsRoot =
+          finalRoot.posts && typeof finalRoot.posts === "object" && !Array.isArray(finalRoot.posts)
+            ? ({ ...(finalRoot.posts as Record<string, unknown>) } as Record<string, unknown>)
+            : ({} as Record<string, unknown>);
+        finalRoot.posts = {
+          ...currentPostsRoot,
+          posts: nextPosts,
+        };
+        const intakeRoot =
+          latestRun.intake && typeof latestRun.intake === "object"
+            ? ({ ...(latestRun.intake as Record<string, unknown>) } as Record<string, unknown>)
+            : ({} as Record<string, unknown>);
+        const currentKb =
+          intakeRoot.knowledgeBase &&
+          typeof intakeRoot.knowledgeBase === "object" &&
+          !Array.isArray(intakeRoot.knowledgeBase)
+            ? ({ ...(intakeRoot.knowledgeBase as Record<string, unknown>) } as Record<string, unknown>)
+            : ({} as Record<string, unknown>);
+        if (input.knowledgeBase !== undefined) {
+          intakeRoot.knowledgeBase = {
+            ...currentKb,
+            ...(input.knowledgeBase.notes !== undefined
+              ? { notes: input.knowledgeBase.notes }
+              : {}),
+            ...(input.knowledgeBase.links !== undefined
+              ? { links: input.knowledgeBase.links }
+              : {}),
+            ...(input.knowledgeBase.assetIds !== undefined
+              ? { assetIds: input.knowledgeBase.assetIds }
+              : {}),
+          };
+        }
+
+        await (tx as any).contentPlanRun.update({
+          where: { id: latestRun.id },
+          data: {
+            final: finalRoot,
+            strategy:
+              input.strategy === undefined
+                ? latestRun.strategy ?? null
+                : input.strategy,
+            intake: intakeRoot,
+          },
+        });
+      }
+
+      await (tx as any).contentPlanItem.deleteMany({ where: { planId } });
+      await (tx as any).contentPlanItem.createMany({
+        data: nextPosts.map((post, index) => ({
+          planId,
+          runId: latestRun?.id ?? null,
+          sequence: index,
+          title: post.title.slice(0, 500),
+          type: this.mapManualTypeToPlanItemType(post.type),
+          description: (post.angle || post.hook || post.title).slice(0, 8000),
+          status: "IDEA",
+        })),
+      });
+    });
+
+    return plans.findFirst({
+      where: { id: planId, workspaceId },
+      include: {
+        items: {
+          orderBy: { sequence: "asc" },
+        },
+        runs: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: {
+            id: true,
+            status: true,
+            strategy: true,
+            final: true,
+            intake: true,
+            errorMessage: true,
+            createdAt: true,
+          },
+        },
+      },
+    });
   }
 
   async createRun({ userId, workspaceId, planId, input }: CreateRunParams) {
@@ -408,6 +755,7 @@ export class ContentPlanningService {
   }
 
   async streamCreateAndRun(
+    req: Request,
     res: Response,
     userId: string,
     workspaceId: string,
@@ -458,6 +806,8 @@ export class ContentPlanningService {
       });
     }, 2000);
 
+    const detachDisconnectRelease = this.attachRunReleaseOnHttpClose(req, workspaceId, run.id);
+
     try {
       send({
         type: "run_started",
@@ -466,6 +816,34 @@ export class ContentPlanningService {
       });
 
       const postCount = Number((input.intake as Record<string, unknown>).postCount) || 3;
+      const intakeObj = (input.intake as Record<string, unknown>) ?? {};
+      const goalStatement = String(
+        intakeObj.goalStatement ||
+          `Plan ${postCount} high-quality LinkedIn content ideas for ${String(intakeObj.topic || "the provided topic")}.`
+      );
+      const successCriteria = {
+        requestedPosts: postCount,
+        citationRequired: true,
+        qualityFloor: 40,
+      };
+      const audiencePriority = Array.isArray(intakeObj.audiences)
+        ? (intakeObj.audiences as unknown[]).map((x) => String(x)).slice(0, 8)
+        : [];
+      const constraints = {
+        postCount,
+        goal: String(intakeObj.goal || ""),
+        tone: String((intakeObj as any).tone || ""),
+        formats: Array.isArray((intakeObj as any).formats)
+          ? ((intakeObj as any).formats as unknown[]).map((x) => String(x)).slice(0, 8)
+          : [],
+      };
+      const intakeForAgent = {
+        ...intakeObj,
+        goalStatement,
+        successCriteria,
+        audiencePriority,
+        constraints,
+      } as Record<string, unknown>;
 
       send({
         type: "agent_step",
@@ -522,441 +900,27 @@ export class ContentPlanningService {
         assumptions: [],
       });
 
-      const kb = input.intake.knowledgeBase ?? {};
-      const notes = Array.isArray(kb.notes)
-        ? kb.notes
-            .map((x) => x.trim())
-            .filter(Boolean)
-            .slice(0, config.contentPlanning.maxNotesPerRun)
-        : [];
-      const links = Array.isArray(kb.links)
-        ? kb.links
-            .map((x) => x.trim())
-            .filter(Boolean)
-            .slice(0, config.contentPlanning.maxLinksPerRun)
-        : [];
-      const assetIds = Array.isArray(kb.assetIds)
-        ? kb.assetIds
-            .map((x) => x.trim())
-            .filter(Boolean)
-            .slice(0, config.contentPlanning.maxAssetsPerRun)
-        : [];
-
-      const knowledgeDocuments = this.getKnowledgeDocumentDelegate();
-      const uploads = this.getWorkspaceUploadAssetDelegate();
-
-      let noteDocs = 0;
-      let linkDocs = 0;
-      let assetDocs = 0;
-      let failedLinks = 0;
-      let assetParsed = 0;
-      let assetUnsupported = 0;
-      let assetFailed = 0;
-      let ingestedChars = 0;
-
-      const createdDocuments: Array<{ id: string; rawText: string | null }> = [];
-
-      for (const note of notes) {
-        const created = await knowledgeDocuments.create({
-          data: {
-            planId,
-            workspaceId,
-            sourceType: "NOTE",
-            sourceLabel: "Note",
-            rawText: note,
-            metadataJson: {
-              source: "intake.knowledgeBase.notes",
-              length: note.length,
-            },
-          },
-        });
-        createdDocuments.push({
-          id: created.id as string,
-          rawText: note,
-        });
-        ingestedChars += note.length;
-        noteDocs += 1;
-      }
-      if (noteDocs > 0) {
-        send({
-          type: "agent_metric",
-          ...runBase,
-          timestamp: this.nowIso(),
-          agent: "ingestion",
-          metricKey: "notes_ingested",
-          metricValue: noteDocs,
-        });
-      }
-
-      for (const link of links) {
-        try {
-          const extracted = await fetchLinkContentWithRetry(link, 2);
-          const created = await knowledgeDocuments.create({
-            data: {
-              planId,
-              workspaceId,
-              sourceType: "LINK",
-              sourceLabel: extracted.title ?? link.slice(0, 240),
-              sourceUrl: link,
-              rawText: extracted.text,
-              metadataJson: {
-                source: "intake.knowledgeBase.links",
-                extractedChars: extracted.text.length,
-              },
-            },
-          });
-          createdDocuments.push({
-            id: created.id as string,
-            rawText: extracted.text,
-          });
-          ingestedChars += extracted.text.length;
-          linkDocs += 1;
-        } catch {
-          const created = await knowledgeDocuments.create({
-            data: {
-              planId,
-              workspaceId,
-              sourceType: "LINK",
-              sourceLabel: link.slice(0, 240),
-              sourceUrl: link,
-              rawText: null,
-              metadataJson: {
-                source: "intake.knowledgeBase.links",
-                extractionStatus: "failed",
-              },
-            },
-          });
-          createdDocuments.push({
-            id: created.id as string,
-            rawText: null,
-          });
-          failedLinks += 1;
-        }
-      }
-      if (linkDocs > 0) {
-        send({
-          type: "agent_metric",
-          ...runBase,
-          timestamp: this.nowIso(),
-          agent: "ingestion",
-          metricKey: "links_ingested",
-          metricValue: linkDocs,
-        });
-      }
-      if (failedLinks > 0) {
-        send({
-          type: "agent_metric",
-          ...runBase,
-          timestamp: this.nowIso(),
-          agent: "ingestion",
-          metricKey: "links_failed",
-          metricValue: failedLinks,
-        });
-      }
-
-      if (assetIds.length > 0) {
-        const rows = await uploads.findMany({
-          where: {
-            workspaceId,
-            id: { in: assetIds },
-          },
-          select: {
-            id: true,
-            url: true,
-            mimeType: true,
-            sizeBytes: true,
-          },
-        });
-        for (const asset of rows) {
-          const extraction = await extractAssetText(asset.url, asset.mimeType);
-          const created = await knowledgeDocuments.create({
-            data: {
-              planId,
-              workspaceId,
-              sourceType: "FILE",
-              sourceLabel: asset.url,
-              assetId: asset.id,
-              rawText: extraction.text ?? null,
-              metadataJson: {
-                source: "intake.knowledgeBase.assetIds",
-                mimeType: asset.mimeType,
-                sizeBytes: asset.sizeBytes,
-                extractionStatus: extraction.status,
-                parser: extraction.parser,
-                extractionReason: extraction.reason ?? null,
-              },
-            },
-          });
-          createdDocuments.push({
-            id: created.id as string,
-            rawText: extraction.text ?? null,
-          });
-          if (extraction.text) {
-            ingestedChars += extraction.text.length;
-          }
-          assetDocs += 1;
-          if (extraction.status === "parsed") {
-            assetParsed += 1;
-          } else if (extraction.status === "unsupported") {
-            assetUnsupported += 1;
-          } else {
-            assetFailed += 1;
-          }
-        }
-        send({
-          type: "agent_metric",
-          ...runBase,
-          timestamp: this.nowIso(),
-          agent: "ingestion",
-          metricKey: "assets_attached",
-          metricValue: assetDocs,
-        });
-        send({
-          type: "agent_metric",
-          ...runBase,
-          timestamp: this.nowIso(),
-          agent: "ingestion",
-          metricKey: "assets_parsed",
-          metricValue: assetParsed,
-        });
-        send({
-          type: "agent_metric",
-          ...runBase,
-          timestamp: this.nowIso(),
-          agent: "ingestion",
-          metricKey: "assets_unsupported",
-          metricValue: assetUnsupported,
-        });
-        if (assetFailed > 0) {
-          send({
-            type: "agent_metric",
-            ...runBase,
-            timestamp: this.nowIso(),
-            agent: "ingestion",
-            metricKey: "assets_failed",
-            metricValue: assetFailed,
-          });
-        }
-      }
-
-      const docsFound = noteDocs + linkDocs + assetDocs;
-      if (ingestedChars > config.contentPlanning.maxIngestedCharsPerRun) {
-        throw new Error(
-          `Run exceeds max ingested chars (${config.contentPlanning.maxIngestedCharsPerRun})`
-        );
-      }
-      send({
-        type: "agent_metric",
-        ...runBase,
-        timestamp: this.nowIso(),
-        agent: "ingestion",
-        metricKey: "documents_found",
-        metricValue: docsFound,
+      const ingestStats = await ingestPlanKnowledgeFromIntake({
+        workspaceId,
+        planId,
+        runId: run.id,
+        runBase,
+        knowledgeBase: input.intake.knowledgeBase,
+        nowIso: () => this.nowIso(),
+        send,
       });
-      send({
-        type: "agent_metric",
-        ...runBase,
-        timestamp: this.nowIso(),
-        agent: "ingestion",
-        metricKey: "ingested_chars",
-        metricValue: ingestedChars,
-      });
-      send({
-        type: "agent_step",
-        ...runBase,
-        timestamp: this.nowIso(),
-        agent: "ingestion",
-        label: "Collecting and converting plan knowledge sources",
-        status: "completed",
-      });
-
-      send({
-        type: "agent_step",
-        ...runBase,
-        timestamp: this.nowIso(),
-        agent: "chunker",
-        label: "Chunking source content into retrieval units",
-        status: "running",
-      });
-      send({
-        type: "agent_reasoning_summary",
-        ...runBase,
-        timestamp: this.nowIso(),
-        agent: "chunker",
-        summary:
-          "Chunking transforms long documents into focused retrieval units for better semantic search quality.",
-        confidence: "high",
-        assumptions: [],
-      });
-
-      const knowledgeChunks = this.getKnowledgeChunkDelegate();
-      const chunkRows: Array<{
-        documentId: string;
-        chunkIndex: number;
-        text: string;
-        tokenCount: number;
-        chunkingStrategy: string;
-      }> = [];
-      for (const doc of createdDocuments) {
-        const raw = doc.rawText?.trim();
-        if (!raw) continue;
-        const chunksForDoc = chunkTextSemanticAware(raw, 800, 100);
-        chunksForDoc.forEach((c, idx) => {
-          chunkRows.push({
-            documentId: doc.id,
-            chunkIndex: idx,
-            text: c.text,
-            tokenCount: estimateTokenCount(c.text),
-            chunkingStrategy: c.strategy,
-          });
-        });
-      }
-      if (chunkRows.length > config.contentPlanning.maxChunksPerRun) {
-        throw new Error(
-          `Run exceeds max chunks (${config.contentPlanning.maxChunksPerRun})`
-        );
-      }
-      const totalEmbeddingTokens = chunkRows.reduce(
-        (sum, row) => sum + row.tokenCount,
-        0
-      );
-      if (totalEmbeddingTokens > config.contentPlanning.maxEmbeddingTokensPerRun) {
-        throw new Error(
-          `Run exceeds max embedding tokens (${config.contentPlanning.maxEmbeddingTokensPerRun})`
-        );
-      }
-
-      send({
-        type: "agent_metric",
-        ...runBase,
-        timestamp: this.nowIso(),
-        agent: "chunker",
-        metricKey: "chunks_created",
-        metricValue: chunkRows.length,
-      });
-      send({
-        type: "agent_metric",
-        ...runBase,
-        timestamp: this.nowIso(),
-        agent: "chunker",
-        metricKey: "embedding_tokens_total",
-        metricValue: totalEmbeddingTokens,
-      });
-      send({
-        type: "agent_step",
-        ...runBase,
-        timestamp: this.nowIso(),
-        agent: "chunker",
-        label: "Chunking source content into retrieval units",
-        status: "completed",
-      });
-
-      send({
-        type: "agent_step",
-        ...runBase,
-        timestamp: this.nowIso(),
-        agent: "embedding",
-        label: "Generating OpenAI embeddings for chunks",
-        status: "running",
-      });
-      send({
-        type: "agent_reasoning_summary",
-        ...runBase,
-        timestamp: this.nowIso(),
-        agent: "embedding",
-        summary:
-          "Embedding each chunk enables semantic retrieval aligned to user intent and plan context.",
-        confidence: "high",
-        assumptions: [],
-      });
-
-      let embeddingSuccess = 0;
-      let embeddingFailed = 0;
-      const batchSize = 32;
-      const embeddingModel = config.openai.embeddingModel;
-      for (let i = 0; i < chunkRows.length; i += batchSize) {
-        const batch = chunkRows.slice(i, i + batchSize);
-        try {
-          const vectors = await embedTextsWithRetry(batch.map((x) => x.text), 2);
-          for (let j = 0; j < batch.length; j += 1) {
-            const row = batch[j]!;
-            const embedding = vectors[j] ?? null;
-            await knowledgeChunks.create({
-              data: {
-                planId,
-                workspaceId,
-                documentId: row.documentId,
-                chunkIndex: row.chunkIndex,
-                text: row.text,
-                tokenCount: row.tokenCount,
-                embedding: embedding as unknown as object,
-                embeddingModel,
-                embeddingDim: Array.isArray(embedding) ? embedding.length : null,
-                embeddingVersion: "v1",
-                metadataJson: {
-                  source: "b4_chunk_embed",
-                  chunkingStrategy: row.chunkingStrategy,
-                },
-              },
-            });
-            if (embedding) {
-              embeddingSuccess += 1;
-            } else {
-              embeddingFailed += 1;
-            }
-          }
-        } catch {
-          for (const row of batch) {
-            await knowledgeChunks.create({
-              data: {
-                planId,
-                workspaceId,
-                documentId: row.documentId,
-                chunkIndex: row.chunkIndex,
-                text: row.text,
-                tokenCount: row.tokenCount,
-                embedding: null,
-                embeddingModel,
-                embeddingDim: null,
-                embeddingVersion: "v1",
-                metadataJson: {
-                  source: "b4_chunk_embed",
-                  embeddingStatus: "failed",
-                  chunkingStrategy: row.chunkingStrategy,
-                },
-              },
-            });
-            embeddingFailed += 1;
-          }
-        }
-      }
-
-      send({
-        type: "agent_metric",
-        ...runBase,
-        timestamp: this.nowIso(),
-        agent: "embedding",
-        metricKey: "embedding_success",
-        metricValue: embeddingSuccess,
-      });
-      if (embeddingFailed > 0) {
-        send({
-          type: "agent_metric",
-          ...runBase,
-          timestamp: this.nowIso(),
-          agent: "embedding",
-          metricKey: "embedding_failed",
-          metricValue: embeddingFailed,
-        });
-      }
-      send({
-        type: "agent_step",
-        ...runBase,
-        timestamp: this.nowIso(),
-        agent: "embedding",
-        label: "Generating OpenAI embeddings for chunks",
-        status: "completed",
-      });
+      const chunkRowsLength = ingestStats.chunkRowsLength;
+      const embeddingSuccess = ingestStats.embeddingSuccess;
+      const embeddingFailed = ingestStats.embeddingFailed;
+      const docsFound = ingestStats.docsFound;
+      const noteDocs = ingestStats.noteDocs;
+      const linkDocs = ingestStats.linkDocs;
+      const assetDocs = ingestStats.assetDocs;
+      const failedLinks = ingestStats.failedLinks;
+      const assetParsed = ingestStats.assetParsed;
+      const assetUnsupported = ingestStats.assetUnsupported;
+      const assetFailed = ingestStats.assetFailed;
+      const embeddingModel = ingestStats.embeddingModel;
 
       send({
         type: "agent_step",
@@ -1025,7 +989,7 @@ export class ContentPlanningService {
 
       const queuePressure = await getContentPlanQueuePressure();
       const degradedMode =
-        chunkRows.length > 1200 ||
+        chunkRowsLength > 1200 ||
         embeddingFailed > Math.max(10, embeddingSuccess * 0.3) ||
         queuePressure.pressureScore >=
           config.contentPlanning.queuePressureDegradedThreshold;
@@ -1121,6 +1085,7 @@ export class ContentPlanningService {
         current.selectedHits += 1;
         documentQuality.set(docId, current);
       }
+      const knowledgeDocuments = this.getKnowledgeDocumentDelegate();
       await Promise.all(
         Array.from(documentQuality.entries()).map(async ([documentId, q]) => {
           const previous = await knowledgeDocuments.findMany({
@@ -1147,32 +1112,48 @@ export class ContentPlanningService {
         })
       );
 
-      const graphNodeMeta: Record<
-        "strategy" | "planner" | "critic" | "finalizer",
-        { agent: string; label: string; reasoning: string }
-      > = {
+      const graphNodeMeta: Record<string, { agent: string; label: string; reasoning: string }> = {
         strategy: {
-          agent: "strategist",
-          label: "Building high-level content strategy",
+          agent: "planner_orchestrator",
+          label: "Reasoning over evidence and calling planning tools",
           reasoning:
-            "Strategy aligns content pillars and audience intents before generating concrete post ideas.",
+            "Single planner agent explores evidence, closes gaps, and prepares blueprint-level planning outputs.",
         },
         planner: {
-          agent: "planner",
-          label: "Drafting post plan items",
+          agent: "planner_orchestrator",
+          label: "Reasoning over evidence and calling planning tools",
           reasoning:
-            "Planner creates sequenced post ideas mapped to strategy pillars and cited evidence.",
+            "Single planner agent explores evidence, closes gaps, and prepares blueprint-level planning outputs.",
         },
         critic: {
-          agent: "critic",
-          label: "Reviewing quality, duplication, and evidence support",
+          agent: "finalizer_guard",
+          label: "Applying quality guardrails before persistence",
           reasoning:
-            "Critic enforces non-duplication and removes weakly supported ideas before final output.",
+            "Finalizer guard enforces uniqueness, citation coverage, and quality thresholds before writing results.",
         },
         finalizer: {
-          agent: "finalizer",
-          label: "Finalizing plan artifacts and persisting items",
-          reasoning: "Finalizer prepares graph outputs for persistence-safe storage.",
+          agent: "finalizer_guard",
+          label: "Applying quality guardrails before persistence",
+          reasoning:
+            "Finalizer guard enforces uniqueness, citation coverage, and quality thresholds before writing results.",
+        },
+        planner_orchestrator: {
+          agent: "planner_orchestrator",
+          label: "Reasoning over evidence and calling planning tools",
+          reasoning:
+            "Single planner agent explores evidence, closes gaps, and prepares blueprint-level planning outputs.",
+        },
+        readingDebtReminderNode: {
+          agent: "planner_orchestrator",
+          label: "Continuing truncated document reads",
+          reasoning:
+            "Ensures readDocumentTool continuation until truncated=false before finalizing the plan artifact.",
+        },
+        finalizer_guard: {
+          agent: "finalizer_guard",
+          label: "Applying quality guardrails before persistence",
+          reasoning:
+            "Finalizer guard enforces uniqueness, citation coverage, and quality thresholds before writing results.",
         },
       };
 
@@ -1202,9 +1183,9 @@ export class ContentPlanningService {
             runId: run.id,
             workspaceId,
             planId,
-            promptId: "content-planning-supervisor",
-            promptVersion: "v1.0.0",
-            promptHash: "content-planning-supervisor-v1.0.0",
+            promptId: "content-planning-primary-planner",
+            promptVersion: "v5.2.0",
+            promptHash: "content-planning-primary-planner-v5.2.0",
           },
         });
       }
@@ -1222,15 +1203,8 @@ export class ContentPlanningService {
         });
       }
 
-      const graphResult = await executeAutonomousPlanningGraph({
-        workspaceId,
-        planId,
-        runId: run.id,
-        intake: input.intake as Record<string, unknown>,
-        evidence: topEvidence,
-        targetCount: postCount,
-        hooks: {
-          onNodeStart: async (node) => {
+      const graphHooks = {
+          onNodeStart: async (node: string) => {
             const meta = graphNodeMeta[node];
             stepStartedAt.set(node, Date.now());
             await stepLogs.create({
@@ -1263,7 +1237,7 @@ export class ContentPlanningService {
               assumptions: [],
             });
           },
-          onNodeComplete: async (node) => {
+          onNodeComplete: async (node: string) => {
             const meta = graphNodeMeta[node];
             const started = stepStartedAt.get(node);
             const latencyMs =
@@ -1290,7 +1264,7 @@ export class ContentPlanningService {
               status: "completed",
             });
           },
-          onNodeError: async (node, error) => {
+          onNodeError: async (node: string, error: unknown) => {
             const meta = graphNodeMeta[node];
             const started = stepStartedAt.get(node);
             const latencyMs =
@@ -1311,13 +1285,81 @@ export class ContentPlanningService {
               },
             });
           },
-          onToolEvent: async (event) => {
+          onSupervisorDecision: async ({ decision }: { decision: any }) => {
+            send({
+              type: "router_decision",
+              ...runBase,
+              timestamp: this.nowIso(),
+              decisionIntent: decision.decisionIntent || decision.reason,
+              nextAction: decision.nextAction,
+              targetName: decision.targetName,
+              confidence: decision.reasoningState.confidence,
+            });
+          },
+          onGraphStream: async (event: any) => {
+            const payloadPreview = (() => {
+              try {
+                const s =
+                  typeof event.chunk === "string" ? event.chunk : JSON.stringify(event.chunk);
+                return s.length > 1200 ? `${s.slice(0, 1200)}...[truncated]` : s;
+              } catch {
+                return String(event.chunk).slice(0, 1200);
+              }
+            })();
+            send({
+              type: "graph_stream",
+              ...runBase,
+              timestamp: this.nowIso(),
+              mode:
+                event.mode === "updates" ||
+                event.mode === "messages" ||
+                event.mode === "tools" ||
+                event.mode === "debug" ||
+                event.mode === "values" ||
+                event.mode === "custom"
+                  ? event.mode
+                  : "unknown",
+              payloadPreview,
+            });
+            const semanticTag = (() => {
+              if (payloadPreview.includes("goalContract") || payloadPreview.includes("goalStatement")) {
+                return "goal_understanding";
+              }
+              if (payloadPreview.includes("getDocumentStatsTool") || payloadPreview.includes("listDocumentPagesTool")) {
+                return "document_indexed";
+              }
+              if (payloadPreview.includes("readDocumentSectionsTool")) return "section_read";
+              if (payloadPreview.includes("readDocumentTool")) return "full_read_triggered";
+              if (payloadPreview.includes("findCoverageGapsTool")) return "coverage_gap_identified";
+              if (payloadPreview.includes("queryPlanKnowledgeTool")) return "retrieval_fallback_used";
+              return "";
+            })();
+            if (semanticTag) {
+              send({
+                type: "agent_reasoning_summary",
+                ...runBase,
+                timestamp: this.nowIso(),
+                agent: "planner_orchestrator",
+                summary: semanticTag,
+                confidence: "high",
+                assumptions: [],
+              });
+            }
+          },
+          onToolEvent: async (event: any) => {
             const meta = graphNodeMeta[event.node];
             send({
               type: "policy_check",
               ...runBase,
               timestamp: this.nowIso(),
-              status: event.status === "failed" ? "blocked" : "approved",
+              status:
+                event.status === "failed"
+                  ? "blocked"
+                  : event.status === "running"
+                  ? "running"
+                  : event.status === "completed"
+                  ? "completed"
+                  : "approved",
               stage: event.node,
               actionType: "TOOL_CALL",
               targetName: event.toolName,
@@ -1367,13 +1409,35 @@ export class ContentPlanningService {
               errorMessage: event.errorMessage,
             });
           },
-        },
+        };
+
+      const graphResult = await executeAutonomousPlanningGraph({
+        workspaceId,
+        planId,
+        runId: run.id,
+        threadId: `${workspaceId}:${planId}:${run.id}`,
+        intake: intakeForAgent,
+        evidence: topEvidence,
+        targetCount: postCount,
+        hooks: graphHooks,
       });
 
       const strategy = graphResult.strategy;
       const draftedItems = graphResult.draftedItems;
       const critic = graphResult.critic;
       const finalizedItems = graphResult.finalItems;
+      const planningArtifact = graphResult.planningArtifact ?? {};
+      const finalizationSource = graphResult.finalizationSource ?? "planner";
+      const noProgressTurns = Number(graphResult.convergenceSignals?.noProgressTurns ?? 0);
+      const truncatedPendingEnd = Number(
+        graphResult.convergenceSignals?.documentReadTruncatedPendingEnd ?? 0
+      );
+      const readingDebtReminders = Number(
+        graphResult.convergenceSignals?.readingDebtRemindersUsed ?? 0
+      );
+      const readingDebtForceCleared = Boolean(
+        graphResult.convergenceSignals?.readingDebtForceCleared
+      );
       const quality = evaluatePlanQuality({
         items: finalizedItems,
         topic: String((input.intake as any)?.topic ?? ""),
@@ -1392,23 +1456,12 @@ export class ContentPlanningService {
           })),
         });
       }
-      for (const d of graphResult.supervisorTrace) {
-        send({
-          type: "router_decision",
-          ...runBase,
-          timestamp: this.nowIso(),
-          decisionIntent: d.decisionIntent || d.reason,
-          nextAction: d.nextAction,
-          targetName: d.targetName,
-          confidence: d.reasoningState.confidence,
-        });
-      }
 
       send({
         type: "agent_metric",
         ...runBase,
         timestamp: this.nowIso(),
-        agent: "strategist",
+        agent: "planner_orchestrator",
         metricKey: "content_pillars",
         metricValue: strategy.contentPillars.length,
       });
@@ -1416,7 +1469,7 @@ export class ContentPlanningService {
         type: "agent_metric",
         ...runBase,
         timestamp: this.nowIso(),
-        agent: "planner",
+        agent: "planner_orchestrator",
         metricKey: "posts_generated",
         metricValue: draftedItems.length,
       });
@@ -1424,9 +1477,49 @@ export class ContentPlanningService {
         type: "agent_metric",
         ...runBase,
         timestamp: this.nowIso(),
-        agent: "critic",
+        agent: "planner_orchestrator",
         metricKey: "posts_after_review",
         metricValue: finalizedItems.length,
+      });
+      send({
+        type: "agent_metric",
+        ...runBase,
+        timestamp: this.nowIso(),
+        agent: "planner_orchestrator",
+        metricKey: "fallback_finalize_used",
+        metricValue: finalizationSource === "fallback" ? 1 : 0,
+      });
+      send({
+        type: "agent_metric",
+        ...runBase,
+        timestamp: this.nowIso(),
+        agent: "planner_orchestrator",
+        metricKey: "stall_no_progress_turns",
+        metricValue: noProgressTurns,
+      });
+      send({
+        type: "agent_metric",
+        ...runBase,
+        timestamp: this.nowIso(),
+        agent: "planner_orchestrator",
+        metricKey: "document_read_truncated_pending_end",
+        metricValue: truncatedPendingEnd,
+      });
+      send({
+        type: "agent_metric",
+        ...runBase,
+        timestamp: this.nowIso(),
+        agent: "planner_orchestrator",
+        metricKey: "reading_debt_reminders_used",
+        metricValue: readingDebtReminders,
+      });
+      send({
+        type: "agent_metric",
+        ...runBase,
+        timestamp: this.nowIso(),
+        agent: "planner_orchestrator",
+        metricKey: "reading_debt_force_cleared",
+        metricValue: readingDebtForceCleared ? 1 : 0,
       });
 
       const planItems = this.getContentPlanItemDelegate();
@@ -1456,7 +1549,7 @@ export class ContentPlanningService {
         type: "agent_step",
         ...runBase,
         timestamp: this.nowIso(),
-        agent: "finalizer",
+        agent: "planner_orchestrator",
         label: "Finalizing plan artifacts and persisting items",
         status: "completed",
       });
@@ -1465,7 +1558,7 @@ export class ContentPlanningService {
         summary: `Generated ${finalizedItems.length} curated posts from ${selected.length} ranked evidence chunks via LangGraph orchestration.`,
         postCount,
         documents: docsFound,
-        chunks: chunkRows.length,
+        chunks: chunkRowsLength,
         embeddingSuccess,
         embeddingFailed,
         retrieval: {
@@ -1476,7 +1569,22 @@ export class ContentPlanningService {
         strategy,
         criticSummary: critic.summary,
         items: finalizedItems,
+        contentPillarsBreakdown:
+          (planningArtifact as Record<string, unknown>).contentPillarsBreakdown ?? [],
+        contentGoalsMapping:
+          (planningArtifact as Record<string, unknown>).contentGoalsMapping ?? [],
+        postBlueprints:
+          (planningArtifact as Record<string, unknown>).primaryPosts ?? [],
+        optionalCandidates:
+          (planningArtifact as Record<string, unknown>).optionalCandidates ?? [],
         quality,
+        finalization: {
+          source: finalizationSource,
+          noProgressTurns,
+          documentReadTruncatedPendingEnd: truncatedPendingEnd,
+          readingDebtRemindersUsed: readingDebtReminders,
+          readingDebtForceCleared,
+        },
         supervisorTrace: graphResult.supervisorTrace,
         executionPolicy,
         ingestion: {
@@ -1506,7 +1614,7 @@ export class ContentPlanningService {
               assetsFailed: assetFailed,
             },
             chunking: {
-              chunksCreated: chunkRows.length,
+              chunksCreated: chunkRowsLength,
               embeddingSuccess,
               embeddingFailed,
               embeddingModel,
@@ -1540,7 +1648,7 @@ export class ContentPlanningService {
         planId,
         postCount,
         docsFound,
-        chunksCreated: chunkRows.length,
+        chunksCreated: chunkRowsLength,
         embeddingSuccess,
         embeddingFailed,
         retrievalTopK: selected.length,
@@ -1568,9 +1676,375 @@ export class ContentPlanningService {
         message: message.slice(0, 400),
       });
     } finally {
+      detachDisconnectRelease();
       clearInterval(heartbeat);
       res.end();
     }
+  }
+
+  /**
+   * SSE: LangGraph agent2 orchestrator (DIA → LLM route → strategy → LLM route → content).
+   * By default runs plan knowledge ingestion (same as `/runs/stream`) so retrieval has embeddings; disable with
+   * `agent2.includeKnowledgeIngestion: false`.
+   */
+  async streamAgent2OrchestratorRun(
+    req: Request,
+    res: Response,
+    userId: string,
+    workspaceId: string,
+    planId: string,
+    input: CreateContentPlanRunInput
+  ): Promise<void> {
+    await workspacesService.assertWorkspaceAccess(userId, workspaceId);
+    await this.assertWorkspaceRunCapacity(workspaceId);
+    const plans = this.getContentPlanDelegate();
+    const plan = await plans.findFirst({
+      where: { id: planId, workspaceId },
+      select: { id: true, topic: true, goal: true, postCount: true },
+    });
+    if (!plan) {
+      throw new Error("Not found");
+    }
+
+    res.status(200);
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
+
+    const runs = this.getContentPlanRunDelegate();
+    const run = await runs.create({
+      data: {
+        planId,
+        workspaceId,
+        userId,
+        idempotencyKey: input.idempotencyKey ?? null,
+        status: "RUNNING",
+        intake: input.intake as object,
+      },
+    });
+
+    const send = (payload: ContentPlanningStreamEvent) => this.writeSse(res, payload);
+    const runBase = { runId: run.id, workspaceId, planId };
+    const heartbeat = setInterval(() => {
+      send({
+        type: "heartbeat",
+        ...runBase,
+        timestamp: this.nowIso(),
+        status: "running",
+      });
+    }, 2000);
+
+    const detachDisconnectRelease = this.attachRunReleaseOnHttpClose(req, workspaceId, run.id);
+
+    try {
+      send({ type: "run_started", ...runBase, timestamp: this.nowIso() });
+
+      send({
+        type: "workflow_start",
+        ...runBase,
+        timestamp: this.nowIso(),
+        workflow: "agent2_orchestrator",
+      });
+
+      const includeKnowledgeIngestion =
+        input.agent2?.includeKnowledgeIngestion !== false;
+      if (includeKnowledgeIngestion) {
+        send({
+          type: "agent_step",
+          ...runBase,
+          timestamp: this.nowIso(),
+          agent: "ingestion",
+          label: "Collecting and converting plan knowledge sources",
+          status: "running",
+        });
+        send({
+          type: "agent_reasoning_summary",
+          ...runBase,
+          timestamp: this.nowIso(),
+          agent: "ingestion",
+          summary:
+            "Plan quality depends on source quality, so we extract notes, links, and attachments before strategy.",
+          confidence: "high",
+          assumptions: [],
+        });
+        await ingestPlanKnowledgeFromIntake({
+          workspaceId,
+          planId,
+          runId: run.id,
+          runBase,
+          knowledgeBase: input.intake.knowledgeBase,
+          nowIso: () => this.nowIso(),
+          send,
+        });
+      }
+
+      const intakeObj = (input.intake as Record<string, unknown>) ?? {};
+      const kb = (intakeObj.knowledgeBase as Record<string, unknown>) ?? {};
+      const notesList = Array.isArray(kb.notes)
+        ? (kb.notes as unknown[]).map((x) => String(x).trim()).filter(Boolean)
+        : [];
+      const notes = notesList.join("\n\n");
+      const urls = Array.isArray(kb.links)
+        ? (kb.links as unknown[]).map((x) => String(x).trim()).filter(Boolean)
+        : [];
+      const uploadedFileIds = Array.isArray(kb.assetIds)
+        ? (kb.assetIds as unknown[]).map((x) => String(x).trim()).filter(Boolean)
+        : [];
+
+      const postCount =
+        Number(intakeObj.postCount) > 0 ? Number(intakeObj.postCount) : plan.postCount;
+      const audienceList = Array.isArray(intakeObj.audiences)
+        ? (intakeObj.audiences as unknown[]).map((x) => String(x)).filter(Boolean)
+        : [];
+      const audienceStr =
+        audienceList.length > 0
+          ? audienceList.join(", ")
+          : String(intakeObj.audienceNotes || "").slice(0, 2000) || plan.goal;
+
+      const initial = buildInitialOrchestratorState({
+        workspaceId,
+        planId,
+        userInput: {
+          topic: plan.topic,
+          goal: plan.goal,
+          audience: audienceStr,
+          postCount,
+        },
+        intake: {
+          topic: plan.topic,
+          goal: plan.goal,
+          notes,
+          urls,
+          uploadedFileIds,
+        },
+        scorerTopPercent: 0.35,
+      });
+
+      const app = compileContentPlanningOrchestrator(undefined, {});
+
+      send({
+        type: "agent_step",
+        ...runBase,
+        timestamp: this.nowIso(),
+        agent: "orchestrator",
+        label: "Agent2 LangGraph pipeline (document_intelligence → ingestion gate → LLM route → …)",
+        status: "running",
+      });
+
+      let lastState: ContentPlanningOrchestratorState | undefined;
+      const stream = await app.stream(initial, {
+        streamMode: ["values", "updates", "tools"] as const,
+      });
+      for await (const item of stream) {
+        const tuple =
+          Array.isArray(item) && item.length >= 2 && typeof item[0] === "string"
+            ? (item as [string, unknown])
+            : null;
+        if (tuple) {
+          const [mode, payload] = tuple;
+          if (mode === "values") {
+            lastState = payload as ContentPlanningOrchestratorState;
+            const keys =
+              payload && typeof payload === "object"
+                ? Object.keys(payload as object)
+                : [];
+            send({
+              type: "orchestrator_graph_values",
+              ...runBase,
+              timestamp: this.nowIso(),
+              payloadPreview: JSON.stringify(keys).slice(0, 1500),
+            });
+            const st = payload as {
+              pendingRoute?: string;
+              routingRationale?: string;
+            };
+            if (st.pendingRoute) {
+              send({
+                type: "orchestrator_route",
+                ...runBase,
+                timestamp: this.nowIso(),
+                pendingRoute: st.pendingRoute,
+                rationale: st.routingRationale,
+              });
+            }
+          } else if (mode === "updates" && payload && typeof payload === "object") {
+            for (const node of Object.keys(payload as object)) {
+              send({
+                type: "node_end",
+                ...runBase,
+                timestamp: this.nowIso(),
+                node,
+              });
+            }
+          } else if (mode === "tools" && payload && typeof payload === "object") {
+            const ev = payload as {
+              event?: string;
+              name?: string;
+              toolCallId?: string;
+              input?: unknown;
+              output?: unknown;
+              error?: unknown;
+              data?: unknown;
+            };
+            const kind = ev.event;
+            if (
+              kind === "on_tool_start" ||
+              kind === "on_tool_end" ||
+              kind === "on_tool_error" ||
+              kind === "on_tool_event"
+            ) {
+              let preview: string | undefined;
+              if (kind === "on_tool_start") {
+                preview = JSON.stringify(ev.input ?? {}).slice(0, 400);
+              } else if (kind === "on_tool_end") {
+                preview = JSON.stringify(ev.output ?? {}).slice(0, 400);
+              } else if (kind === "on_tool_error") {
+                preview = String(ev.error ?? "").slice(0, 400);
+              } else {
+                preview = JSON.stringify(ev.data ?? {}).slice(0, 400);
+              }
+              send({
+                type: "orchestrator_tool_stream",
+                ...runBase,
+                timestamp: this.nowIso(),
+                event: kind,
+                toolName: typeof ev.name === "string" ? ev.name : "unknown",
+                toolCallId: ev.toolCallId,
+                preview,
+              });
+            }
+          }
+        } else if (
+          item &&
+          typeof item === "object" &&
+          !Array.isArray(item) &&
+          "workspaceId" in item
+        ) {
+          const chunk = item as ContentPlanningOrchestratorState;
+          lastState = chunk;
+          const keys = Object.keys(chunk as object);
+          send({
+            type: "orchestrator_graph_values",
+            ...runBase,
+            timestamp: this.nowIso(),
+            payloadPreview: JSON.stringify(keys).slice(0, 1500),
+          });
+          if (chunk.pendingRoute) {
+            send({
+              type: "orchestrator_route",
+              ...runBase,
+              timestamp: this.nowIso(),
+              pendingRoute: chunk.pendingRoute,
+              rationale: chunk.routingRationale,
+            });
+          }
+        }
+      }
+
+      if (!lastState) {
+        lastState = await runContentPlanningOrchestrator({
+          workspaceId,
+          planId,
+          userInput: initial.userInput,
+          intake: initial.intake,
+          scorerTopPercent: initial.scorerTopPercent,
+        });
+      }
+
+      const ok = !!lastState.posts?.posts?.length;
+
+      await persistAgent2OrchestratorRun({
+        runDelegate: runs,
+        runId: run.id,
+        state: lastState,
+        status: ok ? "COMPLETED" : "FAILED",
+      });
+
+      if (ok && Array.isArray(lastState.posts?.posts) && lastState.posts.posts.length > 0) {
+        await this.persistAgent2PlanItemsAndStatus({
+          planId,
+          runId: run.id,
+          posts: lastState.posts.posts as Record<string, unknown>[],
+        });
+      }
+
+      send({
+        type: "done",
+        ...runBase,
+        timestamp: this.nowIso(),
+        final: {
+          strategy: lastState.strategy ?? null,
+          posts: lastState.posts ?? null,
+          errors: lastState.errors ?? [],
+          routerTrace: lastState.routerTrace ?? [],
+          knowledgeEmbeddingCount: lastState.knowledgeEmbeddingCount,
+        } as Record<string, unknown>,
+      });
+
+      send({
+        type: "agent_step",
+        ...runBase,
+        timestamp: this.nowIso(),
+        agent: "orchestrator",
+        label: "Agent2 pipeline finished",
+        status: ok ? "completed" : "failed",
+      });
+
+      this.logOpsMetric("agent2_orchestrator_completed", {
+        runId: run.id,
+        workspaceId,
+        planId,
+        ok,
+      });
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : "Agent2 orchestrator failed";
+      await runs.update({
+        where: { id: run.id },
+        data: { status: "FAILED", errorMessage: message.slice(0, 4000) },
+      });
+      send({
+        type: "error",
+        ...runBase,
+        timestamp: this.nowIso(),
+        message: message.slice(0, 800),
+      });
+      this.logOpsMetric("agent2_orchestrator_failed", {
+        runId: run.id,
+        workspaceId,
+        planId,
+        message: message.slice(0, 400),
+      });
+    } finally {
+      detachDisconnectRelease();
+      clearInterval(heartbeat);
+      res.end();
+    }
+  }
+
+  /** Clears wedged RUNNING rows for this workspace (ops — use after abandoned streams or local dev churn). */
+  async resetHungRunningRuns({
+    userId,
+    workspaceId,
+  }: {
+    userId: string;
+    workspaceId: string;
+  }): Promise<{ released: number }> {
+    await workspacesService.assertWorkspaceAccess(userId, workspaceId);
+    const result = await prisma.contentPlanRun.updateMany({
+      where: { workspaceId, status: "RUNNING" },
+      data: {
+        status: "FAILED",
+        errorMessage:
+          "Marked FAILED via POST .../ops/reset-running-runs (frees concurrent run capacity).".slice(
+            0,
+            4000
+          ),
+      },
+    });
+    const released = result.count ?? 0;
+    this.logOpsMetric("workspace_running_runs_reset", { workspaceId, released });
+    return { released };
   }
 
   async getRun({ userId, workspaceId, planId, runId }: GetRunParams) {
@@ -1668,6 +2142,8 @@ export class ContentPlanningService {
         pending,
         maxConcurrentRunsPerWorkspace:
           config.contentPlanning.maxConcurrentRunsPerWorkspace,
+        staleRunningRunReclaimAfterMinutes:
+          config.contentPlanning.staleRunningRunMinutes,
       },
       queue: {
         waiting: queuePressure.waiting,

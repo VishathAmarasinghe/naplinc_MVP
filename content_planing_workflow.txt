@@ -1,0 +1,315 @@
+High-Level Flow (What you described → refined)
+Planner Page
+Click → “Plan New Series”
+Open Dialog (Stepper)
+Submit → AI Processing (loading state)
+Redirect → Plan Detail Page
+
+👉 Perfect flow. Now let’s design each part properly.
+
+🟩 1. Planner Page (Dashboard)
+Layout idea:
+
+Right side (primary CTA):
+
+➕ Plan New Series
+
+Main content:
+
+Plan cards grouped by:
+Month (April 2026, March 2026)
+and search fnctionality as well.
+Each Plan Card should show:
+Topic (e.g., “Personal Branding”)
+Number of posts (7 posts)
+Goal (small tag)
+Status:
+Draft / In Progress / Completed
+Created date
+
+👉 Keep it minimal. No clutter.
+
+Top Bar:
+🔍 Search (by topic)
+Filter:
+Month
+Status
+🧩 2. “Plan New Series” Dialog (Stepper Design)
+
+This is the most important part.
+
+👉 You DON’T want 5–6 steps
+👉 Keep it 3 steps max
+
+✅ FINAL STEPPER STRUCTURE
+🟦 Step 1: Basics
+
+Fields:
+
+Topic (input)
+Goal (select)
+Number of posts (select)
+UI Tip:
+
+Make it feel like:
+
+“What do you want to talk about?”
+
+🟨 Step 2: Audience & Context (Optional but powerful)
+
+Fields:
+
+Target audience (input)
+Notes / ideas (textarea)
+UX Tip:
+
+Label it like:
+
+“Add your thoughts (optional)”
+
+So users don’t feel forced.
+
+🟪 Step 3: Review & Generate
+
+Show summary:
+
+Topic
+Goal
+Posts count
+
+👉 Button:
+
+“Generate Plan”
+⚠️ What You SHOULD NOT Do
+
+❌ Don’t create stepper like:
+
+Step 1: Topic
+Step 2: Goal
+Step 3: Duration
+Step 4: Audience
+
+👉 Too slow → users drop
+
+🧠 3. After Submit (VERY IMPORTANT UX)
+
+This is where most apps feel bad.
+
+❌ Bad UX:
+
+Spinner + wait
+
+✅ Good UX (What YOU should do):
+Show “AI Working” screen inside dialog
+
+Example:
+
+🧠 Creating your content plan...
+
+✔ Understanding your topic
+✔ Structuring content ideas
+⏳ Generating post titles...
+
+👉 Animate steps (fake or real)
+
+Duration:
+
+2–5 seconds max
+
+Then:
+
+👉 Close dialog
+👉 Redirect to Plan Detail Page
+
+🟦 4. Plan Detail Page (VERY IMPORTANT)
+
+This is where users spend time.
+
+Layout:
+Header:
+Topic
+Goal
+Total posts
+Main Content:
+
+List of planned posts:
+
+Each Item (Card or Row):
+Day 1
+Title
+Type (badge: Text / Carousel / Question)
+Short description
+Actions:
+✏️ Edit
+🔄 Regenerate
+➡️ “Create Post”
+💡 Important UX Idea
+
+Make it feel like a task list, not data.
+
+🔁 5. Interaction Details
+Regenerate (per item)
+
+User clicks:
+👉 “Regenerate”
+
+AI updates only that item
+
+Edit
+
+User can:
+
+Change title
+Change type
+Create Post
+
+👉 Takes user to:
+Post Studio (your creation section)
+
+🔥 6. Small Features That Make BIG Difference
+🧠 Smart Insight (top of page)
+
+Example:
+
+“This plan focuses on storytelling + tips to boost engagement.”
+
+🎯 Progress Indicator
+0/7 posts created
+3/7 scheduled
+
+👉 Motivates user
+
+🧱 7. State Management (Important for backend/frontend)
+Plan Status:
+draft
+generated
+in_progress
+completed
+Plan Item Status:
+idea
+writing
+ready
+scheduled
+published
+🚀 8. Full UX Flow (Final)
+1. Planner Page
+
+→ Click “Plan New Series”
+
+2. Dialog (Stepper)
+Step 1: Basics
+Step 2: Context
+Step 3: Generate
+3. AI Processing
+Animated steps
+4. Plan Detail Page
+List of posts
+Actions
+5. User continues:
+
+→ Create → Schedule → Done
+
+🎯 Final Advice (Important)
+
+Your instinct is good, but:
+
+👉 Keep everything:
+
+Fast
+Linear
+Minimal
+
+Because tools like:
+
+AuthoredUp win on simplicity
+Taplio lose users due to complexity
+✅ Final Summary
+Your Planner UX is now:
+
+✔ Simple entry point
+✔ 3-step dialog
+✔ Smart AI loading
+✔ Clean plan view
+✔ Actionable items
+
+adding a 4th step for Knowledge Base is actually a smart move if you do it right.
+
+The risk is: it can slow users down.
+The opportunity is: it becomes your biggest differentiator.
+
+So the goal is:
+👉 Powerful but optional, fast, and flexible
+
+🧠 Final Stepper (Optimized 4-Step Flow)
+🟦 Step 1: Basics
+Topic
+Goal
+Number of posts
+🟨 Step 2: Audience
+Target audience
+(Optional quick presets like: Founders, Developers, Job Seekers)
+🟪 Step 3: Knowledge Base ⭐ (NEW)
+
+👉 This is your key feature.
+
+But don’t make it feel like “upload required”.
+
+🟥 Step 4: Review & Generate
+Summary
+Generate button
+🔥 Step 3: Knowledge Base (Detailed Design)
+
+This step should feel like:
+
+“Give AI your brain (optional)”
+
+🧩 What Users Can Add
+
+Make it multi-input, not just one textarea.
+
+Option 1: Quick Notes (Default)
+Write your ideas, thoughts, bullets...
+
+Example:
+
+Mistakes I made in SaaS
+How I got first 100 users
+Option 2: Upload Files
+
+Support:
+
+PDF
+DOC
+TXT
+Option 3: Links
+Blog URL
+Article
+LinkedIn post
+Option 4: YouTube (Optional MVP+)
+Paste link → extract summary
+Option 5: Voice (Later)
+Record → convert to text
+🧠 UX Layout Idea
+Tabs inside Step 3:
+[ Notes ] [ Upload ] [ Links ]
+Keep default on:
+
+👉 Notes tab (fastest)
+
+⚠️ Important UX Rule
+
+👉 This step must be skippable
+
+Add button:
+
+👉 “Skip & Generate Plan”
+
+💡 Smart UX Enhancement
+Show Value Immediately
+
+When user adds content:
+
+Show:
+
+“AI will use this to create more personalized posts”
+

@@ -1,5 +1,9 @@
 import { LINKEDIN_TEXT_EDITORIAL_CONTEXT } from './postGeneration.knowledgeContext';
 import { chatJson } from './postGeneration.llm';
+import {
+  getPostTemplateBriefAddendum,
+  isPostTemplateId,
+} from './postGeneration.postTemplates';
 import type { NormalizedTextPostIntake, PostBrief } from './postGeneration.types';
 
 const BRIEF_SYSTEM = `You are a senior LinkedIn editor. Output a single JSON object only (no markdown).
@@ -25,6 +29,7 @@ Required JSON keys (all must be present):
 Rules:
 - Respect emojiPolicy and hashtagPolicy only in hashtags_suggestion and in voice_constraints notes; the writer will enforce emoji counts in the draft.
 - Do not invent statistics or named customers.
+- When sourceContext is non-empty, ground key_points and angle in that material; do not treat it as text to quote verbatim in the post.
 `;
 
 function isConfidence(v: unknown): v is 'high' | 'medium' | 'low' {
@@ -79,8 +84,11 @@ export function coercePostBrief(data: unknown): PostBrief {
 
 export async function runBriefAgent(intake: NormalizedTextPostIntake): Promise<PostBrief> {
   const user = JSON.stringify(intake, null, 2);
+  const templateAddendum = isPostTemplateId(intake.templateId ?? '')
+    ? getPostTemplateBriefAddendum(intake.templateId)
+    : '';
   const raw = await chatJson({
-    system: BRIEF_SYSTEM,
+    system: `${BRIEF_SYSTEM}${templateAddendum}`,
     user: `Create the brief from this normalized intake:\n${user}`,
     temperature: 0.45,
   });

@@ -1,0 +1,1897 @@
+Documentation
+Docling DS4SD%2Fdocling | Trendshift
+
+arXiv PyPI version PyPI - Python Version uv Ruff Pydantic v2 pre-commit License MIT PyPI Downloads Docling Actor Chat with Dosu Discord OpenSSF Best Practices LF AI & Data
+
+Docling simplifies document processing, parsing diverse formats — including advanced PDF understanding — and providing seamless integrations with the gen AI ecosystem.
+
+Getting started
+🐣 Ready to kick off your Docling journey? Let's dive right into it!
+
+⬇️ Installation
+Quickly install Docling in your environment
+▶️ Quickstart
+Get a jumpstart on basic Docling usage
+🧩 Concepts
+Learn Docling fundamentals and get a glimpse under the hood
+🧑🏽‍🍳 Examples
+Try out recipes for various use cases, including conversion, RAG, and more
+🤖 Integrations
+Check out integrations with popular AI tools and frameworks
+📖 Reference
+See more API details
+Features
+🗂️ Parsing of multiple document formats incl. PDF, DOCX, PPTX, XLSX, HTML, WAV, MP3, WebVTT, images (PNG, TIFF, JPEG, ...), LaTeX, plain text, and more
+📑 Advanced PDF understanding incl. page layout, reading order, table structure, code, formulas, image classification, and more
+🧬 Unified, expressive DoclingDocument representation format
+↪️ Various export formats and options, including Markdown, HTML, WebVTT, DocTags and lossless JSON
+📜 Support of several application-specifc XML schemas incl. USPTO patents, JATS articles, and XBRL financial reports
+🔒 Local execution capabilities for sensitive data and air-gapped environments
+🤖 Plug-and-play integrations incl. LangChain, LlamaIndex, Crew AI & Haystack for agentic AI
+🔍 Extensive OCR support for scanned PDFs and images
+👓 Support of several Visual Language Models (GraniteDocling)
+🎙️ Audio support with Automatic Speech Recognition (ASR) models
+🔌 Connect to any agent using the MCP server
+💻 Simple and convenient CLI
+What's new
+📤 Structured [information extraction][extraction] [🧪 beta]
+📑 New layout model (Heron) by default, for faster PDF parsing
+🔌 MCP server for agentic applications
+💼 Parsing of XBRL (eXtensible Business Reporting Language) documents for financial reports
+💬 Parsing of WebVTT (Web Video Text Tracks) files
+💬 Parsing of LaTeX files
+📝 Parsing of plain-text files (.txt, .text) and Markdown supersets (.qmd, .Rmd)
+
+
+Documentation
+Getting started
+Installation
+To use Docling, simply install docling from your Python package manager, e.g. pip:
+
+
+pip install docling
+Works on macOS, Linux, and Windows, with support for both x86_64 and arm64 architectures.
+
+Alternative PyTorch distributions
+Installation on macOS Intel (x86_64)
+Available extras
+The docling package is designed to offer a working solution for the Docling default options. Some Docling functionalities require additional third-party packages and are therefore installed only if selected as extras (or installed independently).
+
+The following table summarizes the extras available in the docling package. They can be activated with: pip install "docling[NAME1,NAME2]"
+
+Extra	Description
+asr	Installs dependencies for running the ASR pipeline.
+vlm	Installs dependencies for running the VLM pipeline.
+easyocr	Installs the EasyOCR OCR engine.
+tesserocr	Installs the Tesseract binding for using it as OCR engine.
+ocrmac	Installs the OcrMac OCR engine.
+htmlrender	Installs dependencies for HTML page rendering in the HTML backend.
+rapidocr	Installs the RapidOCR OCR engine with onnxruntime backend.
+OCR engines
+Docling supports multiple OCR engines for processing scanned documents. The current version provides the following engines.
+
+Engine	Installation	Usage
+EasyOCR	easyocr extra or via pip install easyocr.	EasyOcrOptions
+Tesseract	System dependency. See description for Tesseract and Tesserocr below.	TesseractOcrOptions
+Tesseract CLI	System dependency. See description below.	TesseractCliOcrOptions
+OcrMac	System dependency. See description below.	OcrMacOptions
+RapidOCR	rapidocr extra can or via pip install rapidocr onnxruntime	RapidOcrOptions
+OnnxTR	Can be installed via the plugin system pip install "docling-ocr-onnxtr[cpu]". Please take a look at docling-OCR-OnnxTR.	OnnxtrOcrOptions
+The Docling DocumentConverter allows to choose the OCR engine with the ocr_options settings. For example
+
+
+from docling.datamodel.base_models import InputFormat
+from docling.datamodel.pipeline_options import (
+    TesseractOcrOptions,
+    PdfPipelineOptions,
+)
+from docling.document_converter import DocumentConverter, PdfFormatOption
+
+pipeline_options = PdfPipelineOptions()
+pipeline_options.do_ocr = True
+pipeline_options.ocr_options = TesseractOcrOptions()  # Use Tesseract
+
+doc_converter = DocumentConverter(
+    format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=pipeline_options)}
+)
+Tesseract installation
+Development setup
+To develop Docling features, bugfixes etc., install as follows from your local clone's root dir:
+
+
+uv sync --all-extras
+
+Quickstart
+Basic usage
+Python
+In Docling, working with documents is as simple as:
+
+converting your source file to a Docling document
+using that Docling document for your workflow
+For example, the snippet below shows conversion with export to Markdown:
+
+
+from docling.document_converter import DocumentConverter
+
+source = "https://arxiv.org/pdf/2408.09869"  # file path or URL
+converter = DocumentConverter()
+doc = converter.convert(source).document
+
+print(doc.export_to_markdown())  # output: "### Docling Technical Report[...]"
+Docling supports a wide array of file formats and, as outlined in the architecture guide, provides a versatile document model along with a full suite of supported operations.
+
+CLI
+You can additionally use Docling directly from your terminal, for instance:
+
+
+docling https://arxiv.org/pdf/2206.01062
+The CLI provides various options, such as 🥚GraniteDocling (incl. MLX acceleration) & other VLMs:
+
+
+docling --pipeline vlm --vlm-model granite_docling https://arxiv.org/pdf/2206.01062
+For all available options, run docling --help or check the CLI reference.
+
+What's next
+Check out the Usage subpages (navigation menu on the left) as well as our featured examples for additional usage workflows, including conversion customization, RAG, framework integrations, chunking, serialization, enrichments, and much more!
+
+
+Chunking
+Introduction
+Chunking approaches
+
+Starting from a DoclingDocument, there are in principle two possible chunking approaches:
+
+exporting the DoclingDocument to Markdown (or similar format) and then performing user-defined chunking as a post-processing step, or
+using native Docling chunkers, i.e. operating directly on the DoclingDocument
+This page is about the latter, i.e. using native Docling chunkers. For an example of using approach (1) check out e.g. this recipe looking at the Markdown export mode.
+
+A chunker is a Docling abstraction that, given a DoclingDocument, returns a stream of chunks, each of which captures some part of the document as a string accompanied by respective metadata.
+
+To enable both flexibility for downstream applications and out-of-the-box utility, Docling defines a chunker class hierarchy, providing a base type, BaseChunker, as well as specific subclasses.
+
+Docling integration with gen AI frameworks like LlamaIndex is done using the BaseChunker interface, so users can easily plug in any built-in, self-defined, or third-party BaseChunker implementation.
+
+Base Chunker
+The BaseChunker base class API defines that any chunker should provide the following:
+
+def chunk(self, dl_doc: DoclingDocument, **kwargs) -> Iterator[BaseChunk]: Returning the chunks for the provided document.
+def contextualize(self, chunk: BaseChunk) -> str: Returning the potentially metadata-enriched serialization of the chunk, typically used to feed an embedding model (or generation model).
+Hybrid Chunker
+To access HybridChunker
+
+If you are using the docling package, you can import as follows:
+
+from docling.chunking import HybridChunker
+If you are only using the docling-core package, you must ensure to install the chunking extra if you want to use HuggingFace tokenizers, e.g.
+
+pip install 'docling-core[chunking]'
+or the chunking-openai extra if you prefer Open AI tokenizers (tiktoken), e.g.
+
+pip install 'docling-core[chunking-openai]'
+and then you can import as follows:
+
+from docling_core.transforms.chunker.hybrid_chunker import HybridChunker
+The HybridChunker implementation uses a hybrid approach, applying tokenization-aware refinements on top of document-based hierarchical chunking.
+
+More precisely:
+
+it starts from the result of the hierarchical chunker and, based on the user-provided tokenizer (typically to be aligned to the embedding model tokenizer), it:
+does one pass where it splits chunks only when needed (i.e. oversized w.r.t. tokens), &
+another pass where it merges chunks only when possible (i.e. undersized successive chunks with same headings & captions) — users can opt out of this step via param merge_peers (by default True)
+Table Chunking with Repeated Headers
+When chunking tables with HybridChunker, you can control how table headers are handled:
+
+repeat_table_header (default: True): When enabled, table headers are repeated at the beginning of each chunk when a table spans multiple chunks. This ensures each chunk maintains context about the table structure.
+
+omit_header_on_overflow (default: False): When enabled along with repeat_table_header=True, this parameter provides flexibility for handling wide tables where rows might not fit with the header included:
+
+If a table row fits within the token limit without the header but would overflow with the header, the header is omitted for that specific row
+This helps maximize token efficiency while preserving line integrity for structured content
+Particularly useful for tables with very wide headers or when working with strict token limits
+Line-Based Token Chunker
+To access LineBasedTokenChunker
+
+If you are using the docling package, you can import as follows:
+
+from docling.chunking import LineBasedTokenChunker
+If you are only using the docling-core package, you must ensure to install the chunking extra, then import as follows:
+
+from docling_core.transforms.chunker.line_chunker import LineBasedTokenChunker
+The LineBasedTokenChunker is a tokenization-aware chunker that preserves line boundaries, particularly useful for structured content like tables, code, logs, and lists. It attempts to keep lines intact within chunks, only splitting a line if it exceeds the maximum token limit on its own.
+
+Key capabilities:
+
+Prioritizes keeping entire lines within a single chunk
+Supports adding a repeated prefix to each chunk (e.g., table headers for context)
+Offers overflow handling via omit_prefix_on_overflow parameter: when True, omits the prefix for lines that would overflow with it but fit without it
+Hierarchical Chunker
+The HierarchicalChunker implementation uses the document structure information from the DoclingDocument to create one chunk for each individual detected document element, by default only merging together list items (can be opted out via param merge_list_items). It also takes care of attaching all relevant document metadata, including headers and captions.
+
+Hybrid chunking
+Overview
+Hybrid chunking applies tokenization-aware refinements on top of document-based hierarchical chunking.
+
+For more details, see here.
+
+Setup
+%pip install -qU pip docling transformers
+Note: you may need to restart the kernel to use updated packages.
+DOC_SOURCE = "../../tests/data/md/wiki.md"
+Basic usage
+We first convert the document:
+
+from docling.document_converter import DocumentConverter
+
+doc = DocumentConverter().convert(source=DOC_SOURCE).document
+For a basic chunking scenario, we can just instantiate a HybridChunker, which will use the default parameters.
+
+from docling.chunking import HybridChunker
+
+chunker = HybridChunker()
+chunk_iter = chunker.chunk(dl_doc=doc)
+Token indices sequence length is longer than the specified maximum sequence length for this model (531 > 512). Running this sequence through the model will result in indexing errors
+👉 NOTE: As you see above, using the HybridChunker can sometimes lead to a warning from the transformers library, however this is a "false alarm" — for details check here.
+
+Note that the text you would typically want to embed is the context-enriched one as returned by the contextualize() method:
+
+for i, chunk in enumerate(chunk_iter):
+    print(f"=== {i} ===")
+    print(f"chunk.text:\n{f'{chunk.text[:300]}…'!r}")
+
+    enriched_text = chunker.contextualize(chunk=chunk)
+    print(f"chunker.contextualize(chunk):\n{f'{enriched_text[:300]}…'!r}")
+
+    print()
+=== 0 ===
+chunk.text:
+'International Business Machines Corporation (using the trademark IBM), nicknamed Big Blue, is an American multinational technology company headquartered in Armonk, New York and present in over 175 countries.\nIt is a publicly traded company and one of the 30 companies in the Dow Jones Industrial Aver…'
+chunker.contextualize(chunk):
+'IBM\nInternational Business Machines Corporation (using the trademark IBM), nicknamed Big Blue, is an American multinational technology company headquartered in Armonk, New York and present in over 175 countries.\nIt is a publicly traded company and one of the 30 companies in the Dow Jones Industrial …'
+
+=== 1 ===
+chunk.text:
+'IBM debuted in the microcomputer market in 1981 with the IBM Personal Computer, — its DOS software provided by Microsoft, — which became the basis for the majority of personal computers to the present day.[12] The company later also found success in the portable space with the ThinkPad. Since the 19…'
+chunker.contextualize(chunk):
+'IBM\nIBM debuted in the microcomputer market in 1981 with the IBM Personal Computer, — its DOS software provided by Microsoft, — which became the basis for the majority of personal computers to the present day.[12] The company later also found success in the portable space with the ThinkPad. Since th…'
+
+=== 2 ===
+chunk.text:
+'IBM originated with several technological innovations developed and commercialized in the late 19th century. Julius E. Pitrap patented the computing scale in 1885;[17] Alexander Dey invented the dial recorder (1888);[18] Herman Hollerith patented the Electric Tabulating Machine (1889);[19] and Willa…'
+chunker.contextualize(chunk):
+'IBM\n1910s–1950s\nIBM originated with several technological innovations developed and commercialized in the late 19th century. Julius E. Pitrap patented the computing scale in 1885;[17] Alexander Dey invented the dial recorder (1888);[18] Herman Hollerith patented the Electric Tabulating Machine (1889…'
+
+=== 3 ===
+chunk.text:
+'Collectively, the companies manufactured a wide array of machinery for sale and lease, ranging from commercial scales and industrial time recorders, meat and cheese slicers, to tabulators and punched cards. Thomas J. Watson, Sr., fired from the National Cash Register Company by John Henry Patterson,…'
+chunker.contextualize(chunk):
+'IBM\n1910s–1950s\nCollectively, the companies manufactured a wide array of machinery for sale and lease, ranging from commercial scales and industrial time recorders, meat and cheese slicers, to tabulators and punched cards. Thomas J. Watson, Sr., fired from the National Cash Register Company by John …'
+
+=== 4 ===
+chunk.text:
+'He implemented sales conventions, "generous sales incentives, a focus on customer service, an insistence on well-groomed, dark-suited salesmen and had an evangelical fervor for instilling company pride and loyalty in every worker".[25][26] His favorite slogan, "THINK", became a mantra for each compa…'
+chunker.contextualize(chunk):
+'IBM\n1910s–1950s\nHe implemented sales conventions, "generous sales incentives, a focus on customer service, an insistence on well-groomed, dark-suited salesmen and had an evangelical fervor for instilling company pride and loyalty in every worker".[25][26] His favorite slogan, "THINK", became a mantr…'
+
+=== 5 ===
+chunk.text:
+'In 1961, IBM developed the SABRE reservation system for American Airlines and introduced the highly successful Selectric typewriter.…'
+chunker.contextualize(chunk):
+'IBM\n1960s–1980s\nIn 1961, IBM developed the SABRE reservation system for American Airlines and introduced the highly successful Selectric typewriter.…'
+
+Configuring tokenization
+For more control on the chunking, we can parametrize tokenization as shown below.
+
+In a RAG / retrieval context, it is important to make sure that the chunker and embedding model are using the same tokenizer.
+
+👉 HuggingFace transformers tokenizers can be used as shown in the following example:
+
+from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTokenizer
+from transformers import AutoTokenizer
+
+from docling.chunking import HybridChunker
+
+EMBED_MODEL_ID = "sentence-transformers/all-MiniLM-L6-v2"
+MAX_TOKENS = 64  # set to a small number for illustrative purposes
+
+tokenizer = HuggingFaceTokenizer(
+    tokenizer=AutoTokenizer.from_pretrained(EMBED_MODEL_ID),
+    max_tokens=MAX_TOKENS,  # optional, by default derived from `tokenizer` for HF case
+)
+👉 Alternatively, OpenAI tokenizers can be used as shown in the example below (uncomment to use — requires installing docling-core[chunking-openai]):
+
+# import tiktoken
+
+# from docling_core.transforms.chunker.tokenizer.openai import OpenAITokenizer
+
+# tokenizer = OpenAITokenizer(
+#     tokenizer=tiktoken.encoding_for_model("gpt-4o"),
+#     max_tokens=128 * 1024,  # context window length required for OpenAI tokenizers
+# )
+We can now instantiate our chunker:
+
+chunker = HybridChunker(
+    tokenizer=tokenizer,
+    merge_peers=True,  # optional, defaults to True
+)
+chunk_iter = chunker.chunk(dl_doc=doc)
+chunks = list(chunk_iter)
+Points to notice looking at the output chunks below:
+
+Where possible, we fit the limit of 64 tokens for the metadata-enriched serialization form (see chunk 2)
+Where needed, we stop before the limit, e.g. see cases of 63 as it would otherwise run into a comma (see chunk 6)
+Where possible, we merge undersized peer chunks (see chunk 0)
+"Tail" chunks trailing right after merges may still be undersized (see chunk 8)
+for i, chunk in enumerate(chunks):
+    print(f"=== {i} ===")
+    txt_tokens = tokenizer.count_tokens(chunk.text)
+    print(f"chunk.text ({txt_tokens} tokens):\n{chunk.text!r}")
+
+    ser_txt = chunker.contextualize(chunk=chunk)
+    ser_tokens = tokenizer.count_tokens(ser_txt)
+    print(f"chunker.contextualize(chunk) ({ser_tokens} tokens):\n{ser_txt!r}")
+
+    print()
+=== 0 ===
+chunk.text (55 tokens):
+'International Business Machines Corporation (using the trademark IBM), nicknamed Big Blue, is an American multinational technology company headquartered in Armonk, New York and present in over 175 countries.\nIt is a publicly traded company and one of the 30 companies in the Dow Jones Industrial Average.'
+chunker.contextualize(chunk) (56 tokens):
+'IBM\nInternational Business Machines Corporation (using the trademark IBM), nicknamed Big Blue, is an American multinational technology company headquartered in Armonk, New York and present in over 175 countries.\nIt is a publicly traded company and one of the 30 companies in the Dow Jones Industrial Average.'
+
+=== 1 ===
+chunk.text (45 tokens):
+'IBM is the largest industrial research organization in the world, with 19 research facilities across a dozen countries, having held the record for most annual U.S. patents generated by a business for 29 consecutive years from 1993 to 2021.'
+chunker.contextualize(chunk) (46 tokens):
+'IBM\nIBM is the largest industrial research organization in the world, with 19 research facilities across a dozen countries, having held the record for most annual U.S. patents generated by a business for 29 consecutive years from 1993 to 2021.'
+
+=== 2 ===
+chunk.text (56 tokens):
+'IBM was founded in 1911 as the Computing-Tabulating-Recording Company (CTR), a holding company of manufacturers of record-keeping and measuring systems. It was renamed "International Business Machines" in 1924 and soon became the leading manufacturer of punch-card tabulating systems.'
+chunker.contextualize(chunk) (57 tokens):
+'IBM\nIBM was founded in 1911 as the Computing-Tabulating-Recording Company (CTR), a holding company of manufacturers of record-keeping and measuring systems. It was renamed "International Business Machines" in 1924 and soon became the leading manufacturer of punch-card tabulating systems.'
+
+=== 3 ===
+chunk.text (51 tokens):
+"During the 1960s and 1970s, the IBM mainframe, exemplified by the System/360, was the world's dominant computing platform, with the company producing 80 percent of computers in the U.S. and 70 percent of computers worldwide.[11]"
+chunker.contextualize(chunk) (52 tokens):
+"IBM\nDuring the 1960s and 1970s, the IBM mainframe, exemplified by the System/360, was the world's dominant computing platform, with the company producing 80 percent of computers in the U.S. and 70 percent of computers worldwide.[11]"
+
+=== 4 ===
+chunk.text (59 tokens):
+'IBM debuted in the microcomputer market in 1981 with the IBM Personal Computer, — its DOS software provided by Microsoft, — which became the basis for the majority of personal computers to the present day.[12] The company later also found success in the portable space with the ThinkPad.'
+chunker.contextualize(chunk) (60 tokens):
+'IBM\nIBM debuted in the microcomputer market in 1981 with the IBM Personal Computer, — its DOS software provided by Microsoft, — which became the basis for the majority of personal computers to the present day.[12] The company later also found success in the portable space with the ThinkPad.'
+
+=== 5 ===
+chunk.text (36 tokens):
+'Since the 1990s, IBM has concentrated on computer services, software, supercomputers, and scientific research; it sold its microcomputer division to Lenovo in 2005.'
+chunker.contextualize(chunk) (37 tokens):
+'IBM\nSince the 1990s, IBM has concentrated on computer services, software, supercomputers, and scientific research; it sold its microcomputer division to Lenovo in 2005.'
+
+=== 6 ===
+chunk.text (29 tokens):
+'IBM continues to develop mainframes, and its supercomputers have consistently ranked among the most powerful in the world in the 21st century.'
+chunker.contextualize(chunk) (30 tokens):
+'IBM\nIBM continues to develop mainframes, and its supercomputers have consistently ranked among the most powerful in the world in the 21st century.'
+
+=== 7 ===
+chunk.text (59 tokens):
+"As one of the world's oldest and largest technology companies, IBM has been responsible for several technological innovations, including the automated teller machine (ATM), dynamic random-access memory (DRAM), the floppy disk, the hard disk drive, the magnetic stripe card, the relational database,"
+chunker.contextualize(chunk) (60 tokens):
+"IBM\nAs one of the world's oldest and largest technology companies, IBM has been responsible for several technological innovations, including the automated teller machine (ATM), dynamic random-access memory (DRAM), the floppy disk, the hard disk drive, the magnetic stripe card, the relational database,"
+
+=== 8 ===
+chunk.text (12 tokens):
+'the SQL programming language, and the UPC barcode.'
+chunker.contextualize(chunk) (13 tokens):
+'IBM\nthe SQL programming language, and the UPC barcode.'
+
+=== 9 ===
+chunk.text (59 tokens):
+'The company has made inroads in advanced computer chips, quantum computing, artificial intelligence, and data infrastructure.[13][14][15] IBM employees and alumni have won various recognitions for their scientific research and inventions, including six Nobel Prizes and six Turing Awards.[16]'
+chunker.contextualize(chunk) (60 tokens):
+'IBM\nThe company has made inroads in advanced computer chips, quantum computing, artificial intelligence, and data infrastructure.[13][14][15] IBM employees and alumni have won various recognitions for their scientific research and inventions, including six Nobel Prizes and six Turing Awards.[16]'
+
+=== 10 ===
+chunk.text (19 tokens):
+'IBM originated with several technological innovations developed and commercialized in the late 19th century. Julius E.'
+chunker.contextualize(chunk) (23 tokens):
+'IBM\n1910s–1950s\nIBM originated with several technological innovations developed and commercialized in the late 19th century. Julius E.'
+
+=== 11 ===
+chunk.text (44 tokens):
+'Pitrap patented the computing scale in 1885;[17] Alexander Dey invented the dial recorder (1888);[18] Herman Hollerith patented the Electric Tabulating Machine (1889);[19]'
+chunker.contextualize(chunk) (48 tokens):
+'IBM\n1910s–1950s\nPitrap patented the computing scale in 1885;[17] Alexander Dey invented the dial recorder (1888);[18] Herman Hollerith patented the Electric Tabulating Machine (1889);[19]'
+
+=== 12 ===
+chunk.text (31 tokens):
+"and Willard Bundy invented a time clock to record workers' arrival and departure times on a paper tape (1889).[20] On June 16,"
+chunker.contextualize(chunk) (35 tokens):
+"IBM\n1910s–1950s\nand Willard Bundy invented a time clock to record workers' arrival and departure times on a paper tape (1889).[20] On June 16,"
+
+=== 13 ===
+chunk.text (39 tokens):
+'1911, their four companies were amalgamated in New York State by Charles Ranlett Flint forming a fifth company, the Computing-Tabulating-Recording Company (CTR) based in Endicott,'
+chunker.contextualize(chunk) (43 tokens):
+'IBM\n1910s–1950s\n1911, their four companies were amalgamated in New York State by Charles Ranlett Flint forming a fifth company, the Computing-Tabulating-Recording Company (CTR) based in Endicott,'
+
+=== 14 ===
+chunk.text (55 tokens):
+'New York.[1][21] The five companies had 1,300 employees and offices and plants in Endicott and Binghamton, New York;\nDayton, Ohio; Detroit, Michigan; Washington, D.C.; and Toronto, Canada.[22]'
+chunker.contextualize(chunk) (59 tokens):
+'IBM\n1910s–1950s\nNew York.[1][21] The five companies had 1,300 employees and offices and plants in Endicott and Binghamton, New York;\nDayton, Ohio; Detroit, Michigan; Washington, D.C.; and Toronto, Canada.[22]'
+
+=== 15 ===
+chunk.text (42 tokens):
+'Collectively, the companies manufactured a wide array of machinery for sale and lease, ranging from commercial scales and industrial time recorders, meat and cheese slicers, to tabulators and punched cards. Thomas J.'
+chunker.contextualize(chunk) (46 tokens):
+'IBM\n1910s–1950s\nCollectively, the companies manufactured a wide array of machinery for sale and lease, ranging from commercial scales and industrial time recorders, meat and cheese slicers, to tabulators and punched cards. Thomas J.'
+
+=== 16 ===
+chunk.text (50 tokens):
+'Watson, Sr., fired from the National Cash Register Company by John Henry Patterson, called on Flint and, in 1914, was offered a position at CTR.[23] Watson joined CTR as general manager and then, 11 months later,'
+chunker.contextualize(chunk) (54 tokens):
+'IBM\n1910s–1950s\nWatson, Sr., fired from the National Cash Register Company by John Henry Patterson, called on Flint and, in 1914, was offered a position at CTR.[23] Watson joined CTR as general manager and then, 11 months later,'
+
+=== 17 ===
+chunk.text (50 tokens):
+"was made President when antitrust cases relating to his time at NCR were resolved.[24] Having learned Patterson's pioneering business practices, Watson proceeded to put the stamp of NCR onto CTR's companies.[23]:\u200a105"
+chunker.contextualize(chunk) (54 tokens):
+"IBM\n1910s–1950s\nwas made President when antitrust cases relating to his time at NCR were resolved.[24] Having learned Patterson's pioneering business practices, Watson proceeded to put the stamp of NCR onto CTR's companies.[23]:\u200a105"
+
+=== 18 ===
+chunk.text (59 tokens):
+'He implemented sales conventions, "generous sales incentives, a focus on customer service, an insistence on well-groomed, dark-suited salesmen and had an evangelical fervor for instilling company pride and loyalty in every worker".[25][26] His favorite slogan,'
+chunker.contextualize(chunk) (63 tokens):
+'IBM\n1910s–1950s\nHe implemented sales conventions, "generous sales incentives, a focus on customer service, an insistence on well-groomed, dark-suited salesmen and had an evangelical fervor for instilling company pride and loyalty in every worker".[25][26] His favorite slogan,'
+
+=== 19 ===
+chunk.text (49 tokens):
+'"THINK", became a mantra for each company\'s employees.[25] During Watson\'s first four years, revenues reached $9 million ($158 million today) and the company\'s operations expanded to Europe, South America,'
+chunker.contextualize(chunk) (53 tokens):
+'IBM\n1910s–1950s\n"THINK", became a mantra for each company\'s employees.[25] During Watson\'s first four years, revenues reached $9 million ($158 million today) and the company\'s operations expanded to Europe, South America,'
+
+=== 20 ===
+chunk.text (60 tokens):
+'Asia and Australia.[25] Watson never liked the clumsy hyphenated name "Computing-Tabulating-Recording Company" and chose to replace it with the more expansive title "International Business Machines" which had previously been used as the name of CTR\'s Canadian Division;[27]'
+chunker.contextualize(chunk) (64 tokens):
+'IBM\n1910s–1950s\nAsia and Australia.[25] Watson never liked the clumsy hyphenated name "Computing-Tabulating-Recording Company" and chose to replace it with the more expansive title "International Business Machines" which had previously been used as the name of CTR\'s Canadian Division;[27]'
+
+=== 21 ===
+chunk.text (29 tokens):
+'the name was changed on February 14,\n1924.[28] By 1933, most of the subsidiaries had been merged into one company, IBM.'
+chunker.contextualize(chunk) (33 tokens):
+'IBM\n1910s–1950s\nthe name was changed on February 14,\n1924.[28] By 1933, most of the subsidiaries had been merged into one company, IBM.'
+
+=== 22 ===
+chunk.text (22 tokens):
+'In 1961, IBM developed the SABRE reservation system for American Airlines and introduced the highly successful Selectric typewriter.'
+chunker.contextualize(chunk) (26 tokens):
+'IBM\n1960s–1980s\nIn 1961, IBM developed the SABRE reservation system for American Airlines and introduced the highly successful Selectric typewriter.'
+
+Table chunking with header repetition
+When chunking documents with tables, the HybridChunker can repeat table headers in each chunk to maintain context. This is particularly useful for wide tables where the content spans multiple chunks.
+
+Let's demonstrate this with a CSV file containing customer data.
+
+# Convert a CSV file with a wide table
+CSV_SOURCE = "../../tests/data/csv/csv-comma.csv"
+
+csv_result = DocumentConverter().convert(source=CSV_SOURCE)
+csv_doc = csv_result.document
+
+print(f"Document has {len(list(csv_doc.iterate_items()))} items")
+print("\nFirst few lines of the CSV table:")
+print(csv_doc.export_to_markdown()[:500])
+Document has 1 items
+
+First few lines of the CSV table:
+|   Index | Customer Id     | First Name   | Last Name   | Company                         | City              | Country                    | Phone 1                | Phone 2               | Email                       | Subscription Date   | Website                     |
+|---------|-----------------|--------------|-------------|---------------------------------|-------------------|----------------------------|------------------------|-----------------------|-----------------------------|-------
+Now let's chunk this table with header repetition enabled. We'll use a small token limit to force the table to be split across multiple chunks.
+
+from docling_core.transforms.chunker.hierarchical_chunker import (
+    ChunkingDocSerializer,
+    ChunkingSerializerProvider,
+)
+from docling_core.transforms.serializer.markdown import (
+    MarkdownParams,
+    MarkdownTableSerializer,
+)
+
+
+# Create a custom serializer provider that uses Markdown for tables
+class MDTableSerializerProvider(ChunkingSerializerProvider):
+    def get_serializer(self, doc):
+        return ChunkingDocSerializer(
+            doc=doc,
+            table_serializer=MarkdownTableSerializer(),
+            params=MarkdownParams(compact_tables=True),
+        )
+
+
+small_tokenizer = HuggingFaceTokenizer(
+    tokenizer=AutoTokenizer.from_pretrained(EMBED_MODEL_ID),
+    max_tokens=200,
+)
+
+chunker_with_headers = HybridChunker(
+    tokenizer=small_tokenizer,
+    repeat_table_header=True,  # Repeat headers in each chunk
+    serializer_provider=MDTableSerializerProvider(),  # Use Markdown table format
+)
+
+csv_chunks = list(chunker_with_headers.chunk(csv_doc))
+
+print(f"Total chunks created: {len(csv_chunks)}\n")
+
+# Display the first few chunks to show header repetition
+for i, chunk in enumerate(csv_chunks[:3], 1):
+    print(f"{'=' * 60}")
+    print(f"Chunk {i}:")
+    print(f"{'=' * 60}")
+    chunk_text = chunk.text
+    # Show first 300 characters of each chunk
+    preview = chunk_text[:300] + "..." if len(chunk_text) > 300 else chunk_text
+    print(preview)
+    print(f"\nTokens: {small_tokenizer.count_tokens(chunk_text)}")
+    print(f"Has table header: {chunk_text.startswith('|')}\n")
+Total chunks created: 5
+
+============================================================
+Chunk 1:
+============================================================
+| Index | Customer Id | First Name | Last Name | Company | City | Country | Phone 1 | Phone 2 | Email | Subscription Date | Website |
+| - | - | - | - | - | - | - | - | - | - | - | - || 1 | DD37Cf93aecA6Dc | Sheryl | Baxter | Rasmussen Group | East Leonard | Chile | 229.077.5154 | 397.884.0519x718 | ...
+
+Tokens: 131
+Has table header: True
+
+============================================================
+Chunk 2:
+============================================================
+| Index | Customer Id | First Name | Last Name | Company | City | Country | Phone 1 | Phone 2 | Email | Subscription Date | Website |
+| - | - | - | - | - | - | - | - | - | - | - | - || 2 | 1Ef7b82A4CAAD10 | Preston | Lozano, Dr | Vega-Gentry | East Jimmychester | Djibouti | 5153435776 | 686-620-1820...
+
+Tokens: 132
+Has table header: True
+
+============================================================
+Chunk 3:
+============================================================
+| Index | Customer Id | First Name | Last Name | Company | City | Country | Phone 1 | Phone 2 | Email | Subscription Date | Website |
+| - | - | - | - | - | - | - | - | - | - | - | - || 3 | 6F94879bDAfE5a6 | Roy | Berry | Murillo-Perry | Isabelborough | Antigua and Barbuda | +1-539-402-0259 | (496)97...
+
+Tokens: 141
+Has table header: True
+
+Each chunk starts with the table header row, ensuring that every chunk maintains the context of what each column represents. This is especially important when:
+
+Feeding chunks to an embedding model for semantic search
+Processing chunks independently in downstream tasks
+Working with wide tables that naturally span multiple chunks
+For more advanced control over header handling in wide tables, including the omit_header_on_overflow parameter, see the Line-based chunking example.
+
+Line-Based Token Chunking
+Overview
+The LineBasedTokenChunker is a tokenization-aware chunker that preserves line boundaries. It's particularly useful for structured content like tables, code, or logs where line boundaries are semantically important.
+
+Key features:
+
+Line preservation: Keeps entire lines within a single chunk when possible
+Prefix support: Add repeated context (e.g., table headers) to each chunk
+Overflow handling: Choose between splitting lines or omitting prefix when lines are too long
+Setup
+%pip install -qU pip docling transformers
+Note: you may need to restart the kernel to use updated packages.
+from docling_core.transforms.chunker.line_chunker import LineBasedTokenChunker
+from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTokenizer
+from transformers import AutoTokenizer
+Example 1: Basic Table Chunking with Prefix
+In this example, we'll chunk a table while repeating the header in each chunk.
+
+# Setup tokenizer with a reasonable token limit
+tokenizer = HuggingFaceTokenizer(
+    tokenizer=AutoTokenizer.from_pretrained("sentence-transformers/all-MiniLM-L6-v2"),
+    max_tokens=50,  # Small limit to demonstrate chunking
+)
+
+# Create chunker with table header prefix
+chunker = LineBasedTokenChunker(
+    tokenizer=tokenizer,
+    prefix="| Name | Age | Department |\n|------|-----|------------|\n",
+    omit_prefix_on_overflow=False,  # Always include prefix (default)
+)
+
+# Sample table rows
+lines = [
+    "| Alice | 30 | Engineering |\n",
+    "| Bob | 25 | Marketing |\n",
+    "| Charlie | 35 | Sales |\n",
+    "| Diana | 28 | HR |\n",
+    "| Eve | 32 | Finance |\n",
+]
+
+print(f"Max tokens: {chunker.max_tokens}")
+print(f"Prefix token count: {chunker.prefix_len}\n")
+
+chunks = chunker.chunk_text(lines)
+
+print(f"Total chunks: {len(chunks)}\n")
+for i, chunk in enumerate(chunks, 1):
+    print(f"=== Chunk {i} ===")
+    print(chunk)
+    print(f"Tokens: {tokenizer.count_tokens(chunk)}\n")
+Max tokens: 50
+Prefix token count: 34
+
+Total chunks: 3
+
+=== Chunk 1 ===
+| Name | Age | Department |
+|------|-----|------------|
+| Alice | 30 | Engineering |
+| Bob | 25 | Marketing |
+
+Tokens: 48
+
+=== Chunk 2 ===
+| Name | Age | Department |
+|------|-----|------------|
+| Charlie | 35 | Sales |
+| Diana | 28 | HR |
+
+Tokens: 48
+
+=== Chunk 3 ===
+| Name | Age | Department |
+|------|-----|------------|
+| Eve | 32 | Finance |
+
+Tokens: 41
+
+Example 2: Handling Wide Tables with omit_prefix_on_overflow
+When working with wide tables, some rows might fit without the header but not with it. The omit_prefix_on_overflow parameter provides flexibility in these cases.
+
+# Setup tokenizer with a very small token limit
+tokenizer = HuggingFaceTokenizer(
+    tokenizer=AutoTokenizer.from_pretrained("sentence-transformers/all-MiniLM-L6-v2"),
+    max_tokens=30,  # Very small limit to force overflow
+)
+
+# Create chunker with a longer prefix
+prefix = (
+    "| Name | Age | Department | Location |\n|------|-----|------------|----------|\n"
+)
+
+print(f"Prefix token count: {tokenizer.count_tokens(prefix)}")
+print(f"Max tokens: {tokenizer.get_max_tokens()}\n")
+
+# Sample lines - some will be too long with prefix
+lines = [
+    "| Alice Johnson | 30 | Engineering | San Francisco |\n",
+    "| Bob Smith | 25 | Marketing | New York |\n",
+    "| Charlie Brown with a very long name | 35 | Sales Department | Los Angeles |\n",
+]
+
+# Check token counts for each line
+print("Token counts:")
+for i, line in enumerate(lines, 1):
+    line_tokens = tokenizer.count_tokens(line)
+    with_prefix = line_tokens + tokenizer.count_tokens(prefix)
+    print(f"  Line {i}: {line_tokens} tokens (with prefix: {with_prefix} tokens)")
+print()
+Prefix token count: 47
+Max tokens: 30
+
+Token counts:
+  Line 1: 11 tokens (with prefix: 58 tokens)
+  Line 2: 11 tokens (with prefix: 58 tokens)
+  Line 3: 17 tokens (with prefix: 64 tokens)
+
+Without omit_prefix_on_overflow (default behavior)
+chunker_no_omit = LineBasedTokenChunker(
+    tokenizer=tokenizer,
+    prefix=prefix,
+    omit_prefix_on_overflow=False,  # Default: always include prefix
+)
+
+chunks_no_omit = chunker_no_omit.chunk_text(lines)
+
+print("=" * 60)
+print("WITHOUT omit_prefix_on_overflow (may split long lines)")
+print("=" * 60)
+print(f"\nTotal chunks: {len(chunks_no_omit)}\n")
+
+for i, chunk in enumerate(chunks_no_omit, 1):
+    print(f"--- Chunk {i} ---")
+    print(chunk)
+    print(f"Tokens: {tokenizer.count_tokens(chunk)}")
+    print(f"Has prefix: {chunk.startswith(prefix)}\n")
+============================================================
+WITHOUT omit_prefix_on_overflow (may split long lines)
+============================================================
+
+Total chunks: 5
+
+--- Chunk 1 ---
+
+| Name | Age | Department | Location
+Tokens: 8
+Has prefix: False
+
+--- Chunk 2 ---
+
+ |
+|------|-----|------------|--
+Tokens: 30
+Has prefix: False
+
+--- Chunk 3 ---
+--------|
+
+Tokens: 9
+Has prefix: False
+
+--- Chunk 4 ---
+| Alice Johnson | 30 | Engineering | San Francisco |
+| Bob Smith | 25 | Marketing | New York |
+
+Tokens: 22
+Has prefix: False
+
+--- Chunk 5 ---
+| Charlie Brown with a very long name | 35 | Sales Department | Los Angeles |
+
+Tokens: 17
+Has prefix: False
+
+/Users/anish/Desktop/Programs/docling/.venv/lib/python3.12/site-packages/docling_core/transforms/chunker/line_chunker.py:83: UserWarning: Chunks prefix is too long (47 tokens) for chunk size 30. It will be split into multiple chunks and only included in the first chunk(s). Consider increasing max_tokens to accommodate the full prefix in each chunk.
+  warnings.warn(
+With omit_prefix_on_overflow=True
+chunker_with_omit = LineBasedTokenChunker(
+    tokenizer=tokenizer,
+    prefix=prefix,
+    omit_prefix_on_overflow=True,  # Omit prefix for lines that would overflow
+)
+
+chunks_with_omit = chunker_with_omit.chunk_text(lines)
+
+print("=" * 60)
+print("WITH omit_prefix_on_overflow (keeps lines intact)")
+print("=" * 60)
+print(f"\nTotal chunks: {len(chunks_with_omit)}\n")
+
+for i, chunk in enumerate(chunks_with_omit, 1):
+    print(f"--- Chunk {i} ---")
+    print(chunk)
+    print(f"Tokens: {tokenizer.count_tokens(chunk)}")
+    print(f"Has prefix: {chunk.startswith(prefix)}\n")
+============================================================
+WITH omit_prefix_on_overflow (keeps lines intact)
+============================================================
+
+Total chunks: 5
+
+--- Chunk 1 ---
+
+| Name | Age | Department | Location
+Tokens: 8
+Has prefix: False
+
+--- Chunk 2 ---
+
+ |
+|------|-----|------------|--
+Tokens: 30
+Has prefix: False
+
+--- Chunk 3 ---
+--------|
+
+Tokens: 9
+Has prefix: False
+
+--- Chunk 4 ---
+| Alice Johnson | 30 | Engineering | San Francisco |
+| Bob Smith | 25 | Marketing | New York |
+
+Tokens: 22
+Has prefix: False
+
+--- Chunk 5 ---
+| Charlie Brown with a very long name | 35 | Sales Department | Los Angeles |
+
+Tokens: 17
+Has prefix: False
+
+Example 3: Chunking a DoclingDocument
+The LineBasedTokenChunker can also be used directly with DoclingDocument objects.
+
+from docling.document_converter import DocumentConverter
+
+# Convert a document
+converter = DocumentConverter()
+result = converter.convert("../../tests/data/md/wiki.md")
+doc = result.document
+
+# Create chunker
+tokenizer = HuggingFaceTokenizer(
+    tokenizer=AutoTokenizer.from_pretrained("sentence-transformers/all-MiniLM-L6-v2"),
+    max_tokens=100,
+)
+
+chunker = LineBasedTokenChunker(
+    tokenizer=tokenizer,
+    prefix="",  # No prefix for general documents
+)
+
+# Chunk the document
+chunks = list(chunker.chunk(doc))
+
+print(f"Total chunks: {len(chunks)}\n")
+
+# Display first few chunks
+for i, chunk in enumerate(chunks[:3], 1):
+    print(f"=== Chunk {i} ===")
+    print(
+        f"Text: {chunk.text[:200]}..."
+        if len(chunk.text) > 200
+        else f"Text: {chunk.text}"
+    )
+    print(f"Tokens: {tokenizer.count_tokens(chunk.text)}")
+    print(f"Doc items: {len(chunk.meta.doc_items)}\n")
+Total chunks: 11
+
+=== Chunk 1 ===
+Text: # IBM
+
+International Business Machines Corporation (using the trademark IBM), nicknamed Big Blue, is an American multinational technology company headquartered in Armonk, New York and present in over ...
+Tokens: 57
+Doc items: 12
+
+=== Chunk 2 ===
+Text: IBM is the largest industrial research organization in the world, with 19 research facilities across a dozen countries, having held the record for most annual U.S. patents generated by a business for ...
+Tokens: 99
+Doc items: 12
+
+=== Chunk 3 ===
+Text:  systems. During the 1960s and 1970s, the IBM mainframe, exemplified by the System/360, was the world's dominant computing platform, with the company producing 80 percent of computers in the U.S. and ...
+Tokens: 100
+Doc items: 12
+
+Example 4: Handling Large Prefixes
+When a prefix exceeds the max_tokens limit, it's automatically split into multiple chunks and only included at the beginning.
+
+import warnings
+
+# Create a very long prefix that exceeds max_tokens
+tokenizer = HuggingFaceTokenizer(
+    tokenizer=AutoTokenizer.from_pretrained("sentence-transformers/all-MiniLM-L6-v2"),
+    max_tokens=25,  # Small limit
+)
+
+large_prefix = (
+    "This is a very long table header that contains a lot of information " * 10
+)
+
+print(f"Large prefix token count: {tokenizer.count_tokens(large_prefix)} tokens")
+print(f"Max tokens allowed: {tokenizer.get_max_tokens()} tokens\n")
+
+# Create chunker with large prefix - will trigger warning
+with warnings.catch_warnings(record=True) as w:
+    warnings.simplefilter("always")
+
+    chunker_large = LineBasedTokenChunker(
+        tokenizer=tokenizer,
+        prefix=large_prefix,
+    )
+
+    if w:
+        print("⚠️  Warning issued:")
+        print(f"   {w[0].message}\n")
+
+print(f"Number of prefix chunks: {len(chunker_large.prefix_chunks)}")
+print(f"Prefix len (for single chunk): {chunker_large.prefix_len}\n")
+
+# Show the prefix chunks
+print("Prefix chunks:")
+for i, prefix_chunk in enumerate(chunker_large.prefix_chunks, 1):
+    preview = prefix_chunk[:100] + "..." if len(prefix_chunk) > 100 else prefix_chunk
+    print(f"  Chunk {i}: {tokenizer.count_tokens(prefix_chunk)} tokens")
+    print(f"  Content: {preview}\n")
+
+# Test chunking with the large prefix
+lines = [
+    "Row 1: Some data here\n",
+    "Row 2: More data here\n",
+    "Row 3: Even more data\n",
+]
+
+chunks_large = chunker_large.chunk_text(lines)
+
+print(f"Total chunks (including prefix chunks): {len(chunks_large)}")
+print(f"Content chunks: {len(chunks_large) - len(chunker_large.prefix_chunks)}\n")
+
+# Display all chunks
+for i, chunk in enumerate(chunks_large, 1):
+    is_prefix_chunk = i <= len(chunker_large.prefix_chunks)
+    chunk_type = "[PREFIX CHUNK]" if is_prefix_chunk else "[CONTENT CHUNK]"
+
+    print(f"Chunk {i} {chunk_type}:")
+    preview = chunk[:100] + "..." if len(chunk) > 100 else chunk
+    print(f"  Content: {preview}")
+    print(f"  Tokens: {tokenizer.count_tokens(chunk)}\n")
+Large prefix token count: 130 tokens
+Max tokens allowed: 25 tokens
+
+⚠️  Warning issued:
+   Chunks prefix is too long (130 tokens) for chunk size 25. It will be split into multiple chunks and only included in the first chunk(s). Consider increasing max_tokens to accommodate the full prefix in each chunk.
+
+Number of prefix chunks: 6
+Prefix len (for single chunk): 0
+
+Prefix chunks:
+  Chunk 1: 25 tokens
+  Content: 
+This is a very long table header that contains a lot of information This is a very long table heade...
+
+  Chunk 2: 25 tokens
+  Content: 
+ information This is a very long table header that contains a lot of information This is a very lon...
+
+  Chunk 3: 25 tokens
+  Content: 
+ of information This is a very long table header that contains a lot of information This is a very ...
+
+  Chunk 4: 24 tokens
+  Content: 
+ lot of information This is a very long table header that contains a lot of information This is a v...
+
+  Chunk 5: 24 tokens
+  Content: 
+ contains a lot of information This is a very long table header that contains a lot of information ...
+
+  Chunk 6: 7 tokens
+  Content:  header that contains a lot of information 
+
+Total chunks (including prefix chunks): 7
+Content chunks: 1
+
+Chunk 1 [PREFIX CHUNK]:
+  Content: 
+This is a very long table header that contains a lot of information This is a very long table heade...
+  Tokens: 25
+
+Chunk 2 [PREFIX CHUNK]:
+  Content: 
+ information This is a very long table header that contains a lot of information This is a very lon...
+  Tokens: 25
+
+Chunk 3 [PREFIX CHUNK]:
+  Content: 
+ of information This is a very long table header that contains a lot of information This is a very ...
+  Tokens: 25
+
+Chunk 4 [PREFIX CHUNK]:
+  Content: 
+ lot of information This is a very long table header that contains a lot of information This is a v...
+  Tokens: 24
+
+Chunk 5 [PREFIX CHUNK]:
+  Content: 
+ contains a lot of information This is a very long table header that contains a lot of information ...
+  Tokens: 24
+
+Chunk 6 [PREFIX CHUNK]:
+  Content:  header that contains a lot of information 
+  Tokens: 7
+
+Chunk 7 [CONTENT CHUNK]:
+  Content: Row 1: Some data here
+Row 2: More data here
+Row 3: Even more data
+
+  Tokens: 18
+
+Summary
+When to use LineBasedTokenChunker
+You need to preserve line boundaries (tables, code, logs)
+You want to add context (headers, metadata) to each chunk
+You're working with structured text where lines have semantic meaning
+You need fine-grained control over how lines are split
+When to use omit_prefix_on_overflow=True
+Working with wide tables or long prefixes
+Token budget is limited
+Line integrity is more important than consistent formatting
+You can handle chunks without the prefix in downstream processing
+When to use omit_prefix_on_overflow=False (default)
+You need the prefix in every chunk for context
+Consistent formatting is critical
+Downstream processing requires the prefix to understand the content
+Working with narrow content where the prefix doesn't cause overflow
+
+Advanced chunking & serialization
+Overview
+In this notebook we show how to customize the serialization strategies that come into play during chunking.
+
+Setup
+We will work with a document that contains some picture annotations:
+
+from docling_core.types.doc.document import DoclingDocument
+
+SOURCE = "./data/2408.09869v3_enriched.json"
+
+doc = DoclingDocument.load_from_json(SOURCE)
+Below we define the chunker (for more details check out Hybrid Chunking):
+
+from docling_core.transforms.chunker.hybrid_chunker import HybridChunker
+from docling_core.transforms.chunker.tokenizer.base import BaseTokenizer
+from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTokenizer
+from transformers import AutoTokenizer
+
+EMBED_MODEL_ID = "sentence-transformers/all-MiniLM-L6-v2"
+
+tokenizer: BaseTokenizer = HuggingFaceTokenizer(
+    tokenizer=AutoTokenizer.from_pretrained(EMBED_MODEL_ID),
+)
+chunker = HybridChunker(tokenizer=tokenizer)
+print(f"{tokenizer.get_max_tokens()=}")
+tokenizer.get_max_tokens()=512
+Defining some helper methods:
+
+from typing import Iterable, Optional
+
+from docling_core.transforms.chunker.base import BaseChunk
+from docling_core.transforms.chunker.hierarchical_chunker import DocChunk
+from docling_core.types.doc.labels import DocItemLabel
+from rich.console import Console
+from rich.panel import Panel
+
+console = Console(
+    width=200,  # for getting Markdown tables rendered nicely
+)
+
+
+def find_n_th_chunk_with_label(
+    iter: Iterable[BaseChunk], n: int, label: DocItemLabel
+) -> Optional[DocChunk]:
+    num_found = -1
+    for i, chunk in enumerate(iter):
+        doc_chunk = DocChunk.model_validate(chunk)
+        for it in doc_chunk.meta.doc_items:
+            if it.label == label:
+                num_found += 1
+                if num_found == n:
+                    return i, chunk
+    return None, None
+
+
+def print_chunk(chunks, chunk_pos):
+    chunk = chunks[chunk_pos]
+    ctx_text = chunker.contextualize(chunk=chunk)
+    num_tokens = tokenizer.count_tokens(text=ctx_text)
+    doc_items_refs = [it.self_ref for it in chunk.meta.doc_items]
+    title = f"{chunk_pos=} {num_tokens=} {doc_items_refs=}"
+    console.print(Panel(ctx_text, title=title))
+Table serialization
+Using the default strategy
+Below we inspect the first chunk containing a table — using the default serialization strategy:
+
+chunker = HybridChunker(tokenizer=tokenizer)
+
+chunk_iter = chunker.chunk(dl_doc=doc)
+
+chunks = list(chunk_iter)
+i, chunk = find_n_th_chunk_with_label(chunks, n=0, label=DocItemLabel.TABLE)
+print_chunk(
+    chunks=chunks,
+    chunk_pos=i,
+)
+Token indices sequence length is longer than the specified maximum sequence length for this model (652 > 512). Running this sequence through the model will result in indexing errors
+╭────────────────────────────────────────────────────────────── chunk_pos=13 num_tokens=426 doc_items_refs=['#/texts/72', '#/tables/0'] ───────────────────────────────────────────────────────────────╮
+│ Docling Technical Report                                                                                                                                                                             │
+│ 4 Performance                                                                                                                                                                                        │
+│ Table 1: Runtime characteristics of Docling with the standard model pipeline and settings, on our test dataset of 225 pages, on two different systems. OCR is disabled. We show the time-to-solution │
+│ (TTS), computed throughput in pages per second, and the peak memory used (resident set size) for both the Docling-native PDF backend and for the pypdfium backend, using 4 and 16 threads.           │
+│                                                                                                                                                                                                      │
+│ Apple M3 Max, Thread budget. = 4. Apple M3 Max, native backend.TTS = 177 s 167 s. Apple M3 Max, native backend.Pages/s = 1.27 1.34. Apple M3 Max, native backend.Mem = 6.20 GB. Apple M3 Max,        │
+│ pypdfium backend.TTS = 103 s 92 s. Apple M3 Max, pypdfium backend.Pages/s = 2.18 2.45. Apple M3 Max, pypdfium backend.Mem = 2.56 GB. (16 cores) Intel(R) Xeon E5-2690, Thread budget. = 16 4 16. (16 │
+│ cores) Intel(R) Xeon E5-2690, native backend.TTS = 375 s 244 s. (16 cores) Intel(R) Xeon E5-2690, native backend.Pages/s = 0.60 0.92. (16 cores) Intel(R) Xeon E5-2690, native backend.Mem = 6.16    │
+│ GB. (16 cores) Intel(R) Xeon E5-2690, pypdfium backend.TTS = 239 s 143 s. (16 cores) Intel(R) Xeon E5-2690, pypdfium backend.Pages/s = 0.94 1.57. (16 cores) Intel(R) Xeon E5-2690, pypdfium         │
+│ backend.Mem = 2.42 GB                                                                                                                                                                                │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+INFO: As you see above, using the HybridChunker can sometimes lead to a warning from the transformers library, however this is a "false alarm" — for details check here.
+Configuring a different strategy
+We can configure a different serialization strategy. In the example below, we specify a different table serializer that serializes tables to Markdown instead of the triplet notation used by default:
+
+from docling_core.transforms.chunker.hierarchical_chunker import (
+    ChunkingDocSerializer,
+    ChunkingSerializerProvider,
+)
+from docling_core.transforms.serializer.markdown import MarkdownTableSerializer
+
+
+class MDTableSerializerProvider(ChunkingSerializerProvider):
+    def get_serializer(self, doc):
+        return ChunkingDocSerializer(
+            doc=doc,
+            table_serializer=MarkdownTableSerializer(),  # configuring a different table serializer
+        )
+
+
+chunker = HybridChunker(
+    tokenizer=tokenizer,
+    serializer_provider=MDTableSerializerProvider(),
+)
+
+chunk_iter = chunker.chunk(dl_doc=doc)
+
+chunks = list(chunk_iter)
+i, chunk = find_n_th_chunk_with_label(chunks, n=0, label=DocItemLabel.TABLE)
+print_chunk(
+    chunks=chunks,
+    chunk_pos=i,
+)
+╭────────────────────────────────────────────────────────────── chunk_pos=13 num_tokens=431 doc_items_refs=['#/texts/72', '#/tables/0'] ───────────────────────────────────────────────────────────────╮
+│ Docling Technical Report                                                                                                                                                                             │
+│ 4 Performance                                                                                                                                                                                        │
+│ Table 1: Runtime characteristics of Docling with the standard model pipeline and settings, on our test dataset of 225 pages, on two different systems. OCR is disabled. We show the time-to-solution │
+│ (TTS), computed throughput in pages per second, and the peak memory used (resident set size) for both the Docling-native PDF backend and for the pypdfium backend, using 4 and 16 threads.           │
+│                                                                                                                                                                                                      │
+│ | CPU                              | Thread budget   | native backend   | native backend   | native backend   | pypdfium backend   | pypdfium backend   | pypdfium backend   |                       │
+│ |----------------------------------|-----------------|------------------|------------------|------------------|--------------------|--------------------|--------------------|                       │
+│ |                                  |                 | TTS              | Pages/s          | Mem              | TTS                | Pages/s            | Mem                |                       │
+│ | Apple M3 Max                     | 4               | 177 s 167 s      | 1.27 1.34        | 6.20 GB          | 103 s 92 s         | 2.18 2.45          | 2.56 GB            |                       │
+│ | (16 cores) Intel(R) Xeon E5-2690 | 16 4 16         | 375 s 244 s      | 0.60 0.92        | 6.16 GB          | 239 s 143 s        | 0.94 1.57          | 2.42 GB            |                       │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Picture serialization
+Using the default strategy
+Below we inspect the first chunk containing a picture.
+
+Even when using the default strategy, we can modify the relevant parameters, e.g. which placeholder is used for pictures:
+
+from docling_core.transforms.serializer.markdown import MarkdownParams
+
+
+class ImgPlaceholderSerializerProvider(ChunkingSerializerProvider):
+    def get_serializer(self, doc):
+        return ChunkingDocSerializer(
+            doc=doc,
+            params=MarkdownParams(
+                image_placeholder="<!-- image -->",
+            ),
+        )
+
+
+chunker = HybridChunker(
+    tokenizer=tokenizer,
+    serializer_provider=ImgPlaceholderSerializerProvider(),
+)
+
+chunk_iter = chunker.chunk(dl_doc=doc)
+
+chunks = list(chunk_iter)
+i, chunk = find_n_th_chunk_with_label(chunks, n=0, label=DocItemLabel.PICTURE)
+print_chunk(
+    chunks=chunks,
+    chunk_pos=i,
+)
+╭───────────────────────────────────────────────── chunk_pos=0 num_tokens=117 doc_items_refs=['#/pictures/0', '#/texts/2', '#/texts/3', '#/texts/4'] ──────────────────────────────────────────────────╮
+│ Docling Technical Report                                                                                                                                                                             │
+│ <!-- image -->                                                                                                                                                                                       │
+│ Version 1.0                                                                                                                                                                                          │
+│ Christoph Auer Maksym Lysak Ahmed Nassar Michele Dolfi Nikolaos Livathinos Panos Vagenas Cesar Berrospi Ramis Matteo Omenetti Fabian Lindlbauer Kasper Dinkla Lokesh Mishra Yusik Kim Shubham Gupta  │
+│ Rafael Teixeira de Lima Valery Weber Lucas Morin Ingmar Meijer Viktor Kuropiatnyk Peter W. J. Staar                                                                                                  │
+│ AI4K Group, IBM Research R¨ uschlikon, Switzerland                                                                                                                                                   │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Using a custom strategy
+Below we define and use our custom picture serialization strategy which leverages picture annotations:
+
+from typing import Any
+
+from docling_core.transforms.serializer.base import (
+    BaseDocSerializer,
+    SerializationResult,
+)
+from docling_core.transforms.serializer.common import create_ser_result
+from docling_core.transforms.serializer.markdown import MarkdownPictureSerializer
+from docling_core.types.doc.document import (
+    PictureClassificationData,
+    PictureDescriptionData,
+    PictureItem,
+    PictureMoleculeData,
+)
+from typing_extensions import override
+
+
+class AnnotationPictureSerializer(MarkdownPictureSerializer):
+    @override
+    def serialize(
+        self,
+        *,
+        item: PictureItem,
+        doc_serializer: BaseDocSerializer,
+        doc: DoclingDocument,
+        **kwargs: Any,
+    ) -> SerializationResult:
+        text_parts: list[str] = []
+
+        if item.meta is not None:
+            if item.meta.classification is not None:
+                main_pred = item.meta.classification.get_main_prediction()
+                if main_pred is not None:
+                    text_parts.append(f"Picture type: {main_pred.class_name}")
+
+            if item.meta.molecule is not None:
+                text_parts.append(f"SMILES: {item.meta.molecule.smi}")
+
+            if item.meta.description is not None:
+                text_parts.append(f"Picture description: {item.meta.description.text}")
+
+        text_res = "\n".join(text_parts)
+        text_res = doc_serializer.post_process(text=text_res)
+        return create_ser_result(text=text_res, span_source=item)
+class ImgAnnotationSerializerProvider(ChunkingSerializerProvider):
+    def get_serializer(self, doc: DoclingDocument):
+        return ChunkingDocSerializer(
+            doc=doc,
+            picture_serializer=AnnotationPictureSerializer(),  # configuring a different picture serializer
+        )
+
+
+chunker = HybridChunker(
+    tokenizer=tokenizer,
+    serializer_provider=ImgAnnotationSerializerProvider(),
+)
+
+chunk_iter = chunker.chunk(dl_doc=doc)
+
+chunks = list(chunk_iter)
+i, chunk = find_n_th_chunk_with_label(chunks, n=0, label=DocItemLabel.PICTURE)
+print_chunk(
+    chunks=chunks,
+    chunk_pos=i,
+)
+╭───────────────────────────────────────────────── chunk_pos=0 num_tokens=128 doc_items_refs=['#/pictures/0', '#/texts/2', '#/texts/3', '#/texts/4'] ──────────────────────────────────────────────────╮
+│ Docling Technical Report                                                                                                                                                                             │
+│ Picture description: In this image we can see a cartoon image of a duck holding a paper.                                                                                                             │
+│ Version 1.0                                                                                                                                                                                          │
+│ Christoph Auer Maksym Lysak Ahmed Nassar Michele Dolfi Nikolaos Livathinos Panos Vagenas Cesar Berrospi Ramis Matteo Omenetti Fabian Lindlbauer Kasper Dinkla Lokesh Mishra Yusik Kim Shubham Gupta  │
+│ Rafael Teixeira de Lima Valery Weber Lucas Morin Ingmar Meijer Viktor Kuropiatnyk Peter W. J. Staar                                                                                                  │
+│ AI4K Group, IBM Research R¨ uschlikon, Switzerland                                                                                                                                                   │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+
+Docling Document
+With Docling v2, we introduced a unified document representation format called DoclingDocument. It is defined as a pydantic datatype, which can express several features common to documents, such as:
+
+Text, Tables, Pictures, and more
+Document hierarchy with sections and groups
+Disambiguation between main body and headers, footers (furniture)
+Layout information (i.e. bounding boxes) for all items, if available
+Provenance information
+The definition of the Pydantic types is implemented in the module docling_core.types.doc, more details in source code definitions.
+
+It also brings a set of document construction APIs to build up a DoclingDocument from scratch.
+
+Example document structures
+To illustrate the features of the DoclingDocument format, in the subsections below we consider the DoclingDocument converted from tests/data/word_sample.docx and we present some side-by-side comparisons, where the left side shows snippets from the converted document serialized as YAML and the right one shows the corresponding parts of the original MS Word.
+
+Basic structure
+A DoclingDocument exposes top-level fields for the document content, organized in two categories. The first category is the content items, which are stored in these fields:
+
+texts: All items that have a text representation (paragraph, section heading, equation, ...). Base class is TextItem.
+tables: All tables, type TableItem. Can carry structure annotations.
+pictures: All pictures, type PictureItem. Can carry structure annotations.
+key_value_items: All key-value items.
+All of the above fields are lists and store items inheriting from the DocItem type. They can express different data structures depending on their type, and reference parents and children through JSON pointers.
+
+The second category is content structure, which is encapsulated in:
+
+body: The root node of a tree-structure for the main document body
+furniture: The root node of a tree-structure for all items that don't belong into the body (headers, footers, ...)
+groups: A set of items that don't represent content, but act as containers for other content items (e.g. a list, a chapter)
+All of the above fields are only storing NodeItem instances, which reference children and parents through JSON pointers.
+
+The reading order of the document is encapsulated through the body tree and the order of children in each item in the tree.
+
+Below example shows how all items in the first page are nested below the title item (#/texts/1).
+
+doc_hierarchy_1
+
+Grouping
+Below example shows how all items under the heading "Let's swim" (#/texts/5) are nested as children. The children of "Let's swim" are both text items and groups, which contain the list elements. The group items are stored in the top-level groups field.
+
+doc_hierarchy_2
+
+
+Serialization
+Introduction
+A document serializer (AKA simply serializer) is a Docling abstraction that is initialized with a given DoclingDocument and returns a textual representation for that document.
+
+Besides the document serializer, Docling defines similar abstractions for several document subcomponents, for example: text serializer, table serializer, picture serializer, list serializer, inline serializer, and more.
+
+Last but not least, a serializer provider is a wrapper that abstracts the document serialization strategy from the document instance.
+
+Base classes
+To enable both flexibility for downstream applications and out-of-the-box utility, Docling defines a serialization class hierarchy, providing:
+
+base types for the above abstractions: BaseDocSerializer, as well as BaseTextSerializer, BaseTableSerializer etc, and BaseSerializerProvider, and
+specific subclasses for the above-mentioned base types, e.g. MarkdownDocSerializer.
+You can review all methods required to define the above base classes here.
+
+From a client perspective, the most relevant is BaseDocSerializer.serialize(), which returns the textual representation, as well as relevant metadata on which document components contributed to that serialization.
+
+Use in DoclingDocument export methods
+Docling provides predefined serializers for Markdown, HTML, and DocTags.
+
+The respective DoclingDocument export methods (e.g. export_to_markdown()) are provided as user shorthands — internally directly instantiating and delegating to respective serializers.
+
+Examples
+For an example showcasing how to use serializers, see here.
+
+ Back to top
+Previous
+Docling Document
+
+Serialization
+Overview
+In this notebook we showcase the usage of Docling serializers.
+
+Setup
+%pip install -qU pip docling docling-core~=2.29 rich
+Note: you may need to restart the kernel to use updated packages.
+DOC_SOURCE = "https://arxiv.org/pdf/2311.18481"
+
+# we set some start-stop cues for defining an excerpt to print
+start_cue = "Copyright © 2024"
+stop_cue = "Application of NLP to ESG"
+from rich.console import Console
+from rich.panel import Panel
+
+console = Console(width=210)  # for preventing Markdown table wrapped rendering
+
+
+def print_in_console(text):
+    console.print(Panel(text))
+Basic usage
+We first convert the document:
+
+from docling.document_converter import DocumentConverter
+
+converter = DocumentConverter()
+doc = converter.convert(source=DOC_SOURCE).document
+/Users/pva/work/github.com/DS4SD/docling/.venv/lib/python3.13/site-packages/torch/utils/data/dataloader.py:683: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, then device pinned memory won't be used.
+  warnings.warn(warn_msg)
+We can now apply any BaseDocSerializer on the produced document.
+
+👉 Note that, to keep the shown output brief, we only print an excerpt.
+
+E.g. below we apply an HTMLDocSerializer:
+
+from docling_core.transforms.serializer.html import HTMLDocSerializer
+
+serializer = HTMLDocSerializer(doc=doc)
+ser_result = serializer.serialize()
+ser_text = ser_result.text
+
+# we here only print an excerpt to keep the output brief:
+print_in_console(ser_text[ser_text.find(start_cue) : ser_text.find(stop_cue)])
+╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Copyright © 2024, Association for the Advancement of Artificial Intelligence (www.aaai.org). All rights reserved.</p>                                                                                          │
+│ <table><tbody><tr><th>Report</th><th>Question</th><th>Answer</th></tr><tr><td>IBM 2022</td><td>How many hours were spent on employee learning in 2021?</td><td>22.5 million hours</td></tr><tr><td>IBM         │
+│ 2022</td><td>What was the rate of fatalities in 2021?</td><td>The rate of fatalities in 2021 was 0.0016.</td></tr><tr><td>IBM 2022</td><td>How many full audits were con- ducted in 2022 in                    │
+│ India?</td><td>2</td></tr><tr><td>Starbucks 2022</td><td>What is the percentage of women in the Board of Directors?</td><td>25%</td></tr><tr><td>Starbucks 2022</td><td>What was the total energy con-         │
+│ sumption in 2021?</td><td>According to the table, the total energy consumption in 2021 was 2,491,543 MWh.</td></tr><tr><td>Starbucks 2022</td><td>How much packaging material was made from renewable mate-    │
+│ rials?</td><td>According to the given data, 31% of packaging materials were made from recycled or renewable materials in FY22.</td></tr></tbody></table>                                                       │
+│ <p>Table 1: Example question answers from the ESG reports of IBM and Starbucks using Deep Search DocQA system.</p>                                                                                             │
+│ <p>ESG report in our library via our QA conversational assistant. Our assistant generates answers and also presents the information (paragraph or table), in the ESG report, from which it has generated the   │
+│ response.</p>                                                                                                                                                                                                  │
+│ <h2>Related Work</h2>                                                                                                                                                                                          │
+│ <p>The DocQA integrates multiple AI technologies, namely:</p>                                                                                                                                                  │
+│ <p>Document Conversion: Converting unstructured documents, such as PDF files, into a machine-readable format is a challenging task in AI. Early strategies for document conversion were based on geometric     │
+│ layout analysis (Cattoni et al. 2000; Breuel 2002). Thanks to the availability of large annotated datasets (PubLayNet (Zhong et al. 2019), DocBank (Li et al. 2020), DocLayNet (Pfitzmann et al. 2022; Auer et │
+│ al. 2023), deep learning-based methods are routinely used. Modern approaches for recovering the structure of a document can be broadly divided into two categories: image-based or PDF representation-based .  │
+│ Imagebased methods usually employ Transformer or CNN architectures on the images of pages (Zhang et al. 2023; Li et al. 2022; Huang et al. 2022). On the other hand, deep learning-</p>                        │
+│ <figure><figcaption>Figure 1: System architecture: Simplified sketch of document question-answering pipeline.</figcaption></figure>                                                                            │
+│ <p>based language processing methods are applied on the native PDF content (generated by a single PDF printing command) (Auer et al. 2022; Livathinos et al. 2021; Staar et al. 2018).</p>                     │
+│ <p>                                                                                                                                                                                                            │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+In the following example, we use a MarkdownDocSerializer:
+
+from docling_core.transforms.serializer.markdown import MarkdownDocSerializer
+
+serializer = MarkdownDocSerializer(doc=doc)
+ser_result = serializer.serialize()
+ser_text = ser_result.text
+
+print_in_console(ser_text[ser_text.find(start_cue) : ser_text.find(stop_cue)])
+╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Copyright © 2024, Association for the Advancement of Artificial Intelligence (www.aaai.org). All rights reserved.                                                                                              │
+│                                                                                                                                                                                                                │
+│ | Report         | Question                                                         | Answer                                                                                                          |        │
+│ |----------------|------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------|        │
+│ | IBM 2022       | How many hours were spent on employee learning in 2021?          | 22.5 million hours                                                                                              |        │
+│ | IBM 2022       | What was the rate of fatalities in 2021?                         | The rate of fatalities in 2021 was 0.0016.                                                                      |        │
+│ | IBM 2022       | How many full audits were con- ducted in 2022 in India?          | 2                                                                                                               |        │
+│ | Starbucks 2022 | What is the percentage of women in the Board of Directors?       | 25%                                                                                                             |        │
+│ | Starbucks 2022 | What was the total energy con- sumption in 2021?                 | According to the table, the total energy consumption in 2021 was 2,491,543 MWh.                                 |        │
+│ | Starbucks 2022 | How much packaging material was made from renewable mate- rials? | According to the given data, 31% of packaging materials were made from recycled or renewable materials in FY22. |        │
+│                                                                                                                                                                                                                │
+│ Table 1: Example question answers from the ESG reports of IBM and Starbucks using Deep Search DocQA system.                                                                                                    │
+│                                                                                                                                                                                                                │
+│ ESG report in our library via our QA conversational assistant. Our assistant generates answers and also presents the information (paragraph or table), in the ESG report, from which it has generated the      │
+│ response.                                                                                                                                                                                                      │
+│                                                                                                                                                                                                                │
+│ ## Related Work                                                                                                                                                                                                │
+│                                                                                                                                                                                                                │
+│ The DocQA integrates multiple AI technologies, namely:                                                                                                                                                         │
+│                                                                                                                                                                                                                │
+│ Document Conversion: Converting unstructured documents, such as PDF files, into a machine-readable format is a challenging task in AI. Early strategies for document conversion were based on geometric layout │
+│ analysis (Cattoni et al. 2000; Breuel 2002). Thanks to the availability of large annotated datasets (PubLayNet (Zhong et al. 2019), DocBank (Li et al. 2020), DocLayNet (Pfitzmann et al. 2022; Auer et al.    │
+│ 2023), deep learning-based methods are routinely used. Modern approaches for recovering the structure of a document can be broadly divided into two categories: image-based or PDF representation-based .      │
+│ Imagebased methods usually employ Transformer or CNN architectures on the images of pages (Zhang et al. 2023; Li et al. 2022; Huang et al. 2022). On the other hand, deep learning-                            │
+│                                                                                                                                                                                                                │
+│ Figure 1: System architecture: Simplified sketch of document question-answering pipeline.                                                                                                                      │
+│                                                                                                                                                                                                                │
+│ <!-- image -->                                                                                                                                                                                                 │
+│                                                                                                                                                                                                                │
+│ based language processing methods are applied on the native PDF content (generated by a single PDF printing command) (Auer et al. 2022; Livathinos et al. 2021; Staar et al. 2018).                            │
+│                                                                                                                                                                                                                │
+│                                                                                                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Configuring a serializer
+Let's now assume we would like to reconfigure the Markdown serialization such that:
+
+it uses a different component serializer, e.g. if we'd prefer tables to be printed in a triplet format (which could potentially improve the vector representation compared to Markdown tables)
+it uses specific user-defined parameters, e.g. if we'd prefer a different image placeholder text than the default one
+Check out the following configuration and notice the serialization differences in the output further below:
+
+from docling_core.transforms.chunker.hierarchical_chunker import TripletTableSerializer
+from docling_core.transforms.serializer.markdown import MarkdownParams
+
+serializer = MarkdownDocSerializer(
+    doc=doc,
+    table_serializer=TripletTableSerializer(),
+    params=MarkdownParams(
+        image_placeholder="<!-- demo picture placeholder -->",
+        # ...
+    ),
+)
+ser_result = serializer.serialize()
+ser_text = ser_result.text
+
+print_in_console(ser_text[ser_text.find(start_cue) : ser_text.find(stop_cue)])
+╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Copyright © 2024, Association for the Advancement of Artificial Intelligence (www.aaai.org). All rights reserved.                                                                                              │
+│                                                                                                                                                                                                                │
+│ IBM 2022, Question = How many hours were spent on employee learning in 2021?. IBM 2022, Answer = 22.5 million hours. IBM 2022, Question = What was the rate of fatalities in 2021?. IBM 2022, Answer = The     │
+│ rate of fatalities in 2021 was 0.0016.. IBM 2022, Question = How many full audits were con- ducted in 2022 in India?. IBM 2022, Answer = 2. Starbucks 2022, Question = What is the percentage of women in the  │
+│ Board of Directors?. Starbucks 2022, Answer = 25%. Starbucks 2022, Question = What was the total energy con- sumption in 2021?. Starbucks 2022, Answer = According to the table, the total energy consumption  │
+│ in 2021 was 2,491,543 MWh.. Starbucks 2022, Question = How much packaging material was made from renewable mate- rials?. Starbucks 2022, Answer = According to the given data, 31% of packaging materials were │
+│ made from recycled or renewable materials in FY22.                                                                                                                                                             │
+│                                                                                                                                                                                                                │
+│ Table 1: Example question answers from the ESG reports of IBM and Starbucks using Deep Search DocQA system.                                                                                                    │
+│                                                                                                                                                                                                                │
+│ ESG report in our library via our QA conversational assistant. Our assistant generates answers and also presents the information (paragraph or table), in the ESG report, from which it has generated the      │
+│ response.                                                                                                                                                                                                      │
+│                                                                                                                                                                                                                │
+│ ## Related Work                                                                                                                                                                                                │
+│                                                                                                                                                                                                                │
+│ The DocQA integrates multiple AI technologies, namely:                                                                                                                                                         │
+│                                                                                                                                                                                                                │
+│ Document Conversion: Converting unstructured documents, such as PDF files, into a machine-readable format is a challenging task in AI. Early strategies for document conversion were based on geometric layout │
+│ analysis (Cattoni et al. 2000; Breuel 2002). Thanks to the availability of large annotated datasets (PubLayNet (Zhong et al. 2019), DocBank (Li et al. 2020), DocLayNet (Pfitzmann et al. 2022; Auer et al.    │
+│ 2023), deep learning-based methods are routinely used. Modern approaches for recovering the structure of a document can be broadly divided into two categories: image-based or PDF representation-based .      │
+│ Imagebased methods usually employ Transformer or CNN architectures on the images of pages (Zhang et al. 2023; Li et al. 2022; Huang et al. 2022). On the other hand, deep learning-                            │
+│                                                                                                                                                                                                                │
+│ Figure 1: System architecture: Simplified sketch of document question-answering pipeline.                                                                                                                      │
+│                                                                                                                                                                                                                │
+│ <!-- demo picture placeholder -->                                                                                                                                                                              │
+│                                                                                                                                                                                                                │
+│ based language processing methods are applied on the native PDF content (generated by a single PDF printing command) (Auer et al. 2022; Livathinos et al. 2021; Staar et al. 2018).                            │
+│                                                                                                                                                                                                                │
+│                                                                                                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Creating a custom serializer
+In the examples above, we were able to reuse existing implementations for our desired serialization strategy, but let's now assume we want to define a custom serialization logic, e.g. we would like picture serialization to include any available picture description (captioning) annotations.
+
+To that end, we first need to revisit our conversion and include all pipeline options needed for picture description enrichment.
+
+from docling.datamodel.base_models import InputFormat
+from docling.datamodel.pipeline_options import (
+    PdfPipelineOptions,
+    PictureDescriptionVlmOptions,
+)
+from docling.document_converter import DocumentConverter, PdfFormatOption
+
+pipeline_options = PdfPipelineOptions(
+    do_picture_description=True,
+    picture_description_options=PictureDescriptionVlmOptions(
+        repo_id="HuggingFaceTB/SmolVLM-256M-Instruct",
+        prompt="Describe this picture in three to five sentences. Be precise and concise.",
+    ),
+    generate_picture_images=True,
+    images_scale=2,
+)
+
+converter = DocumentConverter(
+    format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=pipeline_options)}
+)
+doc = converter.convert(source=DOC_SOURCE).document
+/Users/pva/work/github.com/DS4SD/docling/.venv/lib/python3.13/site-packages/torch/utils/data/dataloader.py:683: UserWarning: 'pin_memory' argument is set as true but not supported on MPS now, then device pinned memory won't be used.
+  warnings.warn(warn_msg)
+We can then define our custom picture serializer:
+
+from typing import Any, Optional
+
+from docling_core.transforms.serializer.base import (
+    BaseDocSerializer,
+    SerializationResult,
+)
+from docling_core.transforms.serializer.common import create_ser_result
+from docling_core.transforms.serializer.markdown import (
+    MarkdownParams,
+    MarkdownPictureSerializer,
+)
+from docling_core.types.doc.document import (
+    DoclingDocument,
+    ImageRefMode,
+    PictureDescriptionData,
+    PictureItem,
+)
+from typing_extensions import override
+
+
+class AnnotationPictureSerializer(MarkdownPictureSerializer):
+    @override
+    def serialize(
+        self,
+        *,
+        item: PictureItem,
+        doc_serializer: BaseDocSerializer,
+        doc: DoclingDocument,
+        separator: Optional[str] = None,
+        **kwargs: Any,
+    ) -> SerializationResult:
+        text_parts: list[str] = []
+
+        # reusing the existing result:
+        parent_res = super().serialize(
+            item=item,
+            doc_serializer=doc_serializer,
+            doc=doc,
+            **kwargs,
+        )
+        text_parts.append(parent_res.text)
+
+        # appending annotations:
+        if item.meta is not None and item.meta.description is not None:
+            text_parts.append(
+                f"<!-- Picture description: {item.meta.description.text} -->"
+            )
+
+        text_res = (separator or "\n").join(text_parts)
+        return create_ser_result(text=text_res, span_source=item)
+Last but not least, we define a new doc serializer which leverages our custom picture serializer.
+
+Notice the picture description annotations in the output below:
+
+serializer = MarkdownDocSerializer(
+    doc=doc,
+    picture_serializer=AnnotationPictureSerializer(),
+    params=MarkdownParams(
+        image_mode=ImageRefMode.PLACEHOLDER,
+        image_placeholder="",
+    ),
+)
+ser_result = serializer.serialize()
+ser_text = ser_result.text
+
+print_in_console(ser_text[ser_text.find(start_cue) : ser_text.find(stop_cue)])
+╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Copyright © 2024, Association for the Advancement of Artificial Intelligence (www.aaai.org). All rights reserved.                                                                                              │
+│                                                                                                                                                                                                                │
+│ | Report         | Question                                                         | Answer                                                                                                          |        │
+│ |----------------|------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------|        │
+│ | IBM 2022       | How many hours were spent on employee learning in 2021?          | 22.5 million hours                                                                                              |        │
+│ | IBM 2022       | What was the rate of fatalities in 2021?                         | The rate of fatalities in 2021 was 0.0016.                                                                      |        │
+│ | IBM 2022       | How many full audits were con- ducted in 2022 in India?          | 2                                                                                                               |        │
+│ | Starbucks 2022 | What is the percentage of women in the Board of Directors?       | 25%                                                                                                             |        │
+│ | Starbucks 2022 | What was the total energy con- sumption in 2021?                 | According to the table, the total energy consumption in 2021 was 2,491,543 MWh.                                 |        │
+│ | Starbucks 2022 | How much packaging material was made from renewable mate- rials? | According to the given data, 31% of packaging materials were made from recycled or renewable materials in FY22. |        │
+│                                                                                                                                                                                                                │
+│ Table 1: Example question answers from the ESG reports of IBM and Starbucks using Deep Search DocQA system.                                                                                                    │
+│                                                                                                                                                                                                                │
+│ ESG report in our library via our QA conversational assistant. Our assistant generates answers and also presents the information (paragraph or table), in the ESG report, from which it has generated the      │
+│ response.                                                                                                                                                                                                      │
+│                                                                                                                                                                                                                │
+│ ## Related Work                                                                                                                                                                                                │
+│                                                                                                                                                                                                                │
+│ The DocQA integrates multiple AI technologies, namely:                                                                                                                                                         │
+│                                                                                                                                                                                                                │
+│ Document Conversion: Converting unstructured documents, such as PDF files, into a machine-readable format is a challenging task in AI. Early strategies for document conversion were based on geometric layout │
+│ analysis (Cattoni et al. 2000; Breuel 2002). Thanks to the availability of large annotated datasets (PubLayNet (Zhong et al. 2019), DocBank (Li et al. 2020), DocLayNet (Pfitzmann et al. 2022; Auer et al.    │
+│ 2023), deep learning-based methods are routinely used. Modern approaches for recovering the structure of a document can be broadly divided into two categories: image-based or PDF representation-based .      │
+│ Imagebased methods usually employ Transformer or CNN architectures on the images of pages (Zhang et al. 2023; Li et al. 2022; Huang et al. 2022). On the other hand, deep learning-                            │
+│                                                                                                                                                                                                                │
+│ Figure 1: System architecture: Simplified sketch of document question-answering pipeline.                                                                                                                      │
+│ <!-- Picture description: The image depicts a document conversion process. It is a sequence of steps that includes document conversion, information retrieval, and response generation. The document           │
+│ conversion step involves converting the document from a text format to a markdown format. The information retrieval step involves retrieving the document from a database or other source. The response        │
+│ generation step involves generating a response from the information retrieval step. -->                                                                                                                        │
+│                                                                                                                                                                                                                │
+│ based language processing methods are applied on the native PDF content (generated by a single PDF printing command) (Auer et al. 2022; Livathinos et al. 2021; Staar et al. 2018).                            │
+│                                                                                                                                                                                                                │
+│                                                                                                                                                                                                                │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Indexed picture placeholders
+Another common use case is to uniquely identify each picture in the serialized output, e.g. for downstream matching or cross-referencing with the original DoclingDocument.
+
+The example below derives a per-picture index from self_ref and resolves an {index} token inside the placeholder string:
+
+from docling_core.transforms.serializer.base import SerializationResult
+from docling_core.transforms.serializer.common import create_ser_result
+from docling_core.transforms.serializer.markdown import (
+    MarkdownPictureSerializer,
+)
+from docling_core.types.doc.base import ImageRefMode
+from docling_core.types.doc.document import DoclingDocument, PictureItem
+
+
+class IndexedMarkdownPictureSerializer(MarkdownPictureSerializer):
+    """Custom picture serializer that supports {index} in the placeholder."""
+
+    def _serialize_image_part(
+        self,
+        item: PictureItem,
+        doc: DoclingDocument,
+        image_mode: ImageRefMode,
+        image_placeholder: str,
+        **kwargs,
+    ) -> SerializationResult:
+        pic_idx = item.self_ref.rsplit("/", 1)[-1]
+        resolved_placeholder = image_placeholder.replace("{index}", pic_idx)
+
+        if image_mode != ImageRefMode.PLACEHOLDER:
+            return super()._serialize_image_part(
+                item=item,
+                doc=doc,
+                image_mode=image_mode,
+                image_placeholder=resolved_placeholder,
+                **kwargs,
+            )
+
+        return create_ser_result(text=resolved_placeholder, span_source=item)
+We can now use this serializer with a placeholder containing {index}. Each picture will receive its own unique identifier in the output:
+
+serializer = MarkdownDocSerializer(
+    doc=doc,
+    picture_serializer=IndexedMarkdownPictureSerializer(),
+    params=MarkdownParams(
+        image_mode=ImageRefMode.PLACEHOLDER,
+        image_placeholder="<!-- image_{index} -->",
+    ),
+)
+ser_result = serializer.serialize()
+ser_text = ser_result.text
+
+print_in_console(ser_text[ser_text.find(start_cue) : ser_text.find(stop_cue)])
+
+RAG with LangChain
+Step	Tech	Execution
+Embedding	Hugging Face / Sentence Transformers	💻 Local
+Vector store	Milvus	💻 Local
+Gen AI	Hugging Face Inference API	🌐 Remote
+This example leverages the LangChain Docling integration, along with a Milvus vector store, as well as sentence-transformers embeddings.
+
+The presented DoclingLoader component enables you to:
+
+use various document types in your LLM applications with ease and speed, and
+leverage Docling's rich format for advanced, document-native grounding.
+DoclingLoader supports two different export modes:
+
+ExportType.MARKDOWN: if you want to capture each input document as a separate LangChain document, or
+ExportType.DOC_CHUNKS (default): if you want to have each input document chunked and to then capture each individual chunk as a separate LangChain document downstream.
+The example allows exploring both modes via parameter EXPORT_TYPE; depending on the value set, the example pipeline is then set up accordingly.
+
+Setup
+👉 For best conversion speed, use GPU acceleration whenever available; e.g. if running on Colab, use GPU-enabled runtime.
+Notebook uses HuggingFace's Inference API; for increased LLM quota, token can be provided via env var HF_TOKEN.
+Requirements can be installed as shown below (--no-warn-conflicts meant for Colab's pre-populated Python env; feel free to remove for stricter usage):
+%pip install -q --progress-bar off --no-warn-conflicts langchain-docling langchain-core langchain-huggingface langchain_milvus langchain python-dotenv
+Note: you may need to restart the kernel to use updated packages.
+import os
+from pathlib import Path
+from tempfile import mkdtemp
+
+from dotenv import load_dotenv
+from langchain_core.prompts import PromptTemplate
+from langchain_docling.loader import ExportType
+
+
+def _get_env_from_colab_or_os(key):
+    try:
+        from google.colab import userdata
+
+        try:
+            return userdata.get(key)
+        except userdata.SecretNotFoundError:
+            pass
+    except ImportError:
+        pass
+    return os.getenv(key)
+
+
+load_dotenv()
+
+# https://github.com/huggingface/transformers/issues/5486:
+os.environ["TOKENIZERS_PARALLELISM"] = "false"
+
+HF_TOKEN = _get_env_from_colab_or_os("HF_TOKEN")
+FILE_PATH = ["https://arxiv.org/pdf/2408.09869"]  # Docling Technical Report
+EMBED_MODEL_ID = "sentence-transformers/all-MiniLM-L6-v2"
+GEN_MODEL_ID = "mistralai/Mixtral-8x7B-Instruct-v0.1"
+EXPORT_TYPE = ExportType.DOC_CHUNKS
+QUESTION = "Which are the main AI models in Docling?"
+PROMPT = PromptTemplate.from_template(
+    "Context information is below.\n---------------------\n{context}\n---------------------\nGiven the context information and not prior knowledge, answer the query.\nQuery: {input}\nAnswer:\n",
+)
+TOP_K = 3
+MILVUS_URI = str(Path(mkdtemp()) / "docling.db")
+Document loading
+Now we can instantiate our loader and load documents.
+
+from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTokenizer
+from langchain_docling import DoclingLoader
+from transformers import AutoTokenizer
+
+from docling.chunking import HybridChunker
+
+tokenizer = HuggingFaceTokenizer(
+    tokenizer=AutoTokenizer.from_pretrained(EMBED_MODEL_ID)
+)
+
+loader = DoclingLoader(
+    file_path=FILE_PATH,
+    export_type=EXPORT_TYPE,
+    chunker=HybridChunker(tokenizer=tokenizer),
+)
+
+docs = loader.load()
+Token indices sequence length is longer than the specified maximum sequence length for this model (1041 > 512). Running this sequence through the model will result in indexing errors
+Note: a message saying "Token indices sequence length is longer than the specified maximum sequence length..." can be ignored in this case — details here.
+
+Determining the splits:
+
+if EXPORT_TYPE == ExportType.DOC_CHUNKS:
+    splits = docs
+elif EXPORT_TYPE == ExportType.MARKDOWN:
+    from langchain_text_splitters import MarkdownHeaderTextSplitter
+
+    splitter = MarkdownHeaderTextSplitter(
+        headers_to_split_on=[
+            ("#", "Header_1"),
+            ("##", "Header_2"),
+            ("###", "Header_3"),
+        ],
+    )
+    splits = [split for doc in docs for split in splitter.split_text(doc.page_content)]
+else:
+    raise ValueError(f"Unexpected export type: {EXPORT_TYPE}")
+Inspecting some sample splits:
+
+for d in splits[:3]:
+    print(f"- {d.page_content=}")
+print("...")
+- d.page_content='arXiv:2408.09869v5  [cs.CL]  9 Dec 2024'
+- d.page_content='Docling Technical Report\nVersion 1.0\nChristoph Auer Maksym Lysak Ahmed Nassar Michele Dolfi Nikolaos Livathinos Panos Vagenas Cesar Berrospi Ramis Matteo Omenetti Fabian Lindlbauer Kasper Dinkla Lokesh Mishra Yusik Kim Shubham Gupta Rafael Teixeira de Lima Valery Weber Lucas Morin Ingmar Meijer Viktor Kuropiatnyk Peter W. J. Staar\nAI4K Group, IBM Research R¨uschlikon, Switzerland'
+- d.page_content='Abstract\nThis technical report introduces Docling , an easy to use, self-contained, MITlicensed open-source package for PDF document conversion. It is powered by state-of-the-art specialized AI models for layout analysis (DocLayNet) and table structure recognition (TableFormer), and runs efficiently on commodity hardware in a small resource budget. The code interface allows for easy extensibility and addition of new features and models.'
+...
+Ingestion
+import json
+from pathlib import Path
+from tempfile import mkdtemp
+
+from langchain_huggingface.embeddings import HuggingFaceEmbeddings
+from langchain_milvus import Milvus
+
+embedding = HuggingFaceEmbeddings(model_name=EMBED_MODEL_ID)
+
+
+milvus_uri = str(Path(mkdtemp()) / "docling.db")  # or set as needed
+vectorstore = Milvus.from_documents(
+    documents=splits,
+    embedding=embedding,
+    collection_name="docling_demo",
+    connection_args={"uri": milvus_uri},
+    index_params={"index_type": "FLAT"},
+    drop_old=True,
+)
+RAG
+from langchain.chains import create_retrieval_chain
+from langchain.chains.combine_documents import create_stuff_documents_chain
+from langchain_huggingface import HuggingFaceEndpoint
+
+retriever = vectorstore.as_retriever(search_kwargs={"k": TOP_K})
+llm = HuggingFaceEndpoint(
+    repo_id=GEN_MODEL_ID,
+    huggingfacehub_api_token=HF_TOKEN,
+    task="text-generation",
+)
+
+
+def clip_text(text, threshold=100):
+    return f"{text[:threshold]}..." if len(text) > threshold else text
+Note: Environment variable`HF_TOKEN` is set and is the current active token independently from the token you've just configured.
+question_answer_chain = create_stuff_documents_chain(llm, PROMPT)
+rag_chain = create_retrieval_chain(retriever, question_answer_chain)
+resp_dict = rag_chain.invoke({"input": QUESTION})
+
+clipped_answer = clip_text(resp_dict["answer"], threshold=200)
+print(f"Question:\n{resp_dict['input']}\n\nAnswer:\n{clipped_answer}")
+for i, doc in enumerate(resp_dict["context"]):
+    print()
+    print(f"Source {i + 1}:")
+    print(f"  text: {json.dumps(clip_text(doc.page_content, threshold=350))}")
+    for key in doc.metadata:
+        if key != "pk":
+            val = doc.metadata.get(key)
+            clipped_val = clip_text(val) if isinstance(val, str) else val
+            print(f"  {key}: {clipped_val}")
+Question:
+Which are the main AI models in Docling?
+
+Answer:
+Docling initially releases two AI models, a layout analysis model and TableFormer. The layout analysis model is an accurate object-detector for page elements, and TableFormer is a state-of-the-art tab...
+
+Source 1:
+  text: "3.2 AI models\nAs part of Docling, we initially release two highly capable AI models to the open-source community, which have been developed and published recently by our team. The first model is a layout analysis model, an accurate object-detector for page elements [13]. The second model is TableFormer [12, 9], a state-of-the-art table structure re..."
+  dl_meta: {'schema_name': 'docling_core.transforms.chunker.DocMeta', 'version': '1.0.0', 'doc_items': [{'self_ref': '#/texts/50', 'parent': {'$ref': '#/body'}, 'children': [], 'label': 'text', 'prov': [{'page_no': 3, 'bbox': {'l': 108.0, 't': 405.1419982910156, 'r': 504.00299072265625, 'b': 330.7799987792969, 'coord_origin': 'BOTTOMLEFT'}, 'charspan': [0, 608]}]}], 'headings': ['3.2 AI models'], 'origin': {'mimetype': 'application/pdf', 'binary_hash': 11465328351749295394, 'filename': '2408.09869v5.pdf'}}
+  source: https://arxiv.org/pdf/2408.09869
+
+Source 2:
+  text: "3 Processing pipeline\nDocling implements a linear pipeline of operations, which execute sequentially on each given document (see Fig. 1). Each document is first parsed by a PDF backend, which retrieves the programmatic text tokens, consisting of string content and its coordinates on the page, and also renders a bitmap image of each page to support ..."
+  dl_meta: {'schema_name': 'docling_core.transforms.chunker.DocMeta', 'version': '1.0.0', 'doc_items': [{'self_ref': '#/texts/26', 'parent': {'$ref': '#/body'}, 'children': [], 'label': 'text', 'prov': [{'page_no': 2, 'bbox': {'l': 108.0, 't': 273.01800537109375, 'r': 504.00299072265625, 'b': 176.83799743652344, 'coord_origin': 'BOTTOMLEFT'}, 'charspan': [0, 796]}]}], 'headings': ['3 Processing pipeline'], 'origin': {'mimetype': 'application/pdf', 'binary_hash': 11465328351749295394, 'filename': '2408.09869v5.pdf'}}
+  source: https://arxiv.org/pdf/2408.09869
+
+Source 3:
+  text: "6 Future work and contributions\nDocling is designed to allow easy extension of the model library and pipelines. In the future, we plan to extend Docling with several more models, such as a figure-classifier model, an equationrecognition model, a code-recognition model and more. This will help improve the quality of conversion for specific types of ..."
+  dl_meta: {'schema_name': 'docling_core.transforms.chunker.DocMeta', 'version': '1.0.0', 'doc_items': [{'self_ref': '#/texts/76', 'parent': {'$ref': '#/body'}, 'children': [], 'label': 'text', 'prov': [{'page_no': 5, 'bbox': {'l': 108.0, 't': 322.468994140625, 'r': 504.00299072265625, 'b': 259.0169982910156, 'coord_origin': 'BOTTOMLEFT'}, 'charspan': [0, 543]}]}, {'self_ref': '#/texts/77', 'parent': {'$ref': '#/body'}, 'children': [], 'label': 'text', 'prov': [{'page_no': 5, 'bbox': {'l': 108.0, 't': 251.6540069580078, 'r': 504.00299072265625, 'b': 198.99200439453125, 'coord_origin': 'BOTTOMLEFT'}, 'charspan': [0, 402]}]}], 'headings': ['6 Future work and contributions'], 'origin': {'mimetype': 'application/pdf', 'binary_hash': 11465328351749295394, 'filename': '2408.09869v5.pdf'}}
+  source: https://arxiv.org/pdf/2408.09869
+
+
+Docling integrations
+
+Copy page
+
+Documentation Index
+Fetch the complete documentation index at: https://docs.langchain.com/llms.txt
+
+Use this file to discover all available pages before exploring further.
+
+Docling parses PDF, DOCX, PPTX, HTML, and other formats into a rich unified representation including document layout, tables etc., making them ready for generative AI workflows like RAG. This integration provides Docling’s capabilities via the DoclingLoader document loader.
+​
+Installation and setup
+Simply install langchain-docling from your package manager, e.g. pip:
+
+pip
+
+uv
+pip install langchain-docling
+​
+Document loader
+The DoclingLoader class in langchain-docling seamlessly integrates Docling into LangChain, enabling you to:
+use various document types in your LLM applications with ease and speed, and
+leverage Docling’s rich representation for advanced, document-native grounding.
+Basic usage looks as follows:
+from langchain_docling import DoclingLoader
+
+FILE_PATH = ["https://arxiv.org/pdf/2408.09869"]  # Docling Technical Report
+
+loader = DoclingLoader(file_path=FILE_PATH)
+
+docs = loader.load()
+For end-to-end usage check out this example.
+​
+

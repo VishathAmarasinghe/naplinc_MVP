@@ -1,33 +1,33 @@
-import { START, END, Annotation, StateGraph } from "@langchain/langgraph";
 import { ChatOpenAI } from "@langchain/openai";
-import { HumanMessage, SystemMessage } from "@langchain/core/messages";
+import {
+  AIMessage,
+  BaseMessage,
+  HumanMessage,
+  SystemMessage,
+  ToolMessage,
+} from "@langchain/core/messages";
+import { START, END, MessagesAnnotation, StateGraph, MemorySaver } from "@langchain/langgraph";
 import { config } from "../../shared/config";
 import {
-  buildEvidenceDigestTool,
-  createCorePlanningToolRegistry,
   enforceCitationCoverageTool,
   enforceUniquenessTool,
+  finalizePlanFallbackTool,
+  type PlannerFinalArtifact,
   scorePlanQualityTool,
+  createCorePlanningToolRegistry,
 } from "./contentPlanning.tools";
 import { createKnowledgeToolRegistry } from "./contentPlanning.knowledgeTools";
-import { executeGuardedTool, assertGuardedAgentAllowed } from "./contentPlanning.executor";
+import { executeGuardedTool } from "./contentPlanning.executor";
 import {
-  ALL_PLANNING_AGENT_NAMES,
   ALL_PLANNING_TOOL_NAMES,
   resolveExecutionPolicy,
-  type PlanningAgentName,
   type PlanningStage,
   type PlanningToolName,
   type ResolvedExecutionPolicy,
 } from "./contentPlanning.policy";
 import {
-  CLARIFIER_SYSTEM_PROMPT,
-  CRITIC_SYSTEM_PROMPT,
-  INSIGHT_SYSTEM_PROMPT,
-  PLANNER_SYSTEM_PROMPT,
-  REFLECTION_SYSTEM_PROMPT,
-  STRATEGY_SYSTEM_PROMPT,
-  SUPERVISOR_SYSTEM_PROMPT,
+  PLANNER_TOOL_CATALOG,
+  PRIMARY_PLANNER_SYSTEM_PROMPT,
 } from "./contentPlanning.prompts";
 
 export type RetrievalEvidence = {
@@ -69,7 +69,7 @@ type PlanningGraphResult = {
 };
 
 export type SupervisorDecision = {
-  nextAction: "TOOL_CALL" | "AGENT_CALL" | "FINALIZE";
+  nextAction: "TOOL_CALL" | "FINALIZE";
   targetName: string;
   args: Record<string, unknown>;
   reason: string;
@@ -97,31 +97,48 @@ export type AutonomousPlanningResult = PlanningGraphResult & {
     qualityNotes: string[];
     nextRecommendation: string;
   } | null;
+  planningArtifact?: Record<string, unknown>;
+  finalizationSource?: "planner" | "fallback";
+  convergenceSignals?: {
+    noProgressTurns: number;
+    fallbackUsed: boolean;
+    documentReadTruncatedPendingEnd?: number;
+    readingDebtRemindersUsed?: number;
+    readingDebtForceCleared?: boolean;
+  };
 };
 
-function toStringArray(value: unknown, max: number): string[] {
-  if (!Array.isArray(value)) return [];
-  return value
-    .filter((x) => typeof x === "string")
-    .map((x) => (x as string).trim())
-    .filter(Boolean)
-    .slice(0, max);
-}
+type GraphNodeName = "planner_orchestrator";
+type GraphToolName = PlanningToolName;
 
-function coerceStrategy(raw: unknown): StrategyOutput {
-  if (!raw || typeof raw !== "object") {
-    throw new Error("Invalid strategy output");
-  }
-  const o = raw as Record<string, unknown>;
-  return {
-    contentPillars: toStringArray(o.contentPillars, 6),
-    cadenceRationale:
-      typeof o.cadenceRationale === "string" ? o.cadenceRationale.trim() : "",
-    audienceIntentMap: toStringArray(o.audienceIntentMap, 6),
-    risks: toStringArray(o.risks, 6),
-    opportunities: toStringArray(o.opportunities, 6),
-  };
-}
+type GraphToolEvent = {
+  node: GraphNodeName;
+  toolName: GraphToolName;
+  status: "running" | "completed" | "failed";
+  inputSummary?: string;
+  outputSummary?: string;
+  durationMs?: number;
+  errorMessage?: string;
+};
+
+type GraphSupervisorDecisionEvent = {
+  sequence: number;
+  decision: SupervisorDecision;
+};
+
+export type GraphStreamEvent = {
+  mode: "updates" | "messages" | "tools" | "debug" | "values" | "custom" | "unknown";
+  chunk: unknown;
+};
+
+type GraphHooks = {
+  onNodeStart?: (node: GraphNodeName) => void | Promise<void>;
+  onNodeComplete?: (node: GraphNodeName) => void | Promise<void>;
+  onNodeError?: (node: GraphNodeName, error: unknown) => void | Promise<void>;
+  onToolEvent?: (event: GraphToolEvent) => void | Promise<void>;
+  onSupervisorDecision?: (event: GraphSupervisorDecisionEvent) => void | Promise<void>;
+  onGraphStream?: (event: GraphStreamEvent) => void | Promise<void>;
+};
 
 function normalizeType(value: unknown): "TEXT" | "CAROUSEL" | "QUESTION" {
   const v = typeof value === "string" ? value.toUpperCase() : "TEXT";
@@ -129,117 +146,9 @@ function normalizeType(value: unknown): "TEXT" | "CAROUSEL" | "QUESTION" {
   return "TEXT";
 }
 
-function coercePlanItems(raw: unknown, targetCount: number): PlanItemDraft[] {
-  if (!raw || typeof raw !== "object") {
-    throw new Error("Invalid planner output");
-  }
-  const items = (raw as Record<string, unknown>).items;
-  if (!Array.isArray(items)) {
-    throw new Error("Planner output missing items");
-  }
-  const coerced = items
-    .slice(0, targetCount)
-    .map((x, idx) => {
-      const o = (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
-      return {
-        sequence: idx + 1,
-        title: typeof o.title === "string" ? o.title.trim() : `Post ${idx + 1}`,
-        type: normalizeType(o.type),
-        description:
-          typeof o.description === "string" ? o.description.trim() : "",
-        rationale: typeof o.rationale === "string" ? o.rationale.trim() : "",
-        citationChunkIds: toStringArray(o.citationChunkIds, 12),
-      } as PlanItemDraft;
-    })
-    .filter((x) => x.title && x.description);
-
-  if (coerced.length !== targetCount) {
-    throw new Error("Planner output count mismatch");
-  }
-  return coerced;
-}
-
-function coerceCritic(raw: unknown, targetCount: number): CriticOutput {
-  if (!raw || typeof raw !== "object") {
-    throw new Error("Invalid critic output");
-  }
-  const o = raw as Record<string, unknown>;
-  const revisedItems = coercePlanItems({ items: o.revisedItems }, targetCount);
-  return {
-    summary: typeof o.summary === "string" ? o.summary.trim() : "",
-    revisedItems,
-  };
-}
-
-function coerceSupervisorDecision(raw: unknown): SupervisorDecision {
-  if (!raw || typeof raw !== "object") throw new Error("Invalid supervisor decision");
-  const o = raw as Record<string, unknown>;
-  const nextAction = typeof o.nextAction === "string" ? o.nextAction : "FINALIZE";
-  const confidenceRaw =
-    o.reasoningState && typeof o.reasoningState === "object"
-      ? (o.reasoningState as Record<string, unknown>).confidence
-      : "medium";
-  const confidence =
-    confidenceRaw === "high" || confidenceRaw === "low" ? confidenceRaw : "medium";
-  return {
-    nextAction:
-      nextAction === "TOOL_CALL" || nextAction === "AGENT_CALL" ? nextAction : "FINALIZE",
-    targetName: typeof o.targetName === "string" ? o.targetName : "finalizer",
-    args: o.args && typeof o.args === "object" ? (o.args as Record<string, unknown>) : {},
-    reason: typeof o.reason === "string" ? o.reason : "",
-    decisionIntent: typeof o.decisionIntent === "string" ? o.decisionIntent : "",
-    decisionChecklist:
-      o.decisionChecklist && typeof o.decisionChecklist === "object"
-        ? {
-            evidenceSufficient: Boolean(
-              (o.decisionChecklist as Record<string, unknown>).evidenceSufficient
-            ),
-            citationCoverageSufficient: Boolean(
-              (o.decisionChecklist as Record<string, unknown>).citationCoverageSufficient
-            ),
-            qualityGatePass: Boolean(
-              (o.decisionChecklist as Record<string, unknown>).qualityGatePass
-            ),
-            policySafe: Boolean((o.decisionChecklist as Record<string, unknown>).policySafe),
-          }
-        : {
-            evidenceSufficient: false,
-            citationCoverageSufficient: false,
-            qualityGatePass: false,
-            policySafe: false,
-          },
-    reasoningState: {
-      goalProgress:
-        o.reasoningState && typeof o.reasoningState === "object"
-          ? String((o.reasoningState as Record<string, unknown>).goalProgress || "")
-          : "",
-      knowns:
-        o.reasoningState && typeof o.reasoningState === "object"
-          ? toStringArray((o.reasoningState as Record<string, unknown>).knowns, 20)
-          : [],
-      unknowns:
-        o.reasoningState && typeof o.reasoningState === "object"
-          ? toStringArray((o.reasoningState as Record<string, unknown>).unknowns, 20)
-          : [],
-      hypotheses:
-        o.reasoningState && typeof o.reasoningState === "object"
-          ? toStringArray((o.reasoningState as Record<string, unknown>).hypotheses, 20)
-          : [],
-      confidence,
-    },
-  };
-}
-
-function getPlannerChatModel() {
-  // Provider abstraction point: default OpenAI now, extensible for Anthropic/Groq/etc.
-  if (config.llm.provider !== "openai") {
-    throw new Error(`Unsupported LLM provider: ${config.llm.provider}`);
-  }
-  return new ChatOpenAI({
-    apiKey: config.openai.apiKey,
-    model: config.openai.model,
-    temperature: 0.4,
-  });
+function toStringArray(value: unknown, max: number): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.map((x) => String(x)).filter(Boolean).slice(0, max);
 }
 
 function selectModelForTask(params: {
@@ -252,520 +161,287 @@ function selectModelForTask(params: {
   return isComplex ? config.llm.largeModel : config.llm.smallModel;
 }
 
-async function chatJsonLc(params: {
-  system: string;
-  user: string;
-  temperature?: number;
-  runName?: string;
-  tags?: string[];
-  metadata?: Record<string, unknown>;
-  modelOverride?: string;
-}): Promise<unknown> {
-  const llm = new ChatOpenAI({
-    apiKey: config.openai.apiKey,
-    model: params.modelOverride || config.openai.model,
-    temperature: params.temperature ?? 0.4,
-  });
-  const response = await llm
-    .withConfig({
-      runName: params.runName ?? "content-planning-llm-call",
-      tags: params.tags ?? ["content-planning", "langgraph"],
-      metadata: params.metadata ?? {},
-    })
-    .invoke([
-      new SystemMessage(params.system),
-      new HumanMessage(params.user),
-    ]);
-  const content =
-    typeof response.content === "string"
-      ? response.content
-      : Array.isArray(response.content)
-      ? response.content
-          .map((p: any) => (typeof p?.text === "string" ? p.text : ""))
-          .join("")
-      : "";
-  if (!content.trim()) {
-    throw new Error("Model returned empty content");
-  }
-  const unfenced = content
-    .trim()
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/i, "")
-    .trim();
-  return JSON.parse(unfenced) as unknown;
-}
-
-async function runWithRepair<T>(
-  execute: () => Promise<unknown>,
-  repair: () => Promise<unknown>,
-  coerce: (raw: unknown) => T
-): Promise<T> {
+function safeJsonParse(value: string): unknown {
   try {
-    return coerce(await execute());
+    return JSON.parse(value);
   } catch {
-    return coerce(await repair());
+    return value;
   }
 }
 
-export async function runStrategyAgent(params: {
-  intake: Record<string, unknown>;
-  evidence: RetrievalEvidence[];
-  modelOverride?: string;
-}): Promise<StrategyOutput> {
-  const user = JSON.stringify(
-    {
-      intake: params.intake,
-      evidence: params.evidence.slice(0, 12),
-    },
-    null,
-    2
-  );
-  return runWithRepair(
-    () =>
-      chatJsonLc({
-        system: STRATEGY_SYSTEM_PROMPT,
-        user,
-        temperature: 0.35,
-        modelOverride: params.modelOverride,
-        runName: "strategy-agent",
-        tags: ["content-planning", "agent", "strategy"],
-      }),
-    () =>
-      chatJsonLc({
-        system: STRATEGY_SYSTEM_PROMPT,
-        user: `Return valid JSON only.\n${user}`,
-        temperature: 0.2,
-        modelOverride: params.modelOverride,
-        runName: "strategy-agent-repair",
-        tags: ["content-planning", "agent", "strategy", "repair"],
-      }),
-    coerceStrategy
-  );
+function buildPlannerThreadId(workspaceId: string, planId: string, runId: string): string {
+  return `${workspaceId}:${planId}:${runId}`;
 }
 
-export async function runPlannerAgent(params: {
-  intake: Record<string, unknown>;
-  strategy: StrategyOutput;
-  evidence: RetrievalEvidence[];
-  targetCount: number;
-  modelOverride?: string;
-}): Promise<PlanItemDraft[]> {
-  const user = JSON.stringify(
-    {
-      targetCount: params.targetCount,
-      intake: params.intake,
-      strategy: params.strategy,
-      evidence: params.evidence.slice(0, 16),
-    },
-    null,
-    2
-  );
-  return runWithRepair(
-    () =>
-      chatJsonLc({
-        system: PLANNER_SYSTEM_PROMPT,
-        user,
-        temperature: 0.5,
-        modelOverride: params.modelOverride,
-        runName: "planner-agent",
-        tags: ["content-planning", "agent", "planner"],
-      }),
-    () =>
-      chatJsonLc({
-        system: PLANNER_SYSTEM_PROMPT,
-        user: `Return valid JSON only.\n${user}`,
-        temperature: 0.25,
-        modelOverride: params.modelOverride,
-        runName: "planner-agent-repair",
-        tags: ["content-planning", "agent", "planner", "repair"],
-      }),
-    (raw) => coercePlanItems(raw, params.targetCount)
-  );
+function canonicalSourceIdentity(evidence: RetrievalEvidence): string {
+  const type = String(evidence.sourceType || "").trim().toLowerCase();
+  const label = String(evidence.sourceLabel || "").trim().toLowerCase();
+  return `${type}::${label}`;
 }
 
-export async function runCriticAgent(params: {
-  intake: Record<string, unknown>;
-  strategy: StrategyOutput;
-  items: PlanItemDraft[];
-  evidence: RetrievalEvidence[];
-  modelOverride?: string;
-}): Promise<CriticOutput> {
-  const user = JSON.stringify(
+function buildCanonicalDocumentRefs(evidence: RetrievalEvidence[]) {
+  const byCanonical = new Map<
+    string,
     {
-      intake: params.intake,
-      strategy: params.strategy,
-      items: params.items,
-      evidence: params.evidence.slice(0, 16),
-    },
-    null,
-    2
-  );
-  return runWithRepair(
-    () =>
-      chatJsonLc({
-        system: CRITIC_SYSTEM_PROMPT,
-        user,
-        temperature: 0.35,
-        modelOverride: params.modelOverride,
-        runName: "critic-agent",
-        tags: ["content-planning", "agent", "critic"],
-      }),
-    () =>
-      chatJsonLc({
-        system: CRITIC_SYSTEM_PROMPT,
-        user: `Return valid JSON only.\n${user}`,
-        temperature: 0.2,
-        modelOverride: params.modelOverride,
-        runName: "critic-agent-repair",
-        tags: ["content-planning", "agent", "critic", "repair"],
-      }),
-    (raw) => coerceCritic(raw, params.items.length)
-  );
-}
-
-type GraphNodeName = "strategy" | "planner" | "critic" | "finalizer";
-type GraphToolName =
-  | PlanningToolName;
-
-type GraphToolEvent = {
-  node: GraphNodeName;
-  toolName: GraphToolName;
-  status: "running" | "completed" | "failed";
-  inputSummary?: string;
-  outputSummary?: string;
-  durationMs?: number;
-  errorMessage?: string;
-};
-
-type GraphHooks = {
-  onNodeStart?: (node: GraphNodeName) => void | Promise<void>;
-  onNodeComplete?: (node: GraphNodeName) => void | Promise<void>;
-  onNodeError?: (node: GraphNodeName, error: unknown) => void | Promise<void>;
-  onToolEvent?: (event: GraphToolEvent) => void | Promise<void>;
-};
-
-const PlanningState = Annotation.Root({
-  intake: Annotation<Record<string, unknown>>(),
-  evidence: Annotation<RetrievalEvidence[]>(),
-  targetCount: Annotation<number>(),
-  strategy: Annotation<StrategyOutput | null>(),
-  draftedItems: Annotation<PlanItemDraft[]>(),
-  critic: Annotation<CriticOutput | null>(),
-  finalItems: Annotation<PlanItemDraft[]>(),
-});
-
-export async function executePlanningGraph(params: {
-  intake: Record<string, unknown>;
-  evidence: RetrievalEvidence[];
-  targetCount: number;
-  hooks?: GraphHooks;
-}): Promise<PlanningGraphResult> {
-  // initialize provider abstraction (future provider-router can branch here)
-  getPlannerChatModel();
-
-  const hooks = params.hooks;
-  const routedModel = selectModelForTask({
-    targetCount: params.targetCount,
-    evidenceCount: params.evidence.length,
-  });
-  const runTool = async <T>(params: {
-    node: GraphNodeName;
-    toolName: GraphToolName;
-    inputSummary?: string;
-    run: () => T | Promise<T>;
-    outputSummary?: (output: T) => string | undefined;
-  }): Promise<T> => {
-    const startedAt = Date.now();
-    await hooks?.onToolEvent?.({
-      node: params.node,
-      toolName: params.toolName,
-      status: "running",
-      inputSummary: params.inputSummary,
+      documentId: string;
+      sourceType: string | null;
+      sourceLabel: string | null;
+      previewHint: string;
+      aliases: string[];
+    }
+  >();
+  for (const e of evidence) {
+    const canonical = canonicalSourceIdentity(e);
+    if (!e.documentId || !canonical) continue;
+    const existing = byCanonical.get(canonical);
+    if (existing) {
+      if (!existing.aliases.includes(e.documentId)) existing.aliases.push(e.documentId);
+      continue;
+    }
+    byCanonical.set(canonical, {
+      documentId: e.documentId,
+      sourceType: e.sourceType ?? null,
+      sourceLabel: e.sourceLabel ?? null,
+      previewHint: String(e.textPreview || "").replace(/\s+/g, " ").slice(0, 120),
+      aliases: [e.documentId],
     });
-    try {
-      const output = await params.run();
-      await hooks?.onToolEvent?.({
-        node: params.node,
-        toolName: params.toolName,
-        status: "completed",
-        durationMs: Math.max(1, Date.now() - startedAt),
-        outputSummary: params.outputSummary?.(output),
-      });
-      return output;
-    } catch (error) {
-      await hooks?.onToolEvent?.({
-        node: params.node,
-        toolName: params.toolName,
-        status: "failed",
-        durationMs: Math.max(1, Date.now() - startedAt),
-        errorMessage:
-          error instanceof Error ? error.message.slice(0, 300) : "Unknown tool error",
-      });
-      throw error;
-    }
-  };
-  const timeoutMs = Math.max(5000, Number(process.env.CONTENT_PLAN_NODE_TIMEOUT_MS) || 45000);
-  const withTimeout = async <T>(node: GraphNodeName, task: Promise<T>): Promise<T> => {
-    let timer: NodeJS.Timeout | null = null;
-    try {
-      return await Promise.race([
-        task,
-        new Promise<T>((_, reject) => {
-          timer = setTimeout(
-            () => reject(new Error(`Node timeout: ${node}`)),
-            timeoutMs
-          );
-        }),
-      ]);
-    } finally {
-      if (timer) clearTimeout(timer);
-    }
-  };
-
-  const graph = new StateGraph(PlanningState)
-    .addNode("strategy", async (state) => {
-      await hooks?.onNodeStart?.("strategy");
-      try {
-        const strategy = await withTimeout(
-          "strategy",
-          runStrategyAgent({
-            intake: {
-              ...state.intake,
-              evidenceDigest: await runTool({
-                node: "strategy",
-                toolName: "buildEvidenceDigestTool",
-                inputSummary: `evidence=${state.evidence.length}`,
-                run: () => buildEvidenceDigestTool(state.evidence),
-                outputSummary: (out) =>
-                  `digestChars=${typeof out === "string" ? out.length : 0}`,
-              }),
-            },
-            evidence: state.evidence,
-            modelOverride: routedModel,
-          })
-        );
-        await hooks?.onNodeComplete?.("strategy");
-        return { strategy };
-      } catch (e) {
-        await hooks?.onNodeError?.("strategy", e);
-        throw e;
-      }
-    })
-    .addNode("planner", async (state) => {
-      await hooks?.onNodeStart?.("planner");
-      try {
-        const draftedItems = await withTimeout(
-          "planner",
-          runPlannerAgent({
-            intake: state.intake,
-            strategy: state.strategy as StrategyOutput,
-            evidence: state.evidence,
-            targetCount: state.targetCount,
-            modelOverride: routedModel,
-          })
-        );
-        await hooks?.onNodeComplete?.("planner");
-        return { draftedItems };
-      } catch (e) {
-        await hooks?.onNodeError?.("planner", e);
-        throw e;
-      }
-    })
-    .addNode("critic", async (state) => {
-      await hooks?.onNodeStart?.("critic");
-      try {
-        const critic = await withTimeout(
-          "critic",
-          runCriticAgent({
-            intake: state.intake,
-            strategy: state.strategy as StrategyOutput,
-            items: state.draftedItems,
-            evidence: state.evidence,
-            modelOverride: routedModel,
-          })
-        );
-        await hooks?.onNodeComplete?.("critic");
-        return { critic };
-      } catch (e) {
-        await hooks?.onNodeError?.("critic", e);
-        throw e;
-      }
-    })
-    .addNode("finalizer", async (state) => {
-      await hooks?.onNodeStart?.("finalizer");
-      try {
-        const baseItems = state.critic?.revisedItems ?? state.draftedItems ?? [];
-        const uniqueItems = await runTool({
-          node: "finalizer",
-          toolName: "enforceUniquenessTool",
-          inputSummary: `items=${baseItems.length}`,
-          run: () => enforceUniquenessTool(baseItems),
-          outputSummary: (out) => `items=${out.length}`,
-        });
-        const citedItems = await runTool({
-          node: "finalizer",
-          toolName: "enforceCitationCoverageTool",
-          inputSummary: `items=${uniqueItems.length}, evidence=${state.evidence.length}`,
-          run: () => enforceCitationCoverageTool(uniqueItems, state.evidence),
-          outputSummary: (out) =>
-            `items=${out.length}, withCitations=${
-              out.filter((x) => x.citationChunkIds.length > 0).length
-            }`,
-        });
-        const quality = await runTool({
-          node: "finalizer",
-          toolName: "scorePlanQualityTool",
-          inputSummary: `items=${citedItems.length}`,
-          run: () => scorePlanQualityTool(citedItems),
-          outputSummary: (out) =>
-            `score=${out.score}, duplicates=${out.duplicateCount}, missingCitations=${out.missingCitationCount}`,
-        });
-        if (quality.score < 40) {
-          throw new Error("Plan quality below threshold");
-        }
-        await hooks?.onNodeComplete?.("finalizer");
-        return { finalItems: citedItems };
-      } catch (e) {
-        await hooks?.onNodeError?.("finalizer", e);
-        throw e;
-      }
-    })
-    .addEdge(START, "strategy")
-    .addEdge("strategy", "planner")
-    .addEdge("planner", "critic")
-    .addEdge("critic", "finalizer")
-    .addEdge("finalizer", END);
-
-  const compiled = graph.compile();
-  const out = await compiled.invoke(
-    {
-      intake: params.intake,
-      evidence: params.evidence,
-      targetCount: params.targetCount,
-    },
-    {
-      runName: "content-planning-langgraph",
-      tags: ["content-planning", "langgraph", "orchestration"],
-      metadata: {
-        targetCount: params.targetCount,
-        evidenceCount: params.evidence.length,
-        provider: config.llm.provider,
-        modelRouted: routedModel,
-      },
-    }
-  );
-
-  if (!out.strategy || !out.critic || !out.finalItems?.length) {
-    throw new Error("LangGraph planning pipeline returned incomplete output");
   }
-
-  return {
-    strategy: out.strategy,
-    draftedItems: out.draftedItems,
-    critic: out.critic,
-    finalItems: out.finalItems,
-  };
+  return Array.from(byCanonical.values());
 }
 
-async function runClarifierAgent(params: {
-  intake: Record<string, unknown>;
+function assertNoRawCorpusInPlannerPayload(payload: Record<string, unknown>) {
+  const raw = JSON.stringify(payload);
+  const blockedKeys = ["rawText", "content", "fullText", "documentText", "notesText"];
+  for (const key of blockedKeys) {
+    if (new RegExp(`"${key}"\\s*:`, "i").test(raw)) {
+      throw new Error(`Planner payload hardening violation: raw corpus key '${key}' detected.`);
+    }
+  }
+}
+
+export function defaultRequiredThemesFromIntake(intake: Record<string, unknown>): string[] {
+  const topic = String(intake.topic || "").trim();
+  const goal = String(intake.goal || "").trim();
+  const tokens = `${topic} ${goal}`
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 2)
+    .slice(0, 5);
+  const baseline = ["audience pain", "proof points", "cta angles", "differentiation"];
+  return Array.from(new Set([...tokens, ...baseline])).slice(0, 10);
+}
+
+/** Lets citation/uniqueness/quality tools run before finalize JSON exists (uses retrieval evidence). */
+export function buildQualityStubDraftsFromEvidence(input: {
+  targetCount: number;
+  topic: string;
   evidence: RetrievalEvidence[];
-  modelOverride?: string;
-}): Promise<{ openQuestions: string[]; clarificationSummary: string; confidence: "high" | "medium" | "low" }> {
-  const raw = await chatJsonLc({
-    system: CLARIFIER_SYSTEM_PROMPT,
-    user: JSON.stringify(
-      {
-        intake: params.intake,
-        evidence: params.evidence.slice(0, 12),
-      },
-      null,
-      2
-    ),
-    temperature: 0.25,
-    modelOverride: params.modelOverride,
-    runName: "clarifier-agent",
-    tags: ["content-planning", "agent", "clarifier"],
-  });
-  const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
-  const confidenceRaw = typeof o.confidence === "string" ? o.confidence.toLowerCase() : "medium";
-  return {
-    openQuestions: toStringArray(o.openQuestions, 12),
-    clarificationSummary:
-      typeof o.clarificationSummary === "string" ? o.clarificationSummary.trim() : "",
-    confidence:
-      confidenceRaw === "high" || confidenceRaw === "low"
-        ? (confidenceRaw as "high" | "low")
-        : "medium",
-  };
+}): PlanItemDraft[] {
+  const topic = input.topic.trim() || "Content plan";
+  const maxPosts = Math.min(Math.max(1, input.targetCount), 12);
+  const ev = input.evidence;
+  if (ev.length === 0) {
+    return Array.from({ length: Math.min(maxPosts, 3) }).map((_, idx) => ({
+      sequence: idx + 1,
+      title: `Draft placeholder ${idx + 1}`,
+      type: "TEXT" as const,
+      description: topic.slice(0, 400),
+      rationale: "stub_pending_finalize",
+      citationChunkIds: [] as string[],
+    }));
+  }
+  const n = Math.min(maxPosts, Math.max(ev.length, 1));
+  return Array.from({ length: n }).map((_, idx) => ({
+    sequence: idx + 1,
+    title: `Angle ${idx + 1}: ${topic.slice(0, 100)}`,
+    type: "TEXT" as const,
+    description: String(ev[idx % ev.length]?.textPreview || topic).slice(0, 400),
+    rationale: "stub_from_evidence",
+    citationChunkIds: ev[idx % ev.length]?.chunkId ? [String(ev[idx % ev.length].chunkId)] : [],
+  }));
 }
 
-async function runInsightAgent(params: {
-  intake: Record<string, unknown>;
+function scopedToolArgs(params: {
+  toolName: PlanningToolName;
+  rawArgs: Record<string, unknown>;
+  runId: string;
+  planId: string;
+  workspaceId: string;
   evidence: RetrievalEvidence[];
-  modelOverride?: string;
-}): Promise<{ uniquePoints: string[]; voiceAnchors: string[]; sourceCoverageGaps: string[] }> {
-  const raw = await chatJsonLc({
-    system: INSIGHT_SYSTEM_PROMPT,
-    user: JSON.stringify(
-      {
-        intake: params.intake,
-        evidence: params.evidence.slice(0, 14),
-      },
-      null,
-      2
-    ),
-    temperature: 0.3,
-    modelOverride: params.modelOverride,
-    runName: "insight-agent",
-    tags: ["content-planning", "agent", "insight"],
-  });
-  const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
-  return {
-    uniquePoints: toStringArray(o.uniquePoints, 20),
-    voiceAnchors: toStringArray(o.voiceAnchors, 20),
-    sourceCoverageGaps: toStringArray(o.sourceCoverageGaps, 20),
-  };
-}
-
-async function runReflectionAgent(params: {
-  intake: Record<string, unknown>;
-  strategy: StrategyOutput | null;
   draftedItems: PlanItemDraft[];
-  evidence: RetrievalEvidence[];
-  modelOverride?: string;
-}): Promise<{ qualityScore: number; qualityNotes: string[]; nextRecommendation: string }> {
-  const raw = await chatJsonLc({
-    system: REFLECTION_SYSTEM_PROMPT,
-    user: JSON.stringify(
-      {
-        intake: params.intake,
-        strategy: params.strategy,
-        items: params.draftedItems,
-        evidence: params.evidence.slice(0, 12),
-      },
-      null,
-      2
-    ),
-    temperature: 0.2,
-    modelOverride: params.modelOverride,
-    runName: "reflection-agent",
-    tags: ["content-planning", "agent", "reflection"],
-  });
-  const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
-  const qualityScore = Math.max(0, Math.min(100, Number(o.qualityScore || 0)));
-  return {
-    qualityScore,
-    qualityNotes: toStringArray(o.qualityNotes, 20),
-    nextRecommendation:
-      typeof o.nextRecommendation === "string" ? o.nextRecommendation : "plan",
-  };
+  intakeNotes: unknown;
+  intake: Record<string, unknown>;
+  targetCount: number;
+}) {
+  const base = {
+    ...params.rawArgs,
+    runId: params.runId,
+    planId: params.planId,
+    workspaceId: params.workspaceId,
+  } as Record<string, unknown>;
+  if (params.toolName === "buildEvidenceDigestTool") {
+    return { ...base, evidence: params.evidence };
+  }
+  if (params.toolName === "enforceUniquenessTool" || params.toolName === "scorePlanQualityTool") {
+    const items =
+      params.draftedItems.length > 0
+        ? params.draftedItems
+        : buildQualityStubDraftsFromEvidence({
+            targetCount: params.targetCount,
+            topic: String(params.intake.topic || ""),
+            evidence: params.evidence,
+          });
+    return { ...base, items };
+  }
+  if (params.toolName === "enforceCitationCoverageTool") {
+    const items =
+      params.draftedItems.length > 0
+        ? params.draftedItems
+        : buildQualityStubDraftsFromEvidence({
+            targetCount: params.targetCount,
+            topic: String(params.intake.topic || ""),
+            evidence: params.evidence,
+          });
+    return { ...base, items, evidence: params.evidence };
+  }
+  if (params.toolName === "finalizePlanFallbackTool") {
+    return {
+      ...base,
+      targetCount: Number(params.rawArgs.targetCount || params.draftedItems.length || 1),
+      topic: String(params.rawArgs.topic || ""),
+      draftedItems: params.draftedItems,
+      evidence: params.evidence,
+      qualityNotes: [],
+    };
+  }
+  if (params.toolName === "getIntakeNotesTool") {
+    return { ...base, intakeNotes: params.intakeNotes };
+  }
+  if (params.toolName === "findCoverageGapsTool") {
+    const intake = params.intake;
+    const audiences = Array.isArray(intake.audiences)
+      ? (intake.audiences as unknown[]).map((x) => String(x)).filter(Boolean).join(", ")
+      : "";
+    const goal = String(params.rawArgs.goal || intake.goal || "").trim();
+    const audience = String(
+      params.rawArgs.audience || audiences || intake.audienceNotes || ""
+    ).trim();
+    const themesArg = params.rawArgs.requiredThemes;
+    const requiredThemes =
+      Array.isArray(themesArg) && themesArg.length > 0
+        ? themesArg.map((x) => String(x).trim()).filter(Boolean)
+        : defaultRequiredThemesFromIntake(intake);
+    return {
+      ...base,
+      goal,
+      audience,
+      requiredThemes,
+    };
+  }
+  return base;
 }
 
-export async function executeAutonomousPlanningGraph(params: {
+export const __agentInternalsForTests = {
+  buildCanonicalDocumentRefs,
+  scopedToolArgs,
+  buildPlannerThreadId,
+  plannerSystemPrompt,
+  assertNoRawCorpusInPlannerPayload,
+  defaultRequiredThemesFromIntake,
+  buildQualityStubDraftsFromEvidence,
+};
+
+function plannerSystemPrompt(): string {
+  return [
+    PRIMARY_PLANNER_SYSTEM_PROMPT,
+    "RUNTIME OVERRIDE: Follow the CONTENT UNDERSTANDING section in the primary prompt before emitting finalize JSON.",
+    "RUNTIME OVERRIDE: This runtime uses native tool-calling.",
+    "When tools are still needed, call tools directly.",
+    "When you are ready to finalize, do NOT call tools; return one JSON object in assistant content using this shape:",
+    '{"requestedPostCount": number, "primaryPosts": [{"sequence": number, "title": string, "contentType": "TEXT" | "CAROUSEL" | "QUESTION", "topic": string, "coverage": {"whatToCover": string[]}, "hookOptions": string[], "citationChunkIds": string[]}], "contentPillarsBreakdown": [{"pillar": string}], "qualityNotes": string[]}',
+    "Do not wrap JSON in markdown fences.",
+    "GOAL CONTRACT (must be used each turn):",
+    "- First align on who the user is, what they need, why this plan matters now, and success criteria.",
+    "- Keep goal contract fields explicit in your reasoning and action choice.",
+    "INTELLIGENT READING POLICY:",
+    "- Do not full-read documents by default.",
+    "- Prefer progressive reading: getDocumentStatsTool -> listDocumentPagesTool/readDocumentSectionsTool -> readDocumentTool only if still insufficient.",
+    "- Use vector retrieval (queryPlanKnowledgeTool) as a fallback when reading coverage is still insufficient.",
+    "- Avoid repeated identical tool calls unless new evidence arrived.",
+    "TRUNCATED READ RULE:",
+    "- If readDocumentTool returns truncated=true with nextCursor, you must continue reading (same documentId, mode char_range with start=nextCursor) until truncated=false before finalizing.",
+  ].join("\n");
+}
+
+function buildToolSchemas() {
+  const catalogByName = new Map(
+    (PLANNER_TOOL_CATALOG.tools as readonly any[]).map((t) => [String(t.name), t])
+  );
+  return ALL_PLANNING_TOOL_NAMES.map((toolName) => {
+    const row = catalogByName.get(toolName);
+    const requiredArgs = Array.isArray(row?.requiredArgs)
+      ? (row.requiredArgs as string[])
+      : [];
+    const argTypeHints: Record<string, any> = {
+      documentId: { type: "string" },
+      chunkId: { type: "string" },
+      query: { type: "string" },
+      goal: { type: "string" },
+      audience: { type: "string" },
+      focus: { type: "string" },
+      mode: { type: "string" },
+      page: { type: "number" },
+      topK: { type: "number" },
+      windowSize: { type: "number" },
+      chunksPerPage: { type: "number" },
+      pageSizeChars: { type: "number" },
+      maxChars: { type: "number" },
+      start: { type: "number" },
+      end: { type: "number" },
+      startLine: { type: "number" },
+      endLine: { type: "number" },
+      requiredThemes: { type: "array", items: { type: "string" } },
+      chunkIds: { type: "array", items: { type: "string" } },
+      sourceTypes: { type: "array", items: { type: "string" } },
+      evidence: { type: "array", items: { type: "object" } },
+      draftedItems: { type: "array", items: { type: "object" } },
+      items: { type: "array", items: { type: "object" } },
+      qualityNotes: { type: "array", items: { type: "string" } },
+      targetCount: { type: "number" },
+      topic: { type: "string" },
+      intakeNotes: {
+        oneOf: [{ type: "array", items: { type: "string" } }, { type: "string" }],
+      },
+      schemaHint: { type: "string" },
+    };
+    const properties = requiredArgs.reduce<Record<string, any>>((acc, arg) => {
+      acc[arg] = {
+        ...(argTypeHints[arg] || { type: "string" }),
+        description: `Argument '${arg}' for ${toolName}`,
+      };
+      return acc;
+    }, {});
+    return {
+      type: "function",
+      function: {
+        name: toolName,
+        description: String(row?.purpose || `${toolName} planning tool`),
+        parameters: {
+          type: "object",
+          properties,
+          required: requiredArgs,
+          additionalProperties: true,
+        },
+      },
+    };
+  });
+}
+
+async function executeAutonomousPlanningGraphImpl(params: {
   workspaceId: string;
   planId: string;
   runId: string;
+  threadId?: string;
   intake: Record<string, unknown>;
   evidence: RetrievalEvidence[];
   targetCount: number;
@@ -775,22 +451,16 @@ export async function executeAutonomousPlanningGraph(params: {
     workspaceId: params.workspaceId,
     planId: params.planId,
   });
-  const routedModel = selectModelForTask({
+  const modelName = selectModelForTask({
     targetCount: params.targetCount,
     evidenceCount: params.evidence.length,
   });
-  const supervisorTrace: SupervisorDecision[] = [];
-  const reasoningMemory: {
-    workingMemory: string[];
-    openQuestions: string[];
-    evidenceCoverage: string[];
-    decisionHistory: string[];
-  } = {
-    workingMemory: [],
-    openQuestions: [],
-    evidenceCoverage: [],
-    decisionHistory: [],
-  };
+  const llm = new ChatOpenAI({
+    apiKey: config.openai.apiKey,
+    model: modelName,
+    temperature: 0.2,
+  }).bindTools(buildToolSchemas(), { strict: false });
+
   const coreTools = createCorePlanningToolRegistry();
   const knowledgeTools = createKnowledgeToolRegistry({
     workspaceId: params.workspaceId,
@@ -801,300 +471,709 @@ export async function executeAutonomousPlanningGraph(params: {
     ...coreTools,
     ...knowledgeTools,
   };
-  const allowedActions = {
-    tools: ALL_PLANNING_TOOL_NAMES,
-    agents: ALL_PLANNING_AGENT_NAMES,
+
+  const supervisorTrace: SupervisorDecision[] = [];
+  const reasoningMemory = {
+    workingMemory: [] as string[],
+    openQuestions: [] as string[],
+    evidenceCoverage: [] as string[],
+    decisionHistory: [] as string[],
   };
 
-  let strategy: StrategyOutput | null = null;
+  let toolCalls = 0;
+  const stageToolCalls = new Map<PlanningStage, number>();
+  let consecutiveNoProgressTurns = 0;
+  let haltPlannerLoop = false;
   let draftedItems: PlanItemDraft[] = [];
-  let critic: CriticOutput | null = null;
-  let finalItems: PlanItemDraft[] = [];
+  const executedToolSignatures = new Set<string>();
+  const executedToolSignatureProgressTick = new Map<string, number>();
+  let lastToolName = "";
+  let sameToolStreak = 0;
+  const perSourceReadBudget = new Map<string, number>();
+  const docReadProgress = new Map<
+    string,
+    {
+      statsRead: boolean;
+      pagesListed: boolean;
+      sectionsRead: boolean;
+      fullRead: boolean;
+      recommendedReadMode?: "full" | "section_or_page" | "page_or_range";
+    }
+  >();
   let reflectionResult: {
     qualityScore: number;
     qualityNotes: string[];
     nextRecommendation: string;
   } | null = null;
-  let toolCalls = 0;
-  const stageToolCalls = new Map<PlanningStage, number>();
+  let finalArtifactCandidate: Record<string, unknown> | null = null;
+  let finalizationSource: "planner" | "fallback" = "planner";
+  let progressTick = 0;
+  const pendingDocumentReads = new Map<string, { nextCursor: number; totalChars: number }>();
+  let readingDebtReminderCount = 0;
+  let readingDebtForceCleared = false;
+  const maxReadingDebtReminders = 12;
 
-  for (let i = 0; i < policy.maxLoopIterations; i += 1) {
-    const rawDecision = await chatJsonLc({
-      system: SUPERVISOR_SYSTEM_PROMPT,
-      user: JSON.stringify(
-        {
-          allowedActions,
-          state: {
-            strategyBuilt: Boolean(strategy),
-            draftedItemCount: draftedItems.length,
-            criticReady: Boolean(critic),
-            finalReady: finalItems.length > 0,
-            reflection: reflectionResult,
-            reasoningMemory,
+  const goalContract = {
+    whoAmI: String((params.intake as any)?.authorPersona || (params.intake as any)?.brand || "Creator"),
+    whatToDo: String(
+      (params.intake as any)?.goalStatement ||
+        (params.intake as any)?.goal ||
+        "Create an evidence-grounded content plan"
+    ),
+    whyNow: String((params.intake as any)?.whyNow || "Build authority and generate qualified demand"),
+    successCriteria: {
+      targetCount: params.targetCount,
+      coverage: ["topic", "audiencePain", "proofPoints", "ctaAngles"],
+      qualityFloor: 40,
+      citationRequired: true,
+    },
+  };
+  const documentRefs = buildCanonicalDocumentRefs(params.evidence).slice(0, 20);
+  const intakeNotes =
+    params.intake.knowledgeBase && typeof params.intake.knowledgeBase === "object"
+      ? ((params.intake.knowledgeBase as Record<string, unknown>).notes ?? [])
+      : [];
+  const notesCount = Array.isArray(intakeNotes) ? intakeNotes.length : 0;
+  const intakeSummary = {
+    topic: String((params.intake as any)?.topic || ""),
+    goal: String((params.intake as any)?.goal || ""),
+    audiences: Array.isArray((params.intake as any)?.audiences) ? (params.intake as any).audiences : [],
+    requestedPostCount: params.targetCount,
+    constraints:
+      (params.intake as any)?.constraints && typeof (params.intake as any).constraints === "object"
+        ? (params.intake as any).constraints
+        : {},
+  };
+
+  const plannerPayload: Record<string, unknown> = {
+    role: "single-primary-planner",
+    runMeta: {
+      workspaceId: params.workspaceId,
+      planId: params.planId,
+      runId: params.runId,
+      threadId: params.threadId ?? buildPlannerThreadId(params.workspaceId, params.planId, params.runId),
+    },
+    goalContract,
+    intakeSummary,
+    documentRefs,
+    knowledgeSignals: {
+      notesCount,
+      notesFetchTool: "getIntakeNotesTool",
+      evidenceChunkCount: params.evidence.length,
+      sourceRefCount: documentRefs.length,
+    },
+    reasoningMemory: {
+      workingMemory: [],
+      openQuestions: [],
+      evidenceCoverage: [],
+      decisionHistory: [],
+    },
+    allowedActions: {
+      tools: ALL_PLANNING_TOOL_NAMES,
+    },
+    toolCatalogVersion: PLANNER_TOOL_CATALOG.version,
+  };
+
+  const parseArtifactFromContent = (content: unknown): Record<string, unknown> | null => {
+    const raw =
+      typeof content === "string"
+        ? content
+        : Array.isArray(content)
+        ? content.map((p: any) => (typeof p?.text === "string" ? p.text : "")).join("")
+        : "";
+    if (!raw.trim()) return null;
+    const parsed = safeJsonParse(raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim());
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null;
+  };
+
+  const compactMemorySnapshot = () => ({
+    workingMemory: reasoningMemory.workingMemory.slice(-8),
+    openQuestions: reasoningMemory.openQuestions.slice(0, 8),
+    evidenceCoverage: reasoningMemory.evidenceCoverage.slice(0, 16),
+    decisionHistory: reasoningMemory.decisionHistory.slice(-16),
+    pendingDocumentReads: Object.fromEntries(pendingDocumentReads.entries()),
+    readingDebtReminderCount,
+  });
+
+  const plannerNode = async (state: typeof MessagesAnnotation.State) => {
+    const response = await llm.invoke([
+      new SystemMessage(plannerSystemPrompt()),
+      new SystemMessage(`COMPACT_MEMORY_SNAPSHOT=${JSON.stringify(compactMemorySnapshot())}`),
+      ...(state.messages ?? []),
+    ]);
+    const ai = AIMessage.isInstance(response)
+      ? response
+      : new AIMessage({ content: String((response as any)?.content ?? "") });
+    const toolCall = (ai.tool_calls ?? [])[0];
+    if (!toolCall) {
+      const parsed = parseArtifactFromContent(ai.content);
+      if (pendingDocumentReads.size > 0) {
+        finalArtifactCandidate = null;
+      } else {
+        finalArtifactCandidate = parsed;
+      }
+    }
+    const decision: SupervisorDecision = toolCall
+      ? {
+          nextAction: "TOOL_CALL",
+          targetName: String(toolCall.name || ""),
+          args:
+            toolCall.args && typeof toolCall.args === "object"
+              ? (toolCall.args as Record<string, unknown>)
+              : {},
+          reason: "LLM emitted tool call",
+          decisionIntent: "Tool-based follow-up",
+          decisionChecklist: {
+            evidenceSufficient: false,
+            citationCoverageSufficient: false,
+            qualityGatePass: false,
+            policySafe: true,
           },
-          intake: params.intake,
-          evidenceCount: params.evidence.length,
-          targetCount: params.targetCount,
-        },
-        null,
-        2
-      ),
-      temperature: 0.2,
-      modelOverride: routedModel,
-      runName: "supervisor-agent",
-      tags: ["content-planning", "agent", "supervisor"],
-    });
-    const decision = coerceSupervisorDecision(rawDecision);
+          reasoningState: {
+            goalProgress: "continuing",
+            knowns: reasoningMemory.workingMemory.slice(-4),
+            unknowns: reasoningMemory.openQuestions.slice(0, 4),
+            hypotheses: [],
+            confidence: "medium",
+          },
+        }
+      : {
+          nextAction: "FINALIZE",
+          targetName: "FINALIZE",
+          args: {},
+          reason: "No tool calls requested",
+          decisionIntent: "Finalize with current evidence",
+          decisionChecklist: {
+            evidenceSufficient: true,
+            citationCoverageSufficient: true,
+            qualityGatePass: true,
+            policySafe: true,
+          },
+          reasoningState: {
+            goalProgress: "ready-to-finalize",
+            knowns: reasoningMemory.workingMemory.slice(-4),
+            unknowns: reasoningMemory.openQuestions.slice(0, 4),
+            hypotheses: [],
+            confidence: "medium",
+          },
+        };
     supervisorTrace.push(decision);
+    await params.hooks?.onSupervisorDecision?.({
+      sequence: supervisorTrace.length,
+      decision,
+    });
+    return { messages: [ai] };
+  };
 
-    if (decision.nextAction === "FINALIZE") {
-      const canFinalize =
-        decision.decisionChecklist.evidenceSufficient &&
-        decision.decisionChecklist.citationCoverageSufficient &&
-        decision.decisionChecklist.qualityGatePass &&
-        decision.decisionChecklist.policySafe;
-      if (!canFinalize) {
-        reasoningMemory.openQuestions = [
-          ...reasoningMemory.openQuestions,
-          "Finalize blocked by decision checklist",
-        ].slice(-10);
+  const readingDebtReminderNode = async () => {
+    readingDebtReminderCount += 1;
+    if (pendingDocumentReads.size > 0 && readingDebtReminderCount >= maxReadingDebtReminders) {
+      pendingDocumentReads.clear();
+      readingDebtForceCleared = true;
+      reasoningMemory.decisionHistory.push("reading_debt_force_cleared");
+    }
+    const payload = {
+      type: "runtime_reading_debt",
+      message: readingDebtForceCleared
+        ? "Maximum reading reminders reached. Finalize with available evidence; mention any incomplete document reads in qualityNotes."
+        : "A document read returned truncated=true. You must call readDocumentTool again with the same documentId, mode \"char_range\", start=nextCursor from the last read, end<=totalChars from range. Repeat until truncated=false before outputting final JSON.",
+      pendingDocumentReads: Object.fromEntries(pendingDocumentReads.entries()),
+      reminderIndex: readingDebtReminderCount,
+    };
+    return { messages: [new HumanMessage(JSON.stringify(payload))] };
+  };
+
+  const toolNode = async (state: typeof MessagesAnnotation.State) => {
+    const last = state.messages.at(-1);
+    if (!last || !AIMessage.isInstance(last)) {
+      return { messages: [] as BaseMessage[] };
+    }
+    const outMessages: BaseMessage[] = [];
+    const toolCallsInTurn = last.tool_calls ?? [];
+    const perTurnToolCounts = new Map<string, number>();
+    const perTurnReadDocIds = new Set<string>();
+    let successfulToolExecutions = 0;
+    const appendToolError = (toolName: PlanningToolName, tcId: string | undefined, message: string) => {
+      outMessages.push(
+        new ToolMessage({
+          content: JSON.stringify({ error: message }),
+          tool_call_id: String(tcId || toolName),
+          name: toolName,
+        })
+      );
+    };
+    for (const tc of toolCallsInTurn) {
+      const toolName = String(tc.name || "") as PlanningToolName;
+      const perTurnCount = (perTurnToolCounts.get(toolName) ?? 0) + 1;
+      perTurnToolCounts.set(toolName, perTurnCount);
+      if (perTurnCount > 3) {
+        const message = `Per-turn call cap reached for ${toolName}; narrow to fewer focused calls.`;
+        await params.hooks?.onToolEvent?.({
+          node: "planner_orchestrator",
+          toolName,
+          status: "failed",
+          inputSummary: "skipped due to per-turn same-tool cap",
+          errorMessage: message,
+        });
+        appendToolError(toolName, String(tc.id || ""), message);
         continue;
       }
-      break;
-    }
-
-    if (decision.nextAction === "TOOL_CALL") {
-      const stage: PlanningStage = "reflection";
-      const toolName = decision.targetName as PlanningToolName;
+      const stage: PlanningStage = "planner_orchestrator";
+      if (!(toolName in allTools)) {
+        const message = `Supervisor requested unknown tool: ${toolName}`;
+        await params.hooks?.onToolEvent?.({
+          node: "planner_orchestrator",
+          toolName,
+          status: "failed",
+          inputSummary: JSON.stringify(tc.args ?? {}).slice(0, 300),
+          errorMessage: message,
+        });
+        appendToolError(toolName, String(tc.id || ""), message);
+        continue;
+      }
       const usedForStage = stageToolCalls.get(stage) ?? 0;
       const stageLimit = policy.stagePolicies[stage]?.maxToolCalls ?? 0;
       if (usedForStage >= stageLimit) {
-        throw new Error(`Stage tool call limit reached for ${stage}`);
+        const message = `Stage tool call limit reached for ${stage}`;
+        await params.hooks?.onToolEvent?.({
+          node: "planner_orchestrator",
+          toolName,
+          status: "failed",
+          inputSummary: JSON.stringify(tc.args ?? {}).slice(0, 300),
+          errorMessage: message,
+        });
+        appendToolError(toolName, String(tc.id || ""), message);
+        continue;
       }
-      const outcome = await executeGuardedTool({
-        policy,
-        stage,
-        toolName,
-        args: decision.args,
-        run: async () => {
-          toolCalls += 1;
-          stageToolCalls.set(stage, usedForStage + 1);
-          const tool = allTools[toolName];
-          if (!tool) {
-            throw new Error(`Unsupported tool requested: ${toolName}`);
+      const rawArgs =
+        tc.args && typeof tc.args === "object" ? (tc.args as Record<string, unknown>) : {};
+      const toolSignature = `${toolName}:${JSON.stringify(rawArgs)}`;
+      const seenAtTick = executedToolSignatureProgressTick.get(toolSignature);
+      if (typeof seenAtTick === "number" && seenAtTick === progressTick) {
+        const message = "Duplicate tool call blocked by intelligent routing policy";
+        await params.hooks?.onToolEvent?.({
+          node: "planner_orchestrator",
+          toolName,
+          status: "failed",
+          inputSummary: JSON.stringify(rawArgs).slice(0, 300),
+          errorMessage: message,
+        });
+        appendToolError(toolName, String(tc.id || ""), message);
+        continue;
+      }
+
+      const docId = typeof rawArgs.documentId === "string" ? rawArgs.documentId : "";
+      const progress = docId
+        ? docReadProgress.get(docId) ?? {
+            statsRead: false,
+            pagesListed: false,
+            sectionsRead: false,
+            fullRead: false,
           }
-          const mergedArgs = {
-            ...decision.args,
-            runId: params.runId,
-            planId: params.planId,
-            workspaceId: params.workspaceId,
-            evidence: params.evidence,
-            items: draftedItems,
-          };
-          const output = await tool.invoke(JSON.stringify(mergedArgs));
-          const parsed = (() => {
-            try {
-              return JSON.parse(output);
-            } catch {
-              return output;
+        : null;
+      const isReadLikeTool =
+        toolName === "readDocumentTool" ||
+        toolName === "readDocumentSectionsTool" ||
+        toolName === "listDocumentPagesTool";
+      if (isReadLikeTool && docId) {
+        perTurnReadDocIds.add(docId);
+        if (perTurnReadDocIds.size > 2) {
+          const message =
+            "Per-turn progressive reading limit reached (max 2 distinct docs). Focus current documents first.";
+          appendToolError(toolName, String(tc.id || ""), message);
+          continue;
+        }
+        const readBudget = (perSourceReadBudget.get(docId) ?? 0) + 1;
+        perSourceReadBudget.set(docId, readBudget);
+        if (readBudget > 4) {
+          const message =
+            "Per-source read budget exceeded for this run (max 4 reads). Use retrieval/gap tools or finalize.";
+          appendToolError(toolName, String(tc.id || ""), message);
+          continue;
+        }
+      }
+      if (isReadLikeTool && progress && !progress.statsRead) {
+        const message =
+          "Stats-first policy: run getDocumentStatsTool for this document before page/section/full reads.";
+        await params.hooks?.onToolEvent?.({
+          node: "planner_orchestrator",
+          toolName,
+          status: "failed",
+          inputSummary: JSON.stringify(rawArgs).slice(0, 300),
+          errorMessage: message,
+        });
+        appendToolError(toolName, String(tc.id || ""), message);
+        continue;
+      }
+      if (toolName === "getDocumentStatsTool" && sameToolStreak >= 6) {
+        const message =
+          "Stats streak limit reached. Use listDocumentPagesTool/readDocumentSectionsTool/queryPlanKnowledgeTool before more stats calls.";
+        await params.hooks?.onToolEvent?.({
+          node: "planner_orchestrator",
+          toolName,
+          status: "failed",
+          inputSummary: JSON.stringify(rawArgs).slice(0, 300),
+          errorMessage: message,
+        });
+        appendToolError(toolName, String(tc.id || ""), message);
+        continue;
+      }
+      const fullReadAllowedByStats =
+        progress?.recommendedReadMode === "full" ||
+        progress?.sectionsRead ||
+        progress?.pagesListed;
+      if (toolName === "readDocumentTool" && progress && !fullReadAllowedByStats) {
+        const message =
+          "Full read blocked: run getDocumentStatsTool and listDocumentPagesTool/readDocumentSectionsTool first unless stats recommend full read.";
+        await params.hooks?.onToolEvent?.({
+          node: "planner_orchestrator",
+          toolName,
+          status: "failed",
+          inputSummary: JSON.stringify(rawArgs).slice(0, 300),
+          errorMessage: message,
+        });
+        appendToolError(toolName, String(tc.id || ""), message);
+        continue;
+      }
+      let outcome: unknown;
+      try {
+        outcome = await executeGuardedTool({
+          policy,
+          stage,
+          toolName,
+          args: rawArgs,
+          run: async () => {
+            toolCalls += 1;
+            stageToolCalls.set(stage, usedForStage + 1);
+            const tool = allTools[toolName];
+            const mergedArgs = scopedToolArgs({
+              toolName,
+              rawArgs,
+              runId: params.runId,
+              planId: params.planId,
+              workspaceId: params.workspaceId,
+              evidence: params.evidence,
+              draftedItems,
+              intakeNotes,
+              intake: params.intake,
+              targetCount: params.targetCount,
+            });
+            const output = await tool.invoke(JSON.stringify(mergedArgs));
+            const parsed = safeJsonParse(output);
+            if (toolName === "enforceUniquenessTool" && Array.isArray(parsed)) {
+              draftedItems = parsed as PlanItemDraft[];
             }
-          })();
-          if (toolName === "enforceUniquenessTool" && Array.isArray(parsed)) {
-            draftedItems = parsed as PlanItemDraft[];
-          }
-          if (toolName === "enforceCitationCoverageTool" && Array.isArray(parsed)) {
-            draftedItems = parsed as PlanItemDraft[];
-          }
-          reasoningMemory.decisionHistory.push(`${toolName}:${decision.reason || "no-reason"}`);
-          reasoningMemory.workingMemory = [
-            ...reasoningMemory.workingMemory,
-            `${toolName} executed`,
-          ].slice(-24);
-          if (toolName === "findCoverageGapsTool" && parsed && typeof parsed === "object") {
-            const gaps = ((parsed as Record<string, unknown>).missingThemes ?? []) as string[];
-            reasoningMemory.openQuestions = gaps.slice(0, 10);
-          }
-          if (toolName === "queryPlanKnowledgeTool" && parsed && typeof parsed === "object") {
-            const chunks = ((parsed as Record<string, unknown>).chunks ?? []) as Array<Record<string, unknown>>;
-            reasoningMemory.evidenceCoverage = chunks
-              .map((c) => String(c.chunkId || ""))
-              .filter(Boolean)
-              .slice(0, 20);
-          }
-          return parsed;
-        },
-        onAudit: async (audit) => {
-          await params.hooks?.onToolEvent?.({
-            node: "finalizer",
-            toolName: audit.targetName as any,
-            status:
-              audit.status === "approved"
-                ? "running"
-                : audit.status === "completed"
-                ? "completed"
-                : "failed",
-            inputSummary: JSON.stringify(audit.args).slice(0, 300),
-            durationMs: audit.durationMs,
-            errorMessage: audit.errorMessage,
-          });
-        },
-      });
-      if (toolName === "scorePlanQualityTool" && outcome) {
-        const q = outcome as {
-          score: number;
-          duplicateCount: number;
-          missingCitationCount: number;
-        };
-        reflectionResult = {
-          qualityScore: q.score,
-          qualityNotes: [
-            `duplicates=${q.duplicateCount}`,
-            `missingCitations=${q.missingCitationCount}`,
-          ],
-          nextRecommendation: q.score < 55 ? "critic" : "finalize",
-        };
+            if (toolName === "enforceCitationCoverageTool" && Array.isArray(parsed)) {
+              draftedItems = parsed as PlanItemDraft[];
+            }
+            if (toolName === "queryPlanKnowledgeTool" && parsed && typeof parsed === "object") {
+              const chunks = ((parsed as Record<string, unknown>).chunks ?? []) as Array<
+                Record<string, unknown>
+              >;
+              reasoningMemory.evidenceCoverage = chunks
+                .map((c) => String(c.chunkId || ""))
+                .filter(Boolean)
+                .slice(0, 20);
+              reasoningMemory.workingMemory = [
+                ...reasoningMemory.workingMemory,
+                `retrieval_hits=${chunks.length}`,
+              ].slice(-24);
+            }
+            if (toolName === "getDocumentStatsTool" && parsed && typeof parsed === "object") {
+              const stats = parsed as Record<string, unknown>;
+              reasoningMemory.workingMemory = [
+                ...reasoningMemory.workingMemory,
+                `doc_stats:${docId}:mode=${String(stats.recommendedReadMode || "n/a")}`,
+              ].slice(-24);
+            }
+            if (
+              toolName === "findCoverageGapsTool" &&
+              parsed &&
+              typeof parsed === "object" &&
+              !("error" in (parsed as Record<string, unknown>))
+            ) {
+              const gaps = ((parsed as Record<string, unknown>).missingThemes ?? []) as string[];
+              reasoningMemory.openQuestions = gaps.slice(0, 10);
+              reasoningMemory.workingMemory = [
+                ...reasoningMemory.workingMemory,
+                `coverage_gaps=${gaps.length}`,
+              ].slice(-24);
+            }
+            if (
+              toolName === "scorePlanQualityTool" &&
+              parsed &&
+              typeof parsed === "object" &&
+              !("error" in (parsed as Record<string, unknown>))
+            ) {
+              const q = parsed as { score: number; duplicateCount: number; missingCitationCount: number };
+              reflectionResult = {
+                qualityScore: Number(q.score || 0),
+                qualityNotes: [
+                  `duplicates=${Number(q.duplicateCount || 0)}`,
+                  `missingCitations=${Number(q.missingCitationCount || 0)}`,
+                ],
+                nextRecommendation: Number(q.score || 0) < 55 ? "critic" : "finalize",
+              };
+            }
+            if (toolName === "readDocumentTool" && parsed && typeof parsed === "object" && docId) {
+              const p = parsed as Record<string, unknown>;
+              const truncated = p.truncated === true;
+              const nextCur = p.nextCursor;
+              const range = (p.range ?? {}) as Record<string, unknown>;
+              const totalChars = Number(range.totalChars ?? 0);
+              if (truncated && typeof nextCur === "number") {
+                pendingDocumentReads.set(docId, { nextCursor: nextCur, totalChars });
+                reasoningMemory.workingMemory = [
+                  ...reasoningMemory.workingMemory,
+                  `read_truncated:${docId}:next=${nextCur}/${totalChars}`,
+                ].slice(-24);
+                if (progress) {
+                  progress.fullRead = false;
+                  docReadProgress.set(docId, progress);
+                }
+              } else {
+                pendingDocumentReads.delete(docId);
+                if (progress) {
+                  progress.fullRead = true;
+                  docReadProgress.set(docId, progress);
+                }
+              }
+            }
+            if (progress && docId) {
+              if (toolName === "getDocumentStatsTool") {
+                progress.statsRead = true;
+                const p = parsed as Record<string, unknown>;
+                const mode = p?.recommendedReadMode;
+                if (mode === "full" || mode === "section_or_page" || mode === "page_or_range") {
+                  progress.recommendedReadMode = mode;
+                }
+              }
+              if (toolName === "listDocumentPagesTool") progress.pagesListed = true;
+              if (toolName === "readDocumentSectionsTool") progress.sectionsRead = true;
+              docReadProgress.set(docId, progress);
+            }
+            if (toolName === lastToolName) sameToolStreak += 1;
+            else {
+              lastToolName = toolName;
+              sameToolStreak = 1;
+            }
+            return parsed;
+          },
+          onAudit: async (audit) => {
+            await params.hooks?.onToolEvent?.({
+              node: "planner_orchestrator",
+              toolName: audit.targetName as GraphToolName,
+              status:
+                audit.status === "approved"
+                  ? "running"
+                  : audit.status === "completed"
+                  ? "completed"
+                  : "failed",
+              inputSummary: JSON.stringify(audit.args).slice(0, 300),
+              durationMs: audit.durationMs,
+              errorMessage: audit.errorMessage,
+            });
+          },
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        await params.hooks?.onToolEvent?.({
+          node: "planner_orchestrator",
+          toolName,
+          status: "failed",
+          inputSummary: JSON.stringify(rawArgs).slice(0, 300),
+          errorMessage: message,
+        });
+        appendToolError(toolName, String(tc.id || ""), message);
+        continue;
       }
-      if (toolCalls >= policy.maxCumulativeToolCalls) break;
-      continue;
-    }
-
-    const agentName = decision.targetName as PlanningAgentName;
-    assertGuardedAgentAllowed({
-      policy,
-      stage: "supervisor",
-      agentName,
-    });
-    if (agentName === "clarifier") {
-      await params.hooks?.onNodeStart?.("strategy");
-      await runClarifierAgent({
-        intake: params.intake,
-        evidence: params.evidence,
-        modelOverride: routedModel,
-      });
-      await params.hooks?.onNodeComplete?.("strategy");
-      continue;
-    }
-    if (agentName === "insightExtractor") {
-      await params.hooks?.onNodeStart?.("strategy");
-      await runInsightAgent({
-        intake: params.intake,
-        evidence: params.evidence,
-        modelOverride: routedModel,
-      });
-      await params.hooks?.onNodeComplete?.("strategy");
-      continue;
-    }
-    if (agentName === "strategy") {
-      await params.hooks?.onNodeStart?.("strategy");
-      strategy = await runStrategyAgent({
-        intake: params.intake,
-        evidence: params.evidence,
-        modelOverride: routedModel,
-      });
-      await params.hooks?.onNodeComplete?.("strategy");
-      continue;
-    }
-    if (agentName === "planner") {
-      await params.hooks?.onNodeStart?.("planner");
-      draftedItems = await runPlannerAgent({
-        intake: params.intake,
-        strategy: strategy ?? {
-          contentPillars: [],
-          cadenceRationale: "",
-          audienceIntentMap: [],
-          risks: [],
-          opportunities: [],
-        },
-        evidence: params.evidence,
-        targetCount: params.targetCount,
-        modelOverride: routedModel,
-      });
-      await params.hooks?.onNodeComplete?.("planner");
-      continue;
-    }
-    if (agentName === "critic") {
-      await params.hooks?.onNodeStart?.("critic");
-      critic = await runCriticAgent({
-        intake: params.intake,
-        strategy: strategy ?? {
-          contentPillars: [],
-          cadenceRationale: "",
-          audienceIntentMap: [],
-          risks: [],
-          opportunities: [],
-        },
-        items: draftedItems,
-        evidence: params.evidence,
-        modelOverride: routedModel,
-      });
-      draftedItems = critic.revisedItems;
-      await params.hooks?.onNodeComplete?.("critic");
-      continue;
-    }
-    if (agentName === "reflection") {
-      reflectionResult = await runReflectionAgent({
-        intake: params.intake,
-        strategy,
-        draftedItems,
-        evidence: params.evidence,
-        modelOverride: routedModel,
-      });
-      continue;
-    }
-    if (agentName === "finalizer") {
-      await params.hooks?.onNodeStart?.("finalizer");
-      const unique = enforceUniquenessTool(draftedItems);
-      const cited = enforceCitationCoverageTool(unique, params.evidence);
-      const quality = scorePlanQualityTool(cited);
-      if (quality.score < 40) {
-        throw new Error("Plan quality below threshold");
+      executedToolSignatures.add(toolSignature);
+      executedToolSignatureProgressTick.set(toolSignature, progressTick);
+      reasoningMemory.decisionHistory.push(`${toolName}:ok`);
+      successfulToolExecutions += 1;
+      progressTick += 1;
+      reasoningMemory.workingMemory = [...reasoningMemory.workingMemory, `${toolName} executed`].slice(
+        -24
+      );
+      outMessages.push(
+        new ToolMessage({
+          content:
+            typeof outcome === "string" ? outcome : JSON.stringify(outcome).slice(0, 20_000),
+          tool_call_id: String(tc.id || toolName),
+          name: toolName,
+        })
+      );
+      if (toolCalls >= policy.maxCumulativeToolCalls) {
+        break;
       }
-      finalItems = cited;
-      reasoningMemory.workingMemory.push("finalized");
-      await params.hooks?.onNodeComplete?.("finalizer");
-      break;
     }
-  }
+    if (successfulToolExecutions === 0) {
+      consecutiveNoProgressTurns += 1;
+      reasoningMemory.decisionHistory.push(`no_progress_turn_${consecutiveNoProgressTurns}`);
+      if (consecutiveNoProgressTurns >= 3) {
+        haltPlannerLoop = true;
+      }
+    } else {
+      consecutiveNoProgressTurns = 0;
+    }
+    return { messages: outMessages };
+  };
 
-  if (!strategy) {
-    strategy = await runStrategyAgent({
-      intake: params.intake,
-      evidence: params.evidence,
-      modelOverride: routedModel,
-    });
-  }
-  if (!draftedItems.length) {
-    draftedItems = await runPlannerAgent({
-      intake: params.intake,
-      strategy,
-      evidence: params.evidence,
-      targetCount: params.targetCount,
-      modelOverride: routedModel,
-    });
-  }
-  if (!critic) {
-    critic = await runCriticAgent({
-      intake: params.intake,
-      strategy,
-      items: draftedItems,
-      evidence: params.evidence,
-      modelOverride: routedModel,
-    });
-  }
-  if (!finalItems.length) {
-    finalItems = enforceCitationCoverageTool(
-      enforceUniquenessTool(critic.revisedItems),
-      params.evidence
+  const shouldContinue = (state: typeof MessagesAnnotation.State) => {
+    const last = state.messages.at(-1);
+    if (!last || !AIMessage.isInstance(last)) return END;
+    if ((last.tool_calls ?? []).length > 0 && toolCalls < policy.maxCumulativeToolCalls) {
+      return "toolNode";
+    }
+    if (pendingDocumentReads.size > 0) {
+      return "readingDebtReminderNode";
+    }
+    return END;
+  };
+  const shouldReturnToPlanner = () => {
+    if (haltPlannerLoop) return END;
+    return "plannerNode" as const;
+  };
+
+  const checkpointer = new MemorySaver();
+  const graph = new StateGraph(MessagesAnnotation)
+    .addNode("plannerNode", plannerNode)
+    .addNode("toolNode", toolNode)
+    .addNode("readingDebtReminderNode", readingDebtReminderNode)
+    .addEdge(START, "plannerNode")
+    .addConditionalEdges("plannerNode", shouldContinue, ["toolNode", "readingDebtReminderNode", END])
+    .addEdge("readingDebtReminderNode", "plannerNode")
+    .addConditionalEdges("toolNode", shouldReturnToPlanner, ["plannerNode", END])
+    .compile({ checkpointer });
+
+  await params.hooks?.onNodeStart?.("planner_orchestrator");
+  try {
+    assertNoRawCorpusInPlannerPayload(plannerPayload);
+    await (graph as any).invoke(
+      {
+        messages: [new HumanMessage(JSON.stringify(plannerPayload, null, 2))],
+      },
+      {
+        configurable: {
+          thread_id:
+            params.threadId ?? buildPlannerThreadId(params.workspaceId, params.planId, params.runId),
+        },
+        recursionLimit: Math.max(8, policy.maxLoopIterations * 2),
+      } as any
     );
+    await params.hooks?.onNodeComplete?.("planner_orchestrator");
+  } catch (error) {
+    await params.hooks?.onNodeError?.("planner_orchestrator", error);
+    throw error;
   }
+
+  if (!finalArtifactCandidate) {
+    finalArtifactCandidate = finalizePlanFallbackTool({
+      targetCount: params.targetCount,
+      topic: String((params.intake as any)?.topic || ""),
+      qualityNotes: reasoningMemory.decisionHistory.slice(-6),
+      draftedItems,
+      evidence: params.evidence,
+    }) as unknown as Record<string, unknown>;
+    finalizationSource = "fallback";
+  }
+
+  const fallbackPosts = (finalArtifactCandidate as PlannerFinalArtifact)?.primaryPosts;
+  if (!Array.isArray(fallbackPosts) || fallbackPosts.length === 0) {
+    finalArtifactCandidate = finalizePlanFallbackTool({
+      targetCount: params.targetCount,
+      topic: String((params.intake as any)?.topic || ""),
+      qualityNotes: ["planner_artifact_invalid_repaired"],
+      draftedItems,
+      evidence: params.evidence,
+    }) as unknown as Record<string, unknown>;
+    finalizationSource = "fallback";
+  }
+
+  const planningArtifact: Record<string, unknown> = finalArtifactCandidate as Record<string, unknown>;
+  const primaryPostsRaw = Array.isArray(planningArtifact.primaryPosts)
+    ? (planningArtifact.primaryPosts as Array<Record<string, unknown>>)
+    : [];
+  const drafted = primaryPostsRaw.slice(0, params.targetCount).map((post, idx) => ({
+    sequence: idx + 1,
+    title: String(post.title || `Post ${idx + 1}`).slice(0, 240),
+    type: normalizeType(post.contentType),
+    description: Array.isArray((post.coverage as Record<string, unknown>)?.whatToCover)
+      ? (((post.coverage as Record<string, unknown>).whatToCover as unknown[]) as string[])
+          .map((x) => String(x))
+          .slice(0, 4)
+          .join(" ")
+          .slice(0, 1200)
+      : String((post as Record<string, unknown>).topic || "").slice(0, 1200),
+    rationale: Array.isArray((post as Record<string, unknown>).hookOptions)
+      ? ((post as Record<string, unknown>).hookOptions as unknown[])
+          .map((x) => String(x))
+          .slice(0, 3)
+          .join(" | ")
+          .slice(0, 1000)
+      : String((post as Record<string, unknown>).whyCandidate || "").slice(0, 1000),
+    citationChunkIds: toStringArray((post as Record<string, unknown>).citationChunkIds, 12),
+  }));
+  if (drafted.length === 0) {
+    throw new Error("Planner returned invalid final artifact: primaryPosts is empty.");
+  }
+
+  const unique = enforceUniquenessTool(drafted);
+  const cited = enforceCitationCoverageTool(unique, params.evidence);
+  const quality = scorePlanQualityTool(cited);
+  reflectionResult = reflectionResult ?? {
+    qualityScore: quality.score,
+    qualityNotes: [
+      `duplicates=${quality.duplicateCount}`,
+      `missingCitations=${quality.missingCitationCount}`,
+    ],
+    nextRecommendation: quality.score < 55 ? "critic" : "finalize",
+  };
+  if (quality.score < 25) {
+    throw new Error("Plan quality below threshold");
+  }
+
+  const critic: CriticOutput = {
+    summary:
+      Array.isArray(planningArtifact.qualityNotes) && planningArtifact.qualityNotes.length
+        ? (planningArtifact.qualityNotes as string[]).join(" | ").slice(0, 2000)
+        : "Single-brain planner finalized items with quality checks.",
+    revisedItems: cited,
+  };
+
+  const strategy: StrategyOutput = {
+    contentPillars: Array.isArray(planningArtifact.contentPillarsBreakdown)
+      ? (planningArtifact.contentPillarsBreakdown as Array<Record<string, unknown>>)
+          .map((x) => String(x.pillar || "").trim())
+          .filter(Boolean)
+          .slice(0, 8)
+      : [],
+    cadenceRationale: `Requested ${params.targetCount} primary posts with optional candidates for campaign flexibility.`,
+    audienceIntentMap: Array.isArray(params.intake.audiences)
+      ? (params.intake.audiences as unknown[]).map((x) => String(x)).slice(0, 8)
+      : [],
+    risks: [],
+    opportunities: [],
+  };
 
   return {
     strategy,
-    draftedItems,
+    draftedItems: drafted,
     critic,
-    finalItems,
+    finalItems: cited,
     supervisorTrace,
     policy,
     reflection: reflectionResult,
+    planningArtifact,
+    finalizationSource,
+    convergenceSignals: {
+      noProgressTurns: consecutiveNoProgressTurns,
+      fallbackUsed: finalizationSource === "fallback",
+      documentReadTruncatedPendingEnd: pendingDocumentReads.size,
+      readingDebtRemindersUsed: readingDebtReminderCount,
+      readingDebtForceCleared,
+    },
   };
 }
+
+export const executeAutonomousPlanningGraph = executeAutonomousPlanningGraphImpl;

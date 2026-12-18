@@ -17,23 +17,38 @@ export function runContentPlanningKnowledgeToolPolicySpecs() {
 
   assertActionAllowed({
     policy,
-    stage: "strategy",
+    stage: "planner_orchestrator",
     toolName: "findCoverageGapsTool",
   });
 
   assertActionAllowed({
     policy,
-    stage: "insight",
+    stage: "planner_orchestrator",
     toolName: "extractStructuredFactsTool",
+  });
+  assertActionAllowed({
+    policy,
+    stage: "planner_orchestrator",
+    toolName: "getDocumentStatsTool",
+  });
+  assertActionAllowed({
+    policy,
+    stage: "planner_orchestrator",
+    toolName: "readDocumentSectionsTool",
+  });
+  assertActionAllowed({
+    policy,
+    stage: "planner_orchestrator",
+    toolName: "readDocumentTool",
   });
 
   assertThrows(
     () =>
       assertActionAllowed({
         policy,
-        stage: "supervisor",
+        stage: "finalizer_guard",
         toolName: "queryPlanKnowledgeTool",
       }),
-    "Supervisor stage should not call tools directly"
+    "Finalizer guard stage should not call retrieval tools directly"
   );
 }

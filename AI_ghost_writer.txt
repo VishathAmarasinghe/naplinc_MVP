@@ -1,0 +1,871 @@
+# AI Ghostwriter — Product, UX & Technical Architecture Specification
+
+## Overview
+
+AI Ghostwriter is a guided AI-assisted content creation experience designed specifically for LinkedIn post generation.
+
+It is NOT:
+
+* a normal chatbot
+* a document editor
+* a ChatGPT clone
+
+Instead, it is:
+
+> A structured AI interviewing system that extracts a user’s thoughts and transforms them into a high-quality LinkedIn draft.
+
+The purpose of Ghostwriter is to:
+
+* reduce blank-page anxiety
+* help users think clearly
+* extract stories and insights
+* generate structured, high-performing LinkedIn posts
+* hand off the final draft into the existing editor + LinkedIn preview experience
+
+---
+
+# Product Philosophy
+
+## Core Principle
+
+Users do not actually want AI to "write for them."
+
+What they really want is:
+
+> AI helping them organize and express their thoughts clearly.
+
+This is the foundation of the Ghostwriter experience.
+
+---
+
+# Key Differentiation
+
+## Ghostwriter vs Conversation Mode
+
+### AI Ghostwriter
+
+AI Ghostwriter is:
+
+* structured
+* guided
+* AI-led
+* progressive
+* optimized for high-quality output
+
+The AI acts like:
+
+* a professional interviewer
+* writing coach
+* storytelling assistant
+
+The system asks:
+
+* carefully sequenced questions
+* dynamic follow-up questions
+* context-aware prompts
+
+The experience should feel like:
+
+* onboarding
+* guided thinking
+* collaborative writing
+
+NOT a chatbot.
+
+---
+
+### Conversation Mode
+
+Conversation Mode is:
+
+* freeform
+* user-led
+* exploratory
+* brainstorming-oriented
+
+The user chats naturally with AI.
+
+The experience should feel like:
+
+* ChatGPT
+* brainstorming session
+* idea exploration
+
+---
+
+# Core UX Principles
+
+## 1. Reduce Cognitive Load
+
+Never overwhelm the user with:
+
+* giant forms
+* multiple textareas
+* complex settings
+
+The experience must feel:
+
+* calm
+* progressive
+* focused
+* guided
+
+---
+
+## 2. Ask One Thing at a Time
+
+The best experience:
+
+Bad:
+
+* giant form
+* many questions simultaneously
+
+Good:
+
+* one focused question
+* single action
+* progressive flow
+
+This dramatically increases:
+
+* completion rate
+* answer quality
+* user confidence
+
+---
+
+## 3. AI Should Feel Intelligent
+
+The AI should:
+
+* remember context
+* ask smart follow-ups
+* progressively deepen understanding
+* summarize understanding clearly
+
+The user should feel:
+
+> “This AI understands my story.”
+
+---
+
+## 4. Ghostwriter is NOT the Final Editor
+
+Ghostwriter should NOT:
+
+* contain full editing features
+* become a large document editor
+* support complex formatting
+
+Ghostwriter’s purpose ends once:
+
+* context is extracted
+* draft is generated
+
+Then the system transitions to:
+
+* Draft Editor
+* LinkedIn Preview
+
+---
+
+# Recommended User Flow
+
+## Step 1 — Choose Post Type
+
+Purpose:
+
+* determine questioning strategy
+* determine generation strategy
+* determine post structure
+
+Recommended Post Types:
+
+* Personal Story
+* Educational
+* Thought Leadership
+* Career Lesson
+* Startup Update
+* Achievement
+* Learning
+* Opinion
+
+---
+
+## Step 2 — Core Idea Input
+
+Prompt:
+
+“What do you want to talk about?”
+
+Purpose:
+
+* establish core topic
+* extract initial context
+
+The user should NOT feel:
+
+* pressure to write perfectly
+* pressure to write the full post
+
+The UI should communicate:
+
+> “Just share the core idea.”
+
+---
+
+## Step 3 — Dynamic Follow-up Questions
+
+This is the most important phase.
+
+The AI asks:
+
+* intelligent follow-up questions
+* one question at a time
+* dynamically based on post type
+
+### Example — Personal Story
+
+Questions:
+
+1. What happened?
+2. What challenge did you face?
+3. What changed?
+4. What lesson did you learn?
+5. Why does this matter?
+
+### Example — Educational Post
+
+Questions:
+
+1. What topic are you explaining?
+2. What misconception exists?
+3. What should people understand?
+4. Can you give an example?
+5. What is the key takeaway?
+
+Important:
+
+* maximum 3–5 questions
+* avoid making the experience feel like homework
+
+---
+
+## Step 4 — AI Understanding Summary
+
+Before generation, show:
+
+“Here’s what I understood.”
+
+Example:
+
+* You learned that shipping fast matters more than perfection
+* Your team over-engineered features
+* This changed how you approach product development
+* Audience: developers and founders
+* Tone: professional storytelling
+
+Buttons:
+
+* Edit
+* Continue
+
+Purpose:
+
+* build trust
+* confirm understanding
+* reduce generation errors
+
+This is a critical UX step.
+
+---
+
+## Step 5 — Generation Experience
+
+Avoid:
+
+* generic loading states
+* static spinners
+
+Recommended:
+
+* cinematic AI generation sequence
+
+Examples:
+
+* Crafting your hook...
+* Structuring your story...
+* Optimizing readability...
+* Finalizing your post...
+
+Purpose:
+
+* increase perceived intelligence
+* improve emotional engagement
+* make AI feel active
+
+---
+
+## Step 6 — Handoff to Editor
+
+After generation:
+
+* redirect user to editor page
+* show final generated draft
+* show LinkedIn preview
+
+Ghostwriter flow ends here.
+
+---
+
+# Recommended UI Architecture
+
+## Overall Layout
+
+Recommended layout:
+
+---
+
+## | Progress Sidebar | Main Interaction Area |
+
+No live LinkedIn preview during Ghostwriter.
+
+Reason:
+
+* reduces distraction
+* improves focus
+* improves completion rate
+
+The LinkedIn preview belongs in the editor experience.
+
+---
+
+# Progress Sidebar
+
+Purpose:
+
+* create momentum
+* show progression
+* reduce uncertainty
+
+Recommended Structure:
+
+Create Your Post
+
+● Post Type
+● Core Idea
+● Key Details
+● Tone & Style
+○ Generate
+
+Features:
+
+* animated completion
+* active step highlight
+* progress feedback
+
+---
+
+# Main Interaction Area
+
+The center area changes dynamically.
+
+Each step should:
+
+* feel focused
+* contain a single primary action
+* minimize distractions
+
+---
+
+# Step UI Recommendations
+
+## Post Type Selection
+
+UI Pattern:
+
+* selectable cards
+* large touch targets
+* subtle gradients
+* short descriptions
+
+Example:
+
+* Personal Story
+* Educational
+* Startup Update
+* Thought Leadership
+
+---
+
+## Question Screens
+
+UI Pattern:
+
+* one question per screen
+* large comfortable textarea
+* minimal secondary UI
+
+Example:
+
+Question 2 of 5
+
+What challenge did you face?
+
+[ textarea ]
+
+[ Continue ]
+
+---
+
+## AI Understanding Screen
+
+UI Pattern:
+
+* AI-generated summary card
+* editable bullets
+* confirmation CTA
+
+Purpose:
+
+* improve trust
+* improve perceived intelligence
+* reduce hallucination risk
+
+---
+
+# Visual Design Direction
+
+The experience should feel:
+
+* calm
+* premium
+* minimal
+* focused
+* AI-native
+
+Recommended inspirations:
+
+* Notion AI onboarding
+* Linear onboarding
+* Granola AI
+* Arc browser setup flow
+* Typeform
+
+Avoid:
+
+* busy dashboards
+* chatbot-heavy layouts
+* cluttered interfaces
+* enterprise form overload
+
+---
+
+# AI Personality Design
+
+The AI should feel:
+
+* thoughtful
+* intelligent
+* collaborative
+* encouraging
+* concise
+
+The AI should NOT feel:
+
+* robotic
+* overly verbose
+* generic
+* excessively motivational
+
+Good example:
+
+“What lesson did this experience teach you?”
+
+Bad example:
+
+“Wow! That sounds amazing! Tell me more about your incredible journey!”
+
+---
+
+# Technical Architecture
+
+## High-Level System Design
+
+Frontend (Next.js)
+↓
+Ghostwriter Session API
+↓
+Question Engine
+↓
+Context Builder
+↓
+Prompt Orchestrator
+↓
+LLM
+↓
+Draft Generator
+↓
+Editor Page
+
+---
+
+# Recommended Architecture Components
+
+## 1. Session Manager
+
+Purpose:
+
+* track user progress
+* store answers
+* maintain conversational memory
+
+Example Session Object:
+
+```json
+{
+  "sessionId": "...",
+  "postType": "storytelling",
+  "currentStep": 3,
+  "answers": {},
+  "summary": {},
+  "generatedDraft": ""
+}
+```
+
+---
+
+## 2. Question Engine
+
+Purpose:
+
+* determine next question
+* adapt follow-ups
+* manage flow logic
+
+Recommended Strategy:
+
+```js
+const strategies = {
+  storytelling: [...],
+  educational: [...],
+  startup: [...]
+}
+```
+
+Question Engine Responsibilities:
+
+* choose next question
+* determine branching
+* handle skips
+* detect weak answers
+
+---
+
+## 3. Context Builder
+
+Purpose:
+
+* transform raw answers into structured context
+
+Example:
+
+```json
+{
+  "topic": "shipping fast",
+  "lesson": "speed matters more than perfection",
+  "audience": ["developers", "founders"],
+  "tone": "professional storytelling"
+}
+```
+
+This layer is extremely important.
+
+Never send raw answers directly into final generation.
+
+---
+
+## 4. Prompt Orchestrator
+
+Purpose:
+
+* build structured prompts
+* separate stages
+* control generation quality
+
+Recommended Multi-Stage Prompting:
+
+### Stage 1 — Understanding
+
+Extract:
+
+* topic
+* lesson
+* audience
+* emotion
+* key points
+
+### Stage 2 — Structure
+
+Generate:
+
+* hook strategy
+* narrative structure
+* CTA strategy
+
+### Stage 3 — Final Writing
+
+Generate:
+
+* polished LinkedIn draft
+
+This produces significantly better results than:
+
+User Input → Final Draft
+
+---
+
+# LangChain Architecture Recommendation
+
+Recommended stack:
+
+* LangChain
+* OpenAI / Claude
+* Node.js + Express
+* Next.js frontend
+
+---
+
+# Recommended LangChain Structure
+
+## Chains
+
+### 1. Understanding Chain
+
+Purpose:
+
+* extract structured meaning
+
+Input:
+
+* user answers
+
+Output:
+
+* structured context object
+
+---
+
+### 2. Question Generation Chain
+
+Purpose:
+
+* generate intelligent follow-up questions
+* adapt dynamically
+
+Input:
+
+* current context
+* missing information
+
+Output:
+
+* next best question
+
+---
+
+### 3. Summary Chain
+
+Purpose:
+
+* create AI understanding summary
+
+Input:
+
+* extracted context
+
+Output:
+
+* user-readable summary
+
+---
+
+### 4. Draft Generation Chain
+
+Purpose:
+
+* generate final LinkedIn draft
+
+Input:
+
+* structured context
+* tone
+* post type
+
+Output:
+
+* formatted LinkedIn post
+
+---
+
+# Recommended LangChain Memory Strategy
+
+Use:
+
+* session-based memory
+* Redis or database persistence
+
+Avoid:
+
+* giant context accumulation
+* sending full conversation every time
+
+Instead:
+
+* maintain structured state
+* send compressed context objects
+
+---
+
+# Recommended Database Structure
+
+## Tables
+
+### ghostwriter_sessions
+
+Stores:
+
+* session metadata
+* current step
+* status
+
+### ghostwriter_answers
+
+Stores:
+
+* individual answers
+* timestamps
+* question metadata
+
+### ghostwriter_context
+
+Stores:
+
+* extracted structured understanding
+
+### ghostwriter_generations
+
+Stores:
+
+* generated summaries
+* generated drafts
+* refinements
+
+---
+
+# Recommended Frontend State
+
+```ts
+interface GhostwriterSession {
+  sessionId: string
+  postType: string
+  currentStep: number
+  answers: Answer[]
+  context: ContextObject
+  summary: string
+  generatedDraft?: string
+}
+```
+
+---
+
+# Recommended APIs
+
+## Start Session
+
+POST /ghostwriter/session
+
+---
+
+## Submit Answer
+
+POST /ghostwriter/answer
+
+---
+
+## Generate Next Question
+
+POST /ghostwriter/question
+
+---
+
+## Generate Summary
+
+POST /ghostwriter/summary
+
+---
+
+## Generate Draft
+
+POST /ghostwriter/generate
+
+---
+
+# Recommended MVP Scope
+
+## MVP Features
+
+### Included
+
+* post type selection
+* 3–5 guided questions
+* AI understanding summary
+* final draft generation
+* editor handoff
+
+### Excluded Initially
+
+* memory personalization
+* advanced analytics
+* learning user voice
+* multi-post generation
+* collaborative editing
+
+---
+
+# Future Vision
+
+Long-term, Ghostwriter can evolve into:
+
+> AI-powered personal LinkedIn writing coach
+
+Potential future capabilities:
+
+* learns user writing style
+* adapts questioning depth
+* remembers personal brand
+* optimizes based on post performance
+* suggests hooks automatically
+* understands audience preferences
+
+---
+
+# Final Product Positioning
+
+Ghostwriter should be positioned as:
+
+> “AI-assisted guided LinkedIn writing.”
+
+NOT:
+
+> “Chat with AI.”
+
+The product value is:
+
+* structured thinking
+* intelligent extraction
+* guided storytelling
+* professional post creation
+
+This differentiation is what makes the experience feel premium and difficult to replicate.

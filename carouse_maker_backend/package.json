@@ -1,0 +1,44 @@
+{
+  "name": "carouse_maker_backend",
+  "version": "1.0.0",
+  "description": "Naplinc Carousel Maker API",
+  "license": "ISC",
+  "author": "Vishath Amarasinghe",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "prisma generate && ts-node-dev --respawn --transpile-only src/index.ts",
+    "build": "tsc && prisma generate",
+    "start": "node dist/index.js",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:push": "prisma db push",
+    "db:create": "docker exec naplinc-postgres psql -U naplinc -d naplinc -tc \"SELECT 1 FROM pg_database WHERE datname = 'carousel_maker'\" | grep -q 1 || docker exec naplinc-postgres psql -U naplinc -d naplinc -c \"CREATE DATABASE carousel_maker;\"",
+    "db:setup": "npm run db:create && npm run prisma:push && prisma generate && npm run seed",
+    "postinstall": "prisma generate",
+    "seed": "ts-node --transpile-only prisma/seed.ts",
+    "seed:palettes": "ts-node --transpile-only prisma/seed.ts",
+    "seed:fonts": "ts-node --transpile-only prisma/seed.ts"
+  },
+  "prisma": {
+    "seed": "ts-node --transpile-only prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.2.1",
+    "helmet": "^8.1.0",
+    "morgan": "^1.10.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/morgan": "^1.9.9",
+    "@types/node": "^20.17.16",
+    "prisma": "^6.19.3",
+    "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.7.3"
+  }
+}

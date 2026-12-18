@@ -1,0 +1,224 @@
+{
+  "patterns": [
+    {
+      "id": "seamless-dots",
+      "name": "Seamless Dots",
+      "featured": false,
+      "viewBox": "0 0 80 80",
+      "width": 80,
+      "height": 80,
+      "kind": "css",
+      "cssTemplate": "radial-gradient(circle, __STROKE__ 2px, transparent 3px)",
+      "backgroundSize": "80px 80px"
+    },
+    {
+      "id": "seamless-grid",
+      "name": "Seamless Grid",
+      "featured": false,
+      "viewBox": "0 0 80 80",
+      "width": 80,
+      "height": 80,
+      "kind": "css",
+      "cssTemplate": "linear-gradient(__STROKE__ 1px, transparent 1px), linear-gradient(90deg, __STROKE__ 1px, transparent 1px)",
+      "backgroundSize": "80px 80px"
+    },
+    {
+      "id": "seamless-diagonal",
+      "name": "Seamless Diagonal",
+      "featured": false,
+      "viewBox": "0 0 20 20",
+      "width": 20,
+      "height": 20,
+      "kind": "css",
+      "cssTemplate": "repeating-linear-gradient(45deg, __STROKE__ 0 1px, transparent 1px 20px)",
+      "backgroundSize": "auto"
+    },
+    {
+      "id": "seamless-crosshatch",
+      "name": "Seamless Crosshatch",
+      "featured": false,
+      "viewBox": "0 0 18 18",
+      "width": 18,
+      "height": 18,
+      "kind": "css",
+      "cssTemplate": "repeating-linear-gradient(45deg, __STROKE__ 0 1px, transparent 1px 18px), repeating-linear-gradient(-45deg, __STROKE__ 0 1px, transparent 1px 18px)",
+      "backgroundSize": "auto"
+    },
+    {
+      "id": "seamless-waves",
+      "name": "Seamless Waves",
+      "featured": false,
+      "viewBox": "0 0 80 80",
+      "width": 80,
+      "height": 80,
+      "kind": "css",
+      "cssTemplate": "radial-gradient(circle at 20% 30%, __STROKE__, transparent 40%), radial-gradient(circle at 70% 60%, __STROKE__, transparent 45%), radial-gradient(circle at 40% 80%, __STROKE__, transparent 50%)",
+      "backgroundSize": "80px 80px"
+    },
+    {
+      "id": "seamless-polka",
+      "name": "Seamless Polka",
+      "featured": false,
+      "viewBox": "0 0 120 120",
+      "width": 120,
+      "height": 120,
+      "kind": "css",
+      "cssTemplate": "radial-gradient(circle, __STROKE__ 3px, transparent 4px)",
+      "backgroundSize": "120px 120px"
+    },
+    {
+      "id": "seamless-zigzag",
+      "name": "Seamless Zigzag",
+      "featured": false,
+      "viewBox": "0 0 40 40",
+      "width": 40,
+      "height": 40,
+      "kind": "css",
+      "cssTemplate": "linear-gradient(135deg, __STROKE__ 25%, transparent 25%), linear-gradient(225deg, __STROKE__ 25%, transparent 25%), linear-gradient(45deg, __STROKE__ 25%, transparent 25%), linear-gradient(315deg, __STROKE__ 25%, transparent 25%)",
+      "backgroundSize": "40px 40px"
+    },
+    {
+      "id": "seamless-isometric",
+      "name": "Seamless Isometric",
+      "featured": false,
+      "viewBox": "0 0 80 80",
+      "width": 80,
+      "height": 80,
+      "kind": "css",
+      "cssTemplate": "linear-gradient(30deg, __STROKE__ 1px, transparent 1px), linear-gradient(150deg, __STROKE__ 1px, transparent 1px)",
+      "backgroundSize": "80px 80px"
+    },
+    {
+      "id": "seamless-circuit",
+      "name": "Seamless Circuit",
+      "featured": false,
+      "viewBox": "0 0 80 80",
+      "width": 80,
+      "height": 80,
+      "kind": "css",
+      "cssTemplate": "radial-gradient(circle at 20% 20%, __STROKE__ 2px, transparent 3px), linear-gradient(__STROKE__ 1px, transparent 1px)",
+      "backgroundSize": "80px 80px"
+    },
+    {
+      "id": "seamless-noise",
+      "name": "Seamless Noise",
+      "featured": false,
+      "viewBox": "0 0 10 10",
+      "width": 10,
+      "height": 10,
+      "kind": "css",
+      "cssTemplate": "radial-gradient(circle, __STROKE__ 1px, transparent 1px)",
+      "backgroundSize": "10px 10px"
+    },
+    {
+      "id": "seamless-hex-lines",
+      "name": "Seamless Hex Lines",
+      "featured": false,
+      "viewBox": "0 0 60 52",
+      "width": 60,
+      "height": 52,
+      "kind": "css",
+      "cssTemplate": "linear-gradient(30deg, __STROKE__, transparent), linear-gradient(150deg, __STROKE__, transparent)",
+      "backgroundSize": "60px 52px"
+    },
+    {
+      "id": "seamless-chevron",
+      "name": "Seamless Chevron",
+      "featured": false,
+      "viewBox": "0 0 20 20",
+      "width": 20,
+      "height": 20,
+      "kind": "css",
+      "cssTemplate": "repeating-linear-gradient(135deg, __STROKE__ 0 2px, transparent 2px 20px)",
+      "backgroundSize": "auto"
+    },
+    {
+      "id": "seamless-herringbone",
+      "name": "Seamless Herringbone",
+      "featured": false,
+      "viewBox": "0 0 30 30",
+      "width": 30,
+      "height": 30,
+      "kind": "css",
+      "cssTemplate": "linear-gradient(45deg, __STROKE__ 25%, transparent 25%), linear-gradient(-45deg, __STROKE__ 25%, transparent 25%)",
+      "backgroundSize": "30px 30px"
+    },
+    {
+      "id": "seamless-brick",
+      "name": "Seamless Brick",
+      "featured": false,
+      "viewBox": "0 0 80 40",
+      "width": 80,
+      "height": 40,
+      "kind": "css",
+      "cssTemplate": "linear-gradient(__STROKE__ 1px, transparent 1px)",
+      "backgroundSize": "80px 40px"
+    },
+    {
+      "id": "seamless-plaid",
+      "name": "Seamless Plaid",
+      "featured": false,
+      "viewBox": "0 0 20 20",
+      "width": 20,
+      "height": 20,
+      "kind": "css",
+      "cssTemplate": "linear-gradient(90deg, __STROKE__ 1px, transparent 1px), linear-gradient(__STROKE__ 1px, transparent 1px)",
+      "backgroundSize": "20px 20px"
+    },
+    {
+      "id": "seamless-lattice",
+      "name": "Seamless Lattice",
+      "featured": false,
+      "viewBox": "0 0 40 40",
+      "width": 40,
+      "height": 40,
+      "kind": "css",
+      "cssTemplate": "radial-gradient(circle, __STROKE__ 2px, transparent 3px)",
+      "backgroundSize": "40px 40px"
+    },
+    {
+      "id": "seamless-concentric",
+      "name": "Seamless Concentric",
+      "featured": false,
+      "viewBox": "0 0 20 20",
+      "width": 20,
+      "height": 20,
+      "kind": "css",
+      "cssTemplate": "repeating-radial-gradient(circle, __STROKE__, transparent 20px)",
+      "backgroundSize": "auto"
+    },
+    {
+      "id": "seamless-plus-dots",
+      "name": "Seamless Plus Dots",
+      "featured": false,
+      "viewBox": "0 0 50 50",
+      "width": 50,
+      "height": 50,
+      "kind": "css",
+      "cssTemplate": "radial-gradient(circle, __STROKE__ 2px, transparent 3px)",
+      "backgroundSize": "50px 50px"
+    },
+    {
+      "id": "seamless-offset-dots",
+      "name": "Seamless Offset Dots",
+      "featured": false,
+      "viewBox": "0 0 60 60",
+      "width": 60,
+      "height": 60,
+      "kind": "css",
+      "cssTemplate": "radial-gradient(circle, __STROKE__ 2px, transparent 3px)",
+      "backgroundSize": "60px 60px"
+    },
+    {
+      "id": "seamless-stairs",
+      "name": "Seamless Stairs",
+      "featured": false,
+      "viewBox": "0 0 20 20",
+      "width": 20,
+      "height": 20,
+      "kind": "css",
+      "cssTemplate": "linear-gradient(45deg, __STROKE__ 25%, transparent 25%)",
+      "backgroundSize": "20px 20px"
+    }
+  ]
+}

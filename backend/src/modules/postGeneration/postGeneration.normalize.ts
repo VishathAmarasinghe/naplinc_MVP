@@ -19,10 +19,16 @@ function toLines(input: string | string[] | undefined): string[] {
     .filter(Boolean);
 }
 
-export function normalizeTextPostIntake(raw: TextPostIntakeRaw): NormalizedTextPostIntake {
+function resolveTopic(raw: TextPostIntakeRaw): string {
+  const idea = typeof raw.idea === 'string' ? raw.idea.trim() : '';
   const topic = typeof raw.topic === 'string' ? raw.topic.trim() : '';
+  return idea || topic;
+}
+
+export function normalizeTextPostIntake(raw: TextPostIntakeRaw): NormalizedTextPostIntake {
+  const topic = resolveTopic(raw);
   if (!topic) {
-    throw new Error('Invalid intake: topic is required');
+    throw new Error('Invalid intake: idea is required');
   }
   if (topic.length > 8000) {
     throw new Error('Invalid intake: topic is too long');
@@ -70,6 +76,9 @@ export function normalizeTextPostIntake(raw: TextPostIntakeRaw): NormalizedTextP
   const audience = raw.audience && String(raw.audience).trim() ? String(raw.audience).trim() : undefined;
   const cta = raw.cta && String(raw.cta).trim() ? String(raw.cta).trim() : undefined;
 
+  const templateId =
+    typeof raw.templateId === 'string' && raw.templateId.trim() ? raw.templateId.trim() : undefined;
+
   return {
     topic,
     tone,
@@ -80,8 +89,10 @@ export function normalizeTextPostIntake(raw: TextPostIntakeRaw): NormalizedTextP
     locale,
     mustInclude: toLines(raw.mustInclude),
     mustAvoid: toLines(raw.mustAvoid),
+    sourceContext: toLines(raw.sourceContext),
     cta,
     emojiPolicy,
     hashtagPolicy,
+    templateId,
   };
 }

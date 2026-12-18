@@ -45,6 +45,10 @@ export const findMenuItemByPath = (
       if (item.path && normalizedPath === item.path) {
         return { item, section };
       }
+
+      if (item.matchPaths?.some((p) => normalizedPath === p.replace(/\/$/, ''))) {
+        return { item, section };
+      }
     }
   }
 

@@ -31,6 +31,53 @@ export type ListContentPlansInput = {
   status?: ContentPlanStatus;
 };
 
+export const CONTENT_PLAN_STATUS_UPDATE_VALUES = [
+  "draft",
+  "in_review",
+  "approved",
+  "archived",
+] as const;
+
+export type ContentPlanStatusUpdateValue =
+  (typeof CONTENT_PLAN_STATUS_UPDATE_VALUES)[number];
+
+export type UpdateContentPlanStatusInput = {
+  status: ContentPlanStatusUpdateValue;
+};
+
+export const CONTENT_PLAN_MANUAL_POST_TYPES = [
+  "text",
+  "carousel",
+  "question",
+] as const;
+
+export type ContentPlanManualPostType =
+  (typeof CONTENT_PLAN_MANUAL_POST_TYPES)[number];
+
+export type ManualContentPlanPostInput = {
+  title: string;
+  type: ContentPlanManualPostType;
+  angle?: string;
+  goal?: string;
+  hook?: string;
+  cta?: string;
+  why_this_format?: string;
+  description?: string;
+  [key: string]: unknown;
+};
+
+export type UpdateContentPlanManualInput = {
+  topic: string;
+  goal: string;
+  strategy?: Record<string, unknown> | null;
+  knowledgeBase?: {
+    notes?: string[];
+    links?: string[];
+    assetIds?: string[];
+  };
+  posts: ManualContentPlanPostInput[];
+};
+
 export type CreateContentPlanRunInput = {
   intake: {
     topic?: string;
@@ -43,9 +90,21 @@ export type CreateContentPlanRunInput = {
       links?: string[];
       assetIds?: string[];
     };
+    chatHistory?: Array<{
+      role: "user" | "assistant" | "system";
+      content: string;
+      timestamp?: string;
+    }>;
     [key: string]: unknown;
   };
   idempotencyKey?: string;
+  /**
+   * Options for `POST .../runs/stream-agent2` — legacy `/runs/stream` ignores this.
+   * When `includeKnowledgeIngestion` is true (default), notes/links/assets are chunked + embedded before the LangGraph.
+   */
+  agent2?: {
+    includeKnowledgeIngestion?: boolean;
+  };
 };
 
 export type ContentPlanningStreamEvent =
@@ -108,7 +167,7 @@ export type ContentPlanningStreamEvent =
       planId: string;
       timestamp: string;
       decisionIntent: string;
-      nextAction: "TOOL_CALL" | "AGENT_CALL" | "FINALIZE";
+      nextAction: "TOOL_CALL" | "FINALIZE";
       targetName: string;
       confidence: "high" | "medium" | "low";
     }
@@ -118,9 +177,9 @@ export type ContentPlanningStreamEvent =
       workspaceId: string;
       planId: string;
       timestamp: string;
-      status: "approved" | "blocked";
+      status: "approved" | "blocked" | "running" | "completed";
       stage: string;
-      actionType: "TOOL_CALL" | "AGENT_CALL";
+      actionType: "TOOL_CALL";
       targetName: string;
       reason?: string;
     }
@@ -143,7 +202,7 @@ export type ContentPlanningStreamEvent =
       planId: string;
       timestamp: string;
       stage: string;
-      actionType: "TOOL_CALL" | "AGENT_CALL";
+      actionType: "TOOL_CALL";
       targetName: string;
       reason: string;
     }
@@ -181,4 +240,62 @@ export type ContentPlanningStreamEvent =
       planId: string;
       timestamp: string;
       message: string;
+    }
+  | {
+      type: "graph_stream";
+      runId: string;
+      workspaceId: string;
+      planId: string;
+      timestamp: string;
+      mode: "updates" | "messages" | "tools" | "debug" | "values" | "custom" | "unknown";
+      payloadPreview: string;
+    }
+  | {
+      type: "orchestrator_graph_values";
+      runId: string;
+      workspaceId: string;
+      planId: string;
+      timestamp: string;
+      /** Which node last wrote state (best-effort from stream chunk keys) */
+      nodeHint?: string;
+      payloadPreview: string;
+    }
+  | {
+      type: "orchestrator_route";
+      runId: string;
+      workspaceId: string;
+      planId: string;
+      timestamp: string;
+      pendingRoute: string;
+      rationale?: string;
+    }
+  /** Architecture doc: workflow boundary for SSE consumers */
+  | {
+      type: "workflow_start";
+      runId: string;
+      workspaceId: string;
+      planId: string;
+      timestamp: string;
+      workflow: "agent2_orchestrator";
+    }
+  /** Emitted when a graph node finishes (from LangGraph `updates` stream). */
+  | {
+      type: "node_end";
+      runId: string;
+      workspaceId: string;
+      planId: string;
+      timestamp: string;
+      node: string;
+    }
+  /** Inner-tool telemetry from LangGraph `tools` stream mode (strategy/content agents). */
+  | {
+      type: "orchestrator_tool_stream";
+      runId: string;
+      workspaceId: string;
+      planId: string;
+      timestamp: string;
+      event: "on_tool_start" | "on_tool_end" | "on_tool_error" | "on_tool_event";
+      toolName: string;
+      toolCallId?: string;
+      preview?: string;
     };

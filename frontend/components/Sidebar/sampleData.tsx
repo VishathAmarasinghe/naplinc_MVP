@@ -2,16 +2,12 @@
 
 import {
   Dashboard as DashboardIcon,
-  ShoppingBag as ShoppingBagIcon,
-  TrendingUp as TrendingUpIcon,
-  AccountBalance as AccountBalanceIcon,
-  FlightTakeoff as FlightTakeoffIcon,
-  Description as DescriptionIcon,
-  PlayCircle as PlayCircleIcon,
-  AutoAwesome as AutoAwesomeIcon,
   Draw as DrawIcon,
   EditCalendar as EditCalendarIcon,
   Settings as SettingsIcon,
+  PostAdd as PostAddIcon,
+  Autorenew as AutorenewIcon,
+  ViewCarousel as ViewCarouselIcon,
 } from '@mui/icons-material';
 import { MenuSection } from './types';
 
@@ -27,73 +23,11 @@ export const sampleMenuData: MenuSection[] = [
         path: '/app',
       },
       {
-        id: 'ecommerce',
-        title: 'Ecommerce',
-        icon: <ShoppingBagIcon />,
-        path: '/ecommerce',
-      },
-      {
-        id: 'analytics',
-        title: 'Analytics',
-        icon: <TrendingUpIcon />,
-        path: '/analytics',
-      },
-      {
-        id: 'banking',
-        title: 'Banking',
-        icon: <AccountBalanceIcon />,
-        path: '/banking',
-      },
-      {
-        id: 'booking',
-        title: 'Booking',
-        icon: <FlightTakeoffIcon />,
-        path: '/booking',
-      },
-      {
-        id: 'file',
-        title: 'File',
-        icon: <DescriptionIcon />,
-        path: '/file',
-      },
-      {
-        id: 'course',
-        title: 'Course',
-        icon: <PlayCircleIcon />,
-        path: '/course',
-      },
-      {
         id: 'settings',
         title: 'Settings',
         icon: <SettingsIcon />,
         path: '/settings',
         matchChildPaths: true,
-      },
-    ],
-  },
-  {
-    id: 'content-creation',
-    title: 'CONTENT CREATION',
-    items: [
-      {
-        id: 'post-studio',
-        title: 'Post Studio',
-        icon: <AutoAwesomeIcon />,
-        path: '/content-creation',
-        matchChildPaths: true,
-        subItems: [
-          {
-            id: 'text-post-generation',
-            title: 'Text Post Generation',
-            path: '/content-creation/text-post',
-          },
-        ],
-      },
-      {
-        id: 'naplinc-studio',
-        title: 'Naplinc Studio',
-        icon: <DrawIcon />,
-        path: '/content-creation/naplinc-studio',
       },
     ],
   },
@@ -107,6 +41,37 @@ export const sampleMenuData: MenuSection[] = [
         icon: <EditCalendarIcon />,
         path: '/content-planning',
         matchChildPaths: true,
+      },
+    ],
+  },
+  {
+    id: 'content-creation',
+    title: 'CONTENT CREATION',
+    items: [
+      {
+        id: 'post-generation',
+        title: 'Post Generation',
+        icon: <PostAddIcon />,
+        path: '/content-creation/post-generation',
+        matchChildPaths: true,
+      },
+      {
+        id: 'content-repurpose',
+        title: 'Content Repurpose',
+        icon: <AutorenewIcon />,
+        path: '/content-creation/content-repurpose',
+      },
+      {
+        id: 'carousel-maker',
+        title: 'Carousel Maker',
+        icon: <ViewCarouselIcon />,
+        path: '/content-creation/carousel-maker',
+      },
+      {
+        id: 'naplinc-studio',
+        title: 'Naplinc Studio',
+        icon: <DrawIcon />,
+        path: '/content-creation/naplinc-studio',
       },
     ],
   },

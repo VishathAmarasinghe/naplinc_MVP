@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seamless LinkedIn Carousel Pattern Library</title>
+  <style>
+    :root {
+      --slide-w: 400px;
+      --slide-h: 500px;
+
+      --cell: 80px;
+      --dot: rgba(255,255,255,0.22);
+      --line: rgba(255,255,255,0.10);
+    }
+
+    body {
+      margin: 0;
+      background: #0b0b10;
+      display: flex;
+      justify-content: center;
+      padding: 40px;
+      font-family: Arial, sans-serif;
+    }
+
+    .carousel {
+      display: flex;
+      width: max-content;
+    }
+
+    .slide {
+      position: relative;
+      width: var(--slide-w);
+      height: var(--slide-h);
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #111318;
+      border-right: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* =========================
+       PATTERN SYSTEM (20+)
+    ========================== */
+
+    .pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 1;
+    }
+
+    /* 1 DOTS */
+    .pattern--dots {
+      background-image: radial-gradient(circle, var(--dot) 2px, transparent 3px);
+      background-size: var(--cell) var(--cell);
+    }
+
+    /* 2 GRID */
+    .pattern--grid {
+      background-image:
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: var(--cell) var(--cell);
+    }
+
+    /* 3 DIAGONAL */
+    .pattern--diagonal {
+      background-image: repeating-linear-gradient(45deg, var(--line) 0 1px, transparent 1px 20px);
+    }
+
+    /* 4 CROSSHATCH */
+    .pattern--cross {
+      background-image:
+        repeating-linear-gradient(45deg, var(--line) 0 1px, transparent 1px 18px),
+        repeating-linear-gradient(-45deg, var(--line) 0 1px, transparent 1px 18px);
+    }
+
+    /* 5 WAVES */
+    .pattern--waves {
+      background-image:
+        radial-gradient(circle at 20% 30%, var(--line), transparent 40%),
+        radial-gradient(circle at 70% 60%, var(--line), transparent 45%),
+        radial-gradient(circle at 40% 80%, var(--line), transparent 50%);
+      background-size: var(--cell) var(--cell);
+    }
+
+    /* 6 POLKA */
+    .pattern--polka {
+      background-image: radial-gradient(circle, var(--line) 3px, transparent 4px);
+      background-size: calc(var(--cell) * 1.5);
+    }
+
+    /* 7 ZIGZAG */
+    .pattern--zigzag {
+      background-image:
+        linear-gradient(135deg, var(--line) 25%, transparent 25%),
+        linear-gradient(225deg, var(--line) 25%, transparent 25%),
+        linear-gradient(45deg, var(--line) 25%, transparent 25%),
+        linear-gradient(315deg, var(--line) 25%, transparent 25%);
+      background-size: 40px 40px;
+    }
+
+    /* 8 ISOMETRIC */
+    .pattern--iso {
+      background-image:
+        linear-gradient(30deg, var(--line) 1px, transparent 1px),
+        linear-gradient(150deg, var(--line) 1px, transparent 1px);
+      background-size: var(--cell) var(--cell);
+    }
+
+    /* 9 CIRCUIT */
+    .pattern--circuit {
+      background-image:
+        radial-gradient(circle at 20% 20%, var(--line) 2px, transparent 3px),
+        linear-gradient(var(--line) 1px, transparent 1px);
+      background-size: var(--cell) var(--cell);
+    }
+
+    /* 10 NOISE */
+    .pattern--noise {
+      background-image: radial-gradient(circle, var(--line) 1px, transparent 1px);
+      background-size: 10px 10px;
+    }
+
+    /* 11 HEX */
+    .pattern--hex {
+      background-image: linear-gradient(30deg, var(--line), transparent), linear-gradient(150deg, var(--line), transparent);
+      background-size: 60px 52px;
+    }
+
+    /* 12 CHEVRON */
+    .pattern--chevron {
+      background-image: repeating-linear-gradient(135deg, var(--line) 0 2px, transparent 2px 20px);
+    }
+
+    /* 13 HERRINGBONE */
+    .pattern--herringbone {
+      background-image:
+        linear-gradient(45deg, var(--line) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--line) 25%, transparent 25%);
+      background-size: 30px 30px;
+    }
+
+    /* 14 BRICK */
+    .pattern--brick {
+      background-image: linear-gradient(var(--line) 1px, transparent 1px);
+      background-size: 80px 40px;
+    }
+
+    /* 15 PLAID */
+    .pattern--plaid {
+      background-image:
+        linear-gradient(90deg, var(--line) 1px, transparent 1px),
+        linear-gradient(var(--line) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* 16 LATTICE */
+    .pattern--lattice {
+      background-image: radial-gradient(circle, var(--line) 2px, transparent 3px);
+      background-size: 40px 40px;
+    }
+
+    /* 17 CONCENTRIC */
+    .pattern--concentric {
+      background-image: repeating-radial-gradient(circle, var(--line), transparent 20px);
+    }
+
+    /* 18 PLUS */
+    .pattern--plus {
+      background-image: radial-gradient(circle, var(--line) 2px, transparent 3px);
+      background-size: 50px 50px;
+    }
+
+    /* 19 OFFSET */
+    .pattern--offset {
+      background-image: radial-gradient(circle, var(--line) 2px, transparent 3px);
+      background-size: 60px 60px;
+    }
+
+    /* 20 STAIRS */
+    .pattern--stairs {
+      background-image: linear-gradient(45deg, var(--line) 25%, transparent 25%);
+      background-size: 20px 20px;
+    }
+
+    /* SEAMLESS SHIFT */
+    .slide:nth-child(1) .pattern { background-position: 0 0; }
+    .slide:nth-child(2) .pattern { background-position: calc(-1 * var(--slide-w)) 0; }
+    .slide:nth-child(3) .pattern { background-position: calc(-2 * var(--slide-w)) 0; }
+    .slide:nth-child(4) .pattern { background-position: calc(-3 * var(--slide-w)) 0; }
+    .slide:nth-child(5) .pattern { background-position: calc(-4 * var(--slide-w)) 0; }
+    .slide:nth-child(6) .pattern { background-position: calc(-5 * var(--slide-w)) 0; }
+    .slide:nth-child(7) .pattern { background-position: calc(-6 * var(--slide-w)) 0; }
+    .slide:nth-child(8) .pattern { background-position: calc(-7 * var(--slide-w)) 0; }
+    .slide:nth-child(9) .pattern { background-position: calc(-8 * var(--slide-w)) 0; }
+    .slide:nth-child(10) .pattern { background-position: calc(-9 * var(--slide-w)) 0; }
+    .slide:nth-child(11) .pattern { background-position: calc(-10 * var(--slide-w)) 0; }
+    .slide:nth-child(12) .pattern { background-position: calc(-11 * var(--slide-w)) 0; }
+    .slide:nth-child(13) .pattern { background-position: calc(-12 * var(--slide-w)) 0; }
+    .slide:nth-child(14) .pattern { background-position: calc(-13 * var(--slide-w)) 0; }
+    .slide:nth-child(15) .pattern { background-position: calc(-14 * var(--slide-w)) 0; }
+    .slide:nth-child(16) .pattern { background-position: calc(-15 * var(--slide-w)) 0; }
+    .slide:nth-child(17) .pattern { background-position: calc(-16 * var(--slide-w)) 0; }
+    .slide:nth-child(18) .pattern { background-position: calc(-17 * var(--slide-w)) 0; }
+    .slide:nth-child(19) .pattern { background-position: calc(-18 * var(--slide-w)) 0; }
+    .slide:nth-child(20) .pattern { background-position: calc(-19 * var(--slide-w)) 0; }
+
+    .content {
+      position: relative;
+      z-index: 2;
+      color: white;
+      padding: 40px;
+    }
+
+    .tag { display:inline-block; padding:6px 12px; border:1px solid rgba(255,255,255,0.2); border-radius:20px; font-size:12px; margin-bottom:20px; }
+    h1 { margin:0; font-size:28px; }
+    p { opacity:0.85; margin-top:10px; line-height:1.4; }
+
+    .square { --slide-h: 400px; }
+  </style>
+</head>
+<body>
+
+<div class="carousel">
+
+  <div class="slide square"><div class="pattern pattern--dots"></div><div class="content"><div class="tag">Dots</div><h1>Dot</h1></div></div>
+  <div class="slide square"><div class="pattern pattern--grid"></div><div class="content"><div class="tag">Grid</div><h1>Grid</h1></div></div>
+  <div class="slide square"><div class="pattern pattern--diagonal"></div><div class="content"><div class="tag">Diag</div><h1>Diag</h1></div></div>
+  <div class="slide square"><div class="pattern pattern--cross"></div><div class="content"><div class="tag">Cross</div><h1>Cross</h1></div></div>
+  <div class="slide square"><div class="pattern pattern--polka"></div><div class="content"><div class="tag">Polka</div><h1>Polka</h1></div></div>
+  <div class="slide square"><div class="pattern pattern--circuit"></div><div class="content"><div class="tag">Circuit</div><h1>Circuit</h1></div></div>
+  <div class="slide square"><div class="pattern pattern--noise"></div><div class="content"><div class="tag">Noise</div><h1>Noise</h1></div></div>
+  <div class="slide square"><div class="pattern pattern--hex"></div><div class="content"><div class="tag">Hex</div><h1>Hex</h1></div></div>
+  <div class="slide square"><div class="pattern pattern--chevron"></div><div class="content"><div class="tag">Chevron</div><h1>Chevron</h1></div></div>
+  <div class="slide square"><div class="pattern pattern--herringbone"></div><div class="content"><div class="tag">HB</div><h1>HB</h1></div></div>
+  <div class="slide square"><div class="pattern pattern--brick"></div><div class="content"><div class="tag">Brick</div><h1>Brick</h1></div></div>
+  <div class="slide square"><div class="pattern pattern--plaid"></div><div class="content"><div class="tag">Plaid</div><h1>Plaid</h1></div></div>
+  <div class="slide square"><div class="pattern pattern--lattice"></div><div class="content"><div class="tag">Lattice</div><h1>Lattice</h1></div></div>
+  <div class="slide square"><div class="pattern pattern--concentric"></div><div class="content"><div class="tag">Concentric</div><h1>Concentric</h1></div></div>
+  <div class="slide square"><div class="pattern pattern--plus"></div><div class="content"><div class="tag">Plus</div><h1>Plus</h1></div></div>
+  <div class="slide square"><div class="pattern pattern--offset"></div><div class="content"><div class="tag">Offset</div><h1>Offset</h1></div></div>
+  <div class="slide square"><div class="pattern pattern--stairs"></div><div class="content"><div class="tag">Stairs</div><h1>Stairs</h1></div></div>
+
+</div>
+
+</body>
+</html>

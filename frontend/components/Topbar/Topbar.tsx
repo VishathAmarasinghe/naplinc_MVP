@@ -603,21 +603,19 @@ export default function Topbar({
             />
           </MenuItem>
         ))}
+        {onAddWorkspace && teams.length > 0 ? <Divider /> : null}
         {onAddWorkspace ? (
-          <>
-            {teams.length > 0 ? <Divider /> : null}
-            <MenuItem onClick={handleAddWorkspaceClick}>
-              <ListItemIcon sx={{ minWidth: 40 }}>
-                <AddIcon fontSize="small" />
-              </ListItemIcon>
-              <ListItemText
-                primary="Add Workspace"
-                secondary="Workspace Profile"
-                primaryTypographyProps={{ fontSize: '0.875rem', fontWeight: 500 }}
-                secondaryTypographyProps={{ fontSize: '0.75rem' }}
-              />
-            </MenuItem>
-          </>
+          <MenuItem onClick={handleAddWorkspaceClick}>
+            <ListItemIcon sx={{ minWidth: 40 }}>
+              <AddIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText
+              primary="Add Workspace"
+              secondary="Workspace Profile"
+              primaryTypographyProps={{ fontSize: '0.875rem', fontWeight: 500 }}
+              secondaryTypographyProps={{ fontSize: '0.75rem' }}
+            />
+          </MenuItem>
         ) : null}
       </Menu>
 

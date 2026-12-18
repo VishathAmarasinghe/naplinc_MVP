@@ -1,4 +1,4 @@
-export type ContentPlanStatus = 'draft' | 'in_progress' | 'completed';
+export type ContentPlanStatus = 'draft' | 'in_progress' | 'completed' | 'archived';
 
 export type ContentPlanItemType = 'text' | 'carousel' | 'question';
 
@@ -19,6 +19,16 @@ export interface ContentPlanItem {
   status: ContentPlanItemStatus;
 }
 
+/** Agent2 orchestrator output persisted on `ContentPlanRun` and sent in SSE `done.final`. */
+export type Agent2PlanSnapshot = {
+  strategy: Record<string, unknown> | null;
+  /** Usually `{ posts: unknown[] }` matching the generator schema. */
+  posts: Record<string, unknown> | null;
+  errors?: unknown[];
+  routerTrace?: unknown[];
+  knowledgeEmbeddingCount?: number;
+};
+
 export interface ContentPlan {
   id: string;
   topic: string;
@@ -28,8 +38,16 @@ export interface ContentPlan {
   createdAt: string;
   audiences?: string[];
   audienceNotes?: string;
+  knowledgeNotes?: string[];
+  knowledgeLinks?: string[];
+  knowledgeAssetIds?: string[];
   insight?: string;
   items: ContentPlanItem[];
+  /** Latest completed agent2 bundle (strategy + post plan JSON). */
+  agent2?: Agent2PlanSnapshot;
+  lastRunId?: string;
+  /** Where this plan object was built (for debugging / fallbacks). */
+  source?: 'api' | 'mock' | 'session';
 }
 
 export interface CreateContentPlanPayload {

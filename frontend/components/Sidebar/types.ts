@@ -17,6 +17,8 @@ export interface MenuItem {
    * highlights this item (for nested routes such as `/settings/...`).
    */
   matchChildPaths?: boolean;
+  /** Additional pathnames that highlight this item (e.g. related routes outside `path`). */
+  matchPaths?: string[];
   subItems?: MenuSubItem[];
   badge?: string | number;
   badgeColor?: 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning';

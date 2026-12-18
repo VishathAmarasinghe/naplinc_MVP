@@ -1,5 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
+import WordExtractor = require("word-extractor");
 import { config } from "../../shared/config";
 
 type ExtractResult = {
@@ -71,8 +72,50 @@ type AssetExtractResult = {
   status: "parsed" | "unsupported" | "failed";
   parser: string;
   text?: string;
+  pageCount?: number;
   reason?: string;
 };
+
+const MAX_EXTRACTED_TEXT_CHARS = 200000;
+const wordExtractor = new WordExtractor();
+const pdfExtractModule = require("pdf.js-extract");
+
+function normalizeExtractedText(value: string): string {
+  return value.replace(/\s+/g, " ").trim().slice(0, MAX_EXTRACTED_TEXT_CHARS);
+}
+
+async function extractPdfText(localPath: string): Promise<{ text: string; pageCount: number }> {
+  const PDFExtractCtor = await Promise.resolve(pdfExtractModule);
+  const pdfExtractor = new PDFExtractCtor();
+  const extracted = await pdfExtractor.extract(localPath, {
+    normalizeWhitespace: true,
+  });
+  const fullText = (extracted.pages || [])
+    .map((page: any) =>
+      Array.isArray(page?.content)
+        ? page.content.map((item: any) => String(item?.str || "")).join(" ")
+        : ""
+    )
+    .join("\n\n");
+  return {
+    text: normalizeExtractedText(fullText),
+    pageCount: Array.isArray(extracted.pages) ? extracted.pages.length : 0,
+  };
+}
+
+async function extractWordText(localPath: string): Promise<string> {
+  const document = await wordExtractor.extract(localPath);
+  const sections = [
+    document.getBody?.() || "",
+    document.getFootnotes?.() || "",
+    document.getEndnotes?.() || "",
+    document.getHeaders?.() || "",
+    document.getFooters?.() || "",
+    document.getAnnotations?.() || "",
+    document.getTextboxes?.() || "",
+  ];
+  return normalizeExtractedText(sections.filter(Boolean).join("\n\n"));
+}
 
 function resolveUploadPathFromPublicUrl(url: string): string {
   const base = config.publicBaseUrl.replace(/\/$/, "");
@@ -88,7 +131,7 @@ export async function extractAssetText(url: string, mimeType: string): Promise<A
     const localPath = resolveUploadPathFromPublicUrl(url);
     if (mimeType === "text/plain") {
       const buf = await fs.readFile(localPath);
-      const text = buf.toString("utf-8").trim();
+      const text = normalizeExtractedText(buf.toString("utf-8"));
       if (!text) {
         return {
           status: "failed",
@@ -99,14 +142,24 @@ export async function extractAssetText(url: string, mimeType: string): Promise<A
       return {
         status: "parsed",
         parser: "plain_text",
-        text: text.slice(0, 200000),
+        text,
       };
     }
     if (mimeType === "application/pdf") {
+      const pdf = await extractPdfText(localPath);
+      const text = pdf.text;
+      if (!text) {
+        return {
+          status: "failed",
+          parser: "pdf_js_extract",
+          reason: "PDF has no extractable text (OCR may be required)",
+        };
+      }
       return {
-        status: "unsupported",
-        parser: "pdf_parser_pending",
-        reason: "PDF extraction is not implemented yet",
+        status: "parsed",
+        parser: "pdf_js_extract",
+        text,
+        pageCount: pdf.pageCount,
       };
     }
     if (
@@ -114,10 +167,18 @@ export async function extractAssetText(url: string, mimeType: string): Promise<A
       mimeType ===
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     ) {
+      const text = await extractWordText(localPath);
+      if (!text) {
+        return {
+          status: "failed",
+          parser: "word_extractor",
+          reason: "Word document has no extractable text",
+        };
+      }
       return {
-        status: "unsupported",
-        parser: "doc_parser_pending",
-        reason: "DOC/DOCX extraction is not implemented yet",
+        status: "parsed",
+        parser: "word_extractor",
+        text,
       };
     }
     if (/^image\//.test(mimeType)) {

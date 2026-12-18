@@ -1,0 +1,447 @@
+Content Repurpose — Product & UX Specification
+Overview
+
+Content Repurpose is an AI-powered content transformation workspace that helps users convert existing content into high-quality LinkedIn posts.
+
+The goal is not simply:
+
+“Upload content and generate a post.”
+
+The goal is:
+
+“Understand existing content and intelligently transform it into LinkedIn-ready insights.”
+
+This section should feel:
+
+intelligent
+clean
+premium
+minimal
+focused
+AI-native
+Core Product Philosophy
+
+Most professionals already have content:
+
+PDFs
+notes
+presentations
+videos
+articles
+newsletters
+rough thoughts
+
+But they struggle to:
+
+turn them into LinkedIn content
+extract strong insights
+identify post-worthy angles
+structure ideas clearly
+
+Content Repurpose solves this problem.
+
+Product Positioning
+Positioning Statement
+
+“Turn any content into LinkedIn-ready insights.”
+
+NOT:
+
+file upload tool
+document parser
+AI converter
+
+The experience should feel like:
+
+AI understanding and transforming content intelligently.
+UX Direction
+Design Philosophy
+
+The page should feel:
+
+minimal
+spacious
+premium
+distraction-free
+
+Avoid:
+
+cluttered dashboards
+overly technical upload flows
+enterprise-style complexity
+too many actions
+
+The UI should guide users naturally.
+
+Page Structure
+Layout
+
+The page exists inside the main application layout with:
+
+left sidebar navigation already present
+content area focused entirely on repurposing workflows
+
+The page should use:
+
+large modern cards
+soft gradients
+subtle textures
+minimal copy
+strong visual hierarchy
+Recommended Page Layout
+----------------------------------------------------
+| Header                                            |
+| Title + Description                               |
+----------------------------------------------------
+
+----------------------------------------------------
+| Content Repurpose Cards Grid                      |
+|                                                    |
+| [ Documents ]    [ Web Content ]                  |
+|                                                    |
+| [ YouTube ]     [ Notes ]     [ Multi-Source ]    |
+----------------------------------------------------
+Header Section
+Title
+Content Repurpose
+Description
+Transform your existing content into high-quality LinkedIn posts using AI-powered content understanding and intelligent repurposing workflows.
+Main Card Categories
+
+The system should organize workflows by:
+
+content source type
+
+This is the cleanest and most scalable mental model.
+
+Users think:
+
+“my content is in a document”
+“my content is on YouTube”
+“my thoughts are in notes”
+
+NOT:
+
+“I need a PDF parser”
+Card 1 — Generate from Documents
+Purpose
+
+Transform document-based content into LinkedIn posts.
+
+Supported Formats
+PDF
+DOCX
+PPT / PPTX
+TXT
+MD
+RTF
+Description
+Turn PDFs, presentations, markdown files, Word documents, and text files into engaging LinkedIn content.
+UX Notes
+
+This card should feel:
+
+professional
+structured
+knowledge-oriented
+Visual Direction
+
+Suggested visual style:
+
+soft violet gradients
+subtle grid texture
+calm academic feel
+Card 2 — Generate from Web Content
+Purpose
+
+Repurpose online content into LinkedIn posts.
+
+Supported Inputs
+blog articles
+newsletters
+landing pages
+documentation
+website pages
+Description
+Transform blog posts, newsletters, landing pages, and online articles into LinkedIn-ready posts.
+UX Notes
+
+This card should feel:
+
+modern
+internet-native
+insight-driven
+Visual Direction
+
+Suggested visual style:
+
+cool blue gradients
+subtle mesh patterns
+lightweight texture
+Card 3 — Generate from YouTube Video
+Purpose
+
+Transform video content into LinkedIn insights.
+
+Supported Inputs
+YouTube URLs
+transcripts
+educational videos
+podcast videos
+Description
+Extract insights, lessons, and key moments from YouTube videos and convert them into posts.
+UX Notes
+
+This card should feel:
+
+dynamic
+media-oriented
+educational
+Visual Direction
+
+Suggested visual style:
+
+subtle red/pink gradients
+motion-inspired textures
+soft glowing overlays
+Card 4 — Generate from Notes
+Purpose
+
+Turn rough ideas into polished posts.
+
+Supported Inputs
+bullet points
+brainstorms
+meeting notes
+rough thoughts
+journal-style notes
+Description
+Convert rough thoughts, bullet points, meeting notes, and brainstorms into polished LinkedIn posts.
+UX Notes
+
+This is a high-value workflow.
+
+Users should feel:
+
+“I can dump my messy thoughts here.”
+
+Visual Direction
+
+Suggested visual style:
+
+warm gradients
+paper-inspired texture
+softer visual treatment
+Card 5 — Generate Using Multiple Sources
+Purpose
+
+Combine multiple content sources together.
+
+Supported Inputs
+documents
+notes
+YouTube videos
+web articles
+pasted text
+Description
+Combine documents, notes, videos, and web content together to create richer AI-generated LinkedIn posts.
+Most Important Feature
+
+This should become:
+
+the premium intelligent AI workflow
+
+This feature differentiates the platform from simple AI generators.
+
+UX Direction for Multi-Source
+
+This card should visually feel:
+
+advanced
+premium
+intelligent
+AI-powered
+
+Possible visual indicators:
+
+glowing border
+advanced badge
+layered textures
+stronger gradients
+Card Grid Recommendations
+Desktop Layout
+Documents       Web Content
+
+YouTube         Notes         Multi-Source
+Mobile Layout
+
+Single-column stacked cards.
+
+Recommended Card Design System
+Card Style
+
+Each card should have:
+
+soft gradient background
+subtle texture overlay
+rounded corners
+light border
+smooth hover animation
+Hover Behavior
+
+On hover:
+
+slight elevation
+subtle glow
+border enhancement
+icon animation
+gentle transform
+
+Avoid:
+
+aggressive movement
+flashy animations
+heavy shadows
+Typography Direction
+Title
+medium-large
+semi-bold
+clean
+modern
+Description
+muted secondary color
+high readability
+concise copy
+Tags
+
+Small rounded pills:
+
+PDF
+DOCX
+PPTX
+Notes
+Multi-Source
+
+These help scanning.
+
+Recommended Interaction Flow
+
+After clicking a card:
+
+Source Selection
+    ↓
+Content Upload/Input
+    ↓
+AI Extraction
+    ↓
+Transformation Intent
+    ↓
+AI Understanding
+    ↓
+Draft Generation
+    ↓
+Editor + LinkedIn Preview
+IMPORTANT PRODUCT DECISION
+
+The repurpose page should NOT:
+
+immediately show giant forms
+overwhelm users with options
+expose technical processing
+
+Instead:
+
+keep the entry simple
+progressively reveal complexity
+AI Extraction Experience
+
+During processing:
+
+Avoid:
+
+Loading...
+
+Use:
+
+Extracting key insights...
+Understanding your content...
+Identifying strong post angles...
+Structuring LinkedIn-ready ideas...
+
+This significantly improves perceived intelligence.
+
+Transformation Intent Step
+
+After extraction, ask:
+
+How would you like to repurpose this content?
+
+Example options:
+
+Thought Leadership
+Educational
+Storytelling
+Personal Insight
+Professional Summary
+Contrarian Opinion
+
+This is critical for quality outputs.
+
+Visual Design Direction
+
+The overall page should feel:
+
+modern SaaS
+AI-native
+minimal
+intelligent
+calm
+premium
+
+Recommended inspirations:
+
+Notion AI
+Linear
+Arc Browser
+Granola AI
+Perplexity
+Claude
+
+Avoid:
+
+enterprise dashboards
+crowded admin panels
+overly playful UI
+Technical Architecture Direction
+High-Level Pipeline
+Input Source
+    ↓
+Content Extraction
+    ↓
+Content Cleaning
+    ↓
+Semantic Understanding
+    ↓
+Insight Extraction
+    ↓
+Transformation Strategy
+    ↓
+LinkedIn Draft Generation
+Source-Specific Processing
+
+IMPORTANT:
+Do NOT use one universal pipeline for everything.
+
+Each source type should have:
+
+specialized extraction
+specialized prompting
+specialized transformation strategy
+
+Example:
+
+PDFs require structured parsing
+YouTube requires transcript analysis
+Notes require thought organization
+
+This dramatically improves output quality.

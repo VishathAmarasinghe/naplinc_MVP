@@ -28,6 +28,15 @@ function extensionForMime(mime: string): string {
       return ".doc";
     case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
       return ".docx";
+    case "application/vnd.ms-powerpoint":
+      return ".ppt";
+    case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+      return ".pptx";
+    case "text/rtf":
+    case "application/rtf":
+      return ".rtf";
+    case "text/markdown":
+      return ".md";
     default:
       return "";
   }
@@ -54,17 +63,23 @@ const uploader = multer({
     if (
       /^image\/(jpeg|png|gif|webp)$/.test(file.mimetype) ||
       file.mimetype === "text/plain" ||
+      file.mimetype === "text/markdown" ||
       file.mimetype === "application/pdf" ||
       file.mimetype === "application/msword" ||
+      file.mimetype === "application/rtf" ||
+      file.mimetype === "text/rtf" ||
+      file.mimetype === "application/vnd.ms-powerpoint" ||
       file.mimetype ===
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+      file.mimetype ===
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation"
     ) {
       cb(null, true);
       return;
     }
     cb(
       new Error(
-        "Only JPEG, PNG, GIF, WebP, TXT, PDF, DOC, and DOCX files are allowed."
+        "Only JPEG, PNG, GIF, WebP, TXT, MD, RTF, PDF, DOC, DOCX, PPT, and PPTX files are allowed."
       )
     );
   },

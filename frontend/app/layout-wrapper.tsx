@@ -4,7 +4,7 @@ import { Box, Toolbar } from '@mui/material';
 import { Sidebar } from '../components/Sidebar';
 import { Topbar } from '../components/Topbar';
 import { sampleMenuData } from '../components/Sidebar/sampleData';
-import { SIDEBAR_DIMENSIONS, SIDEBAR_WIDTHS } from '../constants';
+import { SIDEBAR_DIMENSIONS, SIDEBAR_WIDTHS, TOPBAR_HEIGHT } from '../constants';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { getActiveIdsFromPath, navigateToMenuItem } from '../utils/routing';
@@ -14,6 +14,7 @@ import { getMe, logout, selectAuth, switchWorkspace } from '../store/slices/auth
 import type { TeamOption } from '../components/Topbar/types';
 import { CircularProgress } from '@mui/material';
 import { emitToast } from '@/utils/toastEvents';
+import { LayoutChromeProvider, useLayoutChrome } from '@/contexts/LayoutChromeContext';
 
 interface LayoutWrapperProps {
   children: React.ReactNode;
@@ -21,7 +22,8 @@ interface LayoutWrapperProps {
 
 const STUDIO_URL = (process.env.NEXT_PUBLIC_STUDIO_URL || '').trim();
 
-export default function LayoutWrapper({ children }: LayoutWrapperProps) {
+function LayoutShell({ children }: LayoutWrapperProps) {
+  const { hideChrome } = useLayoutChrome();
   const pathname = usePathname();
   const router = useRouter();
   const dispatch = useAppDispatch();
@@ -130,7 +132,8 @@ export default function LayoutWrapper({ children }: LayoutWrapperProps) {
   }
 
   return (
-    <Box sx={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
+    <Box sx={{ display: 'flex', height: '100vh', width: '100%', overflow: 'hidden' }}>
+      {!hideChrome ? (
       <Sidebar
         sections={sampleMenuData}
         activeItemId={activeItemId}
@@ -152,15 +155,21 @@ export default function LayoutWrapper({ children }: LayoutWrapperProps) {
           />
         }
       />
+      ) : null}
       <Box
         component="main"
         sx={{
           flexGrow: 1,
+          flexShrink: hideChrome ? 1 : undefined,
+          width: hideChrome ? '100%' : undefined,
+          minWidth: 0,
           display: 'flex',
           flexDirection: 'column',
+          alignSelf: hideChrome ? 'stretch' : undefined,
           backgroundColor: 'background.default',
         }}
       >
+        {!hideChrome ? (
         <Topbar
           sidebarOpen={sidebarOpen}
           sidebarWidth={SIDEBAR_WIDTHS.EXPANDED}
@@ -189,12 +198,40 @@ export default function LayoutWrapper({ children }: LayoutWrapperProps) {
           }}
           onLogout={handleLogout}
         />
-        <Toolbar />
-        <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        ) : null}
+        {!hideChrome ? (
+          <Toolbar
+            disableGutters
+            sx={{
+              minHeight: TOPBAR_HEIGHT.DEFAULT,
+              height: TOPBAR_HEIGHT.DEFAULT,
+            }}
+          />
+        ) : null}
+        <Box
+          sx={{
+            flex: 1,
+            minHeight: 0,
+            width: hideChrome ? '100%' : undefined,
+            minWidth: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: hideChrome ? 'stretch' : undefined,
+            overflow: hideChrome ? 'auto' : 'hidden',
+          }}
+        >
           {children}
         </Box>
       </Box>
     </Box>
+  );
+}
+
+export default function LayoutWrapper({ children }: LayoutWrapperProps) {
+  return (
+    <LayoutChromeProvider>
+      <LayoutShell>{children}</LayoutShell>
+    </LayoutChromeProvider>
   );
 }
 

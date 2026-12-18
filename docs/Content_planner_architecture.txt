@@ -1,0 +1,1164 @@
+AI LinkedIn Content Planning System
+📘 Comprehensive Architecture Document (v1.0)
+1. 🎯 System Overview
+
+This system is an AI-driven multi-agent content strategy engine that transforms:
+
+User goals + audience + knowledge sources (docs, PDFs, videos, notes)
+
+into:
+
+A structured LinkedIn content strategy + post plan (multi-format)
+
+🧩 Core Capabilities
+Understand user goals and audience
+Ingest and understand unstructured knowledge (PDFs, DOCX, YouTube, web)
+Build structured “document intelligence models”
+Generate content strategy (pillars, narrative, tone)
+Generate LinkedIn post plan (types, formats, hooks, structure)
+Explain reasoning behind decisions
+⚙️ Key Design Principles
+Hierarchical reasoning (not flat prompting)
+Separation of concerns (agents)
+Tool-augmented intelligence
+Retrieval-first design (cost optimization)
+Structured outputs only (no free-form chaos)
+2. 🧠 High-Level Architecture
+                ┌────────────────────────────┐
+                │        User Input          │
+                │ topic, goal, audience      │
+                │ documents, links, files    │
+                └────────────┬───────────────┘
+                             ↓
+                ┌────────────────────────────┐
+                │   Orchestrator (LangGraph) │
+                │   State + Flow Controller  │
+                └────────────┬───────────────┘
+                             ↓
+        ┌────────────────────────────────────────┐
+        │ Document Intelligence Agent            │
+        └────────────────────────────────────────┘
+                             ↓
+        ┌────────────────────────────────────────┐
+        │ Strategy Planner Agent                 │
+        └────────────────────────────────────────┘
+                             ↓
+        ┌────────────────────────────────────────┐
+        │ Content Generator Agent                │
+        └────────────────────────────────────────┘
+                             ↓
+                ┌────────────────────────────┐
+                │ Final Output (UI-ready)    │
+                └────────────────────────────┘
+3. 🧭 Orchestrator Design (LangGraph Controller)
+🎯 Role
+
+The orchestrator is NOT an AI thinker.
+
+It is a:
+
+state machine + workflow controller
+
+Responsibilities
+Maintain global state
+Control execution order
+Route between agents
+Ensure required steps are not skipped
+Handle retries / fallback paths
+❌ What it does NOT do
+No document reasoning
+No content generation
+No summarization
+No tool calling
+📥 Input
+{
+  "user_goal": "...",
+  "audience": "...",
+  "documents": [...],
+  "constraints": {
+    "post_count": 10
+  }
+}
+📤 Output (state update)
+{
+  "next_node": "strategy_agent",
+  "state": { ...updated_state }
+}
+4. 📄 Document Intelligence Agent (DIA)
+🎯 Purpose
+
+Convert raw documents into a structured knowledge model.
+
+This is the MOST important foundation layer.
+
+🧠 Why this agent exists
+
+Raw documents are:
+
+noisy
+long
+unstructured
+not LLM-friendly for strategy reasoning
+
+So we convert them into:
+
+compressed structured knowledge representation
+
+📥 Input
+{
+  "documents": [
+    {
+      "doc_id": "d1",
+      "content": "raw text...",
+      "type": "pdf | docx | youtube | web"
+    }
+  ]
+}
+🔧 Tools Used
+1. 📥 Document Loader Tool
+Purpose
+
+Extract raw text from sources
+
+Inputs
+{
+  "source_type": "pdf | docx | youtube | url",
+  "file_path_or_url": "..."
+}
+Outputs
+{
+  "text": "...",
+  "metadata": {
+    "pages": 20,
+    "length": 12000
+  }
+}
+2. 🧱 Structure Extractor Tool
+Purpose
+
+Detect document structure
+
+Inputs
+{
+  "text": "..."
+}
+Outputs
+{
+  "sections": [
+    {
+      "title": "Introduction",
+      "start_index": 0,
+      "end_index": 1200
+    }
+  ]
+}
+3. ✂️ Semantic Chunker Tool
+Purpose
+
+Split based on meaning (not fixed tokens)
+
+Inputs
+structured document
+Outputs
+[
+  {
+    "chunk_id": "c1",
+    "text": "...",
+    "section": "intro"
+  }
+]
+4. 🧠 Chunk Summarizer Tool (LLM)
+Purpose
+
+Summarize each meaningful chunk
+
+Inputs
+{
+  "chunk_text": "..."
+}
+Outputs
+{
+  "summary": "...",
+  "key_points": []
+}
+5. 🧩 Global Synthesizer Tool
+Purpose
+
+Merge all summaries into document model
+
+Inputs
+chunk summaries
+structure metadata
+Outputs
+{
+  "doc_id": "d1",
+  "global_summary": "...",
+  "themes": [],
+  "sections": [
+    {
+      "title": "...",
+      "summary": "...",
+      "importance": 0.8
+    }
+  ],
+  "strategic_signals": []
+}
+📤 DIA Output
+{
+  "document_models": [...]
+}
+5. 🧠 Strategy Planner Agent
+🎯 Purpose
+
+Convert:
+
+document model + user goal → content strategy
+
+📥 Input
+{
+  "user_goal": "...",
+  "audience": "...",
+  "document_models": [...]
+}
+🔧 Tools Used
+1. 🔍 Retriever Tool (Vector DB)
+Purpose
+
+Fetch relevant insights from document model
+
+Inputs
+{
+  "query": "...",
+  "top_k": 5
+}
+Outputs
+[
+  {
+    "text": "...",
+    "score": 0.87
+  }
+]
+2. 📄 Document Overview Tool
+Purpose
+
+Quick access to document summaries
+
+Outputs
+list of document themes + summaries
+3. 🧠 Deep Reader Tool (rare use)
+Purpose
+
+Fetch full section if needed
+
+📤 Strategy Output
+{
+  "content_pillars": [],
+  "audience_positioning": "",
+  "narrative_arc": "",
+  "tone": "",
+  "suggested_post_count": 15,
+  "reasoning": ""
+}
+6. ✍️ Content Generator Agent
+🎯 Purpose
+
+Turn strategy → LinkedIn post plan
+
+📥 Input
+{
+  "strategy": {...},
+  "retrieved_context": [...]
+}
+🔧 Tools Used
+1. Retriever Tool
+fetch supporting context
+2. Format Decision Tool
+decides:
+carousel
+text post
+story
+framework
+📤 Output
+[
+  {
+    "title": "...",
+    "type": "carousel",
+    "hook": "...",
+    "structure": [],
+    "why_this_format": ""
+  }
+]
+7. 📚 Document Ingestion Pipeline (Pre-Agent Layer)
+
+This runs BEFORE agents.
+
+Steps
+1. Load document
+2. Extract text
+3. Structure detection
+4. Chunking
+5. Embedding generation
+6. Store in vector DB
+7. Generate document model
+Stored artifacts
+raw text
+chunks
+embeddings
+document model
+8. 🔁 System Execution Flow
+User Input
+   ↓
+Orchestrator
+   ↓
+Document Intelligence Agent
+   ↓
+Strategy Planner Agent
+   ↓
+Content Generator Agent
+   ↓
+Final Output
+9. 💰 Cost Optimization Strategy
+Key optimizations:
+1. One-time document processing
+DIA runs once per upload
+2. Retrieval-first design
+no full document reprocessing
+3. Hierarchical summaries
+chunk → section → document
+4. Selective deep reading
+only when required
+5. Shared embeddings
+reused across agents
+10. 🧠 Why this architecture works
+
+This system succeeds because:
+
+✔ avoids raw document flooding
+✔ reduces token usage drastically
+✔ enforces structured reasoning
+✔ separates intelligence layers
+✔ supports scaling to large datasets
+
+
+Project Structure
+src/
+  graph/
+    orchestrator.ts
+    state.ts
+
+  agents/
+    documentAgent.ts
+    strategyAgent.ts
+    contentAgent.ts
+
+  tools/
+    (each tool need to have separate file)
+    loader.tool.ts (loader folder and each tool need to have separate file)
+    chunker.tool.ts
+    retriever.tool.ts
+    summarizer.tool.ts
+    structure.tool.ts
+
+  prompts/
+    document.prompt.ts
+    strategy.prompt.ts
+    content.prompt.ts
+🧠 2. Shared State Definition (VERY IMPORTANT)
+export type AppState = {
+  userInput: {
+    topic: string;
+    goal: string;
+    audience: string;
+    postCount: number;
+  };
+
+  documents: any[];
+
+  documentModels: any[];
+
+  strategy?: any;
+
+  posts?: any[];
+
+  retrievedContext?: any[];
+
+  nextNode?: string;
+};
+🧭 3. Orchestrator (LangGraph Controller)
+import { StateGraph } from "@langchain/langgraph";
+import { AppState } from "./state";
+
+import { documentAgent } from "../agents/documentAgent";
+import { strategyAgent } from "../agents/strategyAgent";
+import { contentAgent } from "../agents/contentAgent";
+
+export const graph = new StateGraph<AppState>({
+  channels: {
+    userInput: null,
+    documents: null,
+    documentModels: null,
+    strategy: null,
+    posts: null,
+    retrievedContext: null,
+    nextNode: null,
+  },
+});
+🔁 Nodes wiring
+graph.addNode("document", documentAgent);
+graph.addNode("strategy", strategyAgent);
+graph.addNode("content", contentAgent);
+🔀 Flow logic
+graph.addEdge("__start__", "document");
+
+graph.addConditionalEdges("document", (state) => "strategy");
+graph.addConditionalEdges("strategy", (state) => "content");
+graph.addEdge("content", "__end__");
+📄 4. Document Agent (with tools + prompt)
+🧠 Prompt
+export const DOCUMENT_PROMPT = `
+You are a Document Intelligence Agent.
+
+Your job:
+- Understand uploaded documents
+- Convert them into structured knowledge models
+- DO NOT generate strategy or posts
+
+You MUST:
+1. Extract themes
+2. Extract sections
+3. Summarize sections
+4. Identify strategic signals
+
+OUTPUT FORMAT:
+{
+  documents: [
+    {
+      doc_id,
+      global_summary,
+      themes,
+      sections: [
+        {
+          title,
+          summary,
+          importance_score
+        }
+      ],
+      strategic_signals
+    }
+  ]
+}
+`;
+🔧 Tools wiring
+Retriever Tool
+export const retrieverTool = {
+  name: "retrieve",
+  description: "Fetch relevant chunks from vector DB",
+  func: async ({ query }: { query: string }) => {
+    return await vectorDB.search(query, 5);
+  },
+};
+Chunker Tool
+export const chunkTool = {
+  name: "chunk",
+  func: async ({ text }: { text: string }) => {
+    return semanticChunk(text);
+  },
+};
+Summarizer Tool
+export const summarizeTool = {
+  name: "summarize_chunk",
+  func: async ({ text }: { text: string }) => {
+    return await llm.invoke(`
+Summarize this chunk:
+${text}
+Return key points only.
+    `);
+  },
+};
+🧠 Agent implementation
+import { DOCUMENT_PROMPT } from "../prompts/document.prompt";
+import { retrieverTool } from "../tools/retriever.tool";
+import { summarizeTool } from "../tools/summarizer.tool";
+
+export const documentAgent = async (state: AppState) => {
+  const docs = state.documents;
+
+  const processed = [];
+
+  for (const doc of docs) {
+    const chunks = await semanticChunk(doc.content);
+
+    const summaries = [];
+
+    for (const chunk of chunks) {
+      const summary = await summarizeTool.func({ text: chunk });
+      summaries.push(summary);
+    }
+
+    const model = await llm.invoke(DOCUMENT_PROMPT + JSON.stringify(summaries));
+
+    processed.push(model);
+  }
+
+  return {
+    documentModels: processed,
+  };
+};
+🧠 5. Strategy Agent
+Prompt
+export const STRATEGY_PROMPT = `
+You are a Strategy Planner Agent.
+
+Input:
+- user goal
+- audience
+- document knowledge models
+
+Task:
+Build a LinkedIn content strategy.
+
+DO NOT generate posts.
+
+OUTPUT:
+{
+  content_pillars,
+  audience_positioning,
+  narrative_arc,
+  suggested_post_count,
+  tone,
+  reasoning
+}
+`;
+Agent code
+export const strategyAgent = async (state: AppState) => {
+  const context = await retrieverTool.func({
+    query: state.userInput.topic,
+  });
+
+  const prompt = STRATEGY_PROMPT + JSON.stringify({
+    user: state.userInput,
+    documents: state.documentModels,
+    context,
+  });
+
+  const result = await llm.invoke(prompt);
+
+  return {
+    strategy: JSON.parse(result),
+    retrievedContext: context,
+  };
+};
+✍️ 6. Content Agent
+Prompt
+export const CONTENT_PROMPT = `
+You are a LinkedIn Content Generator Agent.
+
+Input:
+- strategy
+- supporting context
+
+Task:
+Generate structured LinkedIn posts.
+
+OUTPUT:
+[
+  {
+    title,
+    type,
+    hook,
+    structure,
+    why_this_format
+  }
+]
+
+Rules:
+- Do NOT change strategy
+- Do NOT re-analyze documents
+`;
+Agent code
+export const contentAgent = async (state: AppState) => {
+  const prompt = CONTENT_PROMPT + JSON.stringify({
+    strategy: state.strategy,
+    context: state.retrievedContext,
+  });
+
+  const result = await llm.invoke(prompt);
+
+  return {
+    posts: JSON.parse(result),
+  };
+};
+🔁 7. Full Execution Flow
+User Input
+   ↓
+Document Agent (summarize + structure)
+   ↓
+Strategy Agent (plan content)
+   ↓
+Content Agent (generate posts)
+   ↓
+Output JSON
+💰 8. Key Cost Optimizations (built-in)
+✔ Chunk summarization done once per doc
+✔ Strategy uses compressed models (not raw docs)
+✔ Content agent uses only strategy + small context
+✔ Retrieval is targeted (not full scan)
+🧠 9. What makes this “production-grade”
+strict separation of concerns
+structured JSON outputs only
+tool-based retrieval (not prompt stuffing)
+hierarchical document intelligence
+LangGraph controlled flow
+
+
+We’ll implement that using:
+
+✅ Server-Sent Events (SSE) + LangGraph event hooks + structured trace events
+
+🧠 1. Core Idea (Important)
+
+You are NOT streaming raw LLM output.
+
+You are streaming:
+
+🔥 Agent execution events
+
+So instead of:
+
+“Here is the final answer…”
+
+You stream:
+
+agent started
+prompt built
+tool selected
+tool executed
+tool result
+reasoning step
+decision
+next node
+🧩 2. Event System Design
+
+We define a standard event schema
+
+📦 Event Types
+export type AgentEvent =
+  | { type: "workflow_start"; data: any }
+  | { type: "node_start"; node: string }
+  | { type: "llm_prompt"; node: string; prompt: string }
+  | { type: "llm_thinking"; node: string; content: string }
+  | { type: "tool_selected"; tool: string }
+  | { type: "tool_call"; tool: string; input: any }
+  | { type: "tool_result"; tool: string; output: any }
+  | { type: "node_result"; node: string; output: any }
+  | { type: "node_end"; node: string }
+  | { type: "workflow_end"; output: any };
+🌐 3. SSE Server (Express)
+import express from "express";
+
+const app = express();
+
+app.get("/stream", async (req, res) => {
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+
+  const send = (event: any) => {
+    res.write(`data: ${JSON.stringify(event)}\n\n`);
+  };
+
+  // attach sender globally (or via context)
+  req.app.locals.sendEvent = send;
+
+  // trigger workflow
+  runGraph(req.query.input, send);
+});
+🧠 4. Hook LangGraph to emit events
+
+We inject an event emitter into state
+
+export type AppState = {
+  userInput: any;
+  documentModels?: any;
+  strategy?: any;
+  posts?: any;
+
+  emit?: (event: any) => void;
+};
+🔁 5. Orchestrator with events
+export const documentAgent = async (state: AppState) => {
+  state.emit?.({
+    type: "node_start",
+    node: "document_agent",
+  });
+
+  state.emit?.({
+    type: "llm_thinking",
+    node: "document_agent",
+    content: "Analyzing uploaded documents..."
+  });
+
+  const docs = state.documents;
+
+  const processed = [];
+
+  for (const doc of docs) {
+    state.emit?.({
+      type: "tool_selected",
+      tool: "semantic_chunker",
+    });
+
+    const chunks = await semanticChunk(doc.content);
+
+    state.emit?.({
+      type: "tool_result",
+      tool: "semantic_chunker",
+      output: { chunkCount: chunks.length },
+    });
+
+    const summaries = [];
+
+    for (const chunk of chunks) {
+      state.emit?.({
+        type: "tool_call",
+        tool: "chunk_summarizer",
+        input: chunk,
+      });
+
+      const summary = await llm.invoke(`Summarize:\n${chunk}`);
+
+      state.emit?.({
+        type: "tool_result",
+        tool: "chunk_summarizer",
+        output: summary,
+      });
+
+      summaries.push(summary);
+    }
+
+    const model = await llm.invoke(`
+Build document model from:
+${JSON.stringify(summaries)}
+    `);
+
+    state.emit?.({
+      type: "node_result",
+      node: "document_agent",
+      output: model,
+    });
+
+    processed.push(model);
+  }
+
+  state.emit?.({
+    type: "node_end",
+    node: "document_agent",
+  });
+
+  return {
+    documentModels: processed,
+  };
+};
+🧠 6. Strategy Agent Streaming
+export const strategyAgent = async (state: AppState) => {
+  state.emit?.({
+    type: "node_start",
+    node: "strategy_agent",
+  });
+
+  state.emit?.({
+    type: "llm_prompt",
+    node: "strategy_agent",
+    prompt: "Generating content strategy..."
+  });
+
+  const prompt = `
+User goal: ${state.userInput.goal}
+Audience: ${state.userInput.audience}
+Docs: ${JSON.stringify(state.documentModels)}
+  `;
+
+  const result = await llm.invoke(prompt);
+
+  state.emit?.({
+    type: "node_result",
+    node: "strategy_agent",
+    output: result,
+  });
+
+  return {
+    strategy: JSON.parse(result),
+  };
+};
+✍️ 7. Content Agent Streaming
+export const contentAgent = async (state: AppState) => {
+  state.emit?.({
+    type: "node_start",
+    node: "content_agent",
+  });
+
+  const result = await llm.invoke(`
+Generate posts from strategy:
+${JSON.stringify(state.strategy)}
+  `);
+
+  state.emit?.({
+    type: "node_result",
+    node: "content_agent",
+    output: result,
+  });
+
+  return {
+    posts: JSON.parse(result),
+  };
+};
+🌐 8. Frontend SSE Client (React)
+useEffect(() => {
+  const eventSource = new EventSource("/stream?input=...");
+
+  eventSource.onmessage = (event) => {
+    const data = JSON.parse(event.data);
+
+    switch (data.type) {
+      case "node_start":
+        console.log("🚀 Node started:", data.node);
+        break;
+
+      case "tool_call":
+        console.log("🔧 Tool called:", data.tool);
+        break;
+
+      case "tool_result":
+        console.log("📦 Tool result:", data.output);
+        break;
+
+      case "llm_thinking":
+        console.log("🧠 Thinking:", data.content);
+        break;
+
+      case "node_result":
+        console.log("✅ Node result:", data.output);
+        break;
+    }
+  };
+
+  return () => eventSource.close();
+}, []);
+🧠 9. What user sees (UX flow)
+
+User sees like Cursor:
+
+🟢 Document Agent started
+🧠 Analyzing documents...
+🔧 Chunking document...
+📦 12 chunks created
+🔧 Summarizing chunk 1...
+🔧 Summarizing chunk 2...
+📦 Tool result received
+🧠 Building document model...
+✅ Document Agent complete
+
+🟢 Strategy Agent started
+🧠 Generating content strategy...
+📦 Strategy created
+
+🟢 Content Agent started
+🧠 Generating LinkedIn posts...
+📦 Posts generated
+💰 10. Why this is powerful
+✔ Transparency
+
+User trusts system
+
+✔ Debuggability
+
+You see exactly where failure happens
+
+✔ Cursor-like experience
+
+Feels “alive”
+
+✔ Agent explainability
+
+You show reasoning, not hide it
+
+⚠️ 11. Important design rules
+❌ Don’t stream raw LLM tokens directly
+
+→ too noisy
+
+❌ Don’t stream every token
+
+→ expensive + unreadable
+
+✅ Stream only:
+tool calls
+tool results
+node transitions
+reasoning summaries
+🧠 12. Final architecture (event-driven AI system)
+LangGraph Agents
+      ↓
+Event Emitter Layer
+      ↓
+SSE Server
+      ↓
+Frontend Live UI (Cursor-like)
+🏁 Final takeaway
+
+You now have:
+
+🧠 A fully observable multi-agent system with real-time execution streaming
+
+
+Let’s define it precisely: how chunking + summarization actually works end-to-end in a production-grade way.
+
+🧠 1. What we are trying to build (goal)
+
+We are NOT trying to:
+
+just split text ❌
+just summarize everything ❌
+
+We ARE trying to build:
+
+🧠 A hierarchical document understanding system
+
+That produces:
+
+global understanding
+section understanding
+searchable chunks for retrieval
+🧩 2. Full pipeline overview
+Document
+  ↓
+Structure Extraction
+  ↓
+Semantic Chunking
+  ↓
+Chunk Filtering (importance scoring)
+  ↓
+Selective Chunk Summarization
+  ↓
+Section-Level Summarization
+  ↓
+Global Document Model
+📄 3. Step-by-step breakdown
+🥇 STEP 1: Document Loading
+Input:
+PDF / DOCX / Web / YouTube transcript
+Output:
+{
+  "text": "...raw text...",
+  "metadata": {
+    "pages": 12,
+    "source": "pdf"
+  }
+}
+
+👉 NO AI here (deterministic)
+
+🧱 STEP 2: Structure Extraction
+Goal:
+
+Find logical layout of document
+
+Example:
+H1: AI Marketing
+  H2: Strategy
+  H2: Tools
+H1: Case Studies
+Output:
+{
+  "sections": [
+    {
+      "title": "AI Marketing",
+      "start": 0,
+      "end": 5000
+    }
+  ]
+}
+✂️ STEP 3: Semantic Chunking (VERY IMPORTANT)
+
+Now we split based on meaning, NOT fixed size.
+
+Example rule:
+200–800 tokens per chunk
+never break sentences mid-idea
+align with section boundaries
+Output:
+[
+  {
+    "chunk_id": "c1",
+    "section": "AI Marketing",
+    "text": "..."
+  }
+]
+⚠️ Important insight
+
+At this point:
+
+we still have NOT used LLM for summarization
+only structural processing
+🧠 STEP 4: Chunk Scoring (filtering layer)
+
+This is the MOST important missing piece in most systems.
+
+We don’t summarize everything.
+
+We score chunks first.
+
+How scoring works:
+
+We compute:
+
+1. Embedding similarity
+match with user goal/topic
+2. Information density
+keyword richness
+concept variety
+3. Section importance
+intro > appendix
+Output:
+[
+  {
+    "chunk_id": "c1",
+    "score": 0.91
+  },
+  {
+    "chunk_id": "c2",
+    "score": 0.42
+  }
+]
+Selection rule:
+
+👉 Only top 30–40% chunks go to LLM
+
+🧠 STEP 5: Chunk Summarization (LLM step #1)
+
+Now we apply LLM—but selectively.
+
+Prompt:
+Summarize the following content for knowledge extraction.
+
+Focus on:
+- key ideas
+- frameworks
+- actionable insights
+
+Text:
+{chunk_text}
+
+Return:
+- summary
+- key_points
+Output:
+{
+  "summary": "...",
+  "key_points": ["...", "..."]
+}
+Important:
+
+👉 This is NOT final summary
+👉 This is atomic knowledge extraction
+
+🧩 STEP 6: Section Aggregation
+
+Now we group chunk summaries per section.
+
+Example:
+
+Section: AI Marketing
+  → chunk1 summary
+  → chunk2 summary
+  → chunk3 summary
+Then we run SECOND LLM step:
+Prompt:
+Combine these summaries into a section-level understanding.
+
+Return:
+- section summary
+- key insights
+- importance
+Output:
+{
+  "title": "AI Marketing",
+  "summary": "...",
+  "insights": ["...", "..."],
+  "importance": 0.85
+}
+🧠 STEP 7: Global Document Model (final compression)
+
+Now we merge all sections.
+
+Prompt:
+You are building a structured understanding of a document.
+
+Given section-level summaries, produce:
+
+- global summary
+- themes
+- strategic insights
+- usability for LinkedIn content planning
+Output:
+{
+  "global_summary": "...",
+  "themes": ["AI marketing", "content strategy"],
+  "strategic_signals": ["frameworks", "examples"],
+  "content_value": "high"
+}
+🧠 4. Why this works (IMPORTANT)
+
+This solves your original concern:
+
+“LLM should understand document properly before strategy”
+
+✔ Yes—and now it does.
+
+But NOT by reading everything sequentially.
+
+Instead by:
+
+🧠 building a compressed hierarchical representation
+
+💰 5. Cost behavior
+Step	Cost
+structure extraction	free
+chunking	free
+scoring	cheap embeddings
+chunk summarization	medium
+section merge	low
+global summary	low
+
+👉 Only ~30–40% of chunks reach LLM
+
+⚠️ 6. Why NOT sequential reading
+
+Your earlier idea:
+
+read chunk 1 → chunk 2 → chunk 3
+
+Problems:
+
+redundant context
+high token usage
+no prioritization
+slow reasoning loop
+🧠 7. Final mental model
+
+Instead of:
+
+Read everything like a human ❌
+
+We do:
+
+Compress → Filter → Summarize → Aggregate → Reason
+🏁 8. Final architecture summary (clean)
+Document Intelligence Pipeline:
+1. Load document
+2. Extract structure
+3. Semantic chunking
+4. Score chunks (importance)
+5. Summarize selected chunks
+6. Merge into sections
+7. Build global document model

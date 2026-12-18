@@ -1,0 +1,52 @@
+i want to implement a ruleset i think best is to implement it using json. 
+
+so here what i needed we have swipe or that action button whcih we put in the first slide(intro slide)
+so we need to define a ruleset to position that it can be able to position in these places
+
+at the bottom right coner.
+at the end of the content(after paragraph or that text section)
+at the top of the content(above the paragraph or that text section)
+and the bottom left conver
+
+if it is inside text section which is middle then it also can be centerized in to the middle of the page or based on the text alignment if text is alighned to left that also left,if centered that also center, if right then that also right.
+
+then we have slide based rulesets these will appear in the slide inspector
+
+if we are in the into slide these will apply
+
+we have types for intro type we have basic, headshot, and image(these are implemented as tabs)
+
+if user go to basic it contains
+tagline, 
+title, 
+paragraph
+swipe indicator
+and user can upload background image
+for the background image we will give to redice the opacity funcitonality
+and checkbox to apply to all slides
+
+then we have headshot type 
+for this user can upload a headshot and default it will get the image updated to headshot info section
+then its positioning it can apply top of the content/text sections, bottom of the content/text sections and it is also alignment based on the text alighment if text alignment is left then it is also left
+then we give a slider to increase the size of that headshot.
+user is having the functionality to change the boarder color of that headshot change its border radius and make it square as well
+border width these things(these need to be in the same place of our left sidebar headshot and logo sections) and here as well.
+if user added the headshot type in intro page then it will automatucally remove the handle infor sections headhot avatar because it is added in that page.
+
+all other tagline, title, paragraph, swiper indicator and background image things are in this type as well
+
+next we have image type
+for this image type user can upload image(temparary it will store in localstorage in browser)
+then it has orientations
+center
+left and right
+
+so then when we center then text related rules also change and center those as well
+if we put the image as right then text autoatucally go to left alighed
+this is only applicable for this slide only. 
+
+then we have image scale functionality image drag drop functionality within that image box then zoom in zoom out.)
+
+all other things are applied to this slide which is having standard. 
+
+

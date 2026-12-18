@@ -1,0 +1,23 @@
+# Docling document conversion + chunking
+docling>=2.14.0,<3
+
+# API server
+fastapi>=0.115.0,<1
+uvicorn[standard]>=0.32.0,<1
+pydantic>=2.10.0,<3
+pydantic-settings>=2.6.0,<3
+python-multipart>=0.0.12,<1
+
+# Fast lite path (no Docling)
+pypdf>=5.1.0,<6
+python-docx>=1.1.0,<2
+python-pptx>=1.0.0,<2
+striprtf>=0.0.29,<1
+mistune>=3.0.0,<4
+
+# Web content fetch
+httpx>=0.28.0,<1
+playwright>=1.49.0,<2
+
+# Optional: align HybridChunker tokenization with OpenAI (uncomment in Dockerfile if needed)
+# docling-core[chunking-openai] is pulled via docling extras when installed

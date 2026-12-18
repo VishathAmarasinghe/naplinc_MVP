@@ -10,6 +10,9 @@ import { canvasTemplatesRoutes } from '../canvasTemplates/canvasTemplates.routes
 import { workspaceUploadsController } from '../workspaceUploads/workspaceUploads.controller';
 import { workspaceBrandKitsRoutes } from '../workspaceBrandKits/workspaceBrandKits.routes';
 import { contentPlanningRoutes } from '../contentPlanning/contentPlanning.routes';
+import contentRepurposeRoutes from '../contentRepurpose/contentRepurpose.routes';
+import { ghostwriterController } from '../ghostwriter/ghostwriter.controller';
+import { ideationChatController } from '../ideationChat/ideationChat.controller';
 
 const router = Router();
 
@@ -47,15 +50,74 @@ router.delete('/:workspaceId/linkedin-connections/:connectionId', (req, res) =>
   connectedAccountsController.remove(req, res)
 );
 
+router.post('/:workspaceId/ghostwriter/sessions', (req, res) =>
+  ghostwriterController.createSession(req, res)
+);
+router.get('/:workspaceId/ghostwriter/sessions/:sessionId', (req, res) =>
+  ghostwriterController.getSession(req, res)
+);
+router.post('/:workspaceId/ghostwriter/sessions/:sessionId/core-idea', (req, res) =>
+  ghostwriterController.submitCoreIdea(req, res)
+);
+router.post('/:workspaceId/ghostwriter/sessions/:sessionId/answers', (req, res) =>
+  ghostwriterController.submitAnswer(req, res)
+);
+router.patch('/:workspaceId/ghostwriter/sessions/:sessionId/summary', (req, res) =>
+  ghostwriterController.updateSummary(req, res)
+);
+router.post('/:workspaceId/ghostwriter/sessions/:sessionId/summary/regenerate', (req, res) =>
+  ghostwriterController.regenerateSummary(req, res)
+);
+router.post('/:workspaceId/ghostwriter/sessions/:sessionId/generate', (req, res) =>
+  ghostwriterController.generateDraft(req, res)
+);
+router.post('/:workspaceId/ghostwriter/sessions/:sessionId/back-to-questions', (req, res) =>
+  ghostwriterController.backToQuestions(req, res)
+);
+
+router.post('/:workspaceId/ideation-chat/sessions', (req, res) =>
+  ideationChatController.createSession(req, res)
+);
+router.get('/:workspaceId/ideation-chat/sessions/:sessionId', (req, res) =>
+  ideationChatController.getSession(req, res)
+);
+router.post('/:workspaceId/ideation-chat/sessions/:sessionId/messages', (req, res) =>
+  ideationChatController.sendMessage(req, res)
+);
+router.post('/:workspaceId/ideation-chat/sessions/:sessionId/messages/stream', (req, res) =>
+  ideationChatController.streamSendMessage(req, res)
+);
+router.post('/:workspaceId/ideation-chat/sessions/:sessionId/prepare-summary', (req, res) =>
+  ideationChatController.prepareSummary(req, res)
+);
+router.post('/:workspaceId/ideation-chat/sessions/:sessionId/generate', (req, res) =>
+  ideationChatController.generateDraft(req, res)
+);
+router.post('/:workspaceId/ideation-chat/sessions/:sessionId/regenerate-into-run', (req, res) =>
+  ideationChatController.regenerateIntoRun(req, res)
+);
+
 router.post('/:workspaceId/post-generation-runs/stream', (req, res) =>
   postGenerationController.createStream(req, res)
 );
+router.post(
+  '/:workspaceId/post-generation-runs/:runId/quality-review/remediate',
+  (req, res) => postGenerationController.remediateQualityReview(req, res)
+);
+router.post('/:workspaceId/post-generation-runs/:runId/quality-review', (req, res) =>
+  postGenerationController.scoreQualityReview(req, res)
+);
 router.post('/:workspaceId/post-generation-runs', (req, res) => postGenerationController.create(req, res));
+router.get('/:workspaceId/post-generation-runs', (req, res) => postGenerationController.list(req, res));
 router.get('/:workspaceId/post-generation-runs/:runId', (req, res) => postGenerationController.get(req, res));
+router.patch('/:workspaceId/post-generation-runs/:runId', (req, res) =>
+  postGenerationController.patchDraft(req, res)
+);
 router.use('/:workspaceId/canvas-projects', canvasProjectsRoutes);
 router.use('/:workspaceId/canvas-templates', canvasTemplatesRoutes);
 router.use('/:workspaceId/brand-kits', workspaceBrandKitsRoutes);
 router.use('/:workspaceId/content-plans', contentPlanningRoutes);
+router.use('/:workspaceId/content-repurpose', contentRepurposeRoutes);
 
 router.patch('/:workspaceId', (req, res) => workspacesController.update(req, res));
 router.delete('/:workspaceId', (req, res) => workspacesController.remove(req, res));

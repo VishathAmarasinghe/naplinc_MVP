@@ -7,6 +7,7 @@ import { ContentHeader } from '@/components/ContentHeader';
 import { sampleMenuData } from '@/components/Sidebar/sampleData';
 import { getActiveIdsFromPath } from '@/utils/routing';
 import { PlanDetailView } from '../components/PlanDetailView';
+import { DashboardPageBox } from '@/components/layout/DashboardPageBox';
 
 export default function ContentPlanDetailPage() {
   const pathname = usePathname();
@@ -15,7 +16,7 @@ export default function ContentPlanDetailPage() {
 
   return (
     <LayoutWrapper>
-      <Box sx={{ flexGrow: 1, p: { xs: 2, sm: 3 }, overflow: 'auto' }}>
+      <DashboardPageBox>
         <ContentHeader
           sections={sampleMenuData}
           activeItemId={activeItemId}
@@ -30,7 +31,7 @@ export default function ContentPlanDetailPage() {
           ]}
         />
         <PlanDetailView planId={params.planId} />
-      </Box>
+      </DashboardPageBox>
     </LayoutWrapper>
   );
 }

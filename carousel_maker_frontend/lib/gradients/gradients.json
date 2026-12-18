@@ -1,0 +1,110 @@
+{
+  "version": 3,
+  "gradients": [
+    {
+      "id": "conic-at-center",
+      "name": "Conic (Center)",
+      "family": "conic",
+      "css": "conic-gradient(from 0deg at center, __BG__, __ACCENT__)",
+      "featured": true
+    },
+    {
+      "id": "special-text-overlay",
+      "name": "Text Overlay Fade",
+      "family": "special",
+      "css": "linear-gradient(to bottom, transparent 0%, color-mix(in srgb, __ACCENT__ 75%, __BG__) 100%)",
+      "featured": true
+    },
+    {
+      "id": "conic-from-0deg",
+      "name": "Conic (0°)",
+      "family": "conic",
+      "css": "conic-gradient(from 0deg, __BG__, __ACCENT__)",
+      "featured": false
+    },
+    {
+      "id": "conic-from-90deg",
+      "name": "Conic (90°)",
+      "family": "conic",
+      "css": "conic-gradient(from 90deg, __BG__, __ACCENT__)",
+      "featured": false
+    },
+    {
+      "id": "conic-from-180deg",
+      "name": "Conic (180°)",
+      "family": "conic",
+      "css": "conic-gradient(from 180deg, __BG__, __ACCENT__)",
+      "featured": false
+    },
+    {
+      "id": "conic-from-270deg",
+      "name": "Conic (270°)",
+      "family": "conic",
+      "css": "conic-gradient(from 270deg, __BG__, __ACCENT__)",
+      "featured": false
+    },
+    {
+      "id": "conic-pie",
+      "name": "Conic Pie",
+      "family": "conic",
+      "css": "conic-gradient(from 0deg, __BG__ 0deg 90deg, __ACCENT__ 90deg 360deg)",
+      "featured": false
+    },
+    {
+      "id": "conic-radar",
+      "name": "Conic Radar",
+      "family": "conic",
+      "css": "conic-gradient(from 0deg, __BG__ 0deg 72deg, __ACCENT__ 72deg 144deg, __BG__ 144deg 216deg, __ACCENT__ 216deg 288deg, __BG__ 288deg 360deg)",
+      "featured": false
+    },
+    {
+      "id": "conic-rotational-glow",
+      "name": "Rotational Glow",
+      "family": "conic",
+      "css": "conic-gradient(from 90deg at center, __BG__, __ACCENT__, __BG__)",
+      "featured": false
+    },
+    {
+      "id": "special-footer-fade",
+      "name": "Footer Fade",
+      "family": "special",
+      "css": "linear-gradient(to top, transparent, __ACCENT__)",
+      "featured": false
+    },
+    {
+      "id": "special-card-fade",
+      "name": "Card Fade",
+      "family": "special",
+      "css": "linear-gradient(180deg, color-mix(in srgb, __ACCENT__ 88%, transparent), __ACCENT__)",
+      "featured": false
+    },
+    {
+      "id": "special-fade-overlay",
+      "name": "Fade Overlay",
+      "family": "special",
+      "css": "linear-gradient(to bottom, color-mix(in srgb, __BG__ 12%, transparent), __ACCENT__)",
+      "featured": false
+    },
+    {
+      "id": "special-blur-horizontal",
+      "name": "Blur Band (Horizontal)",
+      "family": "special",
+      "css": "linear-gradient(to right, __ACCENT__, color-mix(in srgb, __BG__ 50%, __ACCENT__), __ACCENT__)",
+      "featured": false
+    },
+    {
+      "id": "special-blur-vertical",
+      "name": "Blur Band (Vertical)",
+      "family": "special",
+      "css": "linear-gradient(to bottom, __ACCENT__, color-mix(in srgb, __BG__ 50%, __ACCENT__), __ACCENT__)",
+      "featured": false
+    },
+    {
+      "id": "special-sweep-glow",
+      "name": "Sweep Glow",
+      "family": "special",
+      "css": "linear-gradient(105deg, __ACCENT__ 0%, color-mix(in srgb, __BG__ 40%, __ACCENT__) 50%, __ACCENT__ 100%)",
+      "featured": false
+    }
+  ]
+}

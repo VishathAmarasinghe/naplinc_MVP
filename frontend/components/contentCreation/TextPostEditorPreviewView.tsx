@@ -22,7 +22,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import { alpha } from '@mui/material/styles';
+import { alpha, useTheme } from '@mui/material/styles';
 import FormatBoldIcon from '@mui/icons-material/FormatBold';
 import FormatItalicIcon from '@mui/icons-material/FormatItalic';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
@@ -40,6 +40,12 @@ import RepeatOutlinedIcon from '@mui/icons-material/RepeatOutlined';
 import SendOutlinedIcon from '@mui/icons-material/SendOutlined';
 import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
 import CloseIcon from '@mui/icons-material/Close';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import RateReviewOutlinedIcon from '@mui/icons-material/RateReviewOutlined';
+import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
+import EmojiEmotionsOutlinedIcon from '@mui/icons-material/EmojiEmotionsOutlined';
+import PublishRoundedIcon from '@mui/icons-material/PublishRounded';
+import ScheduleRoundedIcon from '@mui/icons-material/ScheduleRounded';
 import { useAppSelector } from '@/store/hooks';
 import { selectAuth } from '@/store/slices/auth/authSelectors';
 import { emitToast } from '@/utils/toastEvents';
@@ -54,6 +60,14 @@ import {
   type PreviewDevice,
 } from '@/lib/linkedinPreviewSpec';
 import { toLinkedInBoldUnicode, toLinkedInItalicUnicode } from '@/lib/linkedinUnicodeFormat';
+import { markdownEmphasisToLinkedInUnicode } from '@/lib/markdownLinkedInNormalize';
+import type { PostQualityReviewDTO } from '@/services/postGenerationTypes';
+import { postGenerationService } from '@/services/postGenerationService';
+import { APIService } from '@/services/api';
+import { PostQualityScorePopover } from './PostQualityScorePopover';
+import { EditorEmojiPopover } from './EditorEmojiPopover';
+import { EditorConversationFloatingCard } from './editor/EditorConversationFloatingCard';
+import { getIdeationChatSessionIdFromIntake } from './editor/editorConversationUtils';
 
 export type { PreviewDevice };
 
@@ -61,6 +75,9 @@ export type TextPostEditorPreviewViewProps = {
   initialPostText: string;
   validation: { ok: boolean; issues: string[] };
   onBackToInputs: () => void;
+  workspaceId: string;
+  runId: string;
+  initialQualityReview?: PostQualityReviewDTO | null;
 };
 
 function replaceSelectionWithMapped(
@@ -93,25 +110,172 @@ function insertAtCursor(textarea: HTMLTextAreaElement, value: string, insert: st
   });
 }
 
+function formatAutosavedTime(iso: string): string {
+  try {
+    return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+  } catch {
+    return iso;
+  }
+}
+
 export function TextPostEditorPreviewView({
   initialPostText,
   validation,
   onBackToInputs,
+  workspaceId,
+  runId,
+  initialQualityReview = null,
 }: TextPostEditorPreviewViewProps) {
+  const theme = useTheme();
   const { user } = useAppSelector(selectAuth);
   const router = useRouter();
   const studioUrl = (process.env.NEXT_PUBLIC_STUDIO_URL || '').trim();
-  const [postText, setPostText] = React.useState(initialPostText.slice(0, LINKEDIN_POST_CHAR_MAX));
+  const [postText, setPostText] = React.useState(() =>
+    markdownEmphasisToLinkedInUnicode(initialPostText).slice(0, LINKEDIN_POST_CHAR_MAX)
+  );
+  const [persistedText, setPersistedText] = React.useState(() =>
+    markdownEmphasisToLinkedInUnicode(initialPostText).slice(0, LINKEDIN_POST_CHAR_MAX)
+  );
+  const postTextRef = React.useRef(postText);
+  const debounceTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saveAbortRef = React.useRef<AbortController | null>(null);
+
+  const [autosaveStatus, setAutosaveStatus] = React.useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [lastAutosavedAtIso, setLastAutosavedAtIso] = React.useState<string | null>(null);
+  const [autosaveError, setAutosaveError] = React.useState<string | null>(null);
+  const [emojiAnchorEl, setEmojiAnchorEl] = React.useState<HTMLElement | null>(null);
+
+  React.useEffect(() => {
+    postTextRef.current = postText;
+  }, [postText]);
+
+  const draftDirty = postText !== persistedText;
+
   const [device, setDevice] = React.useState<PreviewDevice>('mobile');
   const [layoutSplit, setLayoutSplit] = React.useState(true);
   const [seeMoreOpen, setSeeMoreOpen] = React.useState(false);
   const textareaRef = React.useRef<HTMLTextAreaElement | null>(null);
   const [addImageOpen, setAddImageOpen] = React.useState(false);
   const [addImageTab, setAddImageTab] = React.useState<'ai' | 'upload' | 'unsplash' | 'embed'>('ai');
+  const [qualityScoreAnchorEl, setQualityScoreAnchorEl] = React.useState<HTMLElement | null>(null);
+  const [lastOverallScore, setLastOverallScore] = React.useState<number | null>(() => initialQualityReview?.overallScore ?? null);
+  const [conversationOpen, setConversationOpen] = React.useState(false);
+  const [ideationSessionId, setIdeationSessionId] = React.useState<string | null>(null);
+  const [intakeResolved, setIntakeResolved] = React.useState(false);
+
+  React.useEffect(() => {
+    setLastOverallScore(initialQualityReview?.overallScore ?? null);
+  }, [initialQualityReview]);
+
+  React.useEffect(() => {
+    setQualityScoreAnchorEl(null);
+    setEmojiAnchorEl(null);
+    setConversationOpen(false);
+    setIdeationSessionId(null);
+    setIntakeResolved(false);
+  }, [workspaceId, runId]);
+
+  React.useEffect(() => {
+    if (!workspaceId.trim() || !runId.trim()) {
+      setIntakeResolved(true);
+      return;
+    }
+
+    let cancelled = false;
+    void postGenerationService
+      .getRun(workspaceId, runId)
+      .then((run) => {
+        if (cancelled) return;
+        setIdeationSessionId(getIdeationChatSessionIdFromIntake(run.intake));
+      })
+      .catch(() => {
+        if (!cancelled) setIdeationSessionId(null);
+      })
+      .finally(() => {
+        if (!cancelled) setIntakeResolved(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [runId, workspaceId]);
 
   React.useEffect(() => {
     setSeeMoreOpen(false);
   }, [device]);
+
+  React.useEffect(() => {
+    const next = markdownEmphasisToLinkedInUnicode(initialPostText).slice(0, LINKEDIN_POST_CHAR_MAX);
+    setPostText(next);
+    setPersistedText(next);
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+    saveAbortRef.current?.abort();
+    setAutosaveStatus('idle');
+    setAutosaveError(null);
+    setLastAutosavedAtIso(null);
+  }, [initialPostText]);
+
+  React.useEffect(() => {
+    return () => {
+      saveAbortRef.current?.abort();
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  React.useEffect(() => {
+    if (!workspaceId.trim() || !runId.trim()) return;
+    if (postText === persistedText) return;
+
+    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+
+    debounceTimerRef.current = setTimeout(() => {
+      debounceTimerRef.current = null;
+      const textToSave = postTextRef.current;
+
+      saveAbortRef.current?.abort();
+      const ac = new AbortController();
+      saveAbortRef.current = ac;
+
+      setAutosaveStatus('saving');
+      setAutosaveError(null);
+
+      void postGenerationService
+        .saveDraftPostText(workspaceId, runId, textToSave, ac.signal)
+        .then((res) => {
+          if (ac.signal.aborted) return;
+          if (postTextRef.current !== textToSave) return;
+          setPersistedText(textToSave);
+          setLastAutosavedAtIso(res.savedAt);
+          setAutosaveStatus('saved');
+        })
+        .catch((e: unknown) => {
+          if (
+            typeof e === 'object' &&
+            e !== null &&
+            'code' in e &&
+            (e as { code?: string }).code === 'ERR_CANCELED'
+          ) {
+            return;
+          }
+          if (ac.signal.aborted) return;
+          setAutosaveStatus('error');
+          setAutosaveError(APIService.getErrorMessage(e));
+        });
+    }, 1200);
+
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+    };
+  }, [postText, persistedText, workspaceId, runId]);
 
   const displayName =
     (typeof user?.name === 'string' && user.name.trim()) ||
@@ -257,17 +421,17 @@ export function TextPostEditorPreviewView({
     </Dialog>
   );
 
-  const editorColumn = (
-    <Paper
-      variant="outlined"
+  const editorPane = (
+    <Box
       sx={{
-        borderRadius: 2,
-        overflow: 'hidden',
+        flex: 1,
+        minHeight: 0,
+        minWidth: 0,
         display: 'flex',
         flexDirection: 'column',
-        minHeight: 420,
-        flex: layoutSplit ? 1 : undefined,
-        width: layoutSplit ? undefined : '100%',
+        // border:"2px solid red",
+        overflow: 'hidden',
+        bgcolor: 'background.paper',
       }}
     >
       <Stack
@@ -277,11 +441,12 @@ export function TextPostEditorPreviewView({
         flexWrap="wrap"
         useFlexGap
         sx={{
+          flexShrink: 0,
           px: 2,
           py: 1.25,
           borderBottom: 1,
           borderColor: 'divider',
-          bgcolor: (t) => alpha(t.palette.action.hover, 0.35),
+          // bgcolor: (t) => alpha(t.palette.action.hover, 0.35),
         }}
       >
         <Typography variant="subtitle1" fontWeight={700}>
@@ -296,13 +461,59 @@ export function TextPostEditorPreviewView({
           sx={{ fontVariantNumeric: 'tabular-nums' }}
         />
         <Box sx={{ flex: 1 }} />
-        <Tooltip title="Coming Soon">
-          <span>
-            <Button size="small" variant="outlined" disabled>
-              Check Score
+        {workspaceId.trim() && runId.trim() ? (
+          <Tooltip
+            title={
+              ideationSessionId
+                ? 'View and continue the Ideation Chat for this post'
+                : intakeResolved
+                  ? 'This post was not created from Ideation Chat'
+                  : 'Loading conversation link…'
+            }
+          >
+            <span>
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<ChatBubbleOutlineRoundedIcon />}
+                disabled={!ideationSessionId || !intakeResolved}
+                onClick={() => setConversationOpen(true)}
+                sx={{ textTransform: 'none', fontWeight: 600 }}
+              >
+                Conversation
+              </Button>
+            </span>
+          </Tooltip>
+        ) : null}
+        {workspaceId.trim() && runId.trim() ? (
+          <Tooltip
+            title={
+              lastOverallScore != null
+                ? `Last Overall Score ${lastOverallScore % 1 === 0 ? String(Math.round(lastOverallScore)) : lastOverallScore.toFixed(1)}/10 — Open For Details`
+                : 'Ai Quality Score For This Draft'
+            }
+          >
+            <Button
+              size="small"
+              variant="outlined"
+              startIcon={<RateReviewOutlinedIcon />}
+              onClick={(e) => setQualityScoreAnchorEl(e.currentTarget)}
+              sx={{ textTransform: 'none', fontWeight: 600 }}
+            >
+              {lastOverallScore != null
+                ? `Check Score · ${lastOverallScore % 1 === 0 ? String(Math.round(lastOverallScore)) : lastOverallScore.toFixed(1)}/10`
+                : 'Check Score'}
             </Button>
-          </span>
-        </Tooltip>
+          </Tooltip>
+        ) : (
+          <Tooltip title="Open A Saved Or Generated Run To Enable Post Scoring">
+            <span>
+              <Button size="small" variant="outlined" disabled startIcon={<RateReviewOutlinedIcon />} sx={{ textTransform: 'none', fontWeight: 600 }}>
+                Check Score
+              </Button>
+            </span>
+          </Tooltip>
+        )}
         <ToggleButtonGroup
           size="small"
           exclusive
@@ -320,7 +531,18 @@ export function TextPostEditorPreviewView({
         </ToggleButtonGroup>
       </Stack>
 
-      <Stack direction="row" spacing={0.5} sx={{ px: 1, py: 0.75, borderBottom: 1, borderColor: 'divider', flexWrap: 'wrap' }}>
+      <Stack
+        direction="row"
+        spacing={0.5}
+        sx={{
+          flexShrink: 0,
+          px: 1,
+          py: 0.75,
+          borderBottom: 1,
+          borderColor: 'divider',
+          flexWrap: 'wrap',
+        }}
+      >
         <Tooltip title="Bold (Unicode For LinkedIn — Select Text)">
           <IconButton
             size="small"
@@ -347,6 +569,11 @@ export function TextPostEditorPreviewView({
             }
           >
             <FormatItalicIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+        <Tooltip title="Insert Emoji">
+          <IconButton size="small" aria-label="Insert Emoji" onClick={(e) => setEmojiAnchorEl(e.currentTarget)}>
+            <EmojiEmotionsOutlinedIcon fontSize="small" />
           </IconButton>
         </Tooltip>
         <Tooltip title="Bullet Line">
@@ -397,77 +624,188 @@ export function TextPostEditorPreviewView({
         </Tooltip>
       </Stack>
 
-      <Typography variant="caption" color="text.secondary" sx={{ px: 2, pt: 1 }}>
-        LinkedIn Allows Up To {LINKEDIN_POST_CHAR_MAX.toLocaleString()} Characters. Bold And Italic Use Unicode When You Select Text And Use The Toolbar.
-      </Typography>
+      <Box sx={{ flex: 1, minHeight: 0, overflow: 'auto' }}>
+        <Typography variant="caption" color="text.secondary" sx={{ px: 2, pt: 1, pb: 0.5, display: 'block' }}>
+          LinkedIn Allows Up To {LINKEDIN_POST_CHAR_MAX.toLocaleString()} Characters. Bold And Italic Use Unicode When You Select Text And Use The Toolbar.
+        </Typography>
 
-      <TextField
-        multiline
-        fullWidth
-        value={postText}
-        onChange={(e) => setPostText(e.target.value.slice(0, LINKEDIN_POST_CHAR_MAX))}
-        inputRef={textareaRef}
-        placeholder="Write Or Refine Your LinkedIn Post…"
-        variant="standard"
-        InputProps={{ disableUnderline: true }}
-        inputProps={{ maxLength: LINKEDIN_POST_CHAR_MAX }}
+        <TextField
+          multiline
+          fullWidth
+          value={postText}
+          onChange={(e) => setPostText(e.target.value.slice(0, LINKEDIN_POST_CHAR_MAX))}
+          inputRef={textareaRef}
+          placeholder="Write Or Refine Your LinkedIn Post…"
+          variant="standard"
+          InputProps={{ disableUnderline: true }}
+          inputProps={{ maxLength: LINKEDIN_POST_CHAR_MAX }}
+          sx={{
+            px: 2,
+            py: 1.5,
+            '& .MuiInputBase-root': { alignItems: 'stretch', height: '100%' },
+            '& textarea': {
+              fontFamily: 'inherit',
+              lineHeight: 1.6,
+              fontSize: '1rem',
+              minHeight: { xs: 240, sm: 320, md: 'min(560px, 45vh)' },
+            },
+          }}
+        />
+
+        {!validation.ok && (validation.issues?.length ?? 0) > 0 ? (
+          <Alert severity="warning" sx={{ mx: 2, mb: 1 }}>
+            {(validation.issues ?? []).map((issue) => (
+              <Typography key={issue} component="div" variant="body2">
+                {issue}
+              </Typography>
+            ))}
+          </Alert>
+        ) : null}
+      </Box>
+
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="space-between"
+        spacing={2}
         sx={{
-          flex: 1,
+          flexShrink: 0,
           px: 2,
-          py: 1.5,
-          '& .MuiInputBase-root': { alignItems: 'stretch', height: '100%' },
-          '& textarea': { fontFamily: 'inherit', lineHeight: 1.6, fontSize: '1rem', minHeight: 280 },
+          py: 2,
+          minHeight: 72,
+          borderTop: 1,
+          borderColor: 'divider',
+          bgcolor: (t) => alpha(t.palette.background.paper, 1),
         }}
-      />
-
-      {!validation.ok && (validation.issues?.length ?? 0) > 0 ? (
-        <Alert severity="warning" sx={{ mx: 2, mb: 1 }}>
-          {(validation.issues ?? []).map((issue) => (
-            <Typography key={issue} component="div" variant="body2">
-              {issue}
-            </Typography>
-          ))}
-        </Alert>
-      ) : null}
-
-      <Divider />
-      <Stack direction="row" justifyContent="flex-end" spacing={1} sx={{ px: 2, py: 1.5 }}>
-        <Button variant="outlined" size="small" onClick={onBackToInputs}>
-          Edit Inputs Again
-        </Button>
-        <Button startIcon={<ContentCopyIcon />} variant="contained" size="small" onClick={() => void handleCopy()} disabled={!postText.trim()}>
-          Copy Text
-        </Button>
+      >
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{
+            flex: 1,
+            minWidth: 0,
+            fontWeight: 500,
+            lineHeight: 1.4,
+          }}
+        >
+          {!workspaceId.trim() || !runId.trim()
+            ? 'Open A Saved Run To Autosave Draft Text To Your Workspace.'
+            : autosaveStatus === 'saving'
+              ? 'Saving Draft…'
+              : autosaveStatus === 'error'
+                ? `Autosave Failed — ${autosaveError ?? 'Unknown Error'}`
+                : draftDirty
+                  ? 'Autosave Runs Shortly After You Stop Typing.'
+                  : lastAutosavedAtIso
+                    ? `Autosaved · ${formatAutosavedTime(lastAutosavedAtIso)}`
+                    : 'Draft Ready — Edits Autosave Automatically.'}
+        </Typography>
+        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexShrink: 0 }}>
+          <Button
+            variant="outlined"
+            color="secondary"
+            size="medium"
+            startIcon={<ScheduleRoundedIcon />}
+            onClick={() => emitToast('Scheduling Is Coming Soon.', 'info')}
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              px: 2.5,
+              py: 1,
+              minHeight: 44,
+              '& .MuiSvgIcon-root': { fontSize: 22 },
+            }}
+          >
+            Schedule
+          </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            size="medium"
+            startIcon={<PublishRoundedIcon />}
+            onClick={() => emitToast('Publishing Is Coming Soon.', 'info')}
+            sx={{
+              textTransform: 'none',
+              fontWeight: 600,
+              px: 2.75,
+              py: 1,
+              minHeight: 44,
+              '& .MuiSvgIcon-root': { fontSize: 22 },
+            }}
+          >
+            Publish Post
+          </Button>
+        </Stack>
       </Stack>
-    </Paper>
+      <EditorEmojiPopover
+        anchorEl={emojiAnchorEl}
+        open={Boolean(emojiAnchorEl)}
+        onClose={() => setEmojiAnchorEl(null)}
+        paletteMode={theme.palette.mode}
+        onPickEmoji={(emoji) =>
+          toolbarAction(() => {
+            const el = textareaRef.current!;
+            insertAtCursor(el, postText, emoji, setPostText);
+          })
+        }
+      />
+      {workspaceId.trim() && runId.trim() ? (
+        <PostQualityScorePopover
+          anchorEl={qualityScoreAnchorEl}
+          onClose={() => setQualityScoreAnchorEl(null)}
+          workspaceId={workspaceId}
+          runId={runId}
+          postText={postText}
+          initialQualityReview={initialQualityReview}
+          onReplacePostText={(next) =>
+            setPostText(markdownEmphasisToLinkedInUnicode(next).slice(0, LINKEDIN_POST_CHAR_MAX))
+          }
+          onReviewSaved={(r) => setLastOverallScore(r.overallScore)}
+        />
+      ) : null}
+      {ideationSessionId && workspaceId.trim() && runId.trim() ? (
+        <EditorConversationFloatingCard
+          open={conversationOpen}
+          onClose={() => setConversationOpen(false)}
+          workspaceId={workspaceId}
+          sessionId={ideationSessionId}
+          runId={runId}
+          onPostTextRegenerated={(next) => {
+            const normalized = markdownEmphasisToLinkedInUnicode(next).slice(0, LINKEDIN_POST_CHAR_MAX);
+            setPostText(normalized);
+            setPersistedText(normalized);
+          }}
+        />
+      ) : null}
+    </Box>
   );
 
-  const previewColumn = (
-    <Paper
-      variant="outlined"
+  const previewPane = (
+    <Box
       sx={{
-        borderRadius: 2,
-        overflow: 'hidden',
+        flex: 1,
+        minHeight: 0,
+        minWidth: 0,
         display: 'flex',
         flexDirection: 'column',
-        flex: layoutSplit ? 1 : undefined,
-        width: layoutSplit ? undefined : '100%',
-        minHeight: 420,
+        overflow: 'hidden',
+        bgcolor: 'background.paper',
       }}
     >
       <Stack
         spacing={1}
         sx={{
+          flexShrink: 0,
           px: 2,
           py: 1.25,
           borderBottom: 1,
           borderColor: 'divider',
-          bgcolor: (t) => alpha(t.palette.action.hover, 0.35),
+          // bgcolor: (t) => alpha(t.palette.action.hover, 0.35),
         }}
       >
         <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap" useFlexGap>
           <Typography variant="subtitle1" fontWeight={700}>
-            Post Preview
+            Preview
           </Typography>
           <Chip size="small" variant="outlined" label={`Frame ${previewFramePx}px`} sx={{ fontVariantNumeric: 'tabular-nums' }} />
           <Box sx={{ flex: 1 }} />
@@ -507,7 +845,7 @@ export function TextPostEditorPreviewView({
           alignItems: 'flex-start',
           py: 2,
           px: 1,
-          bgcolor: (t) => alpha(t.palette.divider, t.palette.mode === 'dark' ? 0.15 : 0.5),
+          bgcolor: (t) => alpha(t.palette.divider, t.palette.mode === 'dark' ? 0.12 : 0.4),
         }}
       >
         <Box
@@ -633,26 +971,69 @@ export function TextPostEditorPreviewView({
           </Typography>
         </Box>
       </Box>
-    </Paper>
+    </Box>
   );
 
-  if (!layoutSplit) {
-    return (
-      <Stack spacing={2}>
-        {addImageDialog}
-        {editorColumn}
-        <Button variant="text" size="small" onClick={() => setLayoutSplit(true)} sx={{ alignSelf: 'center' }}>
-          Show Post Preview
-        </Button>
-      </Stack>
-    );
-  }
-
   return (
-    <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems="stretch">
+    <>
       {addImageDialog}
-      <Box sx={{ flex: 1, minWidth: 0 }}>{editorColumn}</Box>
-      <Box sx={{ flex: 1, minWidth: 0 }}>{previewColumn}</Box>
-    </Stack>
+      <Box
+        sx={{
+          flex: 1,
+          minHeight: 0,
+          minWidth: 0,
+          height: '100%',
+          width: '100%',
+          maxWidth: 'none',
+          alignSelf: 'stretch',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
+          bgcolor: 'background.paper',
+          // border:"2px solid blue",
+        }}
+      >
+        <Stack
+          direction="row"
+          alignItems="center"
+          sx={{
+            flexShrink: 0,
+            width: '100%',
+            borderBottom: 1,
+            borderColor: 'divider',
+            bgcolor: 'background.paper',
+            // minHeight: 48,
+          }}
+        >
+          <IconButton onClick={onBackToInputs}
+          sx={{ml: 1}}
+          aria-label="Back" edge="start" size="small">
+            <ArrowBackIcon fontSize="small" />
+          </IconButton>
+        </Stack>
+
+        {layoutSplit ? (
+          <Stack
+            direction={{ xs: 'column', md: 'row' }}
+            sx={{
+              flex: 1,
+              minHeight: 0,
+              width: '100%',
+              overflow: 'hidden',
+              alignItems: 'stretch',
+            }}
+          >
+            {editorPane}
+            <Divider orientation="vertical" flexItem sx={{ display: { xs: 'none', md: 'block' }, borderColor: 'divider' }} />
+            <Divider sx={{ display: { xs: 'block', md: 'none' }, borderColor: 'divider' }} />
+            {previewPane}
+          </Stack>
+        ) : (
+          <Box sx={{ flex: 1, minHeight: 0, width: '100%', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+            {editorPane}
+          </Box>
+        )}
+      </Box>
+    </>
   );
 }

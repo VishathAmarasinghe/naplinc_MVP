@@ -1,5 +1,9 @@
 import { LINKEDIN_TEXT_EDITORIAL_CONTEXT } from './postGeneration.knowledgeContext';
 import { chatJson, chatJsonStream } from './postGeneration.llm';
+import {
+  getPostTemplateWriterAddendum,
+  isPostTemplateId,
+} from './postGeneration.postTemplates';
 import type { NormalizedTextPostIntake, PostBrief, WriterOutput } from './postGeneration.types';
 
 const WRITER_SYSTEM = `You are an expert LinkedIn copywriter. Output a single JSON object only (no markdown).
@@ -15,7 +19,8 @@ Required JSON keys:
 
 Hard rules:
 - Follow the brief structure_plan and tone_execution closely.
-- Obey mustInclude / mustAvoid from the intake when provided.
+- Obey mustInclude / mustAvoid from the intake when provided (short literal phrases only).
+- When sourceContext is provided, use it for facts and examples; never paste long excerpts into post_text.
 - Obey emojiPolicy: none → zero emojis; minimal → at most 1 emoji in the whole post; normal → light tasteful use.
 - Obey hashtagPolicy: none → no hashtags in post_text; few → at most 5 hashtags total, placed sensibly (often end); normal → still avoid spammy stacks.
 - Never invent statistics, named clients, or regulatory claims not implied by the user topic.
@@ -109,10 +114,17 @@ function coerceWriterOutput(data: unknown): WriterOutput {
   };
 }
 
+function writerSystemForIntake(intake: NormalizedTextPostIntake): string {
+  const templateAddendum = isPostTemplateId(intake.templateId ?? '')
+    ? getPostTemplateWriterAddendum(intake.templateId)
+    : '';
+  return `${WRITER_SYSTEM}${templateAddendum}`;
+}
+
 export async function runWriterAgent(intake: NormalizedTextPostIntake, brief: PostBrief): Promise<WriterOutput> {
   const user = buildWriterUser(intake, brief);
   const raw = await chatJson({
-    system: WRITER_SYSTEM,
+    system: writerSystemForIntake(intake),
     user,
     temperature: 0.65,
   });
@@ -127,7 +139,7 @@ export async function runWriterAgentStreaming(
   const user = buildWriterUser(intake, brief);
   let lastSent = '';
   const raw = await chatJsonStream({
-    system: WRITER_SYSTEM,
+    system: writerSystemForIntake(intake),
     user,
     temperature: 0.65,
     onChunk: (accumulated) => {

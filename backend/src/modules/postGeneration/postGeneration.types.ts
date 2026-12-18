@@ -1,5 +1,8 @@
 /** Raw request body from the client (camelCase). */
 export type TextPostIntakeRaw = {
+  /** Primary from-scratch field (UI). */
+  idea?: string;
+  /** Canonical topic string (set from `idea` or `topic` in the request). */
   topic: string;
   tone: string;
   contentStyle: string;
@@ -9,9 +12,14 @@ export type TextPostIntakeRaw = {
   locale?: string;
   mustInclude?: string | string[];
   mustAvoid?: string | string[];
+  /** Long-form reference material for the writer (not validated as literal phrases in the post). */
+  sourceContext?: string | string[];
   cta?: string;
   emojiPolicy?: string;
   hashtagPolicy?: string;
+  source?: string;
+  templateId?: string;
+  templateFields?: Record<string, unknown>;
 };
 
 export type NormalizedTextPostIntake = {
@@ -24,9 +32,12 @@ export type NormalizedTextPostIntake = {
   locale: string;
   mustInclude: string[];
   mustAvoid: string[];
+  /** Document excerpts / summaries — use for facts, do not paste verbatim into the post. */
+  sourceContext: string[];
   cta?: string;
   emojiPolicy: 'none' | 'minimal' | 'normal';
   hashtagPolicy: 'none' | 'few' | 'normal';
+  templateId?: string;
 };
 
 export type PostBrief = {

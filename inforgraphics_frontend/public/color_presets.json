@@ -1,0 +1,204 @@
+[
+    {
+      "name": "Corporate Blue Light",
+      "category": "corporate",
+      "theme": "trust_business",
+      "colors": {
+        "background": "#FFFFFF",
+        "surface": "#F6F8FC",
+        "primary": "#2563EB",
+        "secondary": "#60A5FA",
+        "accent": "#0EA5E9",
+        "textPrimary": "#0F172A",
+        "textSecondary": "#475569",
+        "border": "#E2E8F0",
+        "chart": ["#2563EB", "#0EA5E9", "#22C55E", "#F59E0B", "#8B5CF6"]
+      }
+    },
+    {
+      "name": "Corporate Dark Trust",
+      "category": "corporate",
+      "theme": "finance_trust",
+      "colors": {
+        "background": "#0B1220",
+        "surface": "#111827",
+        "primary": "#3B82F6",
+        "accent": "#38BDF8",
+        "textPrimary": "#F9FAFB",
+        "textSecondary": "#94A3B8",
+        "chart": ["#3B82F6", "#22C55E", "#F59E0B", "#A78BFA", "#38BDF8"]
+      }
+    },
+  
+    {
+      "name": "Nature Green Fresh",
+      "category": "nature",
+      "theme": "eco_growth",
+      "colors": {
+        "background": "#F0FDF4",
+        "surface": "#DCFCE7",
+        "primary": "#16A34A",
+        "secondary": "#22C55E",
+        "accent": "#84CC16",
+        "textPrimary": "#052E16",
+        "textSecondary": "#14532D",
+        "border": "#BBF7D0",
+        "chart": ["#16A34A", "#22C55E", "#84CC16", "#65A30D", "#4ADE80"]
+      }
+    },
+  
+    {
+      "name": "Nature Forest Dark",
+      "category": "nature",
+      "theme": "eco_dark",
+      "colors": {
+        "background": "#052E16",
+        "surface": "#064E3B",
+        "primary": "#22C55E",
+        "accent": "#A3E635",
+        "textPrimary": "#ECFDF5",
+        "textSecondary": "#A7F3D0",
+        "chart": ["#22C55E", "#4ADE80", "#A3E635", "#16A34A", "#86EFAC"]
+      }
+    },
+  
+    {
+      "name": "Health Wellness Soft",
+      "category": "health",
+      "theme": "wellness_care",
+      "colors": {
+        "background": "#F0F9FF",
+        "surface": "#E0F2FE",
+        "primary": "#0EA5E9",
+        "secondary": "#38BDF8",
+        "accent": "#14B8A6",
+        "textPrimary": "#0C4A6E",
+        "textSecondary": "#0369A1",
+        "border": "#BAE6FD",
+        "chart": ["#0EA5E9", "#14B8A6", "#22C55E", "#F59E0B", "#8B5CF6"]
+      }
+    },
+  
+    {
+      "name": "Health Medical Dark",
+      "category": "health",
+      "theme": "medical_dark",
+      "colors": {
+        "background": "#0F172A",
+        "surface": "#1E293B",
+        "primary": "#38BDF8",
+        "accent": "#22C55E",
+        "textPrimary": "#F8FAFC",
+        "textSecondary": "#94A3B8",
+        "chart": ["#38BDF8", "#22C55E", "#14B8A6", "#F43F5E", "#F59E0B"]
+      }
+    },
+  
+    {
+      "name": "Love Romantic Soft",
+      "category": "love",
+      "theme": "romance_emotion",
+      "colors": {
+        "background": "#FFF1F2",
+        "surface": "#FFE4E6",
+        "primary": "#EC4899",
+        "secondary": "#F472B6",
+        "accent": "#FB7185",
+        "textPrimary": "#4C0519",
+        "textSecondary": "#9D174D",
+        "border": "#FBCFE8",
+        "chart": ["#EC4899", "#FB7185", "#F472B6", "#F43F5E", "#A78BFA"]
+      }
+    },
+  
+    {
+      "name": "Love Dark Passion",
+      "category": "love",
+      "theme": "romance_dark",
+      "colors": {
+        "background": "#1F0A10",
+        "surface": "#2A0F18",
+        "primary": "#FB7185",
+        "accent": "#EC4899",
+        "textPrimary": "#FFF1F2",
+        "textSecondary": "#FDA4AF",
+        "chart": ["#FB7185", "#EC4899", "#F472B6", "#A78BFA", "#F43F5E"]
+      }
+    },
+  
+    {
+      "name": "Education Calm Blue",
+      "category": "education",
+      "theme": "learning_focus",
+      "colors": {
+        "background": "#FFFFFF",
+        "surface": "#F8FAFC",
+        "primary": "#6366F1",
+        "secondary": "#60A5FA",
+        "accent": "#22C55E",
+        "textPrimary": "#0F172A",
+        "textSecondary": "#475569",
+        "chart": ["#6366F1", "#60A5FA", "#22C55E", "#F59E0B", "#8B5CF6"]
+      }
+    },
+  
+    {
+      "name": "Finance Stability Blue",
+      "category": "finance",
+      "theme": "money_trust",
+      "colors": {
+        "background": "#F8FAFC",
+        "surface": "#E2E8F0",
+        "primary": "#1D4ED8",
+        "accent": "#10B981",
+        "textPrimary": "#0F172A",
+        "textSecondary": "#475569",
+        "chart": ["#1D4ED8", "#10B981", "#F59E0B", "#8B5CF6", "#06B6D4"]
+      }
+    },
+  
+    {
+      "name": "Fitness Energy Orange",
+      "category": "fitness",
+      "theme": "energy_power",
+      "colors": {
+        "background": "#FFF7ED",
+        "surface": "#FFEDD5",
+        "primary": "#F97316",
+        "accent": "#EF4444",
+        "textPrimary": "#7C2D12",
+        "textSecondary": "#9A3412",
+        "chart": ["#F97316", "#EF4444", "#F59E0B", "#22C55E", "#A78BFA"]
+      }
+    },
+  
+    {
+      "name": "Food Warm Appetite",
+      "category": "food",
+      "theme": "taste_warm",
+      "colors": {
+        "background": "#FFFBEB",
+        "surface": "#FEF3C7",
+        "primary": "#F59E0B",
+        "accent": "#EF4444",
+        "textPrimary": "#1C1917",
+        "textSecondary": "#57534E",
+        "chart": ["#F59E0B", "#EF4444", "#22C55E", "#3B82F6", "#A78BFA"]
+      }
+    },
+  
+    {
+      "name": "Minimal Gray Clean",
+      "category": "minimal",
+      "theme": "neutral_clean",
+      "colors": {
+        "background": "#FFFFFF",
+        "surface": "#F3F4F6",
+        "primary": "#111827",
+        "accent": "#6B7280",
+        "textPrimary": "#111827",
+        "textSecondary": "#6B7280",
+        "chart": ["#111827", "#6B7280", "#9CA3AF", "#3B82F6", "#22C55E"]
+      }
+    }
+  ]

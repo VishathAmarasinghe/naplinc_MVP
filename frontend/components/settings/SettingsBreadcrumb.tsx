@@ -20,7 +20,7 @@ export function SettingsBreadcrumb({ currentLabel }: SettingsBreadcrumbProps) {
         alignItems: 'baseline',
         columnGap: 1.5,
         rowGap: 0.5,
-        mb: 3,
+        mb: 1,
       }}
     >
       <Typography

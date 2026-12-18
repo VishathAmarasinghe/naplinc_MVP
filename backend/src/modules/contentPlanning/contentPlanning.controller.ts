@@ -5,6 +5,8 @@ import {
   sanitizeCreateContentPlanRunInput,
   sanitizeIdempotencyKey,
   sanitizeListContentPlansInput,
+  sanitizeUpdateContentPlanManualInput,
+  sanitizeUpdateContentPlanStatusInput,
 } from "./contentPlanning.validation";
 
 function statusForError(message: string): number {
@@ -70,6 +72,58 @@ export class ContentPlanningController {
     }
   }
 
+  async deletePlan(req: Request, res: Response) {
+    try {
+      const userId = (req as any).user.id as string;
+      const { workspaceId, planId } = req.params;
+      await contentPlanningService.deletePlan({
+        userId,
+        workspaceId,
+        planId,
+      });
+      res.status(204).send();
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : "Failed to delete plan";
+      res.status(statusForError(message)).json({ error: message });
+    }
+  }
+
+  async updatePlanStatus(req: Request, res: Response) {
+    try {
+      const userId = (req as any).user.id as string;
+      const { workspaceId, planId } = req.params;
+      const input = sanitizeUpdateContentPlanStatusInput(req.body);
+      const plan = await contentPlanningService.updatePlanStatus({
+        userId,
+        workspaceId,
+        planId,
+        input,
+      });
+      res.json({ plan });
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : "Failed to update plan status";
+      res.status(statusForError(message)).json({ error: message });
+    }
+  }
+
+  async updatePlanManual(req: Request, res: Response) {
+    try {
+      const userId = (req as any).user.id as string;
+      const { workspaceId, planId } = req.params;
+      const input = sanitizeUpdateContentPlanManualInput(req.body);
+      const plan = await contentPlanningService.updatePlanManual({
+        userId,
+        workspaceId,
+        planId,
+        input,
+      });
+      res.json({ plan });
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : "Failed to update plan";
+      res.status(statusForError(message)).json({ error: message });
+    }
+  }
+
   async createRun(req: Request, res: Response) {
     try {
       const userId = (req as any).user.id as string;
@@ -112,6 +166,7 @@ export class ContentPlanningController {
         req.header("Idempotency-Key")
       );
       await contentPlanningService.streamCreateAndRun(
+        req,
         res,
         userId,
         workspaceId,
@@ -124,6 +179,35 @@ export class ContentPlanningController {
     } catch (e: unknown) {
       if (!res.headersSent) {
         const message = e instanceof Error ? e.message : "Failed to stream run";
+        res.status(statusForError(message)).json({ error: message });
+      }
+    }
+  }
+
+  /** LangGraph agent2 orchestrator (DIA → strategy → content) with LLM routing + SSE. */
+  async createRunStreamAgent2(req: Request, res: Response) {
+    try {
+      const userId = (req as any).user.id as string;
+      const { workspaceId, planId } = req.params;
+      const input = sanitizeCreateContentPlanRunInput(req.body);
+      const idempotencyKey = sanitizeIdempotencyKey(
+        req.header("Idempotency-Key")
+      );
+      await contentPlanningService.streamAgent2OrchestratorRun(
+        req,
+        res,
+        userId,
+        workspaceId,
+        planId,
+        {
+          ...input,
+          idempotencyKey,
+        }
+      );
+    } catch (e: unknown) {
+      if (!res.headersSent) {
+        const message =
+          e instanceof Error ? e.message : "Failed to stream agent2 orchestrator";
         res.status(statusForError(message)).json({ error: message });
       }
     }
@@ -203,6 +287,22 @@ export class ContentPlanningController {
     } catch (e: unknown) {
       const message =
         e instanceof Error ? e.message : "Failed to run knowledge re-index";
+      res.status(statusForError(message)).json({ error: message });
+    }
+  }
+
+  async resetRunningRuns(req: Request, res: Response) {
+    try {
+      const userId = (req as any).user.id as string;
+      const { workspaceId } = req.params;
+      const result = await contentPlanningService.resetHungRunningRuns({
+        userId,
+        workspaceId,
+      });
+      res.json(result);
+    } catch (e: unknown) {
+      const message =
+        e instanceof Error ? e.message : "Failed to reset running runs";
       res.status(statusForError(message)).json({ error: message });
     }
   }

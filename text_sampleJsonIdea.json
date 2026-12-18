@@ -1,0 +1,212 @@
+{
+    "id": "el_text_advanced_1",
+    "type": "text",
+  
+    "position": { "x": 100, "y": 120 },
+    "size": { "width": 700, "height": 400 },
+    "rotation": 0,
+    "opacity": 1,
+    "visible": true,
+    "locked": false,
+  
+    "style": {
+      "default": {
+        "fontFamily": "Inter",
+        "fontSize": 24,
+        "fontWeight": "normal",
+        "fontStyle": "normal",
+        "textDecoration": "none",
+        "color": "#111111",
+        "backgroundColor": "transparent",
+  
+        "lineHeight": 1.5,
+        "letterSpacing": 0,
+        "textAlign": "left"
+      }
+    },
+  
+    "content": {
+      "type": "rich-text",
+      "blocks": [
+  
+        {
+          "id": "block_1",
+          "type": "paragraph",
+          "align": "left",
+  
+          "spans": [
+            {
+              "text": "This is a ",
+              "marks": []
+            },
+            {
+              "text": "highlighted",
+              "marks": [
+                {
+                  "type": "background",
+                  "value": "#FFF59D"
+                }
+              ]
+            },
+            {
+              "text": " word and this is ",
+              "marks": []
+            },
+            {
+              "text": "colored",
+              "marks": [
+                {
+                  "type": "color",
+                  "value": "#0A66C2"
+                }
+              ]
+            },
+            {
+              "text": ".",
+              "marks": []
+            }
+          ]
+        },
+  
+        {
+          "id": "block_2",
+          "type": "paragraph",
+          "align": "left",
+  
+          "spans": [
+            {
+              "text": "H",
+              "marks": []
+            },
+            {
+              "text": "2",
+              "marks": [
+                {
+                  "type": "subscript"
+                }
+              ]
+            },
+            {
+              "text": "O is water and E = mc",
+              "marks": []
+            },
+            {
+              "text": "2",
+              "marks": [
+                {
+                  "type": "superscript"
+                }
+              ]
+            }
+          ]
+        },
+  
+        {
+          "id": "block_3",
+          "type": "list",
+          "listType": "unordered",
+          "indent": 0,
+  
+          "style": {
+            "bullet": {
+              "type": "disc",
+              "color": "#111111",
+              "size": 20
+            },
+            "spacing": {
+              "itemGap": 6,
+              "indentGap": 20
+            }
+          },
+  
+          "items": [
+            {
+              "id": "li_1",
+              "level": 0,
+              "spans": [
+                {
+                  "text": "First bullet item",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "id": "li_2",
+              "level": 0,
+              "spans": [
+                {
+                  "text": "Second bullet item with ",
+                  "marks": []
+                },
+                {
+                  "text": "highlight",
+                  "marks": [
+                    {
+                      "type": "background",
+                      "value": "#C8E6C9"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+  
+        {
+          "id": "block_4",
+          "type": "list",
+          "listType": "ordered",
+          "startIndex": 1,
+  
+          "style": {
+            "bullet": {
+              "type": "number",
+              "format": "1.",
+              "color": "#111111",
+              "size": 20
+            },
+            "spacing": {
+              "itemGap": 6,
+              "indentGap": 20
+            }
+          },
+  
+          "items": [
+            {
+              "id": "li_3",
+              "level": 0,
+              "spans": [
+                {
+                  "text": "First ordered item",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "id": "li_4",
+              "level": 0,
+              "spans": [
+                {
+                  "text": "Second ordered item",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+  
+    "selection": {
+      "start": {
+        "blockId": "block_1",
+        "spanIndex": 1,
+        "offset": 0
+      },
+      "end": {
+        "blockId": "block_1",
+        "spanIndex": 1,
+        "offset": 10
+      }
+    }
+  }

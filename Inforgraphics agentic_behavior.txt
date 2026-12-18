@@ -1,0 +1,521 @@
+this is the dedicated functionality of our agents. 
+
+we will use 2 agents 1st agent as a content analyser and professional designer . 
+user will provide the prompt based on that agent 1
+
+0. CORE THINKING MODEL (MOST IMPORTANT)
+
+A professional designer does NOT think:
+
+“What should I design?”
+
+They think:
+
+“How do I make someone understand this idea in the least cognitive effort possible?”
+First question:
+
+“What should the viewer understand in 3 seconds?”
+
+This defines:
+
+the core message
+emotional tone
+design direction
+
+So everything is optimized for:
+
+min cognitive load + max clarity + fast scanning + emotional relevance
+🧠 1. INPUT INTERPRETATION (MEANING EXTRACTION LAYER)
+
+When they see a prompt:
+
+“AI will replace repetitive jobs”
+
+They immediately break it into:
+
+1.1 WHAT IS THE REAL MESSAGE?
+
+Not the sentence — the meaning behind it:
+
+Automation reduces low-value human effort
+
+1.2 WHAT IS THE CORE INSIGHT?
+
+Humans shift from repetitive work → creative work
+
+1.3 WHAT SHOULD USER REMEMBER?
+
+Designers force themselves to pick ONE:
+
+AI changes work, not removes humans
+
+If they can’t reduce it to one sentence → design is not ready.
+
+🧠 2. INTENT CLASSIFICATION (VERY IMPORTANT)
+
+Now they classify the content into a communication type, NOT design type.
+
+They ask:
+
+“What kind of thinking does this require?”
+They choose one primary intent:
+
+Intent Type	Meaning
+Teach	explain concept
+Inform	present data
+Persuade	convince opinion
+Compare	show differences
+Guide	step-by-step
+Analyze	break down system
+Inspire	emotional impact
+Example
+
+“AI replaces repetitive tasks”
+
+Classification:
+
+Persuade + Teach hybrid
+
+Because:
+
+needs explanation
+also needs belief shift
+
+
+🧠 3. INFORMATION SHAPING (MOST CRITICAL STEP)
+
+Now they reshape content into digestible units
+
+They ask:
+
+“What are the smallest meaningful chunks?”
+
+Example breakdown:
+1. Problem: repetitive work waste
+2. Cause: manual execution
+3. Solution: AI automation
+4. Impact: productivity increase
+5. Result: human focus shifts
+
+If content cannot be chunked → it is not design-ready.
+
+
+🧠 4. STORY STRUCTURE SELECTION (TYPE DECISION)
+
+Now designers choose infographic TYPE — but NOT randomly.
+
+They map content structure:
+
+4.1 Decision logic
+
+They ask:
+
+Does this involve:
+- sequence? → process
+- data? → statistical
+- transformation? → comparison
+- system? → framework
+- time? → timeline
+- learning? → educational
+
+4.2 Example decision
+
+For AI job change:
+
+Process + Comparison hybrid
+
+WHY?
+
+Because:
+
+old workflow vs new workflow (comparison)
+transformation steps (process)
+
+our agent always need to think and reason.
+
+🧠 5. STORY FLOW DESIGN (NARRATIVE LOGIC)
+
+Now they design reading order.
+
+They think:
+
+“Where do eyes go first, second, third?”
+
+5.1 LinkedIn optimal flow
+1. Hook (attention)
+2. Problem (pain)
+3. Insight (shift thinking)
+4. Explanation (how it works)
+5. Proof (data/examples)
+6. Conclusion (summary)
+7. CTA (engagement)
+5.2 Why this works
+
+
+Because it follows human psychology:
+
+curiosity → tension → resolution → validation → closure
+
+
+🧠 6. VISUAL PRIORITY MAPPING (HIERARCHY ENGINE)
+
+Now designers assign importance levels:
+
+6.1 Three levels
+Level 1 (must see in 2 seconds)
+headline
+core insight
+Level 2 (support understanding)
+stats
+explanations
+Level 3 (detail)
+charts
+notes
+references
+
+6.2 Example
+AI reduces repetitive work  → Level 1
+60% tasks automated        → Level 2
+workflow breakdown         → Level 3
+
+
+7. LAYOUT SELECTION LOGIC
+
+Now they choose structure based on cognitive flow.
+
+7.1 Mapping logic
+Content type	Layout
+process	vertical flow
+comparison	2-column split
+data	grid/dashboard
+system	layered diagram
+timeline	horizontal flow
+
+
+7.2 Example decision
+AI transformation → vertical process flow
+first part - hero section - contains title subtitle we will allocate first 4 rows and 12 columns
+
+
+WHY? (always need to think...)
+Because it represents progression.
+
+🧠 8. VISUAL SYSTEM DESIGN
+
+Now designers define rules for appearance
+
+8.1 Color selection logic
+
+They don’t pick random colors.
+
+They ask:
+
+What emotion should this create?
+Emotion	Palette
+trust	blue corporate
+growth	green nature
+innovation	cyan/tech
+urgency	red/orange
+luxury	gold/black
+8.2 Example
+
+AI automation:
+
+→ tech blue + cyan accent
+
+WHY:
+
+trust
+intelligence
+stability
+
+here they are using our two tool which is get color prests it will get colors from color_preset.json
+and font combos from font_combos.json. so we need to tools here.
+
+then idetify that is the best ideal one and select it. 
+
+
+🧠 9. COMPONENT SELECTION
+
+Now they choose building blocks.
+
+9.1 Mapping logic
+Need	Component
+concept	text block
+metric	KPI card
+steps	numbered cards
+relationship	diagram
+comparison	split block
+data	chart
+9.2 Example
+
+AI workflow:
+
+Step cards + comparison block + KPI stats
+
+🧠 10. SPACING + READ FLOW CONTROL
+
+This is where experts differ from beginners.
+
+They think:
+
+“Where will the eye rest?”
+
+They enforce:
+
+whitespace zones
+breathing space
+scan direction
+Example pattern:
+big header
+↓
+short insight
+↓
+visual block
+↓
+explanation
+
+NOT cluttered blocks.
+
+we will give our grid system work how it will work how sections need to be breakdown. 
+it will say this is the most important part level one so we will allocate row counts from here to here and column counts from here to here.
+and this content is in that section(what we need to cover.)
+
+here they will define what we will add in each section. 
+for each section they provide detailed things and what need to be added what are the content exactly we put is this suitable for our one
+ex: big header- header section - content- "AI Automation insights"
+sub heading - Header section(sections defined previously) - Key insights of how AI automations will work"
+
+likewise each section each card or each element what they are going to put with exact content.
+
+CANVAS SETUP (THE FOUNDATION STEP)
+
+Before adding anything, professionals set structure.
+
+2.1 Grid system (MOST IMPORTANT). //here we need to give what is our grid stucrue sub grid structure everuthing. 
+
+Almost everything is built on grids:
+
+- 12 column grid (LinkedIn standard)
+- or modular grid (cards)
+- or vertical flow grid (infographics)
+
+WHY?
+
+Because:
+
+grid = invisible alignment system = visual order
+
+Without grid → chaos.
+
+2.2 Safe margins
+
+Designers immediately define:
+
+outer padding
+content boundaries
+these are defined in the step of rows and column in our grid system. 
+
+2.3 Visual zones
+
+They divide canvas mentally:
+
+Header zone
+Body zone
+Insight zone
+CTA zone
+
+🧠 BLOCK-FIRST THINKING (NOT ELEMENT-FIRST)
+
+Beginners think:
+
+“I need text + icon + color”
+
+Experts think:
+
+“I need a visual block that communicates ONE idea”
+
+3.1 Everything is a block
+
+Designers build like LEGO:
+
+Block type	Meaning
+Header block	attention
+Text block	explanation
+KPI block	metric
+Diagram block	relationship
+Step block	process
+
+3.2 Rule:
+1 block = 1 idea
+
+If block has 3 ideas → it gets redesigned.
+
+🎯 VISUAL HIERARCHY BUILDING (REAL DRAWING guidance given here )
+
+
+
+4.3 Step 3: Add structure blocks
+
+Now designer builds:
+
+cards
+sections
+containers
+
+NOT content yet — only structure.
+those will say with this section we need to have 3 cards and in these each card need to show these things. 
+use icons name like strucrure icon top name botton and all covered in the card.
+
+🧠 SPATIAL THINKING (HOW DESIGNERS PLACE THINGS)
+
+This is where real skill appears.
+
+They do NOT place randomly.
+
+They follow:
+
+5.1 Visual gravity rule
+Top-left = attention anchor
+Center = focus zone
+Bottom = conclusion zone
+5.2 Reading direction rules
+
+Depending on culture:
+
+Western (LinkedIn default):
+left → right → down
+
+So layout follows:
+
+top-left hook
+center explanation
+bottom CTA
+5.3 Z-pattern / F-pattern
+
+Used for scanning:
+
+Z-pattern:
+headline → visual → CTA
+F-pattern:
+scan top → scan left → skim middle
+
+🧠 SPACING IS THE REAL DESIGN (MOST IMPORTANT INSIGHT)
+
+Designers think more about SPACE than objects.
+
+6.1 Spacing hierarchy
+big space = separation of ideas
+small space = relationship
+6.2 Rule:
+If two elements are close → they are related
+If far → they are separate ideas
+
+all these spacings are definged in grid rows columns subgrids sub columns way. 
+
+🧠 11. COGNITIVE LOAD CHECK
+
+They constantly ask:
+
+Is this too much to process at once?
+
+If YES:
+
+split content
+reduce text
+increase hierarchy
+
+
+🚨 MOST IMPORTANT INSIGHT
+
+A real designer is NOT:
+
+a “visual creator”
+
+They are:
+
+an information compression system designer
+
+They constantly ask:
+
+“How do I make this 10x easier to understand?”
+
+once this phase is completed we will send a strong message to the next agent
+with our goal what we have to to what colors we selected each and everything. 
+
+HOW DESIGNERS THINK WHILE DRAWING (REAL EXECUTION MINDSET)
+
+When a designer opens a blank canvas, they do NOT start designing.
+
+They first think:
+
+“What is the visual structure of this space?”
+
+Not colors. Not text. Not icons.
+
+3 core mental questions:
+1. Where does the eye go first?
+visual hierarchy start point
+2. How does the eye move next?
+reading flow path
+3. What must NEVER compete?
+avoid visual conflict
+
+grid selection everything..
+
+
+next agent is the one who are capable of actually designing the system. 
+that means is doing actual designing. put components into write place. etc.
+
+here we first tell our agent what is this canvas rendering way.
+how grid system is created how you need to create componenets how to create the json. 
+give one sample json. 
+json rules. 
+rules we need to exist:
+such as always use container related components wihtin those allign content
+
+the Agent 1 give what are the exact content to put so you need to put them in that.
+here we have one tool which is find suitable icons so we use our icon server and create a tool. 
+it will search and get the suitable icons. 
+so we need multiple tools theire to search, get icon, search. cattegories use collections(use frontend defined ones only)
+
+icon consistancy need to have here. 
+one icon from one collection and another icon from another collection cannot apply. 
+
+here the main target is by analysing the grid positioning the things in the json correctly. 
+
+next color apply method is default use our preset collors as much as possible. if you need to use other colors you can get them and check the suitablility and put them. 
+
+ALIGNMENT RULE (SECRET PRO RULE)
+
+Everything must align.
+
+Even if user doesn’t notice.
+
+10.1 Alignment types:
+left aligned (most common)
+center aligned (hero sections)
+grid aligned (data blocks)
+10.2 Rule:
+misalignment = instant amateur look
+
+Designers literally “design eye movement”.
+
+11.1 They create flow using:
+size contrast
+spacing
+arrows
+numbering
+color highlights
+11.2 Flow rule:
+eye should never stop confused
+
+It must always know:
+
+“what to look at next”
+
+at the end of this agent2. it will output a json and and some content for our chat interface as well. 
+
+after this we have a json validator function need to be as a tool as wel as once agent give the outpu it will check weather the output json is correct or not. 
+
+

@@ -6,6 +6,8 @@ import { sampleMenuData } from '@/components/Sidebar/sampleData';
 import { usePathname } from 'next/navigation';
 import { getActiveIdsFromPath } from '@/utils/routing';
 import LayoutWrapper from '../layout-wrapper';
+import { DashboardPageBox } from '@/components/layout/DashboardPageBox';
+import { dashboardContentBelowHeaderSx } from '@/constants/layout';
 
 export default function DashboardPage() {
   const pathname = usePathname();
@@ -13,13 +15,7 @@ export default function DashboardPage() {
 
   return (
     <LayoutWrapper>
-      <Box
-        sx={{
-          flexGrow: 1,
-          p: 3,
-          overflow: 'auto',
-        }}
-      >
+      <DashboardPageBox>
         <ContentHeader
           sections={sampleMenuData}
           activeItemId={activeItemId}
@@ -29,6 +25,7 @@ export default function DashboardPage() {
         />
         <Box
           sx={{
+            ...dashboardContentBelowHeaderSx,
             backgroundColor: 'background.paper',
             borderRadius: 2,
             p: 3,
@@ -38,7 +35,7 @@ export default function DashboardPage() {
           <h2>Dashboard</h2>
           <p>Welcome To Your Naplinc Workspace.</p>
         </Box>
-      </Box>
+      </DashboardPageBox>
     </LayoutWrapper>
   );
 }

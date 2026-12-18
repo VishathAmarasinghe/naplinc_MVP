@@ -1,0 +1,175 @@
+{
+  "categories": [
+    { "key": "all", "label": "All Fonts" },
+    { "key": "featured", "label": "Featured" },
+    { "key": "classic", "label": "Classic" },
+    { "key": "modern", "label": "Modern" },
+    { "key": "impactful", "label": "Impactful" },
+    { "key": "playful", "label": "Playful" },
+    { "key": "creative", "label": "Creative" },
+    { "key": "techy", "label": "Techy" }
+  ],
+  "combos": [
+    {
+      "id": "dm-serif-dm-sans",
+      "slug": "dm-serif-dm-sans",
+      "label": "DM Serif + DM Sans",
+      "headingFontFamily": "DM Serif Display",
+      "headingFontWeight": "700",
+      "bodyFontFamily": "DM Sans",
+      "bodyFontWeight": "400",
+      "categories": ["featured", "classic", "modern"],
+      "isFeatured": true,
+      "sortOrder": 0
+    },
+    {
+      "id": "rozha-questrial",
+      "slug": "rozha-questrial",
+      "label": "Rozha + Questrial",
+      "headingFontFamily": "Rozha One",
+      "headingFontWeight": "400",
+      "bodyFontFamily": "Questrial",
+      "bodyFontWeight": "400",
+      "categories": ["featured", "classic", "impactful"],
+      "isFeatured": true,
+      "sortOrder": 1
+    },
+    {
+      "id": "lora-ubuntu",
+      "slug": "lora-ubuntu",
+      "label": "Lora + Ubuntu",
+      "headingFontFamily": "Lora",
+      "headingFontWeight": "700",
+      "bodyFontFamily": "Ubuntu",
+      "bodyFontWeight": "400",
+      "categories": ["featured", "classic", "modern"],
+      "isFeatured": true,
+      "sortOrder": 2
+    },
+    {
+      "id": "playfair-chivo",
+      "slug": "playfair-chivo",
+      "label": "Playfair + Chivo",
+      "headingFontFamily": "Playfair Display",
+      "headingFontWeight": "700",
+      "bodyFontFamily": "Chivo",
+      "bodyFontWeight": "400",
+      "categories": ["featured", "classic"],
+      "isFeatured": true,
+      "sortOrder": 3
+    },
+    {
+      "id": "arvo-roboto",
+      "slug": "arvo-roboto",
+      "label": "Arvo + Roboto",
+      "headingFontFamily": "Arvo",
+      "headingFontWeight": "700",
+      "bodyFontFamily": "Roboto",
+      "bodyFontWeight": "400",
+      "categories": ["featured", "classic", "modern"],
+      "isFeatured": true,
+      "sortOrder": 4
+    },
+    {
+      "id": "nixie-prompt",
+      "slug": "nixie-prompt",
+      "label": "Nixie + Prompt",
+      "headingFontFamily": "Nixie One",
+      "headingFontWeight": "400",
+      "bodyFontFamily": "Prompt",
+      "bodyFontWeight": "400",
+      "categories": ["featured", "creative", "modern"],
+      "isFeatured": true,
+      "sortOrder": 5
+    },
+    {
+      "id": "libre-space-grotesk",
+      "slug": "libre-space-grotesk",
+      "label": "Libre Baskerville + Space Grotesk",
+      "headingFontFamily": "Libre Baskerville",
+      "headingFontWeight": "700",
+      "bodyFontFamily": "Space Grotesk",
+      "bodyFontWeight": "400",
+      "categories": ["featured", "classic", "modern"],
+      "isFeatured": true,
+      "sortOrder": 6
+    },
+    {
+      "id": "abril-poppins",
+      "slug": "abril-poppins",
+      "label": "Abril Fatface + Poppins",
+      "headingFontFamily": "Abril Fatface",
+      "headingFontWeight": "400",
+      "bodyFontFamily": "Poppins",
+      "bodyFontWeight": "400",
+      "categories": ["impactful", "modern"],
+      "sortOrder": 8
+    },
+    {
+      "id": "anton-roboto",
+      "slug": "anton-roboto",
+      "label": "Anton + Roboto",
+      "headingFontFamily": "Anton",
+      "headingFontWeight": "400",
+      "bodyFontFamily": "Roboto",
+      "bodyFontWeight": "400",
+      "categories": ["impactful", "modern"],
+      "sortOrder": 10
+    },
+    {
+      "id": "bebas-lato",
+      "slug": "bebas-lato",
+      "label": "Bebas Neue + Lato",
+      "headingFontFamily": "Bebas Neue",
+      "headingFontWeight": "400",
+      "bodyFontFamily": "Lato",
+      "bodyFontWeight": "400",
+      "categories": ["impactful", "modern"],
+      "sortOrder": 14
+    },
+    {
+      "id": "syne-inter",
+      "slug": "syne-inter",
+      "label": "Syne + Inter",
+      "headingFontFamily": "Syne",
+      "headingFontWeight": "700",
+      "bodyFontFamily": "Inter",
+      "bodyFontWeight": "400",
+      "categories": ["modern", "creative"],
+      "sortOrder": 20
+    },
+    {
+      "id": "rubik-roboto-mono",
+      "slug": "rubik-roboto-mono",
+      "label": "Rubik + Roboto Mono",
+      "headingFontFamily": "Rubik",
+      "headingFontWeight": "700",
+      "bodyFontFamily": "Roboto Mono",
+      "bodyFontWeight": "400",
+      "categories": ["techy", "modern"],
+      "sortOrder": 21
+    },
+    {
+      "id": "montserrat-work-sans",
+      "slug": "montserrat-work-sans",
+      "label": "Montserrat + Work Sans",
+      "headingFontFamily": "Montserrat",
+      "headingFontWeight": "700",
+      "bodyFontFamily": "Work Sans",
+      "bodyFontWeight": "400",
+      "categories": ["modern"],
+      "sortOrder": 24
+    },
+    {
+      "id": "shrikhand-nunito",
+      "slug": "shrikhand-nunito",
+      "label": "Shrikhand + Nunito",
+      "headingFontFamily": "Shrikhand",
+      "headingFontWeight": "400",
+      "bodyFontFamily": "Nunito",
+      "bodyFontWeight": "400",
+      "categories": ["playful", "creative"],
+      "sortOrder": 29
+    }
+  ]
+}

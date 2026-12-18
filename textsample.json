@@ -1,0 +1,276 @@
+{
+    "type": "doc",
+    "version": 2,
+    "format": "richtexteditor-json",
+    "html": "<h2>Structured content workflow</h2>\r\n<p>Capture a <strong>JSON</strong> <span style=\"font-style: italic;\">document</span> <span style=\"text-decoration:underline;text-decoration-line:underline;\">model </span>while still <span style=\"color: rgb(255, 153, 0);\">keeping</span> HTML output for rendering pipelines.</p>\r\n<ul><li><span style=\"font-size: 36px;\">Semantic</span> blocks and inline <span style=\"font-family: Verdana;\">marks</span></li><li><span style=\"color: red;\">Markdown import and export</span></li><li><span style=\"background-color: rgb(255, 255, 153);\">Static HTML rendering and validation</span></li></ul>\r\n<div style=\"text-align: right; \">asdadad</div>\r\n<ol><li>helo</li><li>apple</li><li>new version</li></ol>\r\n<div>H<sub>2</sub>0</div>\r\n<p>Ab<sup>2</sup></p>\r\n<p><sup><br /></sup></p>",
+    "text": "Structured content workflow\n\nCapture a JSON document model while still keeping HTML output for rendering pipelines.\n\nSemantic blocks and inline marks\nMarkdown import and export\nStatic HTML rendering and validation\nasdadad\nhelo\napple\nnew version\nH20\n\nAb2\n\n\n",
+    "content": [
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Structured content workflow"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Capture a "
+          },
+          {
+            "type": "text",
+            "text": "JSON",
+            "marks": [
+              {
+                "type": "bold"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "text",
+            "text": "document",
+            "marks": [
+              {
+                "type": "italic"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "text",
+            "text": "model ",
+            "marks": [
+              {
+                "type": "underline"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "while still "
+          },
+          {
+            "type": "text",
+            "text": "keeping",
+            "marks": [
+              {
+                "type": "textStyle",
+                "attrs": {
+                  "color": "rgb(255, 153, 0)"
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " HTML output for rendering pipelines."
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Semantic",
+                    "marks": [
+                      {
+                        "type": "textStyle",
+                        "attrs": {
+                          "fontSize": "36px"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " blocks and inline "
+                  },
+                  {
+                    "type": "text",
+                    "text": "marks",
+                    "marks": [
+                      {
+                        "type": "textStyle",
+                        "attrs": {
+                          "fontFamily": "Verdana"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Markdown import and export",
+                    "marks": [
+                      {
+                        "type": "textStyle",
+                        "attrs": {
+                          "color": "red"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Static HTML rendering and validation",
+                    "marks": [
+                      {
+                        "type": "textStyle",
+                        "attrs": {
+                          "backgroundColor": "rgb(255, 255, 153)"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "asdadad"
+          }
+        ]
+      },
+      {
+        "type": "orderedList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "helo"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "apple"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "new version"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "H"
+          },
+          {
+            "type": "text",
+            "text": "2",
+            "marks": [
+              {
+                "type": "subscript"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "0"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Ab"
+          },
+          {
+            "type": "text",
+            "text": "2",
+            "marks": [
+              {
+                "type": "superscript"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "hardBreak"
+          }
+        ]
+      }
+    ]
+  }

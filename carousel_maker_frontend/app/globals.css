@@ -1,0 +1,214 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/**
+ * Naplinc application shell tokens — aligned with `frontend/theme.ts` and
+ * `frontend/app/globals.css` (`.naplinc-agent2-stream-tokens-light` / `-dark`).
+ */
+:root {
+  --background: 0 0% 97%;
+  --foreground: 235 18% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 235 18% 15%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 235 18% 15%;
+  --primary: 252 61% 55%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 240 5% 96%;
+  --secondary-foreground: 235 18% 15%;
+  --muted: 240 5% 96%;
+  --muted-foreground: 220 8% 44%;
+  --accent: 252 45% 96%;
+  --accent-foreground: 252 55% 32%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 230 12% 88%;
+  --input: 230 12% 88%;
+  --ring: 252 61% 55%;
+  --radius: 0.75rem;
+  --chart-1: 252 61% 55%;
+  --chart-2: 252 45% 70%;
+  --chart-3: 235 18% 35%;
+  --chart-4: 220 8% 44%;
+  --chart-5: 228 18% 20%;
+  --sidebar: 0 0% 100%;
+  --sidebar-foreground: 235 18% 15%;
+  --sidebar-primary: 252 61% 55%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 252 45% 96%;
+  --sidebar-accent-foreground: 252 55% 32%;
+  --sidebar-border: 230 12% 88%;
+  --sidebar-ring: 252 61% 55%;
+}
+
+.dark {
+  --background: 228 18% 13%;
+  --foreground: 0 0% 95%;
+  --card: 228 16% 16%;
+  --card-foreground: 0 0% 95%;
+  --popover: 228 16% 16%;
+  --popover-foreground: 0 0% 95%;
+  --primary: 255 79% 66%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 228 14% 20%;
+  --secondary-foreground: 0 0% 95%;
+  --muted: 228 14% 20%;
+  --muted-foreground: 220 10% 65%;
+  --accent: 255 35% 24%;
+  --accent-foreground: 255 85% 92%;
+  --destructive: 0 62% 50%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 228 14% 24%;
+  --input: 228 14% 24%;
+  --ring: 255 79% 66%;
+  --chart-1: 255 79% 66%;
+  --chart-2: 255 55% 75%;
+  --chart-3: 228 14% 35%;
+  --chart-4: 220 10% 55%;
+  --chart-5: 228 18% 22%;
+  --sidebar: 228 16% 16%;
+  --sidebar-foreground: 0 0% 95%;
+  --sidebar-primary: 255 79% 66%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 255 35% 24%;
+  --sidebar-accent-foreground: 255 85% 92%;
+  --sidebar-border: 228 14% 24%;
+  --sidebar-ring: 255 79% 66%;
+}
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --font-sans: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar: hsl(var(--sidebar));
+  --color-chart-5: hsl(var(--chart-5));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-1: hsl(var(--chart-1));
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* Rich text fields on carousel slides and inspector */
+.carousel-rich-text[contenteditable='true']:empty::before {
+  content: '\00a0';
+}
+
+.carousel-rich-text[contenteditable='true']:focus {
+  caret-color: hsl(var(--primary));
+}
+
+.carousel-rich-text ul,
+.carousel-rich-text ol {
+  margin: 0.25em 0;
+  padding-left: 1.25em;
+}
+
+.carousel-rich-text ul {
+  list-style-type: disc;
+}
+
+.carousel-rich-text ol {
+  list-style-type: decimal;
+}
+
+/* Accent text color (toolbar: next to bold) */
+.carousel-rich-text .slide-accent-text,
+.carousel-rich-text span[style*='color:var(--slide-accent)'],
+.carousel-rich-text span[style*='color: var(--slide-accent)'] {
+  color: var(--slide-accent);
+}
+
+/* Accent highlight — rounded box using theme accent (not yellow mark) */
+.carousel-rich-text .slide-accent-highlight,
+.carousel-rich-text mark {
+  background-color: var(--slide-accent);
+  color: inherit;
+  border-radius: 0.30em;
+  padding: 0.4px 0.1em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.carousel-rich-text b,
+.carousel-rich-text strong {
+  font-weight: 700;
+}
+
+.carousel-rich-text p {
+  margin: 0;
+}
+
+.carousel-rich-text[data-slide-text-variant='canvas'] p {
+  text-align: inherit;
+}
+
+.carousel-rich-text[data-slide-text-field='swipeLabel'] p,
+.carousel-rich-text[data-slide-text-field='swipeLabel'] {
+  white-space: nowrap;
+}
+
+.carousel-rich-text p + p {
+  margin-top: 0.25em;
+}
+
+.carousel-rich-text .slide-inline-icon {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 0.1em;
+}
+
+.carousel-rich-text .slide-inline-icon svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+  stroke: currentColor;
+}

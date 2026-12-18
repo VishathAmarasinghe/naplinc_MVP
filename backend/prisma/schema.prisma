@@ -44,6 +44,31 @@ enum PostGenerationRunStatus {
   FAILED
 }
 
+enum GhostwriterSessionStatus {
+  POST_TYPE
+  CORE_IDEA
+  QUESTIONS
+  SUMMARY
+  GENERATING
+  COMPLETE
+  FAILED
+}
+
+enum IdeationChatSessionStatus {
+  CHAT
+  UNDERSTANDING
+  GENERATING
+  COMPLETE
+  FAILED
+}
+
+enum ContentRepurposeSessionStatus {
+  UPLOADING
+  ANALYZING
+  READY
+  FAILED
+}
+
 enum ContentPlanStatus {
   DRAFT
   IN_PROGRESS
@@ -88,6 +113,27 @@ enum ContentPlanItemStatus {
   PUBLISHED
 }
 
+enum ContentPlanChatRunStatus {
+  STREAMING
+  AWAITING_DECISION
+  APPLIED
+  DECLINED
+  FAILED
+}
+
+enum ContentPlanChatPatchStatus {
+  PROPOSED
+  APPLIED
+  DECLINED
+}
+
+enum ContentPlanChatMessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+  TOOL
+}
+
 enum CanvasTemplateVisibility {
   PRIVATE
   WORKSPACE
@@ -122,6 +168,9 @@ model User {
   invitesSent         WorkspaceInvite[] @relation("InviteInviter")
   linkedinConnections LinkedInConnection[] @relation("LinkedInConnectedBy")
   postGenerationRuns  PostGenerationRun[]
+  ghostwriterSessions GhostwriterSession[]
+  ideationChatSessions IdeationChatSession[]
+  contentRepurposeSessions ContentRepurposeSession[]
   createdCanvasProjects CanvasProject[] @relation("CanvasProjectCreatedBy")
   editedCanvasProjects  CanvasProject[] @relation("CanvasProjectLastEditedBy")
   ownedCanvasTemplates CanvasTemplate[] @relation("CanvasTemplateOwner")
@@ -131,6 +180,7 @@ model User {
   createdWorkspaceBrandKits WorkspaceBrandKit[] @relation("WorkspaceBrandKitCreatedBy")
   createdContentPlans ContentPlan[] @relation("ContentPlanCreatedBy")
   contentPlanRuns ContentPlanRun[]
+  contentPlanChatSessions ContentPlanChatSession[]
   contentPlanStepLogs AgentStepLog[]
 
   @@map("users")
@@ -151,6 +201,8 @@ model Workspace {
   activeForUsers       User[]               @relation("ActiveWorkspace")
   linkedinConnections  LinkedInConnection[]
   postGenerationRuns   PostGenerationRun[]
+  ghostwriterSessions  GhostwriterSession[]
+  ideationChatSessions IdeationChatSession[]
   canvasProjects       CanvasProject[]
   canvasTemplates      CanvasTemplate[]
   receivedTemplateShares CanvasTemplateWorkspaceShare[] @relation("CanvasTemplateShareWorkspace")
@@ -160,12 +212,15 @@ model Workspace {
   contentPlans        ContentPlan[]
   contentPlanRuns     ContentPlanRun[]
   planKnowledgeDocuments PlanKnowledgeDocument[]
-  planKnowledgeChunks PlanKnowledgeChunk[]
+  planKnowledgeChunks         PlanKnowledgeChunk[]
+  planKnowledgeChunkSummaries PlanKnowledgeChunkSummary[]
   runPolicySnapshots  RunPolicySnapshot[]
   runDecisionLogs     RunDecisionLog[]
   toolCallAudits      ToolCallAudit[]
   promptAudits        PromptAudit[]
   retrievalAudits     RetrievalAudit[]
+  contentPlanChatSessions ContentPlanChatSession[]
+  contentRepurposeSessions ContentRepurposeSession[]
 
   @@map("workspaces")
 }
@@ -268,6 +323,7 @@ model WorkspaceUploadAsset {
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   createdBy User      @relation("WorkspaceUploadAssetCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
   knowledgeDocuments PlanKnowledgeDocument[]
+  contentRepurposeFiles ContentRepurposeFile[]
 
   @@index([workspaceId, createdAt, id])
   @@index([createdById, createdAt])
@@ -307,17 +363,75 @@ model PostGenerationRun {
   brief          Json?
   draft          Json?
   final          Json?
-  validation     Json?
+  validation        Json?
+  postQualityReview Json?
   errorMessage   String?                  @db.Text
   createdAt      DateTime                 @default(now())
   updatedAt      DateTime                 @updatedAt
 
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace          Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ghostwriterSessions  GhostwriterSession[]
+  ideationChatSessions IdeationChatSession[]
 
   @@index([workspaceId, createdAt])
   @@index([userId])
   @@map("post_generation_runs")
+}
+
+model GhostwriterSession {
+  id                  String                   @id @default(uuid())
+  workspaceId         String
+  userId              String
+  status              GhostwriterSessionStatus @default(POST_TYPE)
+  postType            String?
+  coreIdea            String?                  @db.Text
+  answers             Json                     @default("[]")
+  structuredContext   Json?
+  summary             Json?
+  currentQuestion     Json?
+  generatedDraft      String?                  @db.Text
+  postGenerationRunId String?
+  questionIndex       Int                      @default(0)
+  totalQuestionsAsked Int                      @default(0)
+  errorMessage        String?                  @db.Text
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
+
+  workspace         Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postGenerationRun PostGenerationRun? @relation(fields: [postGenerationRunId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
+  @@index([userId])
+  @@map("ghostwriter_sessions")
+}
+
+model IdeationChatSession {
+  id                  String                    @id @default(uuid())
+  workspaceId         String
+  userId              String
+  status              IdeationChatSessionStatus @default(CHAT)
+  messages            Json                      @default("[]")
+  extractedContext    Json                      @default("{}")
+  developedSummary    Json?
+  conversationSummary     String? @db.Text
+  summarizedMessageCount  Int     @default(0)
+  readinessScore          Float   @default(0)
+  generationReady     Boolean                   @default(false)
+  generatedDraft      String?                   @db.Text
+  postGenerationRunId String?
+  errorMessage        String?                   @db.Text
+  createdAt           DateTime                  @default(now())
+  updatedAt           DateTime                  @updatedAt
+
+  workspace         Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postGenerationRun PostGenerationRun? @relation(fields: [postGenerationRunId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
+  @@index([userId])
+  @@map("ideation_chat_sessions")
 }
 
 model ContentPlan {
@@ -335,13 +449,15 @@ model ContentPlan {
   createdBy          User                   @relation("ContentPlanCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
   runs               ContentPlanRun[]
   items              ContentPlanItem[]
-  knowledgeDocuments PlanKnowledgeDocument[]
-  knowledgeChunks    PlanKnowledgeChunk[]
+  knowledgeDocuments      PlanKnowledgeDocument[]
+  knowledgeChunks         PlanKnowledgeChunk[]
+  knowledgeChunkSummaries PlanKnowledgeChunkSummary[]
   runPolicySnapshots RunPolicySnapshot[]
   runDecisionLogs    RunDecisionLog[]
   toolCallAudits     ToolCallAudit[]
   promptAudits       PromptAudit[]
   retrievalAudits    RetrievalAudit[]
+  chatSessions       ContentPlanChatSession[]
 
   @@index([workspaceId, createdAt, id])
   @@index([workspaceId, status, createdAt])
@@ -384,6 +500,86 @@ model ContentPlanRun {
   @@map("content_plan_runs")
 }
 
+model ContentPlanChatSession {
+  id          String   @id @default(uuid())
+  planId      String
+  workspaceId String
+  userId      String
+  title       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  plan      ContentPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  workspace Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  runs      ContentPlanChatRun[]
+  messages  ContentPlanChatMessage[]
+
+  @@index([planId, createdAt, id])
+  @@index([workspaceId, userId, planId])
+  @@map("content_plan_chat_sessions")
+}
+
+model ContentPlanChatRun {
+  id               String                  @id @default(uuid())
+  sessionId        String
+  status           ContentPlanChatRunStatus @default(STREAMING)
+  userPromptSnapshot String?               @db.Text
+  draftFinal       Json?
+  draftStrategy    Json?
+  proposedPatch    Json?
+  assistantChunks  Json                    @default("[]")
+  assistantFinal   String?                 @db.Text
+  intentJson       Json?
+  scopeJson        Json?
+  toolTrace        Json                    @default("[]")
+  errorMessage     String?                 @db.Text
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+
+  session ContentPlanChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  patches ContentPlanChatPatch[]
+  messages ContentPlanChatMessage[]
+
+  @@index([sessionId, createdAt])
+  @@map("content_plan_chat_runs")
+}
+
+model ContentPlanChatPatch {
+  id         String                   @id @default(uuid())
+  runId      String
+  ops        Json
+  status     ContentPlanChatPatchStatus @default(PROPOSED)
+  beforeHash String
+  afterHash  String?
+  summary    String?                  @db.Text
+  createdAt  DateTime                 @default(now())
+
+  run ContentPlanChatRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId, status])
+  @@map("content_plan_chat_patches")
+}
+
+model ContentPlanChatMessage {
+  id        String                   @id @default(uuid())
+  sessionId String
+  runId     String?
+  role      ContentPlanChatMessageRole
+  sequence  Int
+  body      String                   @db.Text
+  payload   Json?
+  createdAt DateTime                 @default(now())
+
+  session ContentPlanChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  run     ContentPlanChatRun?      @relation(fields: [runId], references: [id], onDelete: SetNull)
+
+  @@index([sessionId, sequence])
+  @@index([sessionId, createdAt])
+  @@index([runId])
+  @@map("content_plan_chat_messages")
+}
+
 model PlanKnowledgeDocument {
   id           String              @id @default(uuid())
   planId       String
@@ -392,8 +588,9 @@ model PlanKnowledgeDocument {
   sourceLabel  String?
   sourceUrl    String?
   assetId      String?
-  rawText      String?             @db.Text
-  metadataJson Json?
+  rawText           String?             @db.Text
+  metadataJson      Json?
+  documentModelJson Json?
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt
 
@@ -427,11 +624,33 @@ model PlanKnowledgeChunk {
   plan      ContentPlan           @relation(fields: [planId], references: [id], onDelete: Cascade)
   workspace Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   document  PlanKnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  summaries PlanKnowledgeChunkSummary[]
 
   @@unique([documentId, chunkIndex])
   @@index([planId, documentId, chunkIndex])
   @@index([workspaceId, planId, createdAt])
   @@map("plan_knowledge_chunks")
+}
+
+model PlanKnowledgeChunkSummary {
+  id            String   @id @default(uuid())
+  chunkId       String
+  planId        String
+  workspaceId   String
+  summary       String   @db.Text
+  keyPointsJson Json?
+  promptVersion String   @default("v1")
+  model         String?
+  latencyMs     Int?
+  createdAt     DateTime @default(now())
+
+  chunk     PlanKnowledgeChunk @relation(fields: [chunkId], references: [id], onDelete: Cascade)
+  plan      ContentPlan        @relation(fields: [planId], references: [id], onDelete: Cascade)
+  workspace Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([chunkId, promptVersion])
+  @@index([planId, workspaceId])
+  @@map("plan_knowledge_chunk_summaries")
 }
 
 model ContentPlanItem {
@@ -633,4 +852,102 @@ model WorkspaceInvite {
 
   @@index([workspaceId, email])
   @@map("workspace_invites")
+}
+
+model ContentRepurposeSession {
+  id                String                        @id @default(uuid())
+  workspaceId       String
+  userId            String
+  /// documents | web — drives ingestion pipeline
+  sourceType        String                        @default("documents")
+  status            ContentRepurposeSessionStatus @default(UPLOADING)
+  saveToWorkspace   Boolean                       @default(true)
+  understandingJson Json?
+  briefJson         Json?
+  analysisStep      String?
+  analysisError     String?                       @db.Text
+  lastPostRunId     String?
+  createdAt         DateTime                      @default(now())
+  updatedAt         DateTime                      @updatedAt
+
+  workspace    Workspace                   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user         User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  files        ContentRepurposeFile[]
+  chunks       ContentRepurposeChunk[]
+  chatMessages ContentRepurposeChatMessage[]
+
+  @@index([workspaceId, createdAt])
+  @@index([userId, createdAt])
+  @@map("content_repurpose_sessions")
+}
+
+model ContentRepurposeFile {
+  id                 String   @id @default(uuid())
+  sessionId          String
+  workspaceId        String
+  assetId            String?
+  filename           String
+  mimeType           String
+  sizeBytes          Int
+  storagePath        String
+  sortOrder          Int      @default(0)
+  parseStatus        String   @default("pending")
+  parseError         String?  @db.Text
+  pageCount          Int?
+  markdown           String?  @db.Text
+  doclingDocumentJson Json?
+  metadataJson       Json?
+  outlineJson        Json?
+  documentModelJson  Json?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  session ContentRepurposeSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  asset   WorkspaceUploadAsset?   @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  chunks  ContentRepurposeChunk[]
+
+  @@index([sessionId, sortOrder])
+  @@index([workspaceId, sessionId])
+  @@map("content_repurpose_files")
+}
+
+model ContentRepurposeChunk {
+  id                 String   @id @default(uuid())
+  sessionId          String
+  workspaceId        String
+  fileId             String
+  chunkIndex         Int
+  text               String   @db.Text
+  contextualizedText String?  @db.Text
+  tokenCount         Int
+  embedding          Json?
+  embeddingModel     String?
+  embeddingDim       Int?
+  metadataJson       Json?
+  sectionKey         String?
+  summaryJson        Json?
+  createdAt          DateTime @default(now())
+
+  session ContentRepurposeSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  file    ContentRepurposeFile    @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@unique([fileId, chunkIndex])
+  @@index([sessionId, fileId, sectionKey])
+  @@index([sessionId, fileId, chunkIndex])
+  @@map("content_repurpose_chunks")
+}
+
+model ContentRepurposeChatMessage {
+  id            String   @id @default(uuid())
+  sessionId     String
+  workspaceId   String
+  role          String
+  content       String   @db.Text
+  citationsJson Json?
+  createdAt     DateTime @default(now())
+
+  session ContentRepurposeSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt])
+  @@map("content_repurpose_chat_messages")
 }

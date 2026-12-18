@@ -45,7 +45,10 @@ export function validatePostText(post: WriterOutput, intake: NormalizedTextPostI
     issues.push('Emoji policy is minimal but more than one emoji was found.');
   }
 
+  /** Short user-requested phrases only; long blocks are sourceContext, not literal copy requirements. */
+  const MUST_INCLUDE_LITERAL_MAX = 120;
   for (const phrase of intake.mustInclude) {
+    if (phrase.length > MUST_INCLUDE_LITERAL_MAX) continue;
     if (!includesInsensitive(text, phrase)) {
       issues.push(`Missing must-include phrase: "${phrase.slice(0, 80)}${phrase.length > 80 ? '…' : ''}"`);
     }

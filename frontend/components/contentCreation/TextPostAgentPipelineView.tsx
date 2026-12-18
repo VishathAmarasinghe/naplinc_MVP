@@ -6,18 +6,18 @@ import {
   Box,
   Button,
   Chip,
-  CircularProgress,
   IconButton,
   Stack,
   TextField,
   Typography,
 } from '@mui/material';
-import { alpha } from '@mui/material/styles';
+import { alpha, useTheme } from '@mui/material/styles';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
-import { AiShimmerText } from '@/components/ai';
+import { Loader, Shimmer } from '@/components/ai';
+import { markdownEmphasisToLinkedInUnicode } from '@/lib/markdownLinkedInNormalize';
 import { TextPostEditorPreviewView } from './TextPostEditorPreviewView';
 import {
   consumePostGenerationStream,
@@ -76,18 +76,23 @@ type FeedBlock = {
 
 function formatStepOutput(id: StreamStepId, d: Record<string, unknown>): React.ReactNode {
   if (id === 'normalize') {
+    const audienceTags = Array.isArray(d.audienceTags)
+      ? (d.audienceTags as string[])
+      : [];
     return (
       <Stack spacing={0.75}>
         <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 0.06 }}>
-          Topic Preview
+          Idea Preview
         </Typography>
         <Typography variant="body2" sx={{ fontStyle: 'italic' }}>
-          {String(d.topicPreview ?? '')}
+          {String(d.ideaPreview ?? d.topicPreview ?? '')}
         </Typography>
         <Stack direction="row" gap={1} flexWrap="wrap">
           <Chip size="small" label={`Tone: ${String(d.tone ?? '')}`} variant="outlined" />
-          <Chip size="small" label={`Style: ${String(d.contentStyle ?? '')}`} variant="outlined" />
           <Chip size="small" label={`Length: ${String(d.length ?? '')}`} variant="outlined" />
+          {audienceTags.map((tag) => (
+            <Chip key={tag} size="small" label={tag} variant="outlined" color="primary" />
+          ))}
         </Stack>
       </Stack>
     );
@@ -149,9 +154,28 @@ export type TextPostAgentPipelineViewProps = {
   workspaceId: string;
   payload: TextPostGenerationPayload;
   onBack: () => void;
+  /** Hides app chrome via parent; uses full viewport height for panels. */
+  fullscreen?: boolean;
+  /** Fires when streaming finishes successfully — for refreshing persisted history lists. */
+  onPipelineComplete?: (info: {
+    runId: string;
+    final: Extract<PostGenerationStreamEvent, { type: 'done' }>['final'];
+    validation: Extract<PostGenerationStreamEvent, { type: 'done' }>['validation'];
+  }) => void;
 };
 
-export function TextPostAgentPipelineView({ workspaceId, payload, onBack }: TextPostAgentPipelineViewProps) {
+export function TextPostAgentPipelineView({
+  workspaceId,
+  payload,
+  onBack,
+  fullscreen = false,
+  onPipelineComplete,
+}: TextPostAgentPipelineViewProps) {
+  const theme = useTheme();
+  const onPipelineCompleteRef = React.useRef(onPipelineComplete);
+  React.useEffect(() => {
+    onPipelineCompleteRef.current = onPipelineComplete;
+  }, [onPipelineComplete]);
   const abortRef = React.useRef<AbortController | null>(null);
   const activityScrollRef = React.useRef<HTMLDivElement | null>(null);
   const postTextareaRef = React.useRef<HTMLTextAreaElement | null>(null);
@@ -202,7 +226,7 @@ export function TextPostAgentPipelineView({ workspaceId, payload, onBack }: Text
               return;
             }
             if (evt.type === 'post_text_preview') {
-              setLivePostText(evt.text);
+              setLivePostText(markdownEmphasisToLinkedInUnicode(evt.text));
               return;
             }
             if (evt.type === 'step') {
@@ -228,9 +252,14 @@ export function TextPostAgentPipelineView({ workspaceId, payload, onBack }: Text
             }
             if (evt.type === 'done') {
               setDone(evt);
-              setLivePostText(evt.final.postText);
+              setLivePostText(markdownEmphasisToLinkedInUnicode(evt.final.postText));
               STEPS.forEach((s) => mark(s.id, 'complete'));
               emitToast('Your Post Is Ready.', 'success');
+              onPipelineCompleteRef.current?.({
+                runId: evt.runId,
+                final: evt.final,
+                validation: evt.validation,
+              });
               return;
             }
             if (evt.type === 'error') {
@@ -284,40 +313,48 @@ export function TextPostAgentPipelineView({ workspaceId, payload, onBack }: Text
     el.scrollTop = el.scrollHeight;
   }, [postBody]);
 
+  const rootSx = fullscreen
+    ? {
+        flex: 1,
+        minHeight: 0,
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column' as const,
+        overflow: 'hidden',
+        /** Editor preview is edge-to-edge; pipeline run keeps padding */
+        p: done ? 0 : { xs: 2, sm: 3 },
+      }
+    : undefined;
+
+  const panelMaxHeight = fullscreen ? '100%' : { md: 'min(70vh, 720px)' };
+
   if (done) {
     return (
-      <Box>
-        <Stack direction="row" alignItems="center" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
-          <IconButton onClick={onBack} aria-label="Back To Form" edge="start" size="small">
-            <ArrowBackIcon />
-          </IconButton>
-          <Typography variant="subtitle1" fontWeight={700} sx={{ flex: 1, minWidth: 160 }}>
-            LinkedIn Post Generation
-          </Typography>
-          {runId ? <Chip size="small" label={`Run ${runId.slice(0, 8)}…`} variant="outlined" color="primary" /> : null}
-          <Button variant="outlined" size="small" onClick={onBack}>
-            Back To Edit
-          </Button>
-        </Stack>
-
+      <Box sx={rootSx}>
         {streamError ? (
-          <Alert severity="error" sx={{ mb: 2 }} onClose={() => setStreamError(null)}>
+          <Alert severity="error" sx={{ m: 2, flexShrink: 0 }} onClose={() => setStreamError(null)}>
             {streamError}
           </Alert>
         ) : null}
-
-        <TextPostEditorPreviewView
-          initialPostText={done.final.postText}
-          validation={done.validation}
-          onBackToInputs={onBack}
-        />
+        <Box sx={{ flex: 1,
+          // border:"2px solid green",
+          minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+          <TextPostEditorPreviewView
+            workspaceId={workspaceId}
+            runId={done.runId}
+            initialQualityReview={null}
+            initialPostText={done.final.postText}
+            validation={done.validation}
+            onBackToInputs={onBack}
+          />
+        </Box>
       </Box>
     );
   }
 
   return (
-    <Box>
-      <Stack direction="row" alignItems="center" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
+    <Box sx={rootSx}>
+      <Stack direction="row" alignItems="center" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mb: 2, flexShrink: 0 }}>
         <IconButton onClick={onBack} aria-label="Back To Form" edge="start" size="small">
           <ArrowBackIcon />
         </IconButton>
@@ -340,28 +377,35 @@ export function TextPostAgentPipelineView({ workspaceId, payload, onBack }: Text
         direction={{ xs: 'column', md: 'row' }}
         spacing={3}
         alignItems="stretch"
-        sx={{ minHeight: 360 }}
+        sx={{
+          flex: fullscreen ? 1 : undefined,
+          minHeight: fullscreen ? 0 : 360,
+          overflow: fullscreen ? 'hidden' : undefined,
+        }}
       >
         <Box
           sx={{
             flex: 1,
             minWidth: 0,
+            minHeight: 0,
             borderRadius: 2,
             border: 1,
             borderColor: 'divider',
             p: 2,
             display: 'flex',
             flexDirection: 'column',
-            maxHeight: { md: 'min(70vh, 720px)' },
+            maxHeight: panelMaxHeight,
           }}
         >
           <Typography variant="overline" color="text.secondary" sx={{ letterSpacing: 0.08, mb: 1.5 }}>
             Generated Post
           </Typography>
           {showPostShimmer ? (
-            <Typography variant="body2" sx={{ mb: 1 }}>
-              <AiShimmerText active>Your Post Will Appear Here As The Writer Streams It…</AiShimmerText>
-            </Typography>
+            <Box sx={{ mb: 1 }}>
+              <Shimmer as="span" className="text-[0.875rem] leading-relaxed font-[inherit]" duration={2.2}>
+                Your Post Will Appear Here As The Writer Streams It…
+              </Shimmer>
+            </Box>
           ) : null}
           <TextField
             multiline
@@ -406,7 +450,8 @@ export function TextPostAgentPipelineView({ workspaceId, payload, onBack }: Text
                 theme.palette.mode === 'dark'
                   ? alpha(theme.palette.primary.main, 0.1)
                   : alpha(theme.palette.primary.main, 0.06),
-              maxHeight: { md: 'min(70vh, 720px)' },
+              maxHeight: panelMaxHeight,
+              minHeight: 0,
               display: 'flex',
               flexDirection: 'column',
               overflow: 'hidden',
@@ -451,7 +496,11 @@ export function TextPostAgentPipelineView({ workspaceId, payload, onBack }: Text
                       }}
                     >
                       {isActive ? (
-                        <CircularProgress size={28} thickness={4} color="primary" aria-label="Loading" />
+                        <Loader
+                          size={28}
+                          style={{ color: theme.palette.primary.main }}
+                          aria-label={`${def.title} is working`}
+                        />
                       ) : complete ? (
                         <CheckCircleIcon sx={{ fontSize: 32, color: 'primary.main' }} />
                       ) : errored ? (
@@ -474,8 +523,18 @@ export function TextPostAgentPipelineView({ workspaceId, payload, onBack }: Text
                       <Typography variant="caption" color="text.secondary">
                         {def.subtitle}
                       </Typography>
-                      <Typography variant="caption" sx={{ color: 'primary.light', fontWeight: 600 }}>
-                        {statusLine}
+                      <Typography
+                        variant="caption"
+                        component="div"
+                        sx={{ color: 'primary.light', fontWeight: 600, lineHeight: 1.35 }}
+                      >
+                        {isActive ? (
+                          <Shimmer as="span" className="text-[0.75rem] font-[inherit]" duration={2}>
+                            {statusLine}
+                          </Shimmer>
+                        ) : (
+                          statusLine
+                        )}
                       </Typography>
                     </Stack>
                   </Stack>
@@ -500,9 +559,11 @@ export function TextPostAgentPipelineView({ workspaceId, payload, onBack }: Text
                   </Box>
                 ))}
                 {shimmerLabel ? (
-                  <Typography variant="body2" sx={{ pt: 0.5 }}>
-                    <AiShimmerText active>{shimmerLabel}</AiShimmerText>
-                  </Typography>
+                  <Box sx={{ pt: 0.5 }}>
+                    <Shimmer as="span" className="text-[0.875rem] font-[inherit]" duration={2.2}>
+                      {shimmerLabel}
+                    </Shimmer>
+                  </Box>
                 ) : null}
               </Stack>
             </Box>

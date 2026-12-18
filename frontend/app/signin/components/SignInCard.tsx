@@ -101,7 +101,7 @@ export default function SignInCard() {
 
   const handleSocialLogin = (provider: 'google' | 'linkedin') => {
     const qs = searchParams.toString();
-    const base = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'}/auth/${provider}`;
+    const base = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5500/api'}/auth/${provider}`;
     window.location.href = qs ? `${base}?${qs}` : base;
   };
 

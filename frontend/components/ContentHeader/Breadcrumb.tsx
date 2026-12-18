@@ -46,8 +46,10 @@ export const Breadcrumb: React.FC<BreadcrumbProps> = ({ items, onItemClick }) =>
       separator={<NavigateNextIcon fontSize="small" sx={{ color: theme.palette.text.secondary }} />}
       aria-label="breadcrumb"
       sx={{
+        py: 0,
         '& .MuiBreadcrumbs-ol': {
           flexWrap: 'nowrap',
+          alignItems: 'center',
         },
         '& .MuiBreadcrumbs-li': {
           maxWidth: '200px',

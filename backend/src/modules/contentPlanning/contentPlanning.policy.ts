@@ -1,14 +1,8 @@
 import { config } from "../../shared/config";
 
 export type PlanningStage =
-  | "supervisor"
-  | "clarifier"
-  | "insight"
-  | "strategy"
-  | "planner"
-  | "critic"
-  | "reflection"
-  | "finalizer";
+  | "planner_orchestrator"
+  | "finalizer_guard";
 
 export type PlanningToolName =
   | "buildEvidenceDigestTool"
@@ -21,16 +15,13 @@ export type PlanningToolName =
   | "summarizeSourceTool"
   | "extractStructuredFactsTool"
   | "listKnowledgeSourcesTool"
-  | "findCoverageGapsTool";
-
-export type PlanningAgentName =
-  | "clarifier"
-  | "insightExtractor"
-  | "strategy"
-  | "planner"
-  | "critic"
-  | "reflection"
-  | "finalizer";
+  | "findCoverageGapsTool"
+  | "getIntakeNotesTool"
+  | "readDocumentTool"
+  | "readDocumentSectionsTool"
+  | "getDocumentStatsTool"
+  | "listDocumentPagesTool"
+  | "finalizePlanFallbackTool";
 
 export const ALL_PLANNING_TOOL_NAMES: PlanningToolName[] = [
   "buildEvidenceDigestTool",
@@ -44,21 +35,16 @@ export const ALL_PLANNING_TOOL_NAMES: PlanningToolName[] = [
   "extractStructuredFactsTool",
   "listKnowledgeSourcesTool",
   "findCoverageGapsTool",
-];
-
-export const ALL_PLANNING_AGENT_NAMES: PlanningAgentName[] = [
-  "clarifier",
-  "insightExtractor",
-  "strategy",
-  "planner",
-  "critic",
-  "reflection",
-  "finalizer",
+  "getIntakeNotesTool",
+  "readDocumentTool",
+  "readDocumentSectionsTool",
+  "getDocumentStatsTool",
+  "listDocumentPagesTool",
+  "finalizePlanFallbackTool",
 ];
 
 export type StagePolicy = {
   allowedTools: PlanningToolName[];
-  allowedAgents: PlanningAgentName[];
   maxToolCalls: number;
 };
 
@@ -73,17 +59,7 @@ export type ResolvedExecutionPolicy = {
 };
 
 const DEFAULT_STAGE_POLICY: Record<PlanningStage, StagePolicy> = {
-  supervisor: {
-    allowedTools: [],
-    allowedAgents: ["clarifier", "insightExtractor", "strategy", "planner", "critic", "reflection", "finalizer"],
-    maxToolCalls: 0,
-  },
-  clarifier: {
-    allowedTools: ["buildEvidenceDigestTool", "queryPlanKnowledgeTool", "getDocumentByIdTool", "getChunkContextTool", "listKnowledgeSourcesTool"],
-    allowedAgents: [],
-    maxToolCalls: 4,
-  },
-  insight: {
+  planner_orchestrator: {
     allowedTools: [
       "buildEvidenceDigestTool",
       "queryPlanKnowledgeTool",
@@ -92,53 +68,26 @@ const DEFAULT_STAGE_POLICY: Record<PlanningStage, StagePolicy> = {
       "summarizeSourceTool",
       "extractStructuredFactsTool",
       "listKnowledgeSourcesTool",
-    ],
-    allowedAgents: [],
-    maxToolCalls: 6,
-  },
-  strategy: {
-    allowedTools: [
-      "buildEvidenceDigestTool",
-      "queryPlanKnowledgeTool",
-      "summarizeSourceTool",
-      "extractStructuredFactsTool",
       "findCoverageGapsTool",
-      "listKnowledgeSourcesTool",
+      "scorePlanQualityTool",
+      "enforceUniquenessTool",
+      "enforceCitationCoverageTool",
+      "getIntakeNotesTool",
+      "readDocumentTool",
+      "readDocumentSectionsTool",
+      "getDocumentStatsTool",
+      "listDocumentPagesTool",
+      "finalizePlanFallbackTool",
     ],
-    allowedAgents: [],
-    maxToolCalls: 6,
+    maxToolCalls: 24,
   },
-  planner: {
-    allowedTools: [
-      "queryPlanKnowledgeTool",
-      "getChunkContextTool",
-      "summarizeSourceTool",
-      "extractStructuredFactsTool",
-      "findCoverageGapsTool",
-    ],
-    allowedAgents: [],
-    maxToolCalls: 5,
-  },
-  critic: {
-    allowedTools: ["queryPlanKnowledgeTool", "getChunkContextTool", "findCoverageGapsTool"],
-    allowedAgents: [],
-    maxToolCalls: 4,
-  },
-  reflection: {
-    allowedTools: ["scorePlanQualityTool", "findCoverageGapsTool", "listKnowledgeSourcesTool"],
-    allowedAgents: [],
-    maxToolCalls: 3,
-  },
-  finalizer: {
+  finalizer_guard: {
     allowedTools: [
       "enforceUniquenessTool",
       "enforceCitationCoverageTool",
       "scorePlanQualityTool",
-      "queryPlanKnowledgeTool",
-      "findCoverageGapsTool",
     ],
-    allowedAgents: [],
-    maxToolCalls: 3,
+    maxToolCalls: 6,
   },
 };
 
@@ -161,7 +110,6 @@ export function assertActionAllowed(params: {
   policy: ResolvedExecutionPolicy;
   stage: PlanningStage;
   toolName?: string;
-  agentName?: string;
 }) {
   const stagePolicy = params.policy.stagePolicies[params.stage];
   if (!stagePolicy) {
@@ -169,8 +117,5 @@ export function assertActionAllowed(params: {
   }
   if (params.toolName && !stagePolicy.allowedTools.includes(params.toolName as PlanningToolName)) {
     throw new Error(`Tool not allowed for stage ${params.stage}: ${params.toolName}`);
-  }
-  if (params.agentName && !stagePolicy.allowedAgents.includes(params.agentName as PlanningAgentName)) {
-    throw new Error(`Agent not allowed for stage ${params.stage}: ${params.agentName}`);
   }
 }

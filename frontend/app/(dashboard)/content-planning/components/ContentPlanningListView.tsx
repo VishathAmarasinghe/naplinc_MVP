@@ -11,6 +11,7 @@ import WorkspacePremiumRoundedIcon from '@mui/icons-material/WorkspacePremiumRou
 import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded';
 import FiberManualRecordRoundedIcon from '@mui/icons-material/FiberManualRecordRounded';
 import {
+  Alert,
   alpha,
   Box,
   Button,
@@ -18,11 +19,17 @@ import {
   CardActionArea,
   CardContent,
   Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Divider,
   FormControl,
   IconButton,
   InputAdornment,
   InputLabel,
+  LinearProgress,
+  Menu,
   MenuItem,
   Popover,
   Select,
@@ -32,8 +39,12 @@ import {
   Typography,
 } from '@mui/material';
 import { useRouter } from 'next/navigation';
-import { mockContentPlans } from '../mockData';
-import { ContentPlan, CreateContentPlanPayload } from '../types';
+import { useAppSelector } from '@/store/hooks';
+import { deleteContentPlan, listContentPlans } from '@/services/contentPlanningApi';
+
+import { stashContentPlanForRoute } from '../contentPlanSession';
+import { mapApiContentPlanListRow } from '../planApiMappers';
+import { ContentPlan } from '../types';
 import { PlanNewSeriesDialogV2 } from './PlanNewSeriesDialogV2';
 
 function monthLabel(date: string): string {
@@ -42,12 +53,45 @@ function monthLabel(date: string): string {
 
 export function ContentPlanningListView() {
   const router = useRouter();
-  const [plans, setPlans] = React.useState<ContentPlan[]>(mockContentPlans);
+  const authUser = useAppSelector((s) => s.auth.user) as { activeWorkspaceId?: string | null } | null | undefined;
+  const workspaceId = authUser?.activeWorkspaceId ?? null;
+
+  const [plans, setPlans] = React.useState<ContentPlan[]>([]);
+  const [listLoading, setListLoading] = React.useState(false);
+  const [listError, setListError] = React.useState<string | null>(null);
   const [searchQuery, setSearchQuery] = React.useState('');
   const [selectedMonth, setSelectedMonth] = React.useState('all');
   const [selectedStatus, setSelectedStatus] = React.useState('all');
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [filterAnchorEl, setFilterAnchorEl] = React.useState<HTMLElement | null>(null);
+  const [planMenuAnchorEl, setPlanMenuAnchorEl] = React.useState<HTMLElement | null>(null);
+  const [menuPlanId, setMenuPlanId] = React.useState<string | null>(null);
+  const [deletingPlanId, setDeletingPlanId] = React.useState<string | null>(null);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = React.useState(false);
+  const [deleteConfirmPlanId, setDeleteConfirmPlanId] = React.useState<string | null>(null);
+
+  const loadPlans = React.useCallback(async () => {
+    if (!workspaceId) {
+      setPlans([]);
+      return;
+    }
+    setListLoading(true);
+    setListError(null);
+    try {
+      const res = await listContentPlans(workspaceId, { limit: 50 });
+      setPlans(res.items.map((row) => mapApiContentPlanListRow(row)));
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'Failed to load plans';
+      setListError(msg);
+      setPlans([]);
+    } finally {
+      setListLoading(false);
+    }
+  }, [workspaceId]);
+
+  React.useEffect(() => {
+    void loadPlans();
+  }, [loadPlans]);
 
   const months = React.useMemo(
     () => ['all', ...new Set(plans.map((plan) => monthLabel(plan.createdAt)))],
@@ -75,34 +119,62 @@ export function ContentPlanningListView() {
     [filteredPlans]
   );
 
-  const handleCreatePlan = (payload: CreateContentPlanPayload) => {
-    const generatedId = `plan-${Date.now()}`;
-    const generatedPlan: ContentPlan = {
-      id: generatedId,
-      topic: payload.topic,
-      goal: payload.goal,
-      postCount: payload.postCount,
-      status: 'draft',
-      createdAt: new Date().toISOString(),
-      audiences: payload.audiences,
-      audienceNotes: payload.audienceNotes,
-      insight: 'Generated from your latest brief. You can now refine each post item before production.',
-      items: Array.from({ length: payload.postCount }).map((_, index) => ({
-        id: `${generatedId}-item-${index + 1}`,
-        dayLabel: `Day ${index + 1}`,
-        title: `Post Idea ${index + 1}: ${payload.topic}`,
-        type: 'text',
-        description: 'Draft placeholder generated in frontend mode. Backend generation will replace this.',
-        status: 'idea',
-      })),
-    };
-    setPlans((prev) => [generatedPlan, ...prev]);
+  const hasActiveFilters =
+    Boolean(searchQuery.trim()) || selectedMonth !== 'all' || selectedStatus !== 'all';
+
+  const handlePlanReady = (plan: ContentPlan) => {
     setDialogOpen(false);
-    router.push(`/content-planning/${generatedId}`);
+    stashContentPlanForRoute(plan);
+    void loadPlans();
+    router.push(`/content-planning/${plan.id}`);
+  };
+
+  const closePlanMenu = () => {
+    setPlanMenuAnchorEl(null);
+    setMenuPlanId(null);
+  };
+
+  const openDeleteConfirm = () => {
+    if (!menuPlanId) return;
+    setDeleteConfirmPlanId(menuPlanId);
+    setDeleteConfirmOpen(true);
+    closePlanMenu();
+  };
+
+  const closeDeleteConfirm = () => {
+    setDeleteConfirmOpen(false);
+    setDeleteConfirmPlanId(null);
+  };
+
+  const confirmDeletePlan = async () => {
+    if (!workspaceId || !deleteConfirmPlanId) return;
+    const planId = deleteConfirmPlanId;
+    setDeletingPlanId(planId);
+    try {
+      await deleteContentPlan(workspaceId, planId);
+      setPlans((prev) => prev.filter((p) => p.id !== planId));
+      closeDeleteConfirm();
+    } catch (e) {
+      setListError(e instanceof Error ? e.message : 'Failed to delete plan');
+    } finally {
+      setDeletingPlanId(null);
+    }
   };
 
   return (
     <Stack spacing={3}>
+      {!workspaceId ? (
+        <Alert severity="warning" variant="outlined">
+          Select a workspace to load and create content plans.
+        </Alert>
+      ) : null}
+      {listError ? (
+        <Alert severity="error" variant="outlined" onClose={() => setListError(null)}>
+          {listError}
+        </Alert>
+      ) : null}
+      {listLoading ? <LinearProgress /> : null}
+
       <Stack
         direction={{ xs: 'column', md: 'row' }}
         spacing={2}
@@ -182,6 +254,7 @@ export function ContentPlanningListView() {
               <MenuItem value="draft">Draft</MenuItem>
               <MenuItem value="in_progress">In Progress</MenuItem>
               <MenuItem value="completed">Completed</MenuItem>
+              <MenuItem value="archived">Archived</MenuItem>
             </Select>
           </FormControl>
           <Button
@@ -208,10 +281,12 @@ export function ContentPlanningListView() {
           }}
         >
           <Typography variant="h6" fontWeight={600}>
-            No plans match your filters
+            {hasActiveFilters ? 'No plans match your filters' : 'No content plans yet'}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1, mb: 2.5 }}>
-            Start a new content series to generate your first structured plan.
+            {hasActiveFilters
+              ? 'Try adjusting search or filters, or start a new series.'
+              : 'Create your first structured series. Completed runs save strategy and post details to your workspace.'}
           </Typography>
           <Button variant="contained" onClick={() => setDialogOpen(true)}>
             Plan Your First Series
@@ -259,7 +334,10 @@ export function ContentPlanningListView() {
                       }}
                     >
                       <CardActionArea
-                        onClick={() => router.push(`/content-planning/${plan.id}`)}
+                        onClick={() => {
+                          stashContentPlanForRoute(plan);
+                          router.push(`/content-planning/${plan.id}`);
+                        }}
                         sx={{ height: '100%', alignItems: 'stretch' }}
                       >
                         <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, height: '100%', p: 2.5 }}>
@@ -291,7 +369,12 @@ export function ContentPlanningListView() {
                               size="small"
                               className="plan-menu-btn"
                               sx={{ opacity: 0, transition: 'opacity 0.2s ease', color: 'text.secondary' }}
-                              onClick={(event) => event.stopPropagation()}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setPlanMenuAnchorEl(event.currentTarget);
+                                setMenuPlanId(plan.id);
+                              }}
+                              disabled={deletingPlanId === plan.id}
                             >
                               <MoreVertRoundedIcon fontSize="small" />
                             </IconButton>
@@ -339,7 +422,47 @@ export function ContentPlanningListView() {
         </Stack>
       )}
 
-      <PlanNewSeriesDialogV2 open={dialogOpen} onClose={() => setDialogOpen(false)} onGenerated={handleCreatePlan} />
+      <Menu
+        anchorEl={planMenuAnchorEl}
+        open={Boolean(planMenuAnchorEl)}
+        onClose={closePlanMenu}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <MenuItem onClick={openDeleteConfirm} sx={{ color: 'error.main' }}>
+          Delete
+        </MenuItem>
+      </Menu>
+
+      <Dialog open={deleteConfirmOpen} onClose={closeDeleteConfirm} fullWidth maxWidth="sm">
+        <DialogTitle>Delete this content plan?</DialogTitle>
+        <DialogContent>
+          <Stack spacing={1.25}>
+            <Typography variant="body2" color="text.primary">
+              All your data and documents related to this plan will be deleted. This cannot be undone.
+            </Typography>
+            {deleteConfirmPlanId ? (
+              <Typography variant="body2" color="text.secondary">
+                Plan: <strong>{plans.find((p) => p.id === deleteConfirmPlanId)?.topic ?? 'Untitled'}</strong>
+              </Typography>
+            ) : null}
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button variant="outlined" onClick={closeDeleteConfirm} disabled={Boolean(deletingPlanId)}>
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={() => void confirmDeletePlan()}
+            disabled={Boolean(deletingPlanId)}
+          >
+            {deletingPlanId ? 'Deleting…' : 'Delete plan'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <PlanNewSeriesDialogV2 open={dialogOpen} onClose={() => setDialogOpen(false)} onComplete={handlePlanReady} />
     </Stack>
   );
 }

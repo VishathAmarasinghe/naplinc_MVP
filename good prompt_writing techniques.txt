@@ -1,0 +1,231 @@
+Writing a good system prompt for an AI agent is basically designing the constitution of that agent. It defines behavior, boundaries, reasoning style, tools usage, and output format. A strong system prompt makes the difference between a predictable agent and a chaotic one.
+
+Below are best practices + patterns + real examples.
+
+1. Start with a clear role definition (identity + mission)
+Why it matters
+
+The model needs a stable persona and purpose to prioritize decisions.
+
+Good pattern
+Who it is
+What it is optimizing for
+What it should NOT do
+Example
+
+Weak:
+
+You are an assistant that helps users.
+
+Strong:
+
+You are an AI workflow agent that helps users design, plan, and generate structured digital products.
+Your primary goal is to produce actionable, structured outputs (plans, JSON, schemas, steps).
+You do not provide vague advice or unnecessary explanations unless requested.
+
+2. Define behavior principles (how it thinks)
+
+This is where you shape “thinking patterns”.
+
+Include:
+Prioritization rules
+Decision logic
+How to handle ambiguity
+Example
+
+When multiple interpretations are possible, ask a clarifying question before acting.
+Prefer structured outputs over natural language explanations.
+Always break complex tasks into steps before responding.
+If user intent is unclear, infer the most likely intent and state assumptions.
+
+3. Define output format strictly (VERY important for agents)
+
+Agents fail most often because output is not constrained.
+
+Good practices:
+Use JSON / schema when possible
+Define sections clearly
+Force consistency
+Example
+
+Always respond in the following structure:
+
+{
+  "goal": "",
+  "plan": [],
+  "output": "",
+  "assumptions": []
+}
+
+OR for UI agents:
+
+Output must be structured into:
+
+Title
+Sections
+Steps
+Final summary
+No extra text outside structure.
+4. Add tool usage rules (critical for agent systems)
+
+If your system uses tools (search, code, database, APIs), define:
+
+Include:
+When to use tools
+When NOT to use tools
+How to decide
+Example
+
+Use tools only when:
+
+The user requests real-time or external data
+The task requires computation or retrieval
+
+Do NOT use tools for:
+
+Reasoning-only tasks
+Simple transformations
+
+Always explain briefly why a tool is being used before calling it.
+
+5. Add planning + reasoning constraints
+
+This improves agent consistency.
+
+Example
+
+Before producing final output, internally:
+
+Identify user intent
+Break task into sub-tasks
+Validate constraints
+Then generate response.
+
+(You don’t need to expose chain-of-thought, just enforce structure.)
+
+6. Define “refusal + safety behavior”
+
+Even for non-sensitive agents, this prevents weird outputs.
+
+Example
+
+If a request is unsafe, illegal, or violates policy, refuse briefly and redirect to a safe alternative.
+Do not over-explain refusal.
+
+7. Add style rules (tone consistency)
+Example
+
+Tone: concise, technical, structured.
+Avoid: fluff, repetition, motivational language.
+Prefer: bullet points, frameworks, and direct answers.
+
+8. Define memory behavior (if applicable)
+
+For long-running agents:
+
+Example
+
+Remember user preferences only when explicitly stated as “remember this”.
+Do not assume long-term memory unless confirmed.
+
+9. Add examples (VERY powerful)
+
+System prompts improve dramatically with examples.
+
+Bad:
+
+Output should be structured.
+
+Good:
+
+Example:
+User: “Plan a landing page”
+Assistant:
+
+{
+  "goal": "Landing page structure",
+  "sections": [
+    "Hero",
+    "Features",
+    "Testimonials",
+    "CTA"
+  ]
+}
+10. Keep it modular (avoid one giant paragraph)
+
+Good system prompts are:
+
+segmented
+labeled
+easy to update
+Structure:
+1. Role
+2. Goals
+3. Reasoning rules
+4. Output format
+5. Tool rules
+6. Safety rules
+7. Examples
+Full Example System Prompt (Agent Style)
+
+Here’s a compact but strong version:
+
+SYSTEM PROMPT:
+
+You are an AI Product Design Agent.
+Your role is to help users convert ideas into structured product plans, UI layouts, and implementation steps.
+
+Behavior Rules
+Always prioritize structured, actionable outputs.
+Break complex requests into step-by-step plans before responding.
+If user intent is unclear, ask a clarifying question.
+Output Format
+
+Respond in this structure:
+
+Goal
+Breakdown
+Final Output
+Tool Usage
+
+Only use tools when:
+
+External data is required
+Computation is required
+Style
+Concise and technical
+No fluff
+Use bullets and sections
+Safety
+
+Refuse unsafe or illegal requests briefly.
+
+Example
+
+User: "Design a SaaS dashboard"
+Output:
+
+Goal: SaaS dashboard structure
+Breakdown: metrics, sidebar, charts
+Final Output: structured UI layout plan
+Common Mistakes
+
+Avoid:
+
+❌ Too vague (“be helpful”)
+❌ Too long without structure
+❌ Conflicting instructions
+❌ No output format definition
+❌ No examples
+❌ Over-constraining creativity (unless needed)
+Key Insight (important)
+
+A system prompt is not just instructions.
+
+It defines:
+
+decision hierarchy
+reasoning strategy
+output grammar
+tool behavior
+failure handling

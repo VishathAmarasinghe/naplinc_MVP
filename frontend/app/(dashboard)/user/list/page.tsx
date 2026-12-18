@@ -21,6 +21,8 @@ import { ContentHeader } from '@/components/ContentHeader';
 import { sampleMenuData } from '@/components/Sidebar/sampleData';
 import { usePathname } from 'next/navigation';
 import { getActiveIdsFromPath } from '@/utils/routing';
+import { DashboardPageBox } from '@/components/layout/DashboardPageBox';
+import { dashboardContentBelowHeaderSx } from '@/constants/layout';
 
 export default function UserListPage() {
   const router = useRouter();
@@ -59,13 +61,7 @@ export default function UserListPage() {
 
   return (
     <LayoutWrapper>
-      <Box
-        sx={{
-          flexGrow: 1,
-          p: 3,
-          overflow: 'auto',
-        }}
-      >
+      <DashboardPageBox>
         <ContentHeader
           sections={sampleMenuData}
           activeItemId={activeItemId}
@@ -76,6 +72,7 @@ export default function UserListPage() {
 
         <Box
           sx={{
+            ...dashboardContentBelowHeaderSx,
             backgroundColor: 'background.paper',
             borderRadius: 2,
             p: 3,
@@ -154,7 +151,7 @@ export default function UserListPage() {
             </Box>
           )}
         </Box>
-      </Box>
+      </DashboardPageBox>
     </LayoutWrapper>
   );
 }

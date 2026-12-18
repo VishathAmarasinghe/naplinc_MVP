@@ -6,6 +6,8 @@ import { sampleMenuData } from '@/components/Sidebar/sampleData';
 import { usePathname } from 'next/navigation';
 import { getActiveIdsFromPath } from '@/utils/routing';
 import LayoutWrapper from '../layout-wrapper';
+import { DashboardPageBox } from '@/components/layout/DashboardPageBox';
+import { dashboardContentBelowHeaderSx } from '@/constants/layout';
 
 export default function AppPage() {
   const pathname = usePathname();
@@ -16,13 +18,7 @@ export default function AppPage() {
 
   return (
     <LayoutWrapper>
-      <Box
-        sx={{
-          flexGrow: 1,
-          p: 3,
-          overflow: 'auto',
-        }}
-      >
+      <DashboardPageBox>
         <ContentHeader
           sections={sampleMenuData}
           activeItemId={activeItemId}
@@ -32,6 +28,7 @@ export default function AppPage() {
         />
         <Box
           sx={{
+            ...dashboardContentBelowHeaderSx,
             backgroundColor: 'background.paper',
             borderRadius: 2,
             p: 3,
@@ -42,7 +39,7 @@ export default function AppPage() {
           <p>This is the App page content.</p>
           <p>Current Path: {pathname}</p>
         </Box>
-      </Box>
+      </DashboardPageBox>
     </LayoutWrapper>
   );
 }

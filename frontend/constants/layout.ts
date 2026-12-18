@@ -1,11 +1,18 @@
+import type { Theme } from '@mui/material/styles';
+
 /**
  * Layout constants for the dashboard template
  * Centralized configuration for sidebar and topbar dimensions
  */
 
+/** Stacking order for the repurpose session history drawer (above fixed topbar). */
+export function contentRepurposeHistoryDrawerZIndex(theme: Theme): number {
+  return theme.zIndex.modal;
+}
+
 export const SIDEBAR_WIDTHS = {
   /** Width of the sidebar when expanded (in pixels) */
-  EXPANDED: 240,
+  EXPANDED: 220,
   /** Width of the sidebar when collapsed (in pixels) */
   COLLAPSED: 72,
 } as const;
@@ -13,6 +20,34 @@ export const SIDEBAR_WIDTHS = {
 export const TOPBAR_HEIGHT = {
   /** Height of the topbar (in pixels) */
   DEFAULT: 56,
+} as const;
+
+/** Horizontal / bottom padding for dashboard pages with ContentHeader. */
+export const DASHBOARD_PAGE_PADDING_X = {
+  xs: 2,
+  sm: 2.5,
+  md: 3,
+} as const;
+
+/** Reduced top padding — space below the fixed topbar is already reserved by Toolbar. */
+export const DASHBOARD_PAGE_PADDING_TOP = {
+  xs: 1,
+  sm: 1.25,
+  md: 1.5,
+} as const;
+
+export const DASHBOARD_PAGE_PADDING_BOTTOM = DASHBOARD_PAGE_PADDING_X;
+
+/** Standard page shell padding (tighter top gap under topbar / breadcrumbs). */
+export const dashboardPagePaddingSx = {
+  pt: DASHBOARD_PAGE_PADDING_TOP,
+  px: DASHBOARD_PAGE_PADDING_X,
+  pb: DASHBOARD_PAGE_PADDING_BOTTOM,
+} as const;
+
+/** Gap between ContentHeader and main page content. */
+export const dashboardContentBelowHeaderSx = {
+  mt: 1,
 } as const;
 
 export const TOPBAR_DIMENSIONS = {

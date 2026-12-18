@@ -1,0 +1,249 @@
+@import "tailwindcss";
+@import "streamdown/styles.css";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/**
+ * Naplinc shell tokens — aligned with carousel_maker_frontend and frontend/app/globals.css.
+ * Theme switching uses next-themes `.dark` on <html> only (no prefers-color-scheme override).
+ */
+:root {
+  --background: 0 0% 97%;
+  --foreground: 235 18% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 235 18% 15%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 235 18% 15%;
+  --primary: 252 61% 55%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 240 5% 96%;
+  --secondary-foreground: 235 18% 15%;
+  --muted: 240 5% 96%;
+  --muted-foreground: 220 8% 44%;
+  --accent: 252 45% 96%;
+  --accent-foreground: 252 55% 32%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 230 12% 88%;
+  --input: 230 12% 88%;
+  --ring: 252 61% 55%;
+  --radius: 0.625rem;
+  --chart-1: 252 61% 55%;
+  --chart-2: 252 45% 70%;
+  --chart-3: 235 18% 35%;
+  --chart-4: 220 8% 44%;
+  --chart-5: 228 18% 20%;
+  --sidebar: 0 0% 100%;
+  --sidebar-foreground: 235 18% 15%;
+  --sidebar-primary: 252 61% 55%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 252 45% 96%;
+  --sidebar-accent-foreground: 252 55% 32%;
+  --sidebar-border: 230 12% 88%;
+  --sidebar-ring: 252 61% 55%;
+  /* Canvas workspace — same family as app shell (not a separate dark pit) */
+  --canvas-workspace: 0 0% 97%;
+  --canvas-workspace-pattern: 230 12% 88%;
+  /* LinkedIn artboard (always light surface for WYSIWYG) */
+  --infographic-bg: 0 0% 100%;
+  --infographic-fg: 235 18% 15%;
+  --infographic-muted: 220 8% 44%;
+  --infographic-section-bg: 252 45% 96%;
+  --infographic-section-border: 252 40% 88%;
+  --infographic-grid: 252 35% 82%;
+}
+
+.dark {
+  --background: 228 18% 13%;
+  --foreground: 0 0% 95%;
+  --card: 228 16% 16%;
+  --card-foreground: 0 0% 95%;
+  --popover: 228 16% 16%;
+  --popover-foreground: 0 0% 95%;
+  --primary: 255 79% 66%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 228 14% 20%;
+  --secondary-foreground: 0 0% 95%;
+  --muted: 228 14% 20%;
+  --muted-foreground: 220 10% 65%;
+  --accent: 255 35% 24%;
+  --accent-foreground: 255 85% 92%;
+  --destructive: 0 62% 50%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 228 14% 24%;
+  --input: 228 14% 24%;
+  --ring: 255 79% 66%;
+  --chart-1: 255 79% 66%;
+  --chart-2: 255 55% 75%;
+  --chart-3: 228 14% 35%;
+  --chart-4: 220 10% 55%;
+  --chart-5: 228 18% 22%;
+  --sidebar: 228 16% 16%;
+  --sidebar-foreground: 0 0% 95%;
+  --sidebar-primary: 255 79% 66%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 255 35% 24%;
+  --sidebar-accent-foreground: 255 85% 92%;
+  --sidebar-border: 228 14% 24%;
+  --sidebar-ring: 255 79% 66%;
+  --canvas-workspace: 228 18% 13%;
+  --canvas-workspace-pattern: 228 14% 22%;
+  /* Artboard stays light in dark app theme */
+  --infographic-bg: 0 0% 100%;
+  --infographic-fg: 235 18% 15%;
+  --infographic-muted: 220 8% 44%;
+  --infographic-section-bg: 252 45% 96%;
+  --infographic-section-border: 252 40% 88%;
+  --infographic-grid: 252 35% 82%;
+}
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* Themed workspace behind the artboard */
+.infographic-canvas-workspace {
+  background-color: hsl(var(--canvas-workspace));
+  background-image: radial-gradient(
+    hsl(var(--canvas-workspace-pattern)) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+}
+
+/* Artboard shell is transparent; canvas background comes from the layout theme */
+.infographic-artboard {
+  background: transparent;
+  color: hsl(var(--infographic-fg));
+  box-shadow:
+    0 0 0 1px hsl(var(--border)),
+    0 8px 30px -8px rgb(0 0 0 / 0.12);
+}
+
+.dark .infographic-artboard {
+  box-shadow:
+    0 0 0 1px hsl(228 14% 28%),
+    0 12px 40px -10px rgb(0 0 0 / 0.55);
+}
+
+.infographic-artboard .infographic-text {
+  color: hsl(var(--infographic-fg));
+}
+
+.infographic-artboard .infographic-text-muted {
+  color: hsl(var(--infographic-muted));
+}
+
+.infographic-artboard .infographic-section-debug {
+  border: 1px dashed hsl(var(--primary) / 0.45);
+  border-radius: 8px;
+  background: hsl(var(--primary) / 0.04);
+  pointer-events: none;
+}
+
+.infographic-artboard .infographic-grid-overlay {
+  background: none;
+  background-color: transparent;
+}
+
+/* Chat panel inherits app theme (do not force light tokens) */
+.naplinc-chatbot-surface {
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
+}
+
+.naplinc-chatbot-surface pre {
+  background: hsl(var(--muted));
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  overflow-x: auto;
+  color: hsl(var(--foreground));
+}
+
+.naplinc-chatbot-surface code {
+  background: hsl(var(--muted));
+  border-radius: 0.375rem;
+  padding: 0.08rem 0.28rem;
+  color: hsl(var(--foreground));
+}
+
+.naplinc-chatbot-surface pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.naplinc-chatbot-surface .is-user code {
+  background: color-mix(in oklab, hsl(var(--primary-foreground)) 22%, transparent);
+  color: hsl(var(--primary-foreground));
+}
+
+.naplinc-chatbot-surface pre code *,
+.naplinc-chatbot-surface pre span,
+.naplinc-chatbot-surface pre .token,
+.naplinc-chatbot-surface pre .hljs {
+  color: hsl(var(--foreground)) !important;
+}
+
+.naplinc-chatbot-surface .is-user pre {
+  background: color-mix(in oklab, hsl(var(--primary-foreground)) 14%, transparent);
+  border-color: color-mix(in oklab, hsl(var(--primary-foreground)) 28%, transparent);
+  color: hsl(var(--primary-foreground));
+}
+
+.naplinc-chatbot-surface mark {
+  background: color-mix(in oklab, hsl(var(--primary)) 22%, transparent);
+  color: hsl(var(--foreground));
+}
+
+.naplinc-chatbot-surface .is-user mark {
+  background: color-mix(in oklab, hsl(var(--primary-foreground)) 26%, transparent);
+  color: hsl(var(--primary-foreground));
+}

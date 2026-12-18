@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: naplinc-infographics-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: infographics
+      POSTGRES_PASSWORD: infographics_password
+      POSTGRES_DB: naplinc_infographics
+    ports:
+      - "5434:5432"
+    volumes:
+      - infographics_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U infographics -d naplinc_infographics"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  infographics_postgres_data:

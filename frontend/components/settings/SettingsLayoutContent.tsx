@@ -6,6 +6,7 @@ import { useMemo } from 'react';
 import { getSettingsNavMeta } from './settingsNavConfig';
 import { SettingsBreadcrumb } from './SettingsBreadcrumb';
 import { SettingsSubNav } from './SettingsSubNav';
+import { dashboardPagePaddingSx } from '@/constants/layout';
 
 export function SettingsLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -19,7 +20,7 @@ export function SettingsLayoutContent({ children }: { children: React.ReactNode 
         minHeight: 0,
         display: 'flex',
         flexDirection: 'column',
-        p: 3,
+        ...dashboardPagePaddingSx,
         overflow: 'hidden',
       }}
     >

@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "title": "AI layout engines",
+    "canvasPreset": "linkedin_1_1"
+  },
+  "canvas": {
+    "widthPx": 1080,
+    "heightPx": 1080,
+    "safeArea": {
+      "top": 20,
+      "right": 20,
+      "bottom": 20,
+      "left": 20
+    },
+    "grid": {
+      "columns": 12,
+      "rows": 24,
+      "gutter": 24
+    }
+  },
+  "root": {
+    "id": "root",
+    "type": "stack",
+    "subgrid": { "columns": 12, "rows": 24 },
+    "children": [
+      {
+        "id": "hero",
+        "type": "section",
+        "sectionKey": "hero",
+        "grid": { "colStart": 1, "colSpan": 12, "rowStart": 1, "rowSpan": 14 },
+        "subgrid": { "columns": 12, "rows": 14 },
+        "children": [
+          {
+            "id": "hero-title",
+            "type": "component",
+            "grid": { "colStart": 1, "colSpan": 12, "rowStart": 2, "rowSpan": 4 },
+            "component": {
+              "kind": "text",
+              "role": "title",
+              "content": "AI layout engines",
+              "typography": {
+                "variant": "title",
+                "fontWeight": 800,
+                "textAlign": "center",
+                "textTransform": "capitalize"
+              }
+            }
+          },
+          {
+            "id": "hero-subtitle",
+            "type": "component",
+            "grid": { "colStart": 2, "colSpan": 10, "rowStart": 6, "rowSpan": 3 },
+            "component": {
+              "kind": "text",
+              "role": "subtitle",
+              "content": "Grid-sized type adjusts to each cell automatically",
+              "typography": {
+                "variant": "subtitle",
+                "italic": true,
+                "textAlign": "center"
+              }
+            }
+          },
+          {
+            "id": "hero-accent-dot",
+            "type": "component",
+            "grid": { "colStart": 11, "colSpan": 1, "rowStart": 2, "rowSpan": 2 },
+            "component": {
+              "kind": "shape",
+              "shape": {
+                "type": "circle",
+                "fill": {
+                  "variant": "gradient",
+                  "angle": 160,
+                  "stops": [
+                    { "offset": 0, "color": "#6366F1" },
+                    { "offset": 1, "color": "#A855F7" }
+                  ]
+                },
+                "depth": { "variant": "shadow", "elevation": 2 }
+              }
+            }
+          },
+          {
+            "id": "hero-stats",
+            "type": "section",
+            "sectionKey": "stats",
+            "grid": { "colStart": 1, "colSpan": 12, "rowStart": 10, "rowSpan": 4 },
+            "subgrid": { "columns": 12, "rows": 4 },
+            "children": [
+              {
+                "id": "stat-1",
+                "type": "card",
+                "grid": { "colStart": 1, "colSpan": 4, "rowStart": 1, "rowSpan": 4 },
+                "card": {
+                  "variant": "elevated",
+                  "semantic": "statistic",
+                  "layout": "vertical"
+                },
+                "children": [
+                  {
+                    "id": "stat-1-icon",
+                    "type": "component",
+                    "grid": { "colStart": 1, "colSpan": 4, "rowStart": 1, "rowSpan": 2 },
+                    "component": {
+                      "kind": "icon",
+                      "icon": {
+                        "prefix": "material-symbols",
+                        "name": "speed",
+                        "color": "#6366F1"
+                      }
+                    }
+                  },
+                  {
+                    "id": "stat-1-value",
+                    "type": "component",
+                    "grid": { "colStart": 1, "colSpan": 4, "rowStart": 3, "rowSpan": 1 },
+                    "component": {
+                      "kind": "text",
+                      "role": "stat",
+                      "content": "3×",
+                      "typography": {
+                        "variant": "stat",
+                        "bold": true,
+                        "textAlign": "center"
+                      }
+                    }
+                  },
+                  {
+                    "id": "stat-1-label",
+                    "type": "component",
+                    "grid": { "colStart": 1, "colSpan": 4, "rowStart": 4, "rowSpan": 1 },
+                    "component": {
+                      "kind": "text",
+                      "role": "label",
+                      "content": "Faster drafts",
+                      "typography": {
+                        "variant": "label",
+                        "textTransform": "uppercase",
+                        "textAlign": "center",
+                        "fontWeight": 500
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "stat-arrow-1-2",
+                "type": "component",
+                "grid": { "colStart": 4, "colSpan": 1, "rowStart": 3, "rowSpan": 1 },
+                "component": {
+                  "kind": "arrow",
+                  "arrow": {
+                    "direction": "right",
+                    "stroke": { "color": "#6366F1", "width": 3 },
+                    "head": "triangle"
+                  }
+                }
+              },
+              {
+                "id": "stat-2",
+                "type": "card",
+                "grid": { "colStart": 5, "colSpan": 4, "rowStart": 1, "rowSpan": 4 },
+                "card": {
+                  "variant": "gradient",
+                  "semantic": "statistic",
+                  "layout": "vertical"
+                },
+                "children": [
+                  {
+                    "id": "stat-2-icon",
+                    "type": "component",
+                    "grid": { "colStart": 1, "colSpan": 4, "rowStart": 1, "rowSpan": 2 },
+                    "component": {
+                      "kind": "icon",
+                      "icon": {
+                        "prefix": "material-symbols",
+                        "name": "grid-view",
+                        "color": "#6366F1"
+                      }
+                    }
+                  },
+                  {
+                    "id": "stat-2-value",
+                    "type": "component",
+                    "grid": { "colStart": 1, "colSpan": 4, "rowStart": 3, "rowSpan": 1 },
+                    "component": {
+                      "kind": "text",
+                      "role": "stat",
+                      "content": "12",
+                      "typography": {
+                        "variant": "stat",
+                        "textAlign": "center",
+                        "underline": true
+                      }
+                    }
+                  },
+                  {
+                    "id": "stat-2-label",
+                    "type": "component",
+                    "grid": { "colStart": 1, "colSpan": 4, "rowStart": 4, "rowSpan": 1 },
+                    "component": {
+                      "kind": "text",
+                      "role": "label",
+                      "content": "Grid columns",
+                      "typography": {
+                        "variant": "label",
+                        "textAlign": "center"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "stat-arrow-2-3",
+                "type": "component",
+                "grid": { "colStart": 8, "colSpan": 1, "rowStart": 3, "rowSpan": 1 },
+                "component": {
+                  "kind": "arrow",
+                  "arrow": {
+                    "direction": "right",
+                    "stroke": { "color": "#6366F1", "width": 3 },
+                    "head": "chevron"
+                  }
+                }
+              },
+              {
+                "id": "stat-3",
+                "type": "card",
+                "grid": { "colStart": 9, "colSpan": 4, "rowStart": 1, "rowSpan": 4 },
+                "card": {
+                  "variant": "outline",
+                  "semantic": "statistic",
+                  "layout": "vertical"
+                },
+                "children": [
+                  {
+                    "id": "stat-3-icon",
+                    "type": "component",
+                    "grid": { "colStart": 1, "colSpan": 4, "rowStart": 1, "rowSpan": 2 },
+                    "component": {
+                      "kind": "icon",
+                      "icon": {
+                        "prefix": "material-symbols",
+                        "name": "verified",
+                        "color": "#6366F1"
+                      }
+                    }
+                  },
+                  {
+                    "id": "stat-3-value",
+                    "type": "component",
+                    "grid": { "colStart": 1, "colSpan": 4, "rowStart": 3, "rowSpan": 1 },
+                    "component": {
+                      "kind": "text",
+                      "role": "stat",
+                      "content": "24",
+                      "typography": {
+                        "variant": "stat",
+                        "textAlign": "center",
+                        "strikethrough": true
+                      }
+                    }
+                  },
+                  {
+                    "id": "stat-3-label",
+                    "type": "component",
+                    "grid": { "colStart": 1, "colSpan": 4, "rowStart": 4, "rowSpan": 1 },
+                    "component": {
+                      "kind": "text",
+                      "role": "label",
+                      "content": "Row tracks",
+                      "typography": {
+                        "variant": "label",
+                        "textAlign": "center",
+                        "highlighted": true
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "footer",
+        "type": "section",
+        "sectionKey": "footer",
+        "grid": { "colStart": 1, "colSpan": 12, "rowStart": 16, "rowSpan": 7 },
+        "subgrid": { "columns": 12, "rows": 7 },
+        "children": [
+          {
+            "id": "shape-demo-triangle",
+            "type": "component",
+            "grid": { "colStart": 1, "colSpan": 3, "rowStart": 1, "rowSpan": 4 },
+            "component": {
+              "kind": "shape",
+              "shape": {
+                "type": "triangle",
+                "fill": { "variant": "solid", "color": "#6366F1" },
+                "stroke": { "style": "solid", "color": "#4338CA", "width": 2 },
+                "depth": { "variant": "shadow", "elevation": 1 }
+              }
+            }
+          },
+          {
+            "id": "shape-demo-diamond",
+            "type": "component",
+            "grid": { "colStart": 4, "colSpan": 3, "rowStart": 1, "rowSpan": 4 },
+            "component": {
+              "kind": "shape",
+              "shape": {
+                "type": "diamond",
+                "fill": {
+                  "variant": "gradient",
+                  "angle": 45,
+                  "stops": [
+                    { "offset": 0, "color": "#818CF8" },
+                    { "offset": 1, "color": "#C084FC" }
+                  ]
+                },
+                "stroke": { "style": "dashed", "color": "#5B21B6", "width": 3 },
+                "depth": { "variant": "flat" }
+              }
+            }
+          },
+          {
+            "id": "shape-demo-hexagon",
+            "type": "component",
+            "grid": { "colStart": 7, "colSpan": 3, "rowStart": 1, "rowSpan": 4 },
+            "component": {
+              "kind": "shape",
+              "shape": {
+                "type": "hexagon",
+                "fill": { "variant": "solid", "color": "#10B981" },
+                "stroke": { "style": "dotted", "color": "#047857", "width": 3 }
+              }
+            }
+          },
+          {
+            "id": "shape-demo-star",
+            "type": "component",
+            "grid": { "colStart": 10, "colSpan": 3, "rowStart": 1, "rowSpan": 4 },
+            "component": {
+              "kind": "shape",
+              "shape": {
+                "type": "star",
+                "fill": { "variant": "solid", "color": "#F59E0B" },
+                "stroke": {
+                  "style": "glow",
+                  "color": "#D97706",
+                  "width": 2,
+                  "glowBlur": 6
+                },
+                "depth": { "variant": "elevated", "elevation": 3 }
+              }
+            }
+          },
+          {
+            "id": "shape-demo-double-card",
+            "type": "component",
+            "grid": { "colStart": 1, "colSpan": 12, "rowStart": 5, "rowSpan": 1 },
+            "component": {
+              "kind": "shape",
+              "shape": {
+                "type": "rectangle",
+                "fill": { "variant": "solid", "color": "#F8FAFC" },
+                "corners": { "radius": 12 },
+                "stroke": {
+                  "style": "double",
+                  "color": "#6366F1",
+                  "width": 4
+                }
+              }
+            }
+          },
+          {
+            "id": "connector-demo-line",
+            "type": "component",
+            "grid": { "colStart": 1, "colSpan": 5, "rowStart": 6, "rowSpan": 1 },
+            "component": {
+              "kind": "line",
+              "line": {
+                "direction": "horizontal",
+                "stroke": { "color": "#64748B", "width": 3 },
+                "dash": [8, 6]
+              }
+            }
+          },
+          {
+            "id": "connector-demo-arrow",
+            "type": "component",
+            "grid": { "colStart": 7, "colSpan": 5, "rowStart": 6, "rowSpan": 1 },
+            "component": {
+              "kind": "arrow",
+              "arrow": {
+                "direction": "right",
+                "stroke": { "color": "#4F46E5", "width": 4 },
+                "head": "triangle"
+              }
+            }
+          },
+          {
+            "id": "connector-demo-vertical",
+            "type": "component",
+            "grid": { "colStart": 11, "colSpan": 1, "rowStart": 1, "rowSpan": 4 },
+            "component": {
+              "kind": "line",
+              "line": {
+                "direction": "vertical",
+                "stroke": { "color": "#94A3B8", "width": 2 }
+              }
+            }
+          },
+          {
+            "id": "footer-cta",
+            "type": "component",
+            "grid": { "colStart": 2, "colSpan": 10, "rowStart": 7, "rowSpan": 1 },
+            "component": {
+              "kind": "text",
+              "role": "body",
+              "content": "Sections define space. Typography variants control weight, decoration, alignment, and transform — size follows the grid cell.",
+              "typography": {
+                "variant": "body",
+                "textAlign": "justified",
+                "fontWeight": 400
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

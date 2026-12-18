@@ -6,6 +6,8 @@ import { sampleMenuData } from '../components/Sidebar/sampleData';
 import { usePathname } from 'next/navigation';
 import { getActiveIdsFromPath } from '../utils/routing';
 import LayoutWrapper from './layout-wrapper';
+import { DashboardPageBox } from '@/components/layout/DashboardPageBox';
+import { dashboardContentBelowHeaderSx } from '@/constants/layout';
 
 export default function Home() {
   const pathname = usePathname();
@@ -18,14 +20,7 @@ export default function Home() {
 
   return (
     <LayoutWrapper>
-      <Box
-        sx={{
-          flexGrow: 1,
-          p: 3,
-          overflow: 'auto',
-        }}
-      >
-        {/* Content Header with Breadcrumb and Title */}
+      <DashboardPageBox>
         <ContentHeader
           sections={sampleMenuData}
           activeItemId={activeItemId}
@@ -37,6 +32,7 @@ export default function Home() {
         {/* Main Content Area */}
         <Box
           sx={{
+            ...dashboardContentBelowHeaderSx,
             backgroundColor: 'background.paper',
             borderRadius: 2,
             p: 3,
@@ -51,7 +47,7 @@ export default function Home() {
             Navigate using the sidebar menu to see routing in action.
           </p>
         </Box>
-      </Box>
+      </DashboardPageBox>
     </LayoutWrapper>
   );
 }

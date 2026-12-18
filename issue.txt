@@ -1,0 +1,142 @@
+Error invoking tool 'submit_post_plan' with kwargs {"posts":[{"title":"Transforming Sales and Lead Management with AI Automation","type":"TEXT","goal":"educate","target_pain_point":"Inefficient lead qualification processes that slow down sales.","angle":"AI can dynamically qualify leads and optimize outreach, moving beyond static CRM systems.","content_outline":["Introduction to AI's role in sales automation","Examples of AI-driven lead qualification processes"],"key_points":["AI can automatically qualify leads based on behavior and firmographics.","Dynamic outreach strategies can be implemented using AI."],"hook_variations":["Transforming Sales and Lead Management with AI Automation","How AI is Revolutionizing Lead Qualification"],"cta":"Learn how to implement AI in your sales processes today!","knowledge_used":["AI can transform how leads are handled: Automatically qualify leads based on behavior and firmographics."],"why_this_format":"Default narrative text post.","format_spec":{"text":{"writing_style":"Conversational and informative","line_pattern":"Short paragraphs with bullet points for clarity","formatting_rules":"Use bold for key terms and italics for examples."}},"design_spec":{"visual_style":{"style_type":"Modern SaaS","tone":"Professional and engaging","complexity":"Medium","spacing":"Generous whitespace for readability"},"layout_system":{"layout_type":"Single-column","alignment":"Left-aligned","spacing_rules":["~1.5x line spacing","~1.5x margin between paragraphs"],"content_flow":"Top-down"},"typography":{"heading":{"font_style":"Bold","size_ratio":"~2x body"},"body":{"font_style":"Regular","size_ratio":"1x"},"emphasis":{"style":"Italic","usage":"For examples and quotes"},"line_length":"~75 characters"},"color_system":{"palette_type":"Neutral with accent colors","primary":"#0073b1","secondary":"#f5f5f5","background":"#ffffff","text":"#333333","usage_rules":["Primary for headings and CTAs","Secondary for backgrounds and highlights"]},"components":{"cards":{"usage":"Highlight key points or case studies","style":"Minimalist with shadow effect","content/placement":"Centered with a small margin around"},"icons":{"usage":"Visual representation of key concepts","style":"Flat design","content/placement":"Next to relevant text"},"arrows":{"usage":"Indicate flow or direction in processes","style":"Simple line","content/placement":"Between steps in a process diagram"},"dividers":{"usage":"Separate sections clearly","style":"Solid line","content/placement":"Between paragraphs"}},"composition_rules":{"hierarchy":["Heading first","Key points next","Supporting details last"],"balance":"Even distribution of text and whitespace","focus":"One main idea per post","consistency":"Repeat visual patterns across posts."}}},{"title":"Enhancing Customer Support Efficiency through AI","type":"TEXT","goal":"educate","target_pain_point":"Long response times in customer support leading to dissatisfaction.","angle":"AI chatbots can reduce response times and improve customer satisfaction by automating common queries.","content_outline":["Introduction to AI in customer support","Benefits of using AI chatbots for common queries"],"key_points":["AI chatbots can handle common queries instantly.","Automated ticket routing improves response times."],"hook_variations":["Enhancing Customer Support Efficiency through AI","How AI Chatbots are Transforming Customer Support"],"cta":"Explore how AI can enhance your customer support today!","knowledge_used":["AI chatbots handle common queries instantly, leading to faster resolution times."],"why_this_format":"Default narrative text post.","format_spec":{"text":{"writing_style":"Conversational and informative","line_pattern":"Short paragraphs with bullet points for clarity","formatting_rules":"Use bold for key terms and italics for examples."}},"design_spec":{"visual_style":{"style_type":"Modern SaaS","tone":"Professional and engaging","complexity":"Medium","spacing":"Generous whitespace for readability"},"layout_system":{"layout_type":"Single-column","alignment":"Left-aligned","spacing_rules":["~1.5x line spacing","~1.5x margin between paragraphs"],"content_flow":"Top-down"},"typography":{"heading":{"font_style":"Bold","size_ratio":"~2x body"},"body":{"font_style":"Regular","size_ratio":"1x"},"emphasis":{"style":"Italic","usage":"For examples and quotes"},"line_length":"~75 characters"},"color_system":{"palette_type":"Neutral with accent colors","primary":"#0073b1","secondary":"#f5f5f5","background":"#ffffff","text":"#333333","usage_rules":["Primary for headings and CTAs","Secondary for backgrounds and highlights"]},"components":{"cards":{"usage":"Highlight key points or case studies","style":"Minimalist with shadow effect","content/placement":"Centered with a small margin around"},"icons":{"usage":"Visual representation of key concepts","style":"Flat design","content/placement":"Next to relevant text"},"arrows":{"usage":"Indicate flow or direction in processes","style":"Simple line","content/placement":"Between steps in a process diagram"},"dividers":{"usage":"Separate sections clearly","style":"Solid line","content/placement":"Between paragraphs"}},"composition_rules":{"hierarchy":["Heading first","Key points next","Supporting details last"],"balance":"Even distribution of text and whitespace","focus":"One main idea per post","consistency":"Repeat visual patterns across posts."}}},{"title":"Streamlining Customer Onboarding with Intelligent Workflows","type":"TEXT","goal":"educate","target_pain_point":"Static onboarding processes that fail to engage new users.","angle":"AI can personalize onboarding experiences, adapting in real-time to user behavior and improving retention.","content_outline":["Introduction to AI in onboarding","How AI can personalize user journeys"],"key_points":["AI can personalize onboarding flows based on user behavior.","Dynamic tutorials can improve user engagement."],"hook_variations":["Streamlining Customer Onboarding with Intelligent Workflows","How AI is Revolutionizing Customer Onboarding"],"cta":"Discover how to enhance your onboarding process with AI!","knowledge_used":["AI can streamline onboarding by personalizing flows based on user behavior."],"why_this_format":"Default narrative text post.","format_spec":{"text":{"writing_style":"Conversational and informative","line_pattern":"Short paragraphs with bullet points for clarity","formatting_rules":"Use bold for key terms and italics for examples."}},"design_spec":{"visual_style":{"style_type":"Modern SaaS","tone":"Professional and engaging","complexity":"Medium","spacing":"Generous whitespace for readability"},"layout_system":{"layout_type":"Single-column","alignment":"Left-aligned","spacing_rules":["~1.5x line spacing","~1.5x margin between paragraphs"],"content_flow":"Top-down"},"typography":{"heading":{"font_style":"Bold","size_ratio":"~2x body"},"body":{"font_style":"Regular","size_ratio":"1x"},"emphasis":{"style":"Italic","usage":"For examples and quotes"},"line_length":"~75 characters"},"color_system":{"palette_type":"Neutral with accent colors","primary":"#0073b1","secondary":"#f5f5f5","background":"#ffffff","text":"#333333","usage_rules":["Primary for headings and CTAs","Secondary for backgrounds and highlights"]},"components":{"cards":{"usage":"Highlight key points or case studies","style":"Minimalist with shadow effect","content/placement":"Centered with a small margin around"},"icons":{"usage":"Visual representation of key concepts","style":"Flat design","content/placement":"Next to relevant text"},"arrows":{"usage":"Indicate flow or direction in processes","style":"Simple line","content/placement":"Between steps in a process diagram"},"dividers":{"usage":"Separate sections clearly","style":"Solid line","content/placement":"Between paragraphs"}},"composition_rules":{"hierarchy":["Heading first","Key points next","Supporting details last"],"balance":"Even distribution of text and whitespace","focus":"One main idea per post","consistency":"Repeat visual patterns across posts."}}},{"title":"Optimizing Marketing Operations via AI-Driven Insights","type":"TEXT","goal":"educate","target_pain_point":"Manual marketing analysis that slows down decision-making.","angle":"AI can automate marketing workflows, providing real-time insights that enhance decision-making and campaign effectiveness.","content_outline":["Introduction to AI in marketing operations","Benefits of AI-driven insights for marketers"],"key_points":["AI can automate content generation and campaign optimization.","Real-time insights improve marketing effectiveness."],"hook_variations":["Optimizing Marketing Operations via AI-Driven Insights","How AI is Transforming Marketing Strategies"],"cta":"Learn how to leverage AI for your marketing operations!","knowledge_used":["AI can automate large portions of marketing workflows, providing actionable insights in real time."],"why_this_format":"Default narrative text post.","format_spec":{"text":{"writing_style":"Conversational and informative","line_pattern":"Short paragraphs with bullet points for clarity","formatting_rules":"Use bold for key terms and italics for examples."}},"design_spec":{"visual_style":{"style_type":"Modern SaaS","tone":"Professional and engaging","complexity":"Medium","spacing":"Generous whitespace for readability"},"layout_system":{"layout_type":"Single-column","alignment":"Left-aligned","spacing_rules":["~1.5x line spacing","~1.5x margin between paragraphs"],"content_flow":"Top-down"},"typography":{"heading":{"font_style":"Bold","size_ratio":"~2x body"},"body":{"font_style":"Regular","size_ratio":"1x"},"emphasis":{"style":"Italic","usage":"For examples and quotes"},"line_length":"~75 characters"},"color_system":{"palette_type":"Neutral with accent colors","primary":"#0073b1","secondary":"#f5f5f5","background":"#ffffff","text":"#333333","usage_rules":["Primary for headings and CTAs","Secondary for backgrounds and highlights"]},"components":{"cards":{"usage":"Highlight key points or case studies","style":"Minimalist with shadow effect","content/placement":"Centered with a small margin around"},"icons":{"usage":"Visual representation of key concepts","style":"Flat design","content/placement":"Next to relevant text"},"arrows":{"usage":"Indicate flow or direction in processes","style":"Simple line","content/placement":"Between steps in a process diagram"},"dividers":{"usage":"Separate sections clearly","style":"Solid line","content/placement":"Between paragraphs"}},"composition_rules":{"hierarchy":["Heading first","Key points next","Supporting details last"],"balance":"Even distribution of text and whitespace","focus":"One main idea per post","consistency":"Repeat visual patterns across posts."}}},{"title":"Addressing Common Pitfalls in AI Implementation for SaaS","type":"TEXT","goal":"educate","target_pain_point":"Founders often overlook critical factors in AI implementation, leading to wasted resources and ineffective systems.","angle":"Many founders overlook critical factors in AI implementation, leading to wasted resources and ineffective systems.","content_outline":["Introduction to common pitfalls in AI implementation","Strategies to avoid these pitfalls"],"key_points":["Over-automation can lead to loss of human touch.","Ignoring data quality can result in poor AI performance."],"hook_variations":["Addressing Common Pitfalls in AI Implementation for SaaS","Avoiding Mistakes in AI Integration"],"cta":"Discover best practices for successful AI implementation!","knowledge_used":["Common mistakes founders make include over-automation and ignoring data quality."],"why_this_format":"Default narrative text post.","format_spec":{"text":{"writing_style":"Conversational and informative","line_pattern":"Short paragraphs with bullet points for clarity","formatting_rules":"Use bold for key terms and italics for examples."}},"design_spec":{"visual_style":{"style_type":"Modern SaaS","tone":"Professional and engaging","complexity":"Medium","spacing":"Generous whitespace for readability"},"layout_system":{"layout_type":"Single-column","alignment":"Left-aligned","spacing_rules":["~1.5x line spacing","~1.5x margin between paragraphs"],"content_flow":"Top-down"},"typography":{"heading":{"font_style":"Bold","size_ratio":"~2x body"},"body":{"font_style":"Regular","size_ratio":"1x"},"emphasis":{"style":"Italic","usage":"For examples and quotes"},"line_length":"~75 characters"},"color_system":{"palette_type":"Neutral with accent colors","primary":"#0073b1","secondary":"#f5f5f5","background":"#ffffff","text":"#333333","usage_rules":["Primary for headings and CTAs","Secondary for backgrounds and highlights"]},"components":{"cards":{"usage":"Highlight key points or case studies","style":"Minimalist with shadow effect","content/placement":"Centered with a small margin around"},"icons":{"usage":"Visual representation of key concepts","style":"Flat design","content/placement":"Next to relevant text"},"arrows":{"usage":"Indicate flow or direction in processes","style":"Simple line","content/placement":"Between steps in a process diagram"},"dividers":{"usage":"Separate sections clearly","style":"Solid line","content/placement":"Between paragraphs"}},"composition_rules":{"hierarchy":["Heading first","Key points next","Supporting details last"],"balance":"Even distribution of text and whitespace","focus":"One main idea per post","consistency":"Repeat visual patterns across posts."}}}]} with error: Error: Received tool input did not match expected schema
+✖ Required
+→ at posts[0].pillar
+✖ Required
+→ at posts[0].narrative_phase
+✖ Required
+→ at posts[0].hook
+✖ Required
+→ at posts[0].supporting_ideas
+✖ Required
+→ at posts[1].pillar
+✖ Required
+→ at posts[1].narrative_phase
+✖ Required
+→ at posts[1].hook
+✖ Required
+→ at posts[1].supporting_ideas
+✖ Required
+→ at posts[2].pillar
+✖ Required
+→ at posts[2].narrative_phase
+✖ Required
+→ at posts[2].hook
+✖ Required
+→ at posts[2].supporting_ideas
+✖ Required
+→ at posts[3].pillar
+✖ Required
+→ at posts[3].narrative_phase
+✖ Required
+→ at posts[3].hook
+✖ Required
+→ at posts[3].supporting_ideas
+✖ Required
+→ at posts[4].pillar
+✖ Required
+→ at posts[4].narrative_phase
+✖ Required
+→ at posts[4].hook
+✖ Required
+→ at posts[4].supporting_ideas
+✖ Expected object, received string
+→ at posts[0].content_outline[0]
+✖ Expected object, received string
+→ at posts[0].content_outline[1]
+✖ Expected object, received string
+→ at posts[1].content_outline[0]
+✖ Expected object, received string
+→ at posts[1].content_outline[1]
+✖ Expected object, received string
+→ at posts[2].content_outline[0]
+✖ Expected object, received string
+→ at posts[2].content_outline[1]
+✖ Expected object, received string
+→ at posts[3].content_outline[0]
+✖ Expected object, received string
+→ at posts[3].content_outline[1]
+✖ Expected object, received string
+→ at posts[4].content_outline[0]
+✖ Expected object, received string
+→ at posts[4].content_outline[1]
+✖ Expected array, received string
+→ at posts[0].format_spec.text.line_pattern
+✖ Expected array, received string
+→ at posts[0].format_spec.text.formatting_rules
+✖ Expected array, received string
+→ at posts[1].format_spec.text.line_pattern
+✖ Expected array, received string
+→ at posts[1].format_spec.text.formatting_rules
+✖ Expected array, received string
+→ at posts[2].format_spec.text.line_pattern
+✖ Expected array, received string
+→ at posts[2].format_spec.text.formatting_rules
+✖ Expected array, received string
+→ at posts[3].format_spec.text.line_pattern
+✖ Expected array, received string
+→ at posts[3].format_spec.text.formatting_rules
+✖ Expected array, received string
+→ at posts[4].format_spec.text.line_pattern
+✖ Expected array, received string
+→ at posts[4].format_spec.text.formatting_rules
+✖ Required
+→ at posts[0].design_spec.typography.heading.usage
+✖ Required
+→ at posts[0].design_spec.typography.body.usage
+✖ Required
+→ at posts[0].design_spec.components.cards.content
+✖ Required
+→ at posts[0].design_spec.components.icons.placement
+✖ Required
+→ at posts[0].design_spec.components.arrows.placement
+✖ Required
+→ at posts[1].design_spec.typography.heading.usage
+✖ Required
+→ at posts[1].design_spec.typography.body.usage
+✖ Required
+→ at posts[1].design_spec.components.cards.content
+✖ Required
+→ at posts[1].design_spec.components.icons.placement
+✖ Required
+→ at posts[1].design_spec.components.arrows.placement
+✖ Required
+→ at posts[2].design_spec.typography.heading.usage
+✖ Required
+→ at posts[2].design_spec.typography.body.usage
+✖ Required
+→ at posts[2].design_spec.components.cards.content
+✖ Required
+→ at posts[2].design_spec.components.icons.placement
+✖ Required
+→ at posts[2].design_spec.components.arrows.placement
+✖ Required
+→ at posts[3].design_spec.typography.heading.usage
+✖ Required
+→ at posts[3].design_spec.typography.body.usage
+✖ Required
+→ at posts[3].design_spec.components.cards.content
+✖ Required
+→ at posts[3].design_spec.components.icons.placement
+✖ Required
+→ at posts[3].design_spec.components.arrows.placement
+✖ Required
+→ at posts[4].design_spec.typography.heading.usage
+✖ Required
+→ at posts[4].design_spec.typography.body.usage
+✖ Required
+→ at posts[4].design_spec.components.cards.content
+✖ Required
+→ at posts[4].design_spec.components.icons.placement
+✖ Required
+→ at posts[4].design_spec.components.arrows.placement
+at DynamicStructuredTool.call (/Users/vishathamarasinghe/Documents/Codings/Web Apps/naplinc Main App/backend/node_modules/@langchain/core/src/tools/index.ts:252:15)
+at processTicksAndRejections (node:internal/process/task_queues:105:5)
+at baseHandler (/Users/vishathamarasinghe/Documents/Codings/Web Apps/naplinc Main App/backend/node_modules/langchain/src/agents/nodes/ToolNode.ts:361:24)
+at ToolNode.runTool (/Users/vishathamarasinghe/Documents/Codings/Web Apps/naplinc Main App/backend/node_modules/langchain/src/agents/nodes/ToolNode.ts:442:14)
+at ToolNode.run (/Users/vishathamarasinghe/Documents/Codings/Web Apps/naplinc Main App/backend/node_modules/langchain/src/agents/nodes/ToolNode.ts:459:18)
+at ToolNode.invoke (/Users/vishathamarasinghe/Documents/Codings/Web Apps/naplinc Main App/backend/node_modules/langchain/src/agents/RunnableCallable.ts:71:25)
+at RunnableSequence.invoke (/Users/vishathamarasinghe/Documents/Codings/Web Apps/naplinc Main App/backend/node_modules/@langchain/core/src/runnables/base.ts:1912:25)
+at Object._runWithRetry (/Users/vishathamarasinghe/Documents/Codings/Web Apps/naplinc Main App/backend/node_modules/@langchain/langgraph/src/pregel/retry.ts:114:16)
+at PregelRunner._executeTasksWithRetry (/Users/vishathamarasinghe/Documents/Codings/Web Apps/naplinc Main App/backend/node_modules/@langchain/langgraph/src/pregel/runner.ts:330:27)
+at PregelRunner.tick (/Users/vishathamarasinghe/Documents/Codings/Web Apps/naplinc Main App/backend/node_modules/@langchain/langgraph/src/pregel/runner.ts:138:37)
+Please fix the error and try again.

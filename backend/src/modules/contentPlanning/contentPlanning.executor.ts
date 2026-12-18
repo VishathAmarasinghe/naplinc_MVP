@@ -1,6 +1,5 @@
 import {
   assertActionAllowed,
-  type PlanningAgentName,
   type PlanningStage,
   type PlanningToolName,
   type ResolvedExecutionPolicy,
@@ -8,7 +7,7 @@ import {
 
 export type GuardedExecutionAudit = {
   stage: PlanningStage;
-  actionType: "TOOL_CALL" | "AGENT_CALL";
+  actionType: "TOOL_CALL";
   targetName: string;
   args: Record<string, unknown>;
   status: "approved" | "blocked" | "completed" | "failed";
@@ -75,14 +74,3 @@ export async function executeGuardedTool<T>(params: {
   }
 }
 
-export function assertGuardedAgentAllowed(params: {
-  policy: ResolvedExecutionPolicy;
-  stage: PlanningStage;
-  agentName: PlanningAgentName;
-}) {
-  assertActionAllowed({
-    policy: params.policy,
-    stage: params.stage,
-    agentName: params.agentName,
-  });
-}

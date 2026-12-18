@@ -17,10 +17,6 @@ export const config = {
   database: {
     url: process.env.DATABASE_URL,
   },
-  redis: {
-    host: process.env.REDIS_HOST || 'localhost',
-    port: parseInt(process.env.REDIS_PORT || '6379', 10),
-  },
   mail: {
     host: process.env.SMTP_HOST || 'localhost',
     port: parseInt(process.env.SMTP_PORT || '1025', 10),
@@ -84,7 +80,15 @@ export const config = {
   },
   contentPlanning: {
     maxConcurrentRunsPerWorkspace: parseInt(
-      process.env.CONTENT_PLAN_MAX_CONCURRENT_RUNS_PER_WORKSPACE || "3",
+      process.env.CONTENT_PLAN_MAX_CONCURRENT_RUNS_PER_WORKSPACE || "5",
+      10
+    ),
+    /**
+     * Runs left in RUNNING (crash, SSE disconnect without terminal update, etc.) older than this
+     * many minutes are marked FAILED inside assertWorkspaceRunCapacity before counting capacity.
+     */
+    staleRunningRunMinutes: parseInt(
+      process.env.CONTENT_PLAN_STALE_RUNNING_MINUTES || "45",
       10
     ),
     maxNotesPerRun: parseInt(process.env.CONTENT_PLAN_MAX_NOTES || "100", 10),
@@ -117,5 +121,41 @@ export const config = {
       process.env.CONTENT_PLAN_REINDEX_BATCH_SIZE || "200",
       10
     ),
+  },
+  docling: {
+    serviceUrl: (process.env.DOCLING_SERVICE_URL || "http://localhost:8080").replace(/\/$/, ""),
+    internalToken: process.env.DOCLING_INTERNAL_TOKEN || "",
+    requestTimeoutMs: parseInt(process.env.DOCLING_REQUEST_TIMEOUT_MS || "900000", 10),
+    uploadsRoot: process.env.DOCLING_UPLOADS_ROOT || path.join(process.cwd(), "uploads"),
+    maxFilesPerSession: parseInt(process.env.CONTENT_REPURPOSE_MAX_FILES || "3", 10),
+    maxUrlsPerSession: parseInt(process.env.CONTENT_REPURPOSE_MAX_URLS || "3", 10),
+  },
+  redis: {
+    url: (process.env.REDIS_URL || "").trim(),
+  },
+  contentRepurpose: {
+    /** docling — always Docling. lite — lite only for supported types (no fallback). auto — lite first, Docling fallback for failures or non-lite types. */
+    parseMode: ((): "docling" | "lite" | "auto" => {
+      const raw = (process.env.CONTENT_REPURPOSE_PARSE_MODE || "auto").trim().toLowerCase();
+      if (raw === "docling" || raw === "lite" || raw === "auto") return raw;
+      return "auto";
+    })(),
+    /** When REDIS_URL is set, enqueue analyze jobs to BullMQ (set false to force in-process). */
+    queueEnabled: process.env.CONTENT_REPURPOSE_QUEUE_ENABLED !== "false",
+    workerConcurrency: parseInt(process.env.CONTENT_REPURPOSE_WORKER_CONCURRENCY || "2", 10),
+    staleAnalyzingMinutes: parseInt(
+      process.env.CONTENT_REPURPOSE_STALE_ANALYZING_MINUTES || "90",
+      10
+    ),
+    fileAnalystRecursionLimit: parseInt(
+      process.env.CONTENT_REPURPOSE_FILE_ANALYST_RECURSION_LIMIT || "56",
+      10
+    ),
+    fileAnalystToolRunLimit: parseInt(
+      process.env.CONTENT_REPURPOSE_FILE_ANALYST_TOOL_RUN_LIMIT || "32",
+      10
+    ),
+    chatRecursionLimit: parseInt(process.env.CONTENT_REPURPOSE_CHAT_RECURSION_LIMIT || "28", 10),
+    chatToolRunLimit: parseInt(process.env.CONTENT_REPURPOSE_CHAT_TOOL_RUN_LIMIT || "20", 10),
   },
 };

@@ -13,6 +13,7 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
   activeItemId,
   activeSubItemId,
   title,
+  description,
   breadcrumbs,
   showBreadcrumb = true,
   showTitle = true,
@@ -72,21 +73,18 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
 
   return (
     <Box
+      component="header"
       sx={{
-        mb: showTitle ? 3 : 2,
+        mb: showTitle || description ? 1 : 0.5,
         display: 'flex',
         flexDirection: 'column',
-        gap: 1.5,
+        gap: 0.25,
       }}
     >
-      {/* Breadcrumb Section */}
       {showBreadcrumb && finalBreadcrumbs.length > 0 && (
-        <Box>
-          <Breadcrumb items={finalBreadcrumbs} onItemClick={handleBreadcrumbClick} />
-        </Box>
+        <Breadcrumb items={finalBreadcrumbs} onItemClick={handleBreadcrumbClick} />
       )}
 
-      {/* Title Section */}
       {showTitle && (
         <Typography
           variant="h4"
@@ -94,13 +92,33 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
           sx={{
             fontWeight: 600,
             color: theme.palette.text.primary,
-            fontSize: { xs: '1.5rem', sm: '2rem' },
-            lineHeight: 1.2,
+            fontSize: {
+              xs: '1.375rem',
+              sm: '1.5rem',
+              md: '1.25rem',
+              lg: '1.3125rem',
+            },
+            lineHeight: 1.25,
+            mt: showBreadcrumb && finalBreadcrumbs.length > 0 ? 0.25 : 0,
           }}
         >
           {pageTitle}
         </Typography>
       )}
+      {description ? (
+        <Typography
+          variant="body1"
+          color="text.secondary"
+          sx={{
+            lineHeight: 1.55,
+            fontSize: '0.8375rem',
+            maxWidth: 720,
+            mt: showTitle ? 0 : showBreadcrumb && finalBreadcrumbs.length > 0 ? 0.25 : 0,
+          }}
+        >
+          {description}
+        </Typography>
+      ) : null}
     </Box>
   );
 };

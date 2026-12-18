@@ -1,9 +1,4 @@
-import { createQueue } from "../../shared/queue";
-
-const CONTENT_PLAN_RUN_QUEUE_NAME = "content-plan-runs";
-const CONTENT_PLAN_RUN_JOB_NAME = "execute-content-plan-run";
-
-const queue = createQueue(CONTENT_PLAN_RUN_QUEUE_NAME);
+import prisma from "../../shared/database/prisma";
 
 type EnqueueRunParams = {
   runId: string;
@@ -12,40 +7,32 @@ type EnqueueRunParams = {
   userId: string;
 };
 
+/**
+ * Registers a content-plan run without an external job queue.
+ * Returns the run id (stored on the run row as queueJobId).
+ * Use streaming run endpoints for in-process execution.
+ */
 export async function enqueueContentPlanRun(params: EnqueueRunParams): Promise<string> {
-  const job = await queue.add(
-    CONTENT_PLAN_RUN_JOB_NAME,
-    {
-      runId: params.runId,
-      workspaceId: params.workspaceId,
-      planId: params.planId,
-      userId: params.userId,
-    },
-    {
-      jobId: params.runId,
-      attempts: 3,
-      backoff: {
-        type: "exponential",
-        delay: 2000,
-      },
-      removeOnComplete: 200,
-      removeOnFail: 500,
-    }
-  );
-  return job.id ?? params.runId;
+  return params.runId;
 }
 
+/** Load signal from run rows in Postgres (no Redis). */
 export async function getContentPlanQueuePressure(): Promise<{
   waiting: number;
   active: number;
   delayed: number;
   pressureScore: number;
 }> {
-  const [waiting, active, delayed] = await Promise.all([
-    queue.getWaitingCount(),
-    queue.getActiveCount(),
-    queue.getDelayedCount(),
+  const runs = (prisma as { contentPlanRun?: { count: (args: object) => Promise<number> } })
+    .contentPlanRun;
+  if (!runs?.count) {
+    return { waiting: 0, active: 0, delayed: 0, pressureScore: 0 };
+  }
+
+  const [waiting, active] = await Promise.all([
+    runs.count({ where: { status: "PENDING" } }),
+    runs.count({ where: { status: "RUNNING" } }),
   ]);
-  const pressureScore = waiting + active * 2 + delayed;
-  return { waiting, active, delayed, pressureScore };
+  const pressureScore = waiting + active * 2;
+  return { waiting, active, delayed: 0, pressureScore };
 }

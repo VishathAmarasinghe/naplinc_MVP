@@ -45,20 +45,27 @@ services:
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
-      timeout: 5s
+      timeout: 3s
       retries: 20
 
-  redisinsight:
-    image: redis/redisinsight:latest
-    container_name: naplinc-redisinsight
+  # BullMQ queue dashboard (content-repurpose-analyze and any other bull:* queues)
+  bull-board:
+    image: diluka/bull-board:latest
+    container_name: naplinc-bull-board
     restart: unless-stopped
     depends_on:
       redis:
         condition: service_healthy
     ports:
-      - "5540:5540"
-    volumes:
-      - naplinc_redisinsight_data:/data
+      - "${BULL_BOARD_PORT:-3100}:3000"
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_USE_TLS: "false"
+      BULL_VERSION: BULLMQ
+      BULL_PREFIX: bull
+      USER_LOGIN: ${BULL_BOARD_USER:-admin}
+      USER_PASSWORD: ${BULL_BOARD_PASSWORD:-admin}
 
   mailpit:
     image: axllent/mailpit:latest
@@ -68,8 +75,41 @@ services:
       - "8025:8025" # Web UI
       - "1025:1025" # SMTP
 
+  docling-worker:
+    build:
+      context: ../services/docling-worker
+      dockerfile: Dockerfile
+    container_name: naplinc-docling-worker
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8080
+      UPLOADS_ROOT: /data/uploads
+      INTERNAL_TOKEN: ${DOCLING_INTERNAL_TOKEN:-dev-docling-token}
+      MAX_CONCURRENT_CONVERSIONS: ${DOCLING_MAX_CONCURRENT_CONVERSIONS:-1}
+      CONVERSION_TIMEOUT_SECONDS: ${DOCLING_CONVERSION_TIMEOUT_SECONDS:-300}
+      JINA_API_KEY: ${JINA_API_KEY:-}
+      JINA_READER_BASE_URL: ${JINA_READER_BASE_URL:-https://r.jina.ai}
+      WEB_FETCH_TIMEOUT_SECONDS: ${WEB_FETCH_TIMEOUT_SECONDS:-120}
+      WEB_FETCH_PLAYWRIGHT_FALLBACK: ${WEB_FETCH_PLAYWRIGHT_FALLBACK:-true}
+    volumes:
+      - ./uploads:/data/uploads:ro
+      # Dev: mount app code so new routes (e.g. /v1/web/process) apply without a full image rebuild
+      - ../services/docling-worker/app:/app/app:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 6G
+
 volumes:
   naplinc_postgres_data:
   naplinc_pgadmin_data:
   naplinc_redis_data:
-  naplinc_redisinsight_data:

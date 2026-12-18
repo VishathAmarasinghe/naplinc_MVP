@@ -1,13 +1,8 @@
 import {
-  CLARIFIER_SYSTEM_PROMPT,
-  CRITIC_SYSTEM_PROMPT,
-  INSIGHT_SYSTEM_PROMPT,
-  PLANNER_SYSTEM_PROMPT,
+  PRIMARY_PLANNER_SYSTEM_PROMPT,
+  PLANNER_TOOL_CATALOG,
   PROMPT_METADATA,
   PROMPT_REGISTRY_VERSION,
-  REFLECTION_SYSTEM_PROMPT,
-  STRATEGY_SYSTEM_PROMPT,
-  SUPERVISOR_SYSTEM_PROMPT,
 } from "./contentPlanning.prompts";
 
 function assert(condition: boolean, message: string) {
@@ -15,45 +10,78 @@ function assert(condition: boolean, message: string) {
 }
 
 export function runContentPlanningPromptSpecs() {
-  assert(PROMPT_REGISTRY_VERSION === "v2.0.0", "Prompt registry version must be v2.0.0");
+  assert(PROMPT_REGISTRY_VERSION === "v5.2.0", "Prompt registry version must be v5.2.0");
   assert(
-    SUPERVISOR_SYSTEM_PROMPT.includes('"nextAction": "TOOL_CALL" | "AGENT_CALL" | "FINALIZE"'),
-    "Supervisor prompt must enforce nextAction schema"
+    PRIMARY_PLANNER_SYSTEM_PROMPT.includes('"requestedPostCount": number'),
+    "Primary planner prompt must enforce direct final artifact schema"
   );
   assert(
-    SUPERVISOR_SYSTEM_PROMPT.includes('"decisionChecklist"'),
-    "Supervisor prompt must include decisionChecklist gate"
+    PRIMARY_PLANNER_SYSTEM_PROMPT.includes("You may only choose from allowedActions"),
+    "Primary planner prompt must enforce allowedActions constraint"
   );
   assert(
-    SUPERVISOR_SYSTEM_PROMPT.includes("You may only choose from allowedActions"),
-    "Supervisor prompt must enforce allowedActions constraint"
+    PRIMARY_PLANNER_SYSTEM_PROMPT.includes("queryPlanKnowledgeTool"),
+    "Primary planner prompt must include retrieval-first routing"
   );
   assert(
-    CLARIFIER_SYSTEM_PROMPT.includes('"ambiguityTypes"'),
-    "Clarifier prompt must include ambiguity taxonomy"
+    PRIMARY_PLANNER_SYSTEM_PROMPT.includes("You are a highly experienced LinkedIn content planner"),
+    "Primary planner prompt must use planner persona"
   );
   assert(
-    INSIGHT_SYSTEM_PROMPT.includes('"evidenceRefs"'),
-    "Insight prompt must require evidence references"
+    PRIMARY_PLANNER_SYSTEM_PROMPT.includes("documentRefs"),
+    "Primary planner prompt must document compact document refs in payload"
   );
   assert(
-    STRATEGY_SYSTEM_PROMPT.includes("needsRetrieval"),
-    "Strategy prompt must support retrieval fallback"
+    PRIMARY_PLANNER_SYSTEM_PROMPT.includes("metadata-only"),
+    "Primary planner prompt must enforce metadata-only payload contract"
   );
   assert(
-    PLANNER_SYSTEM_PROMPT.includes("Never fabricate citation IDs"),
-    "Planner prompt must prohibit fabricated citation IDs"
+    PRIMARY_PLANNER_SYSTEM_PROMPT.includes("chatHistory"),
+    "Primary planner prompt must document optional session chatHistory"
   );
   assert(
-    CRITIC_SYSTEM_PROMPT.includes('"rejectionReasons"'),
-    "Critic prompt must include rejection reasons"
+    PRIMARY_PLANNER_SYSTEM_PROMPT.includes("goalContract"),
+    "Primary planner prompt must include goal contract context"
   );
   assert(
-    REFLECTION_SYSTEM_PROMPT.includes('"whyNotFinalize"'),
-    "Reflection prompt must justify non-finalization"
+    PRIMARY_PLANNER_SYSTEM_PROMPT.includes("What you are given each turn"),
+    "Primary planner prompt must separate inputs from capabilities"
   );
   assert(
-    PROMPT_METADATA.prompts.supervisor.promptVersion === "v2.0.0",
-    "Prompt metadata should track supervisor version"
+    PRIMARY_PLANNER_SYSTEM_PROMPT.includes("requested post count"),
+    "Primary planner prompt must anchor planning to requested post count"
+  );
+  assert(
+    PRIMARY_PLANNER_SYSTEM_PROMPT.includes("Do not full-read by default"),
+    "Primary planner prompt must enforce progressive reading over default full reads"
+  );
+  assert(
+    Array.isArray(PLANNER_TOOL_CATALOG.tools) && PLANNER_TOOL_CATALOG.tools.length >= 8,
+    "Tool catalog JSON must include planner tools"
+  );
+  assert(
+    PRIMARY_PLANNER_SYSTEM_PROMPT.includes("getDocumentStatsTool") &&
+      PRIMARY_PLANNER_SYSTEM_PROMPT.includes("readDocumentTool"),
+    "Primary planner prompt must include progressive document reading flow"
+  );
+  assert(
+    PRIMARY_PLANNER_SYSTEM_PROMPT.includes("Mandatory stats-first policy"),
+    "Primary planner prompt must enforce stats-first reading policy"
+  );
+  assert(
+    PRIMARY_PLANNER_SYSTEM_PROMPT.includes("finalizePlanFallbackTool"),
+    "Primary planner prompt must include deterministic fallback finalization"
+  );
+  assert(
+    PRIMARY_PLANNER_SYSTEM_PROMPT.includes("truncated=true"),
+    "Primary planner prompt must gate finalization on truncated document reads"
+  );
+  assert(
+    PROMPT_METADATA.prompts.primaryPlanner.promptVersion === "v5.2.0",
+    "Prompt metadata should track primary planner version"
+  );
+  assert(
+    PRIMARY_PLANNER_SYSTEM_PROMPT.includes("CONTENT UNDERSTANDING"),
+    "Primary planner prompt must include content understanding contract"
   );
 }

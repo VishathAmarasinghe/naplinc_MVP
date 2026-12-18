@@ -14,6 +14,9 @@ export function initializeLangSmith(): void {
 
   process.env.LANGSMITH_TRACING = "true";
   process.env.LANGCHAIN_TRACING_V2 = "true";
+  // Avoid blocking HTTP handlers when LangSmith is slow or unreachable (ideation chat, etc.).
+  process.env.LANGCHAIN_CALLBACKS_BACKGROUND =
+    process.env.LANGCHAIN_CALLBACKS_BACKGROUND ?? "true";
   process.env.LANGSMITH_API_KEY = config.langsmith.apiKey;
   process.env.LANGCHAIN_API_KEY = config.langsmith.apiKey;
   process.env.LANGSMITH_PROJECT = config.langsmith.project;

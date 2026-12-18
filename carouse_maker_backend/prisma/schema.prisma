@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// System carousel slide color palettes (background, text, accent).
+model CarouselColorPalette {
+  id          String   @id @default(uuid())
+  slug        String   @unique
+  variant     String
+  background  String
+  textColor   String
+  accentColor String
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([variant, sortOrder])
+  @@map("carousel_color_palettes")
+}
+
+/// Predefined heading + body font pairs (Google Fonts families).
+model CarouselFontCombo {
+  id                String   @id @default(uuid())
+  slug              String   @unique
+  headingFontFamily String
+  headingFontWeight String   @default("700")
+  bodyFontFamily    String
+  bodyFontWeight    String   @default("400")
+  categories        String[]
+  isFeatured        Boolean  @default(false)
+  sortOrder         Int      @default(0)
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([isFeatured, sortOrder])
+  @@map("carousel_font_combos")
+}

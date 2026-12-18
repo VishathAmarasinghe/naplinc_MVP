@@ -97,7 +97,9 @@ const StyledDrawer = styled(Drawer, {
   }),
 }));
 
-const ToggleButton = styled(IconButton)<{ drawerOpen: boolean }>(({ theme, drawerOpen }) => ({
+const ToggleButton = styled(IconButton, {
+  shouldForwardProp: (prop) => prop !== 'drawerOpen',
+})<{ drawerOpen: boolean }>(({ theme, drawerOpen }) => ({
   position: 'absolute',
   right: -12,
   top: 16,

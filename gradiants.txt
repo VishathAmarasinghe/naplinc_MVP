@@ -1,0 +1,142 @@
+1. Linear Gradient (Direction-based)
+
+The most important and widely used.
+
+Vertical (top → bottom)
+Horizontal (left → right)
+Diagonal (↘)
+Reverse Diagonal (↙)
+background: linear-gradient(to bottom, #0f172a, #3b82f6);
+
+Variants:
+
+to top
+to right
+to left
+45deg, 135deg, 225deg, 315deg
+2. Radial Gradient (Center-based)
+
+Spreads from center or custom point.
+
+Center glow
+Corner glow
+Spotlight effect
+background: radial-gradient(circle, #3b82f6, #0f172a);
+
+Variants:
+
+circle
+ellipse
+at top left
+at center
+at bottom right
+3. Conic Gradient (Angle rotation)
+
+Rotates around a center point.
+
+Pie-style transition
+Radar effect
+Modern UI glow
+background: conic-gradient(#3b82f6, #0f172a);
+
+Variants:
+
+from 0deg
+from 90deg
+from center
+4. Angular Directional Gradient (Soft blend linear variant)
+
+Same as linear but used for “soft lighting direction”.
+
+light sweep
+editorial background feel
+background: linear-gradient(135deg, #3b82f6, #0f172a);
+
+(You treat it as a separate type in your system even though CSS uses linear-gradient.)
+
+5. Radial Offset Gradient (Off-center glow)
+highlight corner
+spotlight UI
+depth illusion
+background: radial-gradient(circle at top left, #3b82f6, #0f172a);
+6. Elliptical Gradient
+
+Stretched radial gradient.
+
+soft blur backgrounds
+modern SaaS UI glow
+background: radial-gradient(ellipse at center, #3b82f6, #0f172a);
+7. Directional Fade Gradient (Soft edge fade)
+
+Used for overlays and readability.
+
+text overlay background
+card fade
+footer fade
+background: linear-gradient(to bottom, rgba(0,0,0,0), #0f172a);
+8. Split Gradient (Hard or soft 50/50)
+two-tone design
+poster style
+modern LinkedIn carousel blocks
+background: linear-gradient(to right, #3b82f6 50%, #0f172a 50%);
+
+Variants:
+
+vertical split
+diagonal split
+9. Mirrored Gradient (Reflect effect)
+symmetrical design
+premium UI look
+background: linear-gradient(to right, #3b82f6, #0f172a, #3b82f6);
+
+(Still 2 colors reused)
+
+10. Vignette Gradient (Edge darkening)
+cinematic look
+focus center content
+background: radial-gradient(circle, #3b82f6, #0f172a 80%);
+11. Glow Gradient (Bright center fade)
+AI / futuristic UI
+highlight cards
+background: radial-gradient(circle, #3b82f6 0%, #0f172a 70%);
+12. Edge Gradient (Border highlight feel)
+UI framing
+premium cards
+background: linear-gradient(to right, #3b82f6, #0f172a 20%, #0f172a 80%, #3b82f6);
+13. Diagonal Glow Gradient
+startup aesthetic
+dynamic movement feel
+background: linear-gradient(135deg, #3b82f6, #0f172a);
+14. Radial Corner Blend
+modern SaaS backgrounds
+soft corner lighting
+background: radial-gradient(circle at bottom right, #3b82f6, #0f172a);
+15. Soft Blur Gradient (simulated glow)
+dreamy UI
+aesthetic backgrounds
+background: radial-gradient(circle, rgba(59,130,246,0.8), rgba(15,23,42,1));
+🧠 Full Gradient Type System (for your product)
+
+Here’s how your system should categorize them:
+
+🔵 Linear family
+vertical
+horizontal
+diagonal
+split
+mirrored
+edge fade
+🟣 Radial family
+center glow
+corner glow
+vignette
+elliptical
+offset spotlight
+🟡 Conic family
+pie
+radar
+rotational glow
+🟢 Special UI gradients
+fade overlays
+blur gradients
+cinematic vignette
