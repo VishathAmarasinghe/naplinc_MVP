@@ -8,7 +8,13 @@ export type P5Fragment = DefaultTreeAdapterMap['documentFragment'];
 
 export const SVG_NS = 'http://www.w3.org/2000/svg';
 
-export const parseHtml = (html: string): P5Fragment => parseFragment(html);
+let svgContext: P5Element | null = null;
+/** Parse a fragment; with `inSvg`, as children of an <svg> (so <g>, <path> … get the SVG namespace). */
+export const parseHtml = (html: string, inSvg = false): P5Fragment => {
+  if (!inSvg) return parseFragment(html);
+  svgContext ??= (parseFragment('<svg></svg>').childNodes[0] as P5Element);
+  return parseFragment(svgContext, html, {});
+};
 export const serializeHtml = (node: P5Parent): string => serialize(node);
 
 export const isElement = (n: P5Node | P5Parent): n is P5Element => 'tagName' in n;

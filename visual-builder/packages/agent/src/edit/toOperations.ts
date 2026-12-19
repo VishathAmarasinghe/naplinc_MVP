@@ -1,5 +1,20 @@
+import { createIdGen, sanitise, toDesignPart, type IdGen } from '@vb/converter';
 import { findNode } from '@vb/ops';
-import type { Design, LlmOp, Operation, Run } from '@vb/schema';
+import { ALLOW, type Design, type ElementNode, type LlmOp, type Operation, type Run } from '@vb/schema';
+
+const SVG_TAGS = new Set<string>(ALLOW.svgTags);
+
+/** Text runs (outside SVG art) or block data in the part or below it. */
+function holdsCopy(node: unknown, inSvg = false): boolean {
+  if (!node || typeof node !== 'object') return false;
+  const n = node as { tag?: string; runs?: unknown[]; data?: unknown; children?: unknown[] };
+  const svg = inSvg || n.tag === 'svg';
+  if ((!svg && Array.isArray(n.runs) && n.runs.length > 0) || n.data !== undefined) return true;
+  return Array.isArray(n.children) && n.children.some((c) => holdsCopy(c, svg));
+}
+
+/** What replaceHtml needs to resolve icon and image placeholders. */
+export type ToOperationsEnv = { iconSearch?: (q: string) => string | null; assetIds?: Set<string> };
 
 const parse = (json: string, field: string): { ok: true; value: unknown } | { ok: false; reason: string } => {
   try { return { ok: true, value: JSON.parse(json) }; } catch (e) { return { ok: false, reason: `${field} is not valid JSON: ${(e as Error).message}` }; }
@@ -12,8 +27,9 @@ type Point = { x: number; y: number };
  * `move.x` / `move.y` become one `set move {x, y}`: the other coordinate comes from the part's move (or an earlier op
  * in this batch), else 0.
  */
-export function toOperations(ops: LlmOp[], design: Design): { ops: Operation[]; invalid: { op: LlmOp; reason: string }[] } {
+export function toOperations(ops: LlmOp[], design: Design, env: ToOperationsEnv = {}): { ops: Operation[]; invalid: { op: LlmOp; reason: string }[] } {
   const out: Operation[] = [];
+  let ids: IdGen | null = null;
   const invalid: { op: LlmOp; reason: string }[] = [];
   const moves = new Map<string, Point>();
   const moveOf = (id: string): Point => {
@@ -46,6 +62,19 @@ export function toOperations(ops: LlmOp[], design: Design): { ops: Operation[]; 
         });
         break;
       case 'delete': out.push({ op: 'delete', id: op.id }); break;
+      case 'replaceHtml': {
+        const hit = findNode(design, op.id);
+        if (!hit) { invalid.push({ op, reason: `no part ${op.id}` }); break; }
+        const target = hit.node as ElementNode;
+        if (holdsCopy(target)) { invalid.push({ op, reason: 'replaceHtml redraws only SVG art or decorative groups; change text with setRuns' }); break; }
+        const inSvg = typeof target.tag === 'string' && SVG_TAGS.has(target.tag) && target.tag !== 'svg';
+        const clean = sanitise(op.html, { inSvg });
+        ids ??= createIdGen(design.nextId);
+        const { node } = toDesignPart(clean.html, { ids, inSvg, iconSearch: env.iconSearch ?? (() => null), assetIds: env.assetIds ?? new Set() });
+        if (!node) { invalid.push({ op, reason: 'the HTML has no part left after sanitising' }); break; }
+        out.push({ op: 'replace', id: op.id, node });
+        break;
+      }
       case 'move': out.push({ op: 'move', id: op.id, parentId: op.parentId, afterId: op.afterId }); break;
       case 'setToken': out.push({ op: 'setToken', name: op.name, value: op.value as `#${string}` }); break;
       case 'blockItem': {

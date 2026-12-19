@@ -64,7 +64,9 @@ export const applyEditTool: AgentTool<ApplyEditArgs> = {
     const before = s.draft.design;
     const textOps = s.polishing ? args.ops.filter((op) => isTextEdit(op, before)) : [];
     const highlight = new Map(args.ops.filter((op) => !textOps.includes(op)).map((op) => [op, dropsHighlight(op, before, s.message)] as const).filter(([, r]) => r !== null));
-    const { ops, invalid } = toOperations(args.ops.filter((op) => !textOps.includes(op) && !highlight.has(op)), before);
+    const { ops, invalid } = toOperations(args.ops.filter((op) => !textOps.includes(op) && !highlight.has(op)), before, {
+      iconSearch: (q) => s.rt.icons.search(q, 1)[0]?.name ?? null,
+    });
     invalid.unshift(...textOps.map((op) => ({ op, reason: POLISH_KEEPS_TEXT })), ...[...highlight].map(([op, reason]) => ({ op, reason: reason! })));
     const out = s.draft.apply(ops);
     s.skipped.push(...out.skipped);

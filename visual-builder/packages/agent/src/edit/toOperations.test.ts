@@ -42,3 +42,25 @@ test('move.y alone becomes set move {x: 0, y: -28}; with an existing move keeps 
   ]);
   expect(invalid.map((i) => i.reason)).toEqual(['move.x must be a number of pixels']);
 });
+
+test('replaceHtml LlmOp becomes a replace op with a sanitised, converted subtree', () => {
+  const d = sampleDesign();
+  const { ops, invalid } = toOperations([
+    { op: 'replaceHtml', id: 'n7', html: '<svg data-name="Underline" viewBox="0 0 10 2" onclick="x()"><path d="M0 1H10" stroke="var(--accent)"/><script>bad()</script></svg>' },
+    { op: 'replaceHtml', id: 'n8', html: '<g data-name="Squiggle"><path d="M0 0L10 10" stroke="var(--accent)"/></g>' },
+    { op: 'replaceHtml', id: 'n404', html: '<p>x</p>' },
+    { op: 'replaceHtml', id: 'n6', html: '<script>only()</script>' },
+  ], d);
+  expect(ops).toEqual([
+    { op: 'replace', id: 'n7', node: { id: 'n22', tag: 'svg', name: 'Underline', attrs: { viewBox: '0 0 10 2' }, children: [{ id: 'n23', tag: 'path', attrs: { d: 'M0 1H10', stroke: '$accent' } }] } },
+    { op: 'replace', id: 'n8', node: { id: 'n24', tag: 'g', name: 'Squiggle', children: [{ id: 'n25', tag: 'path', attrs: { d: 'M0 0L10 10', stroke: '$accent' } }] } },
+  ]);
+  expect(invalid.map((i) => i.reason)).toEqual(['no part n404', 'the HTML has no part left after sanitising']);
+  expect(JSON.stringify(ops)).not.toContain('script');
+});
+
+test('replaceHtml is refused for a part that holds text (only SVG or decorative groups)', () => {
+  const { ops, invalid } = toOperations([{ op: 'replaceHtml', id: 'n2', html: '<h1>New words</h1>' }], sampleDesign());
+  expect(ops).toEqual([]);
+  expect(invalid[0]!.reason).toMatch(/only SVG art or decorative groups/);
+});

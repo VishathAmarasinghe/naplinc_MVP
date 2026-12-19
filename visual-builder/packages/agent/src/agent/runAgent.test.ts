@@ -140,7 +140,7 @@ describe('runAgent', () => {
     expect((await env.rt.store.listVersions(env.projectId)).length).toBe(1);
   }), 60000);
 
-  test('chat_agent system prompt holds the social-post-design body and lists carousel-design; trace promptVersion is "5+social-post-design@1"', () => withEnv(['Hello.'], async (env) => {
+  test('chat_agent system prompt holds the social-post-design body and lists carousel-design; trace promptVersion is "6+social-post-design@1"', () => withEnv(['Hello.'], async (env) => {
     await run(env, { message: 'Hi' });
     const system = String(env.fake.calls[0]![0]!.content);
     expect(system).toContain('# Designing a social post');
@@ -149,7 +149,7 @@ describe('runAgent', () => {
     expect(system).toMatch(/- carousel-design: \S/);
     expect(system).not.toMatch(/- social-post-design:/);
     const trace = (await env.rt.store.readProjectFile(env.projectId, 'runs/r1/trace.jsonl'))!.toString().trim().split('\n').map((l) => JSON.parse(l));
-    expect(trace[0]).toMatchObject({ node: 'chat_agent', promptVersion: '5+social-post-design@1' });
+    expect(trace[0]).toMatchObject({ node: 'chat_agent', promptVersion: '6+social-post-design@1' });
   }), 60000);
 });
 

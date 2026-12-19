@@ -16,6 +16,8 @@ export const LlmOpSchema = z.discriminatedUnion('op', [
     op: z.literal('blockItem'), id: z.string(), path: z.string(), action: z.enum(['add', 'remove', 'move']),
     itemId: z.string().nullable(), itemJson: z.string().nullable(), afterId: z.string().nullable(),
   }).strict(),
+  /** Redraw a selected SVG or decorative group from new HTML (sanitised and converted by code; fresh ids). */
+  z.object({ op: z.literal('replaceHtml'), id: z.string(), html: z.string() }).strict(),
 ]);
 export type LlmOp = z.infer<typeof LlmOpSchema>;
 

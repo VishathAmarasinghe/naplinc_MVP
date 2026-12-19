@@ -2,7 +2,8 @@ import type { Run } from '@vb/schema';
 import { resolveValue } from '../css.ts';
 import { escapeAttr, escapeHtml } from '../escape.ts';
 
-const MARK_CSS = {
+/** How each mark looks (the round-trip baseline styles model `data-mark` spans the same way). */
+export const MARK_CSS = {
   accent: 'color:var(--accent)',
   primary: 'background:var(--accent);color:var(--on-accent);padding:0 0.15em;box-decoration-break:clone;-webkit-box-decoration-break:clone',
 } as const;

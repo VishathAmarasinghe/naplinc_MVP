@@ -44,8 +44,8 @@ function uniqueName(name: string, used: Set<string>): string {
  * unwrapped, attributes and style declarations outside the lists are removed, data-names are shortened and made
  * unique. Every removal is listed. Idempotent.
  */
-export function sanitise(html: string): { html: string; lost: LostItem[]; overLimit: boolean } {
-  const root = parseHtml(html);
+export function sanitise(html: string, opts: { inSvg?: boolean } = {}): { html: string; lost: LostItem[]; overLimit: boolean } {
+  const root = parseHtml(html, opts.inSvg);
   const lost: LostItem[] = [];
   const names = new Set<string>();
   let elements = 0;
