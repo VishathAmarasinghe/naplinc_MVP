@@ -2,7 +2,6 @@ import type { BrandKit, ElementNode, Fact, Node, Source } from '@vb/schema';
 import type { IdGen } from './ids.ts';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const FOOTER_BOTTOM = 48;
 
 /** 'Source: <publisher or title>, <Mon YYYY>' for the linked sources of the facts the design uses; null when none. */
 export function sourceLabel(sources: Source[], usedFactIds: string[], facts: Fact[]): string | null {
@@ -40,7 +39,7 @@ export function ensureFooter(root: ElementNode, args: { brand: BrandKit; sourceL
   const m = `${brand.spacing.margin}px`;
   const footer: ElementNode = {
     id: old?.id ?? args.ids.next('n'), tag: 'div', name: 'Footer', role: 'group',
-    style: { position: 'absolute', left: m, right: m, bottom: `${FOOTER_BOTTOM}px`, display: 'flex', 'align-items': 'center', gap: '24px' },
+    style: { position: 'absolute', left: m, right: m, bottom: m, display: 'flex', 'align-items': 'center', gap: '24px' },
     children: kids,
   };
   return { ...root, children: [...rest, footer] };

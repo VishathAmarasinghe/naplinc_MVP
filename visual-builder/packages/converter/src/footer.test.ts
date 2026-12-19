@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { loadBrand, type ElementNode, type Fact, type Source } from '@vb/schema';
+import { MARGIN, loadBrand, type ElementNode, type Fact, type Source } from '@vb/schema';
 import { ensureFooter, sourceLabel } from './footer.ts';
 import { createIdGen } from './toDesign.ts';
 
@@ -11,7 +11,8 @@ test('ensureFooter adds Brand and Source nodes once; idempotent', () => {
   const root: ElementNode = { id: 'n1', tag: 'div', name: 'Page', children: [{ id: 'n2', tag: 'h1', runs: [{ text: 'Hi' }] }] };
   const once = ensureFooter(root, { brand, sourceLabel: 'Source: Sonar survey, Jan 2026', ids });
   const footer = once.children!.find((n) => n.name === 'Footer') as ElementNode;
-  expect(footer.style).toMatchObject({ position: 'absolute', bottom: '48px' });
+  // on the page margins, so the margin check passes (the design prompt keeps 144px free at the bottom for it)
+  expect(footer.style).toMatchObject({ position: 'absolute', bottom: `${MARGIN}px`, left: `${MARGIN}px`, right: `${MARGIN}px` });
   expect(footer.children).toEqual([
     expect.objectContaining({ role: 'brand', name: 'Brand', runs: [{ text: brand.name }] }),
     expect.objectContaining({ role: 'source', name: 'Source', runs: [{ text: 'Source: Sonar survey, Jan 2026' }] }),
