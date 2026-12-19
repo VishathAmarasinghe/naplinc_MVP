@@ -9,6 +9,8 @@ export class FakeToolTurn {
 }
 
 export type FakeResponse = string | object | Error | FakeToolTurn;
+/** Answers a request by its content (parallel branches); undefined falls through to the queue. */
+export type FakeRoute = (messages: BaseMessage[]) => FakeResponse | undefined;
 
 /**
  * A chat model for tests: returns the queued responses in order and records every prompt in `calls`.
@@ -21,10 +23,12 @@ export class FakeChatModel extends BaseChatModel {
   private queue: FakeResponse[];
   private nextCallId = 1;
   private usage: { input: number; cachedInput: number; output: number };
+  private route: FakeRoute | undefined;
 
-  constructor(responses: FakeResponse[], opts: { usage?: { input: number; cachedInput: number; output: number } } = {}) {
+  constructor(responses: FakeResponse[], opts: { usage?: { input: number; cachedInput: number; output: number }; route?: FakeRoute } = {}) {
     super({});
     this.queue = [...responses];
+    this.route = opts.route;
     this.usage = opts.usage ?? { input: 100, cachedInput: 0, output: 20 };
   }
 
@@ -34,8 +38,9 @@ export class FakeChatModel extends BaseChatModel {
 
   private nextMessage(messages: BaseMessage[]): AIMessage {
     this.calls.push(messages);
-    if (!this.queue.length) throw new Error('FakeChatModel: no more queued responses');
-    const r = this.queue.shift()!;
+    const routed = this.route?.(messages);
+    if (routed === undefined && !this.queue.length) throw new Error('FakeChatModel: no more queued responses');
+    const r = routed ?? this.queue.shift()!;
     if (r instanceof Error) throw r;
     const usage_metadata = {
       input_tokens: this.usage.input, output_tokens: this.usage.output, total_tokens: this.usage.input + this.usage.output,

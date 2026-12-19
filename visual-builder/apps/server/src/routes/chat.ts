@@ -1,9 +1,8 @@
 import { Hono } from 'hono';
-import { streamSSE } from 'hono/streaming';
 import { z } from 'zod';
-import { createRunRegistry, handleChatMessage, newRunId, recordingSink, type RunRegistry, type Runtime } from '@vb/agent';
-import type { RunEvent } from '@vb/schema';
+import { createRunRegistry, handleChatMessage, newRunId, type RunRegistry, type Runtime } from '@vb/agent';
 import { assertProjectId } from '@vb/store';
+import { streamRun } from './sse.ts';
 
 const Body = z.object({
   projectId: z.string(),
@@ -23,32 +22,9 @@ export function chatRoutes(rt: Runtime, registry: RunRegistry = createRunRegistr
     const runId = newRunId();
     registry.begin(body.projectId, runId, 'chat');
 
-    const queue: RunEvent[] = [];
-    let wake: (() => void) | null = null;
-    let finished = false;
-    const sink = recordingSink(rt.store, body.projectId, runId, (e) => { queue.push(e); wake?.(); });
-    sink.emit({ type: 'run_status', runId, status: 'running' });
-    // The run is not tied to the response: a closed connection only stops the writes.
-    void handleChatMessage(rt, { ...body, runId }, sink)
-      .finally(async () => {
-        sink.emit({ type: 'run_status', runId, status: 'done' });
-        await sink.flush();
-        registry.end(body.projectId, runId);
-        finished = true;
-        wake?.();
-      });
-
-    return streamSSE(c, async (stream) => {
-      let open = true;
-      stream.onAbort(() => { open = false; });
-      while (open) {
-        while (queue.length && open) {
-          try { await stream.writeSSE({ data: JSON.stringify(queue.shift()) }); } catch { open = false; }
-        }
-        if (finished && !queue.length) break;
-        await new Promise<void>((r) => { wake = r; });
-        wake = null;
-      }
-    });
+    return streamRun(c, rt, body.projectId, runId, async (sink) => {
+      sink.emit({ type: 'run_status', runId, status: 'running' });
+      try { await handleChatMessage(rt, { ...body, runId }, sink); } finally { sink.emit({ type: 'run_status', runId, status: 'done' }); }
+    }, () => registry.end(body.projectId, runId));
   });
 }

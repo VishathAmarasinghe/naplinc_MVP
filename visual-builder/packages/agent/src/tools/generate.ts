@@ -1,0 +1,47 @@
+import { z } from 'zod';
+import type { RunStatus } from '@vb/schema';
+import { activeRun, readRunRecord, startRun } from '../graph/runs.ts';
+import type { RunInput } from '../nodes/ingest.ts';
+import type { Runtime } from '../runtime.ts';
+import type { AgentTool } from './types.ts';
+
+const URL_RE = /https?:\/\/[^\s<>"')]+/i;
+const NOTES_MIN_WORDS = 40;
+
+/** A URL anywhere → link; more than 40 words → notes; otherwise an idea. */
+export function toRunInput(message: string, format: 'single' | 'carousel'): RunInput {
+  const url = message.match(URL_RE)?.[0];
+  if (url) return { kind: 'link', url, format };
+  const text = message.trim();
+  return text.split(/\s+/).length > NOTES_MIN_WORDS ? { kind: 'notes', text, format } : { kind: 'idea', text, format };
+}
+
+export const NEEDS_TEXT_REPLY = "I couldn't read that page; paste the text instead.";
+export const BUSY_REPLY = 'Approve the brief or pick a concept first, or cancel the run.';
+
+/** The chat reply after a generation run stopped: what the user should do next. */
+export async function replyForRun(rt: Runtime, projectId: string, runId: string, status: RunStatus): Promise<string> {
+  if (status === 'needs_text') return NEEDS_TEXT_REPLY;
+  if (status === 'failed') return 'Something went wrong while making the design; try again.';
+  if (status === 'done') return 'Saved the design. Ask me for any changes.';
+  const record = await readRunRecord(rt.store, projectId, runId);
+  const kind = record?.interrupt?.kind;
+  if (kind === 'question') return (record!.interrupt!.data as { question: string }).question;
+  if (kind === 'approve_brief') return "Here's the brief. Check the facts, then approve it.";
+  if (kind === 'pick_concept') return 'Pick the concept you like, or ask for three more.';
+  return 'Working on it.';
+}
+
+export { activeRun };
+
+/** Starts the generation graph from the chat message; the graph's cards take over, so the chat turn ends. */
+export const generateTool: AgentTool<Record<string, never>> = {
+  name: 'generate',
+  description: 'Make a new design from the user\'s message (notes, a link or an idea): brief, facts, three concepts to pick from. Use when the user asks for a new post or the design is empty.',
+  schema: z.object({}).strict() as unknown as z.ZodType<Record<string, never>>,
+  label: () => 'Starting a new design',
+  async run(_args, s) {
+    const { runId, status } = await startRun(s.rt, { projectId: s.projectId, input: toRunInput(s.message, s.format), mode: 'interactive', sink: s.sink });
+    return { text: await replyForRun(s.rt, s.projectId, runId, status), image: null, endTurn: true };
+  },
+};

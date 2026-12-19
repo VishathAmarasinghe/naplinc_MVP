@@ -1,7 +1,7 @@
 import { serve } from '@hono/node-server';
 import { access } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createRuntime, fakeChatFactoryFromFile } from '@vb/agent';
+import { createRuntime, fakeChatFactoryFromFile, generateTool, registerAgentTool } from '@vb/agent';
 import { createApp } from './app.ts';
 import { loadEnv } from './env.ts';
 import { ensureWorkspace, readBrand } from './workspace.ts';
@@ -23,6 +23,7 @@ const runtime = await createRuntime({
   workspace: env.workspace,
   ...(fakeModel ? { chatFactory: await fakeChatFactoryFromFile(fakeModel) } : { apiKey: process.env.OPENAI_API_KEY }),
 });
+registerAgentTool(generateTool);
 const app = createApp({ store: runtime.store, brand, icons: runtime.icons, runtime });
 
 const shutdown = () => { void runtime.measurer.close().finally(() => process.exit(0)); };

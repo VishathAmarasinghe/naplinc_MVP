@@ -1,0 +1,103 @@
+import { join } from 'node:path';
+import { END, Send, START, StateGraph, type LangGraphRunnableConfig } from '@langchain/langgraph';
+import { SqliteSaver } from '@langchain/langgraph-checkpoint-sqlite';
+import { COST_CAP_USD, type CostEntry, type RunEvent } from '@vb/schema';
+import { RunBudget } from '../models/budget.ts';
+import { briefNode } from '../nodes/brief.ts';
+import { conceptsNode } from '../nodes/concepts.ts';
+import { factsNode } from '../nodes/facts.ts';
+import { ingest } from '../nodes/ingest.ts';
+import { pickLibraryNode } from '../nodes/pickLibraryNode.ts';
+import type { Runtime } from '../runtime.ts';
+import { FetchError, type FetchOptions } from '../sources/fetchSource.ts';
+import { runBranch } from './branch.ts';
+import { finalizeNode } from './finalize.ts';
+import { approveBriefNode, askQuestionNode, pickConceptNode } from './interrupts.ts';
+import { GraphAnnotation, type GraphUpdate } from './state.ts';
+import type { GraphState } from './types.ts';
+
+export type GraphOptions = { fetch?: FetchOptions };
+
+const budgets = new Map<string, RunBudget>();
+/** The run's budget, rebuilt from the saved costs after a restart. */
+export function budgetFor(s: Pick<GraphState, 'runId' | 'input' | 'costs'>): RunBudget {
+  let b = budgets.get(s.runId);
+  if (!b) {
+    b = new RunBudget(COST_CAP_USD[s.input.format]);
+    for (const c of s.costs ?? []) b.add(c);
+    budgets.set(s.runId, b);
+  }
+  return b;
+}
+export const forgetBudget = (runId: string) => budgets.delete(runId);
+
+const emitter = (config: LangGraphRunnableConfig) => (e: RunEvent) => { config.writer?.(e); };
+const usd = (costs: CostEntry[] | undefined) => Math.round((costs ?? []).reduce((t, c) => t + c.usd, 0) * 1e6) / 1e6;
+
+/** Wraps a node with step_started / step_done events (time and cost). */
+function step(node: string, label: string, fn: (s: GraphState, config: LangGraphRunnableConfig) => Promise<GraphUpdate>) {
+  return async (s: GraphState, config: LangGraphRunnableConfig): Promise<GraphUpdate> => {
+    const emit = emitter(config);
+    emit({ type: 'step_started', node, label });
+    const t0 = Date.now();
+    const out = await fn(s, config);
+    emit({ type: 'step_done', node, label, ms: Date.now() - t0, usd: usd(out.costs) });
+    return out;
+  };
+}
+
+/** Node ids differ from state keys (LangGraph forbids a node named like a channel): brief → write_brief and so on. */
+export function buildGenerationGraph(rt: Runtime, opts: GraphOptions = {}) {
+  const ingestNode = step('ingest', 'Reading the source', async (s) => {
+    try {
+      return { sources: await ingest(rt, s.input, { projectId: s.projectId, runId: s.runId }, opts.fetch) };
+    } catch (err) {
+      if (!(err instanceof FetchError)) throw err;
+      return { halt: 'needs_text', errors: [{ node: 'ingest', message: `could not read the page (${err.reason})`, retryable: false }] };
+    }
+  });
+  const newConcepts = (s: GraphState) => s.concepts.filter((c) => !s.branches[c.id]).map((c) => c.id);
+
+  const graph = new StateGraph(GraphAnnotation)
+    .addNode('ingest', ingestNode)
+    .addNode('write_brief', step('brief', 'Writing the brief', (s) => briefNode(rt, s, { budget: budgetFor(s) })))
+    .addNode('ask_question', askQuestionNode)
+    .addNode('find_facts', step('facts', 'Checking the facts', (s) => factsNode(rt, s, { budget: budgetFor(s) })))
+    .addNode('approve_brief', approveBriefNode(rt))
+    .addNode('pick_library', step('pick_library', 'Choosing references', (s) => pickLibraryNode(rt, s)))
+    .addNode('make_concepts', step('concepts', 'Finding three ideas', (s) => conceptsNode(rt, s, { budget: budgetFor(s) })))
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    .addNode('branch', (async (s: GraphState & { sendConceptId: string }, config: LangGraphRunnableConfig) =>
+      runBranch(rt, s, s.sendConceptId, emitter(config), budgetFor(s))) as any)
+    .addNode('pick_concept', pickConceptNode)
+    // Task 9 fills this in: the other carousel pages for the chosen concept.
+    .addNode('build_carousel', async () => ({}))
+    .addNode('finalize', step('finalize', 'Saving the design', (s, config) => finalizeNode(rt, s, emitter(config))))
+    .addEdge(START, 'ingest')
+    .addConditionalEdges('ingest', (s) => (s.halt ? END : 'write_brief'), ['write_brief', END])
+    .addConditionalEdges('write_brief', (s) => (s.brief?.missing && !s.answer ? 'ask_question' : 'find_facts'), ['ask_question', 'find_facts'])
+    .addEdge('ask_question', 'find_facts')
+    .addEdge('find_facts', 'approve_brief')
+    .addEdge('approve_brief', 'pick_library')
+    .addEdge('pick_library', 'make_concepts')
+    .addConditionalEdges('make_concepts', (s) => {
+      const ids = newConcepts(s);
+      return ids.length ? ids.map((id) => new Send('branch', { ...s, sendConceptId: id })) : 'pick_concept';
+    }, ['branch', 'pick_concept'])
+    .addEdge('branch', 'pick_concept')
+    .addConditionalEdges('pick_concept', (s) => (s.pickAction === 'more' ? 'make_concepts' : s.input.format === 'carousel' ? 'build_carousel' : 'finalize'),
+      ['make_concepts', 'build_carousel', 'finalize'])
+    .addEdge('build_carousel', 'finalize')
+    .addEdge('finalize', END);
+  return graph.compile({ checkpointer: SqliteSaver.fromConnString(join(rt.workspace, 'checkpoints.sqlite')) });
+}
+
+export type GenerationGraph = ReturnType<typeof buildGenerationGraph>;
+
+const cache = new WeakMap<Runtime, GenerationGraph>();
+/** One compiled graph (and SQLite connection) per runtime. */
+export function generationGraph(rt: Runtime): GenerationGraph {
+  let g = cache.get(rt);
+  if (!g) { g = buildGenerationGraph(rt); cache.set(rt, g); }
+  return g;
+}

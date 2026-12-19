@@ -6,6 +6,8 @@ import { ModelUnavailableError, RunBudget } from '../models/budget.ts';
 import type { Runtime } from '../runtime.ts';
 import { agentTools } from '../tools/registry.ts';
 import type { EventSink, LoopState } from '../tools/types.ts';
+import { activeRun, resumeRun } from '../graph/runs.ts';
+import { BUSY_REPLY, replyForRun } from '../tools/generate.ts';
 import { appendChat, readChat } from './chatLog.ts';
 import { shortcut, type ChatInput } from './shortcuts.ts';
 
@@ -38,9 +40,16 @@ export async function handleChatMessage(rt: Runtime, input: ChatInput, sink: Eve
     const recentChat = (await readChat(rt.store, input.projectId)).slice(-6).map((m) => ({ role: m.role, text: m.text }));
     await appendChat(rt.store, input.projectId, { role: 'user', text: input.message, runId: input.runId });
     const design = await rt.store.loadDesign(input.projectId);
-    const cut = shortcut(input, design);
+    const waiting = await activeRun(rt.store, input.projectId);
+    const cut = waiting?.status === 'interrupted' ? null : shortcut(input, design);
     let reply: string;
-    if (cut?.kind === 'undo') {
+    if (waiting?.status === 'interrupted') {
+      // A generation run waits on the user: a message answers its question; anything else must wait for the cards.
+      if (waiting.interrupt?.kind === 'question') {
+        const { status } = await resumeRun(rt, waiting.runId, { kind: 'question', answer: input.message }, sink);
+        reply = await replyForRun(rt, input.projectId, waiting.runId, status);
+      } else reply = BUSY_REPLY;
+    } else if (cut?.kind === 'undo') {
       const restored = await withProjectLock(rt.store, input.projectId, () => rt.store.undo(input.projectId));
       if (restored) sink.emit({ type: 'ops_applied', result: { version: restored.meta.head, applied: [], skipped: [], entryId: null }, author: 'agent' });
       reply = restored ? `Restored version ${restored.meta.head}.` : 'Nothing to undo.';

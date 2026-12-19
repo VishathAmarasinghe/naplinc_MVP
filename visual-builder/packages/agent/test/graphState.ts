@@ -21,7 +21,7 @@ export const briefLlm = (over: Partial<BriefLlm> = {}): BriefLlm => ({
   ...over,
 });
 
-const IDEAS: Record<'first' | 'more', [ConceptsLlm['concepts'][number]['strategy'], string, string][]> = {
+const IDEAS: Record<'first' | 'more' | 'third', [ConceptsLlm['concepts'][number]['strategy'], string, string][]> = {
   first: [
     ['metaphor', 'One key opens every door you own', 'A single brass key in a lock, a row of doors swinging open behind it'],
     ['data', 'Sixty two percent reuse logins at work', 'A giant number beside a short label and a source line'],
@@ -32,12 +32,17 @@ const IDEAS: Record<'first' | 'more', [ConceptsLlm['concepts'][number]['strategy
     ['example', 'Your streaming login opens payroll', 'A remote control whose button is labelled payroll'],
     ['metaphor', 'Dominoes falling from one leak', 'A line of dominoes, the first labelled shop, the last labelled bank'],
   ],
+  third: [
+    ['story', 'How many doors does your key open', 'A ring of keys where every key is the same shape'],
+    ['data', 'Six in ten reuse a work login', 'A ten-person row with six figures highlighted'],
+    ['example', 'A gym app leak reaches your bank', 'A dumbbell chained to a bank card'],
+  ],
 };
 
 /** Three distinct concepts; 'carousel' adds page plans of `pages` entries starting with the cover. */
-export function conceptsLlm(variant: 'first' | 'more' | 'carousel' = 'first', pages = 6): ConceptsLlm {
+export function conceptsLlm(variant: 'first' | 'more' | 'third' | 'carousel' = 'first', pages = 6): ConceptsLlm {
   return {
-    concepts: IDEAS[variant === 'more' ? 'more' : 'first'].map(([strategy, idea, visual]) => ({
+    concepts: IDEAS[variant === 'carousel' ? 'first' : variant].map(([strategy, idea, visual]) => ({
       strategy, idea, visual, approach: 'free', block: null, borrows: [], newIdea: 'Doors drawn as simple outlines',
       pages: variant === 'carousel'
         ? Array.from({ length: pages }, (_, i) => ({ role: i === 0 ? 'cover' as const : i === pages - 1 ? 'closing' as const : 'content' as const, message: `Page ${i + 1} of ${idea}` }))

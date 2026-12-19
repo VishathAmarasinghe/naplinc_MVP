@@ -1,0 +1,141 @@
+import { Command } from '@langchain/langgraph';
+import type { RunEvent, RunStatus } from '@vb/schema';
+import type { Storage } from '@vb/store';
+import { newRunId } from '../chat/runRegistry.ts';
+import type { RunInput } from '../nodes/ingest.ts';
+import type { Runtime } from '../runtime.ts';
+import type { EventSink } from '../tools/types.ts';
+import { budgetFor, forgetBudget, generationGraph, type GenerationGraph } from './graph.ts';
+import { ResumeError, validateResume, type InterruptKind, type InterruptValue, type ResumeValue } from './interrupts.ts';
+import type { GraphState } from './types.ts';
+
+export { ResumeError, type ResumeValue } from './interrupts.ts';
+
+export type RunRecord = {
+  runId: string; projectId: string; status: RunStatus; interrupt?: InterruptValue; startedAt: string; updatedAt: string; mode: GraphState['mode'];
+};
+
+const recordPath = (runId: string) => `runs/${runId}/run.json`;
+const LATEST = 'runs/latest-generation.json';
+
+export async function readRunRecord(store: Storage, projectId: string, runId: string): Promise<RunRecord | null> {
+  const buf = await store.readProjectFile(projectId, recordPath(runId));
+  return buf ? (JSON.parse(buf.toString('utf8')) as RunRecord) : null;
+}
+
+async function writeRunRecord(store: Storage, r: RunRecord): Promise<void> {
+  await store.writeProjectFile(r.projectId, recordPath(r.runId), JSON.stringify(r, null, 2));
+}
+
+/** The project's latest generation run while it is running or waiting on the user; null otherwise. */
+export async function activeRun(store: Storage, projectId: string): Promise<RunRecord | null> {
+  const buf = await store.readProjectFile(projectId, LATEST);
+  if (!buf) return null;
+  const { runId } = JSON.parse(buf.toString('utf8')) as { runId: string };
+  const r = await readRunRecord(store, projectId, runId);
+  return r && (r.status === 'running' || r.status === 'interrupted') ? r : null;
+}
+
+type RunOpts = { graph?: GenerationGraph };
+const threadOf = (runId: string) => ({ configurable: { thread_id: runId } });
+
+async function setStatus(rt: Runtime, sink: EventSink, r: RunRecord, status: RunStatus, interrupt?: InterruptValue): Promise<RunRecord> {
+  const next: RunRecord = { ...r, status, updatedAt: new Date().toISOString() };
+  if (interrupt) next.interrupt = interrupt; else delete next.interrupt;
+  await writeRunRecord(rt.store, next);
+  sink.emit({ type: 'run_status', runId: r.runId, status });
+  return next;
+}
+
+async function pendingInterrupt(graph: GenerationGraph, runId: string): Promise<InterruptValue | null> {
+  const st = await graph.getState(threadOf(runId));
+  const first = st.tasks.flatMap((t) => t.interrupts ?? [])[0];
+  return first ? (first.value as InterruptValue) : null;
+}
+
+/** Streams the graph until it ends or waits on the user, forwarding node events, and records the outcome. */
+async function drive(rt: Runtime, graph: GenerationGraph, input: unknown, record: RunRecord, sink: EventSink): Promise<RunStatus> {
+  try {
+    const stream = await graph.stream(input as never, { ...threadOf(record.runId), streamMode: ['custom', 'updates'], recursionLimit: 200 });
+    for await (const chunk of stream) {
+      const [mode, data] = chunk as unknown as [string, unknown];
+      if (mode === 'custom') sink.emit(data as RunEvent);
+    }
+    const st = await graph.getState(threadOf(record.runId));
+    const values = st.values as GraphState;
+    sink.emit({ type: 'cost_update', totalUsd: budgetFor(values).totalUsd });
+    const pending = await pendingInterrupt(graph, record.runId);
+    if (pending) {
+      sink.emit({ type: 'interrupt', kind: pending.kind, data: pending.data });
+      await setStatus(rt, sink, record, 'interrupted', pending);
+      return 'interrupted';
+    }
+    forgetBudget(record.runId);
+    const status: RunStatus = values.halt === 'needs_text' ? 'needs_text' : 'done';
+    await setStatus(rt, sink, record, status);
+    return status;
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('[graph]', err);
+    sink.emit({ type: 'error', error: { node: 'graph', message, retryable: false } });
+    forgetBudget(record.runId);
+    await setStatus(rt, sink, record, 'failed');
+    return 'failed';
+  }
+}
+
+export async function startRun(rt: Runtime, args: {
+  projectId: string; input: RunInput; mode: 'interactive' | 'batch'; references?: 'on' | 'off'; scenarioAnswer?: string | null; sink: EventSink;
+}, opts: RunOpts = {}): Promise<{ runId: string; status: RunStatus }> {
+  const graph = opts.graph ?? generationGraph(rt);
+  const runId = newRunId();
+  const now = new Date().toISOString();
+  const record: RunRecord = { runId, projectId: args.projectId, status: 'running', startedAt: now, updatedAt: now, mode: args.mode };
+  await rt.store.writeProjectFile(args.projectId, LATEST, JSON.stringify({ runId }));
+  await setStatus(rt, args.sink, record, 'running');
+  const initial: Partial<GraphState> = {
+    runId, projectId: args.projectId, mode: args.mode, input: args.input, references: args.references ?? 'on',
+    scenarioAnswer: args.scenarioAnswer ?? null,
+  };
+  return { runId, status: await drive(rt, graph, initial, record, args.sink) };
+}
+
+/** The project a run belongs to (from its checkpoint), or a 404 ResumeError. */
+export async function projectOfRun(rt: Runtime, runId: string, opts: RunOpts = {}): Promise<string> {
+  const graph = opts.graph ?? generationGraph(rt);
+  const values = (await graph.getState(threadOf(runId))).values as Partial<GraphState>;
+  if (!values.projectId) throw new ResumeError(404, { error: 'unknown_run', runId });
+  return values.projectId;
+}
+
+/** Throws a ResumeError when the run cannot take this answer (unknown or cancelled run, wrong kind, invalid edits). */
+export async function checkResume(rt: Runtime, runId: string, value: ResumeValue, opts: RunOpts = {}): Promise<{ projectId: string; record: RunRecord }> {
+  const graph = opts.graph ?? generationGraph(rt);
+  const projectId = await projectOfRun(rt, runId, { graph });
+  const record = await readRunRecord(rt.store, projectId, runId);
+  if (!record) throw new ResumeError(404, { error: 'unknown_run', runId });
+  if (record.status === 'cancelled') throw new ResumeError(409, { error: 'cancelled', runId });
+  const pending = await pendingInterrupt(graph, runId);
+  const values = (await graph.getState(threadOf(runId))).values as GraphState;
+  validateResume(values, (pending?.kind ?? null) as InterruptKind | null, value);
+  return { projectId, record };
+}
+
+/** Answers the interrupt the run waits on. Refuses (ResumeError) a wrong kind, a cancelled run or invalid edits. */
+export async function resumeRun(rt: Runtime, runId: string, value: ResumeValue, sink: EventSink, opts: RunOpts = {}): Promise<{ status: RunStatus }> {
+  const graph = opts.graph ?? generationGraph(rt);
+  const { record } = await checkResume(rt, runId, value, { graph });
+  const running = await setStatus(rt, sink, record, 'running');
+  return { status: await drive(rt, graph, new Command({ resume: value }), running, sink) };
+}
+
+export async function cancelRun(rt: Runtime, runId: string, opts: RunOpts = {}): Promise<RunRecord> {
+  const projectId = await projectOfRun(rt, runId, opts);
+  const record = await readRunRecord(rt.store, projectId, runId);
+  if (!record) throw new ResumeError(404, { error: 'unknown_run', runId });
+  const next: RunRecord = { ...record, status: 'cancelled', updatedAt: new Date().toISOString() };
+  delete next.interrupt;
+  await writeRunRecord(rt.store, next);
+  forgetBudget(runId);
+  return next;
+}

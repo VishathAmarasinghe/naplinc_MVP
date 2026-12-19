@@ -19,6 +19,12 @@ export type GraphState = {
   sources: Source[]; brief?: Brief; answer?: string | null; facts: Fact[]; conflicts: FactConflict[]; dropped: DroppedFact[];
   library?: LibraryPick; concepts: Concept[]; excludeIdeas: string[]; branches: Record<string, BranchState>;
   chosenConceptId?: string; costs: CostEntry[]; errors: RunError[];
+  /** Batch mode: every passed or needs_fix concept, kept for scoring (finalize saves the first). */
+  chosenConceptIds?: string[];
+  /** The last answer at pick_concept, for routing. */
+  pickAction?: 'pick' | 'more';
+  /** Set by ingest when a link could not be read: the run ends with status needs_text. */
+  halt?: 'needs_text';
 };
 
 /** What a node gets besides the state: the run's budget and event sink (not part of the checkpointed state). */

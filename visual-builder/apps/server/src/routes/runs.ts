@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
-import { readTrace } from '@vb/agent';
+import { z } from 'zod';
+import { activeRun, cancelRun, checkResume, readTrace, resumeRun, type ResumeValue, type RunRegistry, type Runtime } from '@vb/agent';
 import { assertProjectId, PathError, type Storage } from '@vb/store';
+import { streamRun } from './sse.ts';
 
 export const RUN_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
@@ -19,6 +21,11 @@ const SHOT = /^\d+-[\w-]+\.png$/;
 /** Run records: GET /:id/runs/:runId/trace and the agent's screenshots /:id/runs/:runId/shots/:name. */
 export function runRoutes(store: Storage): Hono {
   return new Hono()
+    .get('/:id/runs/active', async (c) => {
+      const id = c.req.param('id');
+      assertProjectId(id);
+      return c.json({ run: await activeRun(store, id) });
+    })
     .get('/:id/runs/:runId/trace', async (c) => {
       const id = c.req.param('id');
       const runId = c.req.param('runId');
@@ -55,5 +62,37 @@ export function runRoutes(store: Storage): Hono {
       const buf = await store.readProjectFile(id, `runs/${runId}/shots/${name}`);
       if (!buf) return c.json({ error: 'not_found' }, 404);
       return c.body(new Uint8Array(buf), 200, { 'content-type': 'image/png', 'x-content-type-options': 'nosniff', 'cache-control': 'no-cache' });
+    });
+}
+
+const FactEdit = z.object({ id: z.string().min(1), approved: z.boolean(), claim: z.string().min(1).max(300) }).strict();
+const ResumeBody: z.ZodType<ResumeValue> = z.union([
+  z.object({ kind: z.literal('question'), answer: z.string().max(2000).nullable() }).strict(),
+  z.object({
+    kind: z.literal('approve_brief'),
+    brief: z.object({ audience: z.string().min(1).max(200), coreMessage: z.string().min(1).max(140) }).strict(),
+    facts: z.array(FactEdit).max(100),
+  }).strict(),
+  z.object({ kind: z.literal('pick_concept'), action: z.literal('pick'), conceptId: z.string().regex(/^c\d{1,3}$/) }).strict(),
+  z.object({ kind: z.literal('pick_concept'), action: z.literal('more') }).strict(),
+]);
+
+/** POST /runs/:runId/resume answers an interrupt and streams events like /chat; POST /runs/:runId/cancel ends a run. */
+export function runActionRoutes(rt: Runtime, registry: RunRegistry): Hono {
+  return new Hono()
+    .post('/runs/:runId/resume', async (c) => {
+      const runId = c.req.param('runId');
+      assertRunId(runId);
+      const value = ResumeBody.parse(await c.req.json());
+      const { projectId } = await checkResume(rt, runId, value);
+      const busy = registry.active(projectId);
+      if (busy) return c.json({ error: 'busy', runId: busy }, 409);
+      registry.begin(projectId, runId, 'generate');
+      return streamRun(c, rt, projectId, runId, async (sink) => { await resumeRun(rt, runId, value, sink); }, () => registry.end(projectId, runId));
+    })
+    .post('/runs/:runId/cancel', async (c) => {
+      const runId = c.req.param('runId');
+      assertRunId(runId);
+      return c.json(await cancelRun(rt, runId));
     });
 }

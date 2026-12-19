@@ -1,0 +1,20 @@
+import { withProjectLock } from '@vb/store';
+import type { RunEvent } from '@vb/schema';
+import type { Runtime } from '../runtime.ts';
+import type { GraphUpdate } from './state.ts';
+import type { GraphState } from './types.ts';
+
+/** Saves the chosen concept as a new version of the project's design and tells the canvas. */
+export async function finalizeNode(rt: Runtime, s: GraphState, emit: (e: RunEvent) => void): Promise<GraphUpdate> {
+  const id = s.chosenConceptId;
+  const b = id ? s.branches[id] : undefined;
+  if (!id || !b?.design) {
+    const message = id ? `concept ${id} has no design to save` : 'no concept was ready to save';
+    emit({ type: 'error', error: { node: 'finalize', message, retryable: false } });
+    return { errors: [{ node: 'finalize', message, retryable: false }] };
+  }
+  const meta = await withProjectLock(rt.store, s.projectId, () =>
+    rt.store.saveVersion(s.projectId, b.design!, { author: 'agent', label: `Concept ${id}: ${b.concept.idea}` }));
+  emit({ type: 'ops_applied', result: { version: meta.head, applied: [], skipped: [], entryId: null }, author: 'agent' });
+  return {};
+}

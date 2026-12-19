@@ -8,7 +8,7 @@ import clichesJson from '../../../workspace/cliches.json' with { type: 'json' };
 import sampleJson from '../../schema/fixtures/sample-design.json' with { type: 'json' };
 import { createMeasurer, type Measurer } from '@vb/measure/node';
 import type { Design, Node, RunEvent } from '@vb/schema';
-import { FakeChatModel, type FakeResponse } from '../src/models/fake.ts';
+import { FakeChatModel, type FakeResponse, type FakeRoute } from '../src/models/fake.ts';
 import { bagOfWordsEmbed } from '../src/models/fakeEmbed.ts';
 import { createRuntime, type Runtime } from '../src/runtime.ts';
 
@@ -52,8 +52,11 @@ export type TestEnv = { rt: Runtime; root: string; fake: FakeChatModel; projectI
  * With ownFiles: true the env gets its own Chromium serving files from its own root (fonts and icons linked from the real
  * workspace), so the project's assets render; the shared measurer serves the real workspace only.
  */
-export async function testEnv(opts: { design?: Design; responses?: FakeResponse[]; live?: boolean; ownFiles?: boolean; embed?: (t: string[]) => Promise<number[][]> } = {}): Promise<TestEnv> {
-  const root = await mkdtemp(join(tmpdir(), 'vb-agent-'));
+export async function testEnv(opts: {
+  design?: Design; responses?: FakeResponse[]; live?: boolean; ownFiles?: boolean; embed?: (t: string[]) => Promise<number[][]>;
+  route?: FakeRoute; measurer?: Measurer; workspace?: string;
+} = {}): Promise<TestEnv> {
+  const root = opts.workspace ?? await mkdtemp(join(tmpdir(), 'vb-agent-'));
   await writeFile(join(root, 'brand.json'), JSON.stringify(brandJson));
   await writeFile(join(root, 'models.json'), JSON.stringify(modelsJson));
   await writeFile(join(root, 'cliches.json'), JSON.stringify(clichesJson));
@@ -62,10 +65,10 @@ export async function testEnv(opts: { design?: Design; responses?: FakeResponse[
     for (const dir of ['fonts', 'icons']) await symlink(join(REAL_WORKSPACE, dir), join(root, dir));
     own = await createMeasurer({ filesRoot: root, poolSize: 2 });
   }
-  const fake = new FakeChatModel(opts.responses ?? []);
+  const fake = new FakeChatModel(opts.responses ?? [], { route: opts.route });
   if (opts.live) process.loadEnvFile(fileURLToPath(new URL('../../../.env', import.meta.url)));
   const rt = await createRuntime({
-    workspace: root, measurer: own ?? (await sharedMeasurer()), promptsDir: PROMPTS_DIR, skillsDir: SKILLS_DIR,
+    workspace: root, measurer: opts.measurer ?? own ?? (await sharedMeasurer()), promptsDir: PROMPTS_DIR, skillsDir: SKILLS_DIR,
     ...(opts.live ? { apiKey: process.env.OPENAI_API_KEY } : { chatFactory: () => fake, embedImpl: opts.embed ?? bagOfWordsEmbed }),
   });
   const meta = await rt.store.createProject({ name: 'Test', design: opts.design ?? sampleDesign() });

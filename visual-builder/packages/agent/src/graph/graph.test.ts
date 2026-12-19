@@ -1,0 +1,176 @@
+import type { BaseMessage } from '@langchain/core/messages';
+import { expect, test } from 'vitest';
+import type { FactsLlm, RunEvent } from '@vb/schema';
+import { testEnv, type TestEnv } from '../../test/helpers.ts';
+import { fakeMeasurer } from '../../test/fakeMeasurer.ts';
+import { briefLlm, conceptsLlm, designLlm } from '../../test/graphState.ts';
+import type { FakeResponse } from '../models/fake.ts';
+import { buildGenerationGraph } from './graph.ts';
+import { ResumeError, readRunRecord, resumeRun, startRun } from './runs.ts';
+
+const NOTES = 'A 2026 survey of office workers found 62% reuse the same password at work.';
+const factsLlm: FactsLlm = {
+  facts: [{ claim: '62% reuse passwords', quote: '62% reuse the same password', sourceId: 's1', paragraphId: 'p1' }],
+  conflicts: [], sourceRoles: [{ sourceId: 's1', role: 'original' }],
+};
+const userText = (m: BaseMessage[]) => m.map((x) => String(x.content)).join('\n');
+const isDesign = (m: BaseMessage[]) => /Design this single post|Design the cover only/.test(userText(m));
+
+/** Designs are answered by content (branches run in parallel); `failIdea` makes that concept's design throw. */
+async function env(queue: FakeResponse[], failIdea?: string): Promise<TestEnv & { sink: { emit(e: RunEvent): void } }> {
+  const e = await testEnv({
+    responses: queue, measurer: fakeMeasurer(),
+    route: (m) => (isDesign(m) ? (failIdea && userText(m).includes(failIdea) ? new Error('model exploded') : designLlm()) : undefined),
+  });
+  return { ...e, sink: { emit: (ev: RunEvent) => { e.events.push(ev); } } };
+}
+const input = { kind: 'notes' as const, text: NOTES, format: 'single' as const };
+const interrupts = (events: RunEvent[]) => events.filter((e): e is Extract<RunEvent, { type: 'interrupt' }> => e.type === 'interrupt');
+const lastInterrupt = (events: RunEvent[]) => interrupts(events).at(-1)!;
+const approve = { kind: 'approve_brief' as const, brief: { audience: 'Office workers', coreMessage: 'One leaked password unlocks every account you reuse it on.' }, facts: [{ id: 'f1', approved: true, claim: '62% reuse passwords' }] };
+type PickData = { concepts: { id: string; idea: string; strategy: string; status: string; thumbnail: string; reason?: string }[] };
+
+test('happy path with fakes: interrupts at approve_brief, resume -> 3 concept_ready events -> interrupt pick_concept', async () => {
+  const t = await env([briefLlm(), factsLlm, conceptsLlm()]);
+  try {
+    const started = await startRun(t.rt, { projectId: t.projectId, input, mode: 'interactive', sink: t.sink });
+    expect(started.status).toBe('interrupted');
+    const brief = lastInterrupt(t.events);
+    expect(brief.kind).toBe('approve_brief');
+    expect(brief.data).toMatchObject({
+      brief: { coreMessage: 'One leaked password unlocks every account you reuse it on.' },
+      facts: [{ id: 'f1', quote: '62% reuse the same password', approved: true }], conflicts: [], dropped: [],
+      sources: [{ id: 's1', label: 'Your notes' }],
+    });
+    expect(await readRunRecord(t.rt.store, t.projectId, started.runId)).toMatchObject({ status: 'interrupted', interrupt: { kind: 'approve_brief' }, mode: 'interactive' });
+    expect(t.events.filter((e) => e.type === 'step_done').map((e) => (e as { node: string }).node)).toEqual(['ingest', 'brief', 'facts']);
+
+    t.events.length = 0;
+    expect((await resumeRun(t.rt, started.runId, approve, t.sink)).status).toBe('interrupted');
+    const ready = t.events.filter((e) => e.type === 'concept_ready');
+    expect(ready.map((e) => (e as { conceptId: string }).conceptId).sort()).toEqual(['c1', 'c2', 'c3']);
+    expect(ready[0]).toMatchObject({ thumbnail: expect.stringMatching(new RegExp(`^/files/projects/${t.projectId}/concepts/c\\d/render.png$`)) });
+    const pick = lastInterrupt(t.events);
+    expect(pick.kind).toBe('pick_concept');
+    expect((pick.data as PickData).concepts.map((c) => [c.id, c.status])).toEqual([['c1', 'passed'], ['c2', 'passed'], ['c3', 'passed']]);
+    for (const f of ['render.png', 'checks.json', 'design.json', 'lost.json', 'design.html', 'concept.json']) {
+      expect(await t.rt.store.readProjectFile(t.projectId, `concepts/c2/${f}`), f).not.toBeNull();
+    }
+
+    t.events.length = 0;
+    expect((await resumeRun(t.rt, started.runId, { kind: 'pick_concept', action: 'pick', conceptId: 'c2' }, t.sink)).status).toBe('done');
+    const versions = await t.rt.store.listVersions(t.projectId);
+    expect(versions.at(-1)).toMatchObject({ author: 'agent', label: 'Concept c2: Sixty two percent reuse logins at work' });
+    expect(t.events.map((e) => e.type)).toEqual(expect.arrayContaining(['ops_applied', 'run_status']));
+    expect(t.events.at(-1)).toEqual({ type: 'run_status', runId: started.runId, status: 'done' });
+    expect((await t.rt.store.loadDesign(t.projectId)).claims[0]).toMatchObject({ factIds: ['f1'] });
+    expect(await readRunRecord(t.rt.store, t.projectId, started.runId)).toMatchObject({ status: 'done' });
+  } finally { await t.cleanup(); }
+});
+
+test('brief.missing interrupts at ask_question first; null answer skips', async () => {
+  const t = await env([briefLlm({ missing: { question: 'Have you seen this at work?', reason: 'a story helps' } }), factsLlm]);
+  try {
+    const started = await startRun(t.rt, { projectId: t.projectId, input, mode: 'interactive', sink: t.sink });
+    expect(lastInterrupt(t.events)).toEqual({ type: 'interrupt', kind: 'question', data: { question: 'Have you seen this at work?', reason: 'a story helps' } });
+    expect(t.fake.calls).toHaveLength(1);
+    await resumeRun(t.rt, started.runId, { kind: 'question', answer: null }, t.sink);
+    expect(lastInterrupt(t.events).kind).toBe('approve_brief');
+    expect(t.fake.calls).toHaveLength(2);
+    expect(userText(t.fake.calls[1]!)).not.toContain('Your answer');
+  } finally { await t.cleanup(); }
+});
+
+test('one branch throwing leaves 2 concepts and a failed status with reason', async () => {
+  const t = await env([briefLlm(), factsLlm, conceptsLlm()], 'Sixty two percent');
+  try {
+    const { runId } = await startRun(t.rt, { projectId: t.projectId, input, mode: 'interactive', sink: t.sink });
+    await resumeRun(t.rt, runId, approve, t.sink);
+    expect(t.events.filter((e) => e.type === 'concept_ready')).toHaveLength(2);
+    const cards = (lastInterrupt(t.events).data as PickData).concepts;
+    expect(cards.map((c) => [c.id, c.status])).toEqual([['c1', 'passed'], ['c2', 'failed'], ['c3', 'passed']]);
+    expect(cards[1]!.reason).toMatch(/model exploded/);
+    expect(cards[1]!.thumbnail).toBe('');
+    await expect(resumeRun(t.rt, runId, { kind: 'pick_concept', action: 'pick', conceptId: 'c2' }, t.sink)).rejects.toMatchObject({ status: 400, body: { error: 'concept_not_ready' } });
+  } finally { await t.cleanup(); }
+});
+
+test('"three more" twice produces c4-c6 then c7-c9 with excludeIdeas growing', async () => {
+  const t = await env([briefLlm(), factsLlm, conceptsLlm(), conceptsLlm('more'), conceptsLlm('third')]);
+  try {
+    const { runId } = await startRun(t.rt, { projectId: t.projectId, input, mode: 'interactive', sink: t.sink });
+    await resumeRun(t.rt, runId, approve, t.sink);
+    await resumeRun(t.rt, runId, { kind: 'pick_concept', action: 'more' }, t.sink);
+    const second = userText(t.fake.calls.filter((c) => /Already shown to the user/.test(userText(c)))[0]!);
+    expect(second).toContain('One key opens every door you own');
+    expect((lastInterrupt(t.events).data as PickData).concepts.map((c) => c.id)).toEqual(['c1', 'c2', 'c3', 'c4', 'c5', 'c6']);
+    await resumeRun(t.rt, runId, { kind: 'pick_concept', action: 'more' }, t.sink);
+    const third = userText(t.fake.calls.filter((c) => /Already shown to the user/.test(userText(c)))[1]!);
+    expect(third).toContain('Dominoes falling from one leak');
+    expect(third).toContain('One key opens every door you own');
+    const cards = (lastInterrupt(t.events).data as PickData).concepts;
+    expect(cards.map((c) => c.id)).toEqual(['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9']);
+    expect(new Set(cards.map((c) => c.idea)).size).toBe(9);
+    expect(cards.every((c) => c.status === 'passed')).toBe(true);
+    // an early concept is still pickable
+    expect((await resumeRun(t.rt, runId, { kind: 'pick_concept', action: 'pick', conceptId: 'c1' }, t.sink)).status).toBe('done');
+  } finally { await t.cleanup(); }
+});
+
+test('state survives a new graph instance on the same sqlite file (restart) and resumes at pick_concept', async () => {
+  const t = await env([briefLlm(), factsLlm, conceptsLlm()]);
+  try {
+    const { runId } = await startRun(t.rt, { projectId: t.projectId, input, mode: 'interactive', sink: t.sink });
+    await resumeRun(t.rt, runId, approve, t.sink);
+    const restarted = buildGenerationGraph(t.rt);
+    const state = await restarted.getState({ configurable: { thread_id: runId } });
+    expect(state.next).toEqual(['pick_concept']);
+    const out = await resumeRun(t.rt, runId, { kind: 'pick_concept', action: 'pick', conceptId: 'c3' }, t.sink, { graph: restarted });
+    expect(out.status).toBe('done');
+    expect((await t.rt.store.listVersions(t.projectId)).at(-1)!.label).toMatch(/^Concept c3: /);
+  } finally { await t.cleanup(); }
+});
+
+test('batch mode runs to the end without interrupts', async () => {
+  const t = await env([briefLlm({ missing: { question: 'Any story?', reason: 'helps' } }), factsLlm, conceptsLlm()]);
+  try {
+    const out = await startRun(t.rt, { projectId: t.projectId, input, mode: 'batch', scenarioAnswer: 'I was locked out in 2025', sink: t.sink });
+    expect(out.status).toBe('done');
+    expect(interrupts(t.events)).toEqual([]);
+    expect(userText(t.fake.calls[1]!)).toContain('I was locked out in 2025');
+    const graph = buildGenerationGraph(t.rt);
+    const values = (await graph.getState({ configurable: { thread_id: out.runId } })).values;
+    expect(values.chosenConceptIds).toEqual(['c1', 'c2', 'c3']);
+    expect((await t.rt.store.listVersions(t.projectId)).at(-1)!.label).toMatch(/^Concept c1: /);
+  } finally { await t.cleanup(); }
+});
+
+test('resume with an edited claim adding a number -> 400 claim_number_not_in_quote', async () => {
+  const t = await env([briefLlm(), factsLlm, conceptsLlm()]);
+  try {
+    const { runId } = await startRun(t.rt, { projectId: t.projectId, input, mode: 'interactive', sink: t.sink });
+    const edited = { ...approve, facts: [{ id: 'f1', approved: true, claim: '62% reuse passwords, up from 40%' }] };
+    const err = await resumeRun(t.rt, runId, edited, t.sink).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ResumeError);
+    expect(err).toMatchObject({ status: 400, body: { error: 'claim_number_not_in_quote', factId: 'f1' } });
+    // the wrong kind of answer is refused too; the run still waits for the brief
+    await expect(resumeRun(t.rt, runId, { kind: 'question', answer: 'x' }, t.sink)).rejects.toMatchObject({ status: 409, body: { error: 'not_waiting_for_that' } });
+    // an edit that keeps the numbers is applied
+    const ok = { ...approve, brief: { ...approve.brief, audience: 'Team leads' }, facts: [{ id: 'f1', approved: true, claim: '62% of staff reuse one password' }] };
+    expect((await resumeRun(t.rt, runId, ok, t.sink)).status).toBe('interrupted');
+    const saved = JSON.parse((await t.rt.store.readProjectFile(t.projectId, 'source/facts.json'))!.toString('utf8'));
+    expect(saved.facts[0].claim).toBe('62% of staff reuse one password');
+    expect(JSON.parse((await t.rt.store.readProjectFile(t.projectId, 'source/brief.json'))!.toString('utf8')).audience).toBe('Team leads');
+  } finally { await t.cleanup(); }
+});
+
+test('a link that cannot be read ends the run with needs_text and no brief', async () => {
+  const t = await env([]);
+  try {
+    const out = await startRun(t.rt, { projectId: t.projectId, input: { kind: 'link', url: 'http://127.0.0.1:9/x', format: 'single' }, mode: 'interactive', sink: t.sink });
+    expect(out.status).toBe('needs_text');
+    expect(await t.rt.store.readProjectFile(t.projectId, 'source/brief.json')).toBeNull();
+    expect(t.fake.calls).toHaveLength(0);
+    expect(t.events.at(-1)).toEqual({ type: 'run_status', runId: out.runId, status: 'needs_text' });
+  } finally { await t.cleanup(); }
+});
