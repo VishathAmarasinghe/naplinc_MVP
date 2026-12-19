@@ -44,6 +44,14 @@ export function Chat() {
   const [format, setFormat] = useState<Format>('single');
 
   useEffect(() => { if (projectId) { void load(projectId); void restore(projectId); } }, [projectId, load, restore]);
+  // A run designing with no stream open here (this tab was reloaded mid-run): check on it until it waits or ends.
+  const designing = useGeneration((s) => s.designing);
+  const refresh = useGeneration((s) => s.refresh);
+  useEffect(() => {
+    if (!designing || running) return;
+    const t = setInterval(() => void refresh(), 3000);
+    return () => clearInterval(t);
+  }, [designing, running, refresh]);
   useEffect(() => { if (designFormat) setFormat(designFormat); }, [projectId, designFormat]);
 
   const submit = (e?: FormEvent) => {

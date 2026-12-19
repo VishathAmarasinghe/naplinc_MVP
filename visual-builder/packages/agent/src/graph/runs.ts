@@ -155,3 +155,23 @@ export async function cancelRun(rt: Runtime, runId: string, opts: RunOpts = {}):
   forgetBudget(runId);
   return next;
 }
+
+/**
+ * At server start: a run whose record still says running was stopped by the restart. If its checkpoint waits at an
+ * interrupt it becomes interrupted (the cards come back); otherwise it stopped mid-step and becomes failed, so the
+ * project is free for a new run.
+ */
+export async function recoverRuns(rt: Runtime, opts: RunOpts = {}): Promise<{ interrupted: number; failed: number }> {
+  const graph = opts.graph ?? generationGraph(rt);
+  const out = { interrupted: 0, failed: 0 };
+  for (const p of await rt.store.listProjects()) {
+    const r = await activeRun(rt.store, p.id);
+    if (!r || r.status !== 'running' || streaming.has(r.runId)) continue;
+    const pending = await pendingInterrupt(graph, r.runId).catch(() => null);
+    const next: RunRecord = { ...r, status: pending ? 'interrupted' : 'failed', updatedAt: new Date().toISOString() };
+    if (pending) next.interrupt = pending; else delete next.interrupt;
+    await writeRunRecord(rt.store, next);
+    out[pending ? 'interrupted' : 'failed']++;
+  }
+  return out;
+}

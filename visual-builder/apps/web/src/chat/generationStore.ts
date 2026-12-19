@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { Design, RunEvent } from '@vb/schema';
-import { api, type RunInterrupt } from '../api.ts';
+import { api, type RunRecord, type RunInterrupt } from '../api.ts';
 
 export type ReadyConcept = { id: string; idea: string; thumbnail: string };
 
@@ -17,6 +17,8 @@ type GenerationState = {
   /** The concept shown read-only on the canvas. */
   preview: { conceptId: string; design: Design } | null;
   restore(projectId: string): Promise<void>;
+  /** Re-reads the project's active run (a reload while a run is designing has no stream to follow). */
+  refresh(): Promise<void>;
   onEvent(e: RunEvent): void;
   /** A card's answer was sent: the card goes away until the run stops again. */
   answered(kind: RunInterrupt['kind'] | 'more'): void;
@@ -36,14 +38,25 @@ export const useGeneration = create<GenerationState>((set, get) => ({
 
   async restore(projectId) {
     set({ projectId, runId: null, interrupt: null, ready: [], designing: false, preview: null });
+    await get().refresh();
+  },
+
+  async refresh() {
+    const projectId = get().projectId;
+    if (!projectId) return;
+    let run: RunRecord | null;
     try {
-      const { run } = await api.activeRun(projectId);
-      if (get().projectId !== projectId || !run) return;
-      const cards = run.interrupt?.kind === 'pick_concept' ? run.interrupt.data.concepts.filter((c) => c.thumbnail).map((c) => ({ id: c.id, idea: c.idea, thumbnail: c.thumbnail })) : [];
-      set({ runId: run.runId, interrupt: run.interrupt ?? null, ready: cards, designing: run.status === 'running' });
+      ({ run } = await api.activeRun(projectId));
     } catch {
-      // no run record: nothing to restore
+      return; // server unreachable: keep what is shown
     }
+    if (get().projectId !== projectId) return;
+    if (!run) {
+      if (get().runId || get().designing) set({ runId: null, interrupt: null, ready: [], designing: false, preview: null });
+      return;
+    }
+    const cards = run.interrupt?.kind === 'pick_concept' ? run.interrupt.data.concepts.filter((c) => c.thumbnail).map((c) => ({ id: c.id, idea: c.idea, thumbnail: c.thumbnail })) : get().ready;
+    set({ runId: run.runId, interrupt: run.interrupt ?? null, ready: cards, designing: run.status === 'running' });
   },
 
   onEvent(e) {

@@ -6,7 +6,7 @@ import { fakeMeasurer } from '../../test/fakeMeasurer.ts';
 import { briefLlm, conceptsLlm, designLlm } from '../../test/graphState.ts';
 import type { FakeResponse } from '../models/fake.ts';
 import { buildGenerationGraph } from './graph.ts';
-import { ResumeError, cancelRun, readRunRecord, resumeRun, startRun } from './runs.ts';
+import { ResumeError, activeRun, cancelRun, readRunRecord, recoverRuns, resumeRun, startRun } from './runs.ts';
 
 const NOTES = 'A 2026 survey of office workers found 62% reuse the same password at work.';
 const factsLlm: FactsLlm = {
@@ -230,4 +230,24 @@ test('carousel: covers first, then the picked concept becomes a full carousel th
     expect(e.fake.calls.filter((c) => /Design page/.test(userText(c)))).toHaveLength(3);
     expect(e.events.filter((ev) => ev.type === 'step_done' && ev.node === 'design_page')).toHaveLength(3);
   } finally { await e.cleanup(); }
+});
+
+test('recoverRuns at server start: a run left running at an interrupt becomes interrupted; one stopped mid-step becomes failed (review)', async () => {
+  const t = await env([briefLlm(), factsLlm]);
+  try {
+    const { runId } = await startRun(t.rt, { projectId: t.projectId, input, mode: 'interactive', sink: t.sink });
+    const path = `runs/${runId}/run.json`;
+    const rec = JSON.parse((await t.rt.store.readProjectFile(t.projectId, path))!.toString('utf8'));
+    // the server stopped after the checkpoint but before the record was written
+    await t.rt.store.writeProjectFile(t.projectId, path, JSON.stringify({ ...rec, status: 'running', interrupt: undefined }));
+    const other = await t.rt.store.createProject({ name: 'Other', design: (await t.rt.store.loadDesign(t.projectId)) });
+    await t.rt.store.writeProjectFile(other.id, 'runs/latest-generation.json', JSON.stringify({ runId: 'r-gone' }));
+    await t.rt.store.writeProjectFile(other.id, 'runs/r-gone/run.json', JSON.stringify({ ...rec, runId: 'r-gone', projectId: other.id, status: 'running' }));
+
+    const graph = buildGenerationGraph(t.rt);
+    expect(await recoverRuns(t.rt, { graph })).toEqual({ interrupted: 1, failed: 1 });
+    expect(await readRunRecord(t.rt.store, t.projectId, runId)).toMatchObject({ status: 'interrupted', interrupt: { kind: 'approve_brief' } });
+    expect((await readRunRecord(t.rt.store, other.id, 'r-gone'))!.status).toBe('failed');
+    expect(await activeRun(t.rt.store, other.id)).toBeNull();
+  } finally { await t.cleanup(); }
 });

@@ -1,7 +1,7 @@
 import { serve } from '@hono/node-server';
 import { access } from 'node:fs/promises';
 import { join } from 'node:path';
-import { bagOfWordsEmbed, createRuntime, fakeChatFactoryFromFile, generateTool, registerAgentTool, restyleTool } from '@vb/agent';
+import { bagOfWordsEmbed, createRuntime, fakeChatFactoryFromFile, generateTool, recoverRuns, registerAgentTool, restyleTool } from '@vb/agent';
 import { createApp } from './app.ts';
 import { loadEnv } from './env.ts';
 import { ensureWorkspace, readBrand } from './workspace.ts';
@@ -23,6 +23,9 @@ const runtime = await createRuntime({
   workspace: env.workspace,
   ...(fakeModel ? { chatFactory: await fakeChatFactoryFromFile(fakeModel), embedImpl: bagOfWordsEmbed } : { apiKey: process.env.OPENAI_API_KEY }),
 });
+// Runs the last server left mid-step become failed; ones waiting on the user come back as interrupted.
+const recovered = await recoverRuns(runtime);
+if (recovered.interrupted || recovered.failed) console.warn(`[server] runs after restart: ${recovered.interrupted} waiting on the user, ${recovered.failed} stopped mid-step (failed)`);
 registerAgentTool(generateTool);
 registerAgentTool(restyleTool);
 const app = createApp({ store: runtime.store, brand, icons: runtime.icons, runtime });
