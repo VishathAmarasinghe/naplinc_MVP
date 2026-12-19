@@ -1,0 +1,138 @@
+import { draftToDesign } from '@vb/converter';
+import { pixelDiff } from '@vb/measure/node';
+import { DesignLlmSchema, RestyleArgsSchema, type Brief, type CostEntry, type Design, type DesignDraft, type Fact, type Node, type RestyleArgs, type Source } from '@vb/schema';
+import { withProjectLock } from '@vb/store';
+import type { BranchState, GraphState } from '../graph/types.ts';
+import { checkNodeV1 } from '../nodes/check.ts';
+import { designProblems, designSystemPrompt, toDraftPages } from '../nodes/design.ts';
+import { serverRenderCtx } from '../renderCtx.ts';
+import type { Runtime } from '../runtime.ts';
+import { textInventory, textParts } from './textInventory.ts';
+import { textOutput, type AgentTool, type LoopState } from './types.ts';
+
+export const RESTYLE_CHANGED_TEXT = 'Restyle changed some text; not saved';
+
+async function readJson<T>(rt: Runtime, projectId: string, rel: string): Promise<T | null> {
+  const buf = await rt.store.readProjectFile(projectId, rel);
+  if (!buf) return null;
+  try { return JSON.parse(buf.toString('utf8')) as T; } catch { return null; }
+}
+
+/** Texts that are in one list but not the other (each list counted as a multiset). */
+function inventoryDiff(want: string[], got: string[]): { missing: string[]; extra: string[] } {
+  const left = [...got];
+  const missing: string[] = [];
+  for (const t of want) {
+    const i = left.indexOf(t);
+    if (i >= 0) left.splice(i, 1); else missing.push(t);
+  }
+  return { missing, extra: left };
+}
+
+function* walk(n: Node): Generator<Node> {
+  yield n;
+  if ('children' in n && Array.isArray(n.children)) for (const c of n.children as Node[]) yield* walk(c);
+}
+
+/** Copies `locked` from the old design to nodes of the same name in the new one; returns the names it could not place. */
+function carryLocks(from: Design, to: Design): string[] {
+  const byName = new Map<string, Node>();
+  for (const p of to.pages) for (const n of walk(p.root)) if (n.name && !byName.has(n.name)) byName.set(n.name, n);
+  const lost: string[] = [];
+  for (const p of from.pages) {
+    for (const n of walk(p.root)) {
+      if (!n.locked?.length) continue;
+      const target = n.name ? byName.get(n.name) : undefined;
+      if (target) target.locked = [...n.locked];
+      else lost.push(n.name ?? n.id);
+    }
+  }
+  return lost;
+}
+
+async function restyle(s: LoopState, instruction: string): Promise<{ text: string; endTurn: boolean }> {
+  const { rt, projectId } = s;
+  const old = s.draft.design;
+  const brief = await readJson<Brief>(rt, projectId, 'source/brief.json');
+  const factsFile = await readJson<{ facts: Fact[] }>(rt, projectId, 'source/facts.json');
+  const facts = factsFile?.facts ?? [];
+  const sources = (await readJson<Source[]>(rt, projectId, 'source/source.json')) ?? [];
+  const claimsByNode = new Map(old.claims.map((c) => [c.nodeId, c.factIds]));
+  const want = textInventory(old);
+  const lines = textParts(old).map((t) => {
+    const ids = claimsByNode.get(t.id) ?? [];
+    return `- ${t.name ? `"${t.name}"` : '(no name)'}: ${t.text}${ids.length ? ` [data-fact="${ids.join(',')}"]` : ''}`;
+  });
+  const system = designSystemPrompt(rt, 'restyle');
+  const base = [
+    brief ? `Brief: audience ${brief.audience}. Core message: "${brief.coreMessage}". Tone: ${brief.tone}.` : '',
+    facts.length ? `Approved facts:\n${facts.filter((f) => f.approved).map((f) => `${f.id}: ${f.claim}`).join('\n')}` : '',
+    `Restyle instruction: ${instruction}`,
+    `Pages: ${old.pages.length}, in this order: ${old.pages.map((p, i) => `${i + 1}. ${p.role ?? (i === 0 ? 'cover' : 'content')}`).join(', ')}.`,
+    `Use exactly these texts:\n${lines.join('\n')}`,
+  ].filter(Boolean).join('\n\n');
+  const costs: CostEntry[] = [];
+  const ctx = await serverRenderCtx(rt, projectId, 'export');
+  const assetIds = new Set(Object.keys(await rt.store.listAssets(projectId)));
+
+  const attempt = async (user: string) => {
+    const { data, cost } = await rt.models.structured(
+      { runId: s.runId, projectId, node: 'restyle', promptVersion: system.version, budget: s.budget },
+      { schema: DesignLlmSchema, schemaName: 'restyle', system: system.text, user, check: designProblems },
+    );
+    costs.push(cost);
+    const pages = toDraftPages(data.pages.slice(0, old.pages.length));
+    const draft: DesignDraft = {
+      conceptId: 'restyle', approach: pages.some((p) => p.block) ? 'block' : 'free', tokens: old.tokens, pages,
+      usedFactIds: data.usedFactIds.filter((id) => facts.some((f) => f.id === id)), round: 0,
+      pagePlan: old.pages.map((p, i) => ({ role: p.role ?? (i === 0 ? 'cover' : 'content'), message: '' })) as DesignDraft['pagePlan'],
+    };
+    const conv = await draftToDesign(draft, {
+      ctx, brand: rt.brand, format: old.format.kind, theme: old.theme, screenshot: (html) => rt.measurer.screenshot(html), diff: pixelDiff,
+      iconSearch: (q) => rt.icons.search(q, 1)[0]?.name ?? null, assetIds, sources, facts,
+    });
+    return { conv, draft, diff: inventoryDiff(want, textInventory(conv.design)) };
+  };
+
+  let r = await attempt(base);
+  if (r.diff.missing.length || r.diff.extra.length) {
+    const fix = [
+      base,
+      `Your previous restyle changed the text. Missing texts: ${r.diff.missing.map((t) => `"${t}"`).join('; ') || 'none'}. Texts that must not be there: ${r.diff.extra.map((t) => `"${t}"`).join('; ') || 'none'}. Use exactly the texts listed above.`,
+    ].join('\n\n');
+    r = await attempt(fix);
+    if (r.diff.missing.length || r.diff.extra.length) return { text: `${RESTYLE_CHANGED_TEXT} (missing: ${r.diff.missing.join('; ') || 'none'}; added: ${r.diff.extra.join('; ') || 'none'}).`, endTurn: false };
+  }
+  const design = r.conv.design;
+  const lockless = carryLocks(old, design);
+  const branch: BranchState = {
+    conceptId: 'restyle', concept: { id: 'restyle', strategy: 'metaphor', idea: instruction.slice(0, 120) || 'restyle', visual: instruction.slice(0, 400) || 'restyle', approach: 'free', borrows: [], newIdea: '' },
+    draft: r.draft, design, lost: r.conv.lost, reports: [], rounds: 0, status: 'running', roundTrip: r.conv.roundTrip, overLimit: r.conv.overLimit,
+  };
+  const report = await checkNodeV1(rt, branch, { projectId } as GraphState);
+  const meta = await withProjectLock(rt.store, projectId, () => rt.store.saveVersion(projectId, design, { author: 'agent', label: `Restyle: ${instruction}` }));
+  s.draft.rebase(await rt.store.loadDesign(projectId));
+  s.sink.emit({ type: 'ops_applied', result: { version: meta.head, applied: [], skipped: [], entryId: null }, author: 'agent' });
+  const errors = report.items.filter((i) => i.severity === 'error');
+  return {
+    text: [
+      `Restyled and saved as version ${meta.head}; the previous look is one undo away.`,
+      errors.length ? `Layout problems to look at: ${errors.slice(0, 5).map((e) => `${e.pageId}: ${e.message}`).join('; ')}.` : '',
+      lockless.length ? `Hand-edited parts I could not match by name (their locks were dropped): ${lockless.join(', ')}.` : '',
+    ].filter(Boolean).join(' '),
+    endTurn: true,
+  };
+}
+
+/** Redesign the whole look in one go, keeping every text; saved as a new version labelled "Restyle: <instruction>". */
+export const restyleTool: AgentTool<RestyleArgs> = {
+  name: 'restyle',
+  description: 'Redesign the look of the whole design (layout, type, colours, background) while keeping every text exactly. Use for requests like "make it bolder", "try a different style". Saves a new version and ends the turn.',
+  schema: RestyleArgsSchema,
+  label: (a) => `Restyling: ${a.instruction}`,
+  async run(args, s) {
+    if (s.draft.changed) return textOutput('Refused: this message already changed the design; finish or ask the user to undo first.');
+    const out = await restyle(s, args.instruction);
+    return { text: out.text, image: null, endTurn: out.endTurn };
+  },
+};

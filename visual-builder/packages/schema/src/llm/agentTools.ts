@@ -20,3 +20,8 @@ export type ScreenshotArgs = z.infer<typeof ScreenshotArgsSchema>;
 
 export const UndoLastVersionArgsSchema = z.object({}).strict();
 export type UndoLastVersionArgs = z.infer<typeof UndoLastVersionArgsSchema>;
+
+export const RestyleArgsSchema = z.object({
+  instruction: z.string().describe('The new look in the user\'s words, e.g. "bold editorial, dark" or "softer, more white space".'),
+}).strict();
+export type RestyleArgs = z.infer<typeof RestyleArgsSchema>;

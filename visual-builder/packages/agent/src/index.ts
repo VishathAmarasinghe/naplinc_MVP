@@ -34,3 +34,5 @@ export type { GraphState, BranchState, BranchStatus } from './graph/types.ts';
 export { checkNodeV1 } from './nodes/check.ts';
 export { generateTool, toRunInput } from './tools/generate.ts';
 export type { RunInput } from './nodes/ingest.ts';
+export { restyleTool } from './tools/restyle.ts';
+export { textInventory } from './tools/textInventory.ts';
