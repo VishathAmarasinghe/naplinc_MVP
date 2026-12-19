@@ -17,6 +17,11 @@ const empty = sampleDesign((d) => { for (const p of d.pages) (p.root as { childr
 const factsLlm: FactsLlm = { facts: [], conflicts: [], sourceRoles: [] };
 const userText = (m: BaseMessage[]) => m.map((x) => String(x.content)).join('\n');
 
+test('toRunInput: pasted text over 40 words that contains a URL is notes, not a link (review: the needs_text recovery path)', () => {
+  const article = `${'Office workers reuse passwords across work and personal accounts, the survey found. '.repeat(5)}Read more at https://news.example.com/reuse today.`;
+  expect(toRunInput(article, 'single')).toEqual({ kind: 'notes', text: article.trim(), format: 'single' });
+});
+
 test('toRunInput: a URL anywhere -> link; more than 40 words -> notes; else idea; format from the toggle', () => {
   expect(toRunInput('make a post from https://example.com/a?b=1 please', 'single')).toEqual({ kind: 'link', url: 'https://example.com/a?b=1', format: 'single' });
   const long = Array.from({ length: 41 }, (_, i) => `word${i}`).join(' ');

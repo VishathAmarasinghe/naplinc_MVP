@@ -16,5 +16,7 @@ export async function finalizeNode(rt: Runtime, s: GraphState, emit: (e: RunEven
   const meta = await withProjectLock(rt.store, s.projectId, () =>
     rt.store.saveVersion(s.projectId, b.design!, { author: 'agent', label: `Concept ${id}: ${b.concept.idea}` }));
   emit({ type: 'ops_applied', result: { version: meta.head, applied: [], skipped: [], entryId: null }, author: 'agent' });
+  // What the build could not do (pages left out, a carousel kept as its cover) is told, not left in the state.
+  emit({ type: 'message_delta', text: `Saved the design (version ${meta.head}).${b.reason ? ` Note: ${b.reason}.` : ''} Ask me for any changes.` });
   return {};
 }

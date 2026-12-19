@@ -232,6 +232,29 @@ test('carousel: covers first, then the picked concept becomes a full carousel th
   } finally { await e.cleanup(); }
 });
 
+test('carousel: a page left out is told to the user when the design is saved (review)', async () => {
+  const pageRoute = (m: BaseMessage[]) => {
+    const n = Number(userText(m).match(/Design page (\d+) of (\d+)/)?.[1] ?? 0);
+    if (!n) return undefined;
+    if (n === 3) return new Error('model exploded');
+    return designLlm({ pages: [{ role: n === 4 ? 'closing' : 'content', html: `<div data-name="Page"><h2 data-name="Title">Page ${n}</h2></div>`, blockJson: null, background: [] }], usedFactIds: ['f1'] });
+  };
+  const e = await testEnv({
+    responses: [briefLlm({ format: 'carousel', pages: 4 }), factsLlm, conceptsLlm('carousel', 4)], measurer: fakeMeasurer(),
+    route: (m) => (isDesign(m) ? designLlm() : pageRoute(m)),
+  });
+  const sink = { emit: (ev: RunEvent) => { e.events.push(ev); } };
+  try {
+    const { runId } = await startRun(e.rt, { projectId: e.projectId, input: { ...input, format: 'carousel' }, mode: 'interactive', sink });
+    await resumeRun(e.rt, runId, approve, sink);
+    expect((await resumeRun(e.rt, runId, { kind: 'pick_concept', action: 'pick', conceptId: 'c1' }, sink)).status).toBe('done');
+    expect((await e.rt.store.loadDesign(e.projectId)).pages).toHaveLength(3);
+    const said = e.events.filter((ev): ev is Extract<RunEvent, { type: 'message_delta' }> => ev.type === 'message_delta').map((ev) => ev.text).join('');
+    expect(said).toMatch(/Saved the design \(version \d+\)/);
+    expect(said).toMatch(/left out page 3 of 4/);
+  } finally { await e.cleanup(); }
+});
+
 test('recoverRuns at server start: a run left running at an interrupt becomes interrupted; one stopped mid-step becomes failed (review)', async () => {
   const t = await env([briefLlm(), factsLlm]);
   try {

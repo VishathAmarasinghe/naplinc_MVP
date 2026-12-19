@@ -8,12 +8,17 @@ import type { AgentTool } from './types.ts';
 const URL_RE = /https?:\/\/[^\s<>"')]+/i;
 const NOTES_MIN_WORDS = 40;
 
-/** A URL anywhere → link; more than 40 words → notes; otherwise an idea. */
+/**
+ * More than 40 words besides any URL → notes (pasted text keeps its links as text: after "paste the text instead" the
+ * paste usually has some); otherwise a URL → link; otherwise an idea.
+ */
 export function toRunInput(message: string, format: 'single' | 'carousel'): RunInput {
-  const url = message.match(URL_RE)?.[0];
-  if (url) return { kind: 'link', url, format };
   const text = message.trim();
-  return text.split(/\s+/).length > NOTES_MIN_WORDS ? { kind: 'notes', text, format } : { kind: 'idea', text, format };
+  const url = text.match(URL_RE)?.[0];
+  const words = text.replace(new RegExp(URL_RE.source, 'gi'), ' ').split(/\s+/).filter(Boolean).length;
+  if (words > NOTES_MIN_WORDS) return { kind: 'notes', text, format };
+  if (url) return { kind: 'link', url, format };
+  return { kind: 'idea', text, format };
 }
 
 export const NEEDS_TEXT_REPLY = "I couldn't read that page; paste the text instead.";
