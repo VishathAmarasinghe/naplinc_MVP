@@ -78,6 +78,12 @@ function makeConverter(opts: Omit<ToDesignOpts, 'pageId'>) {
     names.add(n);
     return n;
   };
+  /** Model names are kept as written, so a name made up here (loose text) must avoid every one of them, seen yet or not. */
+  const reserve = (n: unknown) => {
+    const el = n as P5Element & { childNodes?: unknown[] };
+    if (isElement(el as never)) { const name = attr(el, 'data-name'); if (name) names.add(name); }
+    for (const c of el.childNodes ?? []) reserve(c);
+  };
   const idFor = (el: P5Element | null) => {
     const keep = el ? attr(el, 'data-vb-id') : undefined;
     if (keep && opts.keepIds?.has(keep) && !used.has(keep)) { used.add(keep); return keep; }
@@ -160,12 +166,13 @@ function makeConverter(opts: Omit<ToDesignOpts, 'pageId'>) {
     return node;
   };
 
-  return { convert, lost, claims, names };
+  return { convert, lost, claims, names, reserve };
 }
 
 export function toDesignPage(html: string, opts: ToDesignOpts): { root: ElementNode; claims: Claim[]; lost: LostItem[] } {
   const frag = parseHtml(html);
-  const { convert, lost, claims, names } = makeConverter(opts);
+  const { convert, lost, claims, names, reserve } = makeConverter(opts);
+  reserve(frag);
   const tops = frag.childNodes.filter((n) => isElement(n) || hasText(n));
   const only = tops.length === 1 && isElement(tops[0]!) ? (tops[0] as P5Element) : null;
   let root: ElementNode;

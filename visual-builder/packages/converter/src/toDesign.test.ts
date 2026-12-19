@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { ElementNode, IconNode, ImageNode, Node } from '@vb/schema';
+import { sanitise } from './sanitise.ts';
 import { createIdGen, toDesignPage } from './toDesign.ts';
 
 const icons: Record<string, string> = { growth: 'tabler:trending-up', key: 'tabler:key' };
@@ -83,4 +84,19 @@ describe('toDesignPage', () => {
     const r = toDesignPage('<div data-vb-id="n1" data-name="Page"><p data-vb-id="n7">A</p><p data-vb-id="n7">B</p><p data-vb-id="n99">C</p></div>', opts({ ids: createIdGen(100), keepIds: new Set(['n1', 'n7']) }));
     expect([r.root.id, ...kids(r.root).map((n) => n.id)]).toEqual(['n1', 'n7', 'n100', 'n101']);
   });
+});
+
+test('Review Focus 3 through sanitise: nested duplicate names, an empty <p> and loose root text give unique names, each listed in lost (review)', () => {
+  const model = '<div data-name="Page">Loose words<div data-name="Card"><p data-name="Text">x</p><div data-name="Card"><p data-name="Text">y</p></div><p data-name="Empty"></p></div></div>';
+  const clean = sanitise(model);
+  const { root, lost } = toDesignPage(clean.html, opts());
+  const names: string[] = [];
+  const walk = (n: Node) => { if ((n as ElementNode).name) names.push((n as ElementNode).name!); kids(n).forEach(walk); };
+  walk(root);
+  expect(new Set(names).size).toBe(names.length);
+  expect(names).not.toContain('Empty');
+  const all = [...clean.lost, ...lost].map((l) => l.what + ' ' + l.reason);
+  expect(all.some((x) => /loose text in the page/.test(x))).toBe(true);
+  expect(all.some((x) => /empty <p>/.test(x))).toBe(true);
+  expect(clean.lost.some((l) => /Card|Text/.test(l.what))).toBe(true);
 });
