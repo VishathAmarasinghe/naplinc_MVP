@@ -91,3 +91,13 @@ test('"null" and empty strings in html or blockJson count as null', async () => 
     expect(env.fake.calls).toHaveLength(2);
   } finally { await env.cleanup(); }
 });
+
+test('a page with html and stray prose in blockJson (not a JSON object) uses the html, with no repair call (live S1)', async () => {
+  const env = await testEnv({ responses: [designLlm({ pages: [{ role: 'cover', html: PAGE_HTML, blockJson: 'background × many facts? stroke unfilled path', background: [] }] })] });
+  try {
+    const out = await designNode(env.rt, baseState(env.projectId, { brief: sampleBrief() }), branchOf(sampleConcept()));
+    expect(env.fake.calls).toHaveLength(1);
+    expect(out.draft.pages[0]).toMatchObject({ html: PAGE_HTML });
+    expect(out.draft.pages[0]!.block).toBeUndefined();
+  } finally { await env.cleanup(); }
+});

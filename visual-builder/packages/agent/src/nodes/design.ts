@@ -82,7 +82,13 @@ export function blockJsonProblem(json: string): string | null {
 
 /** Models sometimes write the string "null" or "" for an unused field. */
 export const present = (v: string | null): string | null => (v === null || v.trim() === '' || v.trim() === 'null' ? null : v);
-const cleanPage = (p: DesignLlm['pages'][number]) => ({ ...p, html: present(p.html), blockJson: present(p.blockJson) });
+/** Block data is a JSON object; other text beside html is stray prose (seen live), so the page is its html. */
+const strayBlockJson = (html: string | null, blockJson: string | null) => html !== null && blockJson !== null && !/^\s*(```(json)?\s*)?\{/.test(blockJson);
+const cleanPage = (p: DesignLlm['pages'][number]) => {
+  const html = present(p.html);
+  const blockJson = present(p.blockJson);
+  return { ...p, html, blockJson: strayBlockJson(html, blockJson) ? null : blockJson };
+};
 
 /** Block validation for the model client's check(), so a bad block goes through its one repair call. */
 export function designProblems(d: DesignLlm): string | null {
