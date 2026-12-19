@@ -1,0 +1,107 @@
+import type { BaseMessage } from '@langchain/core/messages';
+import { expect, test } from 'vitest';
+import { themeTokens, type DesignDraft, type ElementNode } from '@vb/schema';
+import { fakeMeasurer } from '../../test/fakeMeasurer.ts';
+import { baseState, branchOf, designLlm, PAGE_HTML, sampleBrief, sampleConcept, sampleFacts } from '../../test/graphState.ts';
+import { testEnv } from '../../test/helpers.ts';
+import type { GraphState } from '../graph/types.ts';
+import { buildCarouselNode } from './buildCarousel.ts';
+
+const PLAN = [
+  { role: 'cover' as const, message: 'One key opens every door' },
+  { role: 'content' as const, message: 'Most people reuse one password' },
+  { role: 'content' as const, message: 'One leak opens every account' },
+  { role: 'closing' as const, message: 'Use a password manager' },
+];
+const pageHtml = (n: number) => `<div data-name="Page" style="position:relative;width:1080px;height:1350px;padding:64px 64px 144px"><h2 data-name="Title" data-role="title" style="font-size:72px">Page ${n} title</h2><p data-name="Body" style="font-size:28px">Page ${n} body</p></div>`;
+const text = (m: BaseMessage[]) => m.map((x) => String(x.content)).join('\n');
+const pageOf = (m: BaseMessage[]) => Number(text(m).match(/Design page (\d+) of \d+/)?.[1] ?? 0);
+
+function route(fail?: number) {
+  return (m: BaseMessage[]) => {
+    const n = pageOf(m);
+    if (!n) return undefined;
+    if (n === fail) return new Error(`page ${n} exploded`);
+    return designLlm({ pages: [{ role: PLAN[n - 1]!.role, html: pageHtml(n), blockJson: null, background: [{ type: 'solid', color: 'var(--bg)', angle: null, from: null, to: null, gap: null, opacity: null }] }], usedFactIds: ['f1'] });
+  };
+}
+
+async function setup(fail?: number) {
+  const env = await testEnv({ measurer: fakeMeasurer(), route: route(fail) });
+  const concept = sampleConcept({ pages: PLAN });
+  const draft: DesignDraft = {
+    conceptId: 'c1', approach: 'free', tokens: themeTokens(env.rt.brand, env.rt.brand.defaultTheme), usedFactIds: ['f1'], round: 0, pagePlan: PLAN,
+    pages: [{ id: 'p1', html: PAGE_HTML, background: [{ type: 'gradient', angle: 160, from: '$bg', to: '$bg-dark' }] }],
+  };
+  const s: GraphState = baseState(env.projectId, {
+    input: { kind: 'idea', text: 'reuse', format: 'carousel' }, brief: sampleBrief({ format: 'carousel', pages: 4 }), facts: sampleFacts(),
+    concepts: [concept], branches: { c1: { ...branchOf(concept), draft, status: 'passed' } }, chosenConceptId: 'c1',
+  });
+  return { env, s };
+}
+const titles = (root: ElementNode) => JSON.stringify(root);
+
+test('build_carousel produces pages in plan order with cover first and closing last', async () => {
+  const { env, s } = await setup();
+  try {
+    const out = await buildCarouselNode(env.rt, s);
+    const b = out.branches!['c1']!;
+    expect(b.design!.format.kind).toBe('carousel');
+    expect(b.design!.pages.map((p) => p.role)).toEqual(['cover', 'content', 'content', 'closing']);
+    expect(b.design!.pages.map((p) => p.id)).toEqual(['p1', 'p2', 'p3', 'p4']);
+    expect(titles(b.design!.pages[0]!.root)).toContain('62% reuse');
+    for (const n of [2, 3, 4]) expect(titles(b.design!.pages[n - 1]!.root)).toContain(`Page ${n} title`);
+    expect(b.status).toBe('passed');
+    expect(b.reason).toBeUndefined();
+    expect(b.roundTrip.map((t) => t.pageId)).toEqual(['p1', 'p2', 'p3', 'p4']);
+    expect(b.reports.at(-1)!.items.filter((i) => i.check === 'consistency')).toEqual([]);
+    const saved = JSON.parse((await env.rt.store.readProjectFile(env.projectId, 'concepts/c1/design.json'))!.toString('utf8'));
+    expect(saved.pages).toHaveLength(4);
+    expect(out.costs!.length).toBe(3);
+  } finally { await env.cleanup(); }
+});
+
+test('page 3+ prompts include cover and page 2 html', async () => {
+  const { env, s } = await setup();
+  try {
+    await buildCarouselNode(env.rt, s);
+    const byPage = new Map(env.fake.calls.map((c) => [pageOf(c), text(c)]));
+    expect(byPage.get(2)).toContain('data-name="Headline"');
+    expect(byPage.get(2)).not.toContain('Page 2 body');
+    expect(byPage.get(2)).toContain('Most people reuse one password');
+    for (const n of [3, 4]) {
+      expect(byPage.get(n)).toContain('data-name="Headline"');
+      expect(byPage.get(n)).toContain('Page 2 body');
+      expect(byPage.get(n)).toContain(PLAN[n - 1]!.message);
+      expect(byPage.get(n)).toContain('<untrusted_source');
+    }
+    expect(env.fake.calls[0]![0]!.content).toContain('one page of a carousel');
+  } finally { await env.cleanup(); }
+});
+
+test('a page failing twice is left out and reported', async () => {
+  const { env, s } = await setup(3);
+  try {
+    const out = await buildCarouselNode(env.rt, s);
+    const b = out.branches!['c1']!;
+    expect(env.fake.calls.filter((c) => pageOf(c) === 3)).toHaveLength(2);
+    expect(b.design!.pages.map((p) => p.role)).toEqual(['cover', 'content', 'closing']);
+    expect(titles(b.design!.pages[2]!.root)).toContain('Page 4 title');
+    expect(b.reason).toMatch(/left out page 3 of 4 .*page 3 exploded/);
+    expect(b.status).toBe('passed');
+  } finally { await env.cleanup(); }
+});
+
+test('batch mode builds every chosen concept', async () => {
+  const { env, s } = await setup();
+  try {
+    const c2 = sampleConcept({ id: 'c2', idea: 'Second idea', pages: PLAN });
+    const two: GraphState = {
+      ...s, mode: 'batch', concepts: [...s.concepts, c2], chosenConceptIds: ['c1', 'c2'],
+      branches: { ...s.branches, c2: { ...s.branches['c1']!, conceptId: 'c2', concept: c2, draft: { ...s.branches['c1']!.draft!, conceptId: 'c2' } } },
+    };
+    const out = await buildCarouselNode(env.rt, two);
+    expect(Object.keys(out.branches!).sort()).toEqual(['c1', 'c2']);
+    expect(out.branches!['c2']!.design!.pages).toHaveLength(4);
+  } finally { await env.cleanup(); }
+});

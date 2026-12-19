@@ -1,7 +1,8 @@
 import { validateBlockData } from '@vb/blocks';
+import { checkTypeScaleConsistency, runLayoutChecks } from '@vb/checks';
 import { PIXEL_DIFF_MAX_PERCENT, type CheckItem, type CheckReport, type Node } from '@vb/schema';
 import type { BranchState, GraphState } from '../graph/types.ts';
-import { layoutCheck } from '../renderCtx.ts';
+import { measureDesign } from '../renderCtx.ts';
 import type { Runtime } from '../runtime.ts';
 
 function* walk(n: Node): Generator<Node> {
@@ -10,7 +11,8 @@ function* walk(n: Node): Generator<Node> {
 }
 
 /**
- * Check v1 for a converted concept: sanitiser losses, block data, layout checks per page and the round trip.
+ * Check v1 for a converted concept: sanitiser losses, block data, layout checks per page, type-scale consistency
+ * across carousel pages and the round trip.
  * passed = no errors. (Spec 06 adds the claim check, similarity and the visual review.)
  */
 export async function checkNodeV1(rt: Runtime, b: BranchState, s: GraphState): Promise<CheckReport> {
@@ -29,7 +31,11 @@ export async function checkNodeV1(rt: Runtime, b: BranchState, s: GraphState): P
       if (problem) items.push({ check: 'schema', severity: 'error', pageId: page.id, nodeId: n.id, ...(n.name ? { nodeName: n.name } : {}), message: `Block ${n.block}: ${problem}` });
     }
   }
-  for (const p of await layoutCheck(rt, s.projectId, design)) items.push(...p.items);
+  const measured = await measureDesign(rt, s.projectId, design);
+  for (const p of design.pages) if (measured[p.id]) items.push(...runLayoutChecks(design, p.id, measured[p.id]!.m, rt.brand));
+  if (design.pages.length > 1) {
+    items.push(...checkTypeScaleConsistency(design, Object.fromEntries(Object.entries(measured).map(([id, x]) => [id, x.m]))));
+  }
   for (const t of b.roundTrip) {
     if (t.percent > PIXEL_DIFF_MAX_PERCENT) {
       items.push({ check: 'roundTrip', severity: 'warning', pageId: t.pageId, message: `The converted page differs from the model's HTML by ${t.percent.toFixed(2)}%`, measured: { percent: t.percent } });

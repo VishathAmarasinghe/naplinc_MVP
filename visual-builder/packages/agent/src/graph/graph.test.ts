@@ -174,3 +174,27 @@ test('a link that cannot be read ends the run with needs_text and no brief', asy
     expect(t.events.at(-1)).toEqual({ type: 'run_status', runId: out.runId, status: 'needs_text' });
   } finally { await t.cleanup(); }
 });
+
+test('carousel: covers first, then the picked concept becomes a full carousel that finalize saves', async () => {
+  const pageRoute = (m: BaseMessage[]) => {
+    const n = Number(userText(m).match(/Design page (\d+) of (\d+)/)?.[1] ?? 0);
+    if (!n) return undefined;
+    return designLlm({ pages: [{ role: n === 4 ? 'closing' : 'content', html: `<div data-name="Page"><h2 data-name="Title">Page ${n}</h2></div>`, blockJson: null, background: [] }], usedFactIds: ['f1'] });
+  };
+  const e = await testEnv({
+    responses: [briefLlm({ format: 'carousel', pages: 4 }), factsLlm, conceptsLlm('carousel', 4)], measurer: fakeMeasurer(),
+    route: (m) => (isDesign(m) ? designLlm() : pageRoute(m)),
+  });
+  const sink = { emit: (ev: RunEvent) => { e.events.push(ev); } };
+  try {
+    const { runId } = await startRun(e.rt, { projectId: e.projectId, input: { ...input, format: 'carousel' }, mode: 'interactive', sink });
+    await resumeRun(e.rt, runId, approve, sink);
+    expect(e.fake.calls.filter((c) => /Design page/.test(userText(c)))).toHaveLength(0);
+    expect((await resumeRun(e.rt, runId, { kind: 'pick_concept', action: 'pick', conceptId: 'c1' }, sink)).status).toBe('done');
+    const saved = await e.rt.store.loadDesign(e.projectId);
+    expect(saved.format.kind).toBe('carousel');
+    expect(saved.pages).toHaveLength(4);
+    expect(e.fake.calls.filter((c) => /Design page/.test(userText(c)))).toHaveLength(3);
+    expect(e.events.filter((ev) => ev.type === 'step_done' && ev.node === 'design_page')).toHaveLength(3);
+  } finally { await e.cleanup(); }
+});

@@ -4,6 +4,7 @@ import { SqliteSaver } from '@langchain/langgraph-checkpoint-sqlite';
 import { COST_CAP_USD, type CostEntry, type RunEvent } from '@vb/schema';
 import { RunBudget } from '../models/budget.ts';
 import { briefNode } from '../nodes/brief.ts';
+import { buildCarouselNode } from '../nodes/buildCarousel.ts';
 import { conceptsNode } from '../nodes/concepts.ts';
 import { factsNode } from '../nodes/facts.ts';
 import { ingest } from '../nodes/ingest.ts';
@@ -70,8 +71,8 @@ export function buildGenerationGraph(rt: Runtime, opts: GraphOptions = {}) {
     .addNode('branch', (async (s: GraphState & { sendConceptId: string }, config: LangGraphRunnableConfig) =>
       runBranch(rt, s, s.sendConceptId, emitter(config), budgetFor(s))) as any)
     .addNode('pick_concept', pickConceptNode)
-    // Task 9 fills this in: the other carousel pages for the chosen concept.
-    .addNode('build_carousel', async () => ({}))
+    .addNode('build_carousel', step('build_carousel', 'Designing the other pages', (s, config) =>
+      buildCarouselNode(rt, s, { budget: budgetFor(s), sink: { emit: emitter(config) } })))
     .addNode('finalize', step('finalize', 'Saving the design', (s, config) => finalizeNode(rt, s, emitter(config))))
     .addEdge(START, 'ingest')
     .addConditionalEdges('ingest', (s) => (s.halt ? END : 'write_brief'), ['write_brief', END])
