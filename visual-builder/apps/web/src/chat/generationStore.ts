@@ -22,9 +22,14 @@ type GenerationState = {
   answered(kind: RunInterrupt['kind'] | 'more'): void;
   showPreview(conceptId: string): Promise<void>;
   closePreview(): void;
+  /** Stops the run on the server and clears its cards. */
+  cancel(): Promise<void>;
 };
 
 const DONE = new Set(['done', 'failed', 'needs_text', 'cancelled']);
+/** Steps only the generation graph runs: the run that just started before one of them is the graph's run. */
+const GRAPH_STEPS = new Set(['ingest', 'brief', 'facts', 'pick_library', 'concepts']);
+let lastStarted: string | null = null;
 
 export const useGeneration = create<GenerationState>((set, get) => ({
   projectId: null, runId: null, interrupt: null, ready: [], designing: false, preview: null,
@@ -50,10 +55,12 @@ export const useGeneration = create<GenerationState>((set, get) => ({
         if (!get().ready.some((c) => c.id === e.conceptId)) set({ ready: [...get().ready, { id: e.conceptId, idea: e.idea, thumbnail: e.thumbnail }] });
         return;
       case 'step_started':
+        if (GRAPH_STEPS.has(e.node) && !get().runId && lastStarted) set({ runId: lastStarted });
         if (e.node === 'concepts' || e.node === 'design') set({ designing: true });
         return;
       case 'run_status':
-        // The chat's own run reports run_status too; only generation runs stop as 'interrupted', so that names the run.
+        // The chat's own run reports run_status too; a graph step or an 'interrupted' status names the generation run.
+        if (e.status === 'running') lastStarted = e.runId;
         if (e.status === 'interrupted') set({ runId: e.runId });
         else if (DONE.has(e.status) && e.runId === get().runId) set({ interrupt: null, designing: false, ready: [], preview: null, runId: null });
         return;
@@ -73,4 +80,10 @@ export const useGeneration = create<GenerationState>((set, get) => ({
   },
 
   closePreview() { set({ preview: null }); },
+  async cancel() {
+    const runId = get().runId;
+    if (!runId) return;
+    await api.cancelRun(runId).catch(() => undefined);
+    set({ interrupt: null, designing: false, ready: [], preview: null, runId: null });
+  },
 }));

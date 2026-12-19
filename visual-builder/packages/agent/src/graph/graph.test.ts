@@ -6,7 +6,7 @@ import { fakeMeasurer } from '../../test/fakeMeasurer.ts';
 import { briefLlm, conceptsLlm, designLlm } from '../../test/graphState.ts';
 import type { FakeResponse } from '../models/fake.ts';
 import { buildGenerationGraph } from './graph.ts';
-import { ResumeError, readRunRecord, resumeRun, startRun } from './runs.ts';
+import { ResumeError, cancelRun, readRunRecord, resumeRun, startRun } from './runs.ts';
 
 const NOTES = 'A 2026 survey of office workers found 62% reuse the same password at work.';
 const factsLlm: FactsLlm = {
@@ -114,6 +114,39 @@ test('"three more" twice produces c4-c6 then c7-c9 with excludeIdeas growing', a
     expect(cards.every((c) => c.status === 'passed')).toBe(true);
     // an early concept is still pickable
     expect((await resumeRun(t.rt, runId, { kind: 'pick_concept', action: 'pick', conceptId: 'c1' }, t.sink)).status).toBe('done');
+  } finally { await t.cleanup(); }
+});
+
+test('"three more" failing keeps the run waiting at the picker with the concepts already made (review)', async () => {
+  const t = await env([briefLlm(), factsLlm, conceptsLlm(), new Error('model unavailable')]);
+  try {
+    const { runId } = await startRun(t.rt, { projectId: t.projectId, input, mode: 'interactive', sink: t.sink });
+    await resumeRun(t.rt, runId, approve, t.sink);
+    const out = await resumeRun(t.rt, runId, { kind: 'pick_concept', action: 'more' }, t.sink);
+    expect(out.status).toBe('interrupted');
+    const last = lastInterrupt(t.events);
+    expect(last.kind).toBe('pick_concept');
+    expect((last.data as PickData).concepts.map((c) => c.id)).toEqual(['c1', 'c2', 'c3']);
+    expect(t.events.some((e) => e.type === 'error' && /more concepts/.test(e.error.message))).toBe(true);
+    expect((await resumeRun(t.rt, runId, { kind: 'pick_concept', action: 'pick', conceptId: 'c2' }, t.sink)).status).toBe('done');
+  } finally { await t.cleanup(); }
+});
+
+test('cancelling a run while it streams stops it: status stays cancelled and nothing is saved (review)', async () => {
+  const t = await env([briefLlm(), factsLlm, conceptsLlm()]);
+  try {
+    let runId = '';
+    const versionsBefore = (await t.rt.store.listVersions(t.projectId)).length;
+    const sink = { emit: (e: RunEvent) => {
+      t.events.push(e);
+      if (e.type === 'run_status' && e.status === 'running') runId = e.runId;
+      if (e.type === 'step_started' && e.node === 'concepts') void cancelRun(t.rt, runId);
+    } };
+    const out = await startRun(t.rt, { projectId: t.projectId, input, mode: 'batch', sink });
+    expect(out.status).toBe('cancelled');
+    expect((await readRunRecord(t.rt.store, t.projectId, out.runId))!.status).toBe('cancelled');
+    expect(t.events.some((e) => e.type === 'concept_ready')).toBe(false);
+    expect((await t.rt.store.listVersions(t.projectId)).length).toBe(versionsBefore);
   } finally { await t.cleanup(); }
 });
 

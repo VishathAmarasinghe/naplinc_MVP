@@ -37,6 +37,8 @@ export async function activeRun(store: Storage, projectId: string): Promise<RunR
 }
 
 type RunOpts = { graph?: GenerationGraph };
+/** The abort switch of each run that is streaming in this process (cancelRun flips it). */
+const streaming = new Map<string, AbortController>();
 const threadOf = (runId: string) => ({ configurable: { thread_id: runId } });
 
 async function setStatus(rt: Runtime, sink: EventSink, r: RunRecord, status: RunStatus, interrupt?: InterruptValue): Promise<RunRecord> {
@@ -55,12 +57,21 @@ async function pendingInterrupt(graph: GenerationGraph, runId: string): Promise<
 
 /** Streams the graph until it ends or waits on the user, forwarding node events, and records the outcome. */
 async function drive(rt: Runtime, graph: GenerationGraph, input: unknown, record: RunRecord, sink: EventSink): Promise<RunStatus> {
+  const abort = new AbortController();
+  streaming.set(record.runId, abort);
+  const cancelled = async () => {
+    forgetBudget(record.runId);
+    await setStatus(rt, sink, record, 'cancelled');
+    return 'cancelled' as const;
+  };
   try {
-    const stream = await graph.stream(input as never, { ...threadOf(record.runId), streamMode: ['custom', 'updates'], recursionLimit: 200 });
+    const stream = await graph.stream(input as never, { ...threadOf(record.runId), streamMode: ['custom', 'updates'], recursionLimit: 200, signal: abort.signal });
     for await (const chunk of stream) {
+      if (abort.signal.aborted) return await cancelled();
       const [mode, data] = chunk as unknown as [string, unknown];
       if (mode === 'custom') sink.emit(data as RunEvent);
     }
+    if (abort.signal.aborted) return await cancelled();
     const st = await graph.getState(threadOf(record.runId));
     const values = st.values as GraphState;
     sink.emit({ type: 'cost_update', totalUsd: budgetFor(values).totalUsd });
@@ -75,12 +86,15 @@ async function drive(rt: Runtime, graph: GenerationGraph, input: unknown, record
     await setStatus(rt, sink, record, status);
     return status;
   } catch (err) {
+    if (abort.signal.aborted) return await cancelled();
     const message = err instanceof Error ? err.message : String(err);
     console.error('[graph]', err);
     sink.emit({ type: 'error', error: { node: 'graph', message, retryable: false } });
     forgetBudget(record.runId);
     await setStatus(rt, sink, record, 'failed');
     return 'failed';
+  } finally {
+    streaming.delete(record.runId);
   }
 }
 
@@ -129,7 +143,9 @@ export async function resumeRun(rt: Runtime, runId: string, value: ResumeValue, 
   return { status: await drive(rt, graph, new Command({ resume: value }), running, sink) };
 }
 
+/** Stops the run: a streaming run stops before its next step (and records itself cancelled); a waiting one is marked cancelled. */
 export async function cancelRun(rt: Runtime, runId: string, opts: RunOpts = {}): Promise<RunRecord> {
+  streaming.get(runId)?.abort();
   const projectId = await projectOfRun(rt, runId, opts);
   const record = await readRunRecord(rt.store, projectId, runId);
   if (!record) throw new ResumeError(404, { error: 'unknown_run', runId });

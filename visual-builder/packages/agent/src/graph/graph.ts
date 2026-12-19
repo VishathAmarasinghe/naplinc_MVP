@@ -66,7 +66,17 @@ export function buildGenerationGraph(rt: Runtime, opts: GraphOptions = {}) {
     .addNode('find_facts', step('facts', 'Checking the facts', (s) => factsNode(rt, s, { budget: budgetFor(s) })))
     .addNode('approve_brief', approveBriefNode(rt))
     .addNode('pick_library', step('pick_library', 'Choosing references', (s) => pickLibraryNode(rt, s)))
-    .addNode('make_concepts', step('concepts', 'Finding three ideas', (s) => conceptsNode(rt, s, { budget: budgetFor(s) })))
+    .addNode('make_concepts', step('concepts', 'Finding three ideas', async (s, config) => {
+      try {
+        return await conceptsNode(rt, s, { budget: budgetFor(s) });
+      } catch (err) {
+        // "Three more" failing must not cost the user the concepts already made: back to the picker with an error.
+        if (!s.concepts.length) throw err;
+        const error = { node: 'concepts', message: `Could not make more concepts: ${err instanceof Error ? err.message : String(err)}`, retryable: true };
+        emitter(config)({ type: 'error', error });
+        return { errors: [error] };
+      }
+    }))
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     .addNode('branch', (async (s: GraphState & { sendConceptId: string }, config: LangGraphRunnableConfig) =>
       runBranch(rt, s, s.sendConceptId, emitter(config), budgetFor(s))) as any)

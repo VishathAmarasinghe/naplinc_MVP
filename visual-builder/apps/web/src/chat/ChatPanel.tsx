@@ -11,17 +11,25 @@ import { useGeneration } from './generationStore.ts';
 import { MessageList } from './MessageList.tsx';
 import { QuestionCard } from './QuestionCard.tsx';
 
-/** The generation run's card: its question, the brief review or the concept picker. */
+/** The generation run's card (its question, the brief review or the concept picker) and a way to stop the run. */
 function RunCards() {
-  const { interrupt, ready, designing, showPreview } = useGeneration();
+  const { interrupt, ready, designing, showPreview, cancel, runId } = useGeneration();
   const { running, resume } = useChat();
-  if (interrupt?.kind === 'question') return <QuestionCard data={interrupt.data} busy={running} onAnswer={(answer) => void resume({ kind: 'question', answer })} />;
-  if (interrupt?.kind === 'approve_brief') return <BriefReview data={interrupt.data} busy={running} onContinue={(v) => void resume(v)} />;
-  const cards = interrupt?.kind === 'pick_concept' ? interrupt.data.concepts : null;
-  if (!cards && !designing && !ready.length) return null;
+  let card = null;
+  if (interrupt?.kind === 'question') card = <QuestionCard data={interrupt.data} busy={running} onAnswer={(answer) => void resume({ kind: 'question', answer })} />;
+  else if (interrupt?.kind === 'approve_brief') card = <BriefReview data={interrupt.data} busy={running} onContinue={(v) => void resume(v)} />;
+  else if (interrupt?.kind === 'pick_concept' || designing || ready.length) {
+    card = (
+      <ConceptPicker cards={interrupt?.kind === 'pick_concept' ? interrupt.data.concepts : null} ready={ready} waiting={interrupt?.kind === 'pick_concept'} busy={running}
+        onPreview={(id) => void showPreview(id)} onMore={() => void resume({ kind: 'pick_concept', action: 'more' })} />
+    );
+  }
+  if (!card) return null;
   return (
-    <ConceptPicker cards={cards} ready={ready} waiting={!!cards} busy={running}
-      onPreview={(id) => void showPreview(id)} onMore={() => void resume({ kind: 'pick_concept', action: 'more' })} />
+    <div className="flex flex-col gap-1">
+      {card}
+      {runId && <Button type="button" size="sm" variant="ghost" className="self-end text-muted-foreground" onClick={() => void cancel()}>Cancel run</Button>}
+    </div>
   );
 }
 

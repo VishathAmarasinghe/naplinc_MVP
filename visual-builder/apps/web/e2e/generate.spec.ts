@@ -61,3 +61,14 @@ test('reload while waiting for pick restores the picker', async ({ page, request
   await expect(picker.getByRole('img')).toHaveCount(3);
   await expect(picker.getByRole('button', { name: 'Three more' })).toBeEnabled();
 });
+
+test('cancel run at the picker clears the cards, and a reload does not bring them back (review)', async ({ page, request }) => {
+  const name = `Cancel ${Date.now()}`;
+  const { picker } = await toPicker(page, request, name);
+  await page.getByRole('button', { name: 'Cancel run' }).click();
+  await expect(picker).toBeHidden();
+  await page.reload();
+  await open(page, name);
+  await expect(page.getByLabel('Message')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Concepts' })).toBeHidden();
+});
