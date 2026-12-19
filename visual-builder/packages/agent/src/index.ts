@@ -38,3 +38,5 @@ export { restyleTool } from './tools/restyle.ts';
 export { textInventory } from './tools/textInventory.ts';
 export { bagOfWordsEmbed } from './models/fakeEmbed.ts';
 export { fakeScriptFromJson } from './models/fakeFile.ts';
+export { evaluateCriterion, type ScenarioResult } from './scenarios/criteria.ts';
+export { runScenario, formatScenarioRun, type ScenarioRun, type ScenarioOptions } from './scenarios/runScenario.ts';

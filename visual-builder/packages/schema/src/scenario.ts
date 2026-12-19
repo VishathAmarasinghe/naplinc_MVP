@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AutoCriterionSchema } from './criteria.ts';
 
 export const ScenarioSchema = z.object({
   id: z.string().min(1),
@@ -14,7 +15,7 @@ export const ScenarioSchema = z.object({
   extraSources: z.array(z.object({
     kind: z.enum(['notes', 'link']), text: z.string().optional(), url: z.string().optional(), label: z.string().optional(),
   }).strict()).optional(),
-  checks: z.array(z.record(z.unknown())).optional(),   // AutoCriterion, tightened in spec 05 Task 12
+  checks: z.array(AutoCriterionSchema).optional(),
   references: z.enum(['on', 'off']).optional(),
 }).strict();
 export type Scenario = z.infer<typeof ScenarioSchema>;

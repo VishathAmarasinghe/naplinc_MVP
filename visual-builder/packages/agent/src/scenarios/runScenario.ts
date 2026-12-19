@@ -1,0 +1,216 @@
+import { COST_CAP_USD, newDesign, type CheckReport, type Design, type RunEvent, type Scenario } from '@vb/schema';
+import { Draft } from '../edit/draft.ts';
+import { RunBudget } from '../models/budget.ts';
+import { generationGraph } from '../graph/graph.ts';
+import { readRunRecord, resumeRun, startRun, type ResumeValue } from '../graph/runs.ts';
+import type { GraphState } from '../graph/types.ts';
+import type { RunInput } from '../nodes/ingest.ts';
+import type { Runtime } from '../runtime.ts';
+import { restyleTool } from '../tools/restyle.ts';
+import { textInventory } from '../tools/textInventory.ts';
+import { readTrace } from '../trace/trace.ts';
+import { evaluateCriterion, type ScenarioResult } from './criteria.ts';
+
+export type CriterionResult = { kind: string; pass: boolean; detail: string };
+export type ScenarioRun = {
+  id: string; title: string; criteria: CriterionResult[]; costUsd: number; ms: number;
+  runs: { projectId: string; runId: string; status: string }[];
+  result: ScenarioResult;
+};
+export type ScenarioOptions = {
+  /** S23: closes the current runtime and returns a new one on the same workspace (a server restart). */
+  restart?: (rt: Runtime) => Promise<Runtime>;
+  log?: (line: string) => void;
+};
+
+type OneRun = {
+  projectId: string; runId: string; status: string; state: GraphState; events: RunEvent[];
+  timings: { firstConceptMs?: number; allConceptsMs?: number }; rt: Runtime;
+};
+
+const GENERATE = /^generate:\s*(.+)$/;
+const RESTYLE = /^restyle:\s*(.+)$/;
+const RESTART = /^restart-at:\s*(\w+)$/;
+
+async function newProject(rt: Runtime, sc: Scenario, suffix = ''): Promise<string> {
+  const meta = await rt.store.createProject({ name: `Scenario ${sc.id}${suffix} ${new Date().toISOString().slice(0, 16)}`, design: newDesign(rt.brand, sc.input.format) });
+  return meta.id;
+}
+
+function inputOf(sc: Scenario, idea?: string): RunInput {
+  if (idea) return { kind: 'idea', text: idea, format: sc.input.format };
+  return { ...sc.input, ...(sc.extraSources ? { extraSources: sc.extraSources } : {}) } as RunInput;
+}
+
+function sinkFor(events: RunEvent[], timings: OneRun['timings'], started: number, log?: (l: string) => void) {
+  return {
+    emit(e: RunEvent) {
+      events.push(e);
+      if (e.type === 'concept_ready') {
+        const ms = Date.now() - started;
+        timings.firstConceptMs ??= ms;
+        timings.allConceptsMs = ms;
+      }
+      if (e.type === 'step_started') log?.(`  · ${e.label}`);
+    },
+  };
+}
+
+async function stateOf(rt: Runtime, runId: string): Promise<GraphState> {
+  return (await generationGraph(rt).getState({ configurable: { thread_id: runId } })).values as GraphState;
+}
+
+/** One batch run: interrupts answer themselves (the scenario's answer, the brief as written, every passing concept). */
+async function batchRun(rt: Runtime, sc: Scenario, opts: ScenarioOptions, over: { idea?: string; references?: 'on' | 'off'; suffix?: string } = {}): Promise<OneRun> {
+  const projectId = await newProject(rt, sc, over.suffix);
+  const events: RunEvent[] = [];
+  const timings: OneRun['timings'] = {};
+  const started = Date.now();
+  const { runId, status } = await startRun(rt, {
+    projectId, input: inputOf(sc, over.idea), mode: 'batch', references: over.references ?? sc.references ?? 'on',
+    scenarioAnswer: sc.answer ?? null, sink: sinkFor(events, timings, started, opts.log),
+  });
+  return { projectId, runId, status, state: await stateOf(rt, runId), events, timings, rt };
+}
+
+/** S23: an interactive run, restarted while it waits at `at`, then answered as a person would (approve as written, pick the first ready concept). */
+async function interactiveRun(rt0: Runtime, sc: Scenario, at: string, opts: ScenarioOptions): Promise<OneRun & { resumed: boolean }> {
+  let rt = rt0;
+  const projectId = await newProject(rt, sc);
+  const events: RunEvent[] = [];
+  const timings: OneRun['timings'] = {};
+  const sink = sinkFor(events, timings, Date.now(), opts.log);
+  let { runId, status } = await startRun(rt, { projectId, input: inputOf(sc), mode: 'interactive', references: sc.references ?? 'on', sink });
+  let restarted = false;
+  let resumed = false;
+  for (let guard = 0; status === 'interrupted' && guard < 8; guard++) {
+    const pending = (await readRunRecord(rt.store, projectId, runId))?.interrupt;
+    if (!pending) break;
+    if (pending.kind === at && !restarted) {
+      if (!opts.restart) throw new Error(`${sc.id} needs a restart hook`);
+      opts.log?.(`  · restarting at ${at}`);
+      rt = await opts.restart(rt);
+      restarted = true;
+    }
+    let value: ResumeValue;
+    if (pending.kind === 'question') value = { kind: 'question', answer: sc.answer ?? null };
+    else if (pending.kind === 'approve_brief') {
+      const s = await stateOf(rt, runId);
+      value = { kind: 'approve_brief', brief: { audience: s.brief!.audience, coreMessage: s.brief!.coreMessage }, facts: s.facts.map((f) => ({ id: f.id, approved: f.approved, claim: f.claim })) };
+    } else {
+      const s = await stateOf(rt, runId);
+      const ready = s.concepts.find((c) => ['passed', 'needs_fix'].includes(s.branches[c.id]?.status ?? ''));
+      if (!ready) break;
+      value = { kind: 'pick_concept', action: 'pick', conceptId: ready.id };
+    }
+    const wasRestartStep = restarted && !resumed && pending.kind === at;
+    status = (await resumeRun(rt, runId, value, sink)).status;
+    // Resumed: the restarted runtime took the answer and the run moved past the step it stopped at.
+    if (wasRestartStep) {
+      const next = (await readRunRecord(rt.store, projectId, runId))?.interrupt?.kind;
+      resumed = status !== 'failed' && next !== at;
+    }
+  }
+  return { projectId, runId, status, state: await stateOf(rt, runId), events, timings, rt, resumed };
+}
+
+function collect(runs: OneRun[]): Pick<ScenarioResult, 'state' | 'designs' | 'reports'> {
+  const many = runs.length > 1;
+  const key = (i: number, id: string) => (many ? `r${i + 1}:${id}` : id);
+  const designs: Record<string, Design> = {};
+  const reports: Record<string, CheckReport> = {};
+  const first = runs[0]!.state;
+  const state: GraphState = many
+    ? { ...first, concepts: [], branches: {}, costs: [], errors: [], conflicts: runs.flatMap((r) => r.state.conflicts) }
+    : first;
+  runs.forEach((r, i) => {
+    for (const c of r.state.concepts) {
+      const b = r.state.branches[c.id];
+      if (many) {
+        state.concepts.push({ ...c, id: key(i, c.id) });
+        if (b) state.branches[key(i, c.id)] = { ...b, conceptId: key(i, c.id) };
+      }
+      if (b?.design && b.status !== 'failed') designs[key(i, c.id)] = b.design;
+      const last = b?.reports.at(-1);
+      if (last) reports[key(i, c.id)] = last;
+    }
+    if (many) { state.costs.push(...r.state.costs); state.errors.push(...r.state.errors); }
+  });
+  return { state, designs, reports };
+}
+
+/** Runs one scenario in-process on fresh projects and checks its criteria. */
+export async function runScenario(rt: Runtime, sc: Scenario, opts: ScenarioOptions = {}): Promise<ScenarioRun> {
+  const started = Date.now();
+  const steps = sc.steps ?? [];
+  const runs: OneRun[] = [];
+  const extra: NonNullable<ScenarioResult['extra']> = {};
+  let current = rt;
+
+  const restartAt = steps.map((s) => RESTART.exec(s.action)?.[1]).find(Boolean);
+  if (restartAt) {
+    const r = await interactiveRun(current, sc, restartAt, opts);
+    current = r.rt;
+    runs.push(r);
+    extra.resumedAfterRestart = r.resumed;
+  } else if (sc.id === 'S21') {
+    // References on, then off, for the same inputs (the similarity check itself arrives in spec 06).
+    const ideas = [undefined, ...steps.map((s) => GENERATE.exec(s.action)?.[1]).filter((x): x is string => !!x)];
+    for (const refs of ['on', 'off'] as const) {
+      for (const [i, idea] of ideas.entries()) runs.push(await batchRun(current, sc, opts, { idea, references: refs, suffix: `-${refs}-${i + 1}` }));
+    }
+  } else {
+    runs.push(await batchRun(current, sc, opts));
+    for (const [i, step] of steps.entries()) {
+      const idea = GENERATE.exec(step.action)?.[1];
+      if (idea) runs.push(await batchRun(current, sc, opts, { idea, suffix: `-${i + 2}` }));
+    }
+  }
+
+  const restyleStep = steps.map((s) => RESTYLE.exec(s.action)?.[1]).find(Boolean);
+  const traced = runs.map((r) => ({ projectId: r.projectId, runId: r.runId }));
+  if (restyleStep) {
+    const { projectId } = runs[0]!;
+    const design = await current.store.loadDesign(projectId);
+    const before = textInventory(design);
+    const events: RunEvent[] = [];
+    const runId = `${runs[0]!.runId}-restyle`;
+    traced.push({ projectId, runId });
+    try {
+      const out = await restyleTool.run({ instruction: restyleStep }, {
+        rt: current, projectId, runId, message: restyleStep, format: design.format.kind,
+        draft: new Draft(current, projectId, design), sink: { emit: (e) => events.push(e) },
+        budget: new RunBudget(COST_CAP_USD[design.format.kind]), screenshots: 0, skipped: [], polishing: false,
+      });
+      extra.inventory = { before, after: out.endTurn ? textInventory(await current.store.loadDesign(projectId)) : null };
+      opts.log?.(`  · restyle: ${out.text}`);
+    } catch (e) {
+      // In chat the loop reports a tool error to the model; here it is the scenario's result.
+      extra.inventory = { before, after: null };
+      opts.log?.(`  · restyle failed: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+
+  extra.timings = runs[0]!.timings;
+  const trace = (await Promise.all(traced.map((r) => readTrace(current.store, r.projectId, r.runId)))).flat();
+  const result: ScenarioResult = {
+    ...collect(runs), trace, proposals: runs.flatMap((r) => r.events.filter((e) => e.type === 'proposal')), extra,
+  };
+  const criteria = (sc.checks ?? []).map((c) => ({ kind: c.kind, ...evaluateCriterion(c, result) }));
+  const costUsd = runs.reduce((t, r) => t + r.state.costs.reduce((a, c) => a + c.usd, 0), 0) + trace.filter((t) => t.node === 'restyle').reduce((a, t) => a + t.usd, 0);
+  return {
+    id: sc.id, title: sc.title, criteria, costUsd, ms: Date.now() - started,
+    runs: runs.map((r) => ({ projectId: r.projectId, runId: r.runId, status: r.status })), result,
+  };
+}
+
+/** The lines run-scenario prints. */
+export function formatScenarioRun(r: ScenarioRun): string[] {
+  const passed = r.criteria.filter((c) => c.pass).length;
+  return [
+    `${r.id} ${r.title}`,
+    ...r.runs.map((x) => `  run ${x.runId} (project ${x.projectId}): ${x.status}`),
+    ...r.criteria.map((c) => `  ${c.pass ? 'PASS' : 'FAIL'} ${c.kind}: ${c.detail}`),
+    `${passed}/${r.criteria.length} criteria passed · $${r.costUsd.toFixed(4)} · ${(r.ms / 1000).toFixed(1)} s`,
+  ];
+}
