@@ -13,10 +13,10 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     // A fresh workspace each run: copies of the brand kit and model routing, plus synced icons and fonts.
-    command: `rm -rf ${workspace} && mkdir -p ${workspace} && cp workspace/brand.json workspace/models.json ${workspace}/ && VB_WORKSPACE=${workspace} npm run sync-assets && npm run dev:e2e`,
+    command: `rm -rf ${workspace} && mkdir -p ${workspace} && cp workspace/brand.json workspace/models.json workspace/cliches.json ${workspace}/ && VB_WORKSPACE=${workspace} npm run sync-assets && npm run dev:e2e`,
     // Through the web proxy: answers 502 until the API server (which starts Chromium first) is listening.
     url: `http://127.0.0.1:${ports.web}/api/projects`,
-    // The model is scripted (no OpenAI calls); only chat.spec.ts sends chat messages.
+    // The model is scripted (no OpenAI calls): the queue answers chat.spec.ts, routes answer the generation graph (generate.spec.ts).
     env: { VB_WORKSPACE: workspace, VB_PORT: ports.server, VB_WEB_PORT: ports.web, VB_FAKE_MODEL: 'apps/web/e2e/fixtures/fake-edit.json' },
     reuseExistingServer: false,
     timeout: 60_000,

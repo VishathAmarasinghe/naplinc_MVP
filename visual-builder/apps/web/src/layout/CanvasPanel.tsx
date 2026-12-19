@@ -1,4 +1,8 @@
+import { CanvasView } from '../canvas/CanvasView.tsx';
 import { EditorCanvas } from '../canvas/EditorCanvas.tsx';
+import { useChat } from '../chat/chatStore.ts';
+import { ConceptPreviewBanner } from '../chat/ConceptPreviewBanner.tsx';
+import { useGeneration } from '../chat/generationStore.ts';
 import { CheckBadge } from '../checks/CheckBadge.tsx';
 import { PageStrip } from '../canvas/PageStrip.tsx';
 import { Toolbar } from '../canvas/Toolbar.tsx';
@@ -9,6 +13,9 @@ import { useProject } from '../state/projectStore.ts';
 export function CanvasPanel() {
   const design = useProject((s) => s.design);
   const pageId = useProject((s) => s.currentPageId);
+  const preview = useGeneration((s) => s.preview);
+  const closePreview = useGeneration((s) => s.closePreview);
+  const { running, resume } = useChat();
 
   return (
     <section data-testid="canvas-panel" aria-label="Canvas" className="flex min-w-0 basis-3/5 flex-col bg-muted">
@@ -17,10 +24,22 @@ export function CanvasPanel() {
           <Toolbar />
           <div className="flex min-h-0 flex-1">
             <div className="flex min-w-0 flex-1 flex-col gap-3 p-6 pt-3">
-              <CheckBadge pageId={pageId} />
-              <div className="min-h-0 flex-1">
-                <EditorCanvas pageId={pageId} />
-              </div>
+              {preview ? (
+                <>
+                  <ConceptPreviewBanner conceptId={preview.conceptId} busy={running} onBack={closePreview}
+                    onUse={() => void resume({ kind: 'pick_concept', action: 'pick', conceptId: preview.conceptId })} />
+                  <div className="min-h-0 flex-1">
+                    <CanvasView pageId={preview.design.pages[0]!.id} design={preview.design} />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <CheckBadge pageId={pageId} />
+                  <div className="min-h-0 flex-1">
+                    <EditorCanvas pageId={pageId} />
+                  </div>
+                </>
+              )}
             </div>
             <Inspector />
           </div>

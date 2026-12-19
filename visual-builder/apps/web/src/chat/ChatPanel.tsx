@@ -3,24 +3,47 @@ import { ArrowUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useProject } from '../state/projectStore.ts';
+import { BriefReview } from './BriefReview.tsx';
 import { useChat } from './chatStore.ts';
+import { ConceptPicker } from './ConceptPicker.tsx';
+import { FormatToggle, type Format } from './FormatToggle.tsx';
+import { useGeneration } from './generationStore.ts';
 import { MessageList } from './MessageList.tsx';
+import { QuestionCard } from './QuestionCard.tsx';
+
+/** The generation run's card: its question, the brief review or the concept picker. */
+function RunCards() {
+  const { interrupt, ready, designing, showPreview } = useGeneration();
+  const { running, resume } = useChat();
+  if (interrupt?.kind === 'question') return <QuestionCard data={interrupt.data} busy={running} onAnswer={(answer) => void resume({ kind: 'question', answer })} />;
+  if (interrupt?.kind === 'approve_brief') return <BriefReview data={interrupt.data} busy={running} onContinue={(v) => void resume(v)} />;
+  const cards = interrupt?.kind === 'pick_concept' ? interrupt.data.concepts : null;
+  if (!cards && !designing && !ready.length) return null;
+  return (
+    <ConceptPicker cards={cards} ready={ready} waiting={!!cards} busy={running}
+      onPreview={(id) => void showPreview(id)} onMore={() => void resume({ kind: 'pick_concept', action: 'more' })} />
+  );
+}
 
 /** The agent chat: the conversation and the composer. The canvas selection goes with every message. */
 export function Chat() {
   const projectId = useProject((s) => s.meta?.id);
   const selection = useProject((s) => s.selection);
+  const designFormat = useProject((s) => s.design?.format.kind);
   const { items, running, load, send } = useChat();
+  const restore = useGeneration((s) => s.restore);
   const [draft, setDraft] = useState('');
+  const [format, setFormat] = useState<Format>('single');
 
-  useEffect(() => { if (projectId) void load(projectId); }, [projectId, load]);
+  useEffect(() => { if (projectId) { void load(projectId); void restore(projectId); } }, [projectId, load, restore]);
+  useEffect(() => { if (designFormat) setFormat(designFormat); }, [projectId, designFormat]);
 
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
     const text = draft.trim();
     if (!text || running) return;
     setDraft('');
-    void send(text);
+    void send(text, format);
   };
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) submit(e);
@@ -29,6 +52,7 @@ export function Chat() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <MessageList items={items} />
+      <div className="flex max-h-[60%] flex-col overflow-y-auto px-3 empty:hidden"><RunCards /></div>
       <form onSubmit={submit} className="flex flex-col gap-1.5 border-t p-3">
         <div className="flex items-end gap-2">
           <Textarea aria-label="Message" placeholder={projectId ? 'Ask for a change…' : 'Open a project first'} value={draft}
@@ -36,7 +60,10 @@ export function Chat() {
             className="max-h-40 min-h-10 resize-none" />
           <Button type="submit" size="icon" aria-label="Send" disabled={!projectId || running || !draft.trim()}><ArrowUp /></Button>
         </div>
-        <p className="text-xs text-muted-foreground">{selection ? `About: ${selection.nodeId}${selection.itemId ? `/${selection.itemId}` : ''}` : 'Nothing selected'}</p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-xs text-muted-foreground">{selection ? `About: ${selection.nodeId}${selection.itemId ? `/${selection.itemId}` : ''}` : 'Nothing selected'}</p>
+          <FormatToggle value={format} onChange={setFormat} disabled={!projectId || running} />
+        </div>
       </form>
     </div>
   );

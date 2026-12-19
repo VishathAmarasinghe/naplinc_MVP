@@ -16,3 +16,15 @@ test('fake model file: { json } entries become JSON replies (structured outputs 
   const r = fakeResponsesFromJson([{ json: { summary: 'ok' } }]);
   expect(r[0]).toEqual({ summary: 'ok' });
 });
+
+test('fake model file: { queue, routes } answers matching requests by content and the rest from the queue', async () => {
+  const { HumanMessage, SystemMessage } = await import('@langchain/core/messages');
+  const { fakeScriptFromJson } = await import('./fakeFile.ts');
+  const script = fakeScriptFromJson({ queue: ['From the queue.'], routes: [{ when: 'You are the strategist', json: { audience: 'x' } }] });
+  expect(script.queue).toEqual(['From the queue.']);
+  expect(script.route([new SystemMessage('You are the strategist for a post'), new HumanMessage('notes')])).toEqual({ audience: 'x' });
+  expect(script.route([new SystemMessage('You edit one design'), new HumanMessage('hi')])).toBeUndefined();
+  // a plain list still works
+  expect(fakeScriptFromJson(['a']).queue).toEqual(['a']);
+  expect(() => fakeScriptFromJson({ queue: [], routes: [{ when: '', json: {} }] })).toThrow(/route 0/);
+});

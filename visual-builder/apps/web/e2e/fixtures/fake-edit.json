@@ -1,12 +1,230 @@
-[
-  {"toolCalls": [{"name": "read_design", "args": {}}], "text": "Checking the headline first."},
-  {"toolCalls": [{"name": "apply_edit", "args": {"summary": "Bolder headline", "ops": [{"op": "set", "id": "n2", "path": "style.font-weight", "valueJson": "\"900\""}]}}]},
-  {"toolCalls": [{"name": "screenshot", "args": {"pageId": "p1", "detail": "low", "hideText": false}}]},
+{
+ "queue": [
+  {
+   "toolCalls": [
+    {
+     "name": "read_design",
+     "args": {}
+    }
+   ],
+   "text": "Checking the headline first."
+  },
+  {
+   "toolCalls": [
+    {
+     "name": "apply_edit",
+     "args": {
+      "summary": "Bolder headline",
+      "ops": [
+       {
+        "op": "set",
+        "id": "n2",
+        "path": "style.font-weight",
+        "valueJson": "\"900\""
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "toolCalls": [
+    {
+     "name": "screenshot",
+     "args": {
+      "pageId": "p1",
+      "detail": "low",
+      "hideText": false
+     }
+    }
+   ]
+  },
   "Made the headline bolder.",
-  {"toolCalls": [{"name": "apply_edit", "args": {"summary": "Calmer title", "ops": [{"op": "set", "id": "n2", "path": "style.font-size", "valueJson": "\"56px\""}]}}]},
+  {
+   "toolCalls": [
+    {
+     "name": "apply_edit",
+     "args": {
+      "summary": "Calmer title",
+      "ops": [
+       {
+        "op": "set",
+        "id": "n2",
+        "path": "style.font-size",
+        "valueJson": "\"56px\""
+       }
+      ]
+     }
+    }
+   ]
+  },
   "Made the title calmer.",
-  {"json": {"scores": {"hierarchy": 2, "focus": 2, "balance": 2, "typography": 2, "spacing": 2, "polish": 2}, "findings": [{"priority": "P1", "pageId": "p1", "partId": "n2", "problem": "The title sits off-centre over the centred image.", "fix": "Centre the title.", "needsUser": false}], "summary": "The title and the image do not line up."}},
-  {"toolCalls": [{"name": "apply_edit", "args": {"summary": "Centre the title", "ops": [{"op": "set", "id": "n2", "path": "style.text-align", "valueJson": "\"center\""}]}}]},
+  {
+   "json": {
+    "scores": {
+     "hierarchy": 2,
+     "focus": 2,
+     "balance": 2,
+     "typography": 2,
+     "spacing": 2,
+     "polish": 2
+    },
+    "findings": [
+     {
+      "priority": "P1",
+      "pageId": "p1",
+      "partId": "n2",
+      "problem": "The title sits off-centre over the centred image.",
+      "fix": "Centre the title.",
+      "needsUser": false
+     }
+    ],
+    "summary": "The title and the image do not line up."
+   }
+  },
+  {
+   "toolCalls": [
+    {
+     "name": "apply_edit",
+     "args": {
+      "summary": "Centre the title",
+      "ops": [
+       {
+        "op": "set",
+        "id": "n2",
+        "path": "style.text-align",
+        "valueJson": "\"center\""
+       }
+      ]
+     }
+    }
+   ]
+  },
   "Made the title calmer and centred it to line up with the image.",
-  {"json": {"scores": {"hierarchy": 4, "focus": 4, "balance": 4, "typography": 4, "spacing": 4, "polish": 4}, "findings": [], "summary": "Balanced and clear."}}
-]
+  {
+   "json": {
+    "scores": {
+     "hierarchy": 4,
+     "focus": 4,
+     "balance": 4,
+     "typography": 4,
+     "spacing": 4,
+     "polish": 4
+    },
+    "findings": [],
+    "summary": "Balanced and clear."
+   }
+  }
+ ],
+ "routes": [
+  {
+   "when": "You are the strategist",
+   "json": {
+    "audience": "Office workers",
+    "coreMessage": "One leaked password unlocks every account you reuse it on.",
+    "angle": "skeleton key",
+    "tone": "direct",
+    "format": "single",
+    "pages": null,
+    "mustInclude": [],
+    "strategyHints": [
+     "metaphor",
+     "data"
+    ],
+    "missing": null,
+    "topicTags": [
+     "security"
+    ]
+   }
+  },
+  {
+   "when": "You extract the facts",
+   "json": {
+    "facts": [
+     {
+      "claim": "62% reuse passwords at work",
+      "quote": "62% reuse the same password at work",
+      "sourceId": "s1",
+      "paragraphId": "p1"
+     },
+     {
+      "claim": "45% never change their password",
+      "quote": "45% never change it",
+      "sourceId": "s1",
+      "paragraphId": "p1"
+     }
+    ],
+    "conflicts": [],
+    "sourceRoles": [
+     {
+      "sourceId": "s1",
+      "role": "original"
+     }
+    ]
+   }
+  },
+  {
+   "when": "You are the creative director",
+   "json": {
+    "concepts": [
+     {
+      "strategy": "metaphor",
+      "idea": "One key opens every door you own",
+      "visual": "A brass key and a row of open doors",
+      "approach": "free",
+      "block": null,
+      "borrows": [],
+      "newIdea": "Doors as outlines",
+      "pages": null
+     },
+     {
+      "strategy": "data",
+      "idea": "Sixty two percent reuse logins at work",
+      "visual": "A giant number with a short label",
+      "approach": "free",
+      "block": null,
+      "borrows": [],
+      "newIdea": "Number as a lock dial",
+      "pages": null
+     },
+     {
+      "strategy": "contrast",
+      "idea": "Unique logins versus shared ones",
+      "visual": "Two columns: tidy vaults and a tangled cable",
+      "approach": "free",
+      "block": null,
+      "borrows": [],
+      "newIdea": "Cable knot",
+      "pages": null
+     }
+    ]
+   }
+  },
+  {
+   "when": "Design this single post",
+   "json": {
+    "pages": [
+     {
+      "role": "cover",
+      "html": "<div data-name=\"Page\" style=\"position:relative;width:1080px;height:1350px;padding:64px 64px 144px;display:flex;flex-direction:column;justify-content:center;gap:32px\"><p data-name=\"Kicker\" data-role=\"label\" style=\"font-size:28px;color:var(--accent)\">PASSWORD REUSE</p><h1 data-name=\"Headline\" data-role=\"title\" data-fact=\"f1\" style=\"font-size:96px\">62% reuse <span data-mark=\"accent\">one key</span> for every door</h1></div>",
+      "blockJson": null,
+      "background": [
+       {
+        "type": "gradient",
+        "color": null,
+        "angle": 160,
+        "from": "var(--bg)",
+        "to": "var(--bg-dark)",
+        "gap": null,
+        "opacity": null
+       }
+      ]
+     }
+    ],
+    "usedFactIds": [
+     "f1"
+    ]
+   }
+  }
+ ]
+}

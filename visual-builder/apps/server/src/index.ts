@@ -1,7 +1,7 @@
 import { serve } from '@hono/node-server';
 import { access } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createRuntime, fakeChatFactoryFromFile, generateTool, registerAgentTool, restyleTool } from '@vb/agent';
+import { bagOfWordsEmbed, createRuntime, fakeChatFactoryFromFile, generateTool, registerAgentTool, restyleTool } from '@vb/agent';
 import { createApp } from './app.ts';
 import { loadEnv } from './env.ts';
 import { ensureWorkspace, readBrand } from './workspace.ts';
@@ -21,7 +21,7 @@ const fakeModel = process.env.VB_FAKE_MODEL;
 if (fakeModel) console.warn(`[server] using the scripted fake model from ${fakeModel}`);
 const runtime = await createRuntime({
   workspace: env.workspace,
-  ...(fakeModel ? { chatFactory: await fakeChatFactoryFromFile(fakeModel) } : { apiKey: process.env.OPENAI_API_KEY }),
+  ...(fakeModel ? { chatFactory: await fakeChatFactoryFromFile(fakeModel), embedImpl: bagOfWordsEmbed } : { apiKey: process.env.OPENAI_API_KEY }),
 });
 registerAgentTool(generateTool);
 registerAgentTool(restyleTool);

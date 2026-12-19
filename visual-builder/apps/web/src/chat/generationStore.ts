@@ -1,0 +1,76 @@
+import { create } from 'zustand';
+import type { Design, RunEvent } from '@vb/schema';
+import { api, type RunInterrupt } from '../api.ts';
+
+export type ReadyConcept = { id: string; idea: string; thumbnail: string };
+
+type GenerationState = {
+  projectId: string | null;
+  /** The generation run the cards belong to. */
+  runId: string | null;
+  /** What the run waits on; null while it works or when there is no run. */
+  interrupt: RunInterrupt | null;
+  /** Concepts announced by concept_ready, in arrival order (the picker fills its slots from these while branches run). */
+  ready: ReadyConcept[];
+  /** True between approving the brief and the end of the concepts (the picker shows empty slots). */
+  designing: boolean;
+  /** The concept shown read-only on the canvas. */
+  preview: { conceptId: string; design: Design } | null;
+  restore(projectId: string): Promise<void>;
+  onEvent(e: RunEvent): void;
+  /** A card's answer was sent: the card goes away until the run stops again. */
+  answered(kind: RunInterrupt['kind'] | 'more'): void;
+  showPreview(conceptId: string): Promise<void>;
+  closePreview(): void;
+};
+
+const DONE = new Set(['done', 'failed', 'needs_text', 'cancelled']);
+
+export const useGeneration = create<GenerationState>((set, get) => ({
+  projectId: null, runId: null, interrupt: null, ready: [], designing: false, preview: null,
+
+  async restore(projectId) {
+    set({ projectId, runId: null, interrupt: null, ready: [], designing: false, preview: null });
+    try {
+      const { run } = await api.activeRun(projectId);
+      if (get().projectId !== projectId || !run) return;
+      const cards = run.interrupt?.kind === 'pick_concept' ? run.interrupt.data.concepts.filter((c) => c.thumbnail).map((c) => ({ id: c.id, idea: c.idea, thumbnail: c.thumbnail })) : [];
+      set({ runId: run.runId, interrupt: run.interrupt ?? null, ready: cards, designing: run.status === 'running' });
+    } catch {
+      // no run record: nothing to restore
+    }
+  },
+
+  onEvent(e) {
+    switch (e.type) {
+      case 'interrupt':
+        set({ interrupt: { kind: e.kind, data: e.data } as RunInterrupt, designing: false });
+        return;
+      case 'concept_ready':
+        if (!get().ready.some((c) => c.id === e.conceptId)) set({ ready: [...get().ready, { id: e.conceptId, idea: e.idea, thumbnail: e.thumbnail }] });
+        return;
+      case 'step_started':
+        if (e.node === 'concepts' || e.node === 'design') set({ designing: true });
+        return;
+      case 'run_status':
+        // The chat's own run reports run_status too; only generation runs stop as 'interrupted', so that names the run.
+        if (e.status === 'interrupted') set({ runId: e.runId });
+        else if (DONE.has(e.status) && e.runId === get().runId) set({ interrupt: null, designing: false, ready: [], preview: null, runId: null });
+        return;
+      default:
+    }
+  },
+
+  answered(kind) {
+    set({ interrupt: null, ...(kind === 'approve_brief' || kind === 'more' ? { designing: true } : {}), ...(kind === 'pick_concept' ? { preview: null } : {}) });
+  },
+
+  async showPreview(conceptId) {
+    const projectId = get().projectId;
+    if (!projectId) return;
+    const r = await api.conceptPreview(projectId, conceptId);
+    if (r.design && get().projectId === projectId) set({ preview: { conceptId, design: r.design } });
+  },
+
+  closePreview() { set({ preview: null }); },
+}));

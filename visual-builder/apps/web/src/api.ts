@@ -37,6 +37,30 @@ export type TraceRow = {
 };
 export type ShotInfo = { name: string; pageId: string };
 
+/** The interrupt a generation run waits on, as the server sends it (see @vb/agent interrupts.ts). */
+export type QuestionData = { question: string; reason: string };
+export type BriefFact = { id: string; claim: string; quote: string; sourceId: string; approved: boolean; conflictsWith?: string[] };
+export type ApproveBriefData = {
+  brief: { audience: string; coreMessage: string; angle: string; tone: string };
+  facts: BriefFact[];
+  conflicts: { factIds: string[]; note: string; preferredFactId: string }[];
+  dropped: { claim: string; reason: string }[];
+  sources: { id: string; label: string; publisher: string | null; url: string | null }[];
+};
+export type ConceptCard = { id: string; idea: string; strategy: string; status: string; thumbnail: string; reason?: string };
+export type PickConceptData = { concepts: ConceptCard[] };
+export type RunInterrupt =
+  | { kind: 'question'; data: QuestionData }
+  | { kind: 'approve_brief'; data: ApproveBriefData }
+  | { kind: 'pick_concept'; data: PickConceptData };
+export type RunRecord = { runId: string; projectId: string; status: string; interrupt?: RunInterrupt; mode: string };
+export type ResumeValue =
+  | { kind: 'question'; answer: string | null }
+  | { kind: 'approve_brief'; brief: { audience: string; coreMessage: string }; facts: { id: string; approved: boolean; claim: string }[] }
+  | { kind: 'pick_concept'; action: 'pick'; conceptId: string }
+  | { kind: 'pick_concept'; action: 'more' };
+export type ConceptPreview = { concept: { id: string; idea: string }; design: Design | null; checks: unknown };
+
 const p = (id: string) => `/api/projects/${encodeURIComponent(id)}`;
 const run = (id: string, runId: string) => `${p(id)}/runs/${encodeURIComponent(runId)}`;
 
@@ -66,6 +90,9 @@ export const api = {
   runTrace: (id: string, runId: string) => request<TraceRow[]>('GET', `${run(id, runId)}/trace`),
   runShots: (id: string, runId: string) => request<ShotInfo[]>('GET', `${run(id, runId)}/shots`),
   shotUrl: (id: string, runId: string, name: string) => `${run(id, runId)}/shots/${encodeURIComponent(name)}`,
+  activeRun: (id: string) => request<{ run: RunRecord | null }>('GET', `${p(id)}/runs/active`),
+  conceptPreview: (id: string, conceptId: string) => request<ConceptPreview>('GET', `${p(id)}/concepts/${encodeURIComponent(conceptId)}`),
+  cancelRun: (runId: string) => request<RunRecord>('POST', `/api/runs/${encodeURIComponent(runId)}/cancel`),
   getBrand: () => request<BrandKit>('GET', '/api/brand'),
   searchIcons: (q: string, limit = 24) => request<{ name: string; score: number }[]>('GET', `/api/icons/search?q=${encodeURIComponent(q)}&limit=${limit}`),
   iconSvgs: (names: string[]) => request<Record<string, string>>('GET', `/api/icons/svg?names=${names.map(encodeURIComponent).join(',')}`),

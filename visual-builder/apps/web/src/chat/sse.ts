@@ -12,8 +12,13 @@ function parseBlock(block: string): RunEvent | null {
 }
 
 /** POST /api/chat and call onEvent for each RunEvent in the SSE stream (EventSource cannot POST). Throws ApiError on a non-2xx answer. */
-export async function postChat(body: ChatBody, onEvent: (e: RunEvent) => void, signal?: AbortSignal): Promise<void> {
-  const res = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal });
+export function postChat(body: ChatBody, onEvent: (e: RunEvent) => void, signal?: AbortSignal): Promise<void> {
+  return postEvents('/api/chat', body, onEvent, signal);
+}
+
+/** POST a JSON body to an endpoint that answers with an SSE stream of RunEvents (chat, run resume). */
+export async function postEvents(path: string, body: unknown, onEvent: (e: RunEvent) => void, signal?: AbortSignal): Promise<void> {
+  const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal });
   if (!res.ok) {
     const text = await res.text();
     let data: unknown = text;

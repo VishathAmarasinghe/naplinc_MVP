@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { CANVAS } from '@vb/schema';
+import { CANVAS, type Design } from '@vb/schema';
 import { renderPage, type RenderMode } from '@vb/renderer';
 import { useProject } from '../state/projectStore.ts';
 import { CANVAS_SANDBOX, whenFrameReady, withCsp } from './frame.ts';
@@ -17,6 +17,8 @@ type Props = {
   overlay?: (scale: number) => ReactNode;
   /** Changing it forces a redraw of the same design (to drop unsaved typing in the frame). */
   nonce?: number;
+  /** Shows this design instead of the project's (a concept preview, read-only). */
+  design?: Design;
 };
 
 function useFitScale(ref: React.RefObject<HTMLDivElement | null>, fixed: number | undefined): number {
@@ -42,11 +44,11 @@ let frameSeq = 0;
  * A redraw loads into a second, hidden frame and swaps when ready, so edits never flash an empty page.
  * The canvas shows the local preview (a drag or slider in progress) when there is one.
  */
-export function CanvasView({ pageId, mode = 'canvas', scale: fixed, onFrameReady, overlay, nonce = 0 }: Props) {
+export function CanvasView({ pageId, mode = 'canvas', scale: fixed, onFrameReady, overlay, nonce = 0, design: shown }: Props) {
   const thumb = mode === 'thumbnail';
   const committed = useProject((s) => s.design);
   const previewDesign = usePreviewStore((s) => s.previewDesign);
-  const design = (!thumb && previewDesign) || committed;
+  const design = shown ?? ((!thumb && previewDesign) || committed);
   const ctx = useRenderCtx(mode);
   const box = useRef<HTMLDivElement>(null);
   const scale = useFitScale(box, fixed);

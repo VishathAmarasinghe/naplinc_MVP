@@ -36,3 +36,5 @@ export { generateTool, toRunInput } from './tools/generate.ts';
 export type { RunInput } from './nodes/ingest.ts';
 export { restyleTool } from './tools/restyle.ts';
 export { textInventory } from './tools/textInventory.ts';
+export { bagOfWordsEmbed } from './models/fakeEmbed.ts';
+export { fakeScriptFromJson } from './models/fakeFile.ts';
