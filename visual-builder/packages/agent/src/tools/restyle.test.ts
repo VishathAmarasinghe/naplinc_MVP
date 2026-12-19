@@ -58,6 +58,8 @@ test('restyle saves a new version with identical inventory (S20)', async () => {
     const user = String(env.fake.calls[0]![1]!.content);
     expect(user).toContain('bold editorial, dark');
     expect(user).toContain('"Headline": One key opens all your doors');
+    // the design's texts are data (review): inside untrusted_source
+    expect(user).toMatch(/<untrusted_source id="design_texts">[^]*"Headline": One key opens all your doors[^]*<\/untrusted_source>/);
     expect(String(env.fake.calls[0]![0]!.content)).toContain('restyle');
   } finally { await env.cleanup(); }
 });

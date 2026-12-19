@@ -1,5 +1,5 @@
 import { libraryPayload } from '@vb/library';
-import { ConceptsLlmSchema, type Concept, type ConceptsLlm, type CostEntry } from '@vb/schema';
+import { ConceptsLlmSchema, type Concept, type ConceptsLlm, type CostEntry, untrusted } from '@vb/schema';
 import type { GraphState, NodeCtx } from '../graph/types.ts';
 import type { Runtime } from '../runtime.ts';
 import { fileTraceSink } from '../trace/trace.ts';
@@ -17,10 +17,18 @@ async function cliches(rt: Runtime, topicTags: string[]): Promise<string[]> {
 /** The library item files a model may see, read through the store. */
 export const libraryReader = (rt: Runtime) => (itemId: string, file: string) => rt.store.readWorkspaceFile(`library/${itemId}/${file}`).catch(() => null);
 
+/** Claims and quotes come from the sources, so they reach the model as data. */
 export function factsForPrompt(s: GraphState): string {
   const facts = s.facts.filter((f) => f.approved);
-  return facts.length ? facts.map((f) => `- ${f.id}: ${f.claim} (quote: "${f.quote}")`).join('\n') : '(none: use no numbers or statistics)';
+  return facts.length ? untrusted(facts.map((f) => `- ${f.id}: ${f.claim} (quote: "${f.quote}")`).join('\n'), 'facts') : '(none: use no numbers or statistics)';
 }
+
+/** The brief's exact wording from the input, as data. */
+export const mustIncludeForPrompt = (mustInclude: string[]): string =>
+  mustInclude.length ? `Must include (exact wording from the input):\n${untrusted(mustInclude.map((m) => `- ${m}`).join('\n'), 'must_include')}` : '';
+
+/** Library descriptions (ideas, tags, layout roles) are written from outside designs: data. */
+export const libraryForPrompt = (text: string): string => untrusted(text, 'library');
 
 const nextNumber = (concepts: Concept[]) => concepts.reduce((n, c) => Math.max(n, Number(c.id.replace(/^c/, '')) || 0), 0) + 1;
 
@@ -57,11 +65,11 @@ export async function conceptsNode(rt: Runtime, s: GraphState, ctx: NodeCtx = {}
     `Format: ${s.input.format}${s.input.format === 'carousel' ? `, ${brief.pages ?? 5} pages` : ''}.`,
     `Brief: audience ${brief.audience}. Core message: "${brief.coreMessage}". Angle: ${brief.angle}. Tone: ${brief.tone}.`,
     brief.strategyHints.length ? `Strategies that suit it: ${brief.strategyHints.join(', ')}.` : '',
-    brief.mustInclude.length ? `Must include: ${brief.mustInclude.map((m) => `"${m}"`).join('; ')}.` : '',
+    mustIncludeForPrompt(brief.mustInclude),
     `Approved facts:\n${factsForPrompt(s)}`,
     s.answer ? `The user's answer to our question: "${s.answer}"` : '',
     `Visual clichés to avoid: ${avoid.join('; ')}.`,
-    lib.text ? `Library items to study:\n${lib.text}` : 'No library items this time (borrows stays empty).',
+    lib.text ? `Library items to study:\n${libraryForPrompt(lib.text)}` : 'No library items this time (borrows stays empty).',
     s.excludeIdeas.length ? `Already shown to the user; do not repeat or resemble these ideas:\n${s.excludeIdeas.map((i) => `- ${i}`).join('\n')}` : '',
   ].filter(Boolean).join('\n\n');
   const call = { runId: s.runId, projectId: s.projectId, node: 'concepts', promptVersion: prompt.version, budget: ctx.budget };

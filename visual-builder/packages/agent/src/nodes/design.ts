@@ -6,7 +6,7 @@ import {
 } from '@vb/schema';
 import type { BranchState, GraphState, NodeCtx } from '../graph/types.ts';
 import type { Runtime } from '../runtime.ts';
-import { factsForPrompt, libraryReader } from './concepts.ts';
+import { factsForPrompt, libraryForPrompt, mustIncludeForPrompt, libraryReader } from './concepts.ts';
 
 export const PAGE_SEPARATOR = '\n<!-- page -->\n';
 
@@ -152,10 +152,10 @@ export async function runContext(rt: Runtime, s: GraphState, b: BranchState): Pr
   const lib = s.library && s.references !== 'off' ? await libraryPayload({ ...s.library, items: s.library.items.filter((i) => c.borrows.some((x) => x.itemId === i.item.id)) }, libraryReader(rt)) : { text: '', images: [] };
   const text = [
     `Brief: audience ${brief.audience}. Core message: "${brief.coreMessage}". Angle: ${brief.angle}. Tone: ${brief.tone}.`,
-    brief.mustInclude.length ? `Must include: ${brief.mustInclude.map((m) => `"${m}"`).join('; ')}.` : '',
+    mustIncludeForPrompt(brief.mustInclude),
     `Approved facts (the only facts you may state):\n${factsForPrompt(s)}`,
     s.answer ? `The user's answer to our question: "${s.answer}"` : '',
-    lib.text ? `Library items this concept borrows from:\n${lib.text}` : '',
+    lib.text ? `Library items this concept borrows from:\n${libraryForPrompt(lib.text)}` : '',
     `Concept ${c.id} (${c.strategy}, approach ${c.approach}${c.block ? `, block ${c.block}` : ''}): ${c.idea}\nVisual: ${c.visual}`,
     c.borrows.length ? `Borrows: ${c.borrows.map((x) => `${x.itemId}: ${x.what}`).join('; ')}. New idea: ${c.newIdea}` : (c.newIdea ? `New idea: ${c.newIdea}` : ''),
   ].filter(Boolean).join('\n\n');
