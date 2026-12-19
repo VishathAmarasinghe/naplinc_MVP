@@ -100,3 +100,37 @@ test('http://127.0.0.1 refused unless in allowHosts', async () => {
   // 172.15 and 172.32 are public
   expect((await fetchSource('http://172.32.0.1/', { fetchImpl: impl })).title).toBe('Password reuse is still everywhere');
 });
+
+test('a redirect into the local network is refused; a public redirect is followed (review)', async () => {
+  const calls: string[] = [];
+  const hop = (to: string) => new Response(null, { status: 302, headers: { location: to } });
+  const local = (async (u: string) => { calls.push(String(u)); return hop('http://127.0.0.1:8787/api/projects'); }) as unknown as typeof fetch;
+  expect(await reason(fetchSource('https://news.example.com/a', { fetchImpl: local }))).toBe('blocked_host');
+  expect(calls).toEqual(['https://news.example.com/a']);
+
+  const seen: string[] = [];
+  const ok = (async (u: string, init?: RequestInit) => {
+    seen.push(`${String(u)} ${init?.redirect}`);
+    return String(u).endsWith('/a') ? hop('/b') : new Response(fixture('article.html'), { headers: { 'content-type': 'text/html' } });
+  }) as unknown as typeof fetch;
+  const s = await fetchSource('https://news.example.com/a', { fetchImpl: ok });
+  expect(seen).toEqual(['https://news.example.com/a manual', 'https://news.example.com/b manual']);
+  expect(s.url).toBe('https://news.example.com/b');
+
+  const loop = (async () => hop('https://news.example.com/again')) as unknown as typeof fetch;
+  expect(await reason(fetchSource('https://news.example.com/a', { fetchImpl: loop }))).toBe('network');
+});
+
+test('IPv6 loopback, private and link-local forms and IPv4-mapped addresses are refused (review)', async () => {
+  const impl = html('x');
+  for (const url of ['http://[::ffff:127.0.0.1]/', 'http://[::ffff:7f00:1]/', 'http://[::ffff:a00:1]/', 'http://[fd00::1]/', 'http://[fc12::1]/', 'http://[fe80::1]/', 'http://[::]/', 'http://[::1]/', 'http://100.64.0.1/']) {
+    expect(await reason(fetchSource(url, { fetchImpl: impl })), url).toBe('blocked_host');
+  }
+});
+
+test('a name that resolves to a private address is refused (review)', async () => {
+  const lookup = async (host: string) => (host === 'intranet.example.com' ? ['10.0.0.5'] : ['93.184.216.34']);
+  expect(await reason(fetchSource('https://intranet.example.com/', { fetchImpl: html('x'), lookup }))).toBe('blocked_host');
+  const s = await fetchSource('https://news.example.com/reuse', { fetchImpl: html(fixture('article.html')), lookup });
+  expect(s.publisher).toBe('Sonar Weekly');
+});

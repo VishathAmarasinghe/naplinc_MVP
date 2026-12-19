@@ -1,3 +1,5 @@
+import { lookup as dnsLookup } from 'node:dns/promises';
+import { isIP } from 'node:net';
 import { Readability } from '@mozilla/readability';
 import { parseHTML } from 'linkedom';
 import { FETCH_MAX_BYTES, FETCH_TIMEOUT_MS, type Source } from '@vb/schema';
@@ -10,19 +12,70 @@ export class FetchError extends Error {
   constructor(readonly reason: FetchReason, message?: string) { super(message ?? `Could not read the page: ${reason}`); }
 }
 
-export type FetchOptions = { fetchImpl?: typeof fetch; allowHosts?: string[] };
+export type FetchOptions = {
+  fetchImpl?: typeof fetch; allowHosts?: string[];
+  /** Resolves a host name to its addresses. Default: the system resolver, except with a custom fetchImpl (tests), which skips it. */
+  lookup?: (host: string) => Promise<string[]>;
+};
+
+const MAX_REDIRECTS = 5;
 
 const MIN_TEXT = 300;
 
-/** Loopback, private and link-local hosts are refused (no requests into the local network). */
-function blockedHost(host: string): boolean {
-  const h = host.replace(/^\[|\]$/g, '').toLowerCase();
-  if (h === 'localhost' || h.endsWith('.localhost') || h === '::1' || h === '0.0.0.0') return true;
+function blockedV4(h: string): boolean {
   const m = h.match(/^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/);
   if (!m) return false;
   const a = Number(m[1]);
   const b = Number(m[2]);
-  return a === 127 || a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31) || (a === 169 && b === 254) || a === 0;
+  return a === 127 || a === 10 || a === 0 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31) || (a === 169 && b === 254) || (a === 100 && b >= 64 && b <= 127);
+}
+
+/** Expands an IPv6 address to its eight 16-bit groups (an embedded dotted IPv4 tail becomes two groups). */
+function v6Groups(h: string): number[] | null {
+  let addr = h;
+  const tail = addr.match(/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
+  if (tail) {
+    const [a, b, c, d] = tail[1]!.split('.').map(Number) as [number, number, number, number];
+    addr = addr.slice(0, -tail[1]!.length) + `${((a << 8) | b).toString(16)}:${((c << 8) | d).toString(16)}`;
+  }
+  const [head, rest] = addr.split('::') as [string, string | undefined];
+  const parse = (x: string) => (x ? x.split(':').map((g) => parseInt(g, 16)) : []);
+  const left = parse(head);
+  const right = rest === undefined ? [] : parse(rest);
+  const fill = rest === undefined ? 0 : 8 - left.length - right.length;
+  const groups = [...left, ...Array<number>(Math.max(fill, 0)).fill(0), ...right];
+  return groups.length === 8 && groups.every((g) => Number.isInteger(g) && g >= 0 && g <= 0xffff) ? groups : null;
+}
+
+function blockedV6(h: string): boolean {
+  const g = v6Groups(h);
+  if (!g) return false;
+  if (g.every((x) => x === 0)) return true; // ::
+  if (g.slice(0, 7).every((x) => x === 0) && g[7] === 1) return true; // ::1
+  if (g.slice(0, 5).every((x) => x === 0) && g[5] === 0xffff) return blockedV4(`${g[6]! >> 8}.${g[6]! & 255}.${g[7]! >> 8}.${g[7]! & 255}`); // ::ffff:a.b.c.d
+  return (g[0]! & 0xfe00) === 0xfc00 || (g[0]! & 0xffc0) === 0xfe80; // fc00::/7 unique local, fe80::/10 link-local
+}
+
+/** Loopback, private, link-local and shared-address hosts are refused (no requests into the local network). */
+function blockedHost(host: string): boolean {
+  const h = host.replace(/^\[|\]$/g, '').toLowerCase();
+  if (h === 'localhost' || h.endsWith('.localhost')) return true;
+  return isIP(h) === 6 ? blockedV6(h) : blockedV4(h);
+}
+
+const systemLookup = async (host: string) => (await dnsLookup(host, { all: true })).map((a) => a.address);
+
+/** Refuses a URL that is not http(s), names a blocked address, or resolves to one. */
+async function checkUrl(u: URL, opts: FetchOptions): Promise<void> {
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new FetchError('bad_url');
+  const host = u.hostname.replace(/^\[|\]$/g, '');
+  if ((opts.allowHosts ?? []).includes(host)) return;
+  if (blockedHost(host)) throw new FetchError('blocked_host');
+  const lookup = opts.lookup ?? (opts.fetchImpl ? null : systemLookup);
+  if (!lookup || isIP(host)) return;
+  let addresses: string[];
+  try { addresses = await lookup(host); } catch { throw new FetchError('network', `could not resolve ${host}`); }
+  if (addresses.some(blockedHost)) throw new FetchError('blocked_host');
 }
 
 async function readCapped(res: Response, controller: AbortController): Promise<string> {
@@ -76,19 +129,25 @@ export async function fetchSource(url: string, opts: FetchOptions = {}): Promise
 export async function fetchPage(url: string, opts: FetchOptions = {}): Promise<{ source: Source; raw: string }> {
   let u: URL;
   try { u = new URL(url); } catch { throw new FetchError('bad_url'); }
-  if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new FetchError('bad_url');
-  const host = u.hostname.replace(/^\[|\]$/g, '');
-  if (blockedHost(host) && !(opts.allowHosts ?? []).includes(host)) throw new FetchError('blocked_host');
+  await checkUrl(u, opts);
 
   const controller = new AbortController();
   let timedOut = false;
   const timer = setTimeout(() => { timedOut = true; controller.abort(); }, FETCH_TIMEOUT_MS);
   try {
     let res: Response;
-    try {
-      res = await (opts.fetchImpl ?? fetch)(u.href, { signal: controller.signal, redirect: 'follow', headers: { accept: 'text/html,text/plain' } });
-    } catch (e) {
-      throw timedOut ? new FetchError('timeout') : new FetchError('network', (e as Error).message);
+    // Redirects are followed by hand so every hop is checked like the first URL.
+    for (let hops = 0; ; hops++) {
+      try {
+        res = await (opts.fetchImpl ?? fetch)(u.href, { signal: controller.signal, redirect: 'manual', headers: { accept: 'text/html,text/plain' } });
+      } catch (e) {
+        throw timedOut ? new FetchError('timeout') : new FetchError('network', (e as Error).message);
+      }
+      const location = res.status >= 300 && res.status < 400 ? res.headers.get('location') : null;
+      if (!location) break;
+      if (hops >= MAX_REDIRECTS) throw new FetchError('network', 'too many redirects');
+      try { u = new URL(location, u); } catch { throw new FetchError('bad_url'); }
+      await checkUrl(u, opts);
     }
     if (!res.ok) throw new FetchError(`http_${res.status}`);
     const type = (res.headers.get('content-type') ?? '').split(';')[0]!.trim().toLowerCase();
