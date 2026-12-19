@@ -3,7 +3,7 @@ import { afterAll, describe, expect, test } from 'vitest';
 import type { RunEvent } from '@vb/schema';
 import { apply } from '@vb/ops';
 import { AGENT_KEEP_IMAGES, type CheckItem, type Design } from '@vb/schema';
-import { closeSharedMeasurer, sampleDesign, testEnv, type TestEnv } from '../../test/helpers.ts';
+import { closeSharedMeasurer, fakeCallUsd, sampleDesign, testEnv, type TestEnv } from '../../test/helpers.ts';
 import { RunBudget } from '../models/budget.ts';
 import { FakeToolTurn, type FakeResponse } from '../models/fake.ts';
 import { runAgent, type AgentInput } from './runAgent.ts';
@@ -105,8 +105,8 @@ describe('review gate', () => {
   }), 60000);
 
   test('cost cap during the review: draft committed, reply ends with "The design review was skipped: cost cap reached."', () => withEnv([size('n2', 56), 'Made the title calmer.', pass], async (env) => {
-    // Each fake call costs 2e-5 US$ at the cheap tier: two agent calls fit, the review is blocked.
-    const r = await run(env, { budget: new RunBudget(0.00003) });
+    // The cap sits between one and two cheap-tier fake calls: two agent calls run, the review is blocked.
+    const r = await run(env, { budget: new RunBudget(1.5 * fakeCallUsd('cheap')) });
     expect(r.stopped).toBe('done');
     expect(r.reply).toBe('Made the title calmer.\n\nThe design review was skipped: cost cap reached.');
     expect(r.result?.applied).toHaveLength(1);
@@ -115,7 +115,7 @@ describe('review gate', () => {
 
   test('cost cap during a polish round: draft committed, reply says the review was not finished and lists its open findings', () => withEnv([size('n2', 56), 'Made the title calmer.', fail, 'never reached'], async (env) => {
     // Two cheap agent calls fit under the cap and so does the review; the review (vision prices) pushes the total past it.
-    const r = await run(env, { budget: new RunBudget(0.0002) });
+    const r = await run(env, { budget: new RunBudget(2 * fakeCallUsd('cheap') + 0.5 * fakeCallUsd('vision')) });
     expect(r.stopped).toBe('cost');
     expect(r.reply.split('\n')[0]).toBe('I stopped because this request reached its cost cap.');
     expect(r.reply).toContain('The design review was not finished: cost cap reached.');

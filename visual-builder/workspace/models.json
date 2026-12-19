@@ -2,10 +2,10 @@
   "tiers": {
     "strong": {
       "provider": "openai",
-      "model": "gpt-6.2-sol",
-      "inputPerMTok": 2,
-      "cachedInputPerMTok": 0.1,
-      "outputPerMTok": 10,
+      "model": "gpt-6-luna",
+      "inputPerMTok": 0.1,
+      "cachedInputPerMTok": 0.01,
+      "outputPerMTok": 0.5,
       "reasoningEffort": "medium"
     },
     "cheap": {
@@ -18,10 +18,10 @@
     },
     "vision": {
       "provider": "openai",
-      "model": "gpt-6.2-sol",
-      "inputPerMTok": 2,
-      "cachedInputPerMTok": 0.1,
-      "outputPerMTok": 10,
+      "model": "gpt-6-luna",
+      "inputPerMTok": 0.1,
+      "cachedInputPerMTok": 0.01,
+      "outputPerMTok": 0.5,
       "reasoningEffort": "low"
     }
   },
@@ -46,5 +46,5 @@
     "design_review": "vision",
     "library_import": "vision"
   },
-  "checkedAt": "2026-12-18"
+  "checkedAt": "2026-12-19"
 }

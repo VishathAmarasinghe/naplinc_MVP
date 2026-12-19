@@ -1,7 +1,7 @@
 import { HumanMessage, ToolMessage } from '@langchain/core/messages';
 import { afterAll, describe, expect, test } from 'vitest';
 import type { Design } from '@vb/schema';
-import { closeSharedMeasurer, nodeById, sampleDesign, testEnv, type TestEnv } from '../../test/helpers.ts';
+import { closeSharedMeasurer, fakeCallUsd, nodeById, sampleDesign, testEnv, type TestEnv } from '../../test/helpers.ts';
 import { RunBudget } from '../models/budget.ts';
 import { FakeToolTurn, type FakeResponse } from '../models/fake.ts';
 import { registerAgentTool, unregisterAgentTool } from '../tools/registry.ts';
@@ -113,8 +113,8 @@ describe('runAgent', () => {
   test('budget exceeded mid-loop: draft committed, code-written reply starts "I stopped because this request reached its cost cap."', () => withEnv([
     bigger, new FakeToolTurn([{ name: 'read_design', args: {} }]), 'never reached',
   ], async (env) => {
-    // Each fake call costs 100 input + 20 output tokens at the cheap tier's prices (2e-5 US$), so the third call is blocked.
-    const r = await run(env, { budget: new RunBudget(0.00003) });
+    // The cap sits between one and two cheap-tier fake calls, so the third call is blocked.
+    const r = await run(env, { budget: new RunBudget(1.5 * fakeCallUsd('cheap')) });
     expect(r.stopped).toBe('cost');
     expect(r.reply.split('\n')[0]).toBe('I stopped because this request reached its cost cap.');
     expect(r.reply).toMatch(/Done:\n- Set Headline font-size to 96px/);

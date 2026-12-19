@@ -12,6 +12,12 @@ import { FakeChatModel, type FakeResponse, type FakeRoute } from '../src/models/
 import { bagOfWordsEmbed } from '../src/models/fakeEmbed.ts';
 import { createRuntime, type Runtime } from '../src/runtime.ts';
 
+/** What one fake model call (100 input + 20 output tokens) costs at a tier's prices in models.json, so cost-cap tests follow price changes. */
+export function fakeCallUsd(tier: 'strong' | 'cheap' | 'vision'): number {
+  const t = modelsJson.tiers[tier];
+  return (100 * t.inputPerMTok + 20 * t.outputPerMTok) / 1e6;
+}
+
 export const REAL_WORKSPACE = fileURLToPath(new URL('../../../workspace', import.meta.url));
 export const PROMPTS_DIR = fileURLToPath(new URL('../../../prompts', import.meta.url));
 export const SKILLS_DIR = fileURLToPath(new URL('../../../skills', import.meta.url));
