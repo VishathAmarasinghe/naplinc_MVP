@@ -44,7 +44,7 @@ export async function importInbox(args: { libraryDir: string; models: ModelClien
     const item: LibraryItem = {
       id, kind: 'reference', category, version: 1, format: `${CANVAS.w}x${CANVAS.h}`, preview: 'preview.png', ...(hasHtml ? { html: 'design.html' } : {}),
       tags: { goodFor: data.goodFor.map((t) => t.toLowerCase()), style: data.style.map((t) => t.toLowerCase()) },
-      ideas: data.ideas, layout: data.layout, rights: null, origin: `inbox: ${file}`, status: 'review',
+      ideas: data.ideas, archetype: data.archetype, whyItWorks: data.whyItWorks, layout: data.layout, rights: null, origin: `inbox: ${file}`, status: 'review',
     };
     await writeFile(join(dir, 'item.json'), JSON.stringify(item, null, 2) + '\n');
     await mkdir(done, { recursive: true });

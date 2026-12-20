@@ -1,0 +1,30 @@
+<!-- example: groups-keep-cut
+archetype: split (stacked groups) | content shape: list of 4 | strategy: grouping (2 meeting habits to keep, 2 to cut)
+why it works: the grouping is the idea and gives the headline; two colours carry the two groups and nothing else is coloured; the groups share the body height and each row is one identical module -->
+<div data-name="Page" style="position:relative;width:1080px;height:1350px;padding:64px 64px 144px;display:flex;flex-direction:column;gap:48px">
+  <h1 data-name="Headline" data-role="headline" style="font-size:96px;line-height:1.02;letter-spacing:-3px;font-weight:800">Better meetings:<br><span style="color:var(--accent2)">keep 2,</span> <span data-mark="accent">cut 2.</span></h1>
+  <div data-name="Groups" style="flex:1;display:flex;flex-direction:column;gap:44px">
+    <div data-name="Keep group" style="flex:1;display:flex;flex-direction:column;gap:18px">
+      <p data-name="Keep label" data-role="label" style="align-self:flex-start;font-size:22px;line-height:1.2;font-weight:800;letter-spacing:3px;color:var(--on-accent2);background:var(--accent2);padding:10px 22px;border-radius:12px">KEEP</p>
+      <div data-name="Keep 1" style="flex:1;display:flex;align-items:center;gap:32px;padding:0 40px;background:var(--panel);border-radius:28px">
+        <div data-name="Keep 1 badge" style="flex:0 0 96px;height:96px;border-radius:48px;background:var(--accent2);display:flex;align-items:center;justify-content:center"><span data-icon="list" data-name="Keep 1 icon" style="font-size:52px;color:var(--on-accent2)"></span></div>
+        <h2 data-name="Keep 1 habit" data-role="title" data-fact="f1" style="font-size:44px;line-height:1.15;font-weight:700">An agenda in the invite</h2>
+      </div>
+      <div data-name="Keep 2" style="flex:1;display:flex;align-items:center;gap:32px;padding:0 40px;background:var(--panel);border-radius:28px">
+        <div data-name="Keep 2 badge" style="flex:0 0 96px;height:96px;border-radius:48px;background:var(--accent2);display:flex;align-items:center;justify-content:center"><span data-icon="user check" data-name="Keep 2 icon" style="font-size:52px;color:var(--on-accent2)"></span></div>
+        <h2 data-name="Keep 2 habit" data-role="title" data-fact="f3" style="font-size:44px;line-height:1.15;font-weight:700">One owner for every action</h2>
+      </div>
+    </div>
+    <div data-name="Cut group" style="flex:1;display:flex;flex-direction:column;gap:18px">
+      <p data-name="Cut label" data-role="label" style="align-self:flex-start;font-size:22px;line-height:1.2;font-weight:800;letter-spacing:3px;color:var(--on-accent);background:var(--accent);padding:10px 22px;border-radius:12px">CUT</p>
+      <div data-name="Cut 1" style="flex:1;display:flex;align-items:center;gap:32px;padding:0 40px;background:var(--panel);border-radius:28px">
+        <div data-name="Cut 1 badge" style="flex:0 0 96px;height:96px;border-radius:48px;background:var(--accent);display:flex;align-items:center;justify-content:center"><span data-icon="message" data-name="Cut 1 icon" style="font-size:52px;color:var(--on-accent)"></span></div>
+        <h2 data-name="Cut 1 habit" data-role="title" data-fact="f2" style="font-size:44px;line-height:1.15;font-weight:700">Status updates read aloud</h2>
+      </div>
+      <div data-name="Cut 2" style="flex:1;display:flex;align-items:center;gap:32px;padding:0 40px;background:var(--panel);border-radius:28px">
+        <div data-name="Cut 2 badge" style="flex:0 0 96px;height:96px;border-radius:48px;background:var(--accent);display:flex;align-items:center;justify-content:center"><span data-icon="users" data-name="Cut 2 icon" style="font-size:52px;color:var(--on-accent)"></span></div>
+        <h2 data-name="Cut 2 habit" data-role="title" data-fact="f4" style="font-size:44px;line-height:1.15;font-weight:700">Invites “just in case”</h2>
+      </div>
+    </div>
+  </div>
+</div>

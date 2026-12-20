@@ -58,24 +58,24 @@ describe('autoFit', () => {
     // n4 (short body) is pushed off the page by the long headline n2 above it.
     const measure = async (d: Design) => {
       const h2 = sizeOf(d, 'n2'), h4 = sizeOf(d, 'n4');
-      const bottom = 64 + 4 * h2 * 1.2 + 6 * h4 * 1.2 + 900;
+      const bottom = 64 + 4 * h2 * 1.2 + 6 * h4 * 1.2 + 820;
       return page([
         node('n2', { name: 'Headline', fontSizePx: h2, minFontSizePx: h2, textLength: 120, box: { x: 64, y: 64, w: 952, h: 4 * h2 * 1.2 } }),
         node('n4', { name: 'Body', fontSizePx: h4, minFontSizePx: h4, textLength: 40, box: { x: 64, y: bottom - 6 * h4 * 1.2, w: 952, h: 6 * h4 * 1.2 } }),
       ]);
     };
-    // bottom = 64 + 4.8·h + 1101.6: 1511.2 at 72px, 1434.4 at 56px, … on the page at 38px (1348), inside the 1286 margin at 24px (1280.8)
+    // bottom = 64 + 4.8·h + 1021.6: 1431.2 at 72px, 1354.4 at 56px, … on the page at 40px, clear of the footer zone (y 1206) at 24px (1200.8)
     const r = await autoFit({ design: fakeDesign(), pageId: 'p1', brand, measure });
     expect(r).toEqual({ result: 'fixed', ops: [{ op: 'set', id: 'n2', path: 'style.font-size', value: '24px' }] });
   });
 
-  test('text below the bottom margin (but on the page) is too much content too', async () => {
+  test('text in the footer zone (below y 1206, above the margin) is too much content too', async () => {
     const measure = async (d: Design) => {
       const h2 = sizeOf(d, 'n2');
       return page([
         node('n2', { name: 'Headline', fontSizePx: h2, minFontSizePx: h2, textLength: 120, box: { x: 64, y: 64, w: 952, h: 4 * h2 * 1.2 } }),
-        // bottom = 64 + 4.8·h + 900: 1309.6 at 72px (past the 1286 margin, inside the page), 1232.8 at 56px
-        node('n4', { name: 'Body', fontSizePx: 28, minFontSizePx: 28, textLength: 40, box: { x: 64, y: 64 + 4 * h2 * 1.2 + 860, w: 952, h: 40 } }),
+        // bottom = 64 + 4.8·h + 860: 1269.6 at 72px (in the footer zone y 1206–1286, inside the margin), 1192.8 at 56px
+        node('n4', { name: 'Body', fontSizePx: 28, minFontSizePx: 28, textLength: 40, box: { x: 64, y: 64 + 4 * h2 * 1.2 + 820, w: 952, h: 40 } }),
       ]);
     };
     const r = await autoFit({ design: fakeDesign(), pageId: 'p1', brand, measure });

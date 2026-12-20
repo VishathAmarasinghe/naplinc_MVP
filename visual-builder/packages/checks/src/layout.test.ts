@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { checkContrastEstimate, checkMargins, checkOverflow, checkOverlap, checkTextSize, runLayoutChecks } from './layout.ts';
+import { checkContrastEstimate, checkFooterClear, checkMargins, checkOverflow, checkOverlap, checkTextSize, runLayoutChecks } from './layout.ts';
 import { brand, node, page, sample } from './testkit.ts';
 
 describe('overflow', () => {
@@ -125,4 +125,29 @@ test('runLayoutChecks puts overflow first', () => {
     node('n2', { name: 'Headline', clipped: { x: 0, y: 12 } }),
   ]), brand);
   expect(items.map((i) => i.check)).toEqual(['overflow', 'textSize']);
+});
+
+describe('footer zone (SYSTEM-CHANGES §5)', () => {
+  const footer = [
+    node('n50', { kind: 'element', name: 'Footer', box: { x: 64, y: 1240, w: 952, h: 46 } }),
+    node('n51', { name: 'Brand', parentId: 'n50', box: { x: 64, y: 1256, w: 200, h: 30 } }),
+  ];
+
+  test('nothing but the footer may be drawn in y 1206–1286; decoration may pass through', () => {
+    const m = page([
+      ...footer,
+      node('n2', { name: 'Body', box: { x: 64, y: 1100, w: 952, h: 130 } }),           // bottom 1230: 24px into the zone
+      node('n3', { name: 'Fits', box: { x: 64, y: 900, w: 952, h: 306 } }),            // bottom 1206: on the line
+      node('n4', { kind: 'element', name: 'Glow', decoration: true, box: { x: 0, y: 1000, w: 1080, h: 350 } }),
+    ]);
+    expect(checkFooterClear(m)).toEqual([
+      { check: 'footerClear', severity: 'error', pageId: 'p1', nodeId: 'n2', nodeName: 'Body', message: 'Body reaches 24px into the footer zone (y 1206–1286)', measured: { px: 24 } },
+    ]);
+    expect(runLayoutChecks(sample(), 'p1', m, brand).some((i) => i.check === 'footerClear')).toBe(true);
+  });
+
+  test('a Footer that is not a child of the page root is not the footer', () => {
+    const m = page([node('n60', { kind: 'element', name: 'Footer', parentId: 'n9', box: { x: 64, y: 1240, w: 952, h: 46 } })]);
+    expect(checkFooterClear(m).map((i) => i.nodeId)).toEqual(['n60']);
+  });
 });

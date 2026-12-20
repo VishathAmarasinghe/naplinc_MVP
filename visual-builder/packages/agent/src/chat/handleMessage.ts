@@ -60,14 +60,14 @@ export async function handleChatMessage(rt: Runtime, input: ChatInput, sink: Eve
       if (!tool) reply = NOT_YET;
       else {
         const state: LoopState = {
-          rt, projectId: input.projectId, runId: input.runId, message: input.message, format: input.format,
+          rt, projectId: input.projectId, runId: input.runId, message: input.message, format: input.format, platform: input.platform,
           draft: new Draft(rt, input.projectId, design), sink, budget, screenshots: 0, skipped: [], polishing: false,
         };
         reply = (await tool.run(tool.schema.parse({}), state)).text;
       }
     } else {
       const r = await runAgent(rt, {
-        projectId: input.projectId, runId: input.runId, message: input.message, format: input.format, selection: input.selection,
+        projectId: input.projectId, runId: input.runId, message: input.message, format: input.format, platform: input.platform, selection: input.selection,
         recentChat, lastCheckSummary: await lastCheckSummary(rt, input.projectId), design, sink, budget,
       });
       reply = r.reply;

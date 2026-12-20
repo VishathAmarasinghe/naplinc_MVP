@@ -13,6 +13,8 @@ export const MeasuredNodeSchema = z.object({
   clipped: z.object({ x: z.number().min(0), y: z.number().min(0) }).strict(),
   fontSizePx: z.number().optional(),
   minFontSizePx: z.number().optional(),
+  /** Computed font weight (100–900). */
+  fontWeight: z.number().int().optional(),
   color: HexSchema.optional(),
   bgColor: HexSchema.nullable().optional(),
   textLength: z.number().int().min(0).optional(),

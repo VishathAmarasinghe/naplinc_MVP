@@ -1,6 +1,7 @@
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ConceptCard } from '../api.ts';
+import { conceptStatusLine } from './conceptStatus.ts';
 import type { ReadyConcept } from './generationStore.ts';
 
 /**
@@ -30,11 +31,13 @@ export function ConceptPicker({ cards, ready, waiting, busy, onPreview, onMore }
               </div>
             );
           }
+          const note = 'status' in c ? conceptStatusLine(c) : null;
           return (
             <button key={c.id} type="button" aria-label={`Preview concept ${n}`} disabled={!waiting || busy} onClick={() => onPreview(c.id)}
               className="flex flex-col gap-1 rounded-md border p-1 text-left text-xs hover:border-primary disabled:cursor-default">
               <img src={c.thumbnail} alt={`Concept ${n}: ${c.idea}`} className="aspect-[4/5] w-full rounded object-cover" />
               <span className="line-clamp-2">{c.idea}</span>
+              {note && <span className={'status' in c && c.status === 'needs_fix' ? 'text-amber-600' : 'text-muted-foreground'}>{note}</span>}
             </button>
           );
         })}

@@ -51,6 +51,7 @@ export const tree: BlockDef<Data> = {
   description: 'A small hierarchy drawn top-down with connector lines: an org chart, a decision split or a system and its parts. At most 3 levels and 5 leaves; labels at most 24 characters; mark an optional or planned branch with dashed: true.',
   schema,
   lists: { 'root.children': { min: 0, max: 5, item: treeItem } },
+  limitsNote: 'at most 3 levels and 5 leaves',
   editor: [{ path: 'root.label', label: 'Top label', kind: 'text' }],
   sample: {
     root: {

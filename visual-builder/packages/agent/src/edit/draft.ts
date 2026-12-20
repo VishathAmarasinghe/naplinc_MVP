@@ -24,6 +24,16 @@ export class Draft {
   get ops(): Operation[] { return [...this._ops]; }
   get changed(): boolean { return this._ops.length > 0; }
 
+  /** The state to go back to when a batch has to be undone (an edit that reached into the footer zone). */
+  snapshot(): { design: Design; ops: number } {
+    return { design: this._design, ops: this._ops.length };
+  }
+
+  restore(snap: { design: Design; ops: number }): void {
+    this._design = snap.design;
+    this._ops = this._ops.slice(0, snap.ops);
+  }
+
   apply(ops: Operation[]): ApplyOutcome {
     const out = apply(this._design, ops, { author: 'agent', validateBlock: validateBlockData });
     this._design = out.design;

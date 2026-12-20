@@ -34,4 +34,15 @@ describe('outlineDesign', () => {
     expect(quoted.length).toBeLessThanOrEqual(122);
     expect(quoted.endsWith('…"')).toBe(true);
   });
+
+  test('the footer is one locked line, "Footer (code)", whatever it holds; a page shows its footerNote', () => {
+    const out = outlineDesign(sampleDesign((d) => {
+      d.pages[0]!.footerNote = 'Save this';
+      d.pages[0]!.root.children!.push({ id: 'n80', tag: 'div', name: 'Footer', role: 'group', children: [{ id: 'n81', tag: 'p', role: 'brand', name: 'Brand', runs: [{ text: 'Your brand' }] }] });
+      d.nextId = 82;
+    }));
+    expect(out).toContain('page p1 (1 of 2) footerNote "Save this"');
+    expect(out).toContain('n80 "Footer (code)" locked');
+    expect(out).not.toContain('n81');
+  });
 });

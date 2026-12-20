@@ -12,13 +12,14 @@ const NOTES_MIN_WORDS = 40;
  * More than 40 words besides any URL → notes (pasted text keeps its links as text: after "paste the text instead" the
  * paste usually has some); otherwise a URL → link; otherwise an idea.
  */
-export function toRunInput(message: string, format: 'single' | 'carousel'): RunInput {
+export function toRunInput(message: string, format: 'single' | 'carousel', platform?: string): RunInput {
   const text = message.trim();
   const url = text.match(URL_RE)?.[0];
   const words = text.replace(new RegExp(URL_RE.source, 'gi'), ' ').split(/\s+/).filter(Boolean).length;
-  if (words > NOTES_MIN_WORDS) return { kind: 'notes', text, format };
-  if (url) return { kind: 'link', url, format };
-  return { kind: 'idea', text, format };
+  const extra = platform ? { platform } : {};
+  if (words > NOTES_MIN_WORDS) return { kind: 'notes', text, format, ...extra };
+  if (url) return { kind: 'link', url, format, ...extra };
+  return { kind: 'idea', text, format, ...extra };
 }
 
 export const NEEDS_TEXT_REPLY = "I couldn't read that page; paste the text instead.";
@@ -46,7 +47,7 @@ export const generateTool: AgentTool<Record<string, never>> = {
   schema: z.object({}).strict() as unknown as z.ZodType<Record<string, never>>,
   label: () => 'Starting a new design',
   async run(_args, s) {
-    const { runId, status } = await startRun(s.rt, { projectId: s.projectId, input: toRunInput(s.message, s.format), mode: 'interactive', sink: s.sink });
+    const { runId, status } = await startRun(s.rt, { projectId: s.projectId, input: toRunInput(s.message, s.format, s.platform), mode: 'interactive', sink: s.sink });
     return { text: await replyForRun(s.rt, s.projectId, runId, status), image: null, endTurn: true };
   },
 };

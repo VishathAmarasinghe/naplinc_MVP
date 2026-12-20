@@ -1,0 +1,230 @@
+# How the visual builder makes and edits a post
+
+*For review by the architect and the senior prompt engineer. State of branch `vb/05-generation-graph` / `main` at commit `0f14663`, 2026-12-19.*
+
+The visual builder turns a short input (an idea, notes or a link) into a finished 1080×1350 social post (one page or a carousel of up to 8), then lets the user change it by chatting. This document explains every step, which prompt it uses, what goes in and out, and what code checks around it. The prompts themselves are in `visual-builder/prompts/` and `visual-builder/skills/`; read them alongside this.
+
+---
+
+## 1. The big picture
+
+There are two flows:
+
+1. **Generation**: input → brief → facts → three concepts → three designs in parallel → the user picks one → saved. Built as a LangGraph graph with checkpoints (SQLite), so a run survives a server restart and pauses for the user at two points.
+2. **Editing**: the user asks for a change in chat → an agent edits the design with tools → a reviewer model looks at screenshots → up to 2 polish rounds → saved.
+
+```mermaid
+flowchart TD
+  A[User input: idea / notes / link] --> B[ingest<br/>code: fetch and split into paragraphs]
+  B --> C[write_brief<br/>LLM: brief.md]
+  C -->|input has no angle and no number| Q[ask_question<br/>PAUSE: user answers]
+  Q --> D
+  C --> D[find_facts<br/>LLM: facts.md + code verifies quotes]
+  D --> E[approve_brief<br/>PAUSE: user edits/approves]
+  E --> F[pick_library<br/>code: choose reference designs]
+  F --> G[make_concepts<br/>LLM: concepts.md + code checks they differ]
+  G --> H1[branch c1]
+  G --> H2[branch c2]
+  G --> H3[branch c3]
+  subgraph branch [one branch per concept, in parallel]
+    direction LR
+    X[design<br/>LLM: design.md] --> Y[convert<br/>code: HTML to editable design] --> Z[check<br/>code: layout and rule checks]
+  end
+  H1 & H2 & H3 --> P[pick_concept<br/>PAUSE: user picks, or asks for 3 more]
+  P -->|three more| G
+  P -->|carousel| K[build_carousel<br/>LLM: design.md + design_page.md per page]
+  P -->|single| S[finalize<br/>code: save version]
+  K --> S
+```
+
+**Design principle used throughout:** the model writes; code checks. Every model output is a strict JSON schema. If it fails validation (or a code check), the model gets **one** repair call with the error message. Facts are verified against exact quotes by code, not trusted from the model.
+
+---
+
+## 2. Models and cost
+
+All model choices live in one file: `workspace/models.json`. Each step ("node") maps to a tier.
+
+| Tier | Model | Reasoning effort | Steps using it |
+|---|---|---|---|
+| strong | gpt-6-luna | medium | brief, facts, concepts, design, design_page, restyle (and planned: fix, fallback, split) |
+| cheap | gpt-6-luna | low | chat_agent (planned: claim_check) |
+| vision | gpt-6-luna | low | design_review, library_import (planned: visual_review) |
+| embedding | text-embedding-3-small | – | concept similarity check, library search |
+
+Price (gpt-6-luna): $0.10 per 1M input tokens, $0.01 cached, $0.50 output.
+
+**Measured in a real run** (Instagram post "4 simple habits for better sleep", single page):
+
+| Step | Tokens in / out | Cost |
+|---|---|---|
+| brief | 562 / 565 | $0.0003 |
+| facts | 550 / 488 | $0.0003 |
+| concepts | 972 / 2,223 | $0.0012 |
+| design, one concept, first try | 3,741 / 1,063 | $0.0006 |
+| design, same concept, repair | 3,813 / 4,240 | $0.0022 |
+| **whole run, 3 concepts** | | **≈ $0.0075, ~90 s** |
+| one chat edit (9 agent steps + 1 review) | | ≈ $0.0033, ~40 s |
+
+Cost caps per run: $1.00 single, $2.50 carousel (`COST_CAP_USD` in `packages/schema/src/constants.ts`). Earlier the strong tier was gpt-6.2-sol: the same S1 test cost $0.16 instead of $0.006, with somewhat better layouts.
+
+---
+
+## 3. Generation, step by step
+
+### 3.1 ingest (code, no model)
+- **Does:** turns the input into numbered sources (`s1`, `s2`…) split into numbered paragraphs (`p1`, `p2`…). Links are fetched (every redirect hop and resolved IP is checked against private addresses).
+- **Out:** `source/source.json`, `source/notes.md`.
+- **Why paragraphs:** facts must later quote one exact paragraph.
+
+### 3.2 write_brief (LLM, `prompts/brief.md`)
+- **Does:** writes the brief the designer works from.
+- **In:** the sources, wrapped in `<untrusted_source>` tags.
+- **Out (JSON):** `audience`, `coreMessage` (≤140 chars), `angle` (a take, not a topic), `tone`, `format`, `pages` (carousel only, 3–8), `mustInclude` (exact phrases to keep), `strategyHints` (ranked: metaphor, example, data, contrast, story), `topicTags`, `missing`.
+- **Key rules:** never add facts not in the input. `missing` is set only when the input has **no personal angle and no number**; then it asks one question.
+- **Real example output:** audience "People looking for better sleep"; core message "Four simple habits can help make a better sleep routine."; mustInclude = the four habit phrases.
+
+### 3.3 ask_question (pause, only if `missing`)
+The run stops and shows the question. The answer becomes another source.
+
+### 3.4 find_facts (LLM, `prompts/facts.md`, then code)
+- **Does:** lists the facts the design may state, each backed by an exact quote.
+- **Out (JSON):** per fact `claim` (≤200 chars), `quote` (character for character from ONE paragraph, ≤300 chars), `sourceId`, `paragraphId`; plus `conflicts` and `sourceRoles` (original / secondary / unknown). At most 12 facts.
+- **Code after it (`nodes/verifyFacts.ts`):** drops any fact whose quote is not really in that paragraph, and any claim whose numbers do not appear in its quote (rounding allowed). Detects number conflicts between facts.
+
+### 3.5 approve_brief (pause)
+The user sees audience, core message and the facts with their quotes, can edit or remove them, then clicks Continue. Code refuses an edited claim that introduces a number not in its quote.
+
+### 3.6 pick_library (code)
+Chooses a few reference designs from `workspace/library/` by format and topic tags (seeded per run, so it is repeatable). Concepts may borrow their structure, never their text, numbers or images.
+
+### 3.7 make_concepts (LLM, `prompts/concepts.md`, then code)
+- **Does:** three genuinely different ideas for how the core message lands at a glance.
+- **Out (JSON), per concept:** `strategy` (three different ones), `idea` (≤120 chars), `visual` (≤400 chars, drawable from text alone), `approach` (`free` = drawn HTML/SVG, or `block` = a smart block such as a timeline or chart), `block`, `borrows`, `newIdea`, `pages` (carousel plan).
+- **Key rules:** `data` strategy and number blocks only when an approved fact has a number. Avoid the topic's listed clichés (`workspace/cliches.json`).
+- **Code after it (`nodes/conceptsDiffer.ts`):** strategies must differ, and no two concepts may read alike (embedding cosine of idea+visual must be below 0.88). On failure: the one repair call.
+- **"Three more":** the user can ask again; earlier ideas are passed as "don't repeat".
+
+### 3.8 branch: design → convert → check (one per concept, in parallel)
+
+**design (LLM, `prompts/design.md`)**, built in `nodes/design.ts`. The system prompt (~12,000 chars) is assembled from:
+1. `prompts/design.md`: creative rules, page structure, colours/type, output.
+2. Allowed HTML tags and inline CSS (generated from code: the sanitiser's allowlist).
+3. The smart block catalogue with one JSON example each (bigStat, dotGrid, ring, compare, barChart, timeline, numberedList, beforeAfter, tree, twoColumnBrief).
+4. The brand kit: colour tokens of the theme, fonts, type scale, spacing, margin, radius, voice.
+
+The user message carries the brief, must-include wording, approved facts, the chosen concept, and (when there is a library) reference descriptions and screenshots.
+
+- **Out (JSON):** per page `role`, `html` **or** `blockJson`, `background` layers; plus `usedFactIds`.
+- **Key rules:** one root `<div data-name="Page">` 1080×1350 with 64px margin; the bottom 80px is left free because code adds the brand/source footer there; text in real text elements; `data-fact="f3"` on text that states a fact; colours only `var(--token)` or hex; sizes only from the type scale; headline ≤ ~12 words, ≤ 3 supporting lines.
+- **Real example:** concept 2 first returned a `beforeAfter` block whose title was over 30 characters and which merged two habits into one line. The code check rejected it; the repair message said *"after.title: at most 30 characters… or give the page as html instead"*. The repair returned ~8,000 chars of HTML/SVG (a messy desk vs a calm bedroom, with the four habits numbered), which became the final design.
+
+**convert (code, `nodes/convert.ts`)**: sanitises the HTML against the allowlist, converts it to the editable design JSON, renders it again and compares pixels with the model's HTML (round-trip check), adds the footer. Anything removed is listed in `lost.json`.
+
+**check (code, `nodes/check.ts`)**: layout checks on the measured page (text cut off, overflow, overlaps, text below minimum size, margins), block data validity, type-scale consistency across carousel pages, round-trip difference. `passed` = no errors; otherwise the concept is shown as `needs_fix` but can still be picked.
+
+### 3.9 pick_concept (pause)
+The user previews each concept full size and picks one, or asks for three more.
+
+### 3.10 build_carousel (LLM, `prompts/design.md` + `prompts/design_page.md`), carousels only
+Designs the remaining pages one by one, given the cover (and page 2) HTML as a style reference: same fonts, sizes per text role (`data-role` title/body/label), colours, margins. The closing page ends the story with no new facts.
+
+### 3.11 finalize (code)
+Saves the chosen design as a new version.
+
+---
+
+## 4. Editing by chat
+
+### 4.1 chat_agent (LLM, `prompts/chat_agent.md` + `skills/social-post-design/SKILL.md`)
+A tool-calling loop (`agent/runAgent.ts`), at most **8 steps**, at most 4 screenshots, last 2 images kept in context.
+
+**Tools:**
+
+| Tool | What it does |
+|---|---|
+| `read_design` / `read_part` | the outline or one part's JSON |
+| `apply_edit` | many operations in one call: `set` style/attrs/block data, `setRuns` (text), `setToken` (theme colour), `replaceHtml` (redraw a decorative SVG group), moves |
+| `screenshot` | renders one page (low/high detail) for the agent to look at |
+| `check_layout` | measured problems in pixels |
+| `undo_last_version` | only when the user asks to undo |
+| `load_skill` | loads an on-demand skill (e.g. carousel design) |
+| `generate` / `restyle` | start a full generation, or restyle with all text kept (`prompts/restyle.md`) |
+
+**Key rules:** edit straight from the outline; screenshot after any change that can crowd or cut off the page; locked fields (edited by hand) are skipped and reported; colours as `$token`, sizes from the scale; brand voice for any new text. Reply in 1–3 sentences.
+
+### 4.2 review gate (LLM, `prompts/design_review.md` + `skills/design-review/SKILL.md` + `skills/social-post-design/SKILL.md`)
+After the agent's answer, if pages moved or resized, a vision model reviews screenshots plus the measured problems.
+- **Scores 1–5** with anchors: hierarchy, focus, balance, typography, spacing, polish.
+- **Pass** (code, `reviewPasses`) = every score ≥ 3, average ≥ 3.5, no P0 finding the agent could fix, and no **new** layout error. A layout error the page already had before the edit does not fail the review.
+- **Findings** P0 (broken) / P1 (weak) / P2 (polish), at most 6, each with a concrete fix; `needsUser: true` for things only the user can fix (missing photo or copy).
+- On a fail: findings go back to the agent for up to **2 polish rounds** of 4 steps each. Cost cap reached mid-way: the draft is kept and the reply says what was left open.
+
+### 4.3 Other model steps
+- **restyle** (`prompts/restyle.md`): redesign the look, every text kept word for word.
+- **library_import** (`prompts/library_import.md`, script `scripts/import-library.ts`): describes a reference design (category, style tags, zones, density, colour roles) for the library. Never copies text.
+
+### 4.4 Planned, not wired yet (spec 06)
+`fix`, `fallback`, `split`, `claim_check` and `visual_review` have tiers in `models.json` but no code calls them yet. Today a concept that fails its checks is shown as `needs_fix`, not repaired automatically.
+
+---
+
+## 5. Safety and guardrails (code, not prompt)
+
+- All user and web text is wrapped in `<untrusted_source>` tags; every prompt says to treat it as data.
+- Facts must match an exact quote; numbers must match.
+- HTML is sanitised against an allowlist (no `url()`, scripts, classes, event handlers, fixed positioning, filters).
+- Link fetching checks every redirect and resolved address (no private networks).
+- Per-run cost cap; every model call is traced to `projects/<id>/runs/<run>/trace.jsonl` with prompt, output, tokens, cost and time.
+
+---
+
+## 6. What we saw in testing (2026-12-19, gpt-6-luna)
+
+**Works well**
+- Brief and facts were correct and grounded in the input.
+- Concepts were three really different ideas using the exact wording.
+- The repair loop turned a broken block into a good illustrated layout.
+
+**Weak or broken**
+1. **First drafts leave empty space at the bottom.** In script test S1 one concept was two small cards in the middle of an empty page.
+2. **The design step does not get the design-quality rules.** `skills/social-post-design/SKILL.md` (balance, "large holes read as unbalanced", reading order) is loaded only by the chat agent and the reviewer, not by `design` / `design_page`.
+3. **The prompts are hard-coded to "LinkedIn post"** (`brief.md`, `facts.md`, `concepts.md`, `design.md`) even when the user asks for Instagram.
+4. **The chat agent replaced the brand footer instead of adding a line** when asked to "use the empty space at the bottom". The reserved footer area and the agent's view of "empty space" conflict.
+5. **The edit agent fixed the wrong text.** The check said "Busy bedside text is cut off"; the agent resized the habit list instead. The reviewer then said "passed" while the cut-off warning was still shown, because the pass rule ignores layout errors the page already had before the edit.
+6. **App bugs (code, not prompts):** once, "Use this" saved a different concept than the one previewed (not reproduced on a second run); Auto-fit shrank the headline and did not clear the warning.
+
+---
+
+## 7. Questions for the reviewers
+
+**Architect**
+1. Is "model writes, code checks, one repair call" the right contract, or should failed concepts go through the planned `fix` / `fallback` steps before the user sees them?
+2. Three concepts in parallel triples the design cost. Is that worth it at ~$0.0025 per concept, or should we design one and offer more on request?
+3. Should the review gate also run on generation (not only on chat edits), so first drafts are polished before the user sees them?
+4. One tier per step in `models.json`: do we want per-step overrides (e.g. a stronger model only for `design`) and automatic fallback to another model when one is deprecated (the gpt-5 family was removed without notice)?
+
+**Prompt engineer**
+1. `design.md` is short (~35 lines of rules) next to ~9,000 chars of allowlist, block catalogue and brand kit. Is the creative guidance strong enough, and should `social-post-design` be included in the design step?
+2. How should the reserved footer area be explained so neither the designer nor the chat agent treats it as "empty space"?
+3. The platform name is fixed to LinkedIn. Should the platform (Instagram, LinkedIn…) become a brief field that every prompt receives?
+4. The block-vs-HTML choice: the first design picked a block whose limits it then broke. Should the concept step see the block limits, or should the design step default to HTML?
+5. The chat agent runs at low reasoning effort and picked the wrong part to fix. Medium effort, a clearer "find the part named in the check" rule, or both?
+6. Are the review anchors and pass rule strict enough? In testing it passed a page with a visible cut-off warning, because only new errors fail the review. Should an edit that was asked to fix an error be required to clear it?
+
+---
+
+## 8. Where things are
+
+| What | Path (under `visual-builder/`) |
+|---|---|
+| Prompts | `prompts/*.md` (version header at the top of each) |
+| Skills (design rules, review rubric, carousel) | `skills/*/SKILL.md` |
+| Model choice and prices | `workspace/models.json` |
+| Generation graph | `packages/agent/src/graph/graph.ts`, `branch.ts` |
+| Steps | `packages/agent/src/nodes/*.ts` |
+| Model client (schema, one repair, retries, tracing, cost) | `packages/agent/src/models/client.ts` |
+| Chat agent and review gate | `packages/agent/src/agent/runAgent.ts`, `reviewGate.ts`, `packages/agent/src/review/designReview.ts` |
+| Limits (cost caps, steps, review thresholds) | `packages/schema/src/constants.ts` |
+| Test scenarios | `workspace/scenarios/*.json`, run with `npx tsx scripts/run-scenario.ts S1 --live` |
+| Full prompt + output of every call in a run | `workspace/projects/<project>/runs/<run>/trace.jsonl` |

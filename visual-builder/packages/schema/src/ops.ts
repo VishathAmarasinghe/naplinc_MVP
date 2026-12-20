@@ -4,6 +4,7 @@ import {
   type BackgroundLayer, type Claim, type Node, type Page, type Run,
 } from './design.ts';
 import type { Hex } from './color.ts';
+import { FOOTER_NOTE_MAX_CHARS } from './constants.ts';
 
 const Id = z.string().min(1);
 const AfterId = Id.nullable();
@@ -50,6 +51,8 @@ const SetPageOp = z.object({
   op: z.literal('setPage'), pageId: Id,
   role: z.enum(['cover', 'content', 'closing']).nullable().optional(),   // null removes
   textTone: z.enum(['auto', 'light', 'dark']).nullable().optional(),     // null removes
+  footerNote: z.string().min(1).max(FOOTER_NOTE_MAX_CHARS).nullable().optional(), // null removes; the footer is redrawn
+  noteId: Id.optional(),            // inverse: reuse the footer note's id
 }).strict();
 const SetFormatOp = z.object({ op: z.literal('setFormat'), kind: z.enum(['single', 'carousel']) }).strict();
 const BlockItemOp = z.object({
@@ -92,7 +95,10 @@ export type Operation =
   | { op: 'deletePage'; pageId: string }
   | { op: 'movePage'; pageId: string; afterId: string | null }
   | { op: 'setBackground'; pageId: string; layers: BackgroundLayer[] }
-  | { op: 'setPage'; pageId: string; role?: 'cover' | 'content' | 'closing' | null; textTone?: 'auto' | 'light' | 'dark' | null }
+  | {
+    op: 'setPage'; pageId: string; role?: 'cover' | 'content' | 'closing' | null; textTone?: 'auto' | 'light' | 'dark' | null;
+    footerNote?: string | null; noteId?: string;
+  }
   | { op: 'setFormat'; kind: 'single' | 'carousel' }
   | { op: 'blockItem'; id: string; path?: string; action: 'add' | 'remove' | 'move'; itemId?: string; item?: Record<string, unknown>; afterId?: string | null }
   | { op: 'setClaims'; claims: Claim[] };

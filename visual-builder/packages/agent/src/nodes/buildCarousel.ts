@@ -1,10 +1,9 @@
-import { draftToDesign, sanitise } from '@vb/converter';
-import { pixelDiff } from '@vb/measure/node';
-import type { CostEntry, DesignDraft, RunEvent } from '@vb/schema';
+import { sanitise } from '@vb/converter';
+import { COST_CAP_USD, type CostEntry, type DesignDraft, type RunEvent } from '@vb/schema';
+import { branchGraph } from '../graph/branch.ts';
 import type { BranchState, GraphState, NodeCtx } from '../graph/types.ts';
-import { serverRenderCtx } from '../renderCtx.ts';
+import { RunBudget } from '../models/budget.ts';
 import type { Runtime } from '../runtime.ts';
-import { checkNodeV1 } from './check.ts';
 import { draftHtml } from './design.ts';
 import { designPage, type PageExample } from './designPage.ts';
 
@@ -25,7 +24,7 @@ async function pool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>
 
 const exampleOf = (label: string, page: DesignDraft['pages'][number]): PageExample => ({ label, html: sanitise(draftHtml([page])).html });
 
-/** The other pages of one concept's carousel, then convert and check of the whole design. Never throws. */
+/** The other pages of one concept's carousel, then the review-and-fix loop over the whole design. Never throws. */
 async function buildOne(rt: Runtime, s: GraphState, b: BranchState, ctx: NodeCtx): Promise<{ branch: BranchState; costs: CostEntry[] }> {
   const emit = (e: RunEvent) => ctx.sink?.emit(e);
   const draft = b.draft!;
@@ -66,24 +65,23 @@ async function buildOne(rt: Runtime, s: GraphState, b: BranchState, ctx: NodeCtx
     usedFactIds: [...used].filter((id) => approved.has(id)),
   };
   const reason = missing.length ? missing.join('; ') : undefined;
+  // The whole carousel goes through the branch loop (SYSTEM-CHANGES §6): convert → check (role consistency across every
+  // page) → visual review of the flagged pages → fix rounds → fallback. Its round numbers continue after the cover's.
+  const start: BranchState = {
+    ...b, draft: full, status: 'running', rounds: 0, fellBack: false, review: undefined, best: undefined,
+    attempt: (b.attempt ?? 0) + 1, ...(reason ? { reason } : {}),
+  };
   try {
-    const conv = await draftToDesign(full, {
-      ctx: await serverRenderCtx(rt, s.projectId, 'export'), brand: rt.brand, format: 'carousel', theme: rt.brand.defaultTheme,
-      screenshot: (html) => rt.measurer.screenshot(html), diff: pixelDiff,
-      iconSearch: (q) => rt.icons.search(q, 1)[0]?.name ?? null, assetIds: new Set(Object.keys(await rt.store.listAssets(s.projectId))),
-      sources: s.sources, facts: s.facts,
-    });
-    let next: BranchState = {
-      ...b, draft: full, design: conv.design, lost: conv.lost, overLimit: conv.overLimit,
-      roundTrip: conv.roundTrip.map((t) => ({ pageId: t.pageId, percent: t.percent })), ...(reason ? { reason } : {}),
-    };
-    const report = await checkNodeV1(rt, next, s);
-    next = { ...next, reports: [...b.reports, report], status: report.passed ? 'passed' : 'needs_fix' };
+    const out = await branchGraph(rt, s, emit, ctx.budget ?? new RunBudget(COST_CAP_USD.carousel)).invoke({ b: start }, { recursionLimit: 64 });
+    costs.push(...out.costs);
+    const { best: _best, ...next } = out.b;
+    if (next.status === 'failed' || !next.design) throw new Error(next.reason ?? 'the carousel could not be converted');
     const dir = `concepts/${b.conceptId}`;
-    await rt.store.writeProjectFile(s.projectId, `${dir}/design.html`, draftHtml(full.pages));
-    await rt.store.writeProjectFile(s.projectId, `${dir}/design.json`, JSON.stringify(conv.design, null, 2));
-    await rt.store.writeProjectFile(s.projectId, `${dir}/lost.json`, JSON.stringify(conv.lost, null, 2));
-    await rt.store.writeProjectFile(s.projectId, `${dir}/checks.json`, JSON.stringify(report, null, 2));
+    await rt.store.writeProjectFile(s.projectId, `${dir}/design.html`, draftHtml(next.draft!.pages));
+    await rt.store.writeProjectFile(s.projectId, `${dir}/design.json`, JSON.stringify(next.design, null, 2));
+    await rt.store.writeProjectFile(s.projectId, `${dir}/lost.json`, JSON.stringify(next.lost, null, 2));
+    const report = next.reports.at(-1);
+    if (report) await rt.store.writeProjectFile(s.projectId, `${dir}/checks.json`, JSON.stringify(report, null, 2));
     return { branch: next, costs };
   } catch (err) {
     // keep the cover-only design so the user still gets the concept

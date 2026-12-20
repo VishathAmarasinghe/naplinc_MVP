@@ -100,3 +100,15 @@ test('Review Focus 3 through sanitise: nested duplicate names, an empty <p> and 
   expect(all.some((x) => /empty <p>/.test(x))).toBe(true);
   expect(clean.lost.some((l) => /Card|Text/.test(l.what))).toBe(true);
 });
+
+test('a span that only sets a colour is a coloured run, so the headline stays one text (example groups-keep-cut)', () => {
+  const { root, lost } = toDesignPage('<div data-name="Page"><h1 data-name="Headline" data-role="headline">Better meetings:<br><span style="color:var(--accent2)">keep 2,</span> <span data-mark="accent">cut 2.</span></h1></div>', opts());
+  expect(lost).toEqual([]);
+  expect(root.children![0]).toMatchObject({
+    name: 'Headline', role: 'headline',
+    runs: [{ text: 'Better meetings:\n' }, { text: 'keep 2,', color: '$accent2' }, { text: ' ' }, { text: 'cut 2.', mark: 'accent' }],
+  });
+  // a span with a name or other styles is still its own part
+  const named = toDesignPage('<div data-name="Page"><p data-name="T">a <span data-name="X" style="color:var(--accent)">b</span></p></div>', opts());
+  expect((named.root.children![0] as { children?: unknown[] }).children).toBeTruthy();
+});

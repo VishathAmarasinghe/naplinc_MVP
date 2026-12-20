@@ -19,7 +19,7 @@ test('import-library describes each inbox screenshot, writes item.json for revie
     await writeFile(join(lib, 'inbox', 'big-number.png'), await sharp({ create: { width: 2160, height: 2700, channels: 3, background: '#223344' } }).png().toBuffer());
     await writeFile(join(lib, 'inbox', 'big-number.html'), '<div data-name="Page"></div>');
     const fake = new FakeChatModel([{
-      category: 'Stat', goodFor: ['data'], style: ['bold', 'dark'], ideas: ['one giant number'],
+      category: 'Stat', archetype: 'big-number', goodFor: ['data'], style: ['bold', 'dark'], ideas: ['one giant number'], whyItWorks: ['number about 4× the label'],
       layout: { zones: [{ role: 'number', area: [0.05, 0.2, 0.9, 0.4] }], density: 'low', colourRoles: ['dark base'] },
     }]);
     const models = createModelClient({ config: ModelsConfigSchema.parse(modelsJson), trace: { write: async () => undefined }, chatFactory: () => fake });
@@ -27,7 +27,7 @@ test('import-library describes each inbox screenshot, writes item.json for revie
 
     expect(done).toEqual(['stat-02']);
     const item = LibraryItemSchema.parse(JSON.parse(await readFile(join(lib, 'stat-02', 'item.json'), 'utf8')));
-    expect(item).toMatchObject({ id: 'stat-02', category: 'stat', rights: null, status: 'review', preview: 'preview.png', html: 'design.html', format: '1080x1350' });
+    expect(item).toMatchObject({ id: 'stat-02', category: 'stat', archetype: 'big-number', whyItWorks: ['number about 4× the label'], rights: null, status: 'review', preview: 'preview.png', html: 'design.html', format: '1080x1350' });
     expect((await sharp(join(lib, 'stat-02', 'preview.png')).metadata()).width).toBe(1080);
     expect(await readdir(join(lib, 'inbox', 'done'))).toEqual(['big-number.html', 'big-number.png']);
     expect((await readdir(join(lib, 'inbox'))).filter((f) => f !== 'done')).toEqual([]);

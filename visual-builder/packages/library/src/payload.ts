@@ -17,6 +17,8 @@ export async function libraryPayload(
       `### ${item.id} (${item.kind}, ${item.category}, closeness: ${closeness})`,
       `Good for: ${item.tags.goodFor.join(', ') || '-'}. Style: ${item.tags.style.join(', ') || '-'}.`,
       `Ideas: ${item.ideas.map((i) => `"${i}"`).join('; ') || '-'}`,
+      ...(item.archetype ? [`Archetype: ${item.archetype}.`] : []),
+      ...(item.whyItWorks?.length ? [`Why it works: ${item.whyItWorks.join('; ')}`] : []),
       `Layout (${item.layout.density} density; colour roles: ${item.layout.colourRoles.join(', ') || '-'}):`,
       ...item.layout.zones.map((z) => `- ${z.role} at [${z.area.join(', ')}]${z.emphasis ? ` (${z.emphasis})` : ''}`),
     ];

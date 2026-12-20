@@ -14,13 +14,13 @@
     {
      "name": "apply_edit",
      "args": {
-      "summary": "Bolder headline",
+      "summary": "Yellow headline",
       "ops": [
        {
         "op": "set",
         "id": "n2",
-        "path": "style.font-weight",
-        "valueJson": "\"900\""
+        "path": "style.color",
+        "valueJson": "\"$accent\""
        }
       ]
      }
@@ -39,7 +39,7 @@
     }
    ]
   },
-  "Made the headline bolder.",
+  "Made the headline yellow.",
   {
    "toolCalls": [
     {
@@ -118,11 +118,43 @@
  ],
  "routes": [
   {
+   "when": "Mode: generation",
+   "json": {
+    "scores": {
+     "hierarchy": 4,
+     "focus": 4,
+     "balance": 4,
+     "typography": 4,
+     "spacing": 4,
+     "polish": 4
+    },
+    "findings": [],
+    "summary": "Clean first draft."
+   }
+  },
+  {
    "when": "You are the strategist",
    "json": {
+    "platform": "LinkedIn",
     "audience": "Office workers",
+    "contentShape": "opinion",
+    "items": null,
     "coreMessage": "One leaked password unlocks every account you reuse it on.",
     "angle": "skeleton key",
+    "hookOptions": [
+     {
+      "text": "One key, every door",
+      "basis": "reuse"
+     },
+     {
+      "text": "62% reuse logins at work",
+      "basis": "the survey"
+     },
+     {
+      "text": "Stop handing out spare keys",
+      "basis": "the advice"
+     }
+    ],
     "tone": "direct",
     "format": "single",
     "pages": null,
@@ -169,7 +201,22 @@
     "concepts": [
      {
       "strategy": "metaphor",
+      "archetype": "big-statement",
       "idea": "One key opens every door you own",
+      "headline": "One key opens every door you own",
+      "structure": [
+       {
+        "zone": "Header",
+        "share": 0.4,
+        "holds": "headline"
+       },
+       {
+        "zone": "Body",
+        "share": 0.6,
+        "holds": "the main structure"
+       }
+      ],
+      "itemTreatment": null,
       "visual": "A brass key and a row of open doors",
       "approach": "free",
       "block": null,
@@ -179,7 +226,22 @@
      },
      {
       "strategy": "data",
+      "archetype": "big-number",
       "idea": "Sixty two percent reuse logins at work",
+      "headline": "Sixty two percent reuse logins at work",
+      "structure": [
+       {
+        "zone": "Header",
+        "share": 0.4,
+        "holds": "headline"
+       },
+       {
+        "zone": "Body",
+        "share": 0.6,
+        "holds": "the main structure"
+       }
+      ],
+      "itemTreatment": null,
       "visual": "A giant number with a short label",
       "approach": "free",
       "block": null,
@@ -189,7 +251,22 @@
      },
      {
       "strategy": "contrast",
+      "archetype": "split",
       "idea": "Unique logins versus shared ones",
+      "headline": "Unique logins versus shared ones",
+      "structure": [
+       {
+        "zone": "Header",
+        "share": 0.4,
+        "holds": "headline"
+       },
+       {
+        "zone": "Body",
+        "share": 0.6,
+        "holds": "the main structure"
+       }
+      ],
+      "itemTreatment": null,
       "visual": "Two columns: tidy vaults and a tangled cable",
       "approach": "free",
       "block": null,
@@ -206,6 +283,7 @@
     "pages": [
      {
       "role": "cover",
+      "layoutPlan": "Header y 64-500; Body y 556-1206.",
       "html": "<div data-name=\"Page\" style=\"position:relative;width:1080px;height:1350px;padding:64px 64px 144px;display:flex;flex-direction:column;justify-content:center;gap:32px\"><p data-name=\"Kicker\" data-role=\"label\" style=\"font-size:28px;color:var(--accent)\">PASSWORD REUSE</p><h1 data-name=\"Headline\" data-role=\"title\" data-fact=\"f1\" style=\"font-size:96px\">62% reuse <span data-mark=\"accent\">one key</span> for every door</h1></div>",
       "blockJson": null,
       "background": [
@@ -218,7 +296,8 @@
         "gap": null,
         "opacity": null
        }
-      ]
+      ],
+      "footerNote": null
      }
     ],
     "usedFactIds": [

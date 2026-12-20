@@ -47,7 +47,8 @@ export type ApproveBriefData = {
   dropped: { claim: string; reason: string }[];
   sources: { id: string; label: string; publisher: string | null; url: string | null }[];
 };
-export type ConceptCard = { id: string; idea: string; strategy: string; status: string; thumbnail: string; reason?: string };
+/** status: ready, ready_after_fix, fallback, needs_fix, failed or running; rounds: fix rounds it took. */
+export type ConceptCard = { id: string; idea: string; strategy: string; status: string; rounds?: number; thumbnail: string; reason?: string };
 export type PickConceptData = { concepts: ConceptCard[] };
 export type RunInterrupt =
   | { kind: 'question'; data: QuestionData }

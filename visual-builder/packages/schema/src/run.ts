@@ -25,6 +25,9 @@ export const RunEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('message_delta'), text: z.string() }).strict(),
   z.object({ type: z.literal('interrupt'), kind: z.enum(['question', 'approve_brief', 'pick_concept']), data: z.unknown() }).strict(),
   z.object({ type: z.literal('concept_ready'), conceptId: z.string(), idea: z.string(), thumbnail: z.string() }).strict(),
+  /** Generation branch (SYSTEM-CHANGES §6): a concept's visual review finished, and a fix round started. */
+  z.object({ type: z.literal('review_done'), branch: z.string(), round: z.number().int().min(0), passed: z.boolean(), scores: z.record(z.number()).optional() }).strict(),
+  z.object({ type: z.literal('fix_started'), branch: z.string(), round: z.number().int().min(1), fallback: z.boolean().optional() }).strict(),
   z.object({ type: z.literal('ops_applied'), result: OpResultLoose, author: z.enum(['user', 'agent']), polishFrom: z.number().int().min(0).optional() }).strict(),
   z.object({ type: z.literal('check_report'), report: CheckReportSchema }).strict(),
   z.object({ type: z.literal('cost_update'), totalUsd: z.number().min(0) }).strict(),

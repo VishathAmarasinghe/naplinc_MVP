@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createIconIndex, emptyIconIndex, type IconIndex } from '@vb/assets';
 import { createMeasurer, type Measurer } from '@vb/measure/node';
-import { loadBrand, ModelsConfigSchema, type BrandKit } from '@vb/schema';
+import { DEFAULT_PLATFORMS, loadBrand, ModelsConfigSchema, PlatformsSchema, type BrandKit, type Platforms } from '@vb/schema';
 import { FileStore, type Storage } from '@vb/store';
 import { createModelClient, type ChatFactory, type ModelClient } from './models/client.ts';
 import { createPromptLoader, type PromptLoader } from './prompts/loader.ts';
@@ -17,6 +17,8 @@ export const DEFAULT_SKILLS_DIR = fileURLToPath(new URL('../../../skills', impor
 export type Runtime = {
   store: Storage;
   brand: BrandKit;
+  /** workspace/platforms.json (built-in defaults when the file is missing). */
+  platforms: Platforms;
   icons: IconIndex;
   measurer: Measurer;
   models: ModelClient;
@@ -44,6 +46,8 @@ export async function createRuntime(opts: RuntimeOptions): Promise<Runtime> {
   const brandBuf = await store.readWorkspaceFile('brand.json');
   if (!brandBuf) throw new Error(`Missing brand.json in ${opts.workspace}`);
   const brand = loadBrand(JSON.parse(brandBuf.toString('utf8')));
+  const platformsBuf = await store.readWorkspaceFile('platforms.json');
+  const platforms = platformsBuf ? PlatformsSchema.parse(JSON.parse(platformsBuf.toString('utf8'))) : DEFAULT_PLATFORMS;
   const icons = await createIconIndex(join(opts.workspace, 'icons', 'tabler')).catch(() => emptyIconIndex);
   const modelsBuf = await store.readWorkspaceFile('models.json');
   if (!modelsBuf) throw new Error(`Missing models.json in ${opts.workspace}`);
@@ -52,5 +56,5 @@ export async function createRuntime(opts: RuntimeOptions): Promise<Runtime> {
   const prompts = createPromptLoader(opts.promptsDir ?? DEFAULT_PROMPTS_DIR);
   const skills = createSkillLoader(opts.skillsDir ?? DEFAULT_SKILLS_DIR);
   const measurer = opts.measurer ?? (await createMeasurer({ filesRoot: opts.workspace }));
-  return { store, brand, icons, measurer, models, prompts, skills, workspace: opts.workspace };
+  return { store, brand, platforms, icons, measurer, models, prompts, skills, workspace: opts.workspace };
 }

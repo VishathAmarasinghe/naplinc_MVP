@@ -2,7 +2,7 @@ import type { RunEvent } from '@vb/schema';
 import { ApiError } from '../api.ts';
 
 export type ChatBody = {
-  projectId: string; message: string; selection: { nodeId: string; itemId?: string } | null; format: 'single' | 'carousel';
+  projectId: string; message: string; selection: { nodeId: string; itemId?: string } | null; format: 'single' | 'carousel'; platform?: string;
 };
 
 /** Parses one SSE block (lines up to a blank line); returns the event, or null for comments and empty blocks. */

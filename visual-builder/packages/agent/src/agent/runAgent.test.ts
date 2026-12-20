@@ -14,6 +14,8 @@ afterAll(closeSharedMeasurer);
 const rate = () => Object.assign(new Error('rate limited'), { status: 429 });
 const edit = (ops: unknown[], summary = 'Edit') => new FakeToolTurn([{ name: 'apply_edit', args: { summary, ops } }]);
 const bigger = edit([{ op: 'set', id: 'n2', path: 'style.font-size', valueJson: '"96px"' }], 'Bigger headline');
+/** Shrinks the headline: nothing moves into the footer zone, so apply_edit keeps it (a bigger one is refused there). */
+const smaller = edit([{ op: 'set', id: 'n2', path: 'style.font-size', valueJson: '"56px"' }], 'Smaller headline');
 
 async function run(env: TestEnv, over: Partial<AgentInput> = {}) {
   const design = await env.rt.store.loadDesign(env.projectId);
@@ -111,13 +113,13 @@ describe('runAgent', () => {
   }), 60000);
 
   test('budget exceeded mid-loop: draft committed, code-written reply starts "I stopped because this request reached its cost cap."', () => withEnv([
-    bigger, new FakeToolTurn([{ name: 'read_design', args: {} }]), 'never reached',
+    smaller, new FakeToolTurn([{ name: 'read_design', args: {} }]), 'never reached',
   ], async (env) => {
     // The cap sits between one and two cheap-tier fake calls, so the third call is blocked.
     const r = await run(env, { budget: new RunBudget(1.5 * fakeCallUsd('cheap')) });
     expect(r.stopped).toBe('cost');
     expect(r.reply.split('\n')[0]).toBe('I stopped because this request reached its cost cap.');
-    expect(r.reply).toMatch(/Done:\n- Set Headline font-size to 96px/);
+    expect(r.reply).toMatch(/Done:\n- Set Headline font-size to 56px/);
     expect(r.result?.applied).toHaveLength(1);
     expect(env.fake.calls).toHaveLength(2);
   }), 60000);
@@ -140,7 +142,7 @@ describe('runAgent', () => {
     expect((await env.rt.store.listVersions(env.projectId)).length).toBe(1);
   }), 60000);
 
-  test('chat_agent system prompt holds the social-post-design body and lists carousel-design; trace promptVersion is "6+social-post-design@1"', () => withEnv(['Hello.'], async (env) => {
+  test('chat_agent system prompt holds the social-post-design body and lists carousel-design; trace promptVersion is "7+social-post-design@1"', () => withEnv(['Hello.'], async (env) => {
     await run(env, { message: 'Hi' });
     const system = String(env.fake.calls[0]![0]!.content);
     expect(system).toContain('# Designing a social post');
@@ -149,7 +151,7 @@ describe('runAgent', () => {
     expect(system).toMatch(/- carousel-design: \S/);
     expect(system).not.toMatch(/- social-post-design:/);
     const trace = (await env.rt.store.readProjectFile(env.projectId, 'runs/r1/trace.jsonl'))!.toString().trim().split('\n').map((l) => JSON.parse(l));
-    expect(trace[0]).toMatchObject({ node: 'chat_agent', promptVersion: '6+social-post-design@1' });
+    expect(trace[0]).toMatchObject({ node: 'chat_agent', promptVersion: '7+social-post-design@1' });
   }), 60000);
 });
 

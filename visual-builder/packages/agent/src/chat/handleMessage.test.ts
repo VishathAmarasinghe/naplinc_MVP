@@ -43,7 +43,8 @@ test('empty design and a long message without a generate tool replies "That isn\
 }, sampleDesign((d) => { for (const p of d.pages) (p.root as { children?: unknown[] }).children = []; d.claims = []; })));
 
 test('stream emits agent step events, message_delta, cost_update, done in order; chat.jsonl has both messages', () => withEnv([
-  new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Bolder', ops: [{ op: 'set', id: 'n2', path: 'style.font-weight', valueJson: '"800"' }] } }]),
+  // a colour change moves nothing, so no design review runs (bolder text is wider since Outfit 800 is installed)
+  new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Accent', ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] } }]),
   'Made the headline bolder.',
 ], async (env) => {
   const events = await send(env, 'make this bolder', { nodeId: 'n2' });

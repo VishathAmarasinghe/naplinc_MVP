@@ -56,16 +56,16 @@ export async function draftToDesign(draft: DesignDraft, args: DraftToDesignArgs)
       const conv = toDesignPage(clean.html, { ids, iconSearch: args.iconSearch, assetIds: args.assetIds, pageId: p.id });
       lost.push(...conv.lost);
       pageClaims = conv.claims;
-      const page: Page = { id: p.id, ...(role ? { role } : {}), background: p.background, root: conv.root };
+      const page: Page = { id: p.id, ...(role ? { role } : {}), ...(p.footerNote ? { footerNote: p.footerNote } : {}), background: p.background, root: conv.root };
       const designHtml = renderPage(shell(page), p.id, args.ctx);
       const t = await roundTrip({ baselineHtml, designHtml, screenshot: args.screenshot, diff: args.diff });
       trips.push({ pageId: p.id, ...t });
       root = conv.root;
     }
     const label = pageClaims.length ? sourceLabel(args.sources, draft.usedFactIds, args.facts) : null;
-    root = ensureFooter(root, { brand: args.brand, sourceLabel: label, ids });
+    root = ensureFooter(root, { brand: args.brand, sourceLabel: label, footerNote: p.footerNote ?? null, ids });
     claims.push(...pageClaims);
-    pages.push({ id: p.id, ...(role ? { role } : {}), background: p.background, root });
+    pages.push({ id: p.id, ...(role ? { role } : {}), ...(p.footerNote ? { footerNote: p.footerNote } : {}), background: p.background, root });
   }
   const pageNumbers = pages.map((p) => Number(p.id.replace(/^p/, '')) || 0);
   const design: Design = {

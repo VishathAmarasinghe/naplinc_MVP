@@ -9,7 +9,7 @@ const workspace = resolve(root, process.env['VB_WORKSPACE'] ?? 'workspace');
 const modules = join(root, 'node_modules');
 
 const FONTS: { pkg: string; slug: string; weights: number[] }[] = [
-  { pkg: '@fontsource/outfit', slug: 'outfit', weights: [400, 500, 600, 700] },
+  { pkg: '@fontsource/outfit', slug: 'outfit', weights: [400, 500, 600, 700, 800] },
   { pkg: '@fontsource/jetbrains-mono', slug: 'jetbrains-mono', weights: [400, 700] },
 ];
 

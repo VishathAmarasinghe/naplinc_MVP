@@ -3,7 +3,7 @@ import { parseNumbers, sameNumber } from '@vb/checks';
 import type { Brief, Source } from '@vb/schema';
 import type { Runtime } from '../runtime.ts';
 import type { GraphUpdate } from './state.ts';
-import type { GraphState } from './types.ts';
+import { SHOWN_STATUSES, type GraphState } from './types.ts';
 
 export type InterruptKind = 'question' | 'approve_brief' | 'pick_concept';
 
@@ -44,7 +44,7 @@ export function pickConceptPayload(s: GraphState) {
     concepts: s.concepts.map((c) => {
       const b = s.branches[c.id];
       return {
-        id: c.id, idea: c.idea, strategy: c.strategy, status: b?.status ?? 'running',
+        id: c.id, idea: c.idea, strategy: c.strategy, status: b?.status ?? 'running', rounds: b?.rounds ?? 0,
         thumbnail: b?.design ? thumbnailUrl(s.projectId, c.id) : '', ...(b?.reason ? { reason: b.reason } : {}),
       };
     }),
@@ -79,7 +79,7 @@ export function approveBriefNode(rt: Runtime) {
 
 export async function pickConceptNode(s: GraphState): Promise<GraphUpdate> {
   if (s.mode === 'batch') {
-    const ids = s.concepts.filter((c) => ['passed', 'needs_fix'].includes(s.branches[c.id]?.status ?? '')).map((c) => c.id);
+    const ids = s.concepts.filter((c) => SHOWN_STATUSES.includes(s.branches[c.id]?.status ?? 'running')).map((c) => c.id);
     return { chosenConceptIds: ids, chosenConceptId: ids[0], pickAction: 'pick' };
   }
   const v = interrupt<InterruptValue, ResumeValue>({ kind: 'pick_concept', data: pickConceptPayload(s) });

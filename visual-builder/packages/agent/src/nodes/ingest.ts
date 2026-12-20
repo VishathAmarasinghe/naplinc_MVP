@@ -5,6 +5,8 @@ import { splitParagraphs } from '../sources/paragraphs.ts';
 
 export type RunInput = {
   kind: 'notes' | 'link' | 'idea'; text?: string; url?: string; format: 'single' | 'carousel'; pages?: number;
+  /** Platform slug from workspace/platforms.json (default linkedin). */
+  platform?: string;
   extraSources?: { kind: 'notes' | 'link'; text?: string; url?: string; label?: string }[];
 };
 

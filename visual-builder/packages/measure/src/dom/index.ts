@@ -5,7 +5,7 @@ type Box = { x: number; y: number; w: number; h: number };
 type MeasuredKind = 'text' | 'element' | 'image' | 'icon' | 'block' | 'blockItem' | 'spacer';
 export type DomMeasuredNode = {
   id: string; itemId?: string; name?: string; role?: string; kind: MeasuredKind; box: Box;
-  clipped: { x: number; y: number }; fontSizePx?: number; minFontSizePx?: number; color?: string; bgColor?: string | null;
+  clipped: { x: number; y: number }; fontSizePx?: number; minFontSizePx?: number; fontWeight?: number; color?: string; bgColor?: string | null;
   textLength?: number; lines?: number; lastLineWords?: number; free: boolean; parentId?: string; decoration: boolean;
 };
 export type DomPageMeasurement = { pageId: string; w: number; h: number; nodes: DomMeasuredNode[]; fontsReady: boolean };
@@ -136,6 +136,8 @@ export function measurePage(pageId: string, doc?: Document): DomPageMeasurement 
         n.fontSizePx = round(size);
         n.minFontSizePx = round(minFont(el, size));
       }
+      const weight = parseInt(cs.fontWeight, 10);
+      if (Number.isFinite(weight)) n.fontWeight = weight;
       if (color) n.color = color.hex;
       n.bgColor = bgBehind(el);
       n.textLength = (el.innerText ?? el.textContent ?? '').length;

@@ -1,5 +1,5 @@
 import {
-  allIds, DesignSchema, MAX_PAGES, mix, OperationSchema,
+  allIds, arrangeFooter, DesignSchema, FOOTER_NOTE_NAME, footerOf, footerParts, footerText, MAX_PAGES, mix, OperationSchema,
   type BlockName, type BlockNode, type Claim, type Design, type ElementNode, type Hex, type Node, type Operation,
   type Page, type SkippedOp, type SkipReason, type SpacerNode,
 } from '@vb/schema';
@@ -118,6 +118,27 @@ function autoLock(d: Design, op: Operation): void {
   if (!field || !hit) return;
   const locked = hit.node.locked ?? [];
   if (!locked.includes(field)) hit.node.locked = [...locked, field];
+}
+
+// ---------- footer ----------
+
+/**
+ * Set the page's footerNote and redraw its footer row (brand left, note right, source line above when both). Returns the
+ * id of a note part it removed, so the inverse can bring it back with the same id.
+ */
+function syncFooterNote(d: Design, page: Page, note: string | null, noteId?: string): string | null {
+  if (note) page.footerNote = note; else delete page.footerNote;
+  const root = page.root;
+  const old = footerOf(root);
+  const parts = footerParts(old);
+  const like = parts.brand ?? parts.source;
+  const next = note
+    ? (parts.note ? { ...parts.note, runs: [{ text: note }] } : footerText(noteId ?? allocId(d, 'n'), FOOTER_NOTE_NAME, 'caption', note, like))
+    : undefined;
+  const footer = arrangeFooter(old?.id ?? allocId(d, 'n'), { ...parts, note: next });
+  const rest = (root.children ?? []).filter((n) => n !== old);
+  root.children = footer ? [...rest, footer] : rest;
+  return !note && parts.note ? parts.note.id : null;
 }
 
 // ---------- helpers ----------
@@ -445,6 +466,11 @@ function execute(d: Design, op: Operation, opts: ApplyOptions): Exec {
         const value = op[key];
         if (value === null || value === undefined) delete page[key];
         else (page as Record<string, unknown>)[key] = value;
+      }
+      if (has(op, 'footerNote')) {
+        inverse.footerNote = page.footerNote ?? null;
+        const removed = syncFooterNote(d, page, op.footerNote ?? null, op.noteId);
+        if (removed) inverse.noteId = removed;
       }
       return done([inverse]);
     }

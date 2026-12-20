@@ -12,7 +12,7 @@
                "accent2": "#1F8A70", "on-accent2": "#FFFFFF" }
   },
   "fonts": {
-    "heading": { "family": "Outfit", "weights": [600, 700], "files": "fonts/outfit/*.woff2" },
+    "heading": { "family": "Outfit", "weights": [600, 700, 800], "files": "fonts/outfit/*.woff2" },
     "body":    { "family": "Outfit", "weights": [400, 500], "files": "fonts/outfit/*.woff2" },
     "mono":    { "family": "JetBrains Mono", "weights": [400, 700], "files": "fonts/jetbrains-mono/*.woff2" }
   },

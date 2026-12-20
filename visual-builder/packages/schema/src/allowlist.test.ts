@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { ALLOW, allowlistForPrompt, isAllowedStyle } from './allowlist.ts';
+import { ALLOW, allowlistForPrompt, allowlistShortForPrompt, isAllowedStyle } from './allowlist.ts';
 
 describe('allow-list', () => {
   test.each([
@@ -45,3 +45,13 @@ describe('allow-list', () => {
     expect(md).toContain('data-name');
   });
 });
+
+test('the short allow-list is four lines and names every tag and property; text-wrap: balance is allowed', () => {
+  const md = allowlistShortForPrompt();
+  expect(md.split('\n')).toHaveLength(4);
+  for (const t of ALLOW.htmlTags) expect(md).toContain(t);
+  for (const p of Object.keys(ALLOW.cssProps)) expect(md).toContain(p);
+  expect(md.length).toBeLessThan(2000);
+  expect(isAllowedStyle('text-wrap', 'balance')).toEqual({ ok: true });
+});
+

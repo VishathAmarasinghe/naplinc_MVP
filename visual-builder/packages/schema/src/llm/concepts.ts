@@ -1,12 +1,15 @@
 import { z } from 'zod';
-import { BLOCK_NAMES } from '../constants.ts';
-import { STRATEGIES } from '../agent.ts';
+import { ARCHETYPES, BLOCK_NAMES, HEADLINE_MAX_CHARS, STRATEGIES } from '../constants.ts';
 
-/** Three concepts as the model writes them (node concepts). Code checks they differ and fixes ids. */
+/** Three concepts as the model writes them (node concepts, prompt v3). Code checks they differ and fixes ids. */
 export const ConceptsLlmSchema = z.object({
   concepts: z.array(z.object({
     strategy: z.enum(STRATEGIES),
+    archetype: z.enum(ARCHETYPES),
     idea: z.string().min(1).max(120),
+    headline: z.string().min(1).max(HEADLINE_MAX_CHARS),
+    structure: z.array(z.object({ zone: z.string().min(1), share: z.number(), holds: z.string() }).strict()).min(1),
+    itemTreatment: z.string().nullable(),
     visual: z.string().min(1).max(400),
     approach: z.enum(['free', 'block']),
     block: z.enum(BLOCK_NAMES).nullable(),

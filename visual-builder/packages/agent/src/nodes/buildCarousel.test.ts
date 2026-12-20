@@ -14,7 +14,7 @@ const PLAN = [
   { role: 'closing' as const, message: 'Use a password manager' },
 ];
 const pageHtml = (n: number) => `<div data-name="Page" style="position:relative;width:1080px;height:1350px;padding:64px 64px 144px"><h2 data-name="Title" data-role="title" style="font-size:72px">Page ${n} title</h2><p data-name="Body" style="font-size:28px">Page ${n} body</p></div>`;
-const text = (m: BaseMessage[]) => m.map((x) => String(x.content)).join('\n');
+const text = (m: BaseMessage[]) => m.map((x) => (typeof x.content === 'string' ? x.content : (x.content as { type: string; text?: string }[]).map((p) => p.text ?? '').join('\n'))).join('\n');
 const pageOf = (m: BaseMessage[]) => Number(text(m).match(/Design page (\d+) of \d+/)?.[1] ?? 0);
 
 function route(fail?: number) {
@@ -22,12 +22,13 @@ function route(fail?: number) {
     const n = pageOf(m);
     if (!n) return undefined;
     if (n === fail) return new Error(`page ${n} exploded`);
-    return designLlm({ pages: [{ role: PLAN[n - 1]!.role, html: pageHtml(n), blockJson: null, background: [{ type: 'solid', color: 'var(--bg)', angle: null, from: null, to: null, gap: null, opacity: null }] }], usedFactIds: ['f1'] });
+    return designLlm({ pages: [{ role: PLAN[n - 1]!.role, html: pageHtml(n), layoutPlan: 'plan', footerNote: null, blockJson: null, background: [{ type: 'solid', color: 'var(--bg)', angle: null, from: null, to: null, gap: null, opacity: null }] }], usedFactIds: ['f1'] });
   };
 }
 
-async function setup(fail?: number) {
-  const env = await testEnv({ measurer: fakeMeasurer(), route: route(fail) });
+async function setup(fail?: number, before?: (m: BaseMessage[]) => unknown) {
+  const pages = route(fail);
+  const env = await testEnv({ measurer: fakeMeasurer(), route: (m) => (before?.(m) ?? pages(m)) as never });
   const concept = sampleConcept({ pages: PLAN });
   const draft: DesignDraft = {
     conceptId: 'c1', approach: 'free', tokens: themeTokens(env.rt.brand, env.rt.brand.defaultTheme), usedFactIds: ['f1'], round: 0, pagePlan: PLAN,
@@ -35,7 +36,7 @@ async function setup(fail?: number) {
   };
   const s: GraphState = baseState(env.projectId, {
     input: { kind: 'idea', text: 'reuse', format: 'carousel' }, brief: sampleBrief({ format: 'carousel', pages: 4 }), facts: sampleFacts(),
-    concepts: [concept], branches: { c1: { ...branchOf(concept), draft, status: 'passed' } }, chosenConceptId: 'c1',
+    concepts: [concept], branches: { c1: { ...branchOf(concept), draft, status: 'ready' } }, chosenConceptId: 'c1',
   });
   return { env, s };
 }
@@ -51,7 +52,7 @@ test('build_carousel produces pages in plan order with cover first and closing l
     expect(b.design!.pages.map((p) => p.id)).toEqual(['p1', 'p2', 'p3', 'p4']);
     expect(titles(b.design!.pages[0]!.root)).toContain('62% reuse');
     for (const n of [2, 3, 4]) expect(titles(b.design!.pages[n - 1]!.root)).toContain(`Page ${n} title`);
-    expect(b.status).toBe('passed');
+    expect(b.status).toBe('ready');
     expect(b.reason).toBeUndefined();
     expect(b.roundTrip.map((t) => t.pageId)).toEqual(['p1', 'p2', 'p3', 'p4']);
     expect(b.reports.at(-1)!.items.filter((i) => i.check === 'consistency')).toEqual([]);
@@ -88,7 +89,7 @@ test('a page failing twice is left out and reported', async () => {
     expect(b.design!.pages.map((p) => p.role)).toEqual(['cover', 'content', 'closing']);
     expect(titles(b.design!.pages[2]!.root)).toContain('Page 4 title');
     expect(b.reason).toMatch(/left out page 3 of 4 .*page 3 exploded/);
-    expect(b.status).toBe('passed');
+    expect(b.status).toBe('ready');
   } finally { await env.cleanup(); }
 });
 
@@ -103,5 +104,37 @@ test('batch mode builds every chosen concept', async () => {
     const out = await buildCarouselNode(env.rt, two);
     expect(Object.keys(out.branches!).sort()).toEqual(['c1', 'c2']);
     expect(out.branches!['c2']!.design!.pages).toHaveLength(4);
+  } finally { await env.cleanup(); }
+});
+
+test('the carousel goes through review and fix: only the page the review names is redrawn, with the cover as style reference', async () => {
+  const scores = (v: number) => ({ hierarchy: v, focus: v, balance: v, typography: v, spacing: v, polish: v });
+  const reviews = [
+    { scores: { ...scores(4), balance: 2 }, findings: [{ priority: 'P1', pageId: 'p3', partId: null, problem: 'Page 3 stops halfway.', fix: 'Spread the items.', needsUser: false }], summary: 'p3 is empty.' },
+    { scores: scores(4), findings: [], summary: 'Good.' },
+  ];
+  const fixAsks: string[] = [];
+  const { env, s } = await setup(undefined, (m) => {
+    const t = text(m);
+    if (t.includes('Mode: generation')) return reviews.shift();
+    if (t.includes('## This task: fix a page you designed')) {
+      fixAsks.push(t);
+      return { ...designLlm({ pages: [{ role: 'content', html: pageHtml(3).replace('Page 3 title', 'Page 3 fixed'), layoutPlan: 'plan', footerNote: null, blockJson: null, background: [] }] }), changes: ['P1: spread'], notFixed: [] };
+    }
+    return undefined;
+  });
+  try {
+    const events: string[] = [];
+    const out = await buildCarouselNode(env.rt, s, { sink: { emit: (e) => { if (e.type === 'fix_started' || e.type === 'review_done') events.push(`${e.type}:${e.round}`); } } });
+    const b = out.branches!['c1']!;
+    expect(b.status).toBe('ready_after_fix');
+    expect(fixAsks).toHaveLength(1);
+    expect(fixAsks[0]).toContain('Return the page.');
+    expect(fixAsks[0]).toContain('cover_html');
+    expect(titles(b.design!.pages[2]!.root)).toContain('Page 3 fixed');
+    expect(titles(b.design!.pages[1]!.root)).toContain('Page 2 title');
+    // the cover branch used round 0; the carousel stage continues at 1
+    expect(events).toEqual(['review_done:1', 'fix_started:1', 'review_done:2']);
+    expect(await env.rt.store.readProjectFile(env.projectId, 'concepts/c1/rounds/2/review.json')).not.toBeNull();
   } finally { await env.cleanup(); }
 });

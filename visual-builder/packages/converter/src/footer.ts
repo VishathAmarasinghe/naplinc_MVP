@@ -1,4 +1,4 @@
-import type { BrandKit, ElementNode, Fact, Node, Source } from '@vb/schema';
+import { arrangeFooter, FOOTER_NOTE_NAME, footerOf, footerParts, footerText, type BrandKit, type ElementNode, type Fact, type Source } from '@vb/schema';
 import type { IdGen } from './ids.ts';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -19,28 +19,22 @@ export function sourceLabel(sources: Source[], usedFactIds: string[], facts: Fac
   return labels.length ? `Source: ${labels.join('; ')}` : null;
 }
 
-const named = (root: ElementNode, name: string) => (root.children ?? []).find((n) => n.name === name) as ElementNode | undefined;
-
-/** Add (or refresh) the footer row at the foot of the page: brand name and source line. Idempotent; returns a new root. */
-export function ensureFooter(root: ElementNode, args: { brand: BrandKit; sourceLabel: string | null; ids: IdGen }): ElementNode {
+/**
+ * Add (or refresh) the footer at the foot of the page: brand name on the left; on the right the page's footerNote, else
+ * the source line; with both, the source is a line above the row (inside the footer zone). Idempotent; returns a new root.
+ */
+export function ensureFooter(root: ElementNode, args: { brand: BrandKit; sourceLabel: string | null; footerNote?: string | null; ids: IdGen }): ElementNode {
   const { brand } = args;
-  const old = named(root, 'Footer');
-  const oldKid = (name: string) => (old?.children ?? []).find((n) => n.name === name);
+  const old = footerOf(root);
+  const was = footerParts(old);
   const size = `${brand.typeScale.caption}px`;
-  const kids: Node[] = [];
-  if (brand.footer.showBrand) {
-    kids.push({ id: oldKid('Brand')?.id ?? args.ids.next('n'), tag: 'p', role: 'brand', name: 'Brand', style: { 'font-size': size, 'font-weight': '700', color: '$ink' }, runs: [{ text: brand.name }] });
-  }
-  if (brand.footer.showSource && args.sourceLabel) {
-    kids.push({ id: oldKid('Source')?.id ?? args.ids.next('n'), tag: 'p', role: 'source', name: 'Source', style: { 'font-size': size, color: '$ink-muted', 'margin-left': 'auto', 'text-align': 'right' }, runs: [{ text: args.sourceLabel }] });
-  }
+  const brandNode: ElementNode | undefined = brand.footer.showBrand
+    ? { id: was.brand?.id ?? args.ids.next('n'), tag: 'p', role: 'brand', name: 'Brand', style: { 'font-size': size, 'font-weight': '700', color: '$ink' }, runs: [{ text: brand.name }] }
+    : undefined;
+  const like: ElementNode = { id: 'x', tag: 'p', style: { 'font-size': size } };
+  const note = args.footerNote ? footerText(was.note?.id ?? args.ids.next('n'), FOOTER_NOTE_NAME, 'caption', args.footerNote, like) : undefined;
+  const source = brand.footer.showSource && args.sourceLabel ? footerText(was.source?.id ?? args.ids.next('n'), 'Source', 'source', args.sourceLabel, like) : undefined;
   const rest = (root.children ?? []).filter((n) => n !== old);
-  if (!kids.length) return { ...root, children: rest };
-  const m = `${brand.spacing.margin}px`;
-  const footer: ElementNode = {
-    id: old?.id ?? args.ids.next('n'), tag: 'div', name: 'Footer', role: 'group',
-    style: { position: 'absolute', left: m, right: m, bottom: m, display: 'flex', 'align-items': 'center', gap: '24px' },
-    children: kids,
-  };
-  return { ...root, children: [...rest, footer] };
+  const footer = arrangeFooter(old?.id ?? args.ids.next('n'), { brand: brandNode, note, source });
+  return { ...root, children: footer ? [...rest, footer] : rest };
 }

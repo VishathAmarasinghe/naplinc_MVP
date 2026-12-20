@@ -22,6 +22,10 @@ test('toRunInput: pasted text over 40 words that contains a URL is notes, not a 
   expect(toRunInput(article, 'single')).toEqual({ kind: 'notes', text: article.trim(), format: 'single' });
 });
 
+test('toRunInput carries the platform from the picker when one is chosen', () => {
+  expect(toRunInput("Don't reuse passwords", 'single', 'instagram')).toEqual({ kind: 'idea', text: "Don't reuse passwords", format: 'single', platform: 'instagram' });
+});
+
 test('toRunInput: a URL anywhere -> link; more than 40 words -> notes; else idea; format from the toggle', () => {
   expect(toRunInput('make a post from https://example.com/a?b=1 please', 'single')).toEqual({ kind: 'link', url: 'https://example.com/a?b=1', format: 'single' });
   const long = Array.from({ length: 41 }, (_, i) => `word${i}`).join(' ');

@@ -13,7 +13,7 @@ function result(over: Partial<ScenarioResult> = {}): ScenarioResult {
   return {
     state: baseState('p', {
       concepts: [c1, c2, c3],
-      branches: Object.fromEntries([c1, c2, c3].map((c) => [c.id, { ...branchOf(c), design, status: 'passed' as const, roundTrip: [{ pageId: 'p1', percent: 0.02 }] }])),
+      branches: Object.fromEntries([c1, c2, c3].map((c) => [c.id, { ...branchOf(c), design, status: 'ready' as const, roundTrip: [{ pageId: 'p1', percent: 0.02 }] }])),
       costs: [{ node: 'brief', model: 'm', inputTokens: 1, outputTokens: 1, usd: 0.4, ms: 1 }],
     }),
     designs: { c1: design, c2: design, c3: design }, reports: { c1: report(), c2: report(), c3: report() }, trace: [], proposals: [], ...over,
@@ -40,7 +40,7 @@ test('evaluateCriterion: counts, numbers, pages, checks, round trip, cost, inven
   expect(evaluateCriterion({ kind: 'numberAbsent', raw: '38%' }, result()).pass).toBe(false);
   expect(evaluateCriterion({ kind: 'pageCount', n: 2 }, result()).pass).toBe(true);
   expect(evaluateCriterion({ kind: 'blockUsed', block: 'timeline' }, result()).pass).toBe((JSON.stringify(sampleDesign()).includes('"block":"timeline"')));
-  expect(evaluateCriterion({ kind: 'noCheckErrors' }, result({ reports: { c1: report([{ check: 'overflow', severity: 'error', pageId: 'p1', message: 'cut off' }]) } })))
+  expect(evaluateCriterion({ kind: 'noCheckErrors' }, result({ reports: { c1: report([{ check: 'overflow', severity: 'error', pageId: 'p1', nodeId: 'n1', nodeName: 'Page', message: 'cut off' }]) } })))
     .toMatchObject({ pass: false, detail: expect.stringContaining('cut off') });
   expect(evaluateCriterion({ kind: 'roundTripMax', percent: 0.1 }, result()).pass).toBe(true);
   expect(evaluateCriterion({ kind: 'roundTripMax', percent: 0.01 }, result()).pass).toBe(false);

@@ -3,7 +3,7 @@ import { ALLOW, isAllowedStyle } from './allowlist.ts';
 import type { BrandKit } from './brand.ts';
 import { themeTokens } from './brand.ts';
 import { type Hex, isHex } from './color.ts';
-import { BLOCK_NAMES, CANVAS, FILTER_RANGE, MAX_NAME, MAX_PAGES, NODE_ROLES, ZOOM_RANGE } from './constants.ts';
+import { BLOCK_NAMES, CANVAS, FILTER_RANGE, FOOTER_NOTE_MAX_CHARS, MAX_NAME, MAX_PAGES, NODE_ROLES, ZOOM_RANGE } from './constants.ts';
 
 export type TokenRef = `$${string}`;
 export type Color = Hex | TokenRef;
@@ -163,6 +163,8 @@ export const PageSchema = z.object({
   id: z.string().min(1),
   role: z.enum(['cover', 'content', 'closing']).optional(),
   textTone: z.enum(['auto', 'light', 'dark']).optional(),
+  /** Call to action or swipe cue on the right of the code-drawn footer. */
+  footerNote: z.string().min(1).max(FOOTER_NOTE_MAX_CHARS).optional(),
   background: z.array(BackgroundLayerSchema),
   root: ElementNodeSchema,
 }).strict();

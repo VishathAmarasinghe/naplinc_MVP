@@ -53,7 +53,8 @@ test('second message while a run is active -> 409 busy', () => withApp(['done'],
 }));
 
 test('client abort mid-stream: run completes, the version is saved and chat.jsonl has the assistant reply', () => withApp([
-  new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Bolder', ops: [{ op: 'set', id: 'n2', path: 'style.font-weight', valueJson: '"800"' }] } }]),
+  // a colour change moves nothing, so no design review runs (bolder text is wider since Outfit 800 is installed)
+  new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Accent', ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] } }]),
   new FakeToolTurn([{ name: 'check_layout', args: { pages: [] } }]),
   'Made it bolder.',
 ], async (env, app) => {

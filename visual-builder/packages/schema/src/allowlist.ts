@@ -163,3 +163,17 @@ export function allowlistForPrompt(): string {
     '- Forbidden: url(), vw/vh, position: fixed, filter, mix-blend-mode, animations, transitions, class, event handlers.',
   ].join('\n');
 }
+
+/**
+ * The short allow-list for the design prompt (SYSTEM-CHANGES §3): tags, SVG and CSS properties, one line each, no prose.
+ * The sanitiser enforces the details, so the craft rules are not buried under them.
+ */
+export function allowlistShortForPrompt(): string {
+  const props = Object.keys(ALLOW.cssProps).map((p) => (p === 'display' ? `display(${ALLOW.displayValues.join('|')})` : p === 'position' ? `position(${ALLOW.positionValues.join('|')})` : p));
+  return [
+    '## Allowed markup (code removes anything else)',
+    `- Tags: ${ALLOW.htmlTags.join(', ')}; attributes ${ALLOW.dataAttrs.join(', ')} and style`,
+    `- SVG: ${ALLOW.svgTags.join(', ')}; presentation and geometry attributes (id inside defs only)`,
+    `- CSS: ${props.join(', ')}`,
+  ].join('\n');
+}

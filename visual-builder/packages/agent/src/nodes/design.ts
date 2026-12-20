@@ -1,42 +1,79 @@
 import { getBlock, validateBlockData } from '@vb/blocks';
 import { libraryPayload } from '@vb/library';
 import {
-  allowlistForPrompt, BackgroundLayerSchema, BLOCK_NAMES, BlockNodeSchema, DesignLlmSchema, themeTokens,
-  type BackgroundLayer, type BackgroundLayerLlm, type BlockName, type BlockNode, type BrandKit, type DesignDraft, type DesignLlm,
+  allowlistShortForPrompt, BackgroundLayerSchema, FOOTER_NOTE_MAX_CHARS, FOOTER_NOTE_MAX_WORDS, LAYOUT_PLAN_MAX_CHARS, untrusted, BLOCK_NAMES, BlockNodeSchema, DesignLlmSchema, themeTokens,
+  type BackgroundLayer, type BackgroundLayerLlm, type BlockName, type BlockNode, type Brief, type BrandKit, type Concept, type DesignDraft, type DesignLlm,
 } from '@vb/schema';
 import type { BranchState, GraphState, NodeCtx } from '../graph/types.ts';
+import { examplesForPrompt, pickExamples } from '../prompts/examples.ts';
+import { assertFilled, conceptUsesBlock, NO_BLOCK_LINE, platformVars } from '../prompts/vars.ts';
 import type { Runtime } from '../runtime.ts';
+import { brandVars, skillText } from '../skills/fill.ts';
 import { factsForPrompt, libraryForPrompt, mustIncludeForPrompt, libraryReader } from './concepts.ts';
 
 export const PAGE_SEPARATOR = '\n<!-- page -->\n';
 
-/** The brand section of the design prompt: tokens, fonts, document defaults, type scale and voice. */
-export function brandForPrompt(brand: BrandKit): string {
-  const tokens = themeTokens(brand, brand.defaultTheme);
+/** Text-on-fill pairs from the tokens: `on-x` goes on `x`; ink goes on bg and panel. */
+export function onColourPairs(tokens: Record<string, string>): string[] {
+  const pairs = Object.keys(tokens).filter((k) => k.startsWith('on-') && tokens[k.slice(3)]).map((k) => `var(--${k}) on var(--${k.slice(3)})`);
+  for (const fill of ['bg', 'panel']) if (tokens[fill] && tokens.ink) pairs.push(`var(--ink) on var(--${fill})`);
+  return pairs;
+}
+
+/** The brand kit section of the design prompts: theme tokens with their on-colour pairs, fonts, type scale, spacing, margins, radius. */
+export function brandForPrompt(brand: BrandKit, theme = brand.defaultTheme): string {
+  const tokens = themeTokens(brand, theme);
   const body = brand.fonts.body;
   const heading = brand.fonts.heading;
   return [
-    `Brand: ${brand.name}. Voice: ${brand.voice}`,
-    `Colour tokens (theme "${brand.defaultTheme}"; use as var(--name)): ${Object.entries(tokens).map(([k, v]) => `${k} ${v}`).join(', ')}.`,
-    `Fonts: headings "${heading.family}" (weights ${heading.weights.join(', ')}), body "${body.family}" (weights ${body.weights.join(', ')}).`,
+    `Brand: ${brand.name}.`,
+    `Colour tokens (theme "${theme}"; use as var(--name)): ${Object.entries(tokens).map(([k, v]) => `${k} ${v}`).join(', ')}.`,
+    `Text on a filled shape: ${onColourPairs(tokens).join('; ')}.`,
+    `Fonts: headings "${heading.family}" (weights ${heading.weights.join(', ')}), body "${body.family}" (weights ${body.weights.join(', ')}). Use only these weights.`,
     `Document defaults: body text ${brand.typeScale.body}px "${body.family}" with line-height ${brand.lineHeight.body}; h1, h2, h3 use "${heading.family}" with line-height ${brand.lineHeight.heading}; text colour var(--ink).`,
     `Type scale (px): ${Object.entries(brand.typeScale).map(([k, v]) => `${k} ${v}`).join(', ')}. Minimum body size ${brand.minBody}px.`,
-    `Spacing unit ${brand.spacing.unit}px; margin ${brand.spacing.margin}px. Corner radius: small ${brand.radius.small}px, medium ${brand.radius.medium}px, large ${brand.radius.large}px.`,
+    `Spacing unit ${brand.spacing.unit}px; page margin ${brand.spacing.margin}px. Corner radius: small ${brand.radius.small}px, medium ${brand.radius.medium}px, large ${brand.radius.large}px.`,
   ].join('\n');
 }
 
-/** Fixed part of the design prompts, identical for every run so the provider can cache it. */
-export function designSystemPrompt(rt: Runtime, node: 'design' | 'design_page' | 'restyle' = 'design'): { version: string; text: string } {
+export type DesignPromptNode = 'design' | 'design_page' | 'restyle' | 'fix' | 'fallback';
+export type DesignPromptOpts = {
+  /** Platform slug (brief or run input). */
+  platform?: string;
+  /** The concept being drawn: picks the examples and decides whether the block catalogue is included. */
+  concept?: Pick<Concept, 'approach' | 'visual' | 'archetype'> | null;
+  /** Include the block catalogue even without a block concept (a restyle of a design that holds blocks). */
+  blocks?: boolean;
+  /** Values for the task section's own placeholders (fix: round, maxRounds). */
+  vars?: Record<string, string>;
+};
+
+/**
+ * The design system prompt (SYSTEM-CHANGES §3), in this order: design.md with its placeholders filled (craft rules
+ * first; the block catalogue only when the concept uses a block; two examples), the short allow-list, the brand kit,
+ * then the task section (design_page, restyle, fix or fallback).
+ */
+export function designSystemPrompt(rt: Runtime, node: DesignPromptNode = 'design', opts: DesignPromptOpts = {}): { version: string; text: string } {
   const rules = rt.prompts.load('design');
   const extra = node === 'design' ? null : rt.prompts.load(node);
+  const skill = skillText(rt, 'social-post-design');
+  const withBlocks = node === 'fallback' || opts.blocks === true || conceptUsesBlock(opts.concept);
+  const examples = pickExamples(rt.prompts.examples(), opts.concept?.archetype);
+  const vars = {
+    ...brandVars(rt.brand),
+    ...platformVars(rt, opts.platform),
+    blockSection: withBlocks ? `Block catalogue (data shapes the blocks validate):\n${blocksForPrompt()}` : NO_BLOCK_LINE,
+    examples: examplesForPrompt(examples),
+    designSkill: skill.text,
+  };
   const text = [
-    rules.text.trim(),
-    allowlistForPrompt(),
-    `## Smart blocks\n${blocksForPrompt()}`,
+    rt.prompts.fill(rules.text.trim(), vars),
+    allowlistShortForPrompt(),
     `## Brand kit\n${brandForPrompt(rt.brand)}`,
-    ...(extra ? [extra.text.trim()] : []),
+    ...(extra ? [rt.prompts.fill(extra.text.trim(), { ...vars, ...opts.vars })] : []),
   ].join('\n\n');
-  return { version: extra ? `${rules.version}+${node}@${extra.version}` : rules.version, text };
+  const version = [rules.version, ...(extra ? [`${node}@${extra.version}`] : []), skill.tag].join('+');
+  return { version, text: assertFilled(text, `${node} system prompt`) };
 }
 
 type BlockJson = { block: BlockName; design: string; palette?: string; data: unknown };
@@ -132,17 +169,59 @@ export function toBlockNode(json: string): BlockNode {
   return BlockNodeSchema.parse({ id: 'block', type: 'block', block: o.block, design: o.design, ...(o.palette ? { palette: o.palette } : {}), data: o.data }) as BlockNode;
 }
 
-/** DesignLlm pages → DesignDraft pages with ids p1… (blockJson parsed into a block node). */
+/** The model's footer note, or undefined when empty or over the limit (≤ 5 words, ≤ 32 characters): a long note would crowd the footer. */
+export function cleanFooterNote(v: string | null | undefined): string | undefined {
+  const t = present(v ?? null)?.replace(/\s+/g, ' ').trim();
+  if (!t) return undefined;
+  if (t.length > FOOTER_NOTE_MAX_CHARS || t.split(' ').length > FOOTER_NOTE_MAX_WORDS) return undefined;
+  return t;
+}
+
+/** DesignLlm pages → DesignDraft pages with ids p1… (blockJson parsed into a block node; layoutPlan clipped; footerNote cleaned). */
 export function toDraftPages(pages: DesignLlm['pages'], firstPage = 1): DesignDraft['pages'] {
-  return pages.map(cleanPage).map((p, i) => ({
-    id: `p${firstPage + i}`,
-    ...(p.blockJson ? { block: toBlockNode(p.blockJson) } : { html: p.html ?? '' }),
-    background: toBackground(p.background),
-  }));
+  return pages.map(cleanPage).map((p, i) => {
+    const plan = p.layoutPlan.trim().slice(0, LAYOUT_PLAN_MAX_CHARS);
+    const note = cleanFooterNote(p.footerNote);
+    return {
+      id: `p${firstPage + i}`,
+      ...(p.blockJson ? { block: toBlockNode(p.blockJson) } : { html: p.html ?? '' }),
+      background: toBackground(p.background),
+      ...(plan ? { layoutPlan: plan } : {}),
+      ...(note ? { footerNote: note } : {}),
+    };
+  });
+}
+
+/** concepts/<id>/layout-plan.md: each page's layoutPlan, for fix rounds and for people reading the run. */
+export function layoutPlanText(pages: DesignDraft['pages']): string {
+  return pages.map((p) => `## ${p.id}\n${p.layoutPlan ?? '(none)'}`).join('\n\n') + '\n';
 }
 
 export function draftHtml(pages: DesignDraft['pages']): string {
   return pages.map((p) => p.html ?? `<div data-block='${JSON.stringify(p.block ? { block: p.block.block, design: p.block.design, data: p.block.data } : {}).replace(/'/g, '&#39;')}'></div>`).join(PAGE_SEPARATOR);
+}
+
+/** The brief, every field, for the design prompts. Items come from the user's input, so they are data. */
+export function briefForPrompt(rt: Runtime, brief: Brief): string {
+  return [
+    `Brief (${platformVars(rt, brief.platform).platform}): audience ${brief.audience}. Core message: "${brief.coreMessage}". Angle: ${brief.angle}. Tone: ${brief.tone}. Content shape: ${brief.contentShape}.`,
+    brief.items?.length ? `Items (every one appears on the page):\n${untrusted(brief.items.map((x) => `- ${x}`).join('\n'), 'brief_items')}` : '',
+    brief.hookOptions.length ? `Hook options: ${brief.hookOptions.map((h) => `"${h.text}" (${h.basis})`).join('; ')}.` : '',
+    mustIncludeForPrompt(brief.mustInclude),
+  ].filter(Boolean).join('\n\n');
+}
+
+/** The chosen concept, every v3 field. */
+export function conceptForPrompt(c: Concept): string {
+  return [
+    `Concept ${c.id}: strategy ${c.strategy}, archetype ${c.archetype}, approach ${c.approach}${c.block ? `, block ${c.block}` : ''}.`,
+    `Idea: ${c.idea}`,
+    `Headline: "${c.headline}"`,
+    c.structure.length ? `Structure, top to bottom:\n${c.structure.map((z) => `- ${z.zone} (${Math.round(z.share * 100)}% of the height): ${z.holds}`).join('\n')}` : '',
+    c.itemTreatment ? `Item treatment: ${c.itemTreatment}` : '',
+    `Visual: ${c.visual}`,
+    c.borrows.length ? `Borrows: ${c.borrows.map((x) => `${x.itemId}: ${x.what}`).join('; ')}. New idea: ${c.newIdea}` : (c.newIdea ? `New idea: ${c.newIdea}` : ''),
+  ].filter(Boolean).join('\n');
 }
 
 /** Per-run part shared by the design prompts: brief, approved facts, answer, library and concept. */
@@ -151,20 +230,18 @@ export async function runContext(rt: Runtime, s: GraphState, b: BranchState): Pr
   const c = b.concept;
   const lib = s.library && s.references !== 'off' ? await libraryPayload({ ...s.library, items: s.library.items.filter((i) => c.borrows.some((x) => x.itemId === i.item.id)) }, libraryReader(rt)) : { text: '', images: [] };
   const text = [
-    `Brief: audience ${brief.audience}. Core message: "${brief.coreMessage}". Angle: ${brief.angle}. Tone: ${brief.tone}.`,
-    mustIncludeForPrompt(brief.mustInclude),
+    briefForPrompt(rt, brief),
     `Approved facts (the only facts you may state):\n${factsForPrompt(s)}`,
     s.answer ? `The user's answer to our question: "${s.answer}"` : '',
     lib.text ? `Library items this concept borrows from:\n${libraryForPrompt(lib.text)}` : '',
-    `Concept ${c.id} (${c.strategy}, approach ${c.approach}${c.block ? `, block ${c.block}` : ''}): ${c.idea}\nVisual: ${c.visual}`,
-    c.borrows.length ? `Borrows: ${c.borrows.map((x) => `${x.itemId}: ${x.what}`).join('; ')}. New idea: ${c.newIdea}` : (c.newIdea ? `New idea: ${c.newIdea}` : ''),
+    conceptForPrompt(c),
   ].filter(Boolean).join('\n\n');
   return { text, images: lib.images };
 }
 
 /** Free HTML or smart-block JSON for one concept; for a carousel, the cover only plus the page plan. Writes concepts/c<n>/design.html. */
 export async function designNode(rt: Runtime, s: GraphState, b: BranchState, ctx: NodeCtx = {}): Promise<{ draft: DesignDraft; costs: import('@vb/schema').CostEntry[] }> {
-  const system = designSystemPrompt(rt);
+  const system = designSystemPrompt(rt, 'design', { platform: s.brief?.platform ?? s.input.platform, concept: b.concept });
   const carousel = s.input.format === 'carousel';
   const plan = b.concept.pages;
   const run = await runContext(rt, s, b);
@@ -187,5 +264,6 @@ export async function designNode(rt: Runtime, s: GraphState, b: BranchState, ctx
     ...(carousel && plan ? { pagePlan: plan } : {}),
   };
   await rt.store.writeProjectFile(s.projectId, `concepts/${b.conceptId}/design.html`, draftHtml(pages));
+  await rt.store.writeProjectFile(s.projectId, `concepts/${b.conceptId}/layout-plan.md`, layoutPlanText(pages));
   return { draft, costs: [cost] };
 }

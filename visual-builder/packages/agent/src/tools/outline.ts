@@ -1,4 +1,4 @@
-import type { Design, Node } from '@vb/schema';
+import { footerOf, type Design, type Node } from '@vb/schema';
 
 const TEXT_MAX = 120;
 
@@ -54,8 +54,13 @@ function itemLines(n: Node): string[] {
 export function outlineDesign(design: Design): string {
   const out: string[] = [];
   design.pages.forEach((page, i) => {
-    out.push(`page ${page.id} (${i + 1} of ${design.pages.length})`);
+    out.push(`page ${page.id} (${i + 1} of ${design.pages.length})${page.footerNote ? ` footerNote "${page.footerNote}"` : ''}`);
     const visit = (n: Node, depth: number) => {
+      if (n === footerOf(page.root)) {
+        // drawn by code from the brand kit, the sources and footerNote: listed so its area never looks empty, never edited
+        out.push(`${'  '.repeat(depth)}${n.id} "Footer (code)" locked: brand, source line and call to action, drawn by code in y 1206–1286`);
+        return;
+      }
       const l = line(n);
       if (l) out.push('  '.repeat(depth) + l);
       for (const it of itemLines(n)) out.push('  '.repeat(depth + 1) + it);

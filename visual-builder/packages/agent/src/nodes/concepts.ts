@@ -1,6 +1,8 @@
+import { blockLimitsForPrompt } from '@vb/blocks';
 import { libraryPayload } from '@vb/library';
 import { ConceptsLlmSchema, type Concept, type ConceptsLlm, type CostEntry, untrusted } from '@vb/schema';
 import type { GraphState, NodeCtx } from '../graph/types.ts';
+import { assertFilled, platformFor } from '../prompts/vars.ts';
 import type { Runtime } from '../runtime.ts';
 import { fileTraceSink } from '../trace/trace.ts';
 import { conceptsDiffer } from './conceptsDiffer.ts';
@@ -42,7 +44,9 @@ function toConcepts(data: ConceptsLlm, s: GraphState): Concept[] {
     let pages = carousel && c.pages ? c.pages : undefined;
     if (pages && wanted && pages.length > wanted) pages = [...pages.slice(0, wanted - 1), pages[pages.length - 1]!];
     return {
-      id: `c${first + i}`, strategy: c.strategy, idea: c.idea, visual: c.visual, approach: block ? 'block' : 'free', ...(block ? { block } : {}),
+      id: `c${first + i}`, strategy: c.strategy, archetype: c.archetype, idea: c.idea, headline: c.headline.trim(),
+      structure: c.structure.map((z) => ({ zone: z.zone, share: Math.min(1, Math.max(0, z.share)), holds: z.holds })),
+      itemTreatment: c.itemTreatment?.trim() || null, visual: c.visual, approach: block ? 'block' : 'free', ...(block ? { block } : {}),
       borrows: c.borrows.filter((b) => known.has(b.itemId)), newIdea: c.newIdea, ...(pages ? { pages } : {}),
     } satisfies Concept;
   });
@@ -59,11 +63,15 @@ function planProblem(concepts: Concept[], s: GraphState): string | null {
 export async function conceptsNode(rt: Runtime, s: GraphState, ctx: NodeCtx = {}): Promise<Partial<GraphState>> {
   const prompt = rt.prompts.load('concepts');
   const brief = s.brief!;
+  const system = assertFilled(rt.prompts.fill(prompt.text, { platform: platformFor(rt, brief.platform).name, blockLimits: blockLimitsForPrompt() }), 'concepts prompt');
   const lib = s.library && s.references !== 'off' ? await libraryPayload(s.library, libraryReader(rt)) : { text: '', images: [] };
   const avoid = await cliches(rt, brief.topicTags);
   const user = [
     `Format: ${s.input.format}${s.input.format === 'carousel' ? `, ${brief.pages ?? 5} pages` : ''}.`,
     `Brief: audience ${brief.audience}. Core message: "${brief.coreMessage}". Angle: ${brief.angle}. Tone: ${brief.tone}.`,
+    `Content shape: ${brief.contentShape}.`,
+    brief.items?.length ? `Items (every one stays on the page):\n${untrusted(brief.items.map((x) => `- ${x}`).join('\n'), 'brief_items')}` : '',
+    brief.hookOptions.length ? `Hook options: ${brief.hookOptions.map((h) => `"${h.text}" (${h.basis})`).join('; ')}.` : '',
     brief.strategyHints.length ? `Strategies that suit it: ${brief.strategyHints.join(', ')}.` : '',
     mustIncludeForPrompt(brief.mustInclude),
     `Approved facts:\n${factsForPrompt(s)}`,
@@ -80,7 +88,7 @@ export async function conceptsNode(rt: Runtime, s: GraphState, ctx: NodeCtx = {}
     return r.vectors;
   };
   const ask = async (u: string) => {
-    const r = await rt.models.structured(call, { schema: ConceptsLlmSchema, schemaName: 'concepts', system: prompt.text, user: u, images: lib.images });
+    const r = await rt.models.structured(call, { schema: ConceptsLlmSchema, schemaName: 'concepts', system, user: u, images: lib.images });
     costs.push(r.cost);
     return toConcepts(r.data, s);
   };

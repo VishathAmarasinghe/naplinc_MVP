@@ -44,7 +44,11 @@ export function describeOp(op: Operation, design: Design): string {
     case 'deletePage': return `Deleted ${pageName(design, op.pageId)}`;
     case 'movePage': return `Moved ${pageName(design, op.pageId)}`;
     case 'setBackground': return `Changed the background of ${pageName(design, op.pageId)}`;
-    case 'setPage': return `Changed the settings of ${pageName(design, op.pageId)}`;
+    case 'setPage':
+      if (op.footerNote !== undefined && op.role === undefined && op.textTone === undefined) {
+        return op.footerNote ? `Set the footer note of ${pageName(design, op.pageId)} to "${op.footerNote}"` : `Removed the footer note of ${pageName(design, op.pageId)}`;
+      }
+      return `Changed the settings of ${pageName(design, op.pageId)}`;
     case 'setFormat': return `Changed the format to ${op.kind}`;
     case 'blockItem': return `${op.action === 'add' ? 'Added' : op.action === 'remove' ? 'Removed' : 'Moved'} an item in ${partName(design, op.id)}`;
     case 'setClaims': return 'Updated the claims';

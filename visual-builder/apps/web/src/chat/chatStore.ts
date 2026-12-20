@@ -18,7 +18,7 @@ type ChatState = {
   /** Bumped when a run ends, so views of the run reload. */
   runSeq: number;
   load(projectId: string): Promise<void>;
-  send(message: string, format?: 'single' | 'carousel'): Promise<void>;
+  send(message: string, format?: 'single' | 'carousel', platform?: string): Promise<void>;
   /** Answers the generation run's card; its events stream into a new assistant turn. */
   resume(value: ResumeValue): Promise<void>;
   undoChange(entryId: string): Promise<void>;
@@ -50,7 +50,7 @@ export const useChat = create<ChatState>((set, get) => {
       }
     },
 
-    async send(message, format) {
+    async send(message, format, platform) {
       const project = useProject.getState();
       const projectId = project.meta?.id;
       if (!projectId || !project.design || get().running || !message.trim()) return;
@@ -58,7 +58,7 @@ export const useChat = create<ChatState>((set, get) => {
       set({ running: true, items: [...get().items, { id: nextId++, role: 'user', text: message }, { id: nextId++, role: 'assistant', turn: newTurn() }] });
       try {
         await postChat(
-          { projectId, message, selection: project.selection, format: format ?? project.design.format.kind },
+          { projectId, message, selection: project.selection, format: format ?? project.design.format.kind, ...(platform ? { platform } : {}) },
           (e) => {
             if (get().projectId !== projectId) return;
             updateTurn(turnId, (t) => reduceRun(t, e));

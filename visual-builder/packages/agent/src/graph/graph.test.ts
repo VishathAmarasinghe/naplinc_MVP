@@ -15,12 +15,15 @@ const factsLlm: FactsLlm = {
 };
 const userText = (m: BaseMessage[]) => m.map((x) => String(x.content)).join('\n');
 const isDesign = (m: BaseMessage[]) => /Design this single post|Design the cover only/.test(userText(m));
+/** The generation branch's visual review (SYSTEM-CHANGES §6): a passing review, so concepts are ready on the first draft. */
+const isReview = (m: BaseMessage[]) => userText(m).includes('Mode: generation');
+const passReview = { scores: { hierarchy: 4, focus: 4, balance: 4, typography: 4, spacing: 4, polish: 4 }, findings: [], summary: 'Clean.' };
 
 /** Designs are answered by content (branches run in parallel); `failIdea` makes that concept's design throw. */
 async function env(queue: FakeResponse[], failIdea?: string): Promise<TestEnv & { sink: { emit(e: RunEvent): void } }> {
   const e = await testEnv({
     responses: queue, measurer: fakeMeasurer(),
-    route: (m) => (isDesign(m) ? (failIdea && userText(m).includes(failIdea) ? new Error('model exploded') : designLlm()) : undefined),
+    route: (m) => (isReview(m) ? passReview : isDesign(m) ? (failIdea && userText(m).includes(failIdea) ? new Error('model exploded') : designLlm()) : undefined),
   });
   return { ...e, sink: { emit: (ev: RunEvent) => { e.events.push(ev); } } };
 }
@@ -52,7 +55,7 @@ test('happy path with fakes: interrupts at approve_brief, resume -> 3 concept_re
     expect(ready[0]).toMatchObject({ thumbnail: expect.stringMatching(new RegExp(`^/files/projects/${t.projectId}/concepts/c\\d/render.png$`)) });
     const pick = lastInterrupt(t.events);
     expect(pick.kind).toBe('pick_concept');
-    expect((pick.data as PickData).concepts.map((c) => [c.id, c.status])).toEqual([['c1', 'passed'], ['c2', 'passed'], ['c3', 'passed']]);
+    expect((pick.data as PickData).concepts.map((c) => [c.id, c.status])).toEqual([['c1', 'ready'], ['c2', 'ready'], ['c3', 'ready']]);
     for (const f of ['render.png', 'checks.json', 'design.json', 'lost.json', 'design.html', 'concept.json']) {
       expect(await t.rt.store.readProjectFile(t.projectId, `concepts/c2/${f}`), f).not.toBeNull();
     }
@@ -88,7 +91,7 @@ test('one branch throwing leaves 2 concepts and a failed status with reason', as
     await resumeRun(t.rt, runId, approve, t.sink);
     expect(t.events.filter((e) => e.type === 'concept_ready')).toHaveLength(2);
     const cards = (lastInterrupt(t.events).data as PickData).concepts;
-    expect(cards.map((c) => [c.id, c.status])).toEqual([['c1', 'passed'], ['c2', 'failed'], ['c3', 'passed']]);
+    expect(cards.map((c) => [c.id, c.status])).toEqual([['c1', 'ready'], ['c2', 'failed'], ['c3', 'ready']]);
     expect(cards[1]!.reason).toMatch(/model exploded/);
     expect(cards[1]!.thumbnail).toBe('');
     await expect(resumeRun(t.rt, runId, { kind: 'pick_concept', action: 'pick', conceptId: 'c2' }, t.sink)).rejects.toMatchObject({ status: 400, body: { error: 'concept_not_ready' } });
@@ -111,7 +114,7 @@ test('"three more" twice produces c4-c6 then c7-c9 with excludeIdeas growing', a
     const cards = (lastInterrupt(t.events).data as PickData).concepts;
     expect(cards.map((c) => c.id)).toEqual(['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9']);
     expect(new Set(cards.map((c) => c.idea)).size).toBe(9);
-    expect(cards.every((c) => c.status === 'passed')).toBe(true);
+    expect(cards.every((c) => c.status === 'ready')).toBe(true);
     // an early concept is still pickable
     expect((await resumeRun(t.rt, runId, { kind: 'pick_concept', action: 'pick', conceptId: 'c1' }, t.sink)).status).toBe('done');
   } finally { await t.cleanup(); }
@@ -212,11 +215,11 @@ test('carousel: covers first, then the picked concept becomes a full carousel th
   const pageRoute = (m: BaseMessage[]) => {
     const n = Number(userText(m).match(/Design page (\d+) of (\d+)/)?.[1] ?? 0);
     if (!n) return undefined;
-    return designLlm({ pages: [{ role: n === 4 ? 'closing' : 'content', html: `<div data-name="Page"><h2 data-name="Title">Page ${n}</h2></div>`, blockJson: null, background: [] }], usedFactIds: ['f1'] });
+    return designLlm({ pages: [{ role: n === 4 ? 'closing' : 'content', html: `<div data-name="Page"><h2 data-name="Title">Page ${n}</h2></div>`, blockJson: null, background: [], layoutPlan: 'plan', footerNote: null }], usedFactIds: ['f1'] });
   };
   const e = await testEnv({
     responses: [briefLlm({ format: 'carousel', pages: 4 }), factsLlm, conceptsLlm('carousel', 4)], measurer: fakeMeasurer(),
-    route: (m) => (isDesign(m) ? designLlm() : pageRoute(m)),
+    route: (m) => (isReview(m) ? passReview : isDesign(m) ? designLlm() : pageRoute(m)),
   });
   const sink = { emit: (ev: RunEvent) => { e.events.push(ev); } };
   try {
@@ -237,11 +240,11 @@ test('carousel: a page left out is told to the user when the design is saved (re
     const n = Number(userText(m).match(/Design page (\d+) of (\d+)/)?.[1] ?? 0);
     if (!n) return undefined;
     if (n === 3) return new Error('model exploded');
-    return designLlm({ pages: [{ role: n === 4 ? 'closing' : 'content', html: `<div data-name="Page"><h2 data-name="Title">Page ${n}</h2></div>`, blockJson: null, background: [] }], usedFactIds: ['f1'] });
+    return designLlm({ pages: [{ role: n === 4 ? 'closing' : 'content', html: `<div data-name="Page"><h2 data-name="Title">Page ${n}</h2></div>`, blockJson: null, background: [], layoutPlan: 'plan', footerNote: null }], usedFactIds: ['f1'] });
   };
   const e = await testEnv({
     responses: [briefLlm({ format: 'carousel', pages: 4 }), factsLlm, conceptsLlm('carousel', 4)], measurer: fakeMeasurer(),
-    route: (m) => (isDesign(m) ? designLlm() : pageRoute(m)),
+    route: (m) => (isReview(m) ? passReview : isDesign(m) ? designLlm() : pageRoute(m)),
   });
   const sink = { emit: (ev: RunEvent) => { e.events.push(ev); } };
   try {

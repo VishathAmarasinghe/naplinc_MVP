@@ -4,6 +4,8 @@ import type { Design } from '@vb/schema';
 export type ChatInput = {
   projectId: string; message: string; selection: { nodeId: string; itemId?: string } | null;
   format: 'single' | 'carousel'; runId: string;
+  /** Platform slug for a new design (workspace/platforms.json); default linkedin. */
+  platform?: string;
 };
 export type Shortcut = { kind: 'undo' } | { kind: 'stale_selection' } | { kind: 'generate' } | null;
 

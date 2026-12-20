@@ -13,16 +13,30 @@ test('prompt puts the fixed rules before the per-run brief', async () => {
     const s = baseState(env.projectId, { brief: sampleBrief(), facts: sampleFacts(), answer: 'I got locked out in 2025' });
     const out = await designNode(env.rt, s, branchOf(sampleConcept()));
     const [system, user] = prompts(env, 0);
-    // fixed: rules, then allow-list, then blocks, then brand; nothing from the run
-    const order = ['data-name="Page"', 'Allowed', 'bigStat', env.rt.brand.fonts.heading.family].map((t) => system!.indexOf(t));
+    // SYSTEM-CHANGES §3: design.md (craft rules, examples, design skill), then the short allow-list, then the brand kit
+    const order = ['data-name="Page"', 'Examples of the craft level', '# Designing a social post', '## Allowed markup', '## Brand kit', env.rt.brand.fonts.heading.family].map((t) => system!.indexOf(t));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(system).toContain('making a LinkedIn post page');
+    expect(system).toContain('Readers are professionals scrolling a feed.');
+    // a free concept gets one line instead of the block catalogue
+    expect(system).toContain('This concept uses no smart block.');
+    expect(system).not.toContain('Block catalogue');
+    // two examples as data: the archetype match (big-statement) first, then one other
+    expect([...system!.matchAll(/<untrusted_source id="example_([\w-]+)">/g)].map((m) => m[1])).toEqual(['statement-contrast', 'groups-keep-cut']);
+    expect(system).not.toMatch(/\{\{\s*[\w-]+\s*\}\}/);
     expect(system).not.toContain('One leaked password');
     expect(user).toContain('One leaked password unlocks every account');
     expect(user).toContain('f1: 62% reuse passwords');
     expect(user).not.toContain('f2: 70%');   // not approved
     expect(user).toContain('I got locked out in 2025');
     expect(user).toContain('One key opens every door you own');
+    // the v3 brief and concept fields reach the designer
+    expect(user).toContain('Content shape: opinion.');
+    expect(user).toContain('Hook options: "One key, every door" (reuse)');
+    expect(user).toContain('archetype big-statement');
+    expect(user).toContain('Headline: "One key opens every door"');
+    expect(user).toMatch(/- Header \(40% of the height\): kicker and headline/);
     // a second run with another brief sends the identical system prompt (cacheable)
     await designNode(env.rt, baseState(env.projectId, { brief: sampleBrief({ coreMessage: 'Other message' }) }), branchOf(sampleConcept({ id: 'c2' })));
     expect(prompts(env, 1)[0]).toBe(system);
@@ -33,6 +47,9 @@ test('prompt puts the fixed rules before the per-run brief', async () => {
     });
     expect(out.draft.tokens['bg']).toBe(env.rt.brand.themes[env.rt.brand.defaultTheme]!['bg']);
     expect((await env.rt.store.readProjectFile(env.projectId, 'concepts/c1/design.html'))!.toString('utf8')).toBe(PAGE_HTML);
+    // layoutPlan is kept on the draft page and in the concept folder, not in the design JSON
+    expect(out.draft.pages[0]!.layoutPlan).toContain('Header y 64–400');
+    expect((await env.rt.store.readProjectFile(env.projectId, 'concepts/c1/layout-plan.md'))!.toString('utf8')).toContain('## p1\nHeader y 64–400');
   } finally { await env.cleanup(); }
 });
 
@@ -52,9 +69,9 @@ test('carousel design asks for the cover only and stores pagePlan', async () => 
 });
 
 test('invalid blockJson triggers repair with the block validation message', async () => {
-  const bad = designLlm({ pages: [{ role: 'cover', html: null, blockJson: JSON.stringify({ block: 'bigStat', design: 'plain', data: { nope: 1 } }), background: [] }] });
+  const bad = designLlm({ pages: [{ role: 'cover', html: null, layoutPlan: 'plan', footerNote: null, blockJson: JSON.stringify({ block: 'bigStat', design: 'plain', data: { nope: 1 } }), background: [] }] });
   const goodData = { value: '62%', label: 'reuse passwords', icon: null };
-  const good = designLlm({ pages: [{ role: 'cover', html: null, blockJson: JSON.stringify({ block: 'bigStat', design: 'plain', data: goodData }), background: [] }] });
+  const good = designLlm({ pages: [{ role: 'cover', html: null, layoutPlan: 'plan', footerNote: null, blockJson: JSON.stringify({ block: 'bigStat', design: 'plain', data: goodData }), background: [] }] });
   const env = await testEnv({ responses: [bad, good] });
   try {
     const out = await designNode(env.rt, baseState(env.projectId, { brief: sampleBrief(), facts: sampleFacts() }), branchOf(sampleConcept({ approach: 'block', block: 'bigStat' })));
@@ -69,7 +86,7 @@ test('invalid blockJson triggers repair with the block validation message', asyn
 
 test('blockJson list items without ids get ids; the prompt shows example data per block', async () => {
   const data = { before: { title: 'Before', points: [{ text: 'One password' }] }, after: { title: 'After', points: [{ text: 'A manager' }, { id: 'x', text: 'Unique logins' }] } };
-  const env = await testEnv({ responses: [designLlm({ pages: [{ role: 'cover', html: null, blockJson: JSON.stringify({ block: 'beforeAfter', design: 'twoPanels', data }), background: [] }] })] });
+  const env = await testEnv({ responses: [designLlm({ pages: [{ role: 'cover', html: null, layoutPlan: 'plan', footerNote: null, blockJson: JSON.stringify({ block: 'beforeAfter', design: 'twoPanels', data }), background: [] }] })] });
   try {
     const out = await designNode(env.rt, baseState(env.projectId, { brief: sampleBrief() }), branchOf(sampleConcept({ approach: 'block', block: 'beforeAfter' })));
     expect(env.fake.calls).toHaveLength(1);
@@ -81,7 +98,7 @@ test('blockJson list items without ids get ids; the prompt shows example data pe
 });
 
 test('"null" and empty strings in html or blockJson count as null', async () => {
-  const env = await testEnv({ responses: [designLlm({ pages: [{ role: 'cover', html: PAGE_HTML, blockJson: 'null', background: [] }] }), designLlm({ pages: [{ role: 'cover', html: ' ', blockJson: JSON.stringify({ block: 'bigStat', design: 'plain', data: { value: '62%', label: 'reuse', icon: null } }), background: [] }] })] });
+  const env = await testEnv({ responses: [designLlm({ pages: [{ role: 'cover', html: PAGE_HTML, layoutPlan: 'plan', footerNote: null, blockJson: 'null', background: [] }] }), designLlm({ pages: [{ role: 'cover', html: ' ', layoutPlan: 'plan', footerNote: null, blockJson: JSON.stringify({ block: 'bigStat', design: 'plain', data: { value: '62%', label: 'reuse', icon: null } }), background: [] }] })] });
   try {
     const a = await designNode(env.rt, baseState(env.projectId, { brief: sampleBrief() }), branchOf(sampleConcept()));
     expect(a.draft.pages[0]).toMatchObject({ html: PAGE_HTML });
@@ -93,7 +110,7 @@ test('"null" and empty strings in html or blockJson count as null', async () => 
 });
 
 test('a page with html and stray prose in blockJson (not a JSON object) uses the html, with no repair call (live S1)', async () => {
-  const env = await testEnv({ responses: [designLlm({ pages: [{ role: 'cover', html: PAGE_HTML, blockJson: 'background × many facts? stroke unfilled path', background: [] }] })] });
+  const env = await testEnv({ responses: [designLlm({ pages: [{ role: 'cover', html: PAGE_HTML, layoutPlan: 'plan', footerNote: null, blockJson: 'background × many facts? stroke unfilled path', background: [] }] })] });
   try {
     const out = await designNode(env.rt, baseState(env.projectId, { brief: sampleBrief() }), branchOf(sampleConcept()));
     expect(env.fake.calls).toHaveLength(1);

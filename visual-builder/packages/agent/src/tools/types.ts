@@ -12,6 +12,8 @@ export type AgentToolName = 'read_design' | 'read_part' | 'check_layout' | 'scre
 /** What every tool can see and change during one chat message. */
 export type LoopState = {
   rt: Runtime; projectId: string; runId: string; message: string; format: 'single' | 'carousel';
+  /** Platform slug for a new design; default linkedin. */
+  platform?: string;
   draft: Draft; sink: EventSink; budget: RunBudget; screenshots: number; skipped: SkippedOp[];
   /** After a failed design review: polish may not change text. */
   polishing: boolean;

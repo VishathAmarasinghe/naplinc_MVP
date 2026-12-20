@@ -1,5 +1,5 @@
 import { describeOp, describeSkipped, findNode } from '@vb/ops';
-import { ApplyEditArgsSchema, type ApplyEditArgs, type Design, type LlmOp } from '@vb/schema';
+import { ApplyEditArgsSchema, FOOTER_MANAGED, FOOTER_ZONE, type ApplyEditArgs, type Design, type LlmOp } from '@vb/schema';
 import { touchedPages } from '../edit/draft.ts';
 import { toOperations } from '../edit/toOperations.ts';
 import { untrusted } from '../prompts/untrusted.ts';
@@ -68,15 +68,27 @@ export const applyEditTool: AgentTool<ApplyEditArgs> = {
       iconSearch: (q) => s.rt.icons.search(q, 1)[0]?.name ?? null,
     });
     invalid.unshift(...textOps.map((op) => ({ op, reason: POLISH_KEEPS_TEXT })), ...[...highlight].map(([op, reason]) => ({ op, reason: reason! })));
+    const snap = s.draft.snapshot();
     const out = s.draft.apply(ops);
-    s.skipped.push(...out.skipped);
     const pages = [...new Set([...touchedPages(before, out.applied), ...touchedPages(s.draft.design, out.applied)])];
     const errors = out.applied.length ? await s.draft.newErrors(pages) : [];
+    // An edit that puts content in the footer zone (y 1206–1286) is undone whole: the footer belongs to code.
+    const intrusions = errors.filter((e) => e.check === 'footerClear');
+    if (intrusions.length) {
+      s.draft.restore(snap);
+      return textOutput([
+        `Rejected, nothing from this call was applied: ${FOOTER_MANAGED}. These parts would reach into the footer zone (y ${FOOTER_ZONE.top}–${FOOTER_ZONE.bottom}):`,
+        untrusted(intrusions.map((e) => `${e.nodeId} "${e.nodeName}": ${e.message}`).join('\n'), 'checks'),
+        'Keep content inside the usable area (y 64–1206): shrink or rebalance instead.',
+        section('Invalid', invalid.map((i) => `${JSON.stringify(i.op)}: ${i.reason}`)),
+      ].filter(Boolean).join('\n'));
+    }
+    s.skipped.push(...out.skipped);
     const text = [
       section('Applied', out.applied.map((op) => describeOp(op, before))),
       section('Skipped', out.skipped.map((k) => describeSkipped(k, before))),
       section('Invalid', invalid.map((i) => `${JSON.stringify(i.op)}: ${i.reason}`)),
-      section('New layout errors', errors.map((e) => untrusted(`${e.pageId} ${e.check} ${e.nodeId ?? ''} "${e.nodeName ?? ''}": ${e.message}`, 'checks'))),
+      section('New layout errors', errors.map((e) => untrusted(`${e.pageId} ${e.check} ${e.nodeId} "${e.nodeName}": ${e.message}`, 'checks'))),
     ].filter(Boolean).join('\n\n');
     return textOutput(text || 'Nothing changed.');
   },

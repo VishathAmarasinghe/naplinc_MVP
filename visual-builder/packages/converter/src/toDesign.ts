@@ -20,7 +20,13 @@ const INLINE_MARKS = new Set(['b', 'strong', 'em', 'i', 'br']);
 const SIZE_OR_SURFACE = /^(width|height|min-width|min-height|flex|flex-basis|flex-grow|padding.*|background.*|border(?!-radius).*|box-shadow)$/;
 const WS = /[ \t\n\r\f]+/g;
 
-const isMark = (el: P5Element) => !isSvg(el) && (INLINE_MARKS.has(el.tagName) || (el.tagName === 'span' && attr(el, 'data-mark') !== undefined));
+/** A span that only colours some words (`<span style="color:var(--accent2)">`) is a coloured run, like a data-mark span. */
+const isColourSpan = (el: P5Element) => {
+  if (el.tagName !== 'span' || el.attrs.some((a) => a.name !== 'style')) return false;
+  const style = parseStyle(attr(el, 'style') ?? '');
+  return style.length > 0 && style.every(([k]) => k === 'color');
+};
+const isMark = (el: P5Element) => !isSvg(el) && (INLINE_MARKS.has(el.tagName) || (el.tagName === 'span' && attr(el, 'data-mark') !== undefined) || isColourSpan(el));
 /** Only text and inline marks (recursively): the element becomes runs. */
 const allInline = (nodes: P5Node[]): boolean => nodes.every((n) => isText(n) || (isElement(n) && isMark(n) && allInline(n.childNodes)));
 const someText = (nodes: P5Node[]): boolean => nodes.some((n) => (isText(n) && n.value.replace(WS, '') !== '') || (isElement(n) && (n.tagName === 'br' || someText(n.childNodes))));

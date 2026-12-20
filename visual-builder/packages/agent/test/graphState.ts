@@ -1,8 +1,15 @@
 import type { Brief, BriefLlm, Concept, ConceptsLlm, DesignLlm, Fact } from '@vb/schema';
 import type { BranchState, GraphState } from '../src/graph/types.ts';
 
+export const sampleHooks = (): Brief['hookOptions'] => [
+  { text: 'One key, every door', basis: 'reuse' },
+  { text: 'Your gym login opens payroll', basis: 'work and home accounts' },
+  { text: 'Stop handing out spare keys', basis: 'the advice' },
+];
+
 export const sampleBrief = (over: Partial<Brief> = {}): Brief => ({
-  audience: 'Office workers', coreMessage: 'One leaked password unlocks every account you reuse it on.', angle: 'skeleton key',
+  platform: 'linkedin', audience: 'Office workers', contentShape: 'opinion', items: null,
+  coreMessage: 'One leaked password unlocks every account you reuse it on.', angle: 'skeleton key', hookOptions: sampleHooks(),
   tone: 'direct', format: 'single', mustInclude: [], strategyHints: [], topicTags: ['security'], ...over,
 });
 
@@ -16,12 +23,16 @@ export function baseState(projectId: string, over: Partial<GraphState> = {}): Gr
 }
 
 export const briefLlm = (over: Partial<BriefLlm> = {}): BriefLlm => ({
-  audience: 'Office workers', coreMessage: 'One leaked password unlocks every account you reuse it on.', angle: 'skeleton key',
+  platform: 'LinkedIn', audience: 'Office workers', contentShape: 'opinion', items: null,
+  coreMessage: 'One leaked password unlocks every account you reuse it on.', angle: 'skeleton key', hookOptions: sampleHooks(),
   tone: 'direct', format: 'single', pages: null, mustInclude: [], strategyHints: ['metaphor'], missing: null, topicTags: ['Security', 'passwords'],
   ...over,
 });
 
-const IDEAS: Record<'first' | 'more' | 'third', [ConceptsLlm['concepts'][number]['strategy'], string, string][]> = {
+type Row = [ConceptsLlm['concepts'][number]['strategy'], string, string];
+const ARCH: ConceptsLlm['concepts'][number]['archetype'][] = ['big-statement', 'big-number', 'split'];
+
+const IDEAS: Record<'first' | 'more' | 'third', Row[]> = {
   first: [
     ['metaphor', 'One key opens every door you own', 'A single brass key in a lock, a row of doors swinging open behind it'],
     ['data', 'Sixty two percent reuse logins at work', 'A giant number beside a short label and a source line'],
@@ -42,8 +53,9 @@ const IDEAS: Record<'first' | 'more' | 'third', [ConceptsLlm['concepts'][number]
 /** Three distinct concepts; 'carousel' adds page plans of `pages` entries starting with the cover. */
 export function conceptsLlm(variant: 'first' | 'more' | 'third' | 'carousel' = 'first', pages = 6): ConceptsLlm {
   return {
-    concepts: IDEAS[variant === 'carousel' ? 'first' : variant].map(([strategy, idea, visual]) => ({
-      strategy, idea, visual, approach: 'free', block: null, borrows: [], newIdea: 'Doors drawn as simple outlines',
+    concepts: IDEAS[variant === 'carousel' ? 'first' : variant].map(([strategy, idea, visual], i) => ({
+      strategy, archetype: ARCH[i]!, idea, headline: idea, structure: [{ zone: 'Header', share: 0.35, holds: 'headline' }, { zone: 'Body', share: 0.65, holds: visual.slice(0, 60) }],
+      itemTreatment: null, visual, approach: 'free', block: null, borrows: [], newIdea: 'Doors drawn as simple outlines',
       pages: variant === 'carousel'
         ? Array.from({ length: pages }, (_, i) => ({ role: i === 0 ? 'cover' as const : i === pages - 1 ? 'closing' as const : 'content' as const, message: `Page ${i + 1} of ${idea}` }))
         : null,
@@ -58,7 +70,9 @@ export const sampleFacts = (): Fact[] => [
 ];
 
 export const sampleConcept = (over: Partial<Concept> = {}): Concept => ({
-  id: 'c1', strategy: 'metaphor', idea: 'One key opens every door you own', visual: 'A brass key and a row of doors', approach: 'free',
+  id: 'c1', strategy: 'metaphor', archetype: 'big-statement', idea: 'One key opens every door you own', headline: 'One key opens every door',
+  structure: [{ zone: 'Header', share: 0.4, holds: 'kicker and headline' }, { zone: 'Body', share: 0.6, holds: 'key and doors' }], itemTreatment: null,
+  visual: 'A brass key and a row of doors', approach: 'free',
   borrows: [], newIdea: 'outline doors', ...over,
 });
 
@@ -67,7 +81,10 @@ export const branchOf = (concept: Concept): BranchState => ({ conceptId: concept
 export const PAGE_HTML = '<div data-name="Page" style="position:relative;width:1080px;height:1350px;padding:64px 64px 144px"><h1 data-name="Headline" data-fact="f1" style="font-size:96px">62% reuse <span data-mark="accent">one key</span></h1></div>';
 
 export const designLlm = (over: Partial<DesignLlm> = {}): DesignLlm => ({
-  pages: [{ role: 'cover', html: PAGE_HTML, blockJson: null, background: [{ type: 'gradient', color: null, angle: 160, from: 'var(--bg)', to: '$bg-dark', gap: null, opacity: null }] }],
+  pages: [{
+    role: 'cover', layoutPlan: 'Header y 64–400: headline 96px, 2 lines. Body y 456–1206.', html: PAGE_HTML, blockJson: null,
+    background: [{ type: 'gradient', color: null, angle: 160, from: 'var(--bg)', to: '$bg-dark', gap: null, opacity: null }], footerNote: null,
+  }],
   usedFactIds: ['f1', 'f2', 'f9'],
   ...over,
 });

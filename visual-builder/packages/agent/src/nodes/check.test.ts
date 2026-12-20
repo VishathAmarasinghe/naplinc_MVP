@@ -1,0 +1,31 @@
+import { afterAll, expect, test } from 'vitest';
+import { themeTokens, type DesignDraft } from '@vb/schema';
+import { closeSharedMeasurer, testEnv } from '../../test/helpers.ts';
+import { baseState, branchOf, sampleBrief, sampleConcept } from '../../test/graphState.ts';
+import { checkNodeV1 } from './check.ts';
+import { convertNode } from './convert.ts';
+
+afterAll(closeSharedMeasurer);
+
+const SHORT_PAGE = `<div data-name="Page" style="padding:64px;display:flex;flex-direction:column;gap:32px">
+  <h1 data-name="Headline" data-role="headline" style="font-size:72px;margin:0">One key, every door</h1>
+  <p data-name="Note" data-role="body" style="font-size:28px;margin:0">Use a different password for each account.</p>
+</div>`;
+
+test('the generation check measures fill and must-include terms as errors (SYSTEM-CHANGES §4)', async () => {
+  const env = await testEnv();
+  try {
+    const s = baseState(env.projectId, { brief: sampleBrief({ mustInclude: ['62%'] }) });
+    const draft: DesignDraft = {
+      conceptId: 'c1', approach: 'free', tokens: themeTokens(env.rt.brand, env.rt.brand.defaultTheme), usedFactIds: [], round: 0,
+      pages: [{ id: 'p1', html: SHORT_PAGE, background: [] }],
+    };
+    const b = { ...branchOf(sampleConcept()), draft };
+    const converted = { ...b, ...(await convertNode(env.rt, s, b)) };
+    const report = await checkNodeV1(env.rt, converted, s);
+    const byCheck = Object.fromEntries(report.items.map((i) => [i.check, i]));
+    expect(byCheck['fill']).toMatchObject({ severity: 'error', pageId: 'p1', nodeName: 'Note' });
+    expect(byCheck['mustInclude']).toMatchObject({ severity: 'error', message: 'Must-include "62%" is not on the page' });
+    expect(report.passed).toBe(false);
+  } finally { await env.cleanup(); }
+}, 60_000);

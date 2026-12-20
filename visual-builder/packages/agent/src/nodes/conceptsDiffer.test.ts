@@ -3,7 +3,7 @@ import type { Concept } from '@vb/schema';
 import { conceptsDiffer, cosine } from './conceptsDiffer.ts';
 
 const c = (id: string, strategy: Concept['strategy'], idea: string): Concept =>
-  ({ id, strategy, idea, visual: `${idea} drawn big`, approach: 'free', borrows: [], newIdea: '' });
+  ({ id, strategy, archetype: 'grid', idea, headline: idea, structure: [], itemTreatment: null, visual: `${idea} drawn big`, approach: 'free', borrows: [], newIdea: '' });
 
 /** Vectors chosen per idea so the cosine is known exactly. */
 const embedFrom = (byIdea: Record<string, number[]>) => async (texts: string[]) => texts.map((t) => byIdea[Object.keys(byIdea).find((k) => t.startsWith(k))!]!);

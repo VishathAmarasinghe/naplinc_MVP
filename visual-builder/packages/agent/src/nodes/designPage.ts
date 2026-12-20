@@ -11,7 +11,7 @@ export type PageExample = { label: string; html: string };
 export async function designPage(rt: Runtime, s: GraphState, b: BranchState, args: {
   n: number; total: number; plan: PagePlanEntry; examples: PageExample[];
 }, ctx: NodeCtx = {}): Promise<{ page: DesignDraft['pages'][number]; usedFactIds: string[]; cost: CostEntry }> {
-  const system = designSystemPrompt(rt, 'design_page');
+  const system = designSystemPrompt(rt, 'design_page', { platform: s.brief?.platform ?? s.input.platform, concept: b.concept });
   const run = await runContext(rt, s, b);
   const examples = args.examples.map((e) => `${e.label}:\n${untrusted(e.html, e.label.toLowerCase().replace(/\s+/g, '_'))}`).join('\n\n');
   const user = [

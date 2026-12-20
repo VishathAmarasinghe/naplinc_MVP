@@ -45,7 +45,7 @@ test('generate with fake model: brief review, remove a fact, continue, 3 thumbna
 
   await picker.getByRole('button', { name: 'Preview concept 2' }).click();
   await page.getByRole('button', { name: 'Use this' }).click();
-  await expect(page.getByText('version 2')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('canvas-panel').getByText('version 2')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole('status', { name: 'Concept preview' })).toBeHidden();
   await expect(picker).toBeHidden();
   await expect(frame(page).getByText('for every door')).toBeVisible();

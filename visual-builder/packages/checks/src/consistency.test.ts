@@ -18,7 +18,7 @@ test('consistency error names role, sizes and pages', () => {
     p3: page([text('n2', 'title', 56), text('n3', 'body', 28)], { pageId: 'p3' }),
   };
   expect(checkTypeScaleConsistency(carousel(), ms)).toEqual([
-    { check: 'consistency', severity: 'error', pageId: 'p3', nodeId: 'n2', message: 'title is 72px on p1 but 56px on p3', measured: { px: 56 } },
+    { check: 'consistency', severity: 'error', pageId: 'p3', nodeId: 'n2', nodeName: 'text n2', message: 'title is 72px on p1 but 56px on p3', measured: { px: 56 } },
   ]);
 });
 

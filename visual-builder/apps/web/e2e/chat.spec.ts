@@ -2,43 +2,43 @@ import { expect, test } from '@playwright/test';
 import { clickPart, frame, open, seedProject, selection } from './helpers.ts';
 
 // The e2e server runs with VB_FAKE_MODEL=apps/web/e2e/fixtures/fake-edit.json, one scripted queue for every test in order:
-// run 1 (read_design, apply_edit n2 font-weight 900, screenshot p1, reply; nothing moves, so no design review), then
+// run 1 (read_design, apply_edit n2 colour $accent, screenshot p1, reply; a colour change moves nothing, so no design review), then
 // run 2 (apply_edit n2 56px, reply, failed review, polish: centre n2, reply, passed review).
 test.describe.configure({ mode: 'serial' });
 const name = `Chat ${Date.now()}`;
 
-test('chat e2e with fake model: select headline, "make this bolder", steps show "Reading the design" and "Applying 1 change", change card lists the op; Undo reverts', async ({ page, request }) => {
+test('chat e2e with fake model: select headline, "make this yellow", steps show "Reading the design" and "Applying 1 change", change card lists the op; Undo reverts', async ({ page, request }) => {
   await seedProject(request, name);
   await open(page, name);
   const headline = frame(page).locator('[data-vb-id="n2"]');
-  const before = await headline.evaluate((e) => getComputedStyle(e).fontWeight);
+  const before = await headline.evaluate((e) => getComputedStyle(e).color);
   await clickPart(page, '[data-vb-id="n2"]');
   await expect(selection(page)).toHaveText('n2');
 
   const chat = page.getByTestId('chat-panel');
-  await chat.getByRole('textbox', { name: 'Message' }).fill('make this bolder');
+  await chat.getByRole('textbox', { name: 'Message' }).fill('make this yellow');
   await chat.getByRole('button', { name: 'Send' }).click();
 
-  await expect(chat.getByText('make this bolder')).toBeVisible();
+  await expect(chat.getByText('make this yellow')).toBeVisible();
   const steps = chat.getByTestId('step-list');
   await expect(steps.getByText('Reading the design')).toBeVisible();
   await expect(steps.getByText('Applying 1 change')).toBeVisible();
   await expect(steps.getByText('Looking at page 1')).toBeVisible();
   await expect(steps.getByText('Checking the headline first.')).toBeVisible();
-  await expect(chat.getByText('Made the headline bolder.')).toBeVisible();
+  await expect(chat.getByText('Made the headline yellow.')).toBeVisible();
 
   const card = chat.getByTestId('change-card');
-  await expect(card).toContainText('Bolder headline');
-  await expect(card).toContainText("Set Headline font-weight to 900");
-  await expect(headline).toHaveCSS('font-weight', '900');
+  await expect(card).toContainText('Yellow headline');
+  await expect(card).toContainText('Set Headline color to $accent');
+  await expect(headline).toHaveCSS('color', 'rgb(255, 201, 74)');
 
   await card.getByRole('button', { name: 'Undo' }).click();
-  await expect(headline).toHaveCSS('font-weight', before);
+  await expect(headline).toHaveCSS('color', before);
   await expect(card).toContainText('Undone');
 
   // The chat log survives a reload.
   await page.reload();
-  await expect(page.getByTestId('chat-panel').getByText('Made the headline bolder.')).toBeVisible();
+  await expect(page.getByTestId('chat-panel').getByText('Made the headline yellow.')).toBeVisible();
 });
 
 test('Debug run tab shows one trace row per chat_agent step with cost, and the screenshot thumbnail', async ({ page }) => {

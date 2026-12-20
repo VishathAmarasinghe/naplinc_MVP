@@ -12,11 +12,15 @@ const fact = {
   sourceId: 's1', paragraphId: 'p2', numbers: [{ raw: '38%', value: 38, unit: '%' }], approved: true,
 };
 const brief = {
-  audience: 'Support leads', coreMessage: 'One shared inbox cut tickets by a third.', angle: 'before and after', tone: 'plain',
-  format: 'single', mustInclude: [], strategyHints: [], topicTags: ['support', 'inbox'],
+  platform: 'linkedin', audience: 'Support leads', contentShape: 'single-number', items: null,
+  coreMessage: 'One shared inbox cut tickets by a third.', angle: 'before and after', tone: 'plain',
+  hookOptions: [{ text: 'A third fewer tickets', basis: 'the 38% drop' }],
+  format: 'single', mustInclude: ['38%'], strategyHints: ['data', 'contrast'], topicTags: ['support', 'inbox'],
 };
 const concept = {
-  id: 'c1', strategy: 'data', idea: 'Tickets down 38%', visual: 'A big number over a falling bar chart',
+  id: 'c1', strategy: 'data', archetype: 'big-number', idea: 'Tickets down 38%', headline: 'One inbox, a third fewer tickets',
+  structure: [{ zone: 'Number', share: 0.6, holds: '38%' }, { zone: 'Meaning', share: 0.4, holds: 'what it means' }], itemTreatment: null,
+  visual: 'A big number over a falling bar chart',
   approach: 'block', block: 'bigStat', borrows: [], newIdea: 'Numbers drawn as a staircase',
 };
 
@@ -25,6 +29,16 @@ describe('agent data schemas', () => {
     expect(FactSchema.parse(fact)).toBeTruthy();
     expect(BriefSchema.parse(brief)).toBeTruthy();
     expect(ConceptSchema.parse(concept)).toBeTruthy();
+  });
+  test('brief v2: content shape, items and strategy hints from the v3 pools; hook text over 60 chars fails', () => {
+    expect(BriefSchema.safeParse({ ...brief, contentShape: 'poem' }).success).toBe(false);
+    expect(BriefSchema.safeParse({ ...brief, strategyHints: ['vibes'] }).success).toBe(false);
+    expect(BriefSchema.safeParse({ ...brief, hookOptions: [{ text: 'x'.repeat(61), basis: '' }] }).success).toBe(false);
+    expect(BriefSchema.parse({ ...brief, contentShape: 'list', items: ['Agenda', 'Timebox'] }).items).toEqual(['Agenda', 'Timebox']);
+  });
+  test('concept v3: archetype from the list; headline over 70 chars fails', () => {
+    expect(ConceptSchema.safeParse({ ...concept, archetype: 'collage' }).success).toBe(false);
+    expect(ConceptSchema.safeParse({ ...concept, headline: 'x'.repeat(71) }).success).toBe(false);
   });
   test('fact quote over 300 chars fails', () => expect(FactSchema.safeParse({ ...fact, quote: 'x'.repeat(301) }).success).toBe(false));
   test('fact claim over 200 chars fails', () => expect(FactSchema.safeParse({ ...fact, claim: 'x'.repeat(201) }).success).toBe(false));

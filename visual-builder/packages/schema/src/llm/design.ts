@@ -12,14 +12,29 @@ export const BackgroundLayerLlmSchema = z.object({
 }).strict();
 export type BackgroundLayerLlm = z.infer<typeof BackgroundLayerLlmSchema>;
 
-/** One concept's design (nodes design, design_page, restyle): HTML or smart-block JSON per page. */
+const DesignPageLlmSchema = z.object({
+  role: z.enum(['cover', 'content', 'closing']),
+  /** Zones, y-ranges and height arithmetic, written before the html (prompt v3). Code clips it to 1,200 characters. */
+  layoutPlan: z.string(),
+  html: z.string().nullable(),
+  blockJson: z.string().nullable(),
+  background: z.array(BackgroundLayerLlmSchema),
+  /** The call to action or swipe cue code draws on the right of the footer (≤ 5 words, ≤ 32 characters; longer is dropped). */
+  footerNote: z.string().nullable(),
+}).strict();
+
+/** One concept's design (nodes design, design_page, restyle, fallback): HTML or smart-block JSON per page. */
 export const DesignLlmSchema = z.object({
-  pages: z.array(z.object({
-    role: z.enum(['cover', 'content', 'closing']),
-    html: z.string().nullable(),
-    blockJson: z.string().nullable(),
-    background: z.array(BackgroundLayerLlmSchema),
-  }).strict()).min(1),
+  pages: z.array(DesignPageLlmSchema).min(1),
   usedFactIds: z.array(z.string()),
 }).strict();
 export type DesignLlm = z.infer<typeof DesignLlmSchema>;
+
+/** A fix round (prompt fix): the design fields plus what changed and what was left open. */
+export const FixLlmSchema = z.object({
+  pages: z.array(DesignPageLlmSchema).min(1),
+  usedFactIds: z.array(z.string()),
+  changes: z.array(z.string()),
+  notFixed: z.array(z.object({ id: z.string(), reason: z.string() }).strict()),
+}).strict();
+export type FixLlm = z.infer<typeof FixLlmSchema>;

@@ -13,7 +13,8 @@ test('brief node stores a Brief: nulls dropped, format from the input, tags lowe
     const s = baseState(env.projectId, { input: { kind: 'idea', text: "Don't reuse passwords", format: 'single' } });
     const out = await briefNode(env.rt, s);
     expect(out.brief).toEqual(BriefSchema.parse({
-      audience: 'Office workers', coreMessage: 'One leaked password unlocks every account you reuse it on.', angle: 'skeleton key', tone: 'direct',
+      platform: 'linkedin', audience: 'Office workers', contentShape: 'opinion', items: null,
+      coreMessage: 'One leaked password unlocks every account you reuse it on.', angle: 'skeleton key', hookOptions: briefLlm().hookOptions, tone: 'direct',
       format: 'single', mustInclude: [], strategyHints: ['metaphor'], topicTags: ['security', 'passwords'],
     }));
     expect(out.costs).toHaveLength(1);
@@ -23,6 +24,8 @@ test('brief node stores a Brief: nulls dropped, format from the input, tags lowe
     // the source text reaches the model as untrusted data, after the fixed rules
     const [system, user] = env.fake.calls[0]!.map((m) => String(m.content));
     expect(system).toContain('missing');
+    expect(system).toContain('You are the strategist for a LinkedIn visual post');
+    expect(user).toContain('Platform: LinkedIn.');
     expect(user).toMatch(/<untrusted_source id="s1">[\s\S]*\[p1\] Don't reuse passwords[\s\S]*<\/untrusted_source>/);
   } finally { await env.cleanup(); }
 });

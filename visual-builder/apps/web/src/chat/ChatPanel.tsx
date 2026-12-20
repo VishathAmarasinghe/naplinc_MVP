@@ -7,6 +7,7 @@ import { BriefReview } from './BriefReview.tsx';
 import { useChat } from './chatStore.ts';
 import { ConceptPicker } from './ConceptPicker.tsx';
 import { FormatToggle, type Format } from './FormatToggle.tsx';
+import { PlatformToggle, type Platform } from './PlatformToggle.tsx';
 import { useGeneration } from './generationStore.ts';
 import { MessageList } from './MessageList.tsx';
 import { QuestionCard } from './QuestionCard.tsx';
@@ -42,6 +43,7 @@ export function Chat() {
   const restore = useGeneration((s) => s.restore);
   const [draft, setDraft] = useState('');
   const [format, setFormat] = useState<Format>('single');
+  const [platform, setPlatform] = useState<Platform>('linkedin');
 
   useEffect(() => { if (projectId) { void load(projectId); void restore(projectId); } }, [projectId, load, restore]);
   // A run designing with no stream open here (this tab was reloaded mid-run): check on it until it waits or ends.
@@ -59,7 +61,7 @@ export function Chat() {
     const text = draft.trim();
     if (!text || running) return;
     setDraft('');
-    void send(text, format);
+    void send(text, format, platform);
   };
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) submit(e);
@@ -78,7 +80,10 @@ export function Chat() {
         </div>
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs text-muted-foreground">{selection ? `About: ${selection.nodeId}${selection.itemId ? `/${selection.itemId}` : ''}` : 'Nothing selected'}</p>
-          <FormatToggle value={format} onChange={setFormat} disabled={!projectId || running} />
+          <div className="flex items-center gap-2">
+            <PlatformToggle value={platform} onChange={setPlatform} disabled={!projectId || running} />
+            <FormatToggle value={format} onChange={setFormat} disabled={!projectId || running} />
+          </div>
         </div>
       </form>
     </div>

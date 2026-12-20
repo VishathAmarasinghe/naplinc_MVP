@@ -1,4 +1,5 @@
 import { describeOp } from '@vb/ops';
+import { assertFilled } from '../prompts/vars.ts';
 import { AGENT_KEEP_IMAGES, AGENT_MAX_STEPS, AGENT_POLISH_STEPS, type CheckItem, type OpResult } from '@vb/schema';
 import { commitDraft } from '../edit/commit.ts';
 import { Draft, touchedPages } from '../edit/draft.ts';
@@ -23,10 +24,10 @@ const STEP_LIMIT_NOTE = 'Step limit reached. Reply to the user now: what you cha
 export async function runAgent(rt: Runtime, input: AgentInput): Promise<AgentResult> {
   const prompt = rt.prompts.load('chat_agent');
   const design = skillText(rt, 'social-post-design');
-  const system = rt.prompts.fill(prompt.text, { ...brandVars(rt.brand), skillList: onDemandSkillList(rt), designSkill: design.text });
+  const system = assertFilled(rt.prompts.fill(prompt.text, { ...brandVars(rt.brand), skillList: onDemandSkillList(rt), designSkill: design.text }), 'chat_agent prompt');
   const ctx: CallCtx = { runId: input.runId, projectId: input.projectId, node: 'chat_agent', promptVersion: `${prompt.version}+${design.tag}`, budget: input.budget };
   const state: LoopState = {
-    rt, projectId: input.projectId, runId: input.runId, message: input.message, format: input.format,
+    rt, projectId: input.projectId, runId: input.runId, message: input.message, format: input.format, platform: input.platform,
     draft: new Draft(rt, input.projectId, input.design), sink: input.sink, budget: input.budget, screenshots: 0, skipped: [], polishing: false,
   };
   const hasOnDemand = rt.skills.list().some((k) => !k.core);

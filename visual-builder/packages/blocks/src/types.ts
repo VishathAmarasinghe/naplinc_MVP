@@ -21,6 +21,8 @@ export type BlockDef<T> = {
   schema: z.ZodType<T>;
   /** Lists inside the data by path (e.g. 'items', 'before.points') with their size limits and item schema. */
   lists: Record<string, { min: number; max: number; item: z.ZodTypeAny }>;
+  /** Limits the schema checks in code (refinements), for the concepts prompt's block limits. */
+  limitsNote?: string;
   editor: FieldSpec[];
   /** Icons the design draws itself (not from the data), so the browser can fetch them ahead. */
   fixedIcons?: readonly string[];

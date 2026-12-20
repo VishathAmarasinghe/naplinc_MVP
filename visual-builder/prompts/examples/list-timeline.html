@@ -1,0 +1,45 @@
+<!-- example: list-timeline
+archetype: timeline | content shape: list of 4 | strategy: sequence (the items re-ordered by the hour of the workday they protect)
+why it works: the re-ordering gives the headline; one identical module per item; the body spreads to fill the page; accent on 3 things only (kicker, one headline word, the markers) -->
+<div data-name="Page" style="position:relative;width:1080px;height:1350px;padding:64px 64px 144px;display:flex;flex-direction:column;gap:56px">
+  <div data-name="Header" style="display:flex;flex-direction:column;gap:24px">
+    <p data-name="Kicker" data-role="label" style="font-size:22px;line-height:1.2;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--accent)">4 focus habits</p>
+    <h1 data-name="Headline" data-role="headline" style="font-size:96px;line-height:1.02;letter-spacing:-3px;font-weight:800">Protect your<br><span data-mark="accent">best hours.</span></h1>
+    <p data-name="Subtitle" data-role="body" style="font-size:34px;line-height:1.35;color:var(--ink-muted)">Four habits, in the order your workday reaches them.</p>
+  </div>
+  <div data-name="Timeline" style="position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between">
+    <div data-name="Timeline line" style="position:absolute;left:54px;top:76px;bottom:76px;width:4px;background:var(--accent);opacity:0.35"></div>
+    <div data-name="Stop 1" style="position:relative;display:flex;align-items:center;gap:40px;min-height:152px">
+      <div data-name="Stop 1 marker" style="flex:0 0 112px;height:112px;border-radius:56px;border:3px solid var(--accent);background:var(--panel);display:flex;align-items:center;justify-content:center"><span data-icon="phone off" data-name="Stop 1 icon" style="font-size:56px;color:var(--accent)"></span></div>
+      <div data-name="Stop 1 text" style="display:flex;flex-direction:column;gap:6px">
+        <p data-name="Stop 1 time" data-role="label" data-fact="f1" style="font-size:22px;line-height:1.2;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent)">9:00 AM</p>
+        <h2 data-name="Stop 1 habit" data-role="title" data-fact="f1" style="font-size:56px;line-height:1.08;letter-spacing:-1px;font-weight:700">Phone in a drawer</h2>
+        <p data-name="Stop 1 how" data-role="body" style="font-size:34px;line-height:1.35;color:var(--ink-muted)">Out of sight, out of reach.</p>
+      </div>
+    </div>
+    <div data-name="Stop 2" style="position:relative;display:flex;align-items:center;gap:40px;min-height:152px">
+      <div data-name="Stop 2 marker" style="flex:0 0 112px;height:112px;border-radius:56px;border:3px solid var(--accent);background:var(--panel);display:flex;align-items:center;justify-content:center"><span data-icon="target" data-name="Stop 2 icon" style="font-size:56px;color:var(--accent)"></span></div>
+      <div data-name="Stop 2 text" style="display:flex;flex-direction:column;gap:6px">
+        <p data-name="Stop 2 time" data-role="label" style="font-size:22px;line-height:1.2;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent)">Morning</p>
+        <h2 data-name="Stop 2 habit" data-role="title" data-fact="f2" style="font-size:56px;line-height:1.08;letter-spacing:-1px;font-weight:700">Hardest task first</h2>
+        <p data-name="Stop 2 how" data-role="body" style="font-size:34px;line-height:1.35;color:var(--ink-muted)">Before email, before chat.</p>
+      </div>
+    </div>
+    <div data-name="Stop 3" style="position:relative;display:flex;align-items:center;gap:40px;min-height:152px">
+      <div data-name="Stop 3 marker" style="flex:0 0 112px;height:112px;border-radius:56px;border:3px solid var(--accent);background:var(--panel);display:flex;align-items:center;justify-content:center"><span data-icon="calendar" data-name="Stop 3 icon" style="font-size:56px;color:var(--accent)"></span></div>
+      <div data-name="Stop 3 text" style="display:flex;flex-direction:column;gap:6px">
+        <p data-name="Stop 3 time" data-role="label" style="font-size:22px;line-height:1.2;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent)">After lunch</p>
+        <h2 data-name="Stop 3 habit" data-role="title" data-fact="f3" style="font-size:56px;line-height:1.08;letter-spacing:-1px;font-weight:700">Meetings in one block</h2>
+        <p data-name="Stop 3 how" data-role="body" style="font-size:34px;line-height:1.35;color:var(--ink-muted)">The morning stays yours.</p>
+      </div>
+    </div>
+    <div data-name="Stop 4" style="position:relative;display:flex;align-items:center;gap:40px;min-height:152px">
+      <div data-name="Stop 4 marker" style="flex:0 0 112px;height:112px;border-radius:56px;border:3px solid var(--accent);background:var(--panel);display:flex;align-items:center;justify-content:center"><span data-icon="pencil" data-name="Stop 4 icon" style="font-size:56px;color:var(--accent)"></span></div>
+      <div data-name="Stop 4 text" style="display:flex;flex-direction:column;gap:6px">
+        <p data-name="Stop 4 time" data-role="label" data-fact="f4" style="font-size:22px;line-height:1.2;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent)">6:00 PM</p>
+        <h2 data-name="Stop 4 habit" data-role="title" data-fact="f4" style="font-size:56px;line-height:1.08;letter-spacing:-1px;font-weight:700">Plan tomorrow</h2>
+        <p data-name="Stop 4 how" data-role="body" style="font-size:34px;line-height:1.35;color:var(--ink-muted)">Write the first task on paper.</p>
+      </div>
+    </div>
+  </div>
+</div>

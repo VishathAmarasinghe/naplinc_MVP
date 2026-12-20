@@ -3,7 +3,7 @@ import { Draft } from '../edit/draft.ts';
 import { RunBudget } from '../models/budget.ts';
 import { generationGraph } from '../graph/graph.ts';
 import { readRunRecord, resumeRun, startRun, type ResumeValue } from '../graph/runs.ts';
-import type { GraphState } from '../graph/types.ts';
+import { SHOWN_STATUSES, type GraphState } from '../graph/types.ts';
 import type { RunInput } from '../nodes/ingest.ts';
 import type { Runtime } from '../runtime.ts';
 import { restyleTool } from '../tools/restyle.ts';
@@ -99,7 +99,7 @@ async function interactiveRun(rt0: Runtime, sc: Scenario, at: string, opts: Scen
       value = { kind: 'approve_brief', brief: { audience: s.brief!.audience, coreMessage: s.brief!.coreMessage }, facts: s.facts.map((f) => ({ id: f.id, approved: f.approved, claim: f.claim })) };
     } else {
       const s = await stateOf(rt, runId);
-      const ready = s.concepts.find((c) => ['passed', 'needs_fix'].includes(s.branches[c.id]?.status ?? ''));
+      const ready = s.concepts.find((c) => SHOWN_STATUSES.includes(s.branches[c.id]?.status ?? 'running'));
       if (!ready) break;
       value = { kind: 'pick_concept', action: 'pick', conceptId: ready.id };
     }

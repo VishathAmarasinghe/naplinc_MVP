@@ -7,5 +7,6 @@ workspace/*
 !workspace/brand.json
 !workspace/models.json
 !workspace/cliches.json
+!workspace/platforms.json
 !workspace/library/
 !workspace/scenarios/

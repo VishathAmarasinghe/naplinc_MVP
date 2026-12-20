@@ -1,6 +1,6 @@
 import { createIdGen, sanitise, toDesignPart, type IdGen } from '@vb/converter';
 import { findNode } from '@vb/ops';
-import { ALLOW, type Design, type ElementNode, type LlmOp, type Operation, type Run } from '@vb/schema';
+import { ALLOW, FOOTER_MANAGED, FOOTER_NOTE_MAX_WORDS, footerIds, type Design, type ElementNode, type LlmOp, type Operation, type Run } from '@vb/schema';
 
 const SVG_TAGS = new Set<string>(ALLOW.svgTags);
 
@@ -32,16 +32,30 @@ export function toOperations(ops: LlmOp[], design: Design, env: ToOperationsEnv 
   let ids: IdGen | null = null;
   const invalid: { op: LlmOp; reason: string }[] = [];
   const moves = new Map<string, Point>();
+  const footer = new Set(design.pages.flatMap((p) => [...footerIds(p)]));
+  const pageIds = new Set(design.pages.map((p) => p.id));
+  /** The footer is drawn by code (SYSTEM-CHANGES §5): any op on it or into it is refused. */
+  const touchesFooter = (op: LlmOp) => ('id' in op && footer.has(op.id)) || (op.op === 'move' && footer.has(op.parentId));
   const moveOf = (id: string): Point => {
     if (moves.has(id)) return moves.get(id)!;
     const m = (findNode(design, id)?.node as { move?: Point } | undefined)?.move;
     return m ? { x: m.x, y: m.y } : { x: 0, y: 0 };
   };
   for (const op of ops) {
+    if (touchesFooter(op)) { invalid.push({ op, reason: FOOTER_MANAGED }); continue; }
     switch (op.op) {
       case 'set': {
         const v = parse(op.valueJson, 'valueJson');
         if (!v.ok) { invalid.push({ op, reason: v.reason }); break; }
+        if (pageIds.has(op.id)) {
+          // A page takes one field here: the footer note (the call to action code draws in the footer).
+          if (op.path !== 'footerNote') { invalid.push({ op, reason: `${op.id} is a page: the only path to set on a page is footerNote` }); break; }
+          if (v.value !== null && typeof v.value !== 'string') { invalid.push({ op, reason: 'footerNote must be a string (at most 5 words) or null' }); break; }
+          const note = typeof v.value === 'string' ? v.value.replace(/\s+/g, ' ').trim() : '';
+          if (note.split(' ').length > FOOTER_NOTE_MAX_WORDS) { invalid.push({ op, reason: `footerNote must be at most ${FOOTER_NOTE_MAX_WORDS} words` }); break; }
+          out.push({ op: 'setPage', pageId: op.id, footerNote: note || null });
+          break;
+        }
         if (op.path === 'move.x' || op.path === 'move.y') {
           if (typeof v.value !== 'number' || !Number.isFinite(v.value)) { invalid.push({ op, reason: `${op.path} must be a number of pixels` }); break; }
           const next = { ...moveOf(op.id), [op.path === 'move.x' ? 'x' : 'y']: v.value };

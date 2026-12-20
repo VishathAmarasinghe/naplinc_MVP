@@ -1,5 +1,5 @@
 import {
-  CANVAS, MARGIN, MIN_BODY_PX, MIN_CONTRAST, contrastRatio, mix,
+  CANVAS, FOOTER_NAME, FOOTER_ZONE, MARGIN, MIN_BODY_PX, MIN_CONTRAST, contrastRatio, mix,
   type BrandKit, type CheckItem, type Design, type MeasuredNode, type Page, type PageMeasurement,
 } from '@vb/schema';
 
@@ -73,6 +73,30 @@ export function checkMargins(m: PageMeasurement, _brand?: BrandKit): CheckItem[]
     if (n.kind === 'image' && fullBleed(n, m)) continue;
     const w = worstEdge(n.box, MARGIN, MARGIN, (m.w || CANVAS.w) - MARGIN, (m.h || CANVAS.h) - MARGIN);
     if (w) items.push(item(m, n, 'margin', `${nameOf(n)} is ${px(w.by)}px past the ${w.edge} margin`, { px: px(w.by) }));
+  }
+  return items;
+}
+
+/** Ids of the code-drawn footer (the root's child named "Footer") and everything inside it. */
+function footerSubtree(m: PageMeasurement): Set<string> {
+  const root = m.nodes.find(isRoot);
+  const out = new Set(m.nodes.filter((n) => n.name === FOOTER_NAME && root && n.parentId === root.id).map((n) => n.id));
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const n of m.nodes) if (n.parentId && out.has(n.parentId) && !out.has(n.id)) { out.add(n.id); grew = true; }
+  }
+  return out;
+}
+
+/** Nothing but the footer is drawn in the footer zone (y 1206–1286). Decoration and full-bleed pictures may pass through it. */
+export function checkFooterClear(m: PageMeasurement): CheckItem[] {
+  const footer = footerSubtree(m);
+  const items: CheckItem[] = [];
+  for (const n of m.nodes) {
+    if (isRoot(n) || n.decoration || footer.has(n.id) || (!n.name && n.kind !== 'text')) continue;
+    if (n.kind === 'image' && fullBleed(n, m)) continue;
+    const into = Math.min(n.box.y + n.box.h, FOOTER_ZONE.bottom) - Math.max(n.box.y, FOOTER_ZONE.top);
+    if (px(into) >= 1 && n.box.h > 0) items.push(item(m, n, 'footerClear', `${nameOf(n)} reaches ${px(into)}px into the footer zone (y ${FOOTER_ZONE.top}–${FOOTER_ZONE.bottom})`, { px: px(into) }));
   }
   return items;
 }
@@ -151,6 +175,7 @@ export function runLayoutChecks(design: Design, pageId: string, m: PageMeasureme
     ...checkMargins(m, brand),
     ...checkTextSize(m, brand),
     ...checkOverlap(m),
+    ...checkFooterClear(m),
     ...(page ? checkContrastEstimate(m, design, page) : []),
   ];
 }

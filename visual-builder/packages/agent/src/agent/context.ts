@@ -6,7 +6,7 @@ import { outlineDesign } from '../tools/outline.ts';
 import type { EventSink } from '../tools/types.ts';
 
 export type AgentInput = {
-  projectId: string; runId: string; message: string; format: 'single' | 'carousel';
+  projectId: string; runId: string; message: string; format: 'single' | 'carousel'; platform?: string;
   /** Already checked to exist in the design (chat shortcuts handle a stale one). */
   selection: { nodeId: string; itemId?: string } | null;
   /** The last 6 chat messages. */

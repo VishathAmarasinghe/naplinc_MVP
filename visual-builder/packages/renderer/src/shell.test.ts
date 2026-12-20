@@ -8,8 +8,9 @@ describe('document shell', () => {
     expect(css).toContain("url('/files/fonts/outfit/outfit-latin-700-normal.woff2')");
     expect(css).toContain("url('/files/fonts/jetbrains-mono/jetbrains-mono-latin-400-normal.woff2')");
     expect(css).toContain('font-display:block');
-    // Outfit appears in heading (600,700) and body (400,500): four faces, none repeated.
-    expect(css.match(/font-family:'Outfit'/g)).toHaveLength(4);
+    // Outfit appears in heading (600,700,800: the v3 headline weight) and body (400,500): five faces, none repeated.
+    expect(css.match(/font-family:'Outfit'/g)).toHaveLength(5);
+    expect(css).toContain("url('/files/fonts/outfit/outfit-latin-800-normal.woff2')");
     expect(css.match(/font-family:'JetBrains Mono'/g)).toHaveLength(2);
   });
 

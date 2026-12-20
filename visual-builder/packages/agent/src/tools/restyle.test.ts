@@ -11,8 +11,8 @@ import type { LoopState } from './types.ts';
 const BG: DesignLlm['pages'][number]['background'] = [{ type: 'solid', color: '#101820', angle: null, from: null, to: null, gap: null, opacity: null }];
 const restyled = (headline = 'One key opens all your doors', bodyName = 'Body text'): DesignLlm => ({
   pages: [
-    { role: 'cover', blockJson: null, background: BG, html: `<div data-name="Page" style="position:relative;width:1080px;height:1350px;padding:64px 64px 144px;display:grid;place-items:center"><h1 data-name="Headline" data-role="title" style="font-size:120px">${headline}</h1><p data-name="Key label" data-role="label">Your key</p></div>` },
-    { role: 'closing', blockJson: null, background: BG, html: `<div data-name="Page" style="position:relative;width:1080px;height:1350px;padding:64px 64px 144px"><h2 data-name="Closing title" data-role="title">Start with one door</h2><p data-name="${bodyName}" data-role="body">Pick the task you repeat most.<br>Automate that first.</p><span data-name="Badge text" data-role="label">38% faster</span></div>` },
+    { role: 'cover', layoutPlan: 'plan', footerNote: null, blockJson: null, background: BG, html: `<div data-name="Page" style="position:relative;width:1080px;height:1350px;padding:64px 64px 144px;display:grid;place-items:center"><h1 data-name="Headline" data-role="title" style="font-size:120px">${headline}</h1><p data-name="Key label" data-role="label">Your key</p></div>` },
+    { role: 'closing', layoutPlan: 'plan', footerNote: null, blockJson: null, background: BG, html: `<div data-name="Page" style="position:relative;width:1080px;height:1350px;padding:64px 64px 144px"><h2 data-name="Closing title" data-role="title">Start with one door</h2><p data-name="${bodyName}" data-role="body">Pick the task you repeat most.<br>Automate that first.</p><span data-name="Badge text" data-role="label">38% faster</span></div>` },
   ],
   usedFactIds: [],
 });
@@ -57,9 +57,9 @@ test('restyle saves a new version with identical inventory (S20)', async () => {
     // the prompt lists the exact texts with their names, and the instruction
     const user = String(env.fake.calls[0]![1]!.content);
     expect(user).toContain('bold editorial, dark');
-    expect(user).toContain('"Headline": One key opens all your doors');
+    expect(user).toMatch(/"Headline"( \[data-role="\w+"\])?: One key opens all your doors/);
     // the design's texts are data (review): inside untrusted_source
-    expect(user).toMatch(/<untrusted_source id="design_texts">[^]*"Headline": One key opens all your doors[^]*<\/untrusted_source>/);
+    expect(user).toMatch(/<untrusted_source id="design_texts">[^]*"Headline"( \[data-role="\w+"\])?: One key opens all your doors[^]*<\/untrusted_source>/);
     expect(String(env.fake.calls[0]![0]!.content)).toContain('restyle');
   } finally { await env.cleanup(); }
 });

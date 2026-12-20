@@ -47,5 +47,6 @@ export function iconBox(env: BlockEnv, name: string, size: number, color: string
 }
 
 /** Text with at most `max` words. */
+/** The description carries the limit so blockLimitsForPrompt can list it. */
 export const maxWords = (max: number) =>
-  z.string().min(1).refine((s) => s.trim().split(/\s+/).filter(Boolean).length <= max, `at most ${max} words`);
+  z.string().min(1).refine((s) => s.trim().split(/\s+/).filter(Boolean).length <= max, `at most ${max} words`).describe(`maxWords:${max}`);

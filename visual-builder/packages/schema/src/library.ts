@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ARCHETYPES } from './constants.ts';
 
 const Area = z.tuple([z.number(), z.number(), z.number(), z.number()]);
 
@@ -12,6 +13,9 @@ export const LibraryItemSchema = z.object({
   html: z.string().optional(),             // own designs only
   tags: z.object({ goodFor: z.array(z.string()), style: z.array(z.string()) }).strict(),
   ideas: z.array(z.string()),
+  archetype: z.enum([...ARCHETYPES, 'other']).optional(),
+  /** Craft notes passed to the designer with the reference. */
+  whyItWorks: z.array(z.string()).optional(),
   layout: z.object({
     zones: z.array(z.object({ role: z.string(), area: Area, emphasis: z.string().optional() }).strict()),
     density: z.enum(['low', 'medium', 'high']),

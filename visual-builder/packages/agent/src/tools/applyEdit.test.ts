@@ -48,7 +48,7 @@ test('apply_edit that makes a title overflow lists it under New layout errors; a
   const env = await testEnv();
   try {
     const s = await state(env);
-    const out = await applyEditTool.run({ summary: 'huge', ops: [{ op: 'set', id: 'n2', path: 'style.font-size', valueJson: '"400px"' }] }, s);
+    const out = await applyEditTool.run({ summary: 'wide', ops: [{ op: 'set', id: 'n2', path: 'style.width', valueJson: '"1400px"' }] }, s);
     expect(out.text).toMatch(/New layout errors:\n- <untrusted_source id="checks">.*overflow/s);
 
     const out2 = await applyEditTool.run({ summary: 'colour', ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] }, s);
@@ -59,6 +59,42 @@ test('apply_edit that makes a title overflow lists it under New layout errors; a
       const out3 = await applyEditTool.run({ summary: 'colour', ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] }, s2);
       expect(out3.text).not.toContain('New layout errors');
     } finally { await env2.cleanup(); }
+  } finally { await env.cleanup(); }
+}, 60000);
+
+test('apply_edit undoes a whole call that pushes parts into the footer zone, and says why (SYSTEM-CHANGES §5)', async () => {
+  const env = await testEnv();
+  try {
+    const s = await state(env);
+    const out = await applyEditTool.run({ summary: 'huge', ops: [{ op: 'set', id: 'n2', path: 'style.font-size', valueJson: '"400px"' }] }, s);
+    expect(out.text).toContain('Rejected, nothing from this call was applied: footer is managed by code; set footerNote instead');
+    expect(out.text).toMatch(/footer zone \(y 1206–1286\)/);
+    expect(s.draft.changed).toBe(false);
+  } finally { await env.cleanup(); }
+}, 60000);
+
+test('apply_edit refuses ops on the footer and sets a page footerNote instead', async () => {
+  const env = await testEnv({
+    design: sampleDesign((d) => {
+      d.pages[0]!.root.children!.push({ id: 'n80', tag: 'div', name: 'Footer', role: 'group', style: { position: 'absolute', left: '64px', right: '64px', bottom: '64px', display: 'flex' }, children: [{ id: 'n81', tag: 'p', role: 'brand', name: 'Brand', style: { 'font-size': '22px' }, runs: [{ text: 'Your brand' }] }] });
+      d.nextId = 82;
+    }),
+  });
+  try {
+    const s = await state(env);
+    const out = await applyEditTool.run({
+      summary: 'footer', ops: [
+        { op: 'setRuns', id: 'n81', runs: [{ text: 'Mine', mark: null, bold: null, italic: null }] },
+        { op: 'delete', id: 'n80' },
+        { op: 'move', id: 'n9', parentId: 'n80', afterId: null },
+        { op: 'set', id: 'p1', path: 'footerNote', valueJson: '"Save this for later"' },
+      ],
+    }, s);
+    expect(out.text.match(/footer is managed by code; set footerNote instead/g)).toHaveLength(3);
+    expect(out.text).toContain('Set the footer note of');
+    expect(s.draft.design.pages[0]!.footerNote).toBe('Save this for later');
+    const bad = await applyEditTool.run({ summary: 'x', ops: [{ op: 'set', id: 'p1', path: 'background', valueJson: '"x"' }] }, s);
+    expect(bad.text).toContain('the only path to set on a page is footerNote');
   } finally { await env.cleanup(); }
 }, 60000);
 
