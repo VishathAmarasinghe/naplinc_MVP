@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { checkContrastEstimate, checkFooterClear, checkMargins, checkOverflow, checkOverlap, checkTextSize, runLayoutChecks } from './layout.ts';
+import { checkContrastEstimate, checkFooterClear, checkMargins, checkOverflow, checkOverlap, checkTextSize, pageColor, runLayoutChecks } from './layout.ts';
 import { brand, node, page, sample } from './testkit.ts';
 
 describe('overflow', () => {
@@ -101,6 +101,12 @@ describe('overlap', () => {
 });
 
 describe('contrast estimate', () => {
+  test('a page with no background is drawn white, so light text on it is an error (live run 2026-12-20)', () => {
+    const d = sample();
+    d.pages[0]!.background = [];
+    expect(pageColor(d, d.pages[0]!)).toBe('#FFFFFF');
+  });
+
   test('#777777 on #FFFFFF -> contrast 4.48:1 error, estimated true', () => {
     const d = sample();
     const items = checkContrastEstimate(page([node('n2', { name: 'Note', color: '#777777', bgColor: '#FFFFFF' })]), d, d.pages[0]!);

@@ -6,6 +6,18 @@ import { makePng } from './png.ts';
 export const WORKSPACE = '.tmp-e2e-workspace';
 export const frame = (page: Page) => page.frameLocator('[data-testid="canvas-frame"]');
 
+/** The sample design without its layout problems: the review gate fails on errors of any age, so a passing review needs it. */
+export function cleanSample(): unknown {
+  const d = structuredClone(sample) as unknown as { pages: { root: { style: Record<string, string>; children: { id: string; move?: unknown }[] } }[]; claims: { nodeId: string }[] };
+  const [cover, closing] = [d.pages[0]!.root, d.pages[1]!.root];
+  delete cover.children.find((c) => c.id === 'n5')!.move;
+  cover.style.gap = '24px';
+  closing.children = closing.children.filter((c) => c.id !== 'n14' && c.id !== 'n15');
+  closing.style.gap = '64px';
+  d.claims = d.claims.filter((c) => c.nodeId !== 'n17');
+  return d;
+}
+
 /** A project holding the sample design (or another), with the photo a1 seeded the way an upload would store it. */
 export async function seedProject(request: APIRequestContext, name: string, design: unknown = sample) {
   const res = await request.post('/api/projects', { data: { name, format: 'carousel', design } });

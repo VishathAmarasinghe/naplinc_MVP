@@ -87,6 +87,8 @@ export const DesignDraftSchema = z.object({
     /** The model's zone plan with its height arithmetic; kept for fix rounds and the trace, not part of the design JSON. */
     layoutPlan: z.string().max(LAYOUT_PLAN_MAX_CHARS).optional(),
     footerNote: z.string().min(1).max(FOOTER_NOTE_MAX_CHARS).optional(),
+    /** With a block: the headline code draws above it; the block then fills the rest of the page (the fallback). */
+    headline: z.object({ text: z.string().min(1), factIds: z.array(z.string()) }).strict().optional(),
   }).strict()),
   usedFactIds: z.array(z.string()),
   round: z.number().int().min(0),
@@ -120,6 +122,12 @@ export const CheckItemSchema = z.object({
 }).strict();
 export type CheckItem = z.infer<typeof CheckItemSchema>;
 
+/**
+ * A problem's id across measurements: its kind, page and part. `fill` is about the page's end, whichever part happens to
+ * be lowest, so it carries no part. A fix is confirmed when the id is gone from a fresh check.
+ */
+export const checkId = (c: Pick<CheckItem, 'check' | 'pageId' | 'nodeId'>): string => (c.check === 'fill' ? `fill:${c.pageId}` : `${c.check}:${c.pageId}:${c.nodeId}`);
+
 const Score = z.number().int().min(1).max(5);
 export const VisualReviewSchema = z.object({
   scores: z.object({ hierarchy: Score, balance: Score, readability: Score, onBrief: Score }).strict(),
@@ -148,3 +156,27 @@ export const ClaimCheckResultSchema = z.object({
   mustIncludeMissing: z.array(z.string()),
 }).strict();
 export type ClaimCheckResult = z.infer<typeof ClaimCheckResultSchema>;
+export type ClaimVerdict = z.infer<typeof ClaimVerdictSchema>;
+
+/**
+ * One text of the saved claim report. `by`: code decided it (numbers), the model did, or nobody (the model gave no
+ * answer: it counts as unsupported until it is checked again or accepted).
+ */
+export const ClaimReportTextSchema = z.object({
+  partId: z.string().min(1), pageId: z.string(), name: z.string(), text: z.string(), role: z.string().optional(), factIds: z.array(z.string()),
+  verdict: ClaimVerdictSchema, reason: z.string(), suggestion: z.string().optional(), by: z.enum(['code', 'model', 'none']), accepted: z.boolean(),
+}).strict();
+export type ClaimReportText = z.infer<typeof ClaimReportTextSchema>;
+
+/** checks/claims.json: the words of one design version, checked before export (SYSTEM-CHANGES §7). */
+export const ClaimReportSchema = z.object({
+  version: z.number().int(), at: z.string(),
+  /** Fingerprint of the facts, items and terms it was checked against: other ones mean every text is checked again. */
+  basis: z.string(),
+  texts: z.array(ClaimReportTextSchema), missingItems: z.array(z.string()), mustIncludeMissing: z.array(z.string()),
+}).strict();
+export type ClaimReport = z.infer<typeof ClaimReportSchema>;
+
+/** Texts that block the export: overstated or unsupported, and not accepted by the user. */
+export const openClaims = (r: Pick<ClaimReport, 'texts'>): ClaimReportText[] =>
+  r.texts.filter((t) => (t.verdict === 'overstated' || t.verdict === 'unsupported') && !t.accepted);

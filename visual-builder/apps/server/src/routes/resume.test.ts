@@ -60,13 +60,21 @@ test('active run endpoint returns the interrupt payload after restart; resume an
     expect(cards.run.interrupt.data.concepts.map((c) => c.id)).toEqual(['c1', 'c2', 'c3']);
     const thumb = await app.request(cards.run.interrupt.data.concepts[0]!.thumbnail);
     expect(thumb.status).toBe(200);
-    const preview = await (await app.request(`/api/projects/${first.projectId}/concepts/c2`)).json() as { concept: { id: string }; design: { pages: unknown[] }; checks: { passed: boolean } };
+    const preview = await (await app.request(`/api/projects/${first.projectId}/concepts/c2`)).json() as { concept: { id: string }; design: { pages: unknown[] }; designHash: string; checks: { passed: boolean } };
     expect(preview.concept.id).toBe('c2');
     expect(preview.design.pages).toHaveLength(1);
     expect(preview.checks.passed).toBe(true);
     expect((await app.request(`/api/projects/${first.projectId}/concepts/c9`)).status).toBe(404);
 
-    const done = parseSse(await (await app.request(`/api/runs/${runId}/resume`, { method: 'POST', headers: json, body: JSON.stringify({ kind: 'pick_concept', action: 'pick', conceptId: 'c2' }) })).text());
+    // "Use this" saves the design that was previewed or nothing (SYSTEM-CHANGES §10).
+    const pick = (conceptId: string, hash: string) => app.request(`/api/runs/${runId}/resume`, { method: 'POST', headers: json, body: JSON.stringify({ kind: 'pick_concept', action: 'pick', conceptId, designHash: hash }) });
+    expect(preview.designHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(cards.run.interrupt.data.concepts[1]!.thumbnail).toContain(`?v=${preview.designHash.slice(0, 12)}`);
+    const other = await pick('c2', 'f'.repeat(64));
+    expect(other.status).toBe(409);
+    expect(await other.json()).toEqual({ error: 'concept_changed', conceptId: 'c2' });
+
+    const done = parseSse(await (await pick('c2', preview.designHash)).text());
     expect(done.find((e) => e.type === 'ops_applied')).toBeTruthy();
     expect(done.at(-1)).toMatchObject({ type: 'run_status', runId, status: 'done' });
     expect(await (await app.request(`/api/projects/${first.projectId}/runs/active`)).json()).toEqual({ run: null });

@@ -37,24 +37,45 @@ describe('autoFit', () => {
     expect(r).toEqual({ result: 'fixed', ops: [{ op: 'set', id: 'n2', path: 'style.font-size', value: '56px' }] });
   });
 
-  test('autoFit shrinks the longest text first and stops at 22px with split-needed', async () => {
+  test('goes down the type scale one step at a time to 22px; when that does not clear the problem nothing is changed', async () => {
     const seen: string[] = [];
     const measure = async (d: Design) => {
       seen.push(`${sizeOf(d, 'n2')}/${sizeOf(d, 'n4')}`);
       return measureWith(50)(d);
     };
     const r = await autoFit({ design: fakeDesign(), pageId: 'p1', brand, measure });
-    expect(r.result).toBe('split-needed');
-    expect(r.ops).toEqual([
-      { op: 'set', id: 'n2', path: 'style.font-size', value: '22px' },
-      { op: 'set', id: 'n4', path: 'style.font-size', value: '22px' },
-    ]);
-    // n2 goes first, a type-scale step and then 2px steps; n4 only once n2 is at 22.
-    expect(seen.slice(0, 4)).toEqual(['72/28', '56/28', '54/28', '52/28']);
-    expect(seen.indexOf('22/28')).toBeLessThan(seen.indexOf('22/22'));
+    expect(r).toEqual({ result: 'split-needed', ops: [] });
+    // The cut-off headline alone first; then, from the saved sizes again, the whole page.
+    expect(seen.slice(0, 7)).toEqual(['72/28', '56/28', '44/28', '34/28', '28/28', '22/28', '56/28']);
+    expect(seen.at(-1)).toBe('22/22');
   });
 
-  test('a part pushed past the bottom edge shrinks the longest text on the page, not the part itself', async () => {
+  /** A long headline that fits, and a short caption cut off in a 40px box: the case where the headline was shrunk for nothing. */
+  const captionCut = async (d: Design) => {
+    const h2 = sizeOf(d, 'n2'), h4 = sizeOf(d, 'n4');
+    return page([
+      node('n2', { name: 'Headline', fontSizePx: h2, minFontSizePx: h2, textLength: 120 }),
+      node('n4', { name: 'Caption', fontSizePx: h4, minFontSizePx: h4, textLength: 40, clipped: { x: 0, y: Math.max(0, 2 * h4 * 1.2 - 54) } }),
+    ]);
+  };
+
+  test('shrinks the text the warning names, not the longest text on the page, and only its size', async () => {
+    const r = await autoFit({ design: fakeDesign(), pageId: 'p1', brand, measure: captionCut, target: 'overflow:p1:n4' });
+    expect(r).toEqual({ result: 'fixed', ops: [{ op: 'set', id: 'n4', path: 'style.font-size', value: '22px' }] });
+  });
+
+  test('with two problems, the one clicked is the one worked on and re-checked', async () => {
+    const both = async (d: Design) => {
+      const m = await captionCut(d);
+      m.nodes.find((n) => n.id === 'n2')!.clipped = { x: 0, y: 500 };
+      return m;
+    };
+    const r = await autoFit({ design: fakeDesign(), pageId: 'p1', brand, measure: both, target: 'overflow:p1:n4' });
+    expect(r).toEqual({ result: 'fixed', ops: [{ op: 'set', id: 'n4', path: 'style.font-size', value: '22px' }] });
+    expect(await autoFit({ design: fakeDesign(), pageId: 'p1', brand, measure: both, target: 'overflow:p1:n99' })).toEqual({ ops: [], result: 'not-overflow' });
+  });
+
+  test('a part pushed past the bottom edge: its own text cannot clear it, so the longest text on the page shrinks and its own size is kept', async () => {
     // n4 (short body) is pushed off the page by the long headline n2 above it.
     const measure = async (d: Design) => {
       const h2 = sizeOf(d, 'n2'), h4 = sizeOf(d, 'n4');
@@ -64,9 +85,9 @@ describe('autoFit', () => {
         node('n4', { name: 'Body', fontSizePx: h4, minFontSizePx: h4, textLength: 40, box: { x: 64, y: bottom - 6 * h4 * 1.2, w: 952, h: 6 * h4 * 1.2 } }),
       ]);
     };
-    // bottom = 64 + 4.8·h + 1021.6: 1431.2 at 72px, 1354.4 at 56px, … on the page at 40px, clear of the footer zone (y 1206) at 24px (1200.8)
+    // bottom = 64 + 4.8·h + 1021.6: 1431.2 at 72px, 1354.4 at 56px, … clear of the footer zone (y 1206) at 22px (1191.2); n4 at 22px alone leaves 1387.9
     const r = await autoFit({ design: fakeDesign(), pageId: 'p1', brand, measure });
-    expect(r).toEqual({ result: 'fixed', ops: [{ op: 'set', id: 'n2', path: 'style.font-size', value: '24px' }] });
+    expect(r).toEqual({ result: 'fixed', ops: [{ op: 'set', id: 'n2', path: 'style.font-size', value: '22px' }] });
   });
 
   test('text in the footer zone (below y 1206, above the margin) is too much content too', async () => {
@@ -97,8 +118,8 @@ describe('autoFit', () => {
     expect(fitIssues(m).map((i) => i.message)).toEqual(['Note text is cut off by 30px']);
   });
 
-  test('maxSteps stops it early with what it managed', async () => {
+  test('maxSteps stops it early, and a page left unfixed is not changed', async () => {
     const r = await autoFit({ design: fakeDesign(), pageId: 'p1', brand, measure: measureWith(50), maxSteps: 2 });
-    expect(r).toEqual({ result: 'split-needed', ops: [{ op: 'set', id: 'n2', path: 'style.font-size', value: '54px' }] });
+    expect(r).toEqual({ result: 'split-needed', ops: [] });
   });
 });

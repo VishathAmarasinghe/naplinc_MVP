@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { getBlock, validateBlockData } from '@vb/blocks';
 import { libraryPayload } from '@vb/library';
 import {
@@ -86,12 +87,20 @@ export function blocksForPrompt(): string {
   }).join('\n');
 }
 
-/** List items the model left without an id get i1, i2 … (ids are bookkeeping, not design). Invalid JSON is returned as is. */
+/**
+ * List items the model left without an id get i1, i2 … (ids are bookkeeping, not design), and a field that may be null and
+ * was left out is null. Invalid JSON is returned as is.
+ */
 export function normaliseBlockJson(json: string): string {
   let o: Partial<BlockJson> | null;
   try { o = JSON.parse(json) as Partial<BlockJson>; } catch { return json; }
   if (!o || typeof o !== 'object' || !(BLOCK_NAMES as readonly string[]).includes(String(o.block)) || !o.data || typeof o.data !== 'object') return json;
-  const lists = Object.keys(getBlock(o.block as BlockName).lists);
+  const def = getBlock(o.block as BlockName);
+  if (def.schema instanceof z.ZodObject) {
+    const data = o.data as Record<string, unknown>;
+    for (const [k, field] of Object.entries(def.schema.shape as Record<string, z.ZodTypeAny>)) if (data[k] === undefined && field.isNullable()) data[k] = null;
+  }
+  const lists = Object.keys(def.lists);
   const at = (path: string) => path.split('.').reduce<unknown>((v, k) => (v && typeof v === 'object' ? (v as Record<string, unknown>)[k] : undefined), o!.data);
   const items = lists.flatMap((path) => { const v = at(path); return Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') as Record<string, unknown>[] : []; });
   const used = new Set(items.map((x) => x['id']).filter((x): x is string => typeof x === 'string' && x !== ''));
@@ -151,6 +160,10 @@ function colour(v: string | null): string | null {
   return null;
 }
 
+/**
+ * The model's background layers, without the ones it filled with nonsense. A page always gets a base colour: without one
+ * it is drawn on white, and the theme's light text disappears (live run 2026-12-20, a carousel's last page).
+ */
 export function toBackground(layers: BackgroundLayerLlm[]): BackgroundLayer[] {
   const out: BackgroundLayer[] = [];
   for (const l of layers) {
@@ -161,7 +174,7 @@ export function toBackground(layers: BackgroundLayerLlm[]): BackgroundLayer[] {
     const r = BackgroundLayerSchema.safeParse(candidate);
     if (r.success) out.push(r.data);
   }
-  return out;
+  return out.some((l) => l.type === 'solid' || l.type === 'gradient' || l.type === 'image') ? out : [{ type: 'solid', color: '$bg' }, ...out];
 }
 
 export function toBlockNode(json: string): BlockNode {
@@ -198,7 +211,7 @@ export function layoutPlanText(pages: DesignDraft['pages']): string {
 }
 
 export function draftHtml(pages: DesignDraft['pages']): string {
-  return pages.map((p) => p.html ?? `<div data-block='${JSON.stringify(p.block ? { block: p.block.block, design: p.block.design, data: p.block.data } : {}).replace(/'/g, '&#39;')}'></div>`).join(PAGE_SEPARATOR);
+  return pages.map((p) => p.html ?? `${p.headline ? `<h1 data-role="headline">${p.headline.text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</h1>` : ''}<div data-block='${JSON.stringify(p.block ? { block: p.block.block, design: p.block.design, data: p.block.data } : {}).replace(/'/g, '&#39;')}'></div>`).join(PAGE_SEPARATOR);
 }
 
 /** The brief, every field, for the design prompts. Items come from the user's input, so they are data. */

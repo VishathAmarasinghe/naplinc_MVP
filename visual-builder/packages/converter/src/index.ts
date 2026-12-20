@@ -6,4 +6,5 @@ export { prefixDefsIds } from './defsIds.ts';
 export { ensureFooter, sourceLabel } from './footer.ts';
 export { hydrateBaseline } from './baseline.ts';
 export { roundTrip, type Diff } from './roundTrip.ts';
+export { headlineOf } from './headlineOf.ts';
 export { draftToDesign, type DraftToDesignArgs, type ConvertedDesign } from './draftToDesign.ts';

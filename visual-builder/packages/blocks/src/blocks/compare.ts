@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { css, esc, fieldAttr, itemAttr, itemId, list, pct, style, text } from '../common.ts';
+import { css, esc, fieldAttr, itemAttr, itemId, list, pct, style, text, whenFill } from '../common.ts';
 import type { BlockDef } from '../types.ts';
 
 const item = z.object({ id: itemId, label: text(30), value: z.number().min(0) }).strict();
@@ -26,9 +26,9 @@ export const compare: BlockDef<Data> = {
       return `<div${itemAttr(it.id)}${style('display:flex;flex-direction:column;gap:8px')}>`
         + `<div${style('display:flex;justify-content:space-between;gap:16px', `font-size:${size}px`)}>`
         + `<span${fieldAttr(`items.${i}.label`)}>${esc(it.label)}</span><span${style('font-weight:700')}>${esc(String(it.value))}${esc(data.unit)}</span></div>`
-        + `<div${style('height:28px;border-radius:14px;background:color-mix(in srgb, var(--ink-muted) 20%, transparent)')}>`
+        + `<div${style(`height:${whenFill(env, '64px', '28px')};border-radius:14px;background:color-mix(in srgb, var(--ink-muted) 20%, transparent)`)}>`
         + `<div${style(`width:${pct(it.value, max)}%`, 'height:100%;border-radius:14px', `background:${color}`)}></div></div></div>`;
     }).join('');
-    return `<div${style('display:flex;flex-direction:column;gap:28px;width:100%')}>${rows}</div>`;
+    return `<div${style('display:flex;flex-direction:column;gap:28px;width:100%', whenFill(env, `flex:1;justify-content:space-around;padding:40px;background:var(--panel);border-radius:${env.brand.radius.medium}px`))}>${rows}</div>`;
   },
 };

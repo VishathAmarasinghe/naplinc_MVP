@@ -1,7 +1,7 @@
 import { afterAll, expect, test } from 'vitest';
 import { applyBatch } from '@vb/store';
 import type { RunEvent } from '@vb/schema';
-import { closeSharedMeasurer, sampleDesign, testEnv, type TestEnv } from '../../test/helpers.ts';
+import { cleanDesign, closeSharedMeasurer, nodeById, sampleDesign, testEnv, type TestEnv } from '../../test/helpers.ts';
 import { FakeToolTurn, type FakeResponse } from '../models/fake.ts';
 import { readChat } from './chatLog.ts';
 import { handleChatMessage } from './handleMessage.ts';
@@ -63,3 +63,31 @@ test('ModelUnavailableError becomes an error event with the friendly message, th
   expect(kinds(events).at(-1)).toBe('done');
   expect((await env.rt.store.listVersions(env.projectId)).length).toBe(1);
 }), 30000);
+
+test('a problem picked in the app reaches the agent by id and name, with a fresh check; the gate holds the reply to it', () => withEnv([
+  new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Accent', ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] } }]),
+  'Moved the key back.',
+  { scores: { hierarchy: 4, focus: 4, balance: 4, typography: 4, spacing: 4, polish: 4 }, findings: [], summary: 'Fine.' },
+  'Moved the key back.',
+], async (env) => {
+  const events: RunEvent[] = [];
+  await handleChatMessage(env.rt, { projectId: env.projectId, message: 'Fix this', problems: ['margin:p1:n5'], selection: null, format: 'carousel', runId: 'r1' }, { emit: (e) => events.push(e) });
+  const asked = String(env.fake.calls[0]!.at(-1)!.content);
+  expect(asked).toContain('p1: n5 · Key · margin error: Key is 40px past the left margin · 40px');
+  expect(asked).toMatch(/Last check: <untrusted_source id="checks">\d+ errors, \d+ warnings\./);
+  expect(replyOf(events)).toBe('Moved the key back.\n\nNot fixed yet:\n- p1: Key is 40px past the left margin');
+}, cleanDesign((d) => { Object.assign(nodeById(d, 'n5'), { move: { x: -40, y: 0 } }); })), 30000);
+
+const retitle = (text: string) => new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'New title', ops: [{ op: 'setRuns', id: 'n2', runs: [{ text, mark: null, bold: null, italic: null }] }] } }]);
+test('an edit that changes words is checked against the facts and the reply says what to look at; a recolour is not', () => withEnv([
+  retitle('90% of leaks start here'), 'Changed the title.',
+  { texts: [], missingItems: [], mustIncludeMissing: [] },
+  new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Accent', ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] } }]), 'Recoloured it.',
+], async (env) => {
+  const worded = await send(env, 'Say 90% of leaks start here');
+  expect(worded.filter((e) => e.type === 'step_done').map((e) => (e as { node: string }).node)).toContain('claim_check');
+  expect(replyOf(worded)).toMatch(/^Changed the title\.\n\nBefore you export, edit or accept [^\n]*:\n- "90% of leaks start here": 90% has no approved fact behind it/);
+  const recoloured = await send(env, 'Make it orange');
+  expect(replyOf(recoloured)).toBe('Recoloured it.');
+  expect(recoloured.some((e) => e.type === 'step_started' && e.node === 'claim_check')).toBe(false);
+}, cleanDesign()), 30000);

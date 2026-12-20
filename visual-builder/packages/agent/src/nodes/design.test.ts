@@ -1,7 +1,7 @@
 import { afterAll, expect, test } from 'vitest';
 import { closeSharedMeasurer, testEnv } from '../../test/helpers.ts';
 import { baseState, branchOf, designLlm, PAGE_HTML, sampleBrief, sampleConcept, sampleFacts } from '../../test/graphState.ts';
-import { designNode } from './design.ts';
+import { blockJsonProblem, designNode, normaliseBlockJson, toBackground } from './design.ts';
 
 afterAll(closeSharedMeasurer);
 
@@ -117,4 +117,20 @@ test('a page with html and stray prose in blockJson (not a JSON object) uses the
     expect(out.draft.pages[0]).toMatchObject({ html: PAGE_HTML });
     expect(out.draft.pages[0]!.block).toBeUndefined();
   } finally { await env.cleanup(); }
+});
+
+test('a page whose background is missing or nonsense gets the theme background, never white (live run 2026-12-20)', () => {
+  const layer = { type: 'solid' as const, color: ':null', angle: null, from: null, to: null, gap: null, opacity: null };
+  const bg = { type: 'solid', color: '$bg' };
+  expect(toBackground([])).toEqual([bg]);
+  expect(toBackground([layer])).toEqual([bg]);
+  expect(toBackground([{ ...layer, type: 'dots', color: '$accent', gap: 24, opacity: 0.2 }])).toEqual([bg, expect.objectContaining({ type: 'dots' })]);
+  expect(toBackground([{ ...layer, color: '$panel' }])).toEqual([{ type: 'solid', color: '$panel' }]);
+});
+
+test('a block field that may be null and was left out is null, not a reason to fail (live run 2026-12-20)', () => {
+  const json = normaliseBlockJson(JSON.stringify({ block: 'bigStat', design: 'plain', data: { value: 'A WEEK', label: 'saved per new hire' } }));
+  expect(JSON.parse(json).data.icon).toBeNull();
+  expect(blockJsonProblem(json)).toBeNull();
+  expect(blockJsonProblem(normaliseBlockJson(JSON.stringify({ block: 'bigStat', design: 'plain', data: { value: 'A WEEK' } })))).toMatch(/label/);
 });

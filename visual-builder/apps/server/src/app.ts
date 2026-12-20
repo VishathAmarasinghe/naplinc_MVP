@@ -10,6 +10,7 @@ import { assetRoutes } from './routes/assets.ts';
 import { brandRoutes } from './routes/brand.ts';
 import { chatRoutes } from './routes/chat.ts';
 import { checkRoutes } from './routes/check.ts';
+import { exportRoutes } from './routes/export.ts';
 import { fileRoutes } from './routes/files.ts';
 import { iconRoutes } from './routes/icons.ts';
 import { projectRoutes } from './routes/projects.ts';
@@ -32,6 +33,7 @@ export function createApp(input: AppDeps): Hono {
     // One registry: a chat message and a resume never run at once in the same project.
     const registry = createRunRegistry();
     app.route('/api/projects', checkRoutes(deps.runtime));
+    app.route('/api/projects', exportRoutes(deps.runtime));
     app.route('/api', chatRoutes(deps.runtime, registry));
     app.route('/api', runActionRoutes(deps.runtime, registry));
   }

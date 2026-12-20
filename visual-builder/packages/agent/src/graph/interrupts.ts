@@ -1,7 +1,8 @@
 import { interrupt } from '@langchain/langgraph';
 import { parseNumbers, sameNumber } from '@vb/checks';
-import type { Brief, Source } from '@vb/schema';
+import type { Brief, Design, Source } from '@vb/schema';
 import type { Runtime } from '../runtime.ts';
+import { designHash } from './designHash.ts';
 import type { GraphUpdate } from './state.ts';
 import { SHOWN_STATUSES, type GraphState } from './types.ts';
 
@@ -10,7 +11,8 @@ export type InterruptKind = 'question' | 'approve_brief' | 'pick_concept';
 export type ResumeValue =
   | { kind: 'question'; answer: string | null }
   | { kind: 'approve_brief'; brief: Pick<Brief, 'audience' | 'coreMessage'>; facts: { id: string; approved: boolean; claim: string }[] }
-  | { kind: 'pick_concept'; action: 'pick'; conceptId: string }
+  /** `designHash`: the fingerprint of the design the user previewed; refused when the concept's design is another one. */
+  | { kind: 'pick_concept'; action: 'pick'; conceptId: string; designHash?: string }
   | { kind: 'pick_concept'; action: 'more' };
 
 /** What interrupt() carries: the kind and the data the UI shows. */
@@ -26,7 +28,13 @@ export class ResumeError extends Error {
 
 const DEFAULT_LABEL: Record<Source['kind'], string> = { notes: 'Your notes', idea: 'Your idea', link: 'Linked page' };
 const sourceLabel = (s: Source) => s.label ?? (s.kind === 'link' ? s.publisher ?? s.title ?? DEFAULT_LABEL.link : DEFAULT_LABEL[s.kind]);
-export const thumbnailUrl = (projectId: string, conceptId: string) => `/files/projects/${projectId}/concepts/${conceptId}/render.png`;
+/**
+ * The concept's screenshot. Concept ids start at c1 again in every run of a project, so the address carries the design's
+ * fingerprint: without it the browser kept showing an earlier run's picture for the same id, and "Use this" looked as if
+ * it saved another concept.
+ */
+export const thumbnailUrl = (projectId: string, conceptId: string, design: Design) =>
+  `/files/projects/${projectId}/concepts/${conceptId}/render.png?v=${designHash(design).slice(0, 12)}`;
 
 export function questionPayload(s: GraphState) {
   return { question: s.brief!.missing!.question, reason: s.brief!.missing!.reason };
@@ -45,7 +53,7 @@ export function pickConceptPayload(s: GraphState) {
       const b = s.branches[c.id];
       return {
         id: c.id, idea: c.idea, strategy: c.strategy, status: b?.status ?? 'running', rounds: b?.rounds ?? 0,
-        thumbnail: b?.design ? thumbnailUrl(s.projectId, c.id) : '', ...(b?.reason ? { reason: b.reason } : {}),
+        thumbnail: b?.design ? thumbnailUrl(s.projectId, c.id, b.design) : '', ...(b?.reason ? { reason: b.reason } : {}),
       };
     }),
   };
@@ -108,5 +116,6 @@ export function validateResume(s: GraphState, waiting: InterruptKind | null, val
   if (value.kind === 'pick_concept' && value.action === 'pick') {
     const b = s.branches[value.conceptId];
     if (!b?.design || b.status === 'failed') throw new ResumeError(400, { error: 'concept_not_ready', conceptId: value.conceptId });
+    if (value.designHash && value.designHash !== designHash(b.design)) throw new ResumeError(409, { error: 'concept_changed', conceptId: value.conceptId });
   }
 }

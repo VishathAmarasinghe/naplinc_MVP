@@ -104,3 +104,18 @@ test('a free part moved off the edge is named, with no Auto-fit or page cut-off 
   await expect(badge).not.toContainText('cut off');
   await expect(badge.getByRole('button', { name: 'Auto-fit' })).toHaveCount(0);
 });
+
+test('"Fix in chat" on a problem sends its check id, so the agent knows which one is meant', async ({ page, request }) => {
+  const name = `Fix in chat ${Date.now()}`;
+  await seedProject(request, name);
+  await open(page, name);
+  const badge = page.getByTestId('check-badge');
+  await expect(badge).toContainText('Key is 40px past the left margin');
+  let body: { message: string; problems?: string[] } | null = null;
+  await page.route('**/api/chat', async (route) => {
+    body = route.request().postDataJSON();
+    await route.fulfill({ status: 200, contentType: 'text/event-stream', body: 'data: {"type":"done"}\n\n' });
+  });
+  await badge.getByRole('button', { name: 'Fix in chat' }).click();
+  await expect.poll(() => body).toMatchObject({ message: 'Fix this problem: Key is 40px past the left margin', problems: ['margin:p1:n5'] });
+});

@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { blockDescriptionsForPrompt, getBlock, validateBlockData } from './registry.ts';
+import { brandToFill } from './common.ts';
 import { PALETTES } from './palettes.ts';
+import { brand, env } from './testkit.ts';
 import { BLOCK_NAMES } from '@vb/schema';
 
 describe('block registry', () => {
@@ -31,4 +33,20 @@ describe('block registry', () => {
     expect(text).toContain('bigStat (designs: iconLeft, plain)');
     expect(text).toContain('compare (designs: bars)');
   });
+});
+
+test('every design of every block grows with the page when it fills, and is unchanged when it does not', () => {
+  for (const name of BLOCK_NAMES) {
+    const def = getBlock(name);
+    for (const design of def.designs) {
+      const [plain, filled] = [def.render(def.sample, design, env()), def.render(def.sample, design, env({ fill: true }))];
+      expect(filled, `${name}/${design}`).toMatch(/^<div style="[^"]*flex:1/);
+      expect(filled, `${name}/${design}`).not.toBe(plain);
+    }
+  }
+});
+
+test('a filling block with few words has text one step up the type scale; a wordy one keeps its sizes', () => {
+  expect(brandToFill(brand, { items: [{ id: 'a', title: 'Test', text: 'Write it first' }] }).typeScale).toMatchObject({ body: brand.typeScale.lead, h3: brand.typeScale.h2 });
+  expect(brandToFill(brand, { text: 'x'.repeat(200) })).toBe(brand);
 });

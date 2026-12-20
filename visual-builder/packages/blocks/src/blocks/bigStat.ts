@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { css, esc, fieldAttr, headingFont, iconBox, style, text } from '../common.ts';
+import { css, esc, fieldAttr, headingFont, iconBox, style, text, whenFill } from '../common.ts';
 import type { BlockDef } from '../types.ts';
 
 const schema = z.object({ value: text(8), label: text(80), icon: z.string().nullable() }).strict();
@@ -24,6 +24,6 @@ export const bigStat: BlockDef<Data> = {
       + `<div${fieldAttr('value')}${style(headingFont(env), `font-size:${scale.hero}px`, 'font-weight:700;line-height:1', `color:${css(color)}`)}>${esc(data.value)}</div>`
       + `<div${fieldAttr('label')}${style(`font-size:${scale.lead}px`, 'line-height:1.25')}>${esc(data.label)}</div></div>`;
     const icon = design === 'iconLeft' && data.icon ? iconBox(env, data.icon, scale.hero, color) : '';
-    return `<div${style('display:flex;align-items:center;gap:32px;width:100%')}>${icon}${numbers}</div>`;
+    return `<div${style('display:flex;align-items:center;gap:32px;width:100%', whenFill(env, `flex:1;padding:56px;background:var(--panel);border-radius:${env.brand.radius.medium}px`))}>${icon}${numbers}</div>`;
   },
 };

@@ -1,4 +1,4 @@
-import type { Asset, BrandKit, Design, OpBatch, OpResult, OpsLogEntry, ProjectMeta, RunEvent } from '@vb/schema';
+import type { Asset, BrandKit, ClaimReport, Design, OpBatch, OpResult, OpsLogEntry, ProjectMeta, RunEvent } from '@vb/schema';
 
 export class ApiError extends Error {
   constructor(readonly status: number, readonly body: unknown) {
@@ -29,6 +29,8 @@ export type MetaAndDesign = { meta: ProjectMeta; design: Design };
 export type VersionInfo = { version: number; at: string; author: 'user' | 'agent'; label?: string };
 export type OpsResponse = OpResult & { design: Design };
 
+export type ExportFile = { pageId: string; name: string; url: string };
+
 export type ChatEntry = { role: 'user' | 'assistant'; text: string; at: string; runId: string };
 /** One model call of a run, as the server's trace.jsonl records it. */
 export type TraceRow = {
@@ -58,9 +60,9 @@ export type RunRecord = { runId: string; projectId: string; status: string; inte
 export type ResumeValue =
   | { kind: 'question'; answer: string | null }
   | { kind: 'approve_brief'; brief: { audience: string; coreMessage: string }; facts: { id: string; approved: boolean; claim: string }[] }
-  | { kind: 'pick_concept'; action: 'pick'; conceptId: string }
+  | { kind: 'pick_concept'; action: 'pick'; conceptId: string; designHash?: string }
   | { kind: 'pick_concept'; action: 'more' };
-export type ConceptPreview = { concept: { id: string; idea: string }; design: Design | null; checks: unknown };
+export type ConceptPreview = { concept: { id: string; idea: string }; design: Design | null; designHash: string | null; checks: unknown };
 
 const p = (id: string) => `/api/projects/${encodeURIComponent(id)}`;
 const run = (id: string, runId: string) => `${p(id)}/runs/${encodeURIComponent(runId)}`;
@@ -94,6 +96,11 @@ export const api = {
   activeRun: (id: string) => request<{ run: RunRecord | null }>('GET', `${p(id)}/runs/active`),
   conceptPreview: (id: string, conceptId: string) => request<ConceptPreview>('GET', `${p(id)}/concepts/${encodeURIComponent(conceptId)}`),
   cancelRun: (runId: string) => request<RunRecord>('POST', `/api/runs/${encodeURIComponent(runId)}/cancel`),
+  /** Checks the words of the saved design against the facts; only texts that changed since the last check are asked about. */
+  checkClaims: (id: string) => request<ClaimReport>('POST', `${p(id)}/claims`),
+  acceptClaim: (id: string, partId: string, accept: boolean) => request<ClaimReport>('POST', `${p(id)}/claims/accept`, { partId, accept }),
+  /** 409 claims_open with the report while a text is overstated or unsupported. */
+  exportPng: (id: string) => request<{ version: number; files: ExportFile[] }>('POST', `${p(id)}/export`, { format: 'png' }),
   getBrand: () => request<BrandKit>('GET', '/api/brand'),
   searchIcons: (q: string, limit = 24) => request<{ name: string; score: number }[]>('GET', `/api/icons/search?q=${encodeURIComponent(q)}&limit=${limit}`),
   iconSvgs: (names: string[]) => request<Record<string, string>>('GET', `/api/icons/svg?names=${names.map(encodeURIComponent).join(',')}`),

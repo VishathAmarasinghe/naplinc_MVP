@@ -39,6 +39,19 @@ export function sampleDesign(edit?: (d: Design) => void): Design {
   return d;
 }
 
+/** The sample design with nothing for the checks to flag as an error: the review gate fails on errors of any age. */
+export function cleanDesign(edit?: (d: Design) => void): Design {
+  return sampleDesign((d) => {
+    delete (nodeById(d, 'n5') as { move?: unknown }).move;
+    nodeById(d, 'n1').style!.gap = '24px';
+    const closing = nodeById(d, 'n12') as unknown as { style: Record<string, string>; children: Node[] };
+    closing.children = closing.children.filter((c) => c.id !== 'n14' && c.id !== 'n15');
+    d.claims = d.claims.filter((c) => c.nodeId !== 'n17');
+    closing.style.gap = '64px';
+    edit?.(d);
+  });
+}
+
 /** The node with this id on any page (mutable, for setting up fixtures). */
 export function nodeById(d: Design, id: string): Node & { style?: Record<string, string>; locked?: string[] } {
   const stack: Node[] = d.pages.map((p) => p.root);

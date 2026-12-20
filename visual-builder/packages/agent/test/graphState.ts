@@ -30,7 +30,10 @@ export const briefLlm = (over: Partial<BriefLlm> = {}): BriefLlm => ({
 });
 
 type Row = [ConceptsLlm['concepts'][number]['strategy'], string, string];
-const ARCH: ConceptsLlm['concepts'][number]['archetype'][] = ['big-statement', 'big-number', 'split'];
+/** Three archetypes per set; each set brings new ones ("three more" needs at least two). */
+const ARCH: Record<'first' | 'more' | 'third', ConceptsLlm['concepts'][number]['archetype'][]> = {
+  first: ['big-statement', 'big-number', 'split'], more: ['timeline', 'grid', 'split'], third: ['map', 'chart', 'stacked-list'],
+};
 
 const IDEAS: Record<'first' | 'more' | 'third', Row[]> = {
   first: [
@@ -54,7 +57,7 @@ const IDEAS: Record<'first' | 'more' | 'third', Row[]> = {
 export function conceptsLlm(variant: 'first' | 'more' | 'third' | 'carousel' = 'first', pages = 6): ConceptsLlm {
   return {
     concepts: IDEAS[variant === 'carousel' ? 'first' : variant].map(([strategy, idea, visual], i) => ({
-      strategy, archetype: ARCH[i]!, idea, headline: idea, structure: [{ zone: 'Header', share: 0.35, holds: 'headline' }, { zone: 'Body', share: 0.65, holds: visual.slice(0, 60) }],
+      strategy, archetype: ARCH[variant === 'carousel' ? 'first' : variant][i]!, idea, headline: idea, structure: [{ zone: 'Header', share: 0.35, holds: 'headline' }, { zone: 'Body', share: 0.65, holds: visual.slice(0, 60) }],
       itemTreatment: null, visual, approach: 'free', block: null, borrows: [], newIdea: 'Doors drawn as simple outlines',
       pages: variant === 'carousel'
         ? Array.from({ length: pages }, (_, i) => ({ role: i === 0 ? 'cover' as const : i === pages - 1 ? 'closing' as const : 'content' as const, message: `Page ${i + 1} of ${idea}` }))

@@ -1,5 +1,5 @@
 import { renderPage, type RenderCtx } from '@vb/renderer';
-import { CANVAS, DesignSchema, type BlockNode, type BrandKit, type Claim, type Design, type DesignDraft, type Fact, type LostItem, type Page, type Source } from '@vb/schema';
+import { CANVAS, DesignSchema, type BlockNode, type BrandKit, type Claim, type ElementNode, type Design, type DesignDraft, type Fact, type LostItem, type Page, type Source } from '@vb/schema';
 import { hydrateBaseline } from './baseline.ts';
 import { ensureFooter, sourceLabel } from './footer.ts';
 import { createIdGen } from './ids.ts';
@@ -26,6 +26,27 @@ const blockRoot = (id: string, brand: BrandKit) => ({
 });
 
 /**
+ * A block's data with fresh item ids. The model names its own ("p1", "step1"), which can be another page's items or the
+ * page itself, and one clash makes the whole design invalid (live run 2026-12-20).
+ */
+function withFreshItemIds(data: unknown, next: () => string): unknown {
+  if (Array.isArray(data)) return data.map((x) => withFreshItemIds(x, next));
+  if (!data || typeof data !== 'object') return data;
+  return Object.fromEntries(Object.entries(data).map(([k, v]) => [k, k === 'id' && typeof v === 'string' ? next() : withFreshItemIds(v, next)]));
+}
+
+/** Characters a headline may have at the display size (two lines); a longer one takes the next step down. */
+const DISPLAY_HEADLINE_CHARS = 38;
+
+const headlineNode = (id: string, text: string, brand: BrandKit): ElementNode => ({
+  id, tag: 'h1', name: 'Headline', role: 'headline', runs: [{ text }],
+  style: {
+    'font-size': `${text.length <= DISPLAY_HEADLINE_CHARS ? brand.typeScale.display : brand.typeScale.h1}px`,
+    'font-weight': '800', 'line-height': '1.05', 'letter-spacing': '-2px', 'text-wrap': 'balance',
+  },
+});
+
+/**
  * Per page: sanitise → baseline A → toDesignPage → render B → pixel difference; only then the footer is added.
  * Returns a validated Design (throws when the result does not validate).
  */
@@ -46,7 +67,16 @@ export async function draftToDesign(draft: DesignDraft, args: DraftToDesignArgs)
     let root: Page['root'];
     let pageClaims: Claim[] = [];
     if (p.block) {
-      root = { ...blockRoot(ids.next('n'), args.brand), children: [{ ...p.block, id: ids.next('n') } as BlockNode] };
+      const page = blockRoot(ids.next('n'), args.brand);
+      const block = { ...p.block, data: withFreshItemIds(p.block.data, () => ids.next('i')) };
+      if (p.headline) {
+        const headline = headlineNode(ids.next('n'), p.headline.text, args.brand);
+        const { text: sentence, factIds } = p.headline;
+        if (factIds.length || /\d/.test(sentence)) pageClaims = [{ nodeId: headline.id, factIds, sentence, kind: 'factual', status: 'unchecked' }];
+        root = { ...page, style: { ...page.style, 'justify-content': 'flex-start', gap: '48px' }, children: [headline, { ...block, id: ids.next('n'), fill: true } as BlockNode] };
+      } else {
+        root = { ...page, children: [{ ...block, id: ids.next('n') } as BlockNode] };
+      }
       trips.push({ pageId: p.id, percent: 0, diffPixels: 0 });
     } else {
       const clean = sanitise(p.html ?? '');

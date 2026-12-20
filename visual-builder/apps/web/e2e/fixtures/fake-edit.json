@@ -118,6 +118,375 @@
  ],
  "routes": [
   {
+   "when": "You check the words of one social post design",
+   "json": {
+    "texts": [
+     {
+      "partId": "n1",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n2",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n3",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n4",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n5",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n6",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n7",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n8",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n9",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n10",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n11",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n12",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n13",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n14",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n15",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n16",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n17",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n18",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n19",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n20",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n21",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n22",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n23",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n24",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n25",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n26",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n27",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n28",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n29",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n30",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n31",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n32",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n33",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n34",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n35",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n36",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n37",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n38",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n39",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n40",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n41",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n42",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n43",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n44",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n45",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n46",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n47",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n48",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n49",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n50",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n51",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n52",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n53",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n54",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n55",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n56",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n57",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n58",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n59",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n60",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     }
+    ],
+    "missingItems": [],
+    "mustIncludeMissing": []
+   }
+  },
+  {
    "when": "Mode: generation",
    "json": {
     "scores": {

@@ -3,6 +3,7 @@ import { ApplyEditArgsSchema, FOOTER_MANAGED, FOOTER_ZONE, type ApplyEditArgs, t
 import { touchedPages } from '../edit/draft.ts';
 import { toOperations } from '../edit/toOperations.ts';
 import { untrusted } from '../prompts/untrusted.ts';
+import { problemLine } from '../review/problems.ts';
 import { textOutput, type AgentTool } from './types.ts';
 
 export const POLISH_KEEPS_TEXT = 'Polish keeps the text as it is';
@@ -84,10 +85,13 @@ export const applyEditTool: AgentTool<ApplyEditArgs> = {
       ].filter(Boolean).join('\n'));
     }
     s.skipped.push(...out.skipped);
+    const roles = out.applied.length ? await s.draft.newRoleProblems(before, out.applied) : [];
     const text = [
       section('Applied', out.applied.map((op) => describeOp(op, before))),
       section('Skipped', out.skipped.map((k) => describeSkipped(k, before))),
       section('Invalid', invalid.map((i) => `${JSON.stringify(i.op)}: ${i.reason}`)),
+      section('Warning, roleConsistency: texts of one role now differ in size or weight. Change the rest of the role too, unless the user asked for this one part only',
+        roles.map((e) => untrusted(`${e.pageId}: ${problemLine(e)}`, 'checks'))),
       section('New layout errors', errors.map((e) => untrusted(`${e.pageId} ${e.check} ${e.nodeId} "${e.nodeName}": ${e.message}`, 'checks'))),
     ].filter(Boolean).join('\n\n');
     return textOutput(text || 'Nothing changed.');

@@ -18,7 +18,8 @@ type ChatState = {
   /** Bumped when a run ends, so views of the run reload. */
   runSeq: number;
   load(projectId: string): Promise<void>;
-  send(message: string, format?: 'single' | 'carousel', platform?: string): Promise<void>;
+  /** `problems`: check ids the request is about ("Fix in chat" on a warning). */
+  send(message: string, format?: 'single' | 'carousel', platform?: string, problems?: string[]): Promise<void>;
   /** Answers the generation run's card; its events stream into a new assistant turn. */
   resume(value: ResumeValue): Promise<void>;
   undoChange(entryId: string): Promise<void>;
@@ -50,7 +51,7 @@ export const useChat = create<ChatState>((set, get) => {
       }
     },
 
-    async send(message, format, platform) {
+    async send(message, format, platform, problems) {
       const project = useProject.getState();
       const projectId = project.meta?.id;
       if (!projectId || !project.design || get().running || !message.trim()) return;
@@ -58,7 +59,7 @@ export const useChat = create<ChatState>((set, get) => {
       set({ running: true, items: [...get().items, { id: nextId++, role: 'user', text: message }, { id: nextId++, role: 'assistant', turn: newTurn() }] });
       try {
         await postChat(
-          { projectId, message, selection: project.selection, format: format ?? project.design.format.kind, ...(platform ? { platform } : {}) },
+          { projectId, message, selection: project.selection, format: format ?? project.design.format.kind, ...(platform ? { platform } : {}), ...(problems?.length ? { problems } : {}) },
           (e) => {
             if (get().projectId !== projectId) return;
             updateTurn(turnId, (t) => reduceRun(t, e));
@@ -91,9 +92,11 @@ export const useChat = create<ChatState>((set, get) => {
           if (e.type === 'ops_applied') void useProject.getState().reloadDesign();
         });
       } catch (e) {
+        const code = e instanceof ApiError ? (e.body as { error?: string } | null)?.error : undefined;
         const msg = e instanceof ApiError
-          ? (e.body as { error?: string } | null)?.error === 'claim_number_not_in_quote'
+          ? code === 'claim_number_not_in_quote'
             ? 'An edited claim has a number that is not in its quote; change it back or remove the fact.'
+            : code === 'concept_changed' ? 'This concept changed since you opened it, so nothing was saved. Preview it again, then use it.'
             : e.status === 409 ? BUSY : 'The run could not continue; try again'
           : 'The run did not answer; try again';
         updateTurn(turnId, (t) => ({ ...t, error: msg }));

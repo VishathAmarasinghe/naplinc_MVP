@@ -2,6 +2,7 @@ import {
   DesignLlmSchema, FixLlmSchema, MAX_FIX_ROUNDS, untrusted,
   type CheckItem, type CostEntry, type DesignDraft, type DesignFinding, type DesignLlm,
 } from '@vb/schema';
+import { headlineOf } from '@vb/converter';
 import type { BranchState, GraphState, NodeCtx } from '../graph/types.ts';
 import type { ImagePart } from '../models/messages.ts';
 import { measuredText } from '../review/designReview.ts';
@@ -32,8 +33,16 @@ function replacePages(draft: DesignDraft, pageIds: string[], pages: DesignLlm['p
   const byId = new Map(pageIds.map((id, i) => [id, fresh[i]]));
   return draft.pages.map((p) => {
     const next = byId.get(p.id);
-    return next ? { ...next, id: p.id } : p;
+    return next ? { ...next, id: p.id, ...(next.block && p.headline ? { headline: p.headline } : {}) } : p;
   });
+}
+
+/** The headline a fallback page keeps: the one the page already shows, else the concept's (first page) or the page plan's. */
+function keptHeadline(page: DesignDraft['pages'][number], b: BranchState, index: number): NonNullable<DesignDraft['pages'][number]['headline']> | undefined {
+  const shown = page.headline ?? (page.html ? headlineOf(page.html) : null);
+  if (shown) return shown;
+  const text = index === 0 ? b.concept.headline : b.draft?.pagePlan?.[index]?.message;
+  return text ? { text, factIds: [] } : undefined;
 }
 
 async function saveDraft(rt: Runtime, s: GraphState, conceptId: string, pages: DesignDraft['pages']): Promise<void> {
@@ -94,7 +103,8 @@ function fallbackProblems(d: DesignLlm): string | null {
 
 /**
  * The fallback after two failed fix rounds (SYSTEM-CHANGES §6): design.md + fallback.md with the concept forced to
- * `approach: block`, one call per page asked for. Returns the draft with those pages as smart blocks.
+ * `approach: block`, one call per page asked for. Returns the draft with those pages as smart blocks, each under the
+ * headline the page had; code stretches the block over the rest of the page.
  */
 export async function fallbackNode(rt: Runtime, s: GraphState, b: BranchState, input: { pageIds: string[] }, ctx: NodeCtx = {}): Promise<FixResult> {
   const draft = b.draft!;
@@ -109,14 +119,18 @@ export async function fallbackNode(rt: Runtime, s: GraphState, b: BranchState, i
     const index = pages.findIndex((p) => p.id === id);
     if (index < 0) continue;
     const entry = plan[index];
-    const ask = entry ? `Give page ${index + 1} of ${pages.length} (role ${entry.role}: ${entry.message}) as one smart block.` : 'Give the page as one smart block.';
+    const headline = keptHeadline(pages[index]!, b, index);
+    const ask = [
+      entry ? `Give page ${index + 1} of ${pages.length} (role ${entry.role}: ${entry.message}) as one smart block.` : 'Give the page as one smart block.',
+      headline ? `Code draws this headline above the block, so the block does not repeat it: ${untrusted(headline.text, 'headline')}` : '',
+    ].filter(Boolean).join('\n');
     const { data, cost } = await rt.models.structured(
       { runId: s.runId, projectId: s.projectId, node: 'fallback', branch: b.conceptId, promptVersion: system.version, budget: ctx.budget },
       { schema: DesignLlmSchema, schemaName: 'fallback', system: system.text, user: `${run.text}\n\n${ask}`, images: run.images, check: fallbackProblems },
     );
     costs.push(cost);
     data.usedFactIds.forEach((f) => used.add(f));
-    pages = replacePages({ ...draft, pages }, [id], data.pages);
+    pages = replacePages({ ...draft, pages }, [id], data.pages).map((p) => (p.id === id && p.block && headline ? { ...p, headline } : p));
   }
   const approved = approvedIds(s);
   const next: DesignDraft = {

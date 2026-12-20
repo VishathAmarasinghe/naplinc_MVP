@@ -97,6 +97,16 @@ test('a fallback that fails its review too ends as needs_fix with the best round
   } finally { await env.cleanup(); }
 });
 
+test('a fallback with no fewer errors and lower scores does not replace the better round (live run 2026-12-20)', async () => {
+  const worse = { ...fail, scores: { ...scores(3), balance: 1 } };
+  const { env, b } = await run({ review: [fail, fail, fail, worse], fix: [fixed(), fixed()], fallback: [block()] });
+  try {
+    expect(b.status).toBe('needs_fix');
+    expect(b.draft!.pages[0]!.html).not.toBeNull();
+    expect(JSON.stringify(b.design)).not.toContain('numberedList');
+  } finally { await env.cleanup(); }
+});
+
 test('a review that cannot run leaves the decision to the measured checks', async () => {
   const { env, b, events } = await run({ review: [] });
   try {

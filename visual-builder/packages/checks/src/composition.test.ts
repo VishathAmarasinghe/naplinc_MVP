@@ -70,6 +70,12 @@ describe('largest gap', () => {
     const centred = node('Statement', { kind: 'text', role: 'headline', name: 'Statement', box: { x: 64, y: 435, w: 952, h: 400 } });
     expect(checkLargestGap(page([centred]), 'big-statement')).toEqual([]);
   });
+
+  test('big-statement: a statement at the top of a filled page, with ordinary gaps, is not unbalanced (live run 2026-12-20)', () => {
+    const header = node('Header', { role: 'headline', name: 'Header', box: { x: 64, y: 64, w: 952, h: 280 } });
+    expect(checkLargestGap(page([header, el('Card', 392, 814)]), 'big-statement')).toEqual([]);
+    expect(checkLargestGap(page([header, el('Card', 544, 662)]), 'big-statement')).toHaveLength(1);
+  });
 });
 
 describe('group overlap', () => {
@@ -110,6 +116,14 @@ describe('role consistency', () => {
     });
     expect(items).toEqual([expect.objectContaining({ check: 'roleConsistency', severity: 'error', pageId: 'p1', nodeId: 'c' })]);
     expect(items[0]!.message).toBe('Tip 3 (body) is 34px weight 500; other body texts are 28px weight 400');
+  });
+
+  test('one step of weight at the same size (700 and 800) is only a warning; two steps are an error', () => {
+    const odd = (fontWeight: number) => checkRoleConsistency({ p1: page([
+      node('a', { role: 'label', fontSizePx: 22, fontWeight: 700 }), node('b', { role: 'label', fontSizePx: 22, fontWeight: 700 }), node('c', { role: 'label', fontSizePx: 22, fontWeight }),
+    ]) }).map((i) => [i.nodeId, i.severity]);
+    expect(odd(800)).toEqual([['c', 'warning']]);
+    expect(odd(400)).toEqual([['c', 'error']]);
   });
 
   test('across carousel pages the same role must match too', () => {

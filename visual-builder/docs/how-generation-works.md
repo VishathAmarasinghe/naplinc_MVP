@@ -47,9 +47,9 @@ All model choices live in one file: `workspace/models.json`. Each step ("node") 
 
 | Tier | Model | Reasoning effort | Steps using it |
 |---|---|---|---|
-| strong | gpt-6-luna | medium | brief, facts, concepts, design, design_page, restyle (and planned: fix, fallback, split) |
-| cheap | gpt-6-luna | low | chat_agent (planned: claim_check) |
-| vision | gpt-6-luna | low | design_review, library_import (planned: visual_review) |
+| strong | gpt-6-luna | medium | brief, facts, concepts, design, design_page, restyle, fix, fallback (planned: split) |
+| cheap | gpt-6-luna | low | claim_check; chat_agent, at its own effort, medium |
+| vision | gpt-6-luna | low | design_review, visual_review, library_import |
 | embedding | text-embedding-3-small | – | concept similarity check, library search |
 
 Price (gpt-6-luna): $0.10 per 1M input tokens, $0.01 cached, $0.50 output.
@@ -102,8 +102,8 @@ Chooses a few reference designs from `workspace/library/` by format and topic ta
 - **Does:** three genuinely different ideas for how the core message lands at a glance.
 - **Out (JSON), per concept:** `strategy` (three different ones), `idea` (≤120 chars), `visual` (≤400 chars, drawable from text alone), `approach` (`free` = drawn HTML/SVG, or `block` = a smart block such as a timeline or chart), `block`, `borrows`, `newIdea`, `pages` (carousel plan).
 - **Key rules:** `data` strategy and number blocks only when an approved fact has a number. Avoid the topic's listed clichés (`workspace/cliches.json`).
-- **Code after it (`nodes/conceptsDiffer.ts`):** strategies must differ, and no two concepts may read alike (embedding cosine of idea+visual must be below 0.88). On failure: the one repair call.
-- **"Three more":** the user can ask again; earlier ideas are passed as "don't repeat".
+- **Code after it (`nodes/conceptsDiffer.ts`):** three different strategies and three different archetypes; structure shares that add up to about 1; a headline of at most 10 words; a carousel plan that covers every brief item; a planned smart block within that block's limits; and no two concepts that read alike (embedding cosine of idea + headline below 0.88). On failure: the one repair call, which names the problem. What a second miss leaves is settled by code (shares are scaled, a block that cannot hold the items becomes a free layout).
+- **"Three more":** the user can ask again; earlier ideas are passed with their strategies and archetypes, and at least two archetypes must be new.
 
 ### 3.8 branch: design → convert → check (one per concept, in parallel)
 
@@ -124,13 +124,22 @@ The user message carries the brief, must-include wording, approved facts, the ch
 **check (code, `nodes/check.ts`)**: layout checks on the measured page (text cut off, overflow, overlaps, text below minimum size, margins), block data validity, type-scale consistency across carousel pages, round-trip difference. `passed` = no errors; otherwise the concept is shown as `needs_fix` but can still be picked.
 
 ### 3.9 pick_concept (pause)
-The user previews each concept full size and picks one, or asks for three more.
+The user previews each concept full size and picks one, or asks for three more. The preview carries the design's hash and "Use this" sends it back: the run saves exactly that design or refuses.
 
 ### 3.10 build_carousel (LLM, `prompts/design.md` + `prompts/design_page.md`), carousels only
 Designs the remaining pages one by one, given the cover (and page 2) HTML as a style reference: same fonts, sizes per text role (`data-role` title/body/label), colours, margins. The closing page ends the story with no new facts.
 
 ### 3.11 finalize (code)
-Saves the chosen design as a new version.
+Saves the chosen design as a new version, and the concept's archetype in `source/concept.json` (later edits are judged by it).
+
+### 3.12 claim_check (code, then LLM, `prompts/claim_check.md`)
+Every text of the saved design gets a verdict: `supported`, `framing`, `overstated` or `unsupported` (`nodes/claimCheck.ts`, report in `checks/claims.json`).
+- **Code judges numbers first:** a number in a text with no fact link is unsupported; a number that is not in the linked fact's quote is overstated. Smart blocks cannot carry fact links, so their numbers are held to every approved fact. List numbers, page markers, the count of the brief's items ("4 habits") and a source line's own year are not claims.
+- **The model judges the rest.** A text it leaves out, or a failed call, counts as not checked and blocks the export.
+- It runs again after a chat edit that changed words (not after a recolour) and before every export. Unchanged texts keep their verdict, so a repeat check costs nothing.
+
+### 3.13 export (code, `export/exportDesign.ts`)
+One PNG per page in `exports/v<version>/`. Blocked (409 `claims_open`) while an overstated or unsupported text is neither edited nor accepted. Accepting counts for those exact words only. The dialog also lists the words the agent wrote itself. PDF is not built yet.
 
 ---
 
@@ -156,7 +165,8 @@ A tool-calling loop (`agent/runAgent.ts`), at most **8 steps**, at most 4 screen
 ### 4.2 review gate (LLM, `prompts/design_review.md` + `skills/design-review/SKILL.md` + `skills/social-post-design/SKILL.md`)
 After the agent's answer, if pages moved or resized, a vision model reviews screenshots plus the measured problems.
 - **Scores 1–5** with anchors: hierarchy, focus, balance, typography, spacing, polish.
-- **Pass** (code, `reviewPasses`) = every score ≥ 3, average ≥ 3.5, no P0 finding the agent could fix, and no **new** layout error. A layout error the page already had before the edit does not fail the review.
+- **Pass** (code, `reviewPasses`) = every score ≥ 3, average ≥ 3.5, no P0 finding the agent could fix, no measured layout error **of any age** on a reviewed page, and, when the request was about a named problem, that problem gone from a fresh check. An old error on a part the user set by hand is reported to the user instead.
+- **A named problem** comes from the message or from "Fix in chat" on a warning. If it is still there after the polish rounds, code adds "Not fixed yet" to the reply.
 - **Findings** P0 (broken) / P1 (weak) / P2 (polish), at most 6, each with a concrete fix; `needsUser: true` for things only the user can fix (missing photo or copy).
 - On a fail: findings go back to the agent for up to **2 polish rounds** of 4 steps each. Cost cap reached mid-way: the draft is kept and the reply says what was left open.
 
@@ -164,8 +174,11 @@ After the agent's answer, if pages moved or resized, a vision model reviews scre
 - **restyle** (`prompts/restyle.md`): redesign the look, every text kept word for word.
 - **library_import** (`prompts/library_import.md`, script `scripts/import-library.ts`): describes a reference design (category, style tags, zones, density, colour roles) for the library. Never copies text.
 
-### 4.4 Planned, not wired yet (spec 06)
-`fix`, `fallback`, `split`, `claim_check` and `visual_review` have tiers in `models.json` but no code calls them yet. Today a concept that fails its checks is shown as `needs_fix`, not repaired automatically.
+### 4.4 Auto-fit (code, `packages/checks/src/autofit.ts`)
+Works on the warning that was clicked: shrinks that part's own text one type-scale step at a time (never below 22px), then the rest of the page's text if that is not enough, and checks the part again after each step. Nothing changes unless the part fits; it never touches the words.
+
+### 4.5 Planned, not wired yet
+`split` has a tier in `models.json` but no code calls it.
 
 ---
 
@@ -191,8 +204,8 @@ After the agent's answer, if pages moved or resized, a vision model reviews scre
 2. **The design step does not get the design-quality rules.** `skills/social-post-design/SKILL.md` (balance, "large holes read as unbalanced", reading order) is loaded only by the chat agent and the reviewer, not by `design` / `design_page`.
 3. **The prompts are hard-coded to "LinkedIn post"** (`brief.md`, `facts.md`, `concepts.md`, `design.md`) even when the user asks for Instagram.
 4. **The chat agent replaced the brand footer instead of adding a line** when asked to "use the empty space at the bottom". The reserved footer area and the agent's view of "empty space" conflict.
-5. **The edit agent fixed the wrong text.** The check said "Busy bedside text is cut off"; the agent resized the habit list instead. The reviewer then said "passed" while the cut-off warning was still shown, because the pass rule ignores layout errors the page already had before the edit.
-6. **App bugs (code, not prompts):** once, "Use this" saved a different concept than the one previewed (not reproduced on a second run); Auto-fit shrank the headline and did not clear the warning.
+5. *(Addressed in phase 3, not yet measured live.)* **The edit agent fixed the wrong text.** The check said "Busy bedside text is cut off"; the agent resized the habit list instead. The reviewer then said "passed" while the cut-off warning was still shown, because the pass rule ignores layout errors the page already had before the edit.
+6. *(Fixed in phase 3.)* **App bugs (code, not prompts):** once, "Use this" saved a different concept than the one previewed (not reproduced on a second run); Auto-fit shrank the headline and did not clear the warning.
 
 ---
 

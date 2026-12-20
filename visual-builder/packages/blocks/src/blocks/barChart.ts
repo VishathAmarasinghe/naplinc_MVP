@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { css, esc, fieldAttr, itemAttr, itemId, list, pct, style, text } from '../common.ts';
+import { css, esc, fieldAttr, itemAttr, itemId, list, pct, style, text, whenFill } from '../common.ts';
 import type { BlockDef } from '../types.ts';
 
 const item = z.object({ id: itemId, label: text(20), value: z.number().min(0) }).strict();
@@ -32,21 +32,23 @@ export const barChart: BlockDef<Data> = {
     const color = (i: number) => css(env.palette[i % env.palette.length] ?? '$accent');
     const value = (v: number) => `${esc(String(v))}${esc(data.unit)}`;
     let plot: string;
+    /** Room a filling chart has over its own plot height. */
+    const extra = env.fill ? 200 : 0;
     if (design === 'horizontal') {
       plot = data.items.map((it, i) => `<div${itemAttr(it.id)}${style('display:grid;grid-template-columns:200px 1fr;align-items:center;gap:20px', `font-size:${size}px`)}>`
         + `<span${fieldAttr(`items.${i}.label`)}${style('text-align:right')}>${esc(it.label)}</span>`
-        + `<div${style('display:flex;align-items:center;gap:12px')}><div${style(`width:${pct(it.value, max)}%`, 'height:40px;border-radius:8px', `background:${color(i)}`)}></div>`
+        + `<div${style('display:flex;align-items:center;gap:12px')}><div${style(`width:${pct(it.value, max)}%`, `height:${whenFill(env, '72px', '40px')};border-radius:8px`, `background:${color(i)}`)}></div>`
         + `<span${style('font-weight:700;white-space:nowrap')}>${value(it.value)}</span></div></div>`).join('');
-      plot = `<div${style('display:flex;flex-direction:column;gap:20px;width:100%')}>${plot}</div>`;
+      plot = `<div${style('display:flex;flex-direction:column;gap:20px;width:100%', whenFill(env, 'flex:1;justify-content:space-around'))}>${plot}</div>`;
     } else {
       plot = data.items.map((it, i) => `<div${itemAttr(it.id)}${style('flex:1;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0', `font-size:${size}px`)}>`
-        + `<div${style(`height:${PLOT_H}px`, 'width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px')}>`
+        + `<div${style(`height:${PLOT_H + extra}px`, 'width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px')}>`
         + `<span${style('font-weight:700')}>${value(it.value)}</span>`
-        + `<div${style(`height:${Math.round((pct(it.value, max) / 100) * BAR_MAX)}px;flex:none`, 'width:100%;max-width:120px;border-radius:8px 8px 0 0', `background:${color(i)}`)}></div></div>`
+        + `<div${style(`height:${Math.round((pct(it.value, max) / 100) * (BAR_MAX + extra))}px;flex:none`, 'width:100%;max-width:120px;border-radius:8px 8px 0 0', `background:${color(i)}`)}></div></div>`
         + `<span${fieldAttr(`items.${i}.label`)}>${esc(it.label)}</span></div>`).join('');
-      plot = `<div${style('display:flex;align-items:flex-end;gap:24px;width:100%')}>${plot}</div>`;
+      plot = `<div${style('display:flex;align-items:flex-end;gap:24px;width:100%', whenFill(env, 'flex:1'))}>${plot}</div>`;
     }
     const caption = data.caption === null ? '' : `<div${fieldAttr('caption')}${style(`font-size:${size}px`, 'color:var(--ink-muted)')}>${esc(data.caption)}</div>`;
-    return `<div${style('display:flex;flex-direction:column;gap:24px;width:100%')}>${plot}${caption}</div>`;
+    return `<div${style('display:flex;flex-direction:column;gap:24px;width:100%', whenFill(env, `flex:1;padding:40px;background:var(--panel);border-radius:${env.brand.radius.medium}px`))}>${plot}${caption}</div>`;
   },
 };

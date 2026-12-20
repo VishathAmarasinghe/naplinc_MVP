@@ -43,6 +43,7 @@ export const AGENT_POLISH_STEPS = 4;
 export const STRATEGIES = ['sequence', 'grouping', 'ranking', 'mapping', 'data', 'contrast', 'example', 'story', 'metaphor'] as const;
 export const CONTENT_SHAPES = ['list', 'steps', 'single-number', 'comparison', 'opinion', 'story', 'news', 'framework', 'other'] as const;
 export const ARCHETYPES = ['timeline', 'grid', 'stacked-list', 'split', 'big-statement', 'big-number', 'map', 'chart', 'photo-led'] as const;
+export type Archetype = (typeof ARCHETYPES)[number];
 /** The text roles the design prompt asks for (`data-role`); same role, same size and weight. */
 export const TEXT_ROLES = ['headline', 'title', 'body', 'label'] as const;
 export const PLATFORM_DEFAULT = 'linkedin';

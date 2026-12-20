@@ -13,14 +13,16 @@ const err: CheckItem = { check: 'squashed', severity: 'error', pageId: 'p1', nod
 const warn: CheckItem = { ...err, check: 'widow', severity: 'warning', message: 'Headline ends with one word on its last line' };
 
 describe('reviewPasses', () => {
-  test('reviewPasses: P0 fails; a measured error fails; a score of 2 fails; average 3.4 fails; all 4s pass', () => {
+  test('reviewPasses: P0 fails; a measured error of any age fails; a score of 2 fails; average 3.4 fails; all 4s pass', () => {
     expect(findOptionalFields(DesignReviewLlmSchema)).toEqual([]);
     expect(reviewPasses(scores(4), [], [])).toBe(true);
     expect(reviewPasses(scores(4), [finding({ priority: 'P1' }) as never], [warn])).toBe(true);
     expect(reviewPasses(scores(4), [finding({ priority: 'P0' }) as never], [])).toBe(false);
     // A P0 only the user can fix (a missing photo) does not fail the review.
     expect(reviewPasses(scores(4), [finding({ priority: 'P0', needsUser: true }) as never], [])).toBe(true);
-    expect(reviewPasses(scores(4), [], [err])).toBe(false); // the third argument is the new measured errors
+    expect(reviewPasses(scores(4), [], [err])).toBe(false);
+    // a problem the request named and a fresh check still finds, even when it is only a warning
+    expect(reviewPasses(scores(4), [], [warn], [warn])).toBe(false);
     expect(reviewPasses(scores(4, { balance: 2 }), [], [])).toBe(false);
     expect(reviewPasses(scores(3, { polish: 5, focus: 3.4 * 6 - 3 * 4 - 5 }), [], [])).toBe(false); // average 3.4
     expect(reviewPasses(scores(3, { polish: 5, focus: 4 }), [], [])).toBe(true); // average 3.5
@@ -70,16 +72,18 @@ describe('designReview', () => {
       const shots = (await env.rt.store.readProjectFile(env.projectId, 'runs/r1/shots.jsonl'))!.toString().trim().split('\n').map((l) => JSON.parse(l));
       expect(shots.map((s) => s.name)).toEqual(['review-1-p1.png', 'review-1-p11.png']);
       const trace = (await env.rt.store.readProjectFile(env.projectId, 'runs/r1/trace.jsonl'))!.toString().trim().split('\n').map((l) => JSON.parse(l));
-      expect(trace[0]).toMatchObject({ node: 'design_review', promptVersion: '2+design-review@2+social-post-design@1' });
+      expect(trace[0]).toMatchObject({ node: 'design_review', promptVersion: '2+design-review@3+social-post-design@1' });
     } finally { await env.cleanup(); }
   }, 60000);
 
-  test('errors already on the saved version are listed but do not fail the review', async () => {
+  test('errors already on the saved version fail the review too, and are listed as old', async () => {
     const { env, r } = await run([{ scores: scores(4), findings: [], summary: 'Fine.' }], ['p1', 'p11']);
     try {
       expect(r.checks.some((c) => c.severity === 'error')).toBe(true);
       expect(r.newErrors).toEqual([]);
-      expect(r.passed).toBe(true);
+      expect(r.errors.map((c) => c.check)).toContain('margin');
+      expect(r.held).toEqual([]);
+      expect(r.passed).toBe(false);
       const human = env.fake.calls[0]![1] as HumanMessage;
       const text = (human.content as { type: string; text?: string }[]).filter((p) => p.type === 'text').map((p) => p.text).join('\n');
       expect(text).toMatch(/\(already there before this change\)/);

@@ -134,10 +134,10 @@ export function checkOverlap(m: PageMeasurement): CheckItem[] {
   return items;
 }
 
-/** The page's own colour behind its parts: the solid layers and overlays mixed, or null over a photo or gradient. */
+/** The page's own colour behind its parts: the solid layers and overlays mixed on white (a page with no background is drawn white), or null over a photo or gradient. */
 export function pageColor(design: Design, page: Page): string | null {
   const tok = (c: string) => (c.startsWith('$') ? design.tokens[c.slice(1)] ?? null : c);
-  let base: string | null = tok('$bg');
+  let base: string | null = '#FFFFFF';
   for (const layer of page.background) {
     if (layer.type === 'image' || layer.type === 'gradient') return null;
     if (layer.type === 'solid') base = tok(layer.color);

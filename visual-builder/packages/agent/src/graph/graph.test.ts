@@ -19,11 +19,15 @@ const isDesign = (m: BaseMessage[]) => /Design this single post|Design the cover
 const isReview = (m: BaseMessage[]) => userText(m).includes('Mode: generation');
 const passReview = { scores: { hierarchy: 4, focus: 4, balance: 4, typography: 4, spacing: 4, polish: 4 }, findings: [], summary: 'Clean.' };
 
+/** The claim check after the save: one answer for any design; code judges the numbers. */
+const isClaims = (m: BaseMessage[]) => userText(m).includes('You check the words of one social post design');
+const noClaims = { texts: Array.from({ length: 30 }, (_, i) => ({ partId: `n${i + 1}`, verdict: 'framing', reason: 'states no fact', suggestion: null })), missingItems: [], mustIncludeMissing: [] };
+
 /** Designs are answered by content (branches run in parallel); `failIdea` makes that concept's design throw. */
 async function env(queue: FakeResponse[], failIdea?: string): Promise<TestEnv & { sink: { emit(e: RunEvent): void } }> {
   const e = await testEnv({
     responses: queue, measurer: fakeMeasurer(),
-    route: (m) => (isReview(m) ? passReview : isDesign(m) ? (failIdea && userText(m).includes(failIdea) ? new Error('model exploded') : designLlm()) : undefined),
+    route: (m) => (isReview(m) ? passReview : isClaims(m) ? noClaims : isDesign(m) ? (failIdea && userText(m).includes(failIdea) ? new Error('model exploded') : designLlm()) : undefined),
   });
   return { ...e, sink: { emit: (ev: RunEvent) => { e.events.push(ev); } } };
 }
@@ -52,7 +56,7 @@ test('happy path with fakes: interrupts at approve_brief, resume -> 3 concept_re
     expect((await resumeRun(t.rt, started.runId, approve, t.sink)).status).toBe('interrupted');
     const ready = t.events.filter((e) => e.type === 'concept_ready');
     expect(ready.map((e) => (e as { conceptId: string }).conceptId).sort()).toEqual(['c1', 'c2', 'c3']);
-    expect(ready[0]).toMatchObject({ thumbnail: expect.stringMatching(new RegExp(`^/files/projects/${t.projectId}/concepts/c\\d/render.png$`)) });
+    expect(ready[0]).toMatchObject({ thumbnail: expect.stringMatching(new RegExp(`^/files/projects/${t.projectId}/concepts/c\\d/render.png\\?v=[0-9a-f]{12}$`)) });
     const pick = lastInterrupt(t.events);
     expect(pick.kind).toBe('pick_concept');
     expect((pick.data as PickData).concepts.map((c) => [c.id, c.status])).toEqual([['c1', 'ready'], ['c2', 'ready'], ['c3', 'ready']]);
@@ -68,6 +72,14 @@ test('happy path with fakes: interrupts at approve_brief, resume -> 3 concept_re
     expect(t.events.at(-1)).toEqual({ type: 'run_status', runId: started.runId, status: 'done' });
     expect((await t.rt.store.loadDesign(t.projectId)).claims[0]).toMatchObject({ factIds: ['f1'] });
     expect(await readRunRecord(t.rt.store, t.projectId, started.runId)).toMatchObject({ status: 'done' });
+    // The words are checked right after the save, and the design's concept is kept for later edits.
+    expect(t.events.filter((e) => e.type === 'step_done').map((e) => (e as { node: string }).node).slice(-2)).toEqual(['finalize', 'claim_check']);
+    const read = async (f: string) => JSON.parse((await t.rt.store.readProjectFile(t.projectId, f))!.toString('utf8'));
+    expect(await read('source/concept.json')).toMatchObject({ id: 'c2', archetype: expect.any(String), idea: 'Sixty two percent reuse logins at work' });
+    const report = await read('checks/claims.json');
+    expect(report.version).toBe(versions.at(-1)!.version);
+    expect(report.texts.length).toBeGreaterThan(0);
+    expect(report.texts.every((x: { by: string }) => x.by !== 'none')).toBe(true);
   } finally { await t.cleanup(); }
 });
 
@@ -219,7 +231,7 @@ test('carousel: covers first, then the picked concept becomes a full carousel th
   };
   const e = await testEnv({
     responses: [briefLlm({ format: 'carousel', pages: 4 }), factsLlm, conceptsLlm('carousel', 4)], measurer: fakeMeasurer(),
-    route: (m) => (isReview(m) ? passReview : isDesign(m) ? designLlm() : pageRoute(m)),
+    route: (m) => (isReview(m) ? passReview : isClaims(m) ? noClaims : isDesign(m) ? designLlm() : pageRoute(m)),
   });
   const sink = { emit: (ev: RunEvent) => { e.events.push(ev); } };
   try {
@@ -244,7 +256,7 @@ test('carousel: a page left out is told to the user when the design is saved (re
   };
   const e = await testEnv({
     responses: [briefLlm({ format: 'carousel', pages: 4 }), factsLlm, conceptsLlm('carousel', 4)], measurer: fakeMeasurer(),
-    route: (m) => (isReview(m) ? passReview : isDesign(m) ? designLlm() : pageRoute(m)),
+    route: (m) => (isReview(m) ? passReview : isClaims(m) ? noClaims : isDesign(m) ? designLlm() : pageRoute(m)),
   });
   const sink = { emit: (ev: RunEvent) => { e.events.push(ev); } };
   try {

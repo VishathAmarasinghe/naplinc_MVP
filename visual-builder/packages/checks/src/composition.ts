@@ -71,8 +71,9 @@ function statementOf(m: PageMeasurement, groups: MeasuredNode[]): MeasuredNode {
 }
 
 /**
- * The largest vertical gap between consecutive groups is at most 96px. On a big statement, the space above and below
- * the statement may differ by at most 25% instead (other gaps keep the cap).
+ * The largest vertical gap between consecutive groups is at most 96px. A big statement may have more space around it,
+ * as long as the space above and below differ by at most 25%. With no gap over the cap there is nothing to balance: a
+ * statement at the top of a filled page is fine.
  */
 export function checkLargestGap(m: PageMeasurement, archetype?: string): CheckItem[] {
   const groups = [...topLevelGroups(m)].sort((a, b) => a.box.y - b.box.y);
@@ -83,7 +84,7 @@ export function checkLargestGap(m: PageMeasurement, archetype?: string): CheckIt
     const above = statement.box.y - Math.max(USABLE_AREA.top, ...groups.filter((g) => g !== statement && bottom(g) <= statement.box.y).map(bottom));
     const below = Math.min(USABLE_AREA.bottom, ...groups.filter((g) => g !== statement && g.box.y >= bottom(statement)).map((g) => g.box.y)) - bottom(statement);
     const diff = Math.abs(above - below);
-    if (diff > BIG_STATEMENT_BALANCE * Math.max(above, below) && px(diff) > 8) {
+    if (px(Math.max(above, below)) > LARGEST_GAP_MAX && diff > BIG_STATEMENT_BALANCE * Math.max(above, below)) {
       items.push(item(m, statement, 'largestGap', 'error',
         `${nameOf(statement)} has ${px(above)}px above and ${px(below)}px below; on a big statement they may differ by at most ${BIG_STATEMENT_BALANCE * 100}%`, { px: px(diff) }));
     }
@@ -135,7 +136,8 @@ const fmtStyle = (size: number, weight: number | undefined) => `${size}px${weigh
 
 /**
  * Within a page and across a carousel, every text with the same role (headline, title, body, label) has the same font
- * size and weight. The most common size and weight is the reference; each text that differs is an error.
+ * size and weight. The most common size and weight is the reference; each text that differs is an error, or a warning
+ * when only the weight differs by one step (700 and 800 at one size look alike; owner's decision, 2026-12-20).
  */
 export function checkRoleConsistency(ms: Record<string, PageMeasurement>): CheckItem[] {
   const byRole = new Map<string, { m: PageMeasurement; n: MeasuredNode; key: string }[]>();
@@ -153,9 +155,11 @@ export function checkRoleConsistency(ms: Record<string, PageMeasurement>): Check
     for (const e of list) tally.set(e.key, (tally.get(e.key) ?? 0) + 1);
     if (tally.size < 2) continue;
     const ref = [...tally.entries()].reduce((a, c) => (c[1] > a[1] ? c : a))[0];
+    const like = list.find((e) => e.key === ref)!.n;
     for (const e of list) {
       if (e.key === ref) continue;
-      items.push(item(e.m, e.n, 'roleConsistency', 'error', `${nameOf(e.n)} (${role}) is ${e.key}; other ${role} texts are ${ref}`, { px: px(e.n.fontSizePx!) }));
+      const barely = px(e.n.fontSizePx!) === px(like.fontSizePx!) && Math.abs((e.n.fontWeight ?? 400) - (like.fontWeight ?? 400)) <= 100;
+      items.push(item(e.m, e.n, 'roleConsistency', barely ? 'warning' : 'error', `${nameOf(e.n)} (${role}) is ${e.key}; other ${role} texts are ${ref}`, { px: px(e.n.fontSizePx!) }));
     }
   }
   return items;

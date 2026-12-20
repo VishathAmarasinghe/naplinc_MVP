@@ -1,6 +1,7 @@
 // Small helpers shared by block render functions. Blocks may import only @vb/schema, so these
 // mirror the renderer's escaping and token rules.
 import { z } from 'zod';
+import type { BrandKit } from '@vb/schema';
 import type { BlockEnv } from './types.ts';
 
 const HTML: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -50,3 +51,20 @@ export function iconBox(env: BlockEnv, name: string, size: number, color: string
 /** The description carries the limit so blockLimitsForPrompt can list it. */
 export const maxWords = (max: number) =>
   z.string().min(1).refine((s) => s.trim().split(/\s+/).filter(Boolean).length <= max, `at most ${max} words`).describe(`maxWords:${max}`);
+
+/** `decls` when the block fills the height it is given, else `otherwise`. */
+export const whenFill = (env: BlockEnv, decls: string, otherwise = '') => (env.fill ? decls : otherwise);
+
+const wordsIn = (v: unknown, key = ''): number => {
+  if (typeof v === 'string') return key === 'id' || key === 'icon' ? 0 : v.length;
+  if (Array.isArray(v)) return v.reduce((n: number, x) => n + wordsIn(x), 0);
+  return v && typeof v === 'object' ? Object.entries(v).reduce((n, [k, x]) => n + wordsIn(x, k), 0) : 0;
+};
+const ROOMY_CHARS = 180;
+
+/** The brand for a filling block: with few words, its text is one step up the type scale, so the page does not look empty. */
+export function brandToFill(brand: BrandKit, data: unknown): BrandKit {
+  if (wordsIn(data) > ROOMY_CHARS) return brand;
+  const t = brand.typeScale;
+  return { ...brand, typeScale: { ...t, caption: t.body, body: t.lead, lead: t.h3, h3: t.h2, h2: t.h1 } };
+}

@@ -1,8 +1,11 @@
-import { COST_CAP_USD } from '@vb/schema';
+import { COST_CAP_USD, type CheckItem, type Design } from '@vb/schema';
 import { withProjectLock } from '@vb/store';
 import { runAgent } from '../agent/runAgent.ts';
 import { Draft } from '../edit/draft.ts';
 import { ModelUnavailableError, RunBudget } from '../models/budget.ts';
+import { claimCheck, claimNote } from '../nodes/claimCheck.ts';
+import { claimsKey } from '../nodes/claimTexts.ts';
+import { mayNameProblem, measuredProblems, namedProblems, problemLine } from '../review/problems.ts';
 import type { Runtime } from '../runtime.ts';
 import { agentTools } from '../tools/registry.ts';
 import type { EventSink, LoopState } from '../tools/types.ts';
@@ -16,18 +19,45 @@ export type { ChatInput } from './shortcuts.ts';
 const SELECT_FIRST = 'Select a part on the canvas first, then ask again.';
 const NOT_YET = "That isn't available yet in this prototype.";
 
+const SUMMARY_LINES = 10;
+
+/** Counts, then the first problems as `id · name · problem · measured`. */
+function checkSummary(items: CheckItem[]): string {
+  if (!items.length) return 'No layout problems.';
+  const errors = items.filter((i) => i.severity === 'error').length;
+  return [`${errors} errors, ${items.length - errors} warnings.`, ...items.slice(0, SUMMARY_LINES).map((i) => `${i.pageId}: ${problemLine(i)}`)].join('\n');
+}
+
+/**
+ * The measured problems this message is about, and a fresh check of the design. Only measured when the user picked a
+ * problem in the app or the words could name one.
+ */
+async function problemsFor(rt: Runtime, input: ChatInput, design: Design): Promise<{ problems: CheckItem[]; summary: string | null }> {
+  if (!input.problems?.length && !mayNameProblem(input.message)) return { problems: [], summary: await lastCheckSummary(rt, input.projectId) };
+  const items = await measuredProblems(rt, input.projectId, design);
+  return { problems: namedProblems(input.message, items, { picked: input.problems, design, selection: input.selection?.nodeId ?? null }), summary: checkSummary(items) };
+}
+
 async function lastCheckSummary(rt: Runtime, projectId: string): Promise<string | null> {
   const buf = await rt.store.readProjectFile(projectId, 'checks/latest.json');
   if (!buf) return null;
   try {
-    const report = JSON.parse(buf.toString('utf8')) as { pages?: { pageId: string; items: { severity: string; message: string }[] }[] };
-    const items = (report.pages ?? []).flatMap((p) => p.items.map((i) => ({ ...i, pageId: p.pageId })));
-    if (!items.length) return 'No layout problems.';
-    const errors = items.filter((i) => i.severity === 'error').length;
-    return `${errors} errors, ${items.length - errors} warnings. ` + items.slice(0, 5).map((i) => `${i.pageId}: ${i.message}`).join('; ');
+    const report = JSON.parse(buf.toString('utf8')) as { pages?: { items: CheckItem[] }[] };
+    return checkSummary((report.pages ?? []).flatMap((p) => p.items));
   } catch {
     return null;
   }
+}
+
+/** After an edit that changed words (or their fact marks): the claim check, and what it wants the user to look at. */
+async function checkWords(rt: Runtime, input: ChatInput, before: Design, budget: RunBudget, sink: EventSink): Promise<string | null> {
+  const design = await rt.store.loadDesign(input.projectId);
+  if (claimsKey(design) === claimsKey(before)) return null;
+  const started = Date.now();
+  sink.emit({ type: 'step_started', node: 'claim_check', label: 'Checking the words' });
+  const { report } = await claimCheck(rt, { projectId: input.projectId, runId: input.runId, design, budget });
+  sink.emit({ type: 'step_done', node: 'claim_check', label: 'Checking the words', ms: Date.now() - started });
+  return claimNote(report);
 }
 
 /** Split a reply into small chunks for message_delta events. */
@@ -66,11 +96,14 @@ export async function handleChatMessage(rt: Runtime, input: ChatInput, sink: Eve
         reply = (await tool.run(tool.schema.parse({}), state)).text;
       }
     } else {
+      const { problems, summary } = await problemsFor(rt, input, design);
       const r = await runAgent(rt, {
         projectId: input.projectId, runId: input.runId, message: input.message, format: input.format, platform: input.platform, selection: input.selection,
-        recentChat, lastCheckSummary: await lastCheckSummary(rt, input.projectId), design, sink, budget,
+        recentChat, lastCheckSummary: summary, problems, design, sink, budget,
       });
-      reply = r.reply;
+      // The edit is saved by now: a check that breaks must not read as a failed edit. The export checks again.
+      const note = await checkWords(rt, input, design, budget, sink).catch((e: unknown) => { console.error('[claim_check]', e); return null; });
+      reply = [r.reply, note].filter(Boolean).join('\n\n');
     }
     for (const text of chunks(reply)) sink.emit({ type: 'message_delta', text });
     await appendChat(rt.store, input.projectId, { role: 'assistant', text: reply, runId: input.runId });

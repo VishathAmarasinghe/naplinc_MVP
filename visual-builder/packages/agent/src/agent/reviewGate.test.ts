@@ -3,9 +3,11 @@ import { afterAll, describe, expect, test } from 'vitest';
 import type { RunEvent } from '@vb/schema';
 import { apply } from '@vb/ops';
 import { AGENT_KEEP_IMAGES, type CheckItem, type Design } from '@vb/schema';
-import { closeSharedMeasurer, fakeCallUsd, sampleDesign, testEnv, type TestEnv } from '../../test/helpers.ts';
+import { cleanDesign, closeSharedMeasurer, fakeCallUsd, nodeById, testEnv, type TestEnv } from '../../test/helpers.ts';
 import { RunBudget } from '../models/budget.ts';
 import { FakeToolTurn, type FakeResponse } from '../models/fake.ts';
+import { measuredProblems, namedProblems } from '../review/problems.ts';
+import { fixHints } from './reviewGate.ts';
 import { runAgent, type AgentInput } from './runAgent.ts';
 
 afterAll(closeSharedMeasurer);
@@ -25,8 +27,8 @@ async function run(env: TestEnv, over: Partial<AgentInput> = {}) {
     selection: null, recentChat: [], lastCheckSummary: null, design, sink: { emit: (e) => env.events.push(e) }, budget: new RunBudget(1), ...over,
   });
 }
-const withEnv = async (responses: FakeResponse[], fn: (env: TestEnv) => Promise<void>) => {
-  const env = await testEnv({ responses });
+const withEnv = async (responses: FakeResponse[], fn: (env: TestEnv) => Promise<void>, design = cleanDesign()) => {
+  const env = await testEnv({ responses, design });
   try { await fn(env); } finally { await env.cleanup(); }
 };
 const reviews = (events: RunEvent[]) => events.filter((e): e is Extract<RunEvent, { type: 'design_review' }> => e.type === 'design_review');
@@ -169,24 +171,69 @@ describe('review gate', () => {
   }), 60000);
 });
 
-test('fixHints gives one how-to line per measured problem kind present, in a fixed order', async () => {
-  const { fixHints } = await import('./reviewGate.ts');
-  const c = (check: string): CheckItem => ({ check, severity: 'error', pageId: 'p1', message: 'm' }) as CheckItem;
-  expect(fixHints([], [])).toEqual([]);
-  const sq = c('squashed');
-  const widow: CheckItem = { ...c('widow'), severity: 'warning' };
-  // An old error (not among the new ones) gets no hint; warnings always do.
-  expect(fixHints([sq, widow], [])).toEqual([expect.stringMatching(/^widow: /)]);
-  const hints = fixHints([widow, sq, sq, c('contrast')], [sq]);
+test('fixHints gives one how-to line per measured problem kind present, in a fixed order', () => {
+  const c = (check: string): CheckItem => ({ check, severity: 'error', pageId: 'p1', nodeId: 'n2', message: 'm' }) as CheckItem;
+  expect(fixHints([])).toEqual([]);
+  const hints = fixHints([c('widow'), c('squashed'), c('squashed'), c('sanitise')]);
   expect(hints).toHaveLength(2);
   expect(hints[0]).toMatch(/^squashed: .*style\.flex-shrink.*"0"/);
   expect(hints[1]).toMatch(/^widow: .*style\.width/);
+  for (const k of ['fill', 'largestGap', 'groupOverlap', 'roleConsistency', 'overlap', 'contrast']) expect(fixHints([c(k)])).toEqual([expect.stringMatching(new RegExp(`^${k}: `))]);
+});
+
+const textOf = (m: unknown) => {
+  const c = (m as HumanMessage).content;
+  return typeof c === 'string' ? c : (c as { type: string; text?: string }[]).filter((p) => p.type === 'text').map((p) => p.text).join('\n');
+};
+
+describe('a problem the request names (SYSTEM-CHANGES §9, §10)', () => {
+  /** The headline sits in a box too short for its text: it was cut off before this message. */
+  const cutOff = () => cleanDesign((d) => { Object.assign(nodeById(d, 'n2').style!, { height: '60px', overflow: 'hidden', 'flex-shrink': '0' }); });
+  const problems = async (env: TestEnv) => namedProblems('fix the cut-off text', await measuredProblems(env.rt, env.projectId, cutOff()));
+  const room = edit([{ op: 'set', id: 'n2', path: 'style.height', valueJson: 'null' }, { op: 'set', id: 'n2', path: 'style.overflow', valueJson: 'null' }], 'Give the headline room');
+
+  test('an old error still on the page fails the review even with good scores, and polish names it', () => withEnv([
+    size('n9', 34), 'Bigger label.', pass, room, 'Bigger label; the headline has room now.', pass,
+  ], async (env) => {
+    const r = await run(env, { message: 'Make the label bigger' });
+    expect(reviews(env.events).map((e) => e.passed)).toEqual([false, true]);
+    expect(textOf(env.fake.calls[3]!.at(-1))).toMatch(/Headline text is cut off by \d+px \(already there before this change\)/);
+    expect(r.reply).toBe('Bigger label; the headline has room now.');
+  }, cutOff()), 60000);
+
+  test('E-cutoff: a fix that misses the named part goes back with that part first; the second one clears its id', () => withEnv([
+    colour('n9', 'accent'), 'Fixed it.', pass, room, 'The headline has room now.', pass,
+  ], async (env) => {
+    const named = await problems(env);
+    expect(named.map((c) => [c.check, c.nodeId])).toEqual([['overflow', 'n2']]);
+    const r = await run(env, { message: 'fix the cut-off text', problems: named });
+    // the request message carries the part by id, and the review knows which problem it is about
+    expect(textOf(env.fake.calls[0]!.at(-1))).toMatch(/Problems the request is about[^\n]*\n<untrusted_source id="problems">p1: n2 · Headline · overflow error: Headline text is cut off by \d+px · \d+px/);
+    expect(String(env.fake.calls[2]![0]!.content)).toContain('Problems the request is about: n2 (overflow).');
+    // a recolour moves nothing, but the named problem is still there, so the review runs and fails
+    expect(reviews(env.events).map((e) => e.passed)).toEqual([false, true]);
+    expect(textOf(env.fake.calls[3]!.at(-1))).toContain('The problem the user asked you to fix is still there');
+    expect(r.reply).toBe('The headline has room now.');
+  }, cutOff()), 60000);
+
+  test('a named problem the agent never clears is said by code, whatever the reply claims', () => withEnv([
+    colour('n9', 'accent'), 'Fixed it.', pass, 'All fixed!',
+  ], async (env) => {
+    const r = await run(env, { message: 'fix the cut-off text', problems: await problems(env) });
+    expect(r.reply).toMatch(/^All fixed!\n\nNot fixed yet:\n- p1: Headline text is cut off by \d+px$/);
+  }, cutOff()), 60000);
+
+  test('an old error on a field the user set by hand does not start polish; the reply lists it', () => withEnv([size('n9', 34), 'Bigger label.', pass], async (env) => {
+    const r = await run(env, { message: 'Make the label bigger' });
+    expect(reviews(env.events).map((e) => e.passed)).toEqual([true]);
+    expect(r.reply).toBe('Bigger label.\n\nNeeds you:\n- p1 n5: Key is 40px past the left margin. You set this by hand, so I left it.');
+  }, cleanDesign((d) => { Object.assign(nodeById(d, 'n5'), { move: { x: -40, y: 0 }, locked: ['move'] }); })), 60000);
 });
 
 test('a carousel review sends at most 3 pages, and the polish message keeps only as many images as the agent keeps', async () => {
-  const four: Design = apply(apply(sampleDesign(), [{ op: 'duplicatePage', pageId: 'p11' }], { author: 'agent' }).design, [{ op: 'duplicatePage', pageId: 'p11' }], { author: 'agent' }).design;
+  const four: Design = apply(apply(cleanDesign(), [{ op: 'duplicatePage', pageId: 'p11' }], { author: 'agent' }).design, [{ op: 'duplicatePage', pageId: 'p11' }], { author: 'agent' }).design;
   expect(four.pages).toHaveLength(4);
-  const pad = edit(four.pages.map((p) => ({ op: 'set', id: p.root.id, path: 'style.padding-top', valueJson: '"120px"' })), 'More room');
+  const pad = edit(four.pages.map((p) => ({ op: 'set', id: p.root.id, path: 'style.padding-top', valueJson: '"72px"' })), 'More room');
   const env = await testEnv({ design: four, responses: [pad, 'Added room.', fail, 'Left it.'] });
   try {
     await run(env);

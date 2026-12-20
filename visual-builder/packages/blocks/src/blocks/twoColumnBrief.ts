@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { esc, fieldAttr, headingFont, iconBox, itemAttr, itemId, list, maxWords, style } from '../common.ts';
+import { esc, fieldAttr, headingFont, iconBox, itemAttr, itemId, list, maxWords, style, whenFill } from '../common.ts';
 import type { BlockDef, BlockEnv } from '../types.ts';
 
 const w = maxWords(12);
@@ -47,14 +47,14 @@ export const twoColumnBrief: BlockDef<Data> = {
       + `<div${fieldAttr(`points.${i}.text`)}${style(body, 'color:var(--ink-muted)')}>${esc(p.text)}</div></div></div>`).join('');
     const checks = data.panel.items.map((c, i) => `<div${itemAttr(c.id)}${style('display:flex;align-items:flex-start;gap:12px')}>`
       + iconBox(env, 'tabler:check', 32, '$accent') + `<span${fieldAttr(`panel.items.${i}.text`)}${style(body)}>${esc(c.text)}</span></div>`).join('');
-    const panel = `<div${style('display:flex;flex-direction:column;gap:20px;padding:32px;background:var(--panel)', `border-radius:${env.brand.radius.medium}px`)}>`
+    const panel = `<div${style('display:flex;flex-direction:column;gap:20px;padding:32px;background:var(--panel)', whenFill(env, 'justify-content:center'), `border-radius:${env.brand.radius.medium}px`)}>`
       + `<div${fieldAttr('panel.title')}${style(...titleCss(env))}>${esc(data.panel.title)}</div>${checks}</div>`;
     const t = data.takeaway;
     const takeaway = `<div${style('display:flex;align-items:center;gap:24px;padding:28px 32px;background:var(--accent);color:var(--on-accent)', `border-radius:${env.brand.radius.medium}px`)}>`
       + iconBox(env, t.icon, 56, '$on-accent')
       + `<div${style('display:flex;flex-direction:column;gap:4px;min-width:0')}><div${fieldAttr('takeaway.title')}${style(...titleCss(env))}>${esc(t.title)}</div>`
       + `<div${fieldAttr('takeaway.text')}${style(body)}>${esc(t.text)}</div></div></div>`;
-    return `<div${style('display:flex;flex-direction:column;gap:32px;width:100%')}>`
-      + `<div${style('display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:start')}><div${style('display:flex;flex-direction:column;gap:28px')}>${points}</div>${panel}</div>${takeaway}</div>`;
+    return `<div${style('display:flex;flex-direction:column;gap:32px;width:100%', whenFill(env, 'flex:1'))}>`
+      + `<div${style(`display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:${whenFill(env, 'stretch', 'start')}`, whenFill(env, 'flex:1'))}><div${style('display:flex;flex-direction:column;gap:28px', whenFill(env, 'justify-content:space-around'))}>${points}</div>${panel}</div>${takeaway}</div>`;
   },
 };

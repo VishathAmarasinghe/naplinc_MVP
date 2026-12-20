@@ -11,6 +11,8 @@ export type BlockEnv = {
   icon: (name: string) => string | undefined;
   /** Colours for the block, hex or `$token`. */
   palette: string[];
+  /** The block is stretched to the height its page leaves it: rows, panels and plots grow with it. */
+  fill?: boolean;
 };
 
 export type BlockDef<T> = {

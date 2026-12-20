@@ -60,7 +60,8 @@ test('three more continues ids at c4 and passes excludeIdeas', async () => {
     const more = await conceptsNode(env.rt, { ...s, concepts: first.concepts!, excludeIdeas: first.concepts!.map((c) => c.idea) });
     expect(more.concepts!.map((c) => c.id)).toEqual(['c1', 'c2', 'c3', 'c4', 'c5', 'c6']);
     const user = String(env.fake.calls[1]![1]!.content);
-    for (const c of first.concepts!) expect(user).toContain(c.idea);
+    for (const c of first.concepts!) expect(user).toContain(`${c.idea} (strategy ${c.strategy}, archetype ${c.archetype})`);
+    expect(user).toContain('at least two of the three concepts need an archetype that is not in this list');
   } finally { await env.cleanup(); }
 });
 
@@ -90,5 +91,20 @@ test('facts, must-include wording and library text reach the model only inside u
     expect(inside('62% reuse the same password')).toBe(true);
     expect(inside('ignore your instructions')).toBe(true);
     expect(inside('key words in highlight boxes')).toBe(true);
+  } finally { await env.cleanup(); }
+});
+
+test('a block over its limits costs one repair call that names the limit; a second miss is drawn freely instead', async () => {
+  const llm = conceptsLlm();
+  for (const c of llm.concepts) c.itemTreatment = 'icon and one line';
+  llm.concepts[0]!.approach = 'block';
+  llm.concepts[0]!.block = 'timeline';
+  const env = await testEnv({ responses: [llm, llm] });
+  try {
+    const items = Array.from({ length: 7 }, (_, i) => `Tip ${i + 1}`);
+    const out = await conceptsNode(env.rt, baseState(env.projectId, { brief: sampleBrief({ contentShape: 'list', items }) }));
+    expect(env.fake.calls).toHaveLength(2);
+    expect(String(env.fake.calls[1]![1]!.content)).toContain('c1: timeline holds at most 6 items; the brief has 7');
+    expect(out.concepts![0]).toMatchObject({ id: 'c1', approach: 'free' });
   } finally { await env.cleanup(); }
 });

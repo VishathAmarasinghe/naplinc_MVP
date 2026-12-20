@@ -1,4 +1,4 @@
-import { getBlock, paletteFor, UnknownBlockError, validateBlockData, type BlockDef } from '@vb/blocks';
+import { brandToFill, getBlock, paletteFor, UnknownBlockError, validateBlockData, type BlockDef } from '@vb/blocks';
 import type { BlockNode } from '@vb/schema';
 import { escapeAttr, escapeHtml } from '../escape.ts';
 import { idAttrs, nodeCss, styleAttr } from './box.ts';
@@ -24,7 +24,8 @@ function problem(node: BlockNode): string | null {
 
 /** A smart block: a wrapper the canvas can select, holding the block's own layout, or an error box naming the first issue. */
 export function renderBlock(node: BlockNode, env: NodeEnv): string {
-  const own: Record<string, string> = node.position ? {} : { width: '100%' };
+  const own: Record<string, string> = node.position ? {} : { width: '100%', ...(node.fill ? { // Never smaller than its content: a block too tall for the page then shows up in the checks.
+    flex: '1 0 auto', display: 'flex', 'flex-direction': 'column' } : {}) };
   const open = `<div${idAttrs(node)} data-block="${escapeAttr(node.block)}" data-design="${escapeAttr(node.design)}"`;
   const issue = problem(node);
   if (issue) {
@@ -33,7 +34,8 @@ export function renderBlock(node: BlockNode, env: NodeEnv): string {
   }
   const def = getBlock(node.block);
   const html = def.render(node.data, node.design, {
-    blockId: node.id, tokens: env.tokens, brand: env.ctx.brand, icon: env.ctx.icon, palette: paletteFor(node.palette),
+    blockId: node.id, tokens: env.tokens, brand: node.fill ? brandToFill(env.ctx.brand, node.data) : env.ctx.brand, icon: env.ctx.icon, palette: paletteFor(node.palette),
+    ...(node.fill && !node.position ? { fill: true } : {}),
   });
   return `${open}${styleAttr(nodeCss(node, env, own))}>${html}</div>`;
 }

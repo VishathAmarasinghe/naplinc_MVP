@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { css, esc, fieldAttr, style, text } from '../common.ts';
+import { css, esc, fieldAttr, style, text, whenFill } from '../common.ts';
 import type { BlockDef } from '../types.ts';
 
 const schema = z.object({ percent: z.number().int().min(0).max(100), label: text(80).nullable() }).strict();
@@ -23,8 +23,8 @@ export const dotGrid: BlockDef<Data> = {
       const filled = i < data.percent;
       dots += `<span data-dot="${filled ? 1 : 0}"${style('aspect-ratio:1;border-radius:50%', filled ? `background:${on}` : 'background:var(--ink-muted);opacity:0.25')}></span>`;
     }
-    const grid = `<div${style('display:grid;grid-template-columns:repeat(10,1fr);gap:12px;width:100%')}>${dots}</div>`;
+    const grid = `<div${style('display:grid;grid-template-columns:repeat(10,1fr);gap:12px;width:100%', whenFill(env, 'max-width:680px;margin:0 auto'))}>${dots}</div>`;
     const label = data.label === null ? '' : `<div${fieldAttr('label')}${style(`font-size:${env.brand.typeScale.lead}px`)}>${esc(data.label)}</div>`;
-    return `<div${style('display:flex;flex-direction:column;gap:24px;width:100%')}>${grid}${label}</div>`;
+    return `<div${style('display:flex;flex-direction:column;gap:24px;width:100%', whenFill(env, `flex:1;justify-content:center;padding:40px;background:var(--panel);border-radius:${env.brand.radius.medium}px`))}>${grid}${label}</div>`;
   },
 };

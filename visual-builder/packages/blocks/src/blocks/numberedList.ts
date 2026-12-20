@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { css, esc, fieldAttr, headingFont, itemAttr, itemId, list, style, text } from '../common.ts';
+import { css, esc, fieldAttr, headingFont, itemAttr, itemId, list, style, text, whenFill } from '../common.ts';
 import type { BlockDef } from '../types.ts';
 
 const item = z.object({ id: itemId, title: text(40), text: text(100) }).strict();
@@ -24,11 +24,11 @@ export const numberedList: BlockDef<Data> = {
   },
   render(data, _design, env) {
     const accent = css(env.palette[0] ?? '$accent');
-    const rows = data.items.map((it, i) => `<div${itemAttr(it.id)}${style('display:flex;align-items:flex-start;gap:28px;padding:28px 32px;background:var(--panel)', `border-radius:${env.brand.radius.medium}px`)}>`
+    const rows = data.items.map((it, i) => `<div${itemAttr(it.id)}${style(`display:flex;align-items:${whenFill(env, 'center', 'flex-start')};gap:28px;padding:${whenFill(env, '16px', '28px')} 32px;background:var(--panel)`, whenFill(env, 'flex:1'), `border-radius:${env.brand.radius.medium}px`)}>`
       + `<div${style(headingFont(env), `font-size:${env.brand.typeScale.h2}px`, 'font-weight:700;line-height:1;flex:none', `color:${accent}`)}>${String(i + 1).padStart(2, '0')}</div>`
       + `<div${style('display:flex;flex-direction:column;gap:6px;min-width:0')}>`
       + `<div${fieldAttr(`items.${i}.title`)}${style(headingFont(env), `font-size:${env.brand.typeScale.h3}px`, 'font-weight:700;line-height:1.1')}>${esc(it.title)}</div>`
       + `<div${fieldAttr(`items.${i}.text`)}${style(`font-size:${env.brand.typeScale.body}px`, 'color:var(--ink-muted)')}>${esc(it.text)}</div></div></div>`).join('');
-    return `<div${style('display:flex;flex-direction:column;gap:20px;width:100%')}>${rows}</div>`;
+    return `<div${style('display:flex;flex-direction:column;gap:20px;width:100%', whenFill(env, 'flex:1'))}>${rows}</div>`;
   },
 };

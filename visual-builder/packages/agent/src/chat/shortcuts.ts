@@ -6,6 +6,8 @@ export type ChatInput = {
   format: 'single' | 'carousel'; runId: string;
   /** Platform slug for a new design (workspace/platforms.json); default linkedin. */
   platform?: string;
+  /** Check ids of the problems the user clicked "Fix in chat" on. */
+  problems?: string[];
 };
 export type Shortcut = { kind: 'undo' } | { kind: 'stale_selection' } | { kind: 'generate' } | null;
 

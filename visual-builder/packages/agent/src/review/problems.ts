@@ -1,0 +1,128 @@
+import { checkRoleConsistency, runCompositionChecks, runDesignChecks, runLayoutChecks, type CompositionOpts } from '@vb/checks';
+import { findNode } from '@vb/ops';
+import { ARCHETYPES, checkId, walkNodes, type Brief, type CheckItem, type Design, type PageMeasurement } from '@vb/schema';
+import { platformFor } from '../prompts/vars.ts';
+import { measureDesign } from '../renderCtx.ts';
+import type { Runtime } from '../runtime.ts';
+
+/** The concept the design was made from, saved by finalize: edits judge the page by its archetype. */
+export const CONCEPT_FILE = 'source/concept.json';
+
+async function readJson<T>(rt: Runtime, projectId: string, rel: string): Promise<T | null> {
+  const buf = await rt.store.readProjectFile(projectId, rel);
+  if (!buf) return null;
+  try { return JSON.parse(buf.toString('utf8')) as T; } catch { return null; }
+}
+
+/**
+ * How an edit's composition checks run: warnings where the user may want it (fill), the design's own archetype (a big
+ * statement may keep its space) and the platform's word budget. A hand-made project has neither.
+ */
+export async function editCheckOpts(rt: Runtime, projectId: string): Promise<CompositionOpts> {
+  const [concept, brief] = await Promise.all([readJson<{ archetype?: string }>(rt, projectId, CONCEPT_FILE), readJson<Brief>(rt, projectId, 'source/brief.json')]);
+  const archetype = (ARCHETYPES as readonly string[]).includes(concept?.archetype ?? '') ? concept!.archetype : undefined;
+  return { mode: 'edit', ...(archetype ? { archetype } : {}), ...(brief ? { maxWords: platformFor(rt, brief.platform).maxWords } : {}) };
+}
+
+/** Every layout, design and composition check of one measured page. */
+export function pageProblems(rt: Runtime, design: Design, pageId: string, m: PageMeasurement, opts: CompositionOpts): CheckItem[] {
+  return [...runLayoutChecks(design, pageId, m, rt.brand), ...runDesignChecks(design, pageId, m, rt.brand), ...runCompositionChecks(design, pageId, m, opts)];
+}
+
+/** Role consistency on an edit is a warning: the user may have asked for that one part only. */
+export const roleWarnings = (ms: Record<string, PageMeasurement>): CheckItem[] => checkRoleConsistency(ms).map((i) => ({ ...i, severity: 'warning' as const }));
+
+/** A fresh measure of the design: every problem on these pages (all pages when omitted), in page order. */
+export async function measuredProblems(rt: Runtime, projectId: string, design: Design, pageIds?: string[]): Promise<CheckItem[]> {
+  const ids = design.pages.map((p) => p.id).filter((id) => !pageIds?.length || pageIds.includes(id));
+  if (!ids.length) return [];
+  const [measured, opts] = await Promise.all([measureDesign(rt, projectId, design, ids), editCheckOpts(rt, projectId)]);
+  const ms = Object.fromEntries(ids.map((id) => [id, measured[id]!.m]));
+  const role = roleWarnings(ms);
+  return ids.flatMap((id) => [...pageProblems(rt, design, id, ms[id]!, opts), ...role.filter((i) => i.pageId === id)]);
+}
+
+/** The measured value of a problem, with its unit: "14px", "1.53:1", "0.4%"; empty when there is none. */
+export function measuredValue(c: CheckItem): string {
+  const m = c.measured;
+  if (!m) return '';
+  if (m.ratio !== undefined) return c.check === 'contrast' ? `${m.ratio}:1` : `${m.ratio}×`;
+  if (m.percent !== undefined) return `${m.percent}%`;
+  if (m.px !== undefined) return c.check === 'wordBudget' ? `${m.px} words` : `${m.px}px`;
+  return '';
+}
+
+/** One problem for the agent: `id · name · problem · measured` (SYSTEM-CHANGES §10). */
+export function problemLine(c: CheckItem): string {
+  return [c.nodeId, c.nodeName, `${c.check} ${c.severity}: ${c.message}`, measuredValue(c)].filter(Boolean).join(' · ').replace(/\s+/g, ' ');
+}
+
+/** Words that name each kind of problem in a user's message. */
+const KIND_WORDS: Partial<Record<CheckItem['check'], RegExp>> = {
+  overflow: /\bcut(ting)?[\s-]?(off|out)\b|\bclipp?(ed|ing)\b|\boverflow|\bspill|\btruncat|\bcropped\b|\b(off|past|over|outside) the (page|edge|side)/i,
+  margin: /\bmargins?\b|too close to the (edge|side)|\b(off|past|over|outside) the (page|edge|side)/i,
+  footerClear: /\b(into|over|on|touch\w*|cover\w*|overlap\w*) the footer\b/i,
+  overlap: /\boverlap|\bon top of\b|\bcollid|\bcover(s|ed|ing)\b/i,
+  groupOverlap: /\boverlap|\bon top of\b|\bcollid|\bcover(s|ed|ing)\b/i,
+  textSize: /\btoo small\b|\btiny\b|\bunreadable\b|\billegible\b|\bhard to read\b|\bcan'?t read\b/i,
+  contrast: /\bcontrast\b|\bunreadable\b|\billegible\b|\bhard to (read|see)\b|\bcan'?t (read|see)\b|\btoo (faint|pale)\b/i,
+  squashed: /\bsquash|\bsqueez|\bflatten|\bcrushed\b/i,
+  widow: /\bwidows?\b|\borphans?\b|\b(one|single|lonely|last) word\b|\balone on\b|\blast line\b/i,
+  alignment: /\bmisalign|\b(not|isn'?t|aren'?t) (aligned|lined up|straight|cent(er|re)d)\b|\boff[\s-]cent(er|re)\b|\bfix\b.*\balign/i,
+  typeScale: /\btype scale\b/i,
+  roleConsistency: /\binconsistent\b|\b(different|same|uneven|mismatch\w*) (font |text |type )?(sizes?|weights?)\b/i,
+  typeRatio: /\bheadline\b.*\btoo small\b/i,
+  wordBudget: /\btoo (many words|much text|wordy)\b/i,
+};
+/** Space is a problem only when the user wants it gone ("leave more empty space" is not a problem to fix). */
+const SPACE = /\b(empty|blank|unused|dead|white ?space|gaps?|space)\b/i;
+const WANTS_IT_GONE = /\b(fix|fill|use|remove|close|reduce|tighten|shrink|get rid|too (much|big|large|wide))\b/i;
+const FIX_ALL = /\b(fix|solve|clear|repair|sort out)\b[^.?!]*\b(problems?|issues?|warnings?|errors?|checks?)\b/i;
+
+const names = (message: string, kind: CheckItem['check']) =>
+  (kind === 'fill' || kind === 'largestGap' ? SPACE.test(message) && WANTS_IT_GONE.test(message) : KIND_WORDS[kind]?.test(message) ?? false);
+
+/** The most problems one request is held to. */
+const MAX_NAMED = 20;
+
+/** Whether the message could name a measured problem at all: measuring every page is skipped when it cannot. */
+export const mayNameProblem = (message: string): boolean =>
+  FIX_ALL.test(message) || (SPACE.test(message) && WANTS_IT_GONE.test(message)) || Object.values(KIND_WORDS).some((re) => re!.test(message));
+
+/**
+ * The measured problems a request is about: the ones picked in the app (by check id), else the ones its words name. A
+ * part the message names, or the selected part, narrows them down when it has such a problem.
+ */
+export function namedProblems(message: string, items: CheckItem[], opts: { picked?: string[]; design?: Design; selection?: string | null } = {}): CheckItem[] {
+  if (opts.picked?.length) {
+    const want = new Set(opts.picked);
+    return items.filter((i) => want.has(checkId(i))).slice(0, MAX_NAMED);
+  }
+  const text = message.replace(/\s+/g, ' ');
+  const lower = text.toLowerCase();
+  const quoted = items.filter((i) => lower.includes(i.message.toLowerCase()));
+  if (quoted.length) return quoted;
+  let hits = items.filter((i) => names(text, i.check));
+  if (!hits.length && FIX_ALL.test(text)) hits = items.filter((i) => i.severity === 'error' || /\bwarnings?\b/i.test(text));
+  const named = hits.filter((i) => i.nodeName.length > 2 && i.nodeName !== 'Page' && lower.includes(i.nodeName.toLowerCase()));
+  if (named.length) return named.slice(0, MAX_NAMED);
+  const node = opts.design && opts.selection ? findNode(opts.design, opts.selection)?.node : undefined;
+  if (node) {
+    const inside = new Set([...walkNodes(node)].map((n) => n.id));
+    const selected = hits.filter((i) => inside.has(i.nodeId));
+    if (selected.length) return selected.slice(0, MAX_NAMED);
+  }
+  return hits.slice(0, MAX_NAMED);
+}
+
+const PLACED = /^(move|position|frame|size|style\.(width|height|max-width|left|right|top|bottom|transform|margin|font-size))/;
+const HELD_BY: Partial<Record<CheckItem['check'], RegExp>> = {
+  margin: PLACED, overflow: PLACED, footerClear: PLACED, overlap: PLACED, groupOverlap: PLACED, largestGap: PLACED, squashed: PLACED,
+  textSize: /^style\.font-size/, contrast: /^(style\.color|color)$/,
+};
+
+/** The problem sits on a field the user edited by hand: locks stop the agent from changing it, so only the user can fix it. */
+export function heldByHand(design: Design, c: CheckItem): boolean {
+  const locked = (findNode(design, c.nodeId)?.node as { locked?: string[] } | undefined)?.locked ?? [];
+  return locked.some((path) => HELD_BY[c.check]?.test(path));
+}

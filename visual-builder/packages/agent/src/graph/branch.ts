@@ -143,7 +143,8 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
       const b = { ...st.b, reports: [...st.b.reports, report] };
       const snap = snapshotOf(b)!;
       const best = !b.best || errorsOf(snap) <= errorsOf(b.best) ? snap : b.best;
-      return { b: { ...b, best } };
+      const tied = b.best && errorsOf(snap) === errorsOf(b.best) ? b.best : undefined;
+      return { b: { ...b, best, earlierBest: tied } };
     })())
     .addNode('visual_review', async (st) => step('visual_review', `Reviewing ${conceptName(st.b.conceptId)}`, st.b.conceptId, async () => {
       const r = await reviewRound(rt, s, st.b, budget);
@@ -151,7 +152,13 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
       emit({ type: 'review_done', branch: st.b.conceptId, round, passed: r.review ? r.review.passed : st.b.reports.at(-1)!.passed, ...(r.review ? { scores: { ...r.review.scores } } : {}) });
       // Without a review the measured checks decide.
       const passed = r.review ? r.review.passed : st.b.reports.at(-1)!.passed;
-      const best = st.b.best && st.b.best.round === round && r.review ? { ...st.b.best, reviewPassed: passed } : st.b.best;
+      let best = st.b.best;
+      if (best && best.round === round && r.review) {
+        best = { ...best, reviewPassed: passed, reviewScore: Object.values(r.review.scores).reduce((a, v) => a + v, 0) };
+        // As many errors as an earlier round and lower scores: the earlier one stays (a sparse fallback must not replace it).
+        const before = st.b.earlierBest;
+        if (!passed && before?.reviewScore !== undefined && before.reviewScore > best.reviewScore!) best = before;
+      }
       let b: BranchState = { ...st.b, review: r.review, ...(best ? { best } : {}) };
       await saveRound(rt, s, b, r.review, r.images);
       if (r.capped) return { b: stop(b, COST_CAP_NOTE), costs: r.costs };
@@ -225,7 +232,7 @@ export async function runBranch(rt: Runtime, s: GraphState, conceptId: string, e
     return { branches: { [conceptId]: b }, errors: [{ node: 'branch', branch: conceptId, message, retryable: false }] };
   }
   // The design and report on the branch are the ones shown; the snapshot was only for the loop.
-  const { best: _best, ...shown } = b;
+  const { best: _best, earlierBest: _earlier, ...shown } = b;
   b = shown;
   const dir = `concepts/${conceptId}`;
   if (b.design && b.status !== 'failed') {
@@ -237,7 +244,7 @@ export async function runBranch(rt: Runtime, s: GraphState, conceptId: string, e
       await rt.store.writeProjectFile(s.projectId, `${dir}/render.png`, png);
       const report = b.reports.at(-1);
       if (report) await rt.store.writeProjectFile(s.projectId, `${dir}/checks.json`, JSON.stringify(report, null, 2));
-      emit({ type: 'concept_ready', conceptId, idea: concept.idea, thumbnail: thumbnailUrl(s.projectId, conceptId) });
+      emit({ type: 'concept_ready', conceptId, idea: concept.idea, thumbnail: thumbnailUrl(s.projectId, conceptId, b.design) });
     } catch (err) {
       b = { ...b, status: 'failed', reason: `could not render the concept: ${err instanceof Error ? err.message : String(err)}` };
     }

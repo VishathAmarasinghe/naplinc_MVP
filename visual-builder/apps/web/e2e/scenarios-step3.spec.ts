@@ -31,10 +31,16 @@ test.describe('step 3 scenarios', () => {
     const autoFit = badge.getByRole('button', { name: 'Auto-fit' });
     await expect(autoFit).toBeVisible();
 
-    await autoFit.click();
-    await expect(page.getByText('version 3')).toBeVisible();
     const fixed = page.getByTestId('check-badge').and(page.locator('[data-state="pass"]'));
-    const split = page.getByText('This page has too much content. Split it into two pages?');
+    const split = page.getByText(/^No text size clears this/);
+    // Each click clears the problem the badge names (SYSTEM-CHANGES §10); the next one then shows.
+    for (let version = 3; version < 12; version++) {
+      await autoFit.click();
+      await expect(split.or(page.getByText(`version ${version}`))).toBeVisible();
+      if (await split.isVisible()) break;
+      await expect(badge.getByRole('button', { name: 'Fitting…' })).toHaveCount(0);
+      if (await autoFit.count() === 0) break;
+    }
     await expect(fixed.or(split)).toBeVisible();
     console.log(`S10 auto-fit outcome: ${(await fixed.isVisible()) ? 'fixed (green)' : 'split offered'}`);
     // Nothing went below 22px.

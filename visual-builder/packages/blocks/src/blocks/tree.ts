@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { css, esc, itemAttr, itemId, style, text } from '../common.ts';
+import { css, esc, itemAttr, itemId, style, text, whenFill } from '../common.ts';
 import type { BlockDef, BlockEnv } from '../types.ts';
 
 export type TreeItem = { id: string; label: string; dashed: boolean; children: TreeItem[] };
@@ -39,10 +39,10 @@ function row(level: { item: TreeItem }[], env: BlockEnv, accent: string): string
   return `<div${style(`display:grid;grid-template-columns:repeat(${level.length},1fr)`)}>${cells}</div>`;
 }
 
-function connectors(upper: number, lower: { item: TreeItem; parent: number }[], accent: string): string {
+function connectors(upper: number, lower: { item: TreeItem; parent: number }[], accent: string, env: BlockEnv): string {
   const lines = lower.map((e, k) => `<line x1="${centre(e.parent, upper)}" y1="0" x2="${centre(k, lower.length)}" y2="${GAP_H}" stroke-width="3" vector-effect="non-scaling-stroke"`
     + `${e.item.dashed ? ' stroke-dasharray="10 10"' : ''}${style(`stroke:${accent}`)}></line>`).join('');
-  return `<svg viewBox="0 0 ${VIEW_W} ${GAP_H}" preserveAspectRatio="none" width="100%" height="${GAP_H}"${style('display:block')}>${lines}</svg>`;
+  return `<svg viewBox="0 0 ${VIEW_W} ${GAP_H}" preserveAspectRatio="none" width="100%" height="${GAP_H}"${style('display:block', whenFill(env, `flex:1;min-height:${GAP_H}px`))}>${lines}</svg>`;
 }
 
 export const tree: BlockDef<Data> = {
@@ -66,7 +66,7 @@ export const tree: BlockDef<Data> = {
     const accent = css(env.palette[0] ?? '$accent');
     const ls = levels(data.root);
     let html = row(ls[0]!, env, accent);
-    for (let i = 1; i < ls.length; i++) html += connectors(ls[i - 1]!.length, ls[i]!, accent) + row(ls[i]!, env, accent);
-    return `<div${style('display:flex;flex-direction:column;width:100%')}>${html}</div>`;
+    for (let i = 1; i < ls.length; i++) html += connectors(ls[i - 1]!.length, ls[i]!, accent, env) + row(ls[i]!, env, accent);
+    return `<div${style('display:flex;flex-direction:column;width:100%', whenFill(env, 'flex:1'))}>${html}</div>`;
   },
 };

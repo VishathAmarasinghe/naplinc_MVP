@@ -28,7 +28,7 @@ export async function runAgent(rt: Runtime, input: AgentInput): Promise<AgentRes
   const ctx: CallCtx = { runId: input.runId, projectId: input.projectId, node: 'chat_agent', promptVersion: `${prompt.version}+${design.tag}`, budget: input.budget };
   const state: LoopState = {
     rt, projectId: input.projectId, runId: input.runId, message: input.message, format: input.format, platform: input.platform,
-    draft: new Draft(rt, input.projectId, input.design), sink: input.sink, budget: input.budget, screenshots: 0, skipped: [], polishing: false,
+    draft: new Draft(rt, input.projectId, input.design), sink: input.sink, budget: input.budget, screenshots: 0, skipped: [], polishing: false, problems: input.problems ?? [],
   };
   const hasOnDemand = rt.skills.list().some((k) => !k.core);
   const tools = agentTools().filter((t) => hasOnDemand || t.name !== 'load_skill');
@@ -70,6 +70,10 @@ export async function runAgent(rt: Runtime, input: AgentInput): Promise<AgentRes
           ? `Still open:\n${[...open.map((i) => `- ${i.message}`), ...gate.lastOpen].join('\n')}` : '',
         gate.reviewed ? 'The design review was not finished: cost cap reached.' : '',
       ].filter(Boolean).join('\n\n');
+    }
+    // The agent's own words are not proof: what a fresh check still finds is said by code.
+    if (gate.stillOpen.length && stopped !== 'cost') {
+      reply = [reply.trim(), `Not fixed yet:\n${gate.stillOpen.map((c) => `- ${c.pageId}: ${c.message}`).join('\n')}`].filter(Boolean).join('\n\n');
     }
     if (gate.needsYou.length) reply = [reply.trim(), `Needs you:\n${gate.needsYou.join('\n')}`].filter(Boolean).join('\n\n');
     return { reply: reply.trim() || 'Done.', result: committed ? result : null, stopped };

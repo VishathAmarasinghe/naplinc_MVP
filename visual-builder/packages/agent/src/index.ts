@@ -29,9 +29,14 @@ export { designReview, reviewPasses, measuredText, REVIEW_MAX_PAGES, type Design
 export { createSkillLoader, type Skill, type SkillLoader } from './skills/loader.ts';
 export { buildGenerationGraph, generationGraph, type GenerationGraph, type GraphOptions } from './graph/graph.ts';
 export { startRun, resumeRun, checkResume, cancelRun, activeRun, recoverRuns, readRunRecord, projectOfRun, ResumeError, type ResumeValue, type RunRecord } from './graph/runs.ts';
+export { designHash } from './graph/designHash.ts';
 export { pickConceptPayload, approveBriefPayload, questionPayload } from './graph/interrupts.ts';
 export type { GraphState, BranchState, BranchStatus } from './graph/types.ts';
 export { checkNodeV1 } from './nodes/check.ts';
+export { acceptClaim, claimCheck, claimNote, readClaimReport, CLAIMS_FILE, type ClaimCheckArgs } from './nodes/claimCheck.ts';
+export { claimTexts, claimsKey, type ClaimText } from './nodes/claimTexts.ts';
+export { currentClaims, exportDesign, type ExportedFile, type ExportResult } from './export/exportDesign.ts';
+export { measuredProblems, namedProblems, problemLine } from './review/problems.ts';
 export { generateTool, toRunInput } from './tools/generate.ts';
 export type { RunInput } from './nodes/ingest.ts';
 export { restyleTool } from './tools/restyle.ts';

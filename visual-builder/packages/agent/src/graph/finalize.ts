@@ -3,6 +3,7 @@ import type { RunEvent } from '@vb/schema';
 import type { Runtime } from '../runtime.ts';
 import type { GraphUpdate } from './state.ts';
 import type { GraphState } from './types.ts';
+import { CONCEPT_FILE } from '../review/problems.ts';
 
 /** Saves the chosen concept as a new version of the project's design and tells the canvas. */
 export async function finalizeNode(rt: Runtime, s: GraphState, emit: (e: RunEvent) => void): Promise<GraphUpdate> {
@@ -15,6 +16,9 @@ export async function finalizeNode(rt: Runtime, s: GraphState, emit: (e: RunEven
   }
   const meta = await withProjectLock(rt.store, s.projectId, () =>
     rt.store.saveVersion(s.projectId, b.design!, { author: 'agent', label: `Concept ${id}: ${b.concept.idea}` }));
+  // Later edits judge the page by its archetype (a big statement may keep its space).
+  const { archetype, idea, headline, strategy } = b.concept;
+  await rt.store.writeProjectFile(s.projectId, CONCEPT_FILE, JSON.stringify({ id, archetype, strategy, idea, headline }, null, 2));
   emit({ type: 'ops_applied', result: { version: meta.head, applied: [], skipped: [], entryId: null }, author: 'agent' });
   // What the build could not do (pages left out, a carousel kept as its cover) is told, not left in the state.
   emit({ type: 'message_delta', text: `Saved the design (version ${meta.head}).${b.reason ? ` Note: ${b.reason}.` : ''} Ask me for any changes.` });

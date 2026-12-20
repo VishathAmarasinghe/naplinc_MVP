@@ -40,7 +40,7 @@
     "fallback": "strong",
     "restyle": "strong",
     "split": "strong",
-    "chat_agent": "cheap",
+    "chat_agent": { "tier": "cheap", "effort": "medium" },
     "claim_check": "cheap",
     "visual_review": "vision",
     "design_review": "vision",

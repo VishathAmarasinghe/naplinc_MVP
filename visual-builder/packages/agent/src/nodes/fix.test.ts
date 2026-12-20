@@ -2,6 +2,7 @@ import { afterAll, expect, test } from 'vitest';
 import { themeTokens, type CheckItem, type DesignDraft, type DesignFinding } from '@vb/schema';
 import { closeSharedMeasurer, testEnv } from '../../test/helpers.ts';
 import { baseState, branchOf, designLlm, PAGE_HTML, sampleBrief, sampleConcept, sampleFacts } from '../../test/graphState.ts';
+import { headlineOf } from '@vb/converter';
 import { fallbackNode, fixNode } from './fix.ts';
 
 afterAll(closeSharedMeasurer);
@@ -82,5 +83,9 @@ test('fallbackNode forces the concept to a smart block and returns a block page;
     expect(env.fake.calls).toHaveLength(2);
     expect(out.draft.approach).toBe('block');
     expect(out.draft.pages[0]).toMatchObject({ id: 'p1', block: { type: 'block', block: 'numberedList' } });
+    // The page's own headline is kept and drawn by code.
+    const kept = headlineOf(PAGE_HTML)!;
+    expect(out.draft.pages[0]!.headline).toEqual(kept);
+    expect(user).toContain(kept.text);
   } finally { await env.cleanup(); }
 });

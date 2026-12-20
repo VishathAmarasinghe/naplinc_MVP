@@ -97,6 +97,30 @@ export function measurePage(pageId: string, doc?: Document): DomPageMeasurement 
     return { lines: tops.length, lastLineWords: counts[last]! };
   };
 
+  /**
+   * How far the content really reaches below a box that does not hide its overflow. scrollHeight also counts the empty
+   * room under the letters of a tightly set line (line-height 1.02 in a box made for exactly those lines), which hides
+   * nothing: lines count by their line box here.
+   */
+  const spillBelow = (el: HTMLElement): number => {
+    let low = -Infinity;
+    for (const c of Array.from(el.querySelectorAll('*'))) {
+      const display = win.getComputedStyle(c).display;
+      if (display !== 'inline' && display !== 'none' && display !== 'contents') low = Math.max(low, c.getBoundingClientRect().bottom);
+    }
+    const walker = d.createTreeWalker(el, 4 /* NodeFilter.SHOW_TEXT */);
+    const range = d.createRange();
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      if (!(t.textContent ?? '').trim() || !t.parentElement) continue;
+      const lineHeight = parseFloat(win.getComputedStyle(t.parentElement).lineHeight) * sy;
+      range.selectNodeContents(t);
+      for (const rc of Array.from(range.getClientRects())) {
+        low = Math.max(low, rc.bottom - (Number.isFinite(lineHeight) ? Math.max(0, (rc.height - lineHeight) / 2) : 0));
+      }
+    }
+    return Math.max(0, (low - el.getBoundingClientRect().bottom) / sy);
+  };
+
   const rootEl = pageEl.querySelector('[data-vb-id]');
   const nodes: DomMeasuredNode[] = [];
   for (const el of Array.from(pageEl.querySelectorAll<HTMLElement>('[data-vb-id],[data-vb-item]'))) {
@@ -112,6 +136,7 @@ export function measurePage(pageId: string, doc?: Document): DomPageMeasurement 
     if ((hidesOverflow || fixedHeight) && kind !== 'image' && kind !== 'icon') {
       cx = Math.max(0, el.scrollWidth - el.clientWidth);
       cy = Math.max(0, el.scrollHeight - el.clientHeight);
+      if (cy > 0 && !hidesOverflow) cy = Math.min(cy, spillBelow(el));
     }
 
     const size = parseFloat(cs.fontSize);

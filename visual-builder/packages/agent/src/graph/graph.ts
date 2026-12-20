@@ -5,6 +5,7 @@ import { COST_CAP_USD, type CostEntry, type RunEvent } from '@vb/schema';
 import { RunBudget } from '../models/budget.ts';
 import { briefNode } from '../nodes/brief.ts';
 import { buildCarouselNode } from '../nodes/buildCarousel.ts';
+import { claimCheckNode } from '../nodes/claimCheck.ts';
 import { conceptsNode } from '../nodes/concepts.ts';
 import { factsNode } from '../nodes/facts.ts';
 import { ingest } from '../nodes/ingest.ts';
@@ -84,6 +85,8 @@ export function buildGenerationGraph(rt: Runtime, opts: GraphOptions = {}) {
     .addNode('build_carousel', step('build_carousel', 'Designing the other pages', (s, config) =>
       buildCarouselNode(rt, s, { budget: budgetFor(s), sink: { emit: emitter(config) } })))
     .addNode('finalize', step('finalize', 'Saving the design', (s, config) => finalizeNode(rt, s, emitter(config))))
+    .addNode('claim_check', step('claim_check', 'Checking the words', (s, config) =>
+      claimCheckNode(rt, s, { budget: budgetFor(s), sink: { emit: emitter(config) } })))
     .addEdge(START, 'ingest')
     .addConditionalEdges('ingest', (s) => (s.halt ? END : 'write_brief'), ['write_brief', END])
     .addConditionalEdges('write_brief', (s) => (s.brief?.missing && !s.answer ? 'ask_question' : 'find_facts'), ['ask_question', 'find_facts'])
@@ -99,7 +102,8 @@ export function buildGenerationGraph(rt: Runtime, opts: GraphOptions = {}) {
     .addConditionalEdges('pick_concept', (s) => (s.pickAction === 'more' ? 'make_concepts' : s.input.format === 'carousel' ? 'build_carousel' : 'finalize'),
       ['make_concepts', 'build_carousel', 'finalize'])
     .addEdge('build_carousel', 'finalize')
-    .addEdge('finalize', END);
+    .addEdge('finalize', 'claim_check')
+    .addEdge('claim_check', END);
   return graph.compile({ checkpointer: SqliteSaver.fromConnString(join(rt.workspace, 'checkpoints.sqlite')) });
 }
 

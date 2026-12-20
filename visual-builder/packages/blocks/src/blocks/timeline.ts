@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { css, esc, fieldAttr, headingFont, iconBox, itemAttr, itemId, list, style, text } from '../common.ts';
+import { css, esc, fieldAttr, headingFont, iconBox, itemAttr, itemId, list, style, text, whenFill } from '../common.ts';
 import type { BlockDef, BlockEnv } from '../types.ts';
 
 const item = z.object({ id: itemId, title: text(24), text: text(60), icon: z.string() }).strict();
@@ -21,18 +21,20 @@ function circles(data: Data, env: BlockEnv): string {
       + iconBox(env, it.icon, 52, '$on-accent')
       + `<span${style('position:absolute;top:-6px;right:-6px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);font-size:20px;font-weight:700', `border:3px solid ${accent}`)}>${i + 1}</span></div>`;
     const cell = words(it, i, env, side === 'left' ? 'right' : 'left');
-    return `<div${itemAttr(it.id)} data-side="${side}"${style('display:grid;grid-template-columns:1fr 112px 1fr;align-items:center;gap:32px')}>`
+    return `<div${itemAttr(it.id)} data-side="${side}"${style('display:grid;grid-template-columns:1fr 112px 1fr;align-items:center;gap:32px', whenFill(env, 'flex:1'))}>`
       + (side === 'left' ? `${cell}${dot}<div></div>` : `<div></div>${dot}${cell}`) + '</div>';
   }).join('');
-  const line = `<div${style('position:absolute;left:50%;top:56px;bottom:56px;width:4px;transform:translateX(-50%)', `background:${accent}`, 'opacity:0.4')}></div>`;
-  return `<div${style('position:relative;display:flex;flex-direction:column;gap:40px;width:100%')}>${line}${rows}</div>`;
+  // From the first circle's centre to the last one's: with rows of equal height, half a row from each end.
+  const end = whenFill(env, `${50 / data.items.length}%`, '56px');
+  const line = `<div${style(`position:absolute;left:50%;top:${end};bottom:${end};width:4px;transform:translateX(-50%)`, `background:${accent}`, 'opacity:0.4')}></div>`;
+  return `<div${style(`position:relative;display:flex;flex-direction:column;gap:${whenFill(env, '0', '40px')};width:100%`, whenFill(env, 'flex:1'))}>${line}${rows}</div>`;
 }
 
 function cards(data: Data, env: BlockEnv): string {
   const accent = env.palette[0] ?? '$accent';
-  const rows = data.items.map((it, i) => `<div${itemAttr(it.id)}${style('display:flex;align-items:center;gap:28px;padding:28px 32px;background:var(--panel)', `border-radius:${env.brand.radius.medium}px`)}>`
+  const rows = data.items.map((it, i) => `<div${itemAttr(it.id)}${style(`display:flex;align-items:center;gap:28px;padding:${whenFill(env, '16px', '28px')} 32px;background:var(--panel)`, whenFill(env, 'flex:1'), `border-radius:${env.brand.radius.medium}px`)}>`
     + iconBox(env, it.icon, 64, accent) + words(it, i, env, 'left') + '</div>').join('');
-  return `<div${style('display:flex;flex-direction:column;gap:20px;width:100%')}>${rows}</div>`;
+  return `<div${style('display:flex;flex-direction:column;gap:20px;width:100%', whenFill(env, 'flex:1'))}>${rows}</div>`;
 }
 
 export const timeline: BlockDef<Data> = {

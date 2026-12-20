@@ -1,11 +1,11 @@
 import { blockLimitsForPrompt } from '@vb/blocks';
 import { libraryPayload } from '@vb/library';
-import { ConceptsLlmSchema, type Concept, type ConceptsLlm, type CostEntry, untrusted } from '@vb/schema';
+import { ARCHETYPES, ConceptsLlmSchema, type Archetype, type Concept, type ConceptsLlm, type CostEntry, untrusted } from '@vb/schema';
 import type { GraphState, NodeCtx } from '../graph/types.ts';
 import { assertFilled, platformFor } from '../prompts/vars.ts';
 import type { Runtime } from '../runtime.ts';
 import { fileTraceSink } from '../trace/trace.ts';
-import { conceptsDiffer } from './conceptsDiffer.ts';
+import { conceptsDiffer, settleConcepts, type ConceptRules } from './conceptsDiffer.ts';
 
 type Cliches = Record<string, string[]>;
 
@@ -52,6 +52,12 @@ function toConcepts(data: ConceptsLlm, s: GraphState): Concept[] {
   });
 }
 
+/** Archetypes this run can use: numbers need an approved fact with one, and generation has no uploaded photo. */
+function usableArchetypes(s: GraphState): Archetype[] {
+  const numbers = s.facts.some((f) => f.approved && f.numbers.length > 0);
+  return ARCHETYPES.filter((a) => a !== 'photo-led' && (numbers || (a !== 'big-number' && a !== 'chart')));
+}
+
 function planProblem(concepts: Concept[], s: GraphState): string | null {
   if (s.input.format !== 'carousel') return null;
   const n = s.brief?.pages ?? 3;
@@ -66,6 +72,9 @@ export async function conceptsNode(rt: Runtime, s: GraphState, ctx: NodeCtx = {}
   const system = assertFilled(rt.prompts.fill(prompt.text, { platform: platformFor(rt, brief.platform).name, blockLimits: blockLimitsForPrompt() }), 'concepts prompt');
   const lib = s.library && s.references !== 'off' ? await libraryPayload(s.library, libraryReader(rt)) : { text: '', images: [] };
   const avoid = await cliches(rt, brief.topicTags);
+  // "Three more": the concepts already shown, whose ideas, strategies and archetypes the new ones must leave.
+  const earlier = s.concepts.filter((c) => s.excludeIdeas.includes(c.idea));
+  const rules: ConceptRules = { brief, format: s.input.format, earlier, usable: usableArchetypes(s) };
   const user = [
     `Format: ${s.input.format}${s.input.format === 'carousel' ? `, ${brief.pages ?? 5} pages` : ''}.`,
     `Brief: audience ${brief.audience}. Core message: "${brief.coreMessage}". Angle: ${brief.angle}. Tone: ${brief.tone}.`,
@@ -78,7 +87,11 @@ export async function conceptsNode(rt: Runtime, s: GraphState, ctx: NodeCtx = {}
     s.answer ? `The user's answer to our question: "${s.answer}"` : '',
     `Visual clichés to avoid: ${avoid.join('; ')}.`,
     lib.text ? `Library items to study:\n${libraryForPrompt(lib.text)}` : 'No library items this time (borrows stays empty).',
-    s.excludeIdeas.length ? `Already shown to the user; do not repeat or resemble these ideas:\n${s.excludeIdeas.map((i) => `- ${i}`).join('\n')}` : '',
+    earlier.length ? [
+      'Already shown to the user; do not repeat or resemble these ideas:',
+      ...earlier.map((c) => `- ${c.idea} (strategy ${c.strategy}, archetype ${c.archetype})`),
+      'Use other archetypes and strategies: at least two of the three concepts need an archetype that is not in this list.',
+    ].join('\n') : '',
   ].filter(Boolean).join('\n\n');
   const call = { runId: s.runId, projectId: s.projectId, node: 'concepts', promptVersion: prompt.version, budget: ctx.budget };
   const costs: CostEntry[] = [];
@@ -92,7 +105,7 @@ export async function conceptsNode(rt: Runtime, s: GraphState, ctx: NodeCtx = {}
     costs.push(r.cost);
     return toConcepts(r.data, s);
   };
-  const problemOf = async (cs: Concept[]) => planProblem(cs, s) ?? (await conceptsDiffer(cs, embed)).reason;
+  const problemOf = async (cs: Concept[]) => planProblem(cs, s) ?? (await conceptsDiffer(cs, embed, rules)).reason;
   const logProblem = (reason: string, attempt: number) => fileTraceSink(rt.store).write(s.projectId, s.runId, {
     at: new Date().toISOString(), node: 'concepts', promptVersion: prompt.version, model: 'code', system: '', user: '', output: { differ: reason },
     inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, usd: 0, ms: 0, attempt,
@@ -104,7 +117,10 @@ export async function conceptsNode(rt: Runtime, s: GraphState, ctx: NodeCtx = {}
     await logProblem(problem, 1);
     concepts = await ask(`${user}\n\nYour previous concepts were rejected: ${problem}. Write three new concepts that fix this.`);
     const again = await problemOf(concepts);
-    if (again) await logProblem(`${again} (accepted after one retry)`, 2);
+    if (again) {
+      await logProblem(`${again} (accepted after one retry)`, 2);
+      concepts = settleConcepts(concepts, rules);
+    }
   }
   for (const c of concepts) await rt.store.writeProjectFile(s.projectId, `concepts/${c.id}/concept.json`, JSON.stringify(c, null, 2));
   return { concepts: [...s.concepts, ...concepts], costs };

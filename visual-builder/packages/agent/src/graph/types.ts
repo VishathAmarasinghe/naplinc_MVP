@@ -22,6 +22,8 @@ export type BranchSnapshot = {
   round: number; draft: DesignDraft; design: Design; lost: LostItem[]; overLimit?: boolean; roundTrip: { pageId: string; percent: number }[]; report: CheckReport;
   /** The round's visual review result; undefined when it was not reviewed (the cost cap stopped the loop first). */
   reviewPassed?: boolean;
+  /** Sum of that review's scores: decides between rounds with as many measured errors. */
+  reviewScore?: number;
 };
 
 export type BranchState = {
@@ -36,6 +38,8 @@ export type BranchState = {
   fellBack?: boolean;
   /** The round with the fewest measured errors so far. */
   best?: BranchSnapshot;
+  /** The best round before the current one, until the current one is reviewed: it wins a tie on errors with better scores. */
+  earlierBest?: BranchSnapshot;
   /** Rounds stored under concepts/<id>/rounds/ (0 = first draft). */
   attempt?: number;
 };

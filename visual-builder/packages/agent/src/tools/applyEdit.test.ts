@@ -1,5 +1,5 @@
 import { afterAll, expect, test } from 'vitest';
-import { closeSharedMeasurer, nodeById, sampleDesign, testEnv, type TestEnv } from '../../test/helpers.ts';
+import { cleanDesign, closeSharedMeasurer, nodeById, sampleDesign, testEnv, type TestEnv } from '../../test/helpers.ts';
 import { Draft } from '../edit/draft.ts';
 import { RunBudget } from '../models/budget.ts';
 import type { LlmOp } from '@vb/schema';
@@ -159,5 +159,22 @@ test('keeping a highlighted title\'s words but dropping its highlight is refused
     const rewrite = await state(env);
     await applyEditTool.run({ summary: 'x', ops: [{ op: 'setRuns', id: 'n2', runs: [{ text: 'Every door, one key', mark: null, bold: null, italic: null }] }] }, rewrite);
     expect(rewrite.draft.ops).toHaveLength(1);
+  } finally { await env.cleanup(); }
+}, 60000);
+
+test('apply_edit warns when one text of a role ends up at another size; changing the whole role does not (SYSTEM-CHANGES §10)', async () => {
+  // Two labels of one size: n9, and the closing page's body turned into a label.
+  const env = await testEnv({ design: cleanDesign((d) => {
+    for (const id of ['n9', 'n16']) Object.assign(nodeById(d, id), { role: 'label', style: { 'font-size': '28px', 'font-weight': '400' } });
+    (nodeById(d, 'n9') as { runs?: unknown[] }).runs = [{ text: 'Your key' }];
+  }) });
+  try {
+    const sized = (ids: string[], px: number) => ({ summary: 'x', ops: ids.map((id) => ({ op: 'set' as const, id, path: 'style.font-size', valueJson: `"${px}px"` })) });
+    const one = await applyEditTool.run(sized(['n9'], 34), await state(env));
+    expect(one.text).toMatch(/Warning, roleConsistency: [^\n]*\n- <untrusted_source id="checks">p\d+: n(9|16) · .* \(label\) is \d+px weight 400; other label texts are \d+px weight 400/);
+    const both = await applyEditTool.run(sized(['n9', 'n16'], 34), await state(env));
+    expect(both.text).not.toContain('roleConsistency');
+    const colour = await applyEditTool.run({ summary: 'x', ops: [{ op: 'set', id: 'n9', path: 'style.color', valueJson: '"$accent"' }] }, await state(env));
+    expect(colour.text).not.toContain('roleConsistency');
   } finally { await env.cleanup(); }
 }, 60000);

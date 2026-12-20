@@ -1,7 +1,8 @@
 import { findNode } from '@vb/ops';
-import type { Design, Node } from '@vb/schema';
+import type { CheckItem, Design, Node } from '@vb/schema';
 import type { RunBudget } from '../models/budget.ts';
 import { untrusted } from '../prompts/untrusted.ts';
+import { problemLine } from '../review/problems.ts';
 import { outlineDesign } from '../tools/outline.ts';
 import type { EventSink } from '../tools/types.ts';
 
@@ -12,6 +13,8 @@ export type AgentInput = {
   /** The last 6 chat messages. */
   recentChat: { role: string; text: string }[];
   lastCheckSummary: string | null;
+  /** Measured problems the message names, or the one the user clicked "Fix in chat" on. */
+  problems?: CheckItem[];
   design: Design; sink: EventSink; budget: RunBudget;
 };
 
@@ -34,6 +37,8 @@ export function buildRequestMessage(input: AgentInput): string {
     `Design outline:\n${untrusted(outlineDesign(input.design), 'design')}`,
     `Selection: ${selection}`,
     `Last check: ${input.lastCheckSummary ? untrusted(input.lastCheckSummary, 'checks') : 'none'}`,
+    ...(input.problems?.length
+      ? [`Problems the request is about (id · name · problem · measured). Fix these parts first, then confirm with check_layout that each is gone:\n${untrusted(input.problems.map((c) => `${c.pageId}: ${problemLine(c)}`).join('\n'), 'problems')}`] : []),
     `Recent chat: ${chat}`,
     `Message:\n${input.message}`,
   ].join('\n\n');

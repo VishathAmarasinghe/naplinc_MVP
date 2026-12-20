@@ -27,7 +27,7 @@ export function CanvasPanel() {
               {preview ? (
                 <>
                   <ConceptPreviewBanner conceptId={preview.conceptId} busy={running} onBack={closePreview}
-                    onUse={() => void resume({ kind: 'pick_concept', action: 'pick', conceptId: preview.conceptId })} />
+                    onUse={() => void resume({ kind: 'pick_concept', action: 'pick', conceptId: preview.conceptId, ...(preview.designHash ? { designHash: preview.designHash } : {}) })} />
                   <div className="min-h-0 flex-1">
                     <CanvasView pageId={preview.design.pages[0]!.id} design={preview.design} />
                   </div>

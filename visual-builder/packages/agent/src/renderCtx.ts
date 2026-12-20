@@ -20,18 +20,17 @@ export async function serverRenderCtx(rt: Runtime, projectId: string, mode: Rend
   };
 }
 
-/** Render and measure pages of a design in Playwright (every page when pageIds is omitted). */
+/** Render and measure pages of a design in Playwright (every page when pageIds is omitted), keyed in the order asked for. */
 export async function measureDesign(
   rt: Runtime, projectId: string, design: Design, pageIds?: string[],
 ): Promise<Record<string, { html: string; m: PageMeasurement }>> {
   const ctx = await serverRenderCtx(rt, projectId, 'export');
   const ids = pageIds && pageIds.length ? pageIds : design.pages.map((p) => p.id);
-  const out: Record<string, { html: string; m: PageMeasurement }> = {};
-  await Promise.all(ids.map(async (id) => {
+  // Entries in page order, not in the order the measures finish: role consistency takes its reference from the first pages.
+  return Object.fromEntries(await Promise.all(ids.map(async (id) => {
     const html = renderPage(design, id, ctx);
-    out[id] = { html, m: await rt.measurer.measure(html, id) };
-  }));
-  return out;
+    return [id, { html, m: await rt.measurer.measure(html, id) }] as const;
+  })));
 }
 
 /** Layout check items per page, in the design's page order. */

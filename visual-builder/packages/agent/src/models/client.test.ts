@@ -129,8 +129,8 @@ describe('step', () => {
   });
 });
 
-test('models.json parses with ModelsConfigSchema and maps chat_agent to cheap', () => {
-  expect(config.nodes['chat_agent']).toBe('cheap');
+test('models.json parses with ModelsConfigSchema and maps chat_agent to the cheap tier at medium effort', () => {
+  expect(config.nodes['chat_agent']).toEqual({ tier: 'cheap', effort: 'medium' });
   expect(config.nodes['router']).toBeUndefined();
   expect(config.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 });

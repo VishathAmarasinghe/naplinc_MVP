@@ -3,6 +3,8 @@ import { ApiError } from '../api.ts';
 
 export type ChatBody = {
   projectId: string; message: string; selection: { nodeId: string; itemId?: string } | null; format: 'single' | 'carousel'; platform?: string;
+  /** Check ids of the problems the request is about. */
+  problems?: string[];
 };
 
 /** Parses one SSE block (lines up to a blank line); returns the event, or null for comments and empty blocks. */

@@ -9,6 +9,8 @@ const Body = z.object({
   message: z.string().min(1).max(4000),
   selection: z.object({ nodeId: z.string().min(1), itemId: z.string().min(1).optional() }).strict().nullable(),
   format: z.enum(['single', 'carousel']),
+  /** Check ids (@vb/schema checkId) of the problems the user clicked "Fix in chat" on. */
+  problems: z.array(z.string().min(1).max(120)).max(20).optional(),
   /** Platform slug (workspace/platforms.json); an unknown one falls back to the default. */
   platform: z.string().regex(/^[a-z][a-z0-9-]*$/).max(32).optional(),
 }).strict();

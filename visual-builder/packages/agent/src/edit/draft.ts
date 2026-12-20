@@ -1,10 +1,9 @@
 import { validateBlockData } from '@vb/blocks';
 import { apply, findNode, type ApplyOutcome } from '@vb/ops';
-import type { CheckItem, Design, Operation, PageMeasurement } from '@vb/schema';
+import { checkId, type CheckItem, type Design, type Operation, type PageMeasurement } from '@vb/schema';
 import { layoutCheck, measureDesign } from '../renderCtx.ts';
+import { roleWarnings } from '../review/problems.ts';
 import type { Runtime } from '../runtime.ts';
-
-const key = (i: CheckItem) => `${i.pageId}|${i.check}|${i.nodeId ?? ''}`;
 
 /** The in-memory working copy one chat message edits. Only applied ops are kept; they are committed once at the end. */
 export class Draft {
@@ -51,9 +50,23 @@ export class Draft {
       for (const r of await layoutCheck(this.rt, this.projectId, this._base, inBase)) this.baseErrors.set(r.pageId, r.items.filter((i) => i.severity === 'error'));
     }
     for (const id of missing) if (!this.baseErrors.has(id)) this.baseErrors.set(id, []);
-    const before = new Set(ids.flatMap((id) => this.baseErrors.get(id)!.map(key)));
+    const before = new Set(ids.flatMap((id) => this.baseErrors.get(id)!.map(checkId)));
     const now = (await layoutCheck(this.rt, this.projectId, this._design, ids)).flatMap((r) => r.items).filter((i) => i.severity === 'error');
-    return now.filter((i) => !before.has(key(i)));
+    return now.filter((i) => !before.has(checkId(i)));
+  }
+
+  /**
+   * Texts whose size or weight now differs from the others of their role, on any page, that did not before these ops
+   * (SYSTEM-CHANGES §10). Nothing is measured when no op can change a text's size.
+   */
+  async newRoleProblems(before: Design, ops: Operation[]): Promise<CheckItem[]> {
+    if (!ops.some(canResizeText)) return [];
+    const inconsistent = async (d: Design) =>
+      roleWarnings(Object.fromEntries(Object.entries(await measureDesign(this.rt, this.projectId, d)).map(([id, x]) => [id, x.m])));
+    const now = await inconsistent(this._design);
+    if (!now.length) return [];
+    const had = new Set((await inconsistent(before)).map(checkId));
+    return now.filter((i) => !had.has(checkId(i)));
   }
 
   /**
@@ -93,6 +106,9 @@ const MOVE_TOLERANCE_PX = 1;
 const COLOUR_PATHS = new Set(['style.color', 'style.background-color', 'color', 'palette']);
 /** Ops that only recolour, so nothing can move: skip measuring (a theme colour touches every page). */
 const colourOnly = (op: Operation) => op.op === 'setToken' || op.op === 'setTheme' || (op.op === 'set' && COLOUR_PATHS.has(op.path));
+/** Ops that can leave one text of a role at another size: its own size or weight, or new parts. */
+const canResizeText = (op: Operation) =>
+  (op.op === 'set' && /^style(\.font(-size|-weight)?)?$/.test(op.path)) || op.op === 'insert' || op.op === 'replace' || op.op === 'addPage';
 const boxKey = (n: PageMeasurement['nodes'][number]) => `${n.id}|${n.itemId ?? ''}`;
 
 function boxesDiffer(a: PageMeasurement, b: PageMeasurement): boolean {

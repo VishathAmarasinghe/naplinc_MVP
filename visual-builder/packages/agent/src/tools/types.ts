@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { RunEvent, SkippedOp } from '@vb/schema';
+import type { CheckItem, RunEvent, SkippedOp } from '@vb/schema';
 import type { Draft } from '../edit/draft.ts';
 import type { RunBudget } from '../models/budget.ts';
 import type { ImagePart } from '../models/messages.ts';
@@ -17,6 +17,8 @@ export type LoopState = {
   draft: Draft; sink: EventSink; budget: RunBudget; screenshots: number; skipped: SkippedOp[];
   /** After a failed design review: polish may not change text. */
   polishing: boolean;
+  /** Measured problems the request is about: the gate confirms their ids are gone from a fresh check. */
+  problems?: CheckItem[];
 };
 
 export type ToolOutput = { text: string; image: ImagePart | null; endTurn: boolean };

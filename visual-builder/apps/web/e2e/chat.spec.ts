@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clickPart, frame, open, seedProject, selection } from './helpers.ts';
+import { cleanSample, clickPart, frame, open, seedProject, selection } from './helpers.ts';
 
 // The e2e server runs with VB_FAKE_MODEL=apps/web/e2e/fixtures/fake-edit.json, one scripted queue for every test in order:
 // run 1 (read_design, apply_edit n2 colour $accent, screenshot p1, reply; a colour change moves nothing, so no design review), then
@@ -8,7 +8,7 @@ test.describe.configure({ mode: 'serial' });
 const name = `Chat ${Date.now()}`;
 
 test('chat e2e with fake model: select headline, "make this yellow", steps show "Reading the design" and "Applying 1 change", change card lists the op; Undo reverts', async ({ page, request }) => {
-  await seedProject(request, name);
+  await seedProject(request, name, cleanSample());
   await open(page, name);
   const headline = frame(page).locator('[data-vb-id="n2"]');
   const before = await headline.evaluate((e) => getComputedStyle(e).color);

@@ -1,35 +1,42 @@
 import { useState } from 'react';
-import { CircleAlert, CircleCheck, Wand2 } from 'lucide-react';
+import { CircleAlert, CircleCheck, MessageSquareWarning, Wand2 } from 'lucide-react';
 import { autoFit, hasImageLayer, isFitIssue } from '@vb/checks';
+import { checkId } from '@vb/schema';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useRenderCtx } from '../canvas/useRenderCtx.ts';
+import { useChat } from '../chat/chatStore.ts';
 import { useProject } from '../state/projectStore.ts';
 import { useChecks } from './checksStore.ts';
 import { offscreenMeasure } from './offscreenMeasure.ts';
 
 const NONE: never[] = [];
 
-/** Green when the page passes; red with the first problem otherwise, with Auto-fit when it is overflow Auto-fit can work on. */
+/**
+ * Green when the page passes; red with the first problem otherwise, with Auto-fit when it is overflow Auto-fit can work on
+ * and "Fix in chat", which sends the problem's check id so the agent has to clear that one.
+ */
 export function CheckBadge({ pageId }: { pageId: string }) {
   const items = useChecks((s) => (s.pageId === pageId ? s.items : NONE));
   const measured = useChecks((s) => s.pageId === pageId);
   const lastMs = useChecks((s) => s.lastMs);
-  const canFit = useChecks((s) => s.pageId === pageId && s.canFit);
+  const fitIds = useChecks((s) => (s.pageId === pageId ? s.fitIds : NONE));
+  const chatRunning = useChat((s) => s.running);
+  const send = useChat((s) => s.send);
   const photo = useProject((s) => !!s.design?.pages.find((p) => p.id === pageId && hasImageLayer(p)));
   const ctx = useRenderCtx('canvas');
   const [fitting, setFitting] = useState(false);
   const [splitNeeded, setSplitNeeded] = useState(false);
   if (!measured) return null;
   const first = items[0];
-  const offerFit = !!first && canFit && isFitIssue(first);
+  const offerFit = !!first && isFitIssue(first) && fitIds.includes(checkId(first));
 
   const fit = async () => {
     const { design, brand, applyOps, showToast } = useProject.getState();
-    if (!design || !brand || !ctx) return;
+    if (!design || !brand || !ctx || !first) return;
     setFitting(true);
     try {
-      const r = await autoFit({ design, pageId, brand, measure: (d) => offscreenMeasure(d, pageId, ctx) });
+      const r = await autoFit({ design, pageId, brand, target: checkId(first), measure: (d) => offscreenMeasure(d, pageId, ctx) });
       if (r.ops.length) await applyOps(r.ops, 'Auto-fit');
       setSplitNeeded(r.result === 'split-needed');
     } catch (e) {
@@ -59,10 +66,15 @@ export function CheckBadge({ pageId }: { pageId: string }) {
             <Wand2 /> {fitting ? 'Fitting…' : 'Auto-fit'}
           </Button>
         )}
+        {first && (
+          <Button size="xs" variant="outline" disabled={chatRunning || fitting} onClick={() => void send(`Fix this problem: ${first.message}`, undefined, undefined, [checkId(first)])}>
+            <MessageSquareWarning /> Fix in chat
+          </Button>
+        )}
       </div>
       {splitNeeded && offerFit && (
         <div className="flex items-center gap-2 text-xs">
-          <span>This page has too much content. Split it into two pages?</span>
+          <span>No text size clears this, so nothing was changed. Split the page in two, or shorten the text?</span>
           <Button size="xs" variant="outline" disabled title="Splitting pages comes later">Split</Button>
         </div>
       )}

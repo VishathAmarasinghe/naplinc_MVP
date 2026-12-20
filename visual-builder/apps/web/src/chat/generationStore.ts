@@ -14,8 +14,8 @@ type GenerationState = {
   ready: ReadyConcept[];
   /** True between approving the brief and the end of the concepts (the picker shows empty slots). */
   designing: boolean;
-  /** The concept shown read-only on the canvas. */
-  preview: { conceptId: string; design: Design } | null;
+  /** The concept shown read-only on the canvas; its hash goes back with "Use this" so exactly this design is saved. */
+  preview: { conceptId: string; design: Design; designHash: string | null } | null;
   restore(projectId: string): Promise<void>;
   /** Re-reads the project's active run (a reload while a run is designing has no stream to follow). */
   refresh(): Promise<void>;
@@ -89,7 +89,7 @@ export const useGeneration = create<GenerationState>((set, get) => ({
     const projectId = get().projectId;
     if (!projectId) return;
     const r = await api.conceptPreview(projectId, conceptId);
-    if (r.design && get().projectId === projectId) set({ preview: { conceptId, design: r.design } });
+    if (r.design && get().projectId === projectId) set({ preview: { conceptId, design: r.design, designHash: r.designHash } });
   },
 
   closePreview() { set({ preview: null }); },

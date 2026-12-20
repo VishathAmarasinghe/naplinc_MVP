@@ -98,6 +98,8 @@ export const BlockNodeSchema = z.object({
   block: z.enum(BLOCK_NAMES),
   design: z.string().min(1),
   palette: z.string().min(1).optional(),
+  /** Stretched to the height left on its page (the fallback page puts a headline above it). */
+  fill: z.literal(true).optional(),
   data: z.unknown(),
 }).strict();
 export type BlockNode = z.infer<typeof BlockNodeSchema> & { data: unknown };

@@ -1,19 +1,22 @@
+import { useState } from 'react';
 import { findNode } from '@vb/ops';
-import { ArrowUpLeft, LayoutList, Move, Redo2, Trash2, Undo2 } from 'lucide-react';
+import { ArrowUpLeft, Download, LayoutList, Move, Redo2, Trash2, Undo2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { ExportDialog } from '../layout/ExportDialog.tsx';
 import { useProject } from '../state/projectStore.ts';
 import { useCanvasStore } from './canvasStore.ts';
 import { freeOp } from './freeMove.ts';
 import { deleteSelection, goToParent, isPageRoot } from './useSelection.ts';
 
-/** Project name and version, with Undo and Redo through the version history. */
+/** Project name and version, with Undo and Redo through the version history, and Export. */
 export function Toolbar() {
   const meta = useProject((s) => s.meta);
   const design = useProject((s) => s.design);
   const undo = useProject((s) => s.undo);
   const redo = useProject((s) => s.redo);
   const selection = useProject((s) => s.selection);
+  const [exporting, setExporting] = useState(false);
   if (!meta || !design) return null;
   const canDelete = selection !== null && !selection.itemId && !isPageRoot(design, selection);
   const node = canDelete ? findNode(design, selection!.nodeId)?.node : undefined;
@@ -52,7 +55,11 @@ export function Toolbar() {
         <Button variant="ghost" size="sm" aria-label="Redo" disabled={meta.redo.length === 0} onClick={() => void redo()}>
           <Redo2 /> Redo
         </Button>
+        <Button variant="outline" size="sm" onClick={() => setExporting(true)}>
+          <Download /> Export
+        </Button>
       </div>
+      {exporting && <ExportDialog onClose={() => setExporting(false)} />}
     </div>
   );
 }

@@ -80,3 +80,12 @@ describe('measurer', () => {
     expect(pages.length).toBe(2);
   });
 });
+
+test('a fixed-height box made for its tightly set lines is not cut off; a line too many, or hidden overflow, is', async () => {
+  const box = (height: number, extra = '') => page(`<div data-vb-page="p1" style="width:1080px;height:1350px"><div data-vb-id="n1"><div data-vb-id="n2" style="height:${height}px;${extra}"><h1 data-vb-id="n3" style="font-size:96px;line-height:1.02">Passwords: one lane<br>per account</h1></div></div></div>`);
+  const cut = async (h: string) => (await m.measure(h, 'p1')).nodes.find((n) => n.id === 'n2')!.clipped.y;
+  expect(await cut(box(196))).toBeLessThan(1);
+  expect(await cut(box(98))).toBeGreaterThan(90);
+  expect(await cut(box(120, 'overflow:hidden'))).toBeGreaterThan(60);
+});
+

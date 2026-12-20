@@ -64,9 +64,9 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
   const chats = new Map<string, BaseChatModel>();
 
   const tierFor = (node: string): TierConfig => {
-    const name = config.nodes[node];
-    if (!name) throw new Error(`Unknown model node "${node}": add it to workspace/models.json`);
-    return config.tiers[name];
+    const step = config.nodes[node];
+    if (!step) throw new Error(`Unknown model node "${node}": add it to workspace/models.json`);
+    return typeof step === 'string' ? config.tiers[step] : { ...config.tiers[step.tier], reasoningEffort: step.effort };
   };
   const chatFor = (tier: TierConfig): BaseChatModel => {
     let c = chats.get(tier.model + '|' + (tier.reasoningEffort ?? ''));

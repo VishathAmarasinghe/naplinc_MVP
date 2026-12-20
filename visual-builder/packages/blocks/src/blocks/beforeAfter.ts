@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { esc, fieldAttr, headingFont, iconBox, itemAttr, itemId, list, style, text } from '../common.ts';
+import { esc, fieldAttr, headingFont, iconBox, itemAttr, itemId, list, style, text, whenFill } from '../common.ts';
 import type { BlockDef, BlockEnv } from '../types.ts';
 
 const point = z.object({ id: itemId, text: text(60) }).strict();
@@ -15,7 +15,7 @@ function panel(key: 'before' | 'after', s: Data['before'], env: BlockEnv): strin
     + `<span${fieldAttr(`${key}.points.${i}.text`)}${style(`font-size:${env.brand.typeScale.body}px`)}>${esc(p.text)}</span></div>`).join('');
   const box = `display:flex;flex-direction:column;gap:24px;padding:36px;flex:1;min-width:0;border-radius:${env.brand.radius.medium}px`;
   const look = after ? 'background:var(--panel);border:3px solid var(--accent)' : 'border:3px solid var(--ink-muted)';
-  return `<div data-side="${key}"${style(box, look)}>`
+  return `<div data-side="${key}"${style(box, whenFill(env, 'justify-content:center;gap:40px'), look)}>`
     + `<div${fieldAttr(`${key}.title`)}${style(headingFont(env), `font-size:${env.brand.typeScale.h3}px`, 'font-weight:700;line-height:1.1', after ? 'color:var(--accent)' : 'color:var(--ink-muted)')}>${esc(s.title)}</div>${pts}</div>`;
 }
 
@@ -37,6 +37,6 @@ export const beforeAfter: BlockDef<Data> = {
     after: { title: 'After', points: [{ id: 'y1', text: 'A script runs at 7am' }, { id: 'y2', text: 'Errors flagged the same day' }] },
   },
   render(data, _design, env) {
-    return `<div${style('display:flex;gap:32px;width:100%')}>${panel('before', data.before, env)}${panel('after', data.after, env)}</div>`;
+    return `<div${style('display:flex;gap:32px;width:100%', whenFill(env, 'flex:1'))}>${panel('before', data.before, env)}${panel('after', data.after, env)}</div>`;
   },
 };

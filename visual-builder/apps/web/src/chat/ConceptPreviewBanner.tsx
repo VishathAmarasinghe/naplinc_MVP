@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 
-/** Over the canvas while a concept is previewed read-only: use it (saves it as the design) or go back. */
+/** Over the canvas while a concept is previewed read-only: use it (saves exactly this design, picked by its id) or go back. */
 export function ConceptPreviewBanner({ conceptId, onUse, onBack, busy }: { conceptId: string; onUse: () => void; onBack: () => void; busy: boolean }) {
   return (
     <div role="status" aria-label="Concept preview" className="flex items-center gap-3 rounded-md border bg-card px-3 py-2 text-sm">
