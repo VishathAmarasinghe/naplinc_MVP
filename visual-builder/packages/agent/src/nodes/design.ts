@@ -5,7 +5,7 @@ import {
   allowlistShortForPrompt, BackgroundLayerSchema, FOOTER_NOTE_MAX_CHARS, FOOTER_NOTE_MAX_WORDS, LAYOUT_PLAN_MAX_CHARS, untrusted, BLOCK_NAMES, BlockNodeSchema, DesignLlmSchema, themeTokens,
   type BackgroundLayer, type BackgroundLayerLlm, type BlockName, type BlockNode, type Brief, type BrandKit, type Concept, type DesignDraft, type DesignLlm,
 } from '@vb/schema';
-import type { BranchState, GraphState, NodeCtx } from '../graph/types.ts';
+import type { BranchPicture, BranchState, GraphState, NodeCtx } from '../graph/types.ts';
 import { examplesForPrompt, pickOtherFamily } from '../prompts/examples.ts';
 import { assertFilled, conceptUsesBlock, NO_BLOCK_LINE, platformVars } from '../prompts/vars.ts';
 import type { Runtime } from '../runtime.ts';
@@ -204,6 +204,13 @@ function colour(v: string | null): string | null {
   return null;
 }
 
+/** "0.5,0.4" → the point to keep in view; the centre when it is missing or unreadable. */
+function focusOf(v: string | null): { x: number; y: number } {
+  const [x, y] = (v ?? '').split(',').map((n) => (n.trim() === '' ? NaN : Number(n)));
+  const at = (n: number | undefined) => (n !== undefined && Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0.5);
+  return { x: at(x), y: at(y) };
+}
+
 /**
  * The model's background layers, without the ones it filled with nonsense. A page always gets a base colour: without one
  * it is drawn on white, and the theme's light text disappears (live run 2026-12-20, a carousel's last page).
@@ -214,7 +221,8 @@ export function toBackground(layers: BackgroundLayerLlm[]): BackgroundLayer[] {
     const candidate = l.type === 'solid' ? { type: 'solid', color: colour(l.color) }
       : l.type === 'gradient' ? { type: 'gradient', angle: l.angle ?? 180, from: colour(l.from), to: colour(l.to) }
         : l.type === 'dots' ? { type: 'dots', gap: l.gap, color: colour(l.color), opacity: l.opacity }
-          : { type: 'overlay', color: colour(l.color), opacity: l.opacity };
+          : l.type === 'image' ? { type: 'image', asset: present(l.asset), focus: focusOf(l.focus) }
+            : { type: 'overlay', color: colour(l.color), opacity: l.opacity };
     const r = BackgroundLayerSchema.safeParse(candidate);
     if (r.success) out.push(r.data);
   }
@@ -271,19 +279,26 @@ export function briefForPrompt(rt: Runtime, brief: Brief, carousel = false): str
   ].filter(Boolean).join('\n\n');
 }
 
+/** The concept's picture: the asset to place, or that there is none and what carries the page instead (vb4 P3.3). */
+function pictureForPrompt(imageBrief: string | null, picture?: BranchPicture): string {
+  if (!picture) return imageBrief ? `Image: ${imageBrief}` : '';
+  if (!picture.assetId) return 'There is no picture for this concept. Where the wireframe or the bold move shows one, use type, icons or a diagram instead; keep the rest of the direction.';
+  return `Generated image ${picture.assetId} (${picture.width}×${picture.height} px, attached): ${picture.alt}\nIt carries the page: place it with data-image="${picture.assetId}", or as an \`image\` background layer with asset "${picture.assetId}". Use it once, and no other picture.`;
+}
+
 /** The chosen concept: idea, headline and its whole art direction (vb4 P2.1); a v3 concept file still shows its layout fields. */
-export function conceptForPrompt(c: Concept): string {
+export function conceptForPrompt(c: Concept, picture?: BranchPicture): string {
   const d = c.direction;
   return [
     `Concept ${c.id}: strategy ${c.strategy}, approach ${c.approach}${c.block ? `, block ${c.block}` : ''}.`,
     `Idea: ${c.idea}`,
     `Headline: "${c.headline}"`,
     ...(d ? [
-      `Direction: family ${d.family}, theme ${d.theme}, material ${d.material}.`,
+      `Direction: family ${d.family}, theme ${d.theme}, material ${picture && !picture.assetId ? 'type, icons or a diagram' : d.material}.`,
       `Type: ${d.type}`,
       `Wireframe:\n${d.wireframe}`,
       `Bold move: ${d.boldMove}`,
-      d.imageBrief ? `Image: ${d.imageBrief}` : '',
+      pictureForPrompt(d.imageBrief, picture),
       d.avoid ? `Avoid: ${d.avoid}` : '',
     ] : [
       c.archetype ? `Archetype: ${c.archetype}` : '',
@@ -293,6 +308,12 @@ export function conceptForPrompt(c: Concept): string {
     ]),
     c.borrows.length ? `Borrows: ${c.borrows.map((x) => `${x.itemId}: ${x.what}`).join('; ')}. New idea: ${c.newIdea}` : (c.newIdea ? `New idea: ${c.newIdea}` : ''),
   ].filter(Boolean).join('\n');
+}
+
+/** A stored picture's preview, for the designer to look at; null when it cannot be read. */
+async function assetPreview(rt: Runtime, projectId: string, assetId: string): Promise<Buffer | null> {
+  const asset = (await rt.store.listAssets(projectId))[assetId];
+  return asset ? rt.store.readProjectFile(projectId, `assets/${asset.preview}`) : null;
 }
 
 /** Per-run part shared by the design prompts: brief, approved facts, answer, library and concept. */
@@ -305,9 +326,10 @@ export async function runContext(rt: Runtime, s: GraphState, b: BranchState): Pr
     `Approved facts (the only facts you may state):\n${factsForPrompt(s)}`,
     s.answer ? `The user's answer to our question: "${s.answer}"` : '',
     lib.text ? `Library items this concept borrows from:\n${libraryForPrompt(lib.text)}` : '',
-    conceptForPrompt(c),
+    conceptForPrompt(c, b.picture),
   ].filter(Boolean).join('\n\n');
-  return { text, images: lib.images };
+  const picture = b.picture?.assetId ? await assetPreview(rt, s.projectId, b.picture.assetId) : null;
+  return { text, images: [...lib.images, ...(picture ? [{ png: picture, detail: 'low' as const, caption: `image ${b.picture!.assetId}` }] : [])] };
 }
 
 /** Free HTML or smart-block JSON for one concept; for a carousel, the cover only plus the page plan. Writes concepts/c<n>/design.html. */

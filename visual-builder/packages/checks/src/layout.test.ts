@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { checkLineThrough, checkContrastEstimate, checkFooterClear, checkMargins, checkOverflow, checkOverlap, checkTextSize, pageColor, runLayoutChecks } from './layout.ts';
+import { checkLineThrough, checkContrastEstimate, checkFooterClear, checkMargins, checkOverflow, checkOverlap, checkTextSize, pageColor, runLayoutChecks, checkWordsOnPicture } from './layout.ts';
 import { brand, node, page, sample } from './testkit.ts';
 
 describe('overflow', () => {
@@ -160,5 +160,44 @@ describe('footer zone (SYSTEM-CHANGES §5)', () => {
   test('a Footer that is not a child of the page root is not the footer', () => {
     const m = page([node('n60', { kind: 'element', name: 'Footer', parentId: 'n9', box: { x: 64, y: 1240, w: 952, h: 46 } })]);
     expect(checkFooterClear(m).map((i) => i.nodeId)).toEqual(['n60']);
+  });
+});
+
+describe('words on a picture (vb4 P3.3)', () => {
+  const INK = [20, 18, 43], PAPER = [250, 245, 235], DARK = [30, 28, 50];
+  type Rect = { x: number; y: number; w: number; h: number };
+  /** Letters are 12px bars every 24px. `dark` is a dark part of the picture; `cover` is where the picture lies over the words. */
+  const shots = (text: Rect, o: { dark?: Rect; cover?: Rect } = {}) => {
+    const inside = (r: Rect | undefined, x: number, y: number) => !!r && x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+    const make = (at: (x: number, y: number) => number[]) => {
+      const data = new Uint8Array(1080 * 1350 * 4).fill(255);
+      for (let y = 0; y < 1350; y++) for (let x = 0; x < 1080; x++) data.set(at(x, y), (y * 1080 + x) * 4);
+      return { data, width: 1080, height: 1350 };
+    };
+    const letter = (x: number, y: number) => inside(text, x, y) && (x - text.x) % 24 < 12;
+    const behind = (x: number, y: number) => (inside(o.dark, x, y) ? DARK : PAPER);
+    return {
+      full: make((x, y) => (letter(x, y) && !inside(o.cover, x, y) ? INK : behind(x, y))),
+      noText: make(behind),
+      onlyText: make((x, y) => (letter(x, y) ? [0, 0, 0] : [255, 255, 255])),
+    };
+  };
+  const box = { x: 64, y: 50, w: 900, h: 96 };
+  const head = (over = {}) => node('h', { name: 'Headline', color: '#14122B', bgColor: null, fontSizePx: 96, box, ...over });
+
+  test('one word over a dark part of the picture is an error, even in a long headline', () => {
+    const items = checkWordsOnPicture(page([head()]), shots(box, { dark: { x: 300, y: 0, w: 110, h: 400 } }));
+    expect(items).toEqual([expect.objectContaining({ check: 'contrast', severity: 'error', nodeId: 'h' })]);
+    expect(items[0]!.message).toContain('hard to read over the picture');
+  });
+  test('a picture lying over the words is an error that names it', () => {
+    const cover = { x: 0, y: 0, w: 400, h: 700 };
+    const items = checkWordsOnPicture(page([head(), node('i', { name: 'Stretch', kind: 'image', box: cover })]), shots(box, { cover }));
+    expect(items).toEqual([expect.objectContaining({ check: 'overlap', severity: 'error', nodeId: 'h', message: expect.stringMatching(/^Stretch covers \d+% of the words of Headline/) })]);
+  });
+  test('words on a plain part, grain, and words on a fill of their own are fine', () => {
+    expect(checkWordsOnPicture(page([head()]), shots(box))).toEqual([]);
+    expect(checkWordsOnPicture(page([head()]), shots(box, { dark: { x: 300, y: 60, w: 14, h: 14 } }))).toEqual([]);
+    expect(checkWordsOnPicture(page([head({ bgColor: '#FFFFFF' })]), shots(box, { dark: { x: 0, y: 0, w: 1080, h: 400 } }))).toEqual([]);
   });
 });

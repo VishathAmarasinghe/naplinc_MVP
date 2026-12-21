@@ -1,4 +1,4 @@
-import { createIdGen, sanitise, toDesignPart, type IdGen } from '@vb/converter';
+import { createIdGen, sanitise, toDesignPart, type IconSearch, type IdGen } from '@vb/converter';
 import { findNode } from '@vb/ops';
 import { ALLOW, FOOTER_MANAGED, FOOTER_NOTE_MAX_WORDS, footerIds, type Design, type ElementNode, type LlmOp, type Operation, type Run } from '@vb/schema';
 
@@ -14,7 +14,7 @@ function holdsCopy(node: unknown, inSvg = false): boolean {
 }
 
 /** What replaceHtml needs to resolve icon and image placeholders. */
-export type ToOperationsEnv = { iconSearch?: (q: string) => string | null; assetIds?: Set<string> };
+export type ToOperationsEnv = { iconSearch?: IconSearch; assetIds?: Set<string> };
 
 const parse = (json: string, field: string): { ok: true; value: unknown } | { ok: false; reason: string } => {
   try { return { ok: true, value: JSON.parse(json) }; } catch (e) { return { ok: false, reason: `${field} is not valid JSON: ${(e as Error).message}` }; }

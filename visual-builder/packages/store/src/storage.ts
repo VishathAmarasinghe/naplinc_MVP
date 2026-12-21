@@ -34,7 +34,7 @@ export interface Storage {
   saveAsset(
     id: string,
     files: { original: Buffer; preview: Buffer; ext: 'jpg' | 'png' | 'webp' },
-    meta: Pick<Asset, 'mime' | 'width' | 'height' | 'brightness'>,
+    meta: Pick<Asset, 'mime' | 'width' | 'height' | 'brightness' | 'rights' | 'prompt' | 'alt'>,
   ): Promise<Asset>;
   listAssets(id: string): Promise<Record<string, Asset>>;
   writeProjectFile(id: string, rel: string, data: string | Buffer): Promise<void>;

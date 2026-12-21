@@ -2,13 +2,13 @@ import type { ElementNode, Node } from '@vb/schema';
 
 const children = (n: Node): Node[] => ('children' in n && Array.isArray(n.children) ? n.children : []);
 
-/** Prefix every id inside the svg's defs with `<svgNodeId>-` and rewrite the url(#…) references to them (mutates). */
+/** Prefix every id inside the svg's defs, and of a marker written outside them, with `<svgNodeId>-` and rewrite the url(#…) references to them (mutates). */
 export function prefixDefsIds(svg: ElementNode): void {
   const map = new Map<string, string>();
   const collect = (n: Node, inDefs: boolean) => {
     const el = n as ElementNode;
     const id = el.attrs?.['id'];
-    if (inDefs && id) {
+    if ((inDefs || el.tag === 'marker') && id) {
       const next = id.startsWith(`${svg.id}-`) ? id : `${svg.id}-${id}`;
       map.set(id, next);
       el.attrs!['id'] = next;

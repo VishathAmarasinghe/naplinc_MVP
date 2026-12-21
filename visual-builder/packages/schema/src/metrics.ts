@@ -62,6 +62,8 @@ export const RunMetricsSchema = z.object({
   nodes: z.array(NodeTimingSchema),
   branches: z.array(BranchMetricsSchema),
   models: z.object({ ...calls, ...tokens, usd: z.number().min(0), ms, byNode: z.array(ModelNodeStatsSchema) }).strict(),
+  /** Generated pictures (vb4 P3.3): made and stored, failed or refused, and what the image model cost. Zero in older files. */
+  images: z.object({ made: count, failed: count, usd: z.number().min(0) }).strict().default({ made: 0, failed: 0, usd: 0 }),
   /** The run's cost as its budget counts it. */
   costUsd: z.number().min(0),
   errors: count,

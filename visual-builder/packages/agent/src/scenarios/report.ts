@@ -121,6 +121,14 @@ function scenarioHead(sc: Scenario) {
 const secs = (ms: number | null) => (ms === null ? '–' : `${(ms / 1000).toFixed(1)} s`);
 const usd = (v: number | null) => (v === null ? '–' : `$${v.toFixed(4)}`);
 
+/** "2 ($0.1100)": pictures made in a scenario's runs and what the image model cost. */
+function imagesOf(s: ScenarioEntry): string {
+  const all = s.runs.flatMap((r) => (r.metrics?.images ? [r.metrics.images] : []));
+  const made = all.reduce((a, i) => a + i.made, 0);
+  const failed = all.reduce((a, i) => a + i.failed, 0);
+  return made || failed ? `${made} (${usd(all.reduce((a, i) => a + i.usd, 0))})${failed ? `, ${failed} not made` : ''}` : '–';
+}
+
 /** The batch's p50/p90 numbers: time, cost, timeouts, first-draft passes. */
 export function batchStats(report: Pick<BatchReport, 'scenarios'>) {
   const metrics = report.scenarios.flatMap((s) => s.runs.map((r) => r.metrics)).filter((m): m is RunMetrics => !!m);
@@ -136,6 +144,10 @@ export function batchStats(report: Pick<BatchReport, 'scenarios'>) {
     costPerRun: { p50: percentile(cost, 50), p90: percentile(cost, 90), total: cost.reduce((a, x) => a + x, 0) },
     timeouts: metrics.reduce((a, m) => a + m.models.timeouts, 0),
     retries: metrics.reduce((a, m) => a + m.models.retries, 0),
+    images: {
+      made: metrics.reduce((a, m) => a + (m.images?.made ?? 0), 0), failed: metrics.reduce((a, m) => a + (m.images?.failed ?? 0), 0),
+      usd: metrics.reduce((a, m) => a + (m.images?.usd ?? 0), 0),
+    },
     concepts: concepts.length,
     readyFirstDraft: concepts.filter((c) => c.status === 'ready').length,
     fellBack: concepts.filter((c) => c.fellBack).length,
@@ -150,7 +162,7 @@ export function formatBatchReport(report: BatchReport): string {
   const rows = report.scenarios.map((s) => {
     const m = s.runs[0]?.metrics;
     const failed = s.error ? `error: ${s.error}` : s.criteria.filter((c) => !c.pass).map((c) => c.kind).join(', ') || '–';
-    return `| ${s.id} | ${s.platform} ${s.format}${s.pages ? ` ${s.pages}p` : ''} | ${s.passed ? 'pass' : 'FAIL'} | ${secs(m?.timings.firstConceptMs ?? null)} | ${secs(m?.timings.allConceptsMs ?? null)} | ${usd(s.costUsd)} | ${s.concepts.map((c) => c.status).join(', ') || '–'} | ${failed} |`;
+    return `| ${s.id} | ${s.platform} ${s.format}${s.pages ? ` ${s.pages}p` : ''} | ${s.passed ? 'pass' : 'FAIL'} | ${secs(m?.timings.firstConceptMs ?? null)} | ${secs(m?.timings.allConceptsMs ?? null)} | ${usd(s.costUsd)} | ${imagesOf(s)} | ${s.concepts.map((c) => c.status).join(', ') || '–'} | ${failed} |`;
   });
   const details = report.scenarios.flatMap((s) => [
     ...(s.error ? [`- **${s.id}** error: ${s.error}`] : []),
@@ -163,8 +175,8 @@ export function formatBatchReport(report: BatchReport): string {
     '',
     `${passed} of ${report.scenarios.length} scenarios passed every criterion.${report.skipped.length ? ` Not run (cost limit): ${report.skipped.join(', ')}.` : ''}`,
     '',
-    '| Scenario | Platform / format | Criteria | First concept | All concepts | Cost | Concepts | Failed |',
-    '|---|---|---|---|---|---|---|---|',
+    '| Scenario | Platform / format | Criteria | First concept | All concepts | Cost | Images | Concepts | Failed |',
+    '|---|---|---|---|---|---|---|---|---|',
     ...rows,
     '',
     '## Batch numbers',
@@ -176,6 +188,7 @@ export function formatBatchReport(report: BatchReport): string {
     `| Cost per run | p50 ${usd(st.costPerRun.p50)} | p90 ${usd(st.costPerRun.p90)} |`,
     `| Cost of the batch | ${usd(st.costPerRun.total)} | ${st.runs} runs |`,
     `| Model timeouts / retries | ${st.timeouts} | ${st.retries} |`,
+    `| Generated images | ${st.images.made} made, ${st.images.failed} not made | ${usd(st.images.usd)} |`,
     `| Concepts ready on the first draft | ${st.readyFirstDraft} of ${st.concepts} | fallbacks ${st.fellBack}, needs_fix ${st.needsFix} |`,
     '',
     ...(details.length ? ['## Failed criteria', '', ...details, ''] : []),

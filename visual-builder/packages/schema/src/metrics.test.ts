@@ -23,7 +23,7 @@ export const sampleMetrics = (): RunMetrics => ({
     calls: 6, attempts: 7, retries: 1, timeouts: 1, repairs: 0, cachedCalls: 0, inputTokens: 1000, cachedInputTokens: 200, outputTokens: 100, usd: 0.01, ms: 90000,
     byNode: [{ node: 'design', calls: 1, attempts: 2, retries: 1, timeouts: 1, repairs: 0, cachedCalls: 0, inputTokens: 500, cachedInputTokens: 0, outputTokens: 50, usd: 0.005, ms: 60000, maxMs: 60000 }],
   },
-  costUsd: 0.01, errors: 0,
+  images: { made: 0, failed: 0, usd: 0 }, costUsd: 0.01, errors: 0,
 });
 
 test('RunMetrics parses a full record and rejects unknown keys', () => {

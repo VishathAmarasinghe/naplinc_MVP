@@ -10,6 +10,7 @@ import type { Runtime } from '../runtime.ts';
 import { avoidList } from '../skills/fill.ts';
 import { fileTraceSink } from '../trace/trace.ts';
 import { conceptsDiffer, familyOf, settleConcepts, type ConceptRules } from './conceptsDiffer.ts';
+import { picturesLeft } from './makeImages.ts';
 
 type Cliches = Record<string, string[]>;
 
@@ -36,13 +37,14 @@ export const mustIncludeForPrompt = (mustInclude: string[], carousel = false): s
 /** Library descriptions (ideas, tags, layout roles) are written from outside designs: data. */
 export const libraryForPrompt = (text: string): string => untrusted(text, 'library');
 
-/** `{{families}}`: every composition family with its one-line description. */
-export const familiesForPrompt = (): string => COMPOSITION_FAMILIES.map((f) => `${f} (${COMPOSITION_FAMILY_NOTES[f]})`).join('; ');
+/** `{{families}}`: every composition family with its one-line description; `image-led` only when the run can make a picture. */
+export const familiesForPrompt = (images = 0): string => COMPOSITION_FAMILIES.filter((f) => images > 0 || f !== 'image-led').map((f) => `${f} (${COMPOSITION_FAMILY_NOTES[f]})`).join('; ');
 /** `{{themes}}`: the brand's theme names, each with its background colour. */
 export const themesForPrompt = (brand: BrandKit): string => Object.entries(brand.themes).map(([name, t]) => `${name} (background ${t.bg ?? '?'})`).join(', ');
-/** `{{imageAvailable}}`: image generation arrives in vb4 P3.3; until then no run can make images. */
-export const IMAGE_AVAILABLE = false;
-export const imageAvailableLine = (available: boolean): string => (available ? 'Image generation is available in this run.' : 'No image generation in this run, so no concept uses it.');
+/** `{{imageAvailable}}`: how many pictures the run can still make (vb4 P3.3). */
+export const imageAvailableLine = (images: number): string => (images > 0
+  ? `Image generation is available in this run, for at most ${images} concept${images === 1 ? '' : 's'}; the family image-led is for those only.`
+  : 'There is no image generation in this run, so `needed` is false.');
 
 /** A wireframe within the size the prompt asks for (14 lines of 40 characters); longer lines and extra lines are clipped. */
 export const clipWireframe = (w: string): string =>
@@ -72,9 +74,9 @@ function toConcepts(data: ConceptsLlm, s: GraphState): Concept[] {
 }
 
 /** Families this run can use: a hero number needs an approved fact with one, and image-led needs image generation. */
-function usableFamilies(s: GraphState): CompositionFamily[] {
+function usableFamilies(s: GraphState, images: number): CompositionFamily[] {
   const numbers = s.facts.some((f) => f.approved && f.numbers.length > 0);
-  return COMPOSITION_FAMILIES.filter((f) => f !== 'other' && (IMAGE_AVAILABLE || f !== 'image-led') && (numbers || f !== 'hero-number'));
+  return COMPOSITION_FAMILIES.filter((f) => f !== 'other' && (images > 0 || f !== 'image-led') && (numbers || f !== 'hero-number'));
 }
 
 function planProblem(concepts: Concept[], s: GraphState): string | null {
@@ -88,17 +90,20 @@ function planProblem(concepts: Concept[], s: GraphState): string | null {
 export async function conceptsNode(rt: Runtime, s: GraphState, ctx: NodeCtx = {}): Promise<Partial<GraphState>> {
   const prompt = rt.prompts.load('concepts');
   const brief = s.brief!;
+  const images = picturesLeft(rt, s);
   const system = assertFilled(rt.prompts.fill(prompt.text, {
     platform: platformFor(rt, brief.platform).name, blockLimits: blockLimitsForPrompt(), conceptCount: String(CONCEPT_COUNT),
-    families: familiesForPrompt(), themes: themesForPrompt(rt.brand), imageAvailable: imageAvailableLine(IMAGE_AVAILABLE), avoidList: avoidList(rt),
+    families: familiesForPrompt(images), themes: themesForPrompt(rt.brand), imageAvailable: imageAvailableLine(images), avoidList: avoidList(rt),
   }), 'concepts prompt');
   const lib = s.library && s.references !== 'off' ? await libraryPayload(s.library, libraryReader(rt)) : { text: '', images: [] };
   const avoid = await cliches(rt, brief.topicTags);
   // "Three more": the concepts already shown, whose ideas, strategies and families the new ones must leave.
   const earlier = s.concepts.filter((c) => s.excludeIdeas.includes(c.idea));
-  const rules: ConceptRules = {
-    brief, format: s.input.format, earlier, usable: usableFamilies(s), themes: Object.keys(rt.brand.themes), defaultTheme: rt.brand.defaultTheme, imageAvailable: IMAGE_AVAILABLE,
-  };
+  // The model decides first whether the post needs a picture; without that no concept may use one.
+  const rulesFor = (needed: boolean): ConceptRules => ({
+    brief, format: s.input.format, earlier, usable: usableFamilies(s, needed ? images : 0), themes: Object.keys(rt.brand.themes), defaultTheme: rt.brand.defaultTheme, images: needed ? images : 0,
+    ...(images && !needed ? { noImage: 'you decided this post needs no picture' } : {}),
+  });
   const user = [
     `Format: ${s.input.format}${s.input.format === 'carousel' ? `, ${brief.pages ?? 5} pages` : ''}.`,
     `Brief: audience ${brief.audience}. Core message: "${brief.coreMessage}". Angle: ${brief.angle}. Tone: ${brief.tone}.`,
@@ -127,23 +132,25 @@ export async function conceptsNode(rt: Runtime, s: GraphState, ctx: NodeCtx = {}
   const ask = async (u: string) => {
     const r = await rt.models.structured(call, { schema: ConceptsLlmSchema, schemaName: 'concepts', system, user: u, images: lib.images });
     costs.push(r.cost);
-    return toConcepts(r.data, s);
+    return { concepts: toConcepts(r.data, s), rules: rulesFor(r.data.picture.needed) };
   };
-  const problemOf = async (cs: Concept[]) => planProblem(cs, s) ?? (await conceptsDiffer(cs, embed, rules)).reason;
+  const problemOf = async (a: { concepts: Concept[]; rules: ConceptRules }) => planProblem(a.concepts, s) ?? (await conceptsDiffer(a.concepts, embed, a.rules)).reason;
   const logProblem = (reason: string, attempt: number) => fileTraceSink(rt.store).write(s.projectId, s.runId, {
     at: new Date().toISOString(), node: 'concepts', promptVersion: prompt.version, model: 'code', system: '', user: '', output: { differ: reason },
     inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, usd: 0, ms: 0, attempt,
   });
 
-  let concepts = await ask(user);
-  const problem = await problemOf(concepts);
+  let answer = await ask(user);
+  let { concepts } = answer;
+  const problem = await problemOf(answer);
   if (problem) {
     await logProblem(problem, 1);
-    concepts = await ask(`${user}\n\nYour previous concepts were rejected: ${problem}. Write new concepts that fix this.`);
-    const again = await problemOf(concepts);
+    answer = await ask(`${user}\n\nYour previous concepts were rejected: ${problem}. Write new concepts that fix this.`);
+    concepts = answer.concepts;
+    const again = await problemOf(answer);
     if (again) {
       await logProblem(`${again} (accepted after one retry)`, 2);
-      concepts = settleConcepts(concepts, rules);
+      concepts = settleConcepts(concepts, answer.rules);
     }
   }
   for (const c of concepts) await rt.store.writeProjectFile(s.projectId, `concepts/${c.id}/concept.json`, JSON.stringify(c, null, 2));

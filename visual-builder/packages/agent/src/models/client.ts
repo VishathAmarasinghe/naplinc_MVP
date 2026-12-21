@@ -3,10 +3,11 @@ import { HumanMessage, SystemMessage, type AIMessage, type BaseMessage } from '@
 import { tool } from '@langchain/core/tools';
 import { ChatOpenAI, OpenAIEmbeddings } from '@langchain/openai';
 import type { z } from 'zod';
-import { LONG_STEP_TIMEOUT_RETRIES, MODEL_RETRIES, MODEL_TIMEOUT_MS, type CostEntry, type ModelsConfig } from '@vb/schema';
+import { IMAGE_SIZES, LONG_STEP_TIMEOUT_RETRIES, MODEL_RETRIES, MODEL_TIMEOUT_MS, type CostEntry, type ImageAspect, type ModelsConfig } from '@vb/schema';
 import type { TraceSink } from '../trace/trace.ts';
 import { BudgetExceededError, ModelOutputError, ModelUnavailableError, RunBudget } from './budget.ts';
 import { costUsd, type TierConfig, type Usage } from './cost.ts';
+import { openAiImage, type ImageImpl } from './image.ts';
 import { humanMessage, textOf, toLangChain, traceText, userTraceText, type AgentMessage, type ImagePart, type ToolCall } from './messages.ts';
 import { isRetryable, isTimeout, RETRY_DELAYS_MS, sleep } from './retry.ts';
 
@@ -26,6 +27,10 @@ export interface ModelClient {
   text(ctx: CallCtx, args: { system: string; user: string; onDelta?: (t: string) => void }): Promise<{ text: string; cost: CostEntry }>;
   step(ctx: CallCtx, args: { system: string; messages: AgentMessage[]; tools: ToolSpec[] }): Promise<{ message: StepMessage; cost: CostEntry }>;
   embed(ctx: CallCtx, texts: string[]): Promise<{ vectors: number[][]; cost: CostEntry }>;
+  /** Whether image() can make pictures: models.json turns it on and there is a key (vb4 P3.3). */
+  readonly canMakeImages: boolean;
+  /** One generated picture as PNG. Refused up front when its estimated price would pass the run's cost cap. */
+  image(ctx: CallCtx, args: { prompt: string; aspect: ImageAspect }): Promise<{ png: Buffer; cost: CostEntry }>;
 }
 
 /** A step's tier as the chat model gets it: the tier, the step's own effort, and its timeout (models.json, else MODEL_TIMEOUT_MS). */
@@ -35,9 +40,12 @@ export type ChatFactory = (tier: StepTier) => BaseChatModel;
 export type ModelClientOptions = {
   config: ModelsConfig; trace: TraceSink; apiKey?: string; chatFactory?: ChatFactory;
   embedImpl?: (texts: string[]) => Promise<number[][]>;
+  /** Tests make pictures without OpenAI; works whatever models.json `image.enabled` says. */
+  imageImpl?: ImageImpl;
 };
 
-type Attempt<R> = { output: R; raw: AIMessage | null; traceOutput: unknown };
+/** `usd`: the cost when the answer carries no token usage. */
+type Attempt<R> = { output: R; raw: AIMessage | null; traceOutput: unknown; usd?: number };
 
 const usageOf = (raw: AIMessage | null): Usage => {
   const u = raw?.usage_metadata;
@@ -88,21 +96,23 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
 
   /**
    * One model call with retries; every attempt is traced. 429, 5xx and timeouts are retried MODEL_RETRIES times, except
-   * that a step with a longer timeout than the default retries a timeout only LONG_STEP_TIMEOUT_RETRIES times.
+   * that a step with a longer timeout than the default retries a timeout only LONG_STEP_TIMEOUT_RETRIES times, or
+   * `timeoutRetries` times when given.
    */
-  async function call<R>(ctx: CallCtx, tier: TierConfig & { timeoutMs?: number }, system: string, user: string, fn: () => Promise<Attempt<R>>): Promise<{ output: R; usage: Usage; ms: number }> {
+  async function call<R>(ctx: CallCtx, tier: TierConfig & { timeoutMs?: number; timeoutRetries?: number }, system: string, user: string, fn: () => Promise<Attempt<R>>): Promise<{ output: R; usage: Usage; usd: number; ms: number }> {
     for (let attempt = 0; ; attempt++) {
       const started = Date.now();
       try {
         const r = await fn();
         const usage = usageOf(r.raw);
         const ms = Date.now() - started;
+        const usd = r.usd ?? costUsd(tier, usage);
         await trace.write(ctx.projectId, ctx.runId, {
           at: new Date().toISOString(), node: ctx.node, ...(ctx.branch ? { branch: ctx.branch } : {}), promptVersion: ctx.promptVersion,
           model: tier.model, system, user, output: r.traceOutput, inputTokens: usage.input, cachedInputTokens: usage.cachedInput,
-          outputTokens: usage.output, usd: costUsd(tier, usage), ms, attempt: attempt + 1,
+          outputTokens: usage.output, usd, ms, attempt: attempt + 1,
         });
-        return { output: r.output, usage, ms };
+        return { output: r.output, usage, usd, ms };
       } catch (err) {
         const ms = Date.now() - started;
         await trace.write(ctx.projectId, ctx.runId, {
@@ -111,7 +121,7 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
           error: (err as Error).message, attempt: attempt + 1, ...(isTimeout(err) ? { timeout: true as const } : {}),
         });
         if (!isRetryable(err)) throw err;
-        const retries = isTimeout(err) && (tier.timeoutMs ?? MODEL_TIMEOUT_MS) > MODEL_TIMEOUT_MS ? LONG_STEP_TIMEOUT_RETRIES : MODEL_RETRIES;
+        const retries = isTimeout(err) && tier.timeoutRetries !== undefined ? tier.timeoutRetries : isTimeout(err) && (tier.timeoutMs ?? MODEL_TIMEOUT_MS) > MODEL_TIMEOUT_MS ? LONG_STEP_TIMEOUT_RETRIES : MODEL_RETRIES;
         if (attempt >= retries) throw new ModelUnavailableError(`The model did not respond after ${attempt + 1} attempts: ${(err as Error).message}`);
         await sleep(RETRY_DELAYS_MS[Math.min(attempt, RETRY_DELAYS_MS.length - 1)]!);
       }
@@ -124,7 +134,36 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
   });
   const settle = (ctx: CallCtx, cost: CostEntry) => { ctx.budget?.add(cost); return cost; };
 
+  const img = config.image;
+  const makeImage = opts.imageImpl ?? (img?.enabled && !opts.chatFactory && opts.apiKey ? openAiImage(opts.apiKey) : undefined);
+  /** Pictures being made, per budget, at their estimated price: two at once cannot both pass on the same remaining money. */
+  const reserved = new WeakMap<RunBudget, number>();
+
   return {
+    canMakeImages: !!img && !!makeImage,
+
+    async image(ctx, { prompt, aspect }) {
+      if (!img || !makeImage) throw new Error('Image generation is off (models.json "image")');
+      guard(ctx);
+      const { budget } = ctx;
+      const held = budget ? reserved.get(budget) ?? 0 : 0;
+      if (budget && budget.totalUsd + held + img.usdPerImage > budget.capUsd) throw new BudgetExceededError(`A picture (about $${img.usdPerImage}) would pass the cost cap of $${budget.capUsd}`);
+      if (budget) reserved.set(budget, held + img.usdPerImage);
+      try {
+        // Slow and paid even when we stop waiting: a picture that timed out is not asked for again.
+        const tier = { provider: img.provider, model: img.model, inputPerMTok: img.inputPerMTok, cachedInputPerMTok: img.inputPerMTok, outputPerMTok: img.outputPerMTok, timeoutMs: img.timeoutMs, timeoutRetries: 0 };
+        const size = IMAGE_SIZES[aspect];
+        const r = await call(ctx, tier, '', prompt, async () => {
+          const { png, usage } = await makeImage({ model: img.model, prompt, size, quality: img.quality, timeoutMs: img.timeoutMs });
+          const raw = usage ? ({ usage_metadata: { input_tokens: usage.input, output_tokens: usage.output, total_tokens: usage.input + usage.output } } as unknown as AIMessage) : null;
+          return { output: png, raw, traceOutput: { size, quality: img.quality, bytes: png.length }, ...(usage ? {} : { usd: img.usdPerImage }) };
+        });
+        return { png: r.output, cost: settle(ctx, { ...costEntry(ctx, tier, r.usage, r.ms), usd: r.usd }) };
+      } finally {
+        if (budget) reserved.set(budget, reserved.get(budget)! - img.usdPerImage);
+      }
+    },
+
     async structured<T>(ctx: CallCtx, args: { schema: z.ZodType<T>; schemaName: string; system: string; user: string; images?: ImagePart[]; check?: (data: T) => string | null }) {
       const tier = tierFor(ctx.node);
       guard(ctx);

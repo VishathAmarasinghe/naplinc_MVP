@@ -25,6 +25,10 @@ export const MeasuredNodeSchema = z.object({
   lineThrough: z.string().optional(),
   /** Elements: a visible border on at least one side (a drawn outline card, even with no background). */
   bordered: z.boolean().optional(),
+  /** A part drawn inside an SVG (vb4 P3.2): the svg places it, not the page's layout. */
+  inSvg: z.boolean().optional(),
+  /** SVG shapes that paint something (vb4 P3.2): a filled area, a closed outline, or an open stroke. */
+  drawn: z.enum(['filled', 'outline', 'stroke']).optional(),
   /** Elements: padding plus border at the top and bottom, in page pixels; absent when both are 0. */
   inset: z.object({ top: z.number().min(0), bottom: z.number().min(0) }).strict().optional(),
   free: z.boolean(),

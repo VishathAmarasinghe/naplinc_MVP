@@ -10,3 +10,6 @@ workspace/*
 !workspace/platforms.json
 !workspace/library/
 !workspace/scenarios/
+!workspace/icons/
+workspace/icons/*
+!workspace/icons/synonyms.json

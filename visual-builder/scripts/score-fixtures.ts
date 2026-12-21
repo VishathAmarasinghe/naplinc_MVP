@@ -13,7 +13,7 @@ export function metricsFor(runId: string, firstMs: number, allMs: number, costUs
     timings: { continueAtMs: 0, firstConceptMs: firstMs, allConceptsMs: allMs, firstConceptFromStartMs: firstMs, allConceptsFromStartMs: allMs, conceptsShown: 3, pickWaitMs: null, afterPickMs: 1000, polishMs: null },
     nodes: [], branches: [],
     models: { calls: 1, attempts: 1 + timeouts, retries: timeouts, timeouts, repairs: 0, cachedCalls: 0, inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, usd: costUsd, ms: 0, byNode: [] },
-    costUsd, errors: 0,
+    images: { made: 0, failed: 0, usd: 0 }, costUsd, errors: 0,
   };
 }
 

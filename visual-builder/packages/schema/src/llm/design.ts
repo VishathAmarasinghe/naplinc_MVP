@@ -2,13 +2,16 @@ import { z } from 'zod';
 
 /** A background layer as the model writes it: unused fields are null. Code maps it to a BackgroundLayer (invalid layers are dropped). */
 export const BackgroundLayerLlmSchema = z.object({
-  type: z.enum(['solid', 'gradient', 'dots', 'overlay']),
+  type: z.enum(['solid', 'gradient', 'dots', 'overlay', 'image']),
   color: z.string().nullable(),
   angle: z.number().nullable(),
   from: z.string().nullable(),
   to: z.string().nullable(),
   gap: z.number().nullable(),
   opacity: z.number().nullable(),
+  /** An image layer: the asset id it was given and "x,y" (0–1) of the point to keep in view. */
+  asset: z.string().nullable(),
+  focus: z.string().nullable(),
 }).strict();
 export type BackgroundLayerLlm = z.infer<typeof BackgroundLayerLlmSchema>;
 

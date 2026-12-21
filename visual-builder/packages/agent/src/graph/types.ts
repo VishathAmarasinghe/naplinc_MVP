@@ -26,6 +26,14 @@ export type BranchSnapshot = {
   reviewScore?: number;
 };
 
+/**
+ * The generated picture of a concept whose material is an image (vb4 P3.3): the stored asset, or why there is none (the
+ * design then uses type, icons or a diagram).
+ */
+export type BranchPicture =
+  | { assetId: string; alt: string; width: number; height: number; reason?: undefined }
+  | { assetId?: undefined; reason: string };
+
 export type BranchState = {
   conceptId: string; concept: Concept; draft?: DesignDraft; design?: Design; lost: LostItem[]; reports: CheckReport[];
   /** Fix rounds done (0 … MAX_FIX_ROUNDS). */
@@ -42,6 +50,8 @@ export type BranchState = {
   earlierBest?: BranchSnapshot;
   /** Rounds stored under concepts/<id>/rounds/ (0 = first draft). */
   attempt?: number;
+  /** Set before the design call when the concept's material is an image. */
+  picture?: BranchPicture;
   /** The self-critique of the first draft (vb4 P2.6). */
   revise?: BranchRevise;
 };

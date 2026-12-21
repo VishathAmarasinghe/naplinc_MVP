@@ -85,7 +85,21 @@ describe('direction rules (vb4 P2.1)', () => {
   test('image material only when the run can make images', () => {
     const image = { direction: { material: 'image' as const, imageBrief: 'A desk at dawn' } };
     expect(conceptProblems(three([image]), single)).toEqual(['c1: material "image" is not available in this run (no image generation); use type, icons, diagram or number']);
-    expect(conceptProblems(three([image]), { ...single, imageAvailable: true })).toEqual([]);
+    expect(conceptProblems(three([image]), { ...single, images: 2 })).toEqual([]);
+  });
+
+  test('image concepts: at most what the run can still make, each with a brief; image-led needs a picture (vb4 P3.3)', () => {
+    const image = (over = {}) => ({ direction: { material: 'image' as const, imageBrief: 'A desk at dawn', ...over } });
+    expect(conceptProblems(three([image(), image()]), { ...single, images: 1 })).toEqual(['at most 1 concept may use material "image" (c1, c2 do)']);
+    expect(conceptProblems(three([image({ imageBrief: null })]), { ...single, images: 2 })).toEqual(['c1: material "image" needs an imageBrief: what the picture shows']);
+    expect(conceptProblems(three([{ direction: { family: 'image-led' } }]), { ...single, images: 2 })).toEqual(['c1: family "image-led" needs material "image"']);
+    expect(conceptProblems(three([{ direction: { family: 'image-led' } }]), single)).toEqual(['c1: family "image-led" needs material "image", which it cannot have (no image generation)']);
+  });
+
+  test('settling keeps the first pictures the run can make; the rest use icons and a family nobody has (vb4 P3.3)', () => {
+    const led = { direction: { family: 'image-led' as const, material: 'image' as const, imageBrief: 'A desk' } };
+    const out = settleConcepts(three([led, led, led]), { ...single, images: 1 }).map((x) => [x.direction!.family, x.direction!.material, x.direction!.imageBrief]);
+    expect(out).toEqual([['image-led', 'image', 'A desk'], ['annotated-object', 'icons', null], ['diagram', 'icons', null]]);
   });
 
   test('a concept without a direction (a v3 file) is named', () => {

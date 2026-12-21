@@ -106,6 +106,13 @@ function fallbackProblems(d: DesignLlm): string | null {
   return html >= 0 ? `pages.${html}: the fallback is one smart block: give blockJson and set html to null` : null;
 }
 
+/** A block is laid out by code over the whole page, so words would land anywhere on a picture behind it. */
+function withoutPicture(layers: DesignDraft['pages'][number]['background']): DesignDraft['pages'][number]['background'] {
+  if (!layers.some((l) => l.type === 'image')) return layers;
+  const base = layers.filter((l) => l.type === 'solid' || l.type === 'gradient');
+  return base.length ? base : [{ type: 'solid', color: '$bg' }];
+}
+
 /**
  * The fallback after two failed fix rounds (SYSTEM-CHANGES §6): design.md + fallback.md with the concept forced to
  * `approach: block`, one call per page asked for. Returns the draft with those pages as smart blocks, each under the
@@ -135,7 +142,7 @@ export async function fallbackNode(rt: Runtime, s: GraphState, b: BranchState, i
     );
     costs.push(cost);
     data.usedFactIds.forEach((f) => used.add(f));
-    pages = replacePages({ ...draft, pages }, [id], data.pages).map((p) => (p.id === id && p.block && headline ? { ...p, headline } : p));
+    pages = replacePages({ ...draft, pages }, [id], data.pages).map((p) => (p.id === id && p.block ? { ...p, background: withoutPicture(p.background), ...(headline ? { headline } : {}) } : p));
   }
   const approved = approvedIds(s);
   const next: DesignDraft = {

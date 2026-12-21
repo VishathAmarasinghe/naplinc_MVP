@@ -39,14 +39,16 @@ function categories(): Record<string, CssCategory> {
 
 export const ALLOW = {
   htmlTags: ['div', 'section', 'header', 'footer', 'main', 'article', 'h1', 'h2', 'h3', 'p', 'span', 'br', 'b', 'strong', 'em', 'i', 'ul', 'ol', 'li'],
-  svgTags: ['svg', 'g', 'rect', 'circle', 'ellipse', 'line', 'path', 'polygon', 'polyline', 'text', 'defs', 'linearGradient', 'radialGradient', 'stop', 'clipPath'],
+  svgTags: ['svg', 'g', 'rect', 'circle', 'ellipse', 'line', 'path', 'polygon', 'polyline', 'text', 'defs', 'linearGradient', 'radialGradient', 'stop', 'clipPath', 'marker'],
   svgPresentationAttrs: [
     'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'opacity', 'fill-opacity',
     'stroke-opacity', 'font-size', 'font-family', 'font-weight', 'letter-spacing', 'text-anchor', 'dominant-baseline', 'stop-color',
+    'marker-start', 'marker-mid', 'marker-end',
   ],
   svgGeometryAttrs: [
     'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'width', 'height', 'd', 'points', 'transform', 'viewBox',
     'preserveAspectRatio', 'offset', 'dx', 'dy', 'gradientTransform', 'gradientUnits', 'clip-path', 'id',
+    'markerWidth', 'markerHeight', 'markerUnits', 'refX', 'refY', 'orient',
   ],
   dataAttrs: ['data-name', 'data-role', 'data-mark', 'data-image', 'data-focus', 'data-icon', 'data-block', 'data-fact'],
   cssProps: categories(),

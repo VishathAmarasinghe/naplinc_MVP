@@ -64,6 +64,7 @@ const IDEAS: Record<'first' | 'more' | 'third', Row[]> = {
 /** Three distinct concepts; 'carousel' adds page plans of `pages` entries starting with the cover. */
 export function conceptsLlm(variant: 'first' | 'more' | 'third' | 'carousel' = 'first', pages = 6): ConceptsLlm {
   return {
+    picture: { needed: false, reason: 'Type carries it' },
     concepts: IDEAS[variant === 'carousel' ? 'first' : variant].map(([strategy, idea, visual], i) => ({
       strategy, idea, headline: idea,
       direction: sampleDirection({ family: FAMILY[variant === 'carousel' ? 'first' : variant][i]!, theme: THEME[i]!, boldMove: visual }), approach: 'free', block: null, borrows: [], newIdea: 'Doors drawn as simple outlines',
@@ -93,7 +94,7 @@ export const PAGE_HTML = '<div data-name="Page" style="position:relative;width:1
 export const designLlm = (over: Partial<DesignLlm> = {}): DesignLlm => ({
   pages: [{
     role: 'cover', layoutPlan: 'Header y 64–400: headline 96px, 2 lines. Body y 456–1206.', html: PAGE_HTML, blockJson: null,
-    background: [{ type: 'gradient', color: null, angle: 160, from: 'var(--bg)', to: '$bg-dark', gap: null, opacity: null }], footerNote: null,
+    background: [{ type: 'gradient', color: null, angle: 160, from: 'var(--bg)', to: '$bg-dark', gap: null, opacity: null, asset: null, focus: null }], footerNote: null,
   }],
   usedFactIds: ['f1', 'f2', 'f9'],
   ...over,

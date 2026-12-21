@@ -4,6 +4,8 @@ import { ConceptDirectionSchema } from '../agent.ts';
 
 /** The concepts as the model writes them (node concepts, prompt v4): each with an art direction. Code checks they differ and fixes ids. */
 export const ConceptsLlmSchema = z.object({
+  /** Decided before the concepts: why this post does or does not need a generated picture, then the answer (vb4 P3.3; the reason comes first so the answer follows from it). Without it no concept may use one. */
+  picture: z.object({ reason: z.string(), needed: z.boolean() }).strict(),
   concepts: z.array(z.object({
     strategy: z.enum(STRATEGIES),
     idea: z.string().min(1).max(120),

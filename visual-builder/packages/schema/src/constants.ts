@@ -75,6 +75,8 @@ export const BALANCED_LAYOUTS = ['big-statement', 'big-number', 'hero-number', '
 export const THIN_LINE_PX = 12;
 /** A panel (own background or border) taller than this counts as content only where its content is, and is checked for hollowness. */
 export const PANEL_MIN_H = 200;
+/** An SVG rectangle taller than PANEL_MIN_H and at least this wide is a card drawn in SVG: it counts only where its content is (vb4 P3.2). */
+export const SVG_CARD_MIN_W = Math.round(0.6 * (USABLE_AREA.right - USABLE_AREA.left));
 /** Hollow panel (vb4 P1.2): content covers at least this share of the panel's inner height … */
 export const HOLLOW_MIN_COVER = 0.55;
 /** … and leaves no empty run inside it over this. */
@@ -93,6 +95,17 @@ export type CompositionFamily = (typeof COMPOSITION_FAMILIES)[number];
 /** What carries a v4 concept's visual (vb4 P2.1): `image` only when image generation is available in the run (P3.3). */
 export const CONCEPT_MATERIALS = ['type', 'icons', 'diagram', 'image', 'number'] as const;
 export type ConceptMaterial = (typeof CONCEPT_MATERIALS)[number];
+/** Icons in a generated page (vb4 P3.1): any size in this range, from a small marker to the page's hero. */
+export const ICON_SIZE_RANGE = [32, 480] as const;
+/** Icon search results the converter may choose from, so two meanings on a page do not end up as the same icon. */
+export const ICON_CANDIDATES = 3;
+/** Generated images (vb4 P3.3): at most this many per run, "three more" included; each also counts against the cost cap. */
+export const MAX_GENERATED_IMAGES = 2;
+export const IMAGE_ASPECTS = ['square', 'portrait', 'landscape'] as const;
+export type ImageAspect = (typeof IMAGE_ASPECTS)[number];
+/** Pixels asked of the image model per aspect. */
+export const IMAGE_SIZES: Record<ImageAspect, `${number}x${number}`> = { square: '1024x1024', portrait: '1024x1536', landscape: '1536x1024' };
+export const IMAGE_PROMPT_MAX_CHARS = 1200;
 /** Concepts per make_concepts call (P4.1 raises it to six sketches). */
 export const CONCEPT_COUNT = 3;
 /** A concept's ASCII wireframe: at most this many lines of at most WIREFRAME_MAX_COLS characters (longer is clipped). */

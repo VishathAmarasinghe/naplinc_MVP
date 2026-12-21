@@ -27,5 +27,6 @@
   "radius": { "small": 12, "medium": 24, "large": 40 },
   "footer": { "showBrand": true, "showSource": true },
   "iconSet": "tabler",
-  "voice": "Plain, specific and practical. No hype words, no emoji."
+  "voice": "Plain, specific and practical. No hype words, no emoji.",
+  "imageStyle": "Clean editorial illustration: one clear subject, bold simple shapes, flat colour with soft grain, lots of calm space, no outlines, no gradients, no 3D gloss"
 }

@@ -128,12 +128,16 @@ test('a page with html and stray prose in blockJson (not a JSON object) uses the
 });
 
 test('a page whose background is missing or nonsense gets the theme background, never white (live run 2026-12-20)', () => {
-  const layer = { type: 'solid' as const, color: ':null', angle: null, from: null, to: null, gap: null, opacity: null };
+  const layer = { type: 'solid' as const, color: ':null', angle: null, from: null, to: null, gap: null, opacity: null, asset: null, focus: null };
   const bg = { type: 'solid', color: '$bg' };
   expect(toBackground([])).toEqual([bg]);
   expect(toBackground([layer])).toEqual([bg]);
   expect(toBackground([{ ...layer, type: 'dots', color: '$accent', gap: 24, opacity: 0.2 }])).toEqual([bg, expect.objectContaining({ type: 'dots' })]);
   expect(toBackground([{ ...layer, color: '$panel' }])).toEqual([{ type: 'solid', color: '$panel' }]);
+  // an image layer keeps its asset; its focus defaults to the centre (vb4 P3.3)
+  expect(toBackground([{ ...layer, type: 'image', asset: 'a1', focus: '0.2, 3' }])).toEqual([{ type: 'image', asset: 'a1', focus: { x: 0.2, y: 1 } }]);
+  expect(toBackground([{ ...layer, type: 'image', asset: 'a1' }])).toEqual([{ type: 'image', asset: 'a1', focus: { x: 0.5, y: 0.5 } }]);
+  expect(toBackground([{ ...layer, type: 'image' }])).toEqual([bg]);
 });
 
 test('a block field that may be null and was left out is null, not a reason to fail (live run 2026-12-20)', () => {

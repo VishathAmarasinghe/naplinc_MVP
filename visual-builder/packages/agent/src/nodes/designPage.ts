@@ -19,6 +19,7 @@ export async function designPage(rt: Runtime, s: GraphState, b: BranchState, arg
   const user = [
     run.text,
     `Design page ${args.n} of ${args.total} (role ${args.plan.role}): ${args.plan.message}`,
+    b.picture?.assetId ? `The picture is on the cover. On this page leave it out unless the page's own message needs it.` : '',
     args.others.length ? `The other pages say this, so leave it off this page:\n${args.others.map((p) => `- page ${p.n}: ${p.message}`).join('\n')}` : '',
     `Style reference: match these pages exactly.\n\n${examples}`,
   ].filter(Boolean).join('\n\n');

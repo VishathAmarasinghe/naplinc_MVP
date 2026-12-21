@@ -32,8 +32,10 @@ export type ConceptRules = {
   themes?: readonly string[];
   /** The theme an unknown one is settled to. */
   defaultTheme?: string;
-  /** Whether this run can generate images (vb4 P3.3); without it `material: image` is not allowed. */
-  imageAvailable?: boolean;
+  /** Pictures this run can still make (vb4 P3.3); 0 or missing: `material: image` and the image-led family are not allowed. */
+  images?: number;
+  /** Why there are none, for the message, when it is not that the run cannot make them. */
+  noImage?: string;
 };
 
 /** A wireframe line reduced to its box structure: words and the space between them gone, so only borders remain. */
@@ -80,7 +82,12 @@ const words = (t: string) => t.trim().split(/\s+/).filter((w) => /[\p{L}\p{N}]/u
 /** The concept's composition family; a v3 concept file has its archetype instead. */
 export const familyOf = (c: Pick<Concept, 'direction' | 'archetype'>): string | undefined => c.direction?.family ?? c.archetype;
 const unknownTheme = (c: Concept, r: ConceptRules) => !!c.direction && !!r.themes?.length && !r.themes.includes(c.direction.theme);
-const imageWithout = (c: Concept, r: ConceptRules) => c.direction?.material === 'image' && !r.imageAvailable;
+const isImage = (c: Concept) => c.direction?.material === 'image';
+const imageWithout = (c: Concept, r: ConceptRules) => isImage(c) && !r.images;
+/** An image-led page without a picture: none can be made, or the concept uses another material. */
+const ledWithout = (c: Concept, r: ConceptRules) => c.direction?.family === 'image-led' && (!r.images || !isImage(c));
+/** What an image concept becomes when it cannot have a picture: icons, and a family whose shape does not need one. */
+const IMAGE_FREE_FAMILIES: readonly CompositionFamily[] = ['annotated-object', 'diagram', 'editorial', 'type-poster', 'split'];
 const blockProblem = (c: Concept, r: ConceptRules) =>
   (c.approach === 'block' && c.block ? blockItemsProblem(c.block, r.brief?.items ?? [], { count: r.format === 'single' }) : null);
 
@@ -98,6 +105,8 @@ export function conceptProblems(concepts: Concept[], r: ConceptRules): string[] 
   if (directed.length > 1 && directed.every((c) => stacksIdenticalBoxes(c.direction!.wireframe))) {
     out.push('every wireframe stacks one identical box per item: at least one concept needs another structure');
   }
+  const pictures = concepts.filter(isImage);
+  if (r.images && pictures.length > r.images) out.push(`at most ${r.images} concept${r.images === 1 ? '' : 's'} may use material "image" (${pictures.map((c) => c.id).join(', ')} do)`);
   const seen = new Set((r.earlier ?? []).map(familyOf).filter((f): f is string => !!f));
   if (seen.size) {
     const unseen = r.usable ? r.usable.filter((f) => !seen.has(f)) : null;
@@ -109,7 +118,9 @@ export function conceptProblems(concepts: Concept[], r: ConceptRules): string[] 
   for (const c of concepts) {
     if (!c.direction) out.push(`${c.id}: the direction is missing`);
     if (unknownTheme(c, r)) out.push(`${c.id}: theme "${c.direction!.theme}" is not one of ${r.themes!.join(', ')}`);
-    if (imageWithout(c, r)) out.push(`${c.id}: material "image" is not available in this run (no image generation); use type, icons, diagram or number`);
+    if (imageWithout(c, r)) out.push(`${c.id}: material "image" is not available in this run (${r.noImage ?? 'no image generation'}); use type, icons, diagram or number`);
+    else if (ledWithout(c, r)) out.push(`${c.id}: family "image-led" needs material "image"${r.images ? '' : `, which it cannot have (${r.noImage ?? 'no image generation'})`}`);
+    else if (isImage(c) && !c.direction!.imageBrief) out.push(`${c.id}: material "image" needs an imageBrief: what the picture shows`);
     if (words(c.headline) > HEADLINE_MAX_WORDS) out.push(`${c.id}: the headline has ${words(c.headline)} words; at most ${HEADLINE_MAX_WORDS}`);
     if (items.length && r.format === 'carousel' && c.pages) {
       const missing = uncoveredItems(items, c.pages.map((p) => p.message));
@@ -123,14 +134,24 @@ export function conceptProblems(concepts: Concept[], r: ConceptRules): string[] 
 
 /**
  * What code can put right when a second answer still breaks a rule: a concept whose block cannot hold the items is
- * drawn freely, an unknown theme becomes the default one, and an image direction in a run without images uses icons.
+ * drawn freely, an unknown theme becomes the default one, and an image direction that cannot have a picture (none left, or no brief)
+ * uses icons and, when it was image-led, a family nobody else has.
  * The rest is accepted as it is.
  */
 export function settleConcepts(concepts: Concept[], r: ConceptRules): Concept[] {
+  let pictures = r.images ?? 0;
+  const taken = new Set([...concepts, ...(r.earlier ?? [])].map(familyOf));
   return concepts.map((c) => {
     let next = c;
     if (unknownTheme(c, r) && r.defaultTheme) next = { ...next, direction: { ...next.direction!, theme: r.defaultTheme } };
-    if (imageWithout(c, r)) next = { ...next, direction: { ...next.direction!, material: 'icons', imageBrief: null } };
+    const picture = isImage(c) && !!c.direction!.imageBrief && pictures > 0;
+    if (picture) pictures--;
+    else if (isImage(c)) next = { ...next, direction: { ...next.direction!, material: 'icons', imageBrief: null } };
+    if (!picture && c.direction?.family === 'image-led') {
+      const family = IMAGE_FREE_FAMILIES.find((f) => !taken.has(f)) ?? 'editorial';
+      taken.add(family);
+      next = { ...next, direction: { ...next.direction!, family } };
+    }
     if (blockProblem(c, r)) {
       const { block: _block, ...free } = next;
       next = { ...free, approach: 'free' };

@@ -4,6 +4,7 @@ import { createIconIndex, emptyIconIndex, type IconIndex } from '@vb/assets';
 import { createMeasurer, type Measurer } from '@vb/measure/node';
 import { DEFAULT_PLATFORMS, loadBrand, ModelsConfigSchema, PlatformsSchema, type BrandKit, type ModelsConfig, type Platforms } from '@vb/schema';
 import { FileStore, type Storage } from '@vb/store';
+import type { ImageImpl } from './models/image.ts';
 import { createModelClient, type ChatFactory, type ModelClient } from './models/client.ts';
 import { createPromptLoader, type PromptLoader } from './prompts/loader.ts';
 import { createSkillLoader, type SkillLoader } from './skills/loader.ts';
@@ -40,6 +41,8 @@ export type RuntimeOptions = {
   measurer?: Measurer;
   /** Tests and fake runs replace OpenAI embeddings. */
   embedImpl?: (texts: string[]) => Promise<number[][]>;
+  /** Tests make pictures without OpenAI. */
+  imageImpl?: ImageImpl;
 };
 
 /** Everything the agent needs, created once by the server. */
@@ -54,7 +57,7 @@ export async function createRuntime(opts: RuntimeOptions): Promise<Runtime> {
   const modelsBuf = await store.readWorkspaceFile('models.json');
   if (!modelsBuf) throw new Error(`Missing models.json in ${opts.workspace}`);
   const config = ModelsConfigSchema.parse(JSON.parse(modelsBuf.toString('utf8')));
-  const models = createModelClient({ config, trace: fileTraceSink(store), apiKey: opts.apiKey, chatFactory: opts.chatFactory, embedImpl: opts.embedImpl });
+  const models = createModelClient({ config, trace: fileTraceSink(store), apiKey: opts.apiKey, chatFactory: opts.chatFactory, embedImpl: opts.embedImpl, imageImpl: opts.imageImpl });
   const prompts = createPromptLoader(opts.promptsDir ?? DEFAULT_PROMPTS_DIR);
   const skills = createSkillLoader(opts.skillsDir ?? DEFAULT_SKILLS_DIR);
   const measurer = opts.measurer ?? (await createMeasurer({ filesRoot: opts.workspace }));

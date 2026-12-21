@@ -1,5 +1,7 @@
+import { iconCandidates } from '@vb/assets';
 import { draftToDesign } from '@vb/converter';
 import { pixelDiff } from '@vb/measure/node';
+import { ICON_CANDIDATES } from '@vb/schema';
 import type { GraphState, BranchState, NodeCtx } from '../graph/types.ts';
 import { serverRenderCtx } from '../renderCtx.ts';
 import type { Runtime } from '../runtime.ts';
@@ -16,7 +18,7 @@ export async function convertNode(rt: Runtime, s: GraphState, b: BranchState, _c
     const r = await draftToDesign(b.draft, {
       ctx, brand: rt.brand, format: s.input.format, theme: b.draft.theme && rt.brand.themes[b.draft.theme] ? b.draft.theme : rt.brand.defaultTheme,
       screenshot: (html) => rt.measurer.screenshot(html), diff: pixelDiff,
-      iconSearch: (q) => rt.icons.search(q, 1)[0]?.name ?? null, assetIds, sources: s.sources, facts: s.facts,
+      iconSearch: (q) => iconCandidates(rt.icons, q, ICON_CANDIDATES), assetIds, sources: s.sources, facts: s.facts,
     });
     const dir = `concepts/${b.conceptId}`;
     await rt.store.writeProjectFile(s.projectId, `${dir}/design.json`, JSON.stringify(r.design, null, 2));

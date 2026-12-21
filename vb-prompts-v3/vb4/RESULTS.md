@@ -179,3 +179,67 @@ Average quality by final status, revise outcome and theme:
 - restore P1's sizing and fill rules in design.md and keep the direction;
 - keep the critique, but stop counting it as fix round 1;
 - try terra on design + revise (≈ US$0.80).
+
+## P3: visual material (built, measured and scored 2026-12-21)
+
+Built on top of P2. Before the batch, P1's sizing, height arithmetic and gap rules were put back in design.md (v8), with P2's direction kept.
+
+- **P3.1 icons:** 32–480 px; synonym map (`workspace/icons/synonyms.json`); three candidates per meaning, no icon used for two meanings on a page when another fits.
+- **P3.2 diagrams:** SVG arrow markers; flow, cycle and 2×2 fixtures convert under 0.1% pixel difference with no false check error. Two wrong check results fixed on the way: straight connectors counted as "squashed" (seen in P2's R10 and R11), and words over an SVG shape judged against the page colour. On the 36 saved P2 finals the gap checks give 44 errors (42 before), and the same 13 designs have one.
+- **P3.3 generated images:** built; first live pictures on 2026-12-21 (about $0.035 and 11 s each). The owner chose `gpt-image-2.6-flare` on 2026-12-21 (over 2.6 Sunburst and Nano Banana 3); it is on in `workspace/models.json`.
+
+- **Does the post need a picture?** (owner's request) The concepts call decides this first and gives a reason; when the answer is no, code lets no concept use one.
+
+### Batch v4-p3 (12 inputs, 36 concepts, $0.58)
+
+| Measure | v4-p1 | v4-p2 | v4-p3 |
+|---|---|---|---|
+| Inputs that pass every criterion | 4 of 12 | 1 of 12 | 5 of 12 |
+| Ready on the first draft | 12 | 5 | 17 |
+| Ready after a fix | 9 | 4 | 6 |
+| Fallback / needs_fix (final) | 3 / 12 | 2 / 25 | 1 / 12 |
+| Measured errors, first check | 90 | 48 | 14 |
+| Measured errors, final | 56 | 55 | 21 |
+| Model review average (not the owner's score) | 3.84 | 3.21 | 3.54 |
+| First concept, p50 | 60 s | 117 s | 100 s |
+| Cost of the batch | $0.57 | $0.55 | $0.58 |
+
+P2 and P3 count first-check errors after the self-critique, P1 without one, so that row compares only P2 with P3. The SVG rule also changed between P2 and P3 (replay: 42 → 44 gap errors on P2's finals, so it does not explain the drop). One run per input.
+
+- 19 of the 21 final errors are in the two carousels (R10, R11): half-empty inner pages. That is phase P7.
+- Pictures: 2 of 12 inputs (R6, R11), both concepts needs_fix. R6 was a generic office scene, which the decision should have refused.
+
+### Found in the batch and fixed afterwards (not in the numbers above)
+
+- **The converter dropped the place of every picture, icon and block** (`position`, `left`, `top`, margins). Pictures were drawn at the page's corner: over the headline in R11, off-centre in R6. The round trip could not see it, because its baseline used the same code. Rebuilt from the saved HTML, all 4 picture pages are now placed as the model asked.
+- **Words hidden by or unreadable on a picture** are now an error, read from the pixels of the letters. It finds the bad R11 cover and passes R6 and the 4 rebuilt pages.
+- The smart-block fallback no longer keeps a picture behind it (R11's final cover).
+- Icon names a block invents (`tabler:layers` in R10) are replaced by the best real icon.
+- concepts.md v6: stories about meetings, teams or incidents get no picture. image_brief.md v2 keeps the headline's area plain. design.md v9 says how a picture spans the page.
+
+### Live recheck of the picture fixes (R6 and R11, 2026-12-21, $0.16)
+
+- R6: the agent said no picture; 3 of 3 ready on the final check, 0 errors, all criteria pass (reviews 4.0, 3.83, 3.83).
+- R11: one picture, placed where the model put it (beside the text, under the headline), no words covered. The words-on-picture check stayed quiet, rightly. It has caught a bad page only on saved or rebuilt designs, not in a live run.
+- R11 still fails: 13 errors, all three concepts needs_fix. The cover is good; the inner pages are half empty (P7). The drawn stretch is not one of the four in the text.
+
+### Owner's blind scores, v4-p3 (36 of 36)
+
+| Measure | v4-p1 | v4-p2 | v4-p3 | Target |
+|---|---|---|---|---|
+| Average quality | 3.19 | 2.81 | 3.03 | 4.0 |
+| Postable as is | 39% | 25% | 44% | |
+| Inputs with a postable concept | 10 of 12 | 6 of 12 | 8 of 12 | 7 of 10 |
+| Families per run | 2.42 | | 2.58 | 2.5 |
+| Single posts, average quality | 3.37 | 3.00 | 3.17 | |
+| Carousels (R10, R11), postable | 1 of 6 | 0 of 6 | 0 of 6 | |
+
+By status: ready 3.35 (17), ready_after_fix 3.00 (6), needs_fix 2.67 (12), fallback 2.00 (1). Carousels average 2.33.
+
+What the notes say:
+- **Carousels:** covers that give every item away, inner pages two-thirds empty, pages that repeat the cover (R10, R11). Phase P7.
+- **The meaning is wrong or missing, on pages that pass every check:** a number without its direction ("38% · Average pipeline time" for 38% shorter, R7 c1 and c2), the news or the punchline left out (R7 c1, R9 c1), an order that reverses the story (R6 c3), a claim the input does not make (R7 c3), a number without its subject (R2 c3, R5 c1). No phase before P5 looks for this.
+- **Drawings that mean nothing:** a brush curve, growing circles, one fork for two stretches (R2 c2, R3 c1, R11 c2).
+- **What worked:** the headlines, R12 (4.0, all postable), R1 and R9 (3.7).
+
+**P3 verdict:** better than P2 on every quality measure; the best postable share so far; average quality still below P1 and well below the target.

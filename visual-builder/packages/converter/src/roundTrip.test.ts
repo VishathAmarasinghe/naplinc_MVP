@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, expect, test } from 'vitest';
-import { createIconIndex, type IconIndex } from '@vb/assets';
+import { createIconIndex, iconCandidates, type IconIndex } from '@vb/assets';
+import { runCompositionChecks, runDesignChecks, runLayoutChecks } from '@vb/checks';
 import { createMeasurer, pixelDiff, type Measurer } from '@vb/measure/node';
 import { renderPage, type RenderCtx } from '@vb/renderer';
-import { DesignSchema, loadBrand, themeTokens, type DesignDraft, type Fact, type Source } from '@vb/schema';
+import { DesignSchema, PIXEL_DIFF_MAX_PERCENT, loadBrand, themeTokens, type DesignDraft, type Fact, type Source } from '@vb/schema';
 import { draftToDesign } from './draftToDesign.ts';
 import { headlineOf } from './headlineOf.ts';
 
@@ -45,6 +46,30 @@ test.each(['free-doors.html', 'free-timeline.html', 'free-news.html'])('round tr
   // the footer is added after the round trip: brand always, source only on pages with claims
   const footer = r.design.pages[0]!.root.children!.find((n) => n.name === 'Footer');
   expect(footer).toBeTruthy();
+}, 60_000);
+
+test.each(['diagram-flow.html', 'diagram-cycle.html', 'diagram-matrix.html', 'icon-hero.html'])('round trip and layout checks: %s (vb4 P3.1, P3.2)', async (name) => {
+  const r = await draftToDesign(draftOf(fixture(name)), {
+    ctx: ctx(), brand, format: 'single', theme: 'night', screenshot: (html) => measurer.screenshot(html), diff: pixelDiff,
+    iconSearch: (q) => iconCandidates(icons, q, 3), assetIds: new Set(), sources, facts,
+  });
+  expect(r.lost).toEqual([]);
+  expect(r.roundTrip[0]!.percent).toBeLessThan(PIXEL_DIFF_MAX_PERCENT);
+  // A diagram drawn with the allowed shapes, arrows and text over it raises no layout or composition error.
+  const m = await measurer.measure(renderPage(r.design, 'p1', ctx()), 'p1');
+  const items = [...runLayoutChecks(r.design, 'p1', m, brand), ...runDesignChecks(r.design, 'p1', m, brand), ...runCompositionChecks(r.design, 'p1', m, { mode: 'generation', archetype: 'diagram' })];
+  expect(items.filter((i) => i.severity === 'error').map((i) => i.message)).toEqual([]);
+}, 60_000);
+
+test('draftToDesign: a background picture the project does not have is left out and listed; the page keeps a base colour (vb4 P3.3)', async () => {
+  const draft = draftOf(fixture('diagram-cycle.html'));
+  draft.pages[0]!.background = [{ type: 'image', asset: 'a9', focus: { x: 0.5, y: 0.5 } }];
+  const r = await draftToDesign(draft, {
+    ctx: ctx(), brand, format: 'single', theme: 'night', screenshot: (html) => measurer.screenshot(html), diff: pixelDiff,
+    iconSearch: () => null, assetIds: new Set(['a1']), sources, facts,
+  });
+  expect(r.design.pages[0]!.background).toEqual([{ type: 'solid', color: '$bg' }]);
+  expect(r.lost).toEqual([expect.objectContaining({ what: 'background image "a9"' })]);
 }, 60_000);
 
 test('draftToDesign: a block page needs no round trip; claims and source line come through', async () => {

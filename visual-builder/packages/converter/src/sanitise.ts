@@ -9,7 +9,7 @@ const HTML_TAGS = new Set<string>(ALLOW.htmlTags);
 const SVG_TAGS = new Set<string>(ALLOW.svgTags);
 const DATA_ATTRS = new Set<string>(ALLOW.dataAttrs);
 const SVG_ATTRS = new Set<string>([...ALLOW.svgPresentationAttrs, ...ALLOW.svgGeometryAttrs].filter((a) => a !== 'id'));
-const URL_ATTRS = new Set(['fill', 'stroke', 'clip-path']);
+const URL_ATTRS = new Set(['fill', 'stroke', 'clip-path', 'marker-start', 'marker-mid', 'marker-end']);
 /** Namespace declarations carry no design; dropped without a note. */
 const SILENT_ATTRS = new Set(['xmlns', 'xmlns:xlink', 'version']);
 
@@ -67,15 +67,15 @@ export function sanitise(html: string, opts: { inSvg?: boolean } = {}): { html: 
         if (kept.length) keep.push({ ...a, value: styleString(kept) });
         continue;
       }
-      const allowed = DATA_ATTRS.has(name) || (svg && (SVG_ATTRS.has(name) || (name === 'id' && inDefs)));
+      const allowed = DATA_ATTRS.has(name) || (svg && (SVG_ATTRS.has(name) || (name === 'id' && (inDefs || el.tagName === 'marker'))));
       if (!allowed) {
-        lost.push({ kind: 'attr', what: name, where: where(), reason: name === 'id' ? 'id is allowed only inside SVG defs' : 'attribute not allowed' });
+        lost.push({ kind: 'attr', what: name, where: where(), reason: name === 'id' ? 'id is allowed only inside SVG defs (and on a marker)' : 'attribute not allowed' });
         continue;
       }
       const v = a.value;
       const lower = v.toLowerCase();
       if (/javascript:|expression\(|@import/.test(lower) || (/url\(/.test(lower) && !(URL_ATTRS.has(name) && /^url\(#[\w-]+\)$/i.test(v.trim())))) {
-        lost.push({ kind: 'value', what: `${name}="${v}"`, where: where(), reason: 'url() is allowed only as url(#id) in fill, stroke and clip-path' });
+        lost.push({ kind: 'value', what: `${name}="${v}"`, where: where(), reason: 'url() is allowed only as url(#id) in fill, stroke, clip-path and marker-*' });
         continue;
       }
       if (name === 'data-name') {

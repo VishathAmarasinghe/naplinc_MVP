@@ -31,7 +31,19 @@ export const ModelsConfigSchema = z.object({
       designExamples: z.enum(DESIGN_EXAMPLES).optional(),
     }).strict(),
   ])),
+  /**
+   * Image generation (vb4 P3.3). Off unless `enabled`: the owner confirms the model id before the first paid call.
+   * `usdPerImage` is the estimate checked against the cost cap before a call, and the cost when the answer carries no
+   * token usage; with usage the cost comes from the token prices.
+   */
+  image: z.object({
+    provider: z.literal('openai'), model: z.string().min(1), enabled: z.boolean(),
+    quality: z.enum(['low', 'medium', 'high']),
+    usdPerImage: z.number().positive(), inputPerMTok: z.number().min(0), outputPerMTok: z.number().min(0),
+    timeoutMs: z.number().int().min(1000).max(600000),
+  }).strict().optional(),
   /** Date the model list and prices were checked against OpenAI's pages. */
   checkedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 }).strict();
 export type ModelsConfig = z.infer<typeof ModelsConfigSchema>;
+export type ImageModelConfig = NonNullable<ModelsConfig['image']>;

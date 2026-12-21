@@ -8,6 +8,7 @@ import { familyOf } from '../nodes/conceptsDiffer.ts';
 import { convertNode } from '../nodes/convert.ts';
 import { designNode, draftHtml } from '../nodes/design.ts';
 import { fallbackNode, fixNode, reviseNode } from '../nodes/fix.ts';
+import { makePicture, pictureConcepts } from '../nodes/makeImages.ts';
 import { serverRenderCtx } from '../renderCtx.ts';
 import { designReview, REVIEW_MAX_PAGES } from '../review/designReview.ts';
 import type { Runtime } from '../runtime.ts';
@@ -287,15 +288,27 @@ export async function runBranch(rt: Runtime, s: GraphState, conceptId: string, e
   const start: BranchState = { conceptId, concept, lost: [], reports: [], rounds: 0, status: 'running', roundTrip: [] };
   let b: BranchState;
   let costs: CostEntry[] = [];
+  // An image concept gets its picture first (vb4 P3.3); the other branches' designs run meanwhile.
+  if (concept.direction?.material === 'image') {
+    if (pictureConcepts(rt, s).includes(conceptId)) {
+      const at = { node: 'make_image', branch: conceptId };
+      emit({ type: 'step_started', ...at, label: `Making a picture for ${conceptName(conceptId)}` });
+      const t0 = Date.now();
+      const made = await makePicture(rt, s, concept, { budget });
+      start.picture = made.picture;
+      costs = made.costs;
+      emit({ type: 'step_done', ...at, label: made.picture.assetId ? `Made a picture for ${conceptName(conceptId)}` : `No picture for ${conceptName(conceptId)}: designing without one`, ms: Date.now() - t0, usd: sum(costs) });
+    } else start.picture = { reason: 'this run makes no more pictures' };
+  }
   try {
     const out = await branchGraph(rt, s, emit, budget).invoke({ b: start }, { recursionLimit: 64 });
     b = out.b;
-    costs = out.costs;
+    costs = [...costs, ...out.costs];
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     b = { ...start, status: 'failed', reason: message };
     emit({ type: 'error', error: { node: 'branch', branch: conceptId, message, retryable: false } });
-    return { branches: { [conceptId]: b }, errors: [{ node: 'branch', branch: conceptId, message, retryable: false }] };
+    return { branches: { [conceptId]: b }, costs, errors: [{ node: 'branch', branch: conceptId, message, retryable: false }] };
   }
   // The design and report on the branch are the ones shown; the snapshot was only for the loop.
   const { best: _best, earlierBest: _earlier, ...shown } = b;

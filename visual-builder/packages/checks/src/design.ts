@@ -10,11 +10,15 @@ function item(m: PageMeasurement, n: MeasuredNode, check: CheckItem['check'], se
   return { check, severity, pageId: m.pageId, nodeId: n.id, nodeName: nameOf(n), message, ...(measured ? { measured } : {}) };
 }
 
-/** A part (not a spacer) that layout has squeezed below 1px wide or high; a deliberate 1px hairline is not squashed. */
+/**
+ * A part (not a spacer) that layout has squeezed below 1px wide or high; a deliberate 1px hairline is not squashed.
+ * Parts inside an SVG are left out: a straight connector's box is 0px high, and an arrowhead or gradient has no box. A
+ * squeezed diagram is reported on the svg itself.
+ */
 export function checkSquashed(m: PageMeasurement): CheckItem[] {
   const items: CheckItem[] = [];
   for (const n of m.nodes) {
-    if (isRoot(n) || n.kind === 'spacer') continue;
+    if (isRoot(n) || n.inSvg || n.kind === 'spacer') continue;
     const { w, h } = n.box;
     if (h < 1) items.push(item(m, n, 'squashed', 'error', `${nameOf(n)} is squashed to ${px(h)}px high`, { px: px(h) }));
     else if (w < 1) items.push(item(m, n, 'squashed', 'error', `${nameOf(n)} is squashed to ${px(w)}px wide`, { px: px(w) }));
@@ -35,7 +39,7 @@ const contains = (a: MeasuredNode['box'], b: MeasuredNode['box']) => b.x >= a.x 
 
 /** Two parts whose left edges, right edges or centres are 1–8px apart: a near miss, not a choice. At most 5 per page. */
 export function checkAlignment(m: PageMeasurement): CheckItem[] {
-  const parts = m.nodes.filter((n) => !isRoot(n) && !n.decoration && n.kind !== 'spacer' && n.kind !== 'blockItem' && n.box.w >= 1 && n.box.h >= 1);
+  const parts = m.nodes.filter((n) => !isRoot(n) && !n.inSvg && !n.decoration && n.kind !== 'spacer' && n.kind !== 'blockItem' && n.box.w >= 1 && n.box.h >= 1);
   const items: CheckItem[] = [];
   for (let i = 0; i < parts.length && items.length < MAX_ALIGNMENT_ITEMS; i++) {
     for (let j = i + 1; j < parts.length && items.length < MAX_ALIGNMENT_ITEMS; j++) {

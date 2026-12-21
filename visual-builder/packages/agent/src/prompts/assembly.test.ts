@@ -33,7 +33,7 @@ test('every design system prompt (design, design_page, restyle, fix, fallback) i
     }
     expect(designSystemPrompt(env.rt, 'fix', { vars: { round: '2', maxRounds: '2' } }).text).toContain('This is round 2 of at most 2.');
     expect(() => designSystemPrompt(env.rt, 'fix')).toThrow(/round/);
-    expect(designSystemPrompt(env.rt, 'design_page').version).toBe('6+design_page@3+social-post-design@2');
+    expect(designSystemPrompt(env.rt, 'design_page').version).toBe('9+design_page@3+social-post-design@2');
   } finally { await env.cleanup(); }
 }, 60000);
 
@@ -108,7 +108,7 @@ test('no example by default (vb4 P2.2); the designExamples setting "other-family
   } finally { await env.cleanup(); }
 }, 60000);
 
-test('design prompt v4 (vb4 P2.2): hard rules, the avoid-list once, scale before spreading, no fixed skeleton, under 16,000 characters', async () => {
+test('design prompt v4 (vb4 P2.2): hard rules, the avoid-list once, scale before spreading, no fixed skeleton, sizes per role and the height arithmetic, under 17,500 characters', async () => {
   const env = await testEnv();
   try {
     const t = designSystemPrompt(env.rt, 'design', { concept: sampleConcept() }).text;
@@ -116,7 +116,9 @@ test('design prompt v4 (vb4 P2.2): hard rules, the avoid-list once, scale before
     expect(t).not.toContain('## Avoid');
     for (const part of ['## Hard rules', '## Space: scale before you spread', '## The current tells of generated design', 'data-fact', 'footerNote', 'x 64–1016, y 64–1206']) expect(t).toContain(part);
     expect(t).not.toMatch(/flex:\s*1\b/);
-    expect(t.length).toBeLessThan(16000);
+    // P1's sizing and fill rules, back after P2's scores (2026-12-21).
+    for (const part of ['## Sizes per role', 'add up to the usable height (1,142 px)', 'The biggest empty gap between two groups is 96 px']) expect(t).toContain(part);
+    expect(t.length).toBeLessThan(17500);
   } finally { await env.cleanup(); }
 }, 60000);
 

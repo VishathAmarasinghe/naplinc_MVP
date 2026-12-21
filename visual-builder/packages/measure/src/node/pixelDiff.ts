@@ -13,3 +13,9 @@ export function pixelDiff(a: Buffer, b: Buffer): { diffPixels: number; percent: 
   const percent = Math.round((diffPixels / (pa.width * pa.height)) * 100 * 1e4) / 1e4;
   return { diffPixels, percent, diffPng: PNG.sync.write(out) };
 }
+
+/** A PNG's pixels as RGBA. */
+export function readPixels(png: Buffer): { data: Uint8Array; width: number; height: number } {
+  const { data, width, height } = PNG.sync.read(png);
+  return { data, width, height };
+}

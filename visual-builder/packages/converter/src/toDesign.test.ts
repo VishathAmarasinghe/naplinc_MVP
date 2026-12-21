@@ -1,3 +1,4 @@
+import { withRealIcons } from './placeholders.ts';
 import { describe, expect, test } from 'vitest';
 import type { ElementNode, IconNode, ImageNode, Node } from '@vb/schema';
 import { sanitise } from './sanitise.ts';
@@ -54,6 +55,32 @@ describe('toDesignPage', () => {
     expect(up).toEqual({ id: 'n2', type: 'icon', name: 'Up', icon: 'tabler:trending-up', size: 96, color: '$accent' });
     expect(unknown).toMatchObject({ type: 'icon', icon: 'tabler:circle' });
     expect(r.lost).toEqual([expect.objectContaining({ kind: 'placeholder', what: 'data-icon="zzz"' })]);
+  });
+
+  test('an icon name a block invented is replaced by the best icon for its words; a real one stays (vb4 P3.1)', () => {
+    const search = (q: string) => (q === 'tabler:key' ? 'tabler:key' : q === 'layers' ? ['tabler:stack-2'] : null);
+    expect(withRealIcons({ items: [{ icon: 'tabler:key' }, { icon: 'tabler:layers', title: 'x' }, { icon: 'tabler:nothing' }, { icon: null }] }, search))
+      .toEqual({ items: [{ icon: 'tabler:key' }, { icon: 'tabler:stack-2', title: 'x' }, { icon: 'tabler:nothing' }, { icon: null }] });
+  });
+
+  test('icon size: font-size, else width; kept within 32–480 px (vb4 P3.1)', () => {
+    const r = toDesignPage('<div data-name="Page"><span data-icon="key" style="font-size:320px"></span><span data-icon="key" style="width:200px;height:200px"></span><span data-icon="key" style="font-size:900px"></span><span data-icon="key" style="font-size:16px"></span><span data-icon="key"></span></div>', opts());
+    expect((kids(r.root) as IconNode[]).map((n) => n.size)).toEqual([320, 200, 480, 32, 48]);
+  });
+
+  test('two meanings never share an icon while another candidate is free; the same meaning keeps its icon (vb4 P3.1)', () => {
+    const iconSearch = (q: string) => (q === 'none' ? [] : ['tabler:rocket', 'tabler:upload']);
+    const r = toDesignPage('<div data-name="Page"><span data-icon="deploy"></span><span data-icon="release"></span><span data-icon="Deploy "></span><span data-icon="launch"></span><span data-icon="none"></span></div>', opts({ iconSearch }));
+    expect((kids(r.root) as IconNode[]).map((n) => n.icon)).toEqual(['tabler:rocket', 'tabler:upload', 'tabler:rocket', 'tabler:rocket', 'tabler:circle']);
+  });
+
+  test('a placed picture, icon or block keeps its place in a box around it; one in the flow gets no box (vb4 P3.3)', () => {
+    const r = toDesignPage('<div data-name="Page"><div data-image="a1" data-name="Photo" style="position:absolute;left:64px;top:320px;width:500px;height:750px"></div><span data-icon="key" style="margin-top:24px;font-size:96px"></span><div data-image="a1" style="position:relative;width:952px;height:500px"></div></div>', opts());
+    const [photo, icon, flow] = kids(r.root) as ElementNode[];
+    expect(photo).toMatchObject({ tag: 'div', name: 'Photo box', style: { position: 'absolute', left: '64px', top: '320px', width: '500px' } });
+    expect(kids(photo!)).toEqual([expect.objectContaining({ type: 'image', name: 'Photo', frame: { w: 500, h: 750, shape: 'rect' } })]);
+    expect(icon).toMatchObject({ tag: 'div', style: { 'margin-top': '24px', width: '96px' } });
+    expect(flow).toMatchObject({ type: 'image' });
   });
 
   test('data-image: known asset -> image node with frame, shape and focus; unknown -> panel div + placeholder lost', () => {

@@ -578,6 +578,7 @@
   {
    "when": "You are the creative director",
    "json": {
+    "picture": { "needed": false, "reason": "Type carries it" },
     "concepts": [
      {
       "strategy": "metaphor",
@@ -659,7 +660,9 @@
         "from": "var(--bg)",
         "to": "var(--bg-dark)",
         "gap": null,
-        "opacity": null
+        "opacity": null,
+        "asset": null,
+        "focus": null
        }
       ],
       "footerNote": null

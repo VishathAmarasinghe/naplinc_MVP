@@ -69,12 +69,12 @@ export function expandScenarioIds(ids: string[], files: string[]): string[] {
   return [...new Set(out)];
 }
 
-/** Model per tier from models.json, recorded in the report. */
+/** Model per tier from models.json, recorded in the report; the image model when it is on. */
 async function tierModels(workspace: string): Promise<Record<string, string>> {
   const raw = await readFile(join(workspace, 'models.json'), 'utf8').catch(() => null);
   if (!raw) return {};
-  const tiers = (JSON.parse(raw) as { tiers?: Record<string, { model: string }> }).tiers ?? {};
-  return Object.fromEntries(Object.entries(tiers).map(([t, v]) => [t, v.model]));
+  const { tiers = {}, image } = JSON.parse(raw) as { tiers?: Record<string, { model: string }>; image?: { model: string; enabled: boolean } };
+  return { ...Object.fromEntries(Object.entries(tiers).map(([t, v]) => [t, v.model])), ...(image?.enabled ? { image: image.model } : {}) };
 }
 
 const today = () => {

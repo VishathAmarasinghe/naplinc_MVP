@@ -395,6 +395,8 @@ export type LabelScores = {
   allConcepts: { p50: number | null; p90: number | null };
   costPerRun: { p50: number | null; p90: number | null };
   timeouts: number;
+  /** Generated pictures and what the image model cost (vb4 P3.3). */
+  images: { made: number; failed: number; usd: number };
   byScenario: { scenarioId: string; concepts: number; averageQuality: number | null; postable: number; families: string[] }[];
 };
 
@@ -423,6 +425,7 @@ export function scoreSummary(key: ScoreKey, scores: ScoresFile, reports: Record<
       allConcepts: st?.allConcepts ?? { p50: null, p90: null },
       costPerRun: { p50: percentile(metrics.map((m) => m.costUsd), 50), p90: percentile(metrics.map((m) => m.costUsd), 90) },
       timeouts: st?.timeouts ?? 0,
+      images: st?.images ?? { made: 0, failed: 0, usd: 0 },
       byScenario: scenarioIds.sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).map((id) => {
         // in run and concept order: key.items is in the sheet's shuffled order
         const es = entries.filter((e) => e.scenarioId === id).sort((a, b) => a.runId.localeCompare(b.runId, 'en', { numeric: true }) || a.conceptId.localeCompare(b.conceptId, 'en', { numeric: true }));
@@ -461,6 +464,7 @@ export function formatScoreReport(rows: LabelScores[]): string {
     line('First concept p50 / p90', (r) => `${s1(r.firstConcept.p50)} / ${s1(r.firstConcept.p90)}${mark(r.firstConcept.p50 === null ? null : r.firstConcept.p50 <= TARGETS.firstP50 && (r.firstConcept.p90 ?? 0) <= TARGETS.firstP90)}`, '≤ 45 s / 75 s'),
     line('All concepts p50 / p90', (r) => `${s1(r.allConcepts.p50)} / ${s1(r.allConcepts.p90)}${mark(r.allConcepts.p50 === null ? null : r.allConcepts.p50 <= TARGETS.allP50 && (r.allConcepts.p90 ?? 0) <= TARGETS.allP90)}`, '≤ 75 s / 110 s'),
     line('Cost per run p50 / p90', (r) => `${r.costPerRun.p50 === null ? '–' : `$${r.costPerRun.p50.toFixed(4)}`} / ${r.costPerRun.p90 === null ? '–' : `$${r.costPerRun.p90.toFixed(4)}`}${mark(r.costPerRun.p90 === null ? null : r.costPerRun.p90 <= TARGETS.costPerRun)}`, '≤ $0.20'),
+    line('Generated images (cost)', (r) => `${r.images.made} ($${r.images.usd.toFixed(4)})`),
     line('Model timeouts', (r) => `${r.timeouts}${mark(r.timeouts === 0)}`, '0'),
     '',
     '## By scenario (average quality · postable concepts · families)',

@@ -5,6 +5,9 @@ import { MIN_CONTRAST } from './constants.ts';
 /** The jumbo type step when the kit does not set one. */
 export const JUMBO_DEFAULT = 200;
 
+/** The look of generated images when the kit does not set one (vb4 P3.3). */
+export const IMAGE_STYLE_DEFAULT = 'Clean editorial illustration with simple shapes and few colours';
+
 export class BrandError extends Error {
   constructor(message: string) {
     super(message);
@@ -34,6 +37,8 @@ export const BrandKitSchema = z.object({
   footer: z.object({ showBrand: z.boolean(), showSource: z.boolean() }).strict(),
   iconSet: z.string().min(1),
   voice: z.string(),
+  /** The look every generated image shares: medium, light, level of detail (vb4 P3.3). */
+  imageStyle: z.string().min(1).default(IMAGE_STYLE_DEFAULT),
 }).strict();
 export type BrandKit = z.infer<typeof BrandKitSchema>;
 

@@ -30,11 +30,22 @@
     "model": "text-embedding-3-small",
     "inputPerMTok": 0.02
   },
+  "image": {
+    "provider": "openai",
+    "model": "gpt-image-2.6-flare",
+    "enabled": true,
+    "quality": "medium",
+    "usdPerImage": 0.06,
+    "inputPerMTok": 5,
+    "outputPerMTok": 30,
+    "timeoutMs": 150000
+  },
   "nodes": {
     "brief": "strong",
     "facts": "strong",
     "concepts": "strong",
     "sketch": { "tier": "strong", "effort": "low", "timeoutMs": 60000 },
+    "image_brief": "cheap",
     "design": { "tier": "strong", "timeoutMs": 150000 },
     "design_page": { "tier": "strong", "timeoutMs": 150000 },
     "revise": { "tier": "strong", "timeoutMs": 150000 },

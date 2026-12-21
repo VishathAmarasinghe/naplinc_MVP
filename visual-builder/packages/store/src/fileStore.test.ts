@@ -142,6 +142,17 @@ describe('FileStore', () => {
     expect(await store.readWorkspaceFile('missing.json')).toBeNull();
   });
 
+  test('assets saved at the same time each get their own id; a generated one keeps its prompt and alt (vb4 P3.3)', async () => {
+    const { id } = await store.createProject({ name: 'p', design: design() });
+    const file = { original: Buffer.from('o'), preview: Buffer.from('p'), ext: 'png' as const };
+    const meta = { mime: 'image/png', width: 4, height: 2, brightness: 0.5 };
+    await Promise.all([store.saveAsset(id, file, meta), store.saveAsset(id, file, { ...meta, rights: 'generated', prompt: 'a key', alt: 'A key' })]);
+    const saved = await store.listAssets(id);
+    expect(Object.keys(saved)).toEqual(['a1', 'a2']);
+    expect(saved['a1']).not.toHaveProperty('rights');
+    expect(saved['a2']).toMatchObject({ rights: 'generated', prompt: 'a key', alt: 'A key' });
+  });
+
   test('saveAsset assigns a1, a2 and writes a1.<ext> and a1.preview.<ext> plus assets/meta.json', async () => {
     const { id } = await store.createProject({ name: 'p', design: design() });
     const meta = { mime: 'image/jpeg', width: 400, height: 200, brightness: 0.5 };

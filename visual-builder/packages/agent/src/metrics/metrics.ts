@@ -166,6 +166,7 @@ export function computeRunMetrics(input: MetricsInput): RunMetrics {
     n.usd = round6(n.usd + x.usd); n.ms += x.ms; n.maxMs = Math.max(n.maxMs, x.ms);
     byNode.set(x.node, n);
   }
+  const pictures = Object.values(state?.branches ?? {}).flatMap((b) => (b.picture ? [b.picture] : []));
   const models = [...byNode.values()];
   const total = <K extends 'calls' | 'attempts' | 'retries' | 'timeouts' | 'repairs' | 'cachedCalls' | 'inputTokens' | 'cachedInputTokens' | 'outputTokens' | 'ms'>(k: K) => models.reduce((a, n) => a + n[k], 0);
   const modelUsd = round6(models.reduce((a, n) => a + n.usd, 0));
@@ -192,6 +193,10 @@ export function computeRunMetrics(input: MetricsInput): RunMetrics {
       calls: total('calls'), attempts: total('attempts'), retries: total('retries'), timeouts: total('timeouts'), repairs: total('repairs'), cachedCalls: total('cachedCalls'),
       inputTokens: total('inputTokens'), cachedInputTokens: total('cachedInputTokens'), outputTokens: total('outputTokens'), usd: modelUsd, ms: total('ms'),
       byNode: models,
+    },
+    images: {
+      made: pictures.filter((p) => p.assetId).length, failed: pictures.filter((p) => !p.assetId).length,
+      usd: byNode.get('make_image')?.usd ?? 0,
     },
     costUsd: state?.costs ? round6(state.costs.reduce((a, c) => a + c.usd, 0)) : modelUsd,
     errors: state?.errors?.length ?? 0,

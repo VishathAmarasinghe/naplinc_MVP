@@ -5,6 +5,7 @@ import modelsJson from '../../../../workspace/models.json' with { type: 'json' }
 import { ModelsConfigSchema, type ModelsConfig } from '@vb/schema';
 import { BudgetExceededError, ModelOutputError, ModelUnavailableError, RunBudget, createModelClient, type CallCtx } from './client.ts';
 import { FakeChatModel, FakeToolTurn } from './fake.ts';
+import { IMAGES_URL, openAiImage } from './image.ts';
 import type { TraceEntry, TraceSink } from '../trace/trace.ts';
 
 const config: ModelsConfig = ModelsConfigSchema.parse(modelsJson);
@@ -185,5 +186,55 @@ describe('timeouts per node (vb4 P1.3)', () => {
     const fake = new FakeChatModel([Object.assign(new Error('bad request'), { status: 400 })]);
     await expect(client(fake, s).structured(ctx(), { schema: Ok, schemaName: 'ok', system: 's', user: 'u' })).rejects.toThrow('bad request');
     expect(entries[0]!.timeout).toBeUndefined();
+  });
+});
+
+describe('image (vb4 P3.3)', () => {
+  const img = config.image!;
+  const on: ModelsConfig = { ...config, image: { ...img, enabled: true } };
+  const call = ctx({ node: 'make_image' });
+  const ask = { prompt: 'a key', aspect: 'square' as const };
+
+  test('off unless models.json turns it on and there is a key; a fake chat model never reaches OpenAI', () => {
+    const make = (over: Partial<Parameters<typeof createModelClient>[0]>) => createModelClient({ config: on, trace: sink().s, ...over }).canMakeImages;
+    expect(make({ apiKey: 'k' })).toBe(true);
+    expect(make({ apiKey: 'k', config: { ...config, image: { ...img, enabled: false } } })).toBe(false);
+    expect(make({})).toBe(false);
+    expect(make({ apiKey: 'k', chatFactory: () => new FakeChatModel([]) })).toBe(false);
+  });
+
+  test('without token usage a picture costs usdPerImage, in the cost entry, the budget and the trace', async () => {
+    const { entries, s } = sink();
+    const budget = new RunBudget(1);
+    const c = createModelClient({ config, trace: s, imageImpl: async () => ({ png: Buffer.from('x') }) });
+    const { cost } = await c.image({ ...call, budget }, ask);
+    expect([cost.usd, budget.totalUsd, entries[0]!.usd]).toEqual([img.usdPerImage, img.usdPerImage, img.usdPerImage]);
+  });
+
+  test('two pictures at once cannot both pass on money for one', async () => {
+    const budget = new RunBudget(img.usdPerImage * 1.5);
+    const c = createModelClient({ config, trace: sink().s, imageImpl: async () => ({ png: Buffer.from('x') }) });
+    const r = await Promise.allSettled([c.image({ ...call, budget }, ask), c.image({ ...call, budget }, ask)]);
+    expect(r.map((x) => x.status)).toEqual(['fulfilled', 'rejected']);
+    expect((r[1] as PromiseRejectedResult).reason).toBeInstanceOf(BudgetExceededError);
+  });
+
+  test('a picture that timed out is not asked for again', async () => {
+    let n = 0;
+    const c = createModelClient({ config, trace: sink().s, imageImpl: async () => { n++; throw Object.assign(new Error('timed out'), { name: 'TimeoutError' }); } });
+    await expect(c.image(call, ask)).rejects.toBeInstanceOf(ModelUnavailableError);
+    expect(n).toBe(1);
+  });
+
+  test('openAiImage posts the request and reads the picture and its usage; an HTTP error keeps its status', async () => {
+    const sent: { url: string; init: RequestInit }[] = [];
+    const answer = (status: number, body: unknown) => (async (url: string, init: RequestInit) => { sent.push({ url, init }); return new Response(JSON.stringify(body), { status }); }) as unknown as typeof fetch;
+    const req = { model: 'm', prompt: 'a key', size: '1024x1024' as const, quality: 'medium' as const, timeoutMs: 1000 };
+    const r = await openAiImage('key', answer(200, { data: [{ b64_json: Buffer.from('png').toString('base64') }], usage: { input_tokens: 5, output_tokens: 9 } }))(req);
+    expect(r).toEqual({ png: Buffer.from('png'), usage: { input: 5, output: 9 } });
+    expect(sent[0]!.url).toBe(IMAGES_URL);
+    expect(JSON.parse(String(sent[0]!.init.body))).toEqual({ model: 'm', prompt: 'a key', size: '1024x1024', quality: 'medium', n: 1, output_format: 'png' });
+    await expect(openAiImage('key', answer(429, { error: { message: 'slow down' } }))(req)).rejects.toMatchObject({ status: 429, message: 'slow down' });
+    await expect(openAiImage('key', answer(200, { data: [] }))(req)).rejects.toThrow('held no picture');
   });
 });

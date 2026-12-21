@@ -1,7 +1,7 @@
 import { CANVAS, type BackgroundLayer, type Hex } from '@vb/schema';
 import { MARK_CSS, pageTextTone, renderBackground, renderNode, renderShell, toneVars, type NodeEnv, type RenderCtx } from '@vb/renderer';
 import { attr, isElement, parseHtml, replaceWith, serializeHtml, type P5Element, type P5Node, type P5Parent } from './parse.ts';
-import { isPlaceholder, placeholderToNode } from './placeholders.ts';
+import { isPlaceholder, pageIcons, placeholderToNode, placingStyle, type IconSearch } from './placeholders.ts';
 
 const ROOT_LAYOUT = `position:absolute;left:0;top:0;width:${CANVAS.w}px;height:${CANVAS.h}px`;
 
@@ -19,17 +19,20 @@ function setStyle(el: P5Element, css: string): void {
  */
 export function hydrateBaseline(sanitisedHtml: string, args: {
   ctx: RenderCtx; tokens: Record<string, Hex>; background: BackgroundLayer[]; pageId: string;
-  iconSearch: (q: string) => string | null; assetIds: Set<string>;
+  iconSearch: IconSearch; assetIds: Set<string>;
 }): string {
   const frag = parseHtml(sanitisedHtml);
   const env: NodeEnv = { ctx: args.ctx, tokens: args.tokens, isRoot: false };
+  const iconFor = pageIcons(args.iconSearch);
   let k = 0;
   const walk = (parent: P5Parent) => {
     for (const n of [...parent.childNodes]) {
       if (!isElement(n)) continue;
       if (isPlaceholder(n)) {
-        const r = placeholderToNode(n, { id: `b${++k}`, iconSearch: args.iconSearch, assetIds: args.assetIds, where: '' })!;
-        replaceWith(n, parseHtml(renderNode(r.node, env)).childNodes as P5Node[]);
+        const r = placeholderToNode(n, { id: `b${++k}`, iconSearch: iconFor, assetIds: args.assetIds, where: '' })!;
+        const place = 'type' in r.node ? placingStyle(n, r.node) : null;
+        const drawn = place ? { id: `b${++k}`, tag: 'div' as const, style: place, children: [r.node] } : r.node;
+        replaceWith(n, parseHtml(renderNode(drawn, env)).childNodes as P5Node[]);
         continue;
       }
       const mark = attr(n, 'data-mark');

@@ -130,7 +130,7 @@ test('the v4 prompt lists the families, the brand themes with their background, 
     expect(system).toContain('night (background #14122B)');
     expect(system).toContain('accent (background #FFC94A)');
     expect(system).toContain('- A near-black background with one bright accent colour');
-    expect(system).toContain('or `image` (a generated picture). No image generation in this run, so no concept uses it.');
+    expect(system).toContain('There is no image generation in this run, so `needed` is false.');
     expect(system).not.toMatch(/\{\{\s*\w+\s*\}\}/);
   } finally { await env.cleanup(); }
 });

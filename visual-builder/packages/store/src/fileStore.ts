@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { AssetSchema, DesignSchema, ProjectMetaSchema, type Asset, type Design, type OpsLogEntry, type ProjectMeta } from '@vb/schema';
 import { appendLine, readIfExists, writeFileAtomic, writeJsonAtomic } from './atomic.ts';
 import { assertProjectId, inside, slug, versionFile, versionMetaFile } from './paths.ts';
+import { KeyedMutex } from './mutex.ts';
 import { NotFoundError, type Storage, type VersionInfo } from './storage.ts';
 
 const PROJECT_DIRS = ['versions', 'source', 'concepts', 'assets', 'exports', 'runs', 'checks'];
@@ -14,6 +15,8 @@ const PROJECT_DIRS = ['versions', 'source', 'concepts', 'assets', 'exports', 'ru
  * version file `project.json` names, so a crash before `project.json` is written leaves the old head.
  */
 export class FileStore implements Storage {
+  private readonly assetLock = new KeyedMutex();
+
   constructor(readonly root: string) {}
 
   private projectDir(id: string): string {
@@ -163,17 +166,23 @@ export class FileStore implements Storage {
     return out;
   }
 
+  /** One at a time per project: two pictures made at once each get their own id. */
   async saveAsset(
     id: string,
     files: { original: Buffer; preview: Buffer; ext: 'jpg' | 'png' | 'webp' },
-    meta: Pick<Asset, 'mime' | 'width' | 'height' | 'brightness'>,
+    meta: Pick<Asset, 'mime' | 'width' | 'height' | 'brightness' | 'rights' | 'prompt' | 'alt'>,
   ): Promise<Asset> {
+    return this.assetLock.run(id, () => this.writeAsset(id, files, meta));
+  }
+
+  private async writeAsset(id: string, files: Parameters<Storage['saveAsset']>[1], meta: Parameters<Storage['saveAsset']>[2]): Promise<Asset> {
     const assets = await this.listAssets(id);
     const max = Object.keys(assets).reduce((m, k) => Math.max(m, Number(/^a(\d+)$/.exec(k)?.[1] ?? 0)), 0);
     const assetId = `a${max + 1}`;
     const asset = AssetSchema.parse({
       id: assetId, file: `${assetId}.${files.ext}`, preview: `${assetId}.preview.${files.ext}`,
       mime: meta.mime, width: meta.width, height: meta.height, brightness: meta.brightness, createdAt: new Date().toISOString(),
+      ...(meta.rights ? { rights: meta.rights } : {}), ...(meta.prompt ? { prompt: meta.prompt } : {}), ...(meta.alt ? { alt: meta.alt } : {}),
     });
     await writeFileAtomic(this.file(id, `assets/${asset.file}`), files.original);
     await writeFileAtomic(this.file(id, `assets/${asset.preview}`), files.preview);

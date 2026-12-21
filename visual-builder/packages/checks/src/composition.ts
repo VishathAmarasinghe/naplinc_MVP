@@ -1,6 +1,6 @@
 import {
   BALANCED_LAYOUTS, BIG_STATEMENT_BALANCE, FILL_MAX_GAP, FOOTER_NAME, FOOTER_ZONE, HEADLINE_MAX_WORDS, HOLLOW_MAX_RUN, HOLLOW_MIN_COVER, LARGEST_GAP_ERROR_PX,
-  LARGEST_GAP_MAX, PANEL_MIN_H, TEXT_ROLES, THIN_LINE_PX, TYPE_RATIO_MIN, USABLE_AREA,
+  LARGEST_GAP_MAX, PANEL_MIN_H, SVG_CARD_MIN_W, TEXT_ROLES, THIN_LINE_PX, TYPE_RATIO_MIN, USABLE_AREA,
   type CheckItem, type Design, type MeasuredNode, type Node, type Page, type PageMeasurement,
 } from '@vb/schema';
 import { pageColor } from './layout.ts';
@@ -92,10 +92,17 @@ function pageModel(m: PageMeasurement, pageBg: string | null | undefined): PageM
   };
   const panels = m.nodes.filter((n) => !isRoot(n) && n.kind === 'element' && !left(n) && !thin(n) && !bleeds(n, m) && (ownBackground(n) || n.bordered === true));
   const panelIds = new Set(panels.map((n) => n.id));
-  const content = m.nodes.filter((n) => !isRoot(n) && !left(n) && (CONTENT_KINDS.has(n.kind) || (panelIds.has(n.id) && n.box.h <= PANEL_MIN_H)));
+  const content = m.nodes.filter((n) => !isRoot(n) && !left(n) && (CONTENT_KINDS.has(n.kind) || diagramPart(n) || (panelIds.has(n.id) && n.box.h <= PANEL_MIN_H)));
   const within = (n: MeasuredNode, of: MeasuredNode) => ancestry(n).includes(of);
   return { byId, content, panels, within };
 }
+
+/**
+ * A drawn part of a diagram (vb4 P3.2): filled shapes and closed outlines are content, like an icon. Lines and long open
+ * strokes (a rail, a winding path) are not, or they would hide the empty space beside them; nor is a tall, wide shape,
+ * which is a card or a backdrop drawn in SVG.
+ */
+const diagramPart = (n: MeasuredNode) => n.drawn !== undefined && !thin(n) && (n.box.h <= PANEL_MIN_H || (n.drawn !== 'stroke' && n.box.w < SVG_CARD_MIN_W));
 
 export type ContentBand = { top: number; bottom: number; nodes: MeasuredNode[] };
 

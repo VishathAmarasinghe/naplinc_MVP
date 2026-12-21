@@ -335,6 +335,7 @@
   {
    "when": "Format: carousel, 5 pages.",
    "json": {
+    "picture": { "needed": false, "reason": "Type carries it" },
     "concepts": [
      {
       "strategy": "metaphor",
@@ -465,6 +466,7 @@
   {
    "when": "You are the creative director",
    "json": {
+    "picture": { "needed": false, "reason": "Type carries it" },
     "concepts": [
      {
       "strategy": "metaphor",
@@ -546,7 +548,9 @@
         "from": "var(--bg)",
         "to": "$bg-dark",
         "gap": null,
-        "opacity": null
+        "opacity": null,
+        "asset": null,
+        "focus": null
        }
       ],
       "footerNote": null
@@ -576,7 +580,9 @@
         "from": "var(--bg)",
         "to": "$bg-dark",
         "gap": null,
-        "opacity": null
+        "opacity": null,
+        "asset": null,
+        "focus": null
        }
       ],
       "footerNote": null
@@ -606,7 +612,9 @@
         "from": null,
         "to": null,
         "gap": null,
-        "opacity": null
+        "opacity": null,
+        "asset": null,
+        "focus": null
        }
       ],
       "footerNote": null
@@ -632,7 +640,9 @@
         "from": null,
         "to": null,
         "gap": null,
-        "opacity": null
+        "opacity": null,
+        "asset": null,
+        "focus": null
        }
       ],
       "footerNote": null
@@ -658,7 +668,9 @@
         "from": null,
         "to": null,
         "gap": null,
-        "opacity": null
+        "opacity": null,
+        "asset": null,
+        "focus": null
        }
       ],
       "footerNote": null
@@ -684,7 +696,9 @@
         "from": null,
         "to": null,
         "gap": null,
-        "opacity": null
+        "opacity": null,
+        "asset": null,
+        "focus": null
        }
       ],
       "footerNote": null

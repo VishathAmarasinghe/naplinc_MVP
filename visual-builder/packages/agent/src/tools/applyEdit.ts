@@ -1,5 +1,6 @@
+import { iconCandidates } from '@vb/assets';
 import { describeOp, describeSkipped, findNode } from '@vb/ops';
-import { ApplyEditArgsSchema, FOOTER_MANAGED, FOOTER_ZONE, type ApplyEditArgs, type Design, type LlmOp } from '@vb/schema';
+import { ApplyEditArgsSchema, FOOTER_MANAGED, FOOTER_ZONE, ICON_CANDIDATES, type ApplyEditArgs, type Design, type LlmOp } from '@vb/schema';
 import { touchedPages } from '../edit/draft.ts';
 import { toOperations } from '../edit/toOperations.ts';
 import { untrusted } from '../prompts/untrusted.ts';
@@ -66,7 +67,7 @@ export const applyEditTool: AgentTool<ApplyEditArgs> = {
     const textOps = s.polishing ? args.ops.filter((op) => isTextEdit(op, before)) : [];
     const highlight = new Map(args.ops.filter((op) => !textOps.includes(op)).map((op) => [op, dropsHighlight(op, before, s.message)] as const).filter(([, r]) => r !== null));
     const { ops, invalid } = toOperations(args.ops.filter((op) => !textOps.includes(op) && !highlight.has(op)), before, {
-      iconSearch: (q) => s.rt.icons.search(q, 1)[0]?.name ?? null,
+      iconSearch: (q) => iconCandidates(s.rt.icons, q, ICON_CANDIDATES),
     });
     invalid.unshift(...textOps.map((op) => ({ op, reason: POLISH_KEEPS_TEXT })), ...[...highlight].map(([op, reason]) => ({ op, reason: reason! })));
     const snap = s.draft.snapshot();

@@ -2,14 +2,14 @@ import { NODE_ROLES, type Claim, type ElementNode, type LostItem, type Node, typ
 import { prefixDefsIds } from './defsIds.ts';
 import type { IdGen } from './ids.ts';
 import { attr, isElement, isSvg, isText, parseHtml, type P5Element, type P5Node } from './parse.ts';
-import { isPlaceholder, placeholderToNode, tokenise } from './placeholders.ts';
+import { isPlaceholder, pageIcons, placeholderToNode, placingStyle, tokenise, type IconSearch } from './placeholders.ts';
 import { wherePath } from './sanitise.ts';
 import { parseStyle } from './styleParse.ts';
 
 export { createIdGen, type IdGen } from './ids.ts';
 
 export type ToDesignOpts = {
-  ids: IdGen; iconSearch: (q: string) => string | null; assetIds: Set<string>; pageId: string;
+  ids: IdGen; iconSearch: IconSearch; assetIds: Set<string>; pageId: string;
   /** Elements whose data-vb-id is listed keep it (first occurrence only); spec 05b edits pages through this. */
   keepIds?: Set<string>;
 };
@@ -78,6 +78,7 @@ function makeConverter(opts: Omit<ToDesignOpts, 'pageId'>) {
   const claims: Claim[] = [];
   const used = new Set<string>();
   const names = new Set<string>();
+  const iconFor = pageIcons(opts.iconSearch);
   const nameOf = (base: string) => {
     let n = base;
     for (let k = 2; names.has(n); k++) n = `${base} ${k}`;
@@ -110,10 +111,13 @@ function makeConverter(opts: Omit<ToDesignOpts, 'pageId'>) {
 
   const convert = (el: P5Element, inheritedFacts: string[], isRoot: boolean): Node | null => {
     const where = wherePath(el);
-    const ph = isPlaceholder(el) ? placeholderToNode(el, { id: idFor(el), iconSearch: opts.iconSearch, assetIds: opts.assetIds, where }) : null;
+    const ph = isPlaceholder(el) ? placeholderToNode(el, { id: idFor(el), iconSearch: iconFor, assetIds: opts.assetIds, where }) : null;
     if (ph) {
       if (ph.lost) lost.push(ph.lost);
       if (ph.node.name) names.add(ph.node.name);
+      // A panel standing in for an unknown picture keeps its own CSS; typed nodes are placed by a box around them.
+      const place = 'type' in ph.node ? placingStyle(el, ph.node) : null;
+      if (place) return { id: opts.ids.next('n'), tag: 'div', name: `${ph.node.name ?? ph.node.type} box`, style: place, children: [ph.node] } satisfies ElementNode;
       return ph.node;
     }
     const svg = isSvg(el);

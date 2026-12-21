@@ -7,7 +7,7 @@ export type DomMeasuredNode = {
   id: string; itemId?: string; name?: string; role?: string; kind: MeasuredKind; box: Box;
   clipped: { x: number; y: number }; fontSizePx?: number; minFontSizePx?: number; fontWeight?: number; color?: string; bgColor?: string | null;
   textLength?: number; lines?: number; lastLineWords?: number; lineThrough?: string; free: boolean; parentId?: string; decoration: boolean;
-  bordered?: boolean; inset?: { top: number; bottom: number };
+  bordered?: boolean; inSvg?: boolean; drawn?: 'filled' | 'outline' | 'stroke'; inset?: { top: number; bottom: number };
 };
 export type DomPageMeasurement = { pageId: string; w: number; h: number; nodes: DomMeasuredNode[]; fontsReady: boolean };
 
@@ -53,8 +53,45 @@ export function measurePage(pageId: string, doc?: Document): DomPageMeasurement 
     return isTextual(el) ? 'text' : 'element';
   };
 
-  const bgBehind = (el: Element): string | null => {
-    for (let e: Element | null = el; e && e !== pageEl; e = e.parentElement) {
+  const SHAPES = 'rect,circle,ellipse,path,polygon,polyline,line';
+  const seenShare = (el: Element): number => {
+    let seen = 1;
+    for (let e: Element | null = el; e && e !== pageEl; e = e.parentElement) seen *= Number(win.getComputedStyle(e).opacity || 1);
+    return seen;
+  };
+  /** How an SVG shape is drawn: a filled area, a closed outline, or an open stroke; null when it paints nothing (or only defines something). */
+  const drawnAs = (el: Element): 'filled' | 'outline' | 'stroke' | null => {
+    if (!el.matches(SHAPES) || el.closest('defs,marker,clipPath') || seenShare(el) < 0.15) return null;
+    const cs = win.getComputedStyle(el);
+    const tag = el.tagName.toLowerCase();
+    if (tag !== 'line' && cs.fill !== 'none' && Number(cs.fillOpacity || 1) >= 0.15 && (toHex(cs.fill)?.alpha ?? 1) >= 0.15) return 'filled';
+    if (!cs.stroke || cs.stroke === 'none' || !(parseFloat(cs.strokeWidth) > 0) || Number(cs.strokeOpacity || 1) < 0.15) return null;
+    return /^(rect|circle|ellipse|polygon)$/.test(tag) || (tag === 'path' && /z\s*$/i.test(el.getAttribute('d') ?? '')) ? 'outline' : 'stroke';
+  };
+  const filledShapes = (Array.from(pageEl.querySelectorAll(SHAPES)) as SVGGeometryElement[]).filter((s) => drawnAs(s) === 'filled');
+  /** The last filled SVG shape inside `within` that is painted before `el` and lies under its middle: what words over a diagram sit on. */
+  const shapeUnder = (el: Element, within: Element): SVGGeometryElement | null => {
+    if (!filledShapes.length) return null;
+    const r = el.getBoundingClientRect();
+    const middle = new DOMPoint(r.left + r.width / 2, r.top + r.height / 2);
+    for (let i = filledShapes.length - 1; i >= 0; i--) {
+      const s = filledShapes[i]!;
+      if (!within.contains(s) || !(s.compareDocumentPosition(el) & 4 /* el follows s */)) continue;
+      const at = s.getScreenCTM();
+      if (at && s.isPointInFill(middle.matrixTransform(at.inverse()))) return s;
+    }
+    return null;
+  };
+
+  const bgBehind = (el: Element, words = false): string | null => {
+    for (let e: Element | null = el; e; e = e.parentElement) {
+      const shape = words && e !== el ? shapeUnder(el, e) : null;
+      if (shape) {
+        const cs = win.getComputedStyle(shape);
+        const c = toHex(cs.fill); // a gradient has no single colour
+        return c && c.alpha >= 0.999 && Number(cs.fillOpacity || 1) >= 0.999 && seenShare(shape) >= 0.999 ? c.hex : null;
+      }
+      if (e === pageEl) break;
       const cs = win.getComputedStyle(e);
       if (cs.backgroundImage && cs.backgroundImage !== 'none') return null;
       const c = toHex(cs.backgroundColor);
@@ -166,10 +203,13 @@ export function measurePage(pageId: string, doc?: Document): DomPageMeasurement 
       const weight = parseInt(cs.fontWeight, 10);
       if (Number.isFinite(weight)) n.fontWeight = weight;
       if (color) n.color = color.hex;
-      n.bgColor = bgBehind(el);
+      n.bgColor = bgBehind(el, isText);
       n.textLength = (el.innerText ?? el.textContent ?? '').length;
     }
     if (isText) Object.assign(n, lineInfo(el));
+    const drawn = kind === 'element' ? drawnAs(el) : null;
+    if (drawn) n.drawn = drawn;
+    if ((el as Element as SVGElement).ownerSVGElement) n.inSvg = true;
     if (kind === 'element') {
       const sides = ['top', 'right', 'bottom', 'left'];
       const width = (s: string) => parseFloat(cs.getPropertyValue(`border-${s}-width`)) || 0;
@@ -214,6 +254,9 @@ export function measurePage(pageId: string, doc?: Document): DomPageMeasurement 
         const cs = win.getComputedStyle(e);
         if ((cs.backgroundImage && cs.backgroundImage !== 'none') || (toHex(cs.backgroundColor)?.alpha ?? 0) >= 0.9) return true;
       }
+      // A diagram's node: the line ends under the filled shape the words sit on.
+      const shape = shapeUnder(text, pageEl);
+      if (shape && shape !== line && line.compareDocumentPosition(shape) & 4 && Number(win.getComputedStyle(shape).fillOpacity || 1) * seenShare(shape) >= 0.9) return true;
       return false;
     };
     const walker = d.createTreeWalker(pageEl, 4 /* NodeFilter.SHOW_TEXT */);

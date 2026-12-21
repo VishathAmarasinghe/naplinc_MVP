@@ -69,7 +69,7 @@ describe('processUpload', () => {
   });
 });
 
-test('asset providers hold only upload for now', () => {
-  expect(Object.keys(ASSET_PROVIDERS)).toEqual(['upload']);
+test('asset providers: uploads and generated pictures', () => {
+  expect(Object.keys(ASSET_PROVIDERS)).toEqual(['upload', 'generated']);
   expect(ASSET_PROVIDERS.upload!.rights).toMatch(/user/i);
 });

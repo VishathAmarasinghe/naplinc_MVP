@@ -1,5 +1,6 @@
 import { validateBlockData } from '@vb/blocks';
-import { checkMustInclude, checkPageRepeats, checkRoleConsistency, runCompositionChecks, runDesignChecks, runLayoutChecks, type CheckMode } from '@vb/checks';
+import { checkMustInclude, checkPageRepeats, checkRoleConsistency, checkWordsOnPicture, hasPicture, runCompositionChecks, runDesignChecks, runLayoutChecks, type CheckMode, type PictureShots } from '@vb/checks';
+import { readPixels } from '@vb/measure/node';
 import { PIXEL_DIFF_MAX_PERCENT, type CheckItem, type CheckReport, type Node } from '@vb/schema';
 import type { BranchState, GraphState } from '../graph/types.ts';
 import { measureDesign } from '../renderCtx.ts';
@@ -10,6 +11,12 @@ import type { Runtime } from '../runtime.ts';
 function* walk(n: Node): Generator<Node> {
   yield n;
   if ('children' in n && Array.isArray(n.children)) for (const c of n.children as Node[]) yield* walk(c);
+}
+
+/** The three screenshots checkWordsOnPicture compares; only pages with a picture pay for them. */
+export async function pictureShots(rt: Runtime, html: string): Promise<PictureShots> {
+  const [full, noText, onlyText] = await Promise.all([undefined, { hideText: true }, { onlyText: true }].map(async (o) => readPixels(await rt.measurer.screenshot(html, o))));
+  return { full: full!, noText: noText!, onlyText: onlyText! };
 }
 
 /**
@@ -47,6 +54,7 @@ export async function checkNodeV1(rt: Runtime, b: BranchState, s: GraphState, mo
     const m = measured[p.id]?.m;
     if (!m) continue;
     items.push(...runLayoutChecks(design, p.id, m, rt.brand), ...runDesignChecks(design, p.id, m, rt.brand), ...runCompositionChecks(design, p.id, m, opts));
+    if (hasPicture(p, m)) items.push(...checkWordsOnPicture(m, await pictureShots(rt, measured[p.id]!.html)));
   }
   items.push(...checkRoleConsistency(Object.fromEntries(Object.entries(measured).map(([id, x]) => [id, x.m]))));
   const plan = b.draft?.pagePlan;

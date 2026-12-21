@@ -1,5 +1,5 @@
 import {
-  CANVAS, FOOTER_NAME, FOOTER_ZONE, MARGIN, MIN_BODY_PX, MIN_CONTRAST, contrastRatio, mix,
+  CANVAS, FOOTER_NAME, FOOTER_ZONE, MARGIN, MIN_BODY_PX, MIN_CONTRAST, contrastRatio, mix, rgbToHex,
   type BrandKit, type CheckItem, type Design, type MeasuredNode, type Page, type PageMeasurement,
 } from '@vb/schema';
 
@@ -168,6 +168,69 @@ export function checkContrastEstimate(m: PageMeasurement, design: Design, page: 
     if (ratio >= MIN_CONTRAST) continue;
     const shown = Math.min(Math.round(ratio * 100) / 100, MIN_CONTRAST - 0.01);
     items.push({ ...item(m, n, 'contrast', `${nameOf(n)} contrast is ${shown}:1; needs ${MIN_CONTRAST}:1`, { ratio: shown }), estimated: true });
+  }
+  return items;
+}
+
+/** Whether the page shows a picture, as a background layer or as a part. */
+export const hasPicture = (page: Page, m: PageMeasurement) => hasImageLayer(page) || m.nodes.some((n) => n.kind === 'image');
+
+export type Pixels = { data: Uint8Array; width: number; height: number };
+/** One page three ways: as it is, with the words hidden, and with only the words, black on white. */
+export type PictureShots = { full: Pixels; noText: Pixels; onlyText: Pixels };
+
+/**
+ * Words on a picture (vb4 P3.3), which the estimate above says nothing about, read from the pixels of the letters
+ * themselves. A text is looked at in squares about one letter wide, so one lost word is found in a long headline and
+ * grain is not: a square is lost when most of its letter pixels are hidden under the picture, or too close in colour to
+ * what is behind them. Two lost squares are an error. Text on a fill of its own can only be hidden.
+ */
+export function checkWordsOnPicture(m: PageMeasurement, { full, noText, onlyText }: PictureShots): CheckItem[] {
+  const items: CheckItem[] = [];
+  const pictures = m.nodes.filter((n) => n.kind === 'image');
+  const { width, height } = full;
+  const ratios = new Map<string, number>();
+  // Colours in steps of 8: close enough for a ratio, and each pair is worked out once.
+  const ratioAt = (color: string, i: number) => {
+    const d = noText.data;
+    const hex = rgbToHex({ r: d[i]! & 0xf8, g: d[i + 1]! & 0xf8, b: d[i + 2]! & 0xf8 });
+    const key = color + hex;
+    let r = ratios.get(key);
+    if (r === undefined) ratios.set(key, r = contrastRatio(color, hex));
+    return r;
+  };
+  const unpainted = (i: number) => [0, 1, 2].every((c) => Math.abs(full.data[i + c]! - noText.data[i + c]!) <= 8);
+  for (const n of m.nodes) {
+    if (n.kind !== 'text' || !n.color) continue;
+    const x0 = Math.max(0, Math.round(n.box.x)), x1 = Math.min(width, Math.round(n.box.x + n.box.w));
+    const y0 = Math.max(0, Math.round(n.box.y)), y1 = Math.min(height, Math.round(n.box.y + n.box.h));
+    const side = Math.max(16, Math.round((n.fontSizePx ?? 32) / 2));
+    let squares = 0, hidden = 0, faint = 0;
+    for (let sy = y0; sy < y1; sy += side) {
+      for (let sx = x0; sx < x1; sx += side) {
+        let ink = 0, under = 0, close = 0;
+        for (let y = sy; y < Math.min(sy + side, y1); y++) {
+          for (let x = sx; x < Math.min(sx + side, x1); x++) {
+            const i = (y * width + x) * 4;
+            if (onlyText.data[i]! > 64) continue;
+            ink++;
+            const ratio = ratioAt(n.color, i);
+            // Words in nearly the colour behind them also leave the pixel unchanged; that is faint, not hidden.
+            if (ratio >= 1.5 && unpainted(i)) under++;
+            else if (!n.bgColor && ratio < MIN_CONTRAST) close++;
+          }
+        }
+        if (ink < side * side * 0.05) continue;
+        squares++;
+        if (under > ink / 2) hidden++;
+        else if (close > ink / 2) faint++;
+      }
+    }
+    const over = pictures.find((p) => p.box.x < n.box.x + n.box.w && p.box.x + p.box.w > n.box.x && p.box.y < n.box.y + n.box.h && p.box.y + p.box.h > n.box.y);
+    const picture = over ? nameOf(over) : 'the picture';
+    const share = (k: number) => Math.max(1, Math.round((k / squares) * 100));
+    if (hidden >= 2) items.push(item(m, n, 'overlap', `${picture} covers ${share(hidden)}% of the words of ${nameOf(n)}. Move one of them so they no longer cross`, { percent: share(hidden) }));
+    else if (faint >= 2) items.push(item(m, n, 'contrast', `${share(faint)}% of the words of ${nameOf(n)} are hard to read over ${picture}: too close in colour to what is behind them. Move them to a calm part of the picture or off it, or put a solid panel behind them`, { percent: share(faint) }));
   }
   return items;
 }

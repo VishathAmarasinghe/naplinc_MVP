@@ -438,3 +438,18 @@ describe('repeated labels (vb4 P2.4)', () => {
     expect(kinds).toEqual(expect.arrayContaining(['restatesHeadline', 'repeatedLabel']));
   });
 });
+
+describe('diagram shapes (vb4 P3.2)', () => {
+  const shape = (id: string, y: number, h: number, over: Parameters<typeof node>[1] = {}) => el(id, y, h, { box: { x: 200, y, w: 240, h }, drawn: 'filled', ...over });
+  const between = (...parts: ReturnType<typeof node>[]) => checkLargestGap(page([txt('Headline', 64, 200), ...parts, txt('Close', 900, 300)]), 'generation').map((i) => i.measured?.px);
+  test('filled shapes and outlines are content: the space they hold is not empty', () => {
+    expect(between()).toEqual([636]);
+    expect(between(shape('Circle', 300, 540))).toEqual([]);
+    expect(between(shape('Ring', 300, 540, { drawn: 'outline' }))).toEqual([]);
+  });
+  test('a rail, a long open curve and a wide card drawn in SVG do not hide empty space', () => {
+    expect(between(shape('Rail', 264, 636, { box: { x: 200, y: 264, w: 6, h: 636 }, drawn: 'stroke' }))).toEqual([636]);
+    expect(between(shape('Road', 264, 636, { drawn: 'stroke' }))).toEqual([636]);
+    expect(between(shape('Card', 264, 636, { box: { x: 64, y: 264, w: 952, h: 636 } }))).toEqual([636]);
+  });
+});

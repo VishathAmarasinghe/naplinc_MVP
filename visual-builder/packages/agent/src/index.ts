@@ -4,6 +4,7 @@ export {
   createModelClient, BudgetExceededError, ModelOutputError, ModelUnavailableError, RunBudget,
   type AgentMessage, type CallCtx, type ChatFactory, type ImagePart, type ModelClient, type StepMessage, type ToolCall, type ToolSpec,
 } from './models/client.ts';
+export type { ImageAnswer, ImageImpl, ImageRequest } from './models/image.ts';
 export { costUsd } from './models/cost.ts';
 export { FakeChatModel, FakeToolTurn, type FakeResponse } from './models/fake.ts';
 export { createPromptLoader, type PromptLoader } from './prompts/loader.ts';

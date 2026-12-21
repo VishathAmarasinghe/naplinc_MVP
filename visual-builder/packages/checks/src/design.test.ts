@@ -16,6 +16,10 @@ describe('design checks', () => {
     expect(checkSquashed(page([node('n8', { name: 'Hairline', kind: 'element', box: { x: 64, y: 400, w: 952, h: 1 } })]))).toEqual([]);
   });
 
+  test('a straight connector or an arrowhead inside an SVG has a flat box and is not squashed (vb4 P3.2)', () => {
+    expect(checkSquashed(page([node('n7', { kind: 'element', inSvg: true, drawn: 'stroke', box: { x: 64, y: 400, w: 120, h: 0 } }), node('n8', { kind: 'element', inSvg: true, box: { x: 0, y: 0, w: 0, h: 0 } })]))).toEqual([]);
+  });
+
   test('checkWidows flags a 3-line body whose last line is one word; a 1-line title is fine', () => {
     const m = page([
       node('n3', { name: 'Body', lines: 3, lastLineWords: 1 }),

@@ -22,6 +22,7 @@ export * from './llm/brief.ts';
 export * from './llm/facts.ts';
 export * from './llm/concepts.ts';
 export * from './llm/design.ts';
+export * from './llm/imageBrief.ts';
 export * from './llm/claimCheck.ts';
 export * from './untrusted.ts';
 export * from './criteria.ts';

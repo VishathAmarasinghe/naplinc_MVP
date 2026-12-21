@@ -26,7 +26,7 @@ function route(fail?: number) {
     const n = pageOf(m);
     if (!n) return undefined;
     if (n === fail) return new Error(`page ${n} exploded`);
-    return designLlm({ pages: [{ role: PLAN[n - 1]!.role, html: pageHtml(n), layoutPlan: 'plan', footerNote: null, blockJson: null, background: [{ type: 'solid', color: 'var(--bg)', angle: null, from: null, to: null, gap: null, opacity: null }] }], usedFactIds: ['f1'] });
+    return designLlm({ pages: [{ role: PLAN[n - 1]!.role, html: pageHtml(n), layoutPlan: 'plan', footerNote: null, blockJson: null, background: [{ type: 'solid', color: 'var(--bg)', angle: null, from: null, to: null, gap: null, opacity: null, asset: null, focus: null }] }], usedFactIds: ['f1'] });
   };
 }
 

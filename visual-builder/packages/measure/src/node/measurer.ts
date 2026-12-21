@@ -7,7 +7,7 @@ import { measurePage } from '../dom/index.ts';
 export interface Measurer {
   measure(html: string, pageId: string): Promise<PageMeasurement>;
   /** PNG 1080x1350. */
-  screenshot(html: string, opts?: { hideText?: boolean }): Promise<Buffer>;
+  screenshot(html: string, opts?: { hideText?: boolean; onlyText?: boolean }): Promise<Buffer>;
   /** One page per html, 1080x1350 px, backgrounds printed. */
   pdf(htmls: string[]): Promise<Buffer>;
   close(): Promise<void>;
@@ -29,6 +29,8 @@ const TYPES: Record<string, string> = {
 };
 
 const HIDE_TEXT = '[data-vb-page] *{color:transparent!important;text-shadow:none!important} svg text{fill:transparent!important}';
+/** Only the words, black on white: which pixels are letters, whatever lies over or under them. */
+const ONLY_TEXT = 'html,body,[data-vb-page]{background:#fff!important} [data-vb-page] *{background:none!important;border-color:transparent!important;box-shadow:none!important;text-shadow:none!important;opacity:1!important;color:#000!important;-webkit-text-fill-color:#000!important} [data-vb-page] img{visibility:hidden!important} [data-vb-page] svg *{fill:none!important;stroke:none!important} [data-vb-page] svg text,[data-vb-page] svg tspan{fill:#000!important}';
 // tsx/esbuild may wrap functions with __name(); the page has no such helper, so define a no-op one.
 const NAME_SHIM = 'window.__name = window.__name || function (f) { return f; };';
 
@@ -87,6 +89,7 @@ export async function createMeasurer(opts: MeasurerOptions): Promise<Measurer> {
     screenshot: (html, o) => withPage(async (p) => {
       await load(p, html);
       if (o?.hideText) await p.addStyleTag({ content: HIDE_TEXT });
+      if (o?.onlyText) await p.addStyleTag({ content: ONLY_TEXT });
       return p.screenshot({ type: 'png', clip: { x: 0, y: 0, width: CANVAS.w, height: CANVAS.h } });
     }),
     pdf: (htmls) => withPage(async (p) => {

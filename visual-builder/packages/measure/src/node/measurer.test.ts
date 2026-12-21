@@ -43,6 +43,16 @@ describe('measurer', () => {
     expect([png.width, png.height]).toEqual([1080, 1350]);
   });
 
+  test('onlyText shows the words in black on white, also where a picture lies over them (vb4 P3.3)', async () => {
+    const page = (cover: string) => `<!doctype html><html><body style="margin:0"><div data-vb-page="p1" style="position:relative;width:1080px;height:1350px;background:#112233"><h1 style="position:absolute;left:0;top:0;font-size:96px;color:#ffffff">Words</h1>${cover}</div></body></html>`;
+    const cover = '<div style="position:absolute;left:0;top:0;width:900px;height:400px;background:#ff0000"><img alt="" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22900%22 height=%22400%22%3E%3Crect width=%22900%22 height=%22400%22/%3E%3C/svg%3E"></div>';
+    const [covered, plain] = (await Promise.all([m.screenshot(page(cover), { onlyText: true }), m.screenshot(page(''), { onlyText: true })])).map((b) => PNG.sync.read(b));
+    const dark = (p: PNG) => { let n = 0; for (let i = 0; i < p.data.length; i += 4) if (p.data[i]! < 64) n++; return n; };
+    expect(dark(plain!)).toBeGreaterThan(1000);
+    expect(dark(covered!)).toBe(dark(plain!));
+    expect([...covered!.data.subarray(-4)]).toEqual([255, 255, 255, 255]);
+  });
+
   test('hideText screenshot of black text on white is all white', async () => {
     const big = page('<div data-vb-page="p1"><p style="color:#000;font-size:120px;line-height:1">Hello world text</p></div>');
     const shown = PNG.sync.read(await m.screenshot(big));
@@ -128,4 +138,23 @@ test('an element reports a visible border and its vertical inset (padding plus b
   expect(at('n4').bordered).toBeUndefined();
   expect(at('n4').inset).toBeUndefined();
   expect(() => PageMeasurementSchema.parse(r)).not.toThrow();
+});
+
+test('words over a diagram: the filled SVG shape under them is their background, and a connector that ends under it is no line through them (vb4 P3.2)', async () => {
+  const svg = (inner: string) => `<svg data-vb-id="s" viewBox="0 0 600 400" style="position:absolute;left:0;top:0;width:600px;height:400px">${inner}</svg>`;
+  const word = (id: string, left: number, top: number) => `<p data-vb-id="${id}" style="position:absolute;left:${left}px;top:${top}px;width:120px;margin:0;font-size:40px;line-height:40px;text-align:center;color:#FFFFFF">Ship</p>`;
+  const html = `<!DOCTYPE html><body style="margin:0"><div data-vb-page="p1" style="position:relative;width:600px;height:400px"><div data-vb-id="r" style="position:absolute;inset:0">
+    ${svg(`<defs><circle data-vb-id="d" cx="9" cy="9" r="9" fill="#FF0000"/></defs>
+      <line data-vb-id="l" x1="0" y1="200" x2="600" y2="200" stroke="#FFC94A" stroke-width="6"/>
+      <circle data-vb-id="c" cx="150" cy="200" r="90" fill="#17182B"/>
+      <circle data-vb-id="o" cx="450" cy="200" r="90" fill="none" stroke="#17182B" stroke-width="4"/>
+      <path data-vb-id="p" d="M10 10 L60 90" stroke="#17182B" fill="none"/>`)}
+    ${word('a', 90, 180)}${word('b', 390, 180)}</div></div></body>`;
+  const r = await m.measure(html, 'p1');
+  const by = Object.fromEntries(r.nodes.map((n) => [n.id, n]));
+  expect(by['a']).toMatchObject({ bgColor: '#17182B' });
+  expect(by['a']).not.toHaveProperty('lineThrough');
+  expect(by['b']!.bgColor).toBeNull(); // an outline is no background
+  expect(by['b']).toHaveProperty('lineThrough');
+  expect([by['c']!.drawn, by['o']!.drawn, by['p']!.drawn, by['l']!.drawn, by['d']!.drawn, by['r']!.drawn]).toEqual(['filled', 'outline', 'stroke', 'stroke', undefined, undefined]);
 });

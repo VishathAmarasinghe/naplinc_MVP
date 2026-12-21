@@ -46,6 +46,11 @@ export type RunEvent = z.infer<typeof RunEventSchema>;
 export const AssetSchema = z.object({
   id: z.string().min(1), file: z.string().min(1), preview: z.string().min(1), mime: z.string().min(1),
   width: z.number().int().positive(), height: z.number().int().positive(), brightness: z.number().min(0).max(1), createdAt: z.string(),
+  /** Where the picture comes from; absent on uploads (the user confirmed their rights at upload). */
+  rights: z.literal('generated').optional(),
+  /** A generated picture: the prompt it was made from, and what it shows. */
+  prompt: z.string().optional(),
+  alt: z.string().optional(),
 }).strict();
 export type Asset = z.infer<typeof AssetSchema>;
 

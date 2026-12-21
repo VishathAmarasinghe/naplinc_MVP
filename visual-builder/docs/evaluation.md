@@ -46,7 +46,7 @@ npx tsx scripts/score-sheet.ts workspace/reports/2026-12-20-v3-baseline workspac
 npx tsx scripts/score-report.ts <sheet folder> [--scores ~/Downloads/scores.json]
 ```
 
-It prints, and writes to `score-report.md`, one column per label: average quality, share postable, inputs with at least one postable concept, composition families per run, time to first and to all concepts (p50/p90), cost per run, timeouts. Each row is marked against the v4 targets, followed by a table per scenario.
+It prints, and writes to `score-report.md`, one column per label: average quality, share postable, inputs with at least one postable concept, composition families per run, time to first and to all concepts (p50/p90), cost per run, generated images with their cost, timeouts. Each row is marked against the v4 targets, followed by a table per scenario.
 
 ## Re-check saved designs (no model calls)
 
@@ -64,6 +64,7 @@ Every generation run writes `projects/<id>/runs/<runId>/metrics.json` (schema `R
 - time from Continue to the first and to all concepts, time at the picker, time after the pick;
 - time per node and branch;
 - per concept: status, rounds, check errors per round, review scores per round;
-- model calls per node: attempts, retries, timeouts, repair calls, calls that hit the prompt cache (`cachedCalls`), tokens (cached input too) and cost.
+- model calls per node: attempts, retries, timeouts, repair calls, calls that hit the prompt cache (`cachedCalls`), tokens (cached input too) and cost;
+- `images`: generated pictures made, not made (refused, over the limit or the cost cap) and what the image model cost.
 
 "From Continue" starts when the approved brief moves on to the library step. In batch runs there is no click, so it is the same step with no wait. The numbers come from `runs/<runId>/timeline.jsonl`, a timed log of the run's steps written as it streams, together with `trace.jsonl` and the saved rounds. The Debug panel's `events.jsonl` is separate and unchanged.
