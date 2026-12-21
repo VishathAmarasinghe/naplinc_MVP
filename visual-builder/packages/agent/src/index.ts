@@ -9,6 +9,7 @@ export { costUsd } from './models/cost.ts';
 export { FakeChatModel, FakeToolTurn, type FakeResponse } from './models/fake.ts';
 export { createPromptLoader, type PromptLoader } from './prompts/loader.ts';
 export { untrusted } from './prompts/untrusted.ts';
+export { checkLangfuse, startLangfuse, stopLangfuse, type LangfuseStatus } from './trace/langfuse.ts';
 export { fileTraceSink, readTrace, type TraceEntry, type TraceSink } from './trace/trace.ts';
 export { Draft, touchedPages } from './edit/draft.ts';
 export { commitDraft } from './edit/commit.ts';

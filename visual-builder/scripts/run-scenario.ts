@@ -12,7 +12,7 @@ import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  bagOfWordsEmbed, createRuntime, failedEntry, fakeChatFactoryFromFile, formatBatchReport, formatScenarioRun, runScenario, scenarioEntry,
+  bagOfWordsEmbed, createRuntime, failedEntry, fakeChatFactoryFromFile, formatBatchReport, formatScenarioRun, runScenario, scenarioEntry, startLangfuse, stopLangfuse,
   type BatchReport, type Runtime, type RuntimeOptions,
 } from '@vb/agent';
 import { isPlaceholderBrand, ScenarioSchema, type Scenario } from '@vb/schema';
@@ -129,6 +129,7 @@ export async function runScenarioCli(argv: string[], opts: CliOptions = {}): Pro
   const close = async (rt: Runtime) => { if (!opts.measurer) await rt.measurer.close(); };
 
   print(`${args.live ? 'LIVE' : 'fake model'} · workspace ${workspace}${scenarios.length > 1 ? ` · ${scenarios.length} scenarios` : ''}`);
+  if (args.live) { const lf = startLangfuse(env); print(`Langfuse tracing ${lf.on ? `on (${lf.baseUrl})` : `off (${lf.reason})`}`); }
   let rt = await createRuntime(await runtimeOptions());
   const out = label ? await reportDir(workspace, label) : null;
   const report: BatchReport = {
@@ -174,6 +175,7 @@ export async function runScenarioCli(argv: string[], opts: CliOptions = {}): Pro
     return allPassed ? 0 : 1;
   } finally {
     await close(rt);
+    await stopLangfuse();
   }
 }
 

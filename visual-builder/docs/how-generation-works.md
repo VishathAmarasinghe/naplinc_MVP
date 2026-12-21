@@ -221,6 +221,7 @@ Works on the warning that was clicked: shrinks that part's own text one type-sca
 - HTML is sanitised against an allowlist (no `url()`, scripts, classes, event handlers, fixed positioning, filters).
 - Link fetching checks every redirect and resolved address (no private networks).
 - Per-run cost cap; every model call is traced to `projects/<id>/runs/<run>/trace.jsonl` with prompt, output, tokens, cost and time.
+- The same calls go to Langfuse when its keys are in `.env` (`packages/agent/src/trace/langfuse.ts`, names in `trace/names.ts`). One session per project. Traces: `generate-post` (up to the first pause), `continue-post` (after each answer of the user), `answer-message` (a chat message, with the `edit-post` agent and its tools inside) and `check-claims` (before an export). Costs come from `models.json`. A tracing problem never fails a run.
 
 ---
 

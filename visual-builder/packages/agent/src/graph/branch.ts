@@ -12,6 +12,8 @@ import { makePicture, pictureConcepts } from '../nodes/makeImages.ts';
 import { serverRenderCtx } from '../renderCtx.ts';
 import { designReview, REVIEW_MAX_PAGES } from '../review/designReview.ts';
 import type { Runtime } from '../runtime.ts';
+import { observe } from '../trace/langfuse.ts';
+import { stepName } from '../trace/names.ts';
 import { directionLine, thumbnailUrl } from './interrupts.ts';
 import type { BranchReview, BranchRevise, BranchSnapshot, BranchState, BranchStatus, GraphState } from './types.ts';
 
@@ -25,6 +27,17 @@ const BranchAnnotation = Annotation.Root({
 });
 
 type Emit = (e: RunEvent) => void;
+
+/** A branch as its trace shows it: where it stands and why. The page itself is in the model calls. */
+export function branchSummary(b: BranchState): Record<string, unknown> {
+  const report = b.reports.at(-1);
+  return {
+    conceptId: b.conceptId, headline: b.concept.headline, status: b.status, round: b.attempt ?? 0, ...(b.reason ? { reason: b.reason } : {}),
+    ...(report ? { checks: { passed: report.passed, problems: report.items.map((i) => `${i.severity} · ${i.check} · ${i.pageId}: ${i.message}`) } } : {}),
+    ...(b.review ? { review: b.review } : {}), ...(b.revise ? { ownReview: b.revise } : {}), ...(b.lost.length ? { removedByConverter: b.lost } : {}),
+  };
+}
+
 const sum = (costs: CostEntry[]) => Math.round(costs.reduce((t, c) => t + c.usd, 0) * 1e6) / 1e6;
 const errorsOf = (s: Pick<BranchSnapshot, 'report'>) => s.report.items.filter((i) => i.severity === 'error').length;
 /** "concept 2" for c2, for the chat's step labels. */
@@ -138,10 +151,15 @@ async function reviewRound(rt: Runtime, s: GraphState, b: BranchState, budget: R
  */
 export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunBudget) {
   type StepOut = { b: Partial<BranchState> & BranchState; costs?: CostEntry[]; images?: ImagePart[] };
-  const step = (node: string, label: string, branch: string, fn: () => Promise<StepOut>) => async (): Promise<StepOut> => {
+  const step = (st: { b: BranchState }, node: string, label: string, branch: string, fn: () => Promise<StepOut>) => async (): Promise<StepOut> => {
     emit({ type: 'step_started', node, branch, label });
     const t0 = Date.now();
-    const out = await fn();
+    const [name, type] = stepName(node);
+    const out = await observe(name, type, () => ({ input: branchSummary(st.b) }), async (o) => {
+      const r = await fn();
+      o.update(() => ({ output: branchSummary(r.b) }));
+      return r;
+    });
     emit({ type: 'step_done', node, branch, label, ms: Date.now() - t0, usd: sum(out.costs ?? []) });
     return out;
   };
@@ -161,11 +179,11 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
    */
   const carousel = s.input.format === 'carousel';
   return new StateGraph(BranchAnnotation)
-    .addNode('design', async (st) => step('design', 'Designing', st.b.conceptId, async () => {
+    .addNode('design', async (st) => step(st, 'design', 'Designing', st.b.conceptId, async () => {
       const r = await designNode(rt, s, st.b, { budget });
       return { b: { ...st.b, draft: r.draft, attempt: 0, revise: { state: 'pending' } }, costs: r.costs };
     })())
-    .addNode('convert', async (st) => step('convert', 'Converting', st.b.conceptId, async () => {
+    .addNode('convert', async (st) => step(st, 'convert', 'Converting', st.b.conceptId, async () => {
       const out = await convertNode(rt, s, st.b);
       // A revised page that cannot be converted is dropped: the original goes on to the review (vb4 P2.6).
       if (out.status === 'failed' && st.b.revise?.state === 'checking' && st.b.best) {
@@ -177,7 +195,7 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
       if (out.status === 'failed' && st.b.best) return { b: stop({ ...st.b, reason: out.reason }, 'a fix round could not be converted'), skip: false };
       return { b: { ...st.b, ...out }, skip: false };
     })())
-    .addNode('check', async (st) => step('check', 'Checking', st.b.conceptId, async () => {
+    .addNode('check', async (st) => step(st, 'check', 'Checking', st.b.conceptId, async () => {
       const report = await checkNodeV1(rt, st.b, s);
       const b = { ...st.b, reports: [...st.b.reports, report] };
       const snap = snapshotOf(b)!;
@@ -193,7 +211,7 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
       const tied = b.best && errorsOf(snap) === errorsOf(b.best) ? b.best : undefined;
       return { b: { ...b, best, earlierBest: tied } };
     })())
-    .addNode('revise', async (st) => step('revise', `Looking again at ${conceptName(st.b.conceptId)}`, st.b.conceptId, async () => {
+    .addNode('revise', async (st) => step(st, 'revise', `Looking again at ${conceptName(st.b.conceptId)}`, st.b.conceptId, async () => {
       const report = st.b.reports.at(-1)!;
       const errorsBefore = errorsOf({ report });
       try {
@@ -213,7 +231,7 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
         return { b: { ...st.b, revise } };
       }
     })())
-    .addNode('visual_review', async (st) => step('visual_review', `Reviewing ${conceptName(st.b.conceptId)}`, st.b.conceptId, async () => {
+    .addNode('visual_review', async (st) => step(st, 'visual_review', `Reviewing ${conceptName(st.b.conceptId)}`, st.b.conceptId, async () => {
       const r = await reviewRound(rt, s, st.b, budget);
       const round = st.b.attempt ?? 0;
       emit({ type: 'review_done', branch: st.b.conceptId, round, passed: r.review ? r.review.passed : st.b.reports.at(-1)!.passed, ...(r.review ? { scores: { ...r.review.scores } } : {}) });
@@ -236,7 +254,7 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
     .addNode('fix', async (st) => {
       const round = st.b.rounds + 1;
       emit({ type: 'fix_started', branch: st.b.conceptId, round });
-      return step('fix', `Fixing ${conceptName(st.b.conceptId)}, round ${round}`, st.b.conceptId, async () => {
+      return step(st, 'fix', `Fixing ${conceptName(st.b.conceptId)}, round ${round}`, st.b.conceptId, async () => {
         const reviewed = st.images.map((i) => i.caption);
         const pageIds = pagesToFix(st.b, reviewed.length ? reviewed : pagesToReview(st.b));
         const report = st.b.reports.at(-1)!;
@@ -255,7 +273,7 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
     })
     .addNode('fallback', async (st) => {
       emit({ type: 'fix_started', branch: st.b.conceptId, round: st.b.rounds + 1, fallback: true });
-      return step('fallback', `Redrawing ${conceptName(st.b.conceptId)} as a smart block`, st.b.conceptId, async () => {
+      return step(st, 'fallback', `Redrawing ${conceptName(st.b.conceptId)} as a smart block`, st.b.conceptId, async () => {
         const pageIds = pagesToFix(st.b, st.images.map((i) => i.caption));
         try {
           const r = await fallbackNode(rt, s, st.b, { pageIds }, { budget });
@@ -289,6 +307,15 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
  * loop it saves the cover's screenshot and checks.json and announces the concept.
  */
 export async function runBranch(rt: Runtime, s: GraphState, conceptId: string, emit: Emit, budget: RunBudget): Promise<Partial<GraphState>> {
+  return observe('design-concept', 'chain', () => ({ input: s.concepts.find((c) => c.id === conceptId), metadata: { concept: conceptId } }), async (o) => {
+    const out = await designConcept(rt, s, conceptId, emit, budget);
+    const b = out.branches![conceptId]!;
+    o.update(() => ({ output: branchSummary(b), ...(b.status === 'failed' ? { level: 'ERROR', statusMessage: b.reason ?? 'failed' } : b.status === 'needs_fix' ? { level: 'WARNING', statusMessage: 'still needs fixing' } : {}) }));
+    return out;
+  });
+}
+
+async function designConcept(rt: Runtime, s: GraphState, conceptId: string, emit: Emit, budget: RunBudget): Promise<Partial<GraphState>> {
   const concept = s.concepts.find((c) => c.id === conceptId)!;
   const start: BranchState = { conceptId, concept, lost: [], reports: [], rounds: 0, status: 'running', roundTrip: [] };
   let b: BranchState;
@@ -299,7 +326,11 @@ export async function runBranch(rt: Runtime, s: GraphState, conceptId: string, e
       const at = { node: 'make_image', branch: conceptId };
       emit({ type: 'step_started', ...at, label: `Making a picture for ${conceptName(conceptId)}` });
       const t0 = Date.now();
-      const made = await makePicture(rt, s, concept, { budget });
+      const made = await observe(...stepName('make_image'), () => ({ input: concept.direction }), async (o) => {
+        const r = await makePicture(rt, s, concept, { budget });
+        o.update(() => ({ output: r.picture }));
+        return r;
+      });
       start.picture = made.picture;
       costs = made.costs;
       emit({ type: 'step_done', ...at, label: made.picture.assetId ? `Made a picture for ${conceptName(conceptId)}` : `No picture for ${conceptName(conceptId)}: designing without one`, ms: Date.now() - t0, usd: sum(costs) });

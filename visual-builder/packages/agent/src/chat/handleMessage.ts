@@ -7,6 +7,8 @@ import { claimCheck, claimNote } from '../nodes/claimCheck.ts';
 import { claimsKey } from '../nodes/claimTexts.ts';
 import { mayNameProblem, measuredProblems, namedProblems, problemLine } from '../review/problems.ts';
 import type { Runtime } from '../runtime.ts';
+import { observe, observeRun } from '../trace/langfuse.ts';
+import { stepName } from '../trace/names.ts';
 import { agentTools } from '../tools/registry.ts';
 import type { EventSink, LoopState } from '../tools/types.ts';
 import { activeRun, resumeRun } from '../graph/runs.ts';
@@ -56,7 +58,11 @@ async function checkWords(rt: Runtime, input: ChatInput, before: Design, budget:
   if (claimsKey(design) === claimsKey(before)) return null;
   const started = Date.now();
   sink.emit({ type: 'step_started', node: 'claim_check', label: 'Checking the words' });
-  const { report } = await claimCheck(rt, { projectId: input.projectId, runId: input.runId, design, budget });
+  const { report } = await observe(...stepName('claim_check'), () => ({ input: { message: input.message } }), async (o) => {
+    const r = await claimCheck(rt, { projectId: input.projectId, runId: input.runId, design, budget });
+    o.update(() => ({ output: r.report }));
+    return r;
+  });
   sink.emit({ type: 'step_done', node: 'claim_check', label: 'Checking the words', ms: Date.now() - started });
   return claimNote(report);
 }
@@ -66,11 +72,20 @@ const chunks = (text: string) => text.match(/[\s\S]{1,80}(\s|$)|[\s\S]{1,80}/g) 
 
 /** One chat message: shortcuts or the agent loop, then the reply, cost and done. Errors become a friendly error event. */
 export async function handleChatMessage(rt: Runtime, input: ChatInput, sink: EventSink): Promise<void> {
+  const scope = { projectId: input.projectId, runId: input.runId, tags: ['chat', input.format] };
+  await observeRun('answer-message', 'span', scope, () => ({ input: input.message, metadata: { selection: input.selection, platform: input.platform } }), async (o) => {
+    const { reply, error } = await answerMessage(rt, input, sink);
+    o.update(() => (error ? { level: 'ERROR', statusMessage: error } : { output: reply }));
+  });
+}
+
+async function answerMessage(rt: Runtime, input: ChatInput, sink: EventSink): Promise<{ reply?: string; error?: string }> {
   // The chat's own events are logged for runs/<id>/metrics.json; a generation run it answers logs its own.
   const out = runLogSink(rt.store, input.projectId, input.runId, sink);
   const startedAt = new Date().toISOString();
   out.mark({ type: 'run_status', status: 'running' });
   let failed = false;
+  const answer: { reply?: string; error?: string } = {};
   const budget = new RunBudget(COST_CAP_USD[input.format === 'carousel' ? 'carousel' : 'single']);
   try {
     const recentChat = (await readChat(rt.store, input.projectId)).slice(-6).map((m) => ({ role: m.role, text: m.text }));
@@ -111,10 +126,12 @@ export async function handleChatMessage(rt: Runtime, input: ChatInput, sink: Eve
       const note = await checkWords(rt, input, design, budget, out).catch((e: unknown) => { console.error('[claim_check]', e); return null; });
       reply = [r.reply, note].filter(Boolean).join('\n\n');
     }
+    answer.reply = reply;
     for (const text of chunks(reply)) out.emit({ type: 'message_delta', text });
     await appendChat(rt.store, input.projectId, { role: 'assistant', text: reply, runId: input.runId });
   } catch (err) {
     failed = true;
+    answer.error = err instanceof Error ? err.message : String(err);
     const unavailable = err instanceof ModelUnavailableError;
     if (!unavailable) console.error('[chat]', err);
     out.emit({ type: 'error', error: { node: 'chat', message: unavailable ? 'The model did not respond; try again' : 'Something went wrong; nothing was changed', retryable: unavailable } });
@@ -127,4 +144,5 @@ export async function handleChatMessage(rt: Runtime, input: ChatInput, sink: Eve
     runId: input.runId, projectId: input.projectId, mode: 'interactive', status: failed ? 'failed' : 'done', startedAt, updatedAt: new Date().toISOString(),
   }, { input: { kind: 'notes', format: input.format === 'carousel' ? 'carousel' : 'single', ...(input.platform ? { platform: input.platform } : {}) } })
     .catch((e: unknown) => console.error('[metrics]', e instanceof Error ? e.message : e));
+  return answer;
 }

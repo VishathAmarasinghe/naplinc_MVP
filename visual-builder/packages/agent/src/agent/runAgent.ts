@@ -8,6 +8,8 @@ import { BudgetExceededError } from '../models/budget.ts';
 import type { CallCtx } from '../models/client.ts';
 import type { AgentMessage, ImagePart, StepMessage } from '../models/client.ts';
 import type { Runtime } from '../runtime.ts';
+import { observe } from '../trace/langfuse.ts';
+import { dataUri } from '../models/messages.ts';
 import { agentTools, toolSpecs } from '../tools/registry.ts';
 import type { LoopState } from '../tools/types.ts';
 import { brandVars, onDemandSkillList, skillText } from '../skills/fill.ts';
@@ -22,6 +24,14 @@ const STEP_LIMIT_NOTE = 'Step limit reached. Reply to the user now: what you cha
 
 /** The chat agent: think, call tools against a working draft, look, repeat; then commit the draft once. */
 export async function runAgent(rt: Runtime, input: AgentInput): Promise<AgentResult> {
+  return observe('edit-post', 'agent', () => ({ input: { message: input.message, selection: input.selection, problems: input.problems?.map((p) => p.message) } }), async (o) => {
+    const r = await editLoop(rt, input);
+    o.update(() => ({ output: { reply: r.reply, stopped: r.stopped, applied: r.result?.applied ?? [], skipped: r.result?.skipped ?? [] } }));
+    return r;
+  });
+}
+
+async function editLoop(rt: Runtime, input: AgentInput): Promise<AgentResult> {
   const prompt = rt.prompts.load('chat_agent');
   const design = skillText(rt, 'social-post-design');
   const system = assertFilled(rt.prompts.fill(prompt.text, { ...brandVars(rt.brand), skillList: onDemandSkillList(rt), designSkill: design.text }), 'chat_agent prompt');
@@ -108,9 +118,15 @@ export async function runAgent(rt: Runtime, input: AgentInput): Promise<AgentRes
         input.sink.emit({ type: 'step_started', node: tool.name, ...(parsed.success ? { label: tool.label(parsed.data, state) } : {}) });
         if (!parsed.success) {
           const issue = parsed.error.issues[0];
-          text = `Invalid arguments: ${issue ? `${issue.path.join('.') || '(root)'}: ${issue.message}` : 'invalid'}`;
+          const problem = `Invalid arguments: ${issue ? `${issue.path.join('.') || '(root)'}: ${issue.message}` : 'invalid'}`;
+          text = problem;
+          await observe(tool.name, 'tool', () => ({ input: call.args, output: problem, level: 'WARNING', statusMessage: problem, metadata: { toolCallId: call.id } }), async () => {});
         } else {
-          const out = await tool.run(parsed.data, state);
+          const out = await observe(tool.name, 'tool', () => ({ input: parsed.data, metadata: { toolCallId: call.id } }), async (o) => {
+            const r = await tool.run(parsed.data, state);
+            o.update(() => ({ output: r.image ? { text: r.text, image: dataUri(r.image.png) } : r.text }));
+            return r;
+          });
           if (tool.name === 'apply_edit' && label === null) label = (parsed.data as { summary: string }).summary || null;
           text = out.text;
           if (out.image) images.push(out.image);

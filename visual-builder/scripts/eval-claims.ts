@@ -6,7 +6,7 @@
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRuntime, judgeTexts, type Runtime } from '@vb/agent';
+import { createRuntime, judgeTexts, startLangfuse, stopLangfuse, type Runtime } from '@vb/agent';
 import { newDesign, type Fact } from '@vb/schema';
 import { z } from 'zod';
 
@@ -49,11 +49,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.log('Refusing to call the model: pass --live (costs about 1 cent) with OPENAI_API_KEY set.');
     process.exit(2);
   }
+  startLangfuse();
   const rt = await createRuntime({ workspace: join(ROOT, 'workspace'), apiKey: process.env.OPENAI_API_KEY });
   try {
     const project = await rt.store.createProject({ name: 'Claim check eval', design: newDesign(rt.brand, 'single') });
     const s = await scoreClaims(rt, project.id, await loadClaimCases());
     for (const w of s.wrong) console.log(`WRONG ${w}`);
     console.log(`Fine texts let through: ${s.pass.right}/${s.pass.of} · real claims caught: ${s.flag.right}/${s.flag.of} · $${s.usd.toFixed(4)}`);
-  } finally { await rt.measurer.close(); }
+  } finally { await rt.measurer.close(); await stopLangfuse(); }
 }

@@ -1,0 +1,129 @@
+import type { BaseMessage } from '@langchain/core/messages';
+import { InMemorySpanExporter, type ReadableSpan } from '@opentelemetry/sdk-trace-base';
+import { afterAll, afterEach, describe, expect, test, vi } from 'vitest';
+import type { FactsLlm } from '@vb/schema';
+import { fakeMeasurer } from '../../test/fakeMeasurer.ts';
+import { briefLlm, conceptsLlm, designLlm } from '../../test/graphState.ts';
+import { closeSharedMeasurer, testEnv } from '../../test/helpers.ts';
+import { handleChatMessage } from '../chat/handleMessage.ts';
+import { resumeRun, startRun } from '../graph/runs.ts';
+import { FakeToolTurn } from '../models/fake.ts';
+import { checkLangfuse, observe, startLangfuse, stopLangfuse } from './langfuse.ts';
+
+vi.setConfig({ testTimeout: 30_000 });
+afterEach(stopLangfuse);
+afterAll(closeSharedMeasurer);
+
+const KEYS = { LANGFUSE_PUBLIC_KEY: 'pk-lf-test', LANGFUSE_SECRET_KEY: 'sk-lf-test' };
+
+/** Spans are copied as they end: stopping the provider clears the exporter. */
+class Kept extends InMemorySpanExporter {
+  readonly kept: ReadableSpan[] = [];
+  override export(...[spans, done]: Parameters<InMemorySpanExporter['export']>): void { this.kept.push(...spans); super.export(spans, done); }
+}
+async function traced(fn: () => Promise<void>) {
+  const exporter = new Kept();
+  expect(startLangfuse(KEYS, { exporter })).toMatchObject({ on: true });
+  try { await fn(); } finally { await stopLangfuse(); }
+  const spans = exporter.kept;
+  const byId = new Map(spans.map((s) => [s.spanContext().spanId, s]));
+  const parentOf = (s: ReadableSpan) => byId.get(s.parentSpanContext?.spanId ?? '')?.name ?? null;
+  const attr = (s: ReadableSpan, key: string) => s.attributes[`langfuse.observation.${key}`] as string;
+  return { spans, named: (n: string) => spans.filter((s) => s.name === n), parentOf, attr, json: (s: ReadableSpan, key: string) => JSON.parse(attr(s, key)) };
+}
+
+describe('startLangfuse', () => {
+  test('stays off without both keys, and says why', () => {
+    expect(startLangfuse({})).toMatchObject({ on: false });
+    expect(startLangfuse({ LANGFUSE_PUBLIC_KEY: 'pk' })).toEqual({ on: false, reason: 'LANGFUSE_SECRET_KEY is missing' });
+    expect(startLangfuse({ ...KEYS, LANGFUSE_TRACING_ENABLED: 'false' })).toMatchObject({ on: false });
+  });
+
+  test('while off, attributes are never built', async () => {
+    const attrs = vi.fn(() => ({}));
+    expect(await observe('x', 'span', attrs, async (o) => { o.update(attrs); return 7; })).toBe(7);
+    expect(attrs).not.toHaveBeenCalled();
+  });
+
+  test('attributes that cannot be built do not fail the work; an error of the work is thrown on and recorded', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const t = await traced(async () => {
+      expect(await observe('fine', 'span', () => { throw new Error('bad attrs'); }, async () => 1)).toBe(1);
+      await expect(observe('broken', 'span', () => ({}), async () => { throw new Error('boom'); })).rejects.toThrow('boom');
+    });
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+    expect(t.attr(t.named('broken')[0]!, 'level')).toBe('ERROR');
+    expect(t.attr(t.named('broken')[0]!, 'status_message')).toBe('boom');
+  });
+
+  test('checkLangfuse names refused keys and an unreachable server', async () => {
+    const answer = (status: number) => (async () => new Response('{}', { status })) as unknown as typeof fetch;
+    expect(await checkLangfuse(KEYS, answer(200))).toBeNull();
+    expect(await checkLangfuse(KEYS, answer(401))).toMatch(/refused the keys/);
+    expect(await checkLangfuse(KEYS, (async () => { throw new Error('ECONNREFUSED'); }) as unknown as typeof fetch)).toMatch(/could not reach/);
+  });
+});
+
+const factsLlm: FactsLlm = {
+  facts: [{ claim: '62% reuse passwords', quote: '62% reuse the same password', sourceId: 's1', paragraphId: 'p1' }],
+  conflicts: [], sourceRoles: [{ sourceId: 's1', role: 'original' }],
+};
+const said = (m: BaseMessage[]) => m.map((x) => String(x.content)).join('\n');
+const pass = { scores: { hierarchy: 4, focus: 4, balance: 4, typography: 4, spacing: 4, polish: 4 }, findings: [], summary: 'Clean.' };
+const claims = { texts: Array.from({ length: 30 }, (_, i) => ({ partId: `n${i + 1}`, verdict: 'framing', reason: 'states no fact', suggestion: null })), missingItems: [], mustIncludeMissing: [] };
+
+test('a generation run: one trace per part of the run, steps nested, parallel concepts kept apart', async () => {
+  const env = await testEnv({
+    responses: [briefLlm(), factsLlm, conceptsLlm()], measurer: fakeMeasurer(),
+    route: (m) => (said(m).includes('## This task: look at your page and make it better') ? { critique: ['Fine.'], verdict: 'keep', pages: [], usedFactIds: [] }
+      : said(m).includes('Mode: generation') ? pass : said(m).includes('You check the words of one social post design') ? claims
+        : /Design this single post/.test(said(m)) ? designLlm() : undefined),
+  });
+  const sink = { emit() {} };
+  try {
+    const t = await traced(async () => {
+      const { runId } = await startRun(env.rt, { projectId: env.projectId, input: { kind: 'notes', text: 'A 2026 survey of office workers found 62% reuse the same password at work.', format: 'single' }, mode: 'interactive', sink });
+      await resumeRun(env.rt, runId, { kind: 'approve_brief', brief: { audience: 'Office workers', coreMessage: 'One leaked password unlocks every account you reuse it on.' }, facts: [{ id: 'f1', approved: true, claim: '62% reuse passwords' }] }, sink);
+      expect((await resumeRun(env.rt, runId, { kind: 'pick_concept', action: 'pick', conceptId: 'c2' }, sink)).status).toBe('done');
+    });
+    const roots = t.spans.filter((s) => !s.parentSpanContext);
+    expect(roots.map((s) => s.name).sort()).toEqual(['continue-post', 'continue-post', 'generate-post']);
+    expect(new Set(t.spans.map((s) => s.attributes['session.id']))).toEqual(new Set([env.projectId]));
+    expect(t.json(t.named('generate-post')[0]!, 'output')).toMatchObject({ status: 'interrupted', waitingFor: { kind: 'approve_brief' } });
+    for (const [child, parent] of [['write-brief', 'generate-post'], ['generate-brief', 'write-brief'], ['extract-facts', 'find-facts'], ['generate-concepts', 'make-concepts'], ['embed-concepts', 'make-concepts'],
+      ['design-concept', 'continue-post'], ['draw-design', 'design-concept'], ['generate-design', 'draw-design'], ['judge-design', 'review-design'], ['save-design', 'continue-post']] as const) {
+      expect(t.named(child).length, child).toBeGreaterThan(0);
+      for (const s of t.named(child)) expect(t.parentOf(s), child).toBe(parent);
+    }
+    // Three concepts at once: each has its own design call, under its own span.
+    expect(t.named('design-concept')).toHaveLength(3);
+    expect(new Set(t.named('draw-design').map((s) => s.parentSpanContext!.spanId)).size).toBe(3);
+    for (const s of t.spans) expect(s.attributes['langfuse.observation.output'] ?? s.attributes['langfuse.observation.status_message'], s.name).toBeDefined();
+    const g = t.named('generate-brief')[0]!;
+    expect(t.attr(g, 'type')).toBe('generation');
+    expect(t.json(g, 'input').map((m: { role: string }) => m.role)).toEqual(['system', 'user']);
+    expect(t.json(g, 'usage_details')).toMatchObject({ input: 100, output: 20, total: 120 });
+    expect(t.json(g, 'cost_details').total).toBeGreaterThan(0);
+  } finally { await env.cleanup(); }
+});
+
+test('a chat edit: the agent holds its model calls and tools side by side, with the screenshot it saw', async () => {
+  const env = await testEnv({ responses: [
+    new FakeToolTurn([{ name: 'read_part', args: { part: 'n2' } }]),
+    new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Accent', ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] } }]),
+    new FakeToolTurn([{ name: 'screenshot', args: { pageId: 'p1', detail: 'low', hideText: false } }]), 'Made it orange.',
+  ] });
+  try {
+    const t = await traced(() => handleChatMessage(env.rt, { projectId: env.projectId, message: 'make this orange', selection: { nodeId: 'n2' }, format: 'carousel', runId: 'r1' }, { emit() {} }));
+    const root = t.spans.filter((s) => !s.parentSpanContext);
+    expect(root.map((s) => s.name)).toEqual(['answer-message']);
+    expect([t.attr(root[0]!, 'input'), t.attr(root[0]!, 'output')]).toEqual(['make this orange', 'Made it orange.']);
+    expect(t.parentOf(t.named('edit-post')[0]!)).toBe('answer-message');
+    for (const n of ['decide-next-step', 'read_part', 'apply_edit', 'screenshot']) for (const s of t.named(n)) expect(t.parentOf(s), n).toBe('edit-post');
+    expect(t.named('decide-next-step')).toHaveLength(4);
+    expect(t.attr(t.named('read_part')[0]!, 'level')).toBe('WARNING');
+    expect(t.json(t.named('screenshot')[0]!, 'output').image).toMatch(/^data:image\/png;base64,/);
+    expect(t.json(t.named('decide-next-step')[0]!, 'output').tool_calls[0].function.name).toBe('read_part');
+  } finally { await env.cleanup(); }
+});

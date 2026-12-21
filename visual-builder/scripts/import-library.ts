@@ -56,14 +56,15 @@ export async function importInbox(args: { libraryDir: string; models: ModelClien
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const { createModelClient, createPromptLoader, DEFAULT_PROMPTS_DIR, fileTraceSink } = await import('@vb/agent');
+  const { createModelClient, createPromptLoader, DEFAULT_PROMPTS_DIR, fileTraceSink, startLangfuse, stopLangfuse } = await import('@vb/agent');
   const { FileStore } = await import('@vb/store');
   const { ModelsConfigSchema } = await import('@vb/schema');
   process.loadEnvFile(fileURLToPath(new URL('../.env', import.meta.url)));
+  startLangfuse();
   const workspace = process.env.VB_WORKSPACE ?? fileURLToPath(new URL('../workspace', import.meta.url));
   const store = new FileStore(workspace);
   const config = ModelsConfigSchema.parse(JSON.parse((await store.readWorkspaceFile('models.json'))!.toString('utf8')));
   const models = createModelClient({ config, trace: fileTraceSink(store), apiKey: process.env.OPENAI_API_KEY });
-  const ids = await importInbox({ libraryDir: join(workspace, 'library'), models, prompts: createPromptLoader(DEFAULT_PROMPTS_DIR) });
+  const ids = await importInbox({ libraryDir: join(workspace, 'library'), models, prompts: createPromptLoader(DEFAULT_PROMPTS_DIR) }).finally(stopLangfuse);
   console.log(ids.length ? `Imported ${ids.join(', ')}. Check each item.json, then set "rights" and "status": "ready".` : 'Nothing in library/inbox/.');
 }

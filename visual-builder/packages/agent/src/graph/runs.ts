@@ -4,6 +4,7 @@ import type { Storage } from '@vb/store';
 import { newRunId } from '../chat/runRegistry.ts';
 import type { RunInput } from '../nodes/ingest.ts';
 import type { Runtime } from '../runtime.ts';
+import { observeRun, readable } from '../trace/langfuse.ts';
 import { runLogSink, writeRunMetrics } from '../metrics/metrics.ts';
 import type { EventSink } from '../tools/types.ts';
 import { budgetFor, forgetBudget, generationGraph, type GenerationGraph } from './graph.ts';
@@ -73,9 +74,23 @@ async function recordMetrics(rt: Runtime, graph: GenerationGraph, runId: string,
   }
 }
 
+/** What this part of the run gave the user: the card it waits on, or the concept that was saved. */
+async function runOutput(rt: Runtime, graph: GenerationGraph, record: RunRecord, status: RunStatus): Promise<Record<string, unknown>> {
+  if (status === 'interrupted') return { status, waitingFor: (await readRunRecord(rt.store, record.projectId, record.runId))?.interrupt };
+  const v = (await graph.getState(threadOf(record.runId))).values as Partial<GraphState>;
+  const saved = v.concepts?.find((c) => c.id === v.chosenConceptId);
+  return { status, ...(saved ? { savedConcept: saved } : {}), ...(v.errors?.length ? { errors: readable(v.errors) } : {}) };
+}
+
 /** Streams the graph until it ends or waits on the user, forwarding node events, and records the outcome. */
-async function drive(rt: Runtime, graph: GenerationGraph, input: unknown, record: RunRecord, sink: LoggedSink): Promise<RunStatus> {
-  const status = await driveOnce(rt, graph, input, record, sink);
+async function drive(rt: Runtime, graph: GenerationGraph, input: unknown, record: RunRecord, sink: LoggedSink, trace: { name: string; input: unknown; format: string }): Promise<RunStatus> {
+  const scope = { projectId: record.projectId, runId: record.runId, tags: ['generation', trace.format] };
+  const status = await observeRun(trace.name, 'chain', scope, () => ({ input: trace.input }), async (o) => {
+    const s = await driveOnce(rt, graph, input, record, sink);
+    const shown = await runOutput(rt, graph, record, s).catch(() => ({ status: s }));
+    o.update(() => ({ output: shown, ...(s === 'failed' ? { level: 'ERROR', statusMessage: 'the run failed' } : {}) }));
+    return s;
+  });
   await recordMetrics(rt, graph, record.runId, sink);
   return status;
 }
@@ -136,7 +151,7 @@ export async function startRun(rt: Runtime, args: {
     runId, projectId: args.projectId, mode: args.mode, input: args.input, references: args.references ?? 'on',
     scenarioAnswer: args.scenarioAnswer ?? null,
   };
-  return { runId, status: await drive(rt, graph, initial, record, sink) };
+  return { runId, status: await drive(rt, graph, initial, record, sink, { name: 'generate-post', input: args.input, format: args.input.format }) };
 }
 
 /** The project a run belongs to (from its checkpoint), or a 404 ResumeError. */
@@ -166,7 +181,8 @@ export async function resumeRun(rt: Runtime, runId: string, value: ResumeValue, 
   const { record } = await checkResume(rt, runId, value, { graph });
   const log = logged(rt, record.projectId, runId, sink);
   const running = await setStatus(rt, log, record, 'running');
-  return { status: await drive(rt, graph, new Command({ resume: value }), running, log) };
+  const { format } = ((await graph.getState(threadOf(runId))).values as GraphState).input;
+  return { status: await drive(rt, graph, new Command({ resume: value }), running, log, { name: 'continue-post', input: value, format }) };
 }
 
 /** Stops the run: a streaming run stops before its next step (and records itself cancelled); a waiting one is marked cancelled. */

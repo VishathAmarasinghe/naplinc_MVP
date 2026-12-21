@@ -52,3 +52,31 @@ export function traceText(messages: AgentMessage[]): string {
 export function userTraceText(user: string, images: ImagePart[] = []): string {
   return user + images.map((im) => ' ' + imageNote(im)).join('');
 }
+
+export const dataUri = (png: Buffer) => `data:image/png;base64,${png.toString('base64')}`;
+
+/** The conversation as OpenAI chat messages, pictures included, for Langfuse (it stores the pictures as files). */
+export function chatMessages(system: string, messages: AgentMessage[]): Record<string, unknown>[] {
+  return [
+    { role: 'system', content: system },
+    ...messages.map((m) => {
+      if (m.role === 'user') {
+        return {
+          role: 'user',
+          content: m.images.length
+            ? [{ type: 'text', text: m.text }, ...m.images.map((im) => ({ type: 'image_url', image_url: { url: dataUri(im.png), detail: im.detail } }))]
+            : m.text,
+        };
+      }
+      if (m.role === 'assistant') return assistantMessage(m);
+      return { role: 'tool', tool_call_id: m.toolCallId, content: m.text };
+    }),
+  ];
+}
+
+export function assistantMessage(m: { text: string; toolCalls: ToolCall[] }): Record<string, unknown> {
+  return {
+    role: 'assistant', content: m.text,
+    ...(m.toolCalls.length ? { tool_calls: m.toolCalls.map((c) => ({ id: c.id, type: 'function', function: { name: c.name, arguments: JSON.stringify(c.args ?? {}) } })) } : {}),
+  };
+}

@@ -11,8 +11,10 @@ import { factsNode } from '../nodes/facts.ts';
 import { ingest } from '../nodes/ingest.ts';
 import { pickLibraryNode } from '../nodes/pickLibraryNode.ts';
 import type { Runtime } from '../runtime.ts';
+import { observe, readable } from '../trace/langfuse.ts';
+import { stepName } from '../trace/names.ts';
 import { FetchError, type FetchOptions } from '../sources/fetchSource.ts';
-import { runBranch } from './branch.ts';
+import { branchSummary, runBranch } from './branch.ts';
 import { finalizeNode } from './finalize.ts';
 import { approveBriefNode, askQuestionNode, pickConceptNode } from './interrupts.ts';
 import { GraphAnnotation, type GraphUpdate } from './state.ts';
@@ -36,13 +38,28 @@ export const forgetBudget = (runId: string) => budgets.delete(runId);
 const emitter = (config: LangGraphRunnableConfig) => (e: RunEvent) => { config.writer?.(e); };
 const usd = (costs: CostEntry[] | undefined) => Math.round((costs ?? []).reduce((t, c) => t + c.usd, 0) * 1e6) / 1e6;
 
+/** What a step works from, for its trace: the parts of the state that decide its result, not the whole state. */
+function stepInput(node: string, s: GraphState): unknown {
+  if (node === 'ingest') return s.input;
+  if (node === 'brief') return { sources: s.sources, answer: s.answer };
+  if (node === 'facts') return { brief: s.brief, sources: s.sources };
+  if (node === 'pick_library') return { format: s.input.format, topicTags: s.brief?.topicTags };
+  if (node === 'concepts') return { brief: s.brief, facts: s.facts?.map((f) => f.claim), excludeIdeas: s.excludeIdeas };
+  return { chosenConcept: s.concepts?.find((c) => c.id === s.chosenConceptId) ?? s.chosenConceptId };
+}
+
 /** Wraps a node with step_started / step_done events (time and cost). */
 function step(node: string, label: string, fn: (s: GraphState, config: LangGraphRunnableConfig) => Promise<GraphUpdate>) {
   return async (s: GraphState, config: LangGraphRunnableConfig): Promise<GraphUpdate> => {
     const emit = emitter(config);
     emit({ type: 'step_started', node, label });
     const t0 = Date.now();
-    const out = await fn(s, config);
+    const [name, type] = stepName(node);
+    const out = await observe(name, type, () => ({ input: stepInput(node, s) }), async (o) => {
+      const update = await fn(s, config);
+      o.update(() => { const { costs: _costs, branches, ...rest } = update as Partial<GraphState>; return { output: readable({ ...rest, ...(branches ? { concepts: Object.values(branches).map(branchSummary) } : {}) }) }; });
+      return update;
+    });
     emit({ type: 'step_done', node, label, ms: Date.now() - t0, usd: usd(out.costs) });
     return out;
   };

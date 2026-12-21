@@ -3,6 +3,7 @@ import { touchedPages } from '../edit/draft.ts';
 import { BudgetExceededError } from '../models/budget.ts';
 import type { AgentMessage } from '../models/client.ts';
 import { untrusted } from '../prompts/untrusted.ts';
+import { observe } from '../trace/langfuse.ts';
 import { designReview, measuredText } from '../review/designReview.ts';
 import { measuredProblems, problemLine } from '../review/problems.ts';
 import { findNode } from '@vb/ops';
@@ -101,10 +102,14 @@ export class ReviewGate {
     this.s.sink.emit({ type: 'step_started', node: 'design_review', label: 'Reviewing the design' });
     let review: Awaited<ReturnType<typeof designReview>>;
     try {
-      review = await designReview(this.s.rt, {
-        projectId: this.s.projectId, runId: this.s.runId, base: draft.base, design: draft.design, pageIds: toReview,
-        request: this.s.message, budget: this.s.budget, round, stillOpen: this.stillOpen,
-        context: { mode: 'edit', request: this.s.message, problemIds: (this.s.problems ?? []).map((c) => `${c.nodeId} (${c.check})`) },
+      review = await observe('review-edit', 'evaluator', () => ({ input: { request: this.s.message, pages: toReview, round } }), async (o) => {
+        const r = await designReview(this.s.rt, {
+          projectId: this.s.projectId, runId: this.s.runId, base: draft.base, design: draft.design, pageIds: toReview,
+          request: this.s.message, budget: this.s.budget, round, stillOpen: this.stillOpen,
+          context: { mode: 'edit', request: this.s.message, problemIds: (this.s.problems ?? []).map((c) => `${c.nodeId} (${c.check})`) },
+        });
+        o.update(() => ({ output: { passed: r.passed, scores: r.scores, findings: r.findings, summary: r.summary, errors: r.errors.map((c) => c.message) } }));
+        return r;
       });
     } catch (e) {
       this.s.sink.emit({ type: 'step_done', node: 'design_review', ms: Date.now() - started });
