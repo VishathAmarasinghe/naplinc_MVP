@@ -1,13 +1,14 @@
-import { cp, mkdtemp, rm } from 'node:fs/promises';
+import { cp, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { fakeMeasurer } from '../packages/agent/test/fakeMeasurer.ts';
-import { runScenarioCli } from './run-scenario.ts';
+import { expandScenarioIds, parseCliArgs, runScenarioCli } from './run-scenario.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const FAKE = join(ROOT, 'apps/web/e2e/fixtures/fake-edit.json');
+const FAKE_SCENARIOS = join(ROOT, 'packages/agent/fixtures/fake-scenarios.json');
 
 async function workspace(): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), 'vb-scen-'));
@@ -56,3 +57,82 @@ test('run-scenario S20: a restyle the model fails is a failed criterion, not a c
     expect(code).toBe(1);
   } finally { await rm(dir, { recursive: true, force: true }); }
 }, 60_000);
+
+test('arguments: ids, a prefix, comma lists and flags with values', () => {
+  expect(parseCliArgs(['R', '--live', '--label', 'v3-baseline', '--max-usd=0.5'])).toEqual({ ids: ['R'], live: true, label: 'v3-baseline', maxUsd: 0.5, allowPlaceholderBrand: false });
+  expect(parseCliArgs(['R1,R2', 'S6', '--label=x'])).toEqual({ ids: ['R1', 'R2', 'S6'], live: false, label: 'x', maxUsd: null, allowPlaceholderBrand: false });
+  expect(() => parseCliArgs(['R1', '--label'])).toThrow(/--label needs a value/);
+  expect(() => parseCliArgs(['R1', '--max-usd', 'lots'])).toThrow(/--max-usd/);
+  expect(() => parseCliArgs(['R1', '--nope'])).toThrow(/unknown option --nope/);
+});
+
+test('a bare prefix runs every scenario with it, in number order', () => {
+  const files = ['R10.json', 'R2.json', 'R1.json', 'S1.json', 'R11.json', 'notes.txt', 'RX.json'];
+  expect(expandScenarioIds(['R'], files)).toEqual(['R1', 'R2', 'R10', 'R11']);
+  expect(expandScenarioIds(['S1', 'R2', 'S1'], files)).toEqual(['S1', 'R2']);
+  expect(expandScenarioIds(['Q'], files)).toEqual([]);
+});
+
+test('a batch (R1 and the R10 carousel) writes one report: criteria, metrics, a render of every page of every concept (PLAN P0.1)', async () => {
+  const dir = await workspace();
+  const lines: string[] = [];
+  try {
+    await runScenarioCli(['R1', 'R10', '--label', 'fake-batch'], { workspace: dir, print: (l) => lines.push(l), fakeFile: FAKE_SCENARIOS, measurer: fakeMeasurer() });
+    const reports = await readdir(join(dir, 'reports'));
+    expect(reports).toHaveLength(1);
+    expect(reports[0]).toMatch(/^\d{4}-\d{2}-\d{2}-fake-batch$/);
+    const out = join(dir, 'reports', reports[0]!);
+    expect(lines.join('\n')).toContain(`Report: ${join(out, 'report.md')}`);
+    const report = JSON.parse(await readFile(join(out, 'report.json'), 'utf8'));
+    expect(report).toMatchObject({ version: 1, label: 'fake-batch', live: false });
+    expect(report.scenarios.map((s: { id: string }) => s.id)).toEqual(['R1', 'R10']);
+    const [r1, r10] = report.scenarios;
+    expect(r1).toMatchObject({ platform: 'linkedin', format: 'single', input: expect.stringContaining('Start with the seams') });
+    expect(r10).toMatchObject({ format: 'carousel', pages: 5 });
+    expect(r10.criteria).toContainEqual({ kind: 'pageCount', pass: true, detail: 'c1: 5, c2: 5, c3: 5' });
+    expect(r1.criteria.map((c: { kind: string }) => c.kind)).toEqual(['conceptCount', 'noCheckErrors', 'itemsPresent', 'claimCheck', 'numbersSubsetOf', 'costMax']);
+    expect(r1.criteria.find((c: { kind: string }) => c.kind === 'claimCheck').detail).toMatch(/^\d+ texts: /);
+    for (const s of [r1, r10]) {
+      expect(s.runs).toHaveLength(1);
+      expect(s.runs[0].metrics).toMatchObject({ status: 'done', mode: 'batch', timings: { conceptsShown: 3, firstConceptMs: expect.any(Number), allConceptsMs: expect.any(Number) } });
+      expect(s.concepts.map((c: { conceptId: string }) => c.conceptId)).toEqual(['c1', 'c2', 'c3']);
+    }
+    expect(r10.concepts[0]).toMatchObject({ status: 'ready', pages: 5, family: 'type-poster', headline: expect.any(String) });
+    expect(r10.concepts[0].renders).toEqual([1, 2, 3, 4, 5].map((n) => `renders/R10/1-c1-p${n}.png`));
+    expect(r1.concepts[2].renders).toEqual(['renders/R1/1-c3-p1.png']);
+    for (const c of [...r1.concepts, ...r10.concepts]) for (const f of c.renders) expect((await stat(join(out, f))).size, f).toBeGreaterThan(0);
+    const md = await readFile(join(out, 'report.md'), 'utf8');
+    expect(md).toContain('# Scenario batch: fake-batch');
+    expect(md).toMatch(/First concept from Continue \| p50 [\d.]+ s \| p90 [\d.]+ s/);
+    expect(md).toContain('| R10 |');
+  } finally { await rm(dir, { recursive: true, force: true }); }
+}, 120_000);
+
+test('--max-usd stops starting scenarios once the batch has spent it', async () => {
+  const dir = await workspace();
+  const lines: string[] = [];
+  try {
+    const code = await runScenarioCli(['R1', 'R3', '--max-usd', '0.000001'], { workspace: dir, print: (l) => lines.push(l), fakeFile: FAKE_SCENARIOS, measurer: fakeMeasurer() });
+    expect(lines.join('\n')).toMatch(/Stopped: \$\d+\.\d{4} spent of the \$0\.0000 limit; not run: R3/);
+    const [name] = await readdir(join(dir, 'reports'));
+    expect(name).toMatch(/-batch$/);
+    const report = JSON.parse(await readFile(join(dir, 'reports', name!, 'report.json'), 'utf8'));
+    expect(report.scenarios.map((s: { id: string }) => s.id)).toEqual(['R1']);
+    expect(report.skipped).toEqual(['R3']);
+    expect(code).toBe(1);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+}, 120_000);
+
+test('a live run refuses the template brand name ("Your brand") unless asked to allow it (vb4 P1.7)', async () => {
+  const dir = await workspace();
+  const lines: string[] = [];
+  try {
+    const brand = JSON.parse(await readFile(join(dir, 'brand.json'), 'utf8'));
+    await writeFile(join(dir, 'brand.json'), JSON.stringify({ ...brand, name: 'Your brand', handle: '@yourname' }));
+    const code = await runScenarioCli(['R1', '--live'], { workspace: dir, print: (l) => lines.push(l), env: { OPENAI_API_KEY: 'sk-test-never-used' } });
+    expect(code).toBe(2);
+    expect(lines.join('\n')).toContain('brand.json still has the template name "Your brand"');
+    expect(parseCliArgs(['R1', '--live', '--allow-placeholder-brand'])).toMatchObject({ live: true, allowPlaceholderBrand: true });
+    expect(parseCliArgs(['R1']).allowPlaceholderBrand).toBe(false);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});

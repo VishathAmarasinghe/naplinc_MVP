@@ -11,6 +11,7 @@ import { agentTools } from '../tools/registry.ts';
 import type { EventSink, LoopState } from '../tools/types.ts';
 import { activeRun, resumeRun } from '../graph/runs.ts';
 import { BUSY_REPLY, replyForRun } from '../tools/generate.ts';
+import { runLogSink, writeRunMetrics } from '../metrics/metrics.ts';
 import { appendChat, readChat } from './chatLog.ts';
 import { shortcut, type ChatInput } from './shortcuts.ts';
 
@@ -65,6 +66,11 @@ const chunks = (text: string) => text.match(/[\s\S]{1,80}(\s|$)|[\s\S]{1,80}/g) 
 
 /** One chat message: shortcuts or the agent loop, then the reply, cost and done. Errors become a friendly error event. */
 export async function handleChatMessage(rt: Runtime, input: ChatInput, sink: EventSink): Promise<void> {
+  // The chat's own events are logged for runs/<id>/metrics.json; a generation run it answers logs its own.
+  const out = runLogSink(rt.store, input.projectId, input.runId, sink);
+  const startedAt = new Date().toISOString();
+  out.mark({ type: 'run_status', status: 'running' });
+  let failed = false;
   const budget = new RunBudget(COST_CAP_USD[input.format === 'carousel' ? 'carousel' : 'single']);
   try {
     const recentChat = (await readChat(rt.store, input.projectId)).slice(-6).map((m) => ({ role: m.role, text: m.text }));
@@ -81,7 +87,7 @@ export async function handleChatMessage(rt: Runtime, input: ChatInput, sink: Eve
       } else reply = BUSY_REPLY;
     } else if (cut?.kind === 'undo') {
       const restored = await withProjectLock(rt.store, input.projectId, () => rt.store.undo(input.projectId));
-      if (restored) sink.emit({ type: 'ops_applied', result: { version: restored.meta.head, applied: [], skipped: [], entryId: null }, author: 'agent' });
+      if (restored) out.emit({ type: 'ops_applied', result: { version: restored.meta.head, applied: [], skipped: [], entryId: null }, author: 'agent' });
       reply = restored ? `Restored version ${restored.meta.head}.` : 'Nothing to undo.';
     } else if (cut?.kind === 'stale_selection') {
       reply = SELECT_FIRST;
@@ -91,7 +97,7 @@ export async function handleChatMessage(rt: Runtime, input: ChatInput, sink: Eve
       else {
         const state: LoopState = {
           rt, projectId: input.projectId, runId: input.runId, message: input.message, format: input.format, platform: input.platform,
-          draft: new Draft(rt, input.projectId, design), sink, budget, screenshots: 0, skipped: [], polishing: false,
+          draft: new Draft(rt, input.projectId, design), sink: out, budget, screenshots: 0, skipped: [], polishing: false,
         };
         reply = (await tool.run(tool.schema.parse({}), state)).text;
       }
@@ -99,19 +105,26 @@ export async function handleChatMessage(rt: Runtime, input: ChatInput, sink: Eve
       const { problems, summary } = await problemsFor(rt, input, design);
       const r = await runAgent(rt, {
         projectId: input.projectId, runId: input.runId, message: input.message, format: input.format, platform: input.platform, selection: input.selection,
-        recentChat, lastCheckSummary: summary, problems, design, sink, budget,
+        recentChat, lastCheckSummary: summary, problems, design, sink: out, budget,
       });
       // The edit is saved by now: a check that breaks must not read as a failed edit. The export checks again.
-      const note = await checkWords(rt, input, design, budget, sink).catch((e: unknown) => { console.error('[claim_check]', e); return null; });
+      const note = await checkWords(rt, input, design, budget, out).catch((e: unknown) => { console.error('[claim_check]', e); return null; });
       reply = [r.reply, note].filter(Boolean).join('\n\n');
     }
-    for (const text of chunks(reply)) sink.emit({ type: 'message_delta', text });
+    for (const text of chunks(reply)) out.emit({ type: 'message_delta', text });
     await appendChat(rt.store, input.projectId, { role: 'assistant', text: reply, runId: input.runId });
   } catch (err) {
+    failed = true;
     const unavailable = err instanceof ModelUnavailableError;
     if (!unavailable) console.error('[chat]', err);
-    sink.emit({ type: 'error', error: { node: 'chat', message: unavailable ? 'The model did not respond; try again' : 'Something went wrong; nothing was changed', retryable: unavailable } });
+    out.emit({ type: 'error', error: { node: 'chat', message: unavailable ? 'The model did not respond; try again' : 'Something went wrong; nothing was changed', retryable: unavailable } });
   }
-  sink.emit({ type: 'cost_update', totalUsd: budget.totalUsd });
-  sink.emit({ type: 'done' });
+  out.emit({ type: 'cost_update', totalUsd: budget.totalUsd });
+  out.emit({ type: 'done' });
+  out.mark({ type: 'run_status', status: failed ? 'failed' : 'done' });
+  await out.flush();
+  await writeRunMetrics(rt.store, {
+    runId: input.runId, projectId: input.projectId, mode: 'interactive', status: failed ? 'failed' : 'done', startedAt, updatedAt: new Date().toISOString(),
+  }, { input: { kind: 'notes', format: input.format === 'carousel' ? 'carousel' : 'single', ...(input.platform ? { platform: input.platform } : {}) } })
+    .catch((e: unknown) => console.error('[metrics]', e instanceof Error ? e.message : e));
 }

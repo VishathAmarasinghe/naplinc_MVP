@@ -30,10 +30,18 @@ export const briefLlm = (over: Partial<BriefLlm> = {}): BriefLlm => ({
 });
 
 type Row = [ConceptsLlm['concepts'][number]['strategy'], string, string];
-/** Three archetypes per set; each set brings new ones ("three more" needs at least two). */
-const ARCH: Record<'first' | 'more' | 'third', ConceptsLlm['concepts'][number]['archetype'][]> = {
-  first: ['big-statement', 'big-number', 'split'], more: ['timeline', 'grid', 'split'], third: ['map', 'chart', 'stacked-list'],
+type Family = ConceptsLlm['concepts'][number]['direction']['family'];
+/** Three families per set; each set brings new ones ("three more" needs at least two). */
+const FAMILY: Record<'first' | 'more' | 'third', Family[]> = {
+  first: ['type-poster', 'hero-number', 'split'], more: ['timeline-path', 'diagram', 'split'], third: ['annotated-object', 'editorial', 'stacked-rows'],
 };
+const THEME = ['night', 'light', 'night'];
+
+/** An art direction (vb4 P2.1) for test concepts. */
+export const sampleDirection = (over: Partial<ConceptsLlm['concepts'][number]['direction']> = {}): ConceptsLlm['concepts'][number]['direction'] => ({
+  family: 'type-poster', theme: 'night', type: 'one statement at hero size, nothing else bold', wireframe: '  ONE KEY\n  OPENS EVERY\n  DOOR\n\n  [key icon]',
+  boldMove: 'the statement fills the page', material: 'type', imageBrief: null, avoid: 'no cards, no accent word', ...over,
+});
 
 const IDEAS: Record<'first' | 'more' | 'third', Row[]> = {
   first: [
@@ -57,8 +65,8 @@ const IDEAS: Record<'first' | 'more' | 'third', Row[]> = {
 export function conceptsLlm(variant: 'first' | 'more' | 'third' | 'carousel' = 'first', pages = 6): ConceptsLlm {
   return {
     concepts: IDEAS[variant === 'carousel' ? 'first' : variant].map(([strategy, idea, visual], i) => ({
-      strategy, archetype: ARCH[variant === 'carousel' ? 'first' : variant][i]!, idea, headline: idea, structure: [{ zone: 'Header', share: 0.35, holds: 'headline' }, { zone: 'Body', share: 0.65, holds: visual.slice(0, 60) }],
-      itemTreatment: null, visual, approach: 'free', block: null, borrows: [], newIdea: 'Doors drawn as simple outlines',
+      strategy, idea, headline: idea,
+      direction: sampleDirection({ family: FAMILY[variant === 'carousel' ? 'first' : variant][i]!, theme: THEME[i]!, boldMove: visual }), approach: 'free', block: null, borrows: [], newIdea: 'Doors drawn as simple outlines',
       pages: variant === 'carousel'
         ? Array.from({ length: pages }, (_, i) => ({ role: i === 0 ? 'cover' as const : i === pages - 1 ? 'closing' as const : 'content' as const, message: `Page ${i + 1} of ${idea}` }))
         : null,
@@ -73,9 +81,8 @@ export const sampleFacts = (): Fact[] => [
 ];
 
 export const sampleConcept = (over: Partial<Concept> = {}): Concept => ({
-  id: 'c1', strategy: 'metaphor', archetype: 'big-statement', idea: 'One key opens every door you own', headline: 'One key opens every door',
-  structure: [{ zone: 'Header', share: 0.4, holds: 'kicker and headline' }, { zone: 'Body', share: 0.6, holds: 'key and doors' }], itemTreatment: null,
-  visual: 'A brass key and a row of doors', approach: 'free',
+  id: 'c1', strategy: 'metaphor', idea: 'One key opens every door you own', headline: 'One key opens every door',
+  direction: sampleDirection({ boldMove: 'A brass key and a row of doors' }), approach: 'free',
   borrows: [], newIdea: 'outline doors', ...over,
 });
 

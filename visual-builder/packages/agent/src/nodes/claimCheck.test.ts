@@ -1,10 +1,10 @@
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { openClaims, type ClaimCheckLlm, type Design, type Fact, type Node } from '@vb/schema';
 import { cleanDesign, nodeById, testEnv, type TestEnv } from '../../test/helpers.ts';
 import { fakeMeasurer } from '../../test/fakeMeasurer.ts';
 import { sampleBrief } from '../../test/graphState.ts';
 import type { FakeResponse } from '../models/fake.ts';
-import { acceptClaim, claimCheck, claimNote, numberVerdict, readClaimReport, statedNumbers } from './claimCheck.ts';
+import { acceptClaim, claimCheck, claimNote, numberVerdict, readClaimReport, sameWordsVerdict, statedNumbers } from './claimCheck.ts';
 import { claimTexts, type ClaimText } from './claimTexts.ts';
 
 afterEach(() => vi.restoreAllMocks());
@@ -38,11 +38,12 @@ test('a block is held to every approved fact, as its data cannot be marked', () 
 
 test('list numbers, page markers and the count of the brief\'s items state nothing', () => {
   const list = { listed: true, items: 4, pages: 5 };
-  for (const t of ['1', '02', 'Step 3', '1. Dim the lights', '4 evening habits', '2/5', 'Continue to Step 2', 'See page 3']) expect(judge(text(t), list)).toBeNull();
+  for (const t of ['1', '02', 'Step 3', '1. Dim the lights', '4 evening habits', '2/5', '3/5 · Swipe →', 'Continue to Step 2', 'See page 3']) expect(judge(text(t), list)).toBeNull();
   expect(judge(text('1. Sleep 8 hours'), list)).toBe('unsupported');
   expect(judge(text('4% more sleep'), list)).toBe('unsupported');
   expect(judge(text('Step 9 of the plan'), list)).toBe('unsupported');
   expect(judge(text('2/9'), list)).toBe('unsupported');
+  expect(judge(text('3/4 of people, 2/5'), list)).toBe('unsupported');
   expect(judge(text('1'), ctx)).toBe('unsupported');
 });
 
@@ -98,12 +99,13 @@ test('code verdicts stand whatever the model says, and the model is asked only a
   },
 ));
 
-test('a text left out of the answer, or a model that fails, is not checked and blocks; the next check asks again', () => withClaims(
-  twoTexts('Reuse is a skeleton key', 'One password guards nothing'), [llm([['n2', 'framing']]), new Error('boom'), llm([['n10', 'framing']])],
-  async (_env, check) => {
+test('a text left out of the answer is asked about once more; left out again, or with a model that fails, it blocks until the next check', () => withClaims(
+  twoTexts('Reuse is a skeleton key', 'One password guards nothing'), [llm([['n2', 'framing']]), llm([]), new Error('boom'), llm([]), llm([['n10', 'framing']])],
+  async (env, check) => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const open = async () => openClaims((await check()).report).map((t) => [t.partId, t.by]);
     expect(await open()).toEqual([['n10', 'none']]);
+    expect(String(env.fake.calls[1]!.at(-1)!.content)).toContain('(code has judged the others): n10.');
     expect(await open()).toEqual([['n10', 'none']]);
     expect(await open()).toEqual([]);
   },
@@ -136,3 +138,41 @@ test('missing items come from the model but only as the brief has them; missing 
   },
   sampleBrief({ items: ['Dim the lights', 'No caffeine'], mustInclude: ['naplinc.com'] }),
 ));
+
+describe('a text with the words of an approved fact is supported by code (vb4 P1.6)', () => {
+  const lead = fact('f3', 'Start with the seams, not the services', 'Start with the seams, not the services.');
+  const months = fact('f4', 'We shared the database for 4 months', 'We shared the database for 4 months and it was fine.');
+  const facts = [F1, F2, lead, months];
+  const same = (t: string, over: Partial<ClaimText> = {}) => sameWordsVerdict(text(t, over), facts);
+
+  test('the same words, without a numbering prefix the design draws itself, or with the first letter\'s case changed', () => {
+    for (const t of [
+      'Start with the seams, not the services', 'Step 1: Start with the seams, not the services', '1. Start with the seams, not the services.',
+      '#1 Start with the seams, not the services', '01 — Start with the seams, not the services', 'start with the seams, not the services',
+      'Tip 2) Start with the seams, not the services', 'Start with the seams, not the services.', '“Start with the seams, not the services”',
+      'We shared the database for 4 months and it was fine.', 'we shared the database for 4 months',
+    ]) expect(same(t), t).toMatchObject({ verdict: 'supported', by: 'code' });
+    expect(same('Start with the seams, not the services')!.reason).toBe('The words of approved fact f3');
+  });
+
+  test('any other change of words, case or number goes to the model', () => {
+    for (const t of ['Start with seams, not services', 'Start With The Seams, Not The Services', 'We shared the database for 6 months', 'Start with the seams', '1.']) expect(same(t), t).toBeNull();
+    // a bare number in front is a stated amount, not list numbering: "8 hours of sleep" says more than "Hours of sleep"
+    const hours = fact('f5', 'Hours of sleep', 'Hours of sleep matter more than you think');
+    for (const t of ['8 hours of sleep', '12 Hours of sleep']) expect(sameWordsVerdict(text(t), [hours]), t).toBeNull();
+    expect(sameWordsVerdict(text('Step 8 Hours of sleep'), [hours])).toMatchObject({ verdict: 'supported' });
+    // a fact the user did not approve backs nothing; a block's data is held to the number rules
+    expect(sameWordsVerdict(text('Start with the seams, not the services'), [{ ...lead, approved: false }])).toBeNull();
+    expect(same('Start with the seams, not the services', { block: true })).toBeNull();
+  });
+
+  test('in a full check the model is not asked about such a text, though it has a number and no fact mark', () => withClaims(
+    twoTexts('Step 2: we shared the database for 4 months', 'One password guards nothing'), [llm([['n10', 'framing']])],
+    async (env, check) => {
+      await env.rt.store.writeProjectFile(env.projectId, 'source/facts.json', JSON.stringify({ facts, dropped: [], conflicts: [] }));
+      const { report } = await check();
+      expect(report.texts.map((t) => [t.partId, t.verdict, t.by])).toEqual([['n2', 'supported', 'code'], ['n10', 'framing', 'model']]);
+      expect(String(env.fake.calls[0]!.at(-1)!.content)).toContain('Return a verdict for these parts only (code has judged the others): n10.');
+    },
+  ));
+});

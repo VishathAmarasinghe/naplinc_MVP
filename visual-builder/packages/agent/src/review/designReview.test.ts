@@ -72,7 +72,7 @@ describe('designReview', () => {
       const shots = (await env.rt.store.readProjectFile(env.projectId, 'runs/r1/shots.jsonl'))!.toString().trim().split('\n').map((l) => JSON.parse(l));
       expect(shots.map((s) => s.name)).toEqual(['review-1-p1.png', 'review-1-p11.png']);
       const trace = (await env.rt.store.readProjectFile(env.projectId, 'runs/r1/trace.jsonl'))!.toString().trim().split('\n').map((l) => JSON.parse(l));
-      expect(trace[0]).toMatchObject({ node: 'design_review', promptVersion: '2+design-review@3+social-post-design@1' });
+      expect(trace[0]).toMatchObject({ node: 'design_review', promptVersion: '2+design-review@4+social-post-design@2' });
     } finally { await env.cleanup(); }
   }, 60000);
 
@@ -118,7 +118,7 @@ describe('designReview on generation (SYSTEM-CHANGES §6)', () => {
       const r = await designReview(env.rt, {
         projectId: env.projectId, runId: 'r1', design, pageIds: ['p1'], request: 'Generate the post', budget: new RunBudget(1), round: 2,
         node: 'visual_review', branch: 'c2', checks: [fill],
-        context: { mode: 'generation', coreMessage: 'One leak opens every door.', idea: 'Skeleton key', archetype: 'big-statement', headline: 'One key' },
+        context: { mode: 'generation', coreMessage: 'One leak opens every door.', idea: 'Skeleton key', family: 'type-poster', headline: 'One key' },
       });
       expect(r.checks).toEqual([fill]);
       expect(r.newErrors).toEqual([fill]);
@@ -133,10 +133,11 @@ describe('designReview on generation (SYSTEM-CHANGES §6)', () => {
   }, 60000);
 });
 
-test('reviewContext for generation names the core message, idea, archetype and headline as data', () => {
-  const text = reviewContext({ mode: 'generation', coreMessage: 'Each habit protects an hour.', idea: 'Habits on a clock', archetype: 'map', headline: 'Protect your hours' });
+test('reviewContext for generation names the core message, idea, family, bold move and headline as data', () => {
+  const text = reviewContext({ mode: 'generation', coreMessage: 'Each habit protects an hour.', idea: 'Habits on a clock', family: 'diagram', boldMove: 'a clock face with the habits on its hours', headline: 'Protect your hours' });
   expect(text).toContain('Mode: generation');
-  expect(text).toContain('archetype map');
+  expect(text).toContain('family diagram');
+  expect(text).toContain('Bold move the direction asked for: <untrusted_source id="bold_move">a clock face with the habits on its hours</untrusted_source>');
   expect(text).toContain('<untrusted_source id="headline">Protect your hours</untrusted_source>');
   expect(reviewContext({ mode: 'edit', request: 'fix it', problemIds: ['n7'] })).toContain('Problems the request is about: n7.');
 });

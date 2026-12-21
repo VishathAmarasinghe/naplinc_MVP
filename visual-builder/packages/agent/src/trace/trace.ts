@@ -3,6 +3,8 @@ import type { Storage } from '@vb/store';
 export type TraceEntry = {
   at: string; node: string; branch?: string; promptVersion: string; model: string; system: string; user: string; output: unknown;
   inputTokens: number; cachedInputTokens: number; outputTokens: number; usd: number; ms: number; error?: string; attempt: number;
+  /** The attempt failed because it ran out of time (vb4 P1.3). */
+  timeout?: true;
 };
 
 export interface TraceSink { write(projectId: string, runId: string, entry: TraceEntry): Promise<void> }

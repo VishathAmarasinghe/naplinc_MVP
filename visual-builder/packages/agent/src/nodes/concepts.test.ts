@@ -60,8 +60,8 @@ test('three more continues ids at c4 and passes excludeIdeas', async () => {
     const more = await conceptsNode(env.rt, { ...s, concepts: first.concepts!, excludeIdeas: first.concepts!.map((c) => c.idea) });
     expect(more.concepts!.map((c) => c.id)).toEqual(['c1', 'c2', 'c3', 'c4', 'c5', 'c6']);
     const user = String(env.fake.calls[1]![1]!.content);
-    for (const c of first.concepts!) expect(user).toContain(`${c.idea} (strategy ${c.strategy}, archetype ${c.archetype})`);
-    expect(user).toContain('at least two of the three concepts need an archetype that is not in this list');
+    for (const c of first.concepts!) expect(user).toContain(`${c.idea} (strategy ${c.strategy}, family ${c.direction!.family})`);
+    expect(user).toContain('at least two of the new concepts need a family that is not in this list');
   } finally { await env.cleanup(); }
 });
 
@@ -96,7 +96,6 @@ test('facts, must-include wording and library text reach the model only inside u
 
 test('a block over its limits costs one repair call that names the limit; a second miss is drawn freely instead', async () => {
   const llm = conceptsLlm();
-  for (const c of llm.concepts) c.itemTreatment = 'icon and one line';
   llm.concepts[0]!.approach = 'block';
   llm.concepts[0]!.block = 'timeline';
   const env = await testEnv({ responses: [llm, llm] });
@@ -106,5 +105,47 @@ test('a block over its limits costs one repair call that names the limit; a seco
     expect(env.fake.calls).toHaveLength(2);
     expect(String(env.fake.calls[1]![1]!.content)).toContain('c1: timeline holds at most 6 items; the brief has 7');
     expect(out.concepts![0]).toMatchObject({ id: 'c1', approach: 'free' });
+  } finally { await env.cleanup(); }
+});
+
+test('concepts that share a family get one repair call naming the rule (vb4 P2.1)', async () => {
+  const twins = conceptsLlm();
+  twins.concepts[1]!.direction.family = 'type-poster';
+  const env = await testEnv({ responses: [twins, conceptsLlm()] });
+  try {
+    const out = await conceptsNode(env.rt, baseState(env.projectId, { brief: sampleBrief() }));
+    expect(env.fake.calls).toHaveLength(2);
+    expect(String(env.fake.calls[1]![1]!.content)).toContain('families must differ (c1 and c2 are both type-poster)');
+    expect(out.concepts!.map((c) => c.direction?.family)).toEqual(['type-poster', 'hero-number', 'split']);
+  } finally { await env.cleanup(); }
+});
+
+test('the v4 prompt lists the families, the brand themes with their background, the avoid-list and whether images exist', async () => {
+  const env = await testEnv({ responses: [conceptsLlm()] });
+  try {
+    await conceptsNode(env.rt, baseState(env.projectId, { brief: sampleBrief() }));
+    const system = String(env.fake.calls[0]![0]!.content);
+    expect(system).toContain('you write 3 concepts');
+    expect(system).toContain('hero-number (One huge number carries the page');
+    expect(system).toContain('night (background #14122B)');
+    expect(system).toContain('accent (background #FFC94A)');
+    expect(system).toContain('- A near-black background with one bright accent colour');
+    expect(system).toContain('or `image` (a generated picture). No image generation in this run, so no concept uses it.');
+    expect(system).not.toMatch(/\{\{\s*\w+\s*\}\}/);
+  } finally { await env.cleanup(); }
+});
+
+test('the direction is saved with the concept, its wireframe clipped to 14 lines of 40 characters', async () => {
+  const llm = conceptsLlm();
+  llm.concepts[0]!.direction.wireframe = Array.from({ length: 20 }, (_, i) => `${i}`.padEnd(60, 'x')).join('\n');
+  const env = await testEnv({ responses: [llm] });
+  try {
+    const out = await conceptsNode(env.rt, baseState(env.projectId, { brief: sampleBrief() }));
+    const lines = out.concepts![0]!.direction!.wireframe.split('\n');
+    expect(lines).toHaveLength(14);
+    expect(Math.max(...lines.map((l) => l.length))).toBe(40);
+    const saved = JSON.parse((await env.rt.store.readProjectFile(env.projectId, 'concepts/c2/concept.json'))!.toString('utf8'));
+    expect(saved.direction).toMatchObject({ family: 'hero-number', theme: 'light', material: 'type' });
+    expect(saved.archetype).toBeUndefined();
   } finally { await env.cleanup(); }
 });

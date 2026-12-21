@@ -1,11 +1,15 @@
 import type { BaseMessage } from '@langchain/core/messages';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { themeTokens, type DesignDraft, type ElementNode } from '@vb/schema';
 import { fakeMeasurer } from '../../test/fakeMeasurer.ts';
 import { baseState, branchOf, designLlm, PAGE_HTML, sampleBrief, sampleConcept, sampleFacts } from '../../test/graphState.ts';
 import { testEnv } from '../../test/helpers.ts';
 import type { GraphState } from '../graph/types.ts';
 import { buildCarouselNode } from './buildCarousel.ts';
+
+// Whole runs with several branches (vb4 P2.6 adds a self-critique step per branch): ~1–2 s alone, but over 5 s when the
+// full suite runs on a loaded machine.
+vi.setConfig({ testTimeout: 20_000 });
 
 const PLAN = [
   { role: 'cover' as const, message: 'One key opens every door' },
@@ -75,6 +79,10 @@ test('page 3+ prompts include cover and page 2 html', async () => {
       expect(byPage.get(n)).toContain('Page 2 body');
       expect(byPage.get(n)).toContain(PLAN[n - 1]!.message);
       expect(byPage.get(n)).toContain('<untrusted_source');
+      // Each page knows what the others say, so it can leave that out.
+      expect(byPage.get(n)).toContain(`The other pages say this, so leave it off this page:\n- page 1: ${PLAN[0]!.message}`);
+      expect(byPage.get(n)).not.toContain(`- page ${n}: `);
+      expect(byPage.get(n)).not.toContain('every one appears on the page');
     }
     expect(env.fake.calls[0]![0]!.content).toContain('one page of a carousel');
   } finally { await env.cleanup(); }

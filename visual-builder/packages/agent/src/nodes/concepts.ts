@@ -1,11 +1,15 @@
 import { blockLimitsForPrompt } from '@vb/blocks';
 import { libraryPayload } from '@vb/library';
-import { ARCHETYPES, ConceptsLlmSchema, type Archetype, type Concept, type ConceptsLlm, type CostEntry, untrusted } from '@vb/schema';
+import {
+  COMPOSITION_FAMILIES, COMPOSITION_FAMILY_NOTES, CONCEPT_COUNT, ConceptsLlmSchema, WIREFRAME_MAX_COLS, WIREFRAME_MAX_LINES,
+  type BrandKit, type CompositionFamily, type Concept, type ConceptsLlm, type CostEntry, untrusted,
+} from '@vb/schema';
 import type { GraphState, NodeCtx } from '../graph/types.ts';
 import { assertFilled, platformFor } from '../prompts/vars.ts';
 import type { Runtime } from '../runtime.ts';
+import { avoidList } from '../skills/fill.ts';
 import { fileTraceSink } from '../trace/trace.ts';
-import { conceptsDiffer, settleConcepts, type ConceptRules } from './conceptsDiffer.ts';
+import { conceptsDiffer, familyOf, settleConcepts, type ConceptRules } from './conceptsDiffer.ts';
 
 type Cliches = Record<string, string[]>;
 
@@ -26,11 +30,23 @@ export function factsForPrompt(s: GraphState): string {
 }
 
 /** The brief's exact wording from the input, as data. */
-export const mustIncludeForPrompt = (mustInclude: string[]): string =>
-  mustInclude.length ? `Must include (exact wording from the input):\n${untrusted(mustInclude.map((m) => `- ${m}`).join('\n'), 'must_include')}` : '';
+export const mustIncludeForPrompt = (mustInclude: string[], carousel = false): string =>
+  mustInclude.length ? `Must include (exact wording from the input${carousel ? '; each term goes on the one page whose message it belongs to' : ''}):\n${untrusted(mustInclude.map((m) => `- ${m}`).join('\n'), 'must_include')}` : '';
 
 /** Library descriptions (ideas, tags, layout roles) are written from outside designs: data. */
 export const libraryForPrompt = (text: string): string => untrusted(text, 'library');
+
+/** `{{families}}`: every composition family with its one-line description. */
+export const familiesForPrompt = (): string => COMPOSITION_FAMILIES.map((f) => `${f} (${COMPOSITION_FAMILY_NOTES[f]})`).join('; ');
+/** `{{themes}}`: the brand's theme names, each with its background colour. */
+export const themesForPrompt = (brand: BrandKit): string => Object.entries(brand.themes).map(([name, t]) => `${name} (background ${t.bg ?? '?'})`).join(', ');
+/** `{{imageAvailable}}`: image generation arrives in vb4 P3.3; until then no run can make images. */
+export const IMAGE_AVAILABLE = false;
+export const imageAvailableLine = (available: boolean): string => (available ? 'Image generation is available in this run.' : 'No image generation in this run, so no concept uses it.');
+
+/** A wireframe within the size the prompt asks for (14 lines of 40 characters); longer lines and extra lines are clipped. */
+export const clipWireframe = (w: string): string =>
+  w.replace(/\r/g, '').split('\n').slice(0, WIREFRAME_MAX_LINES).map((l) => l.trimEnd().slice(0, WIREFRAME_MAX_COLS)).join('\n');
 
 const nextNumber = (concepts: Concept[]) => concepts.reduce((n, c) => Math.max(n, Number(c.id.replace(/^c/, '')) || 0), 0) + 1;
 
@@ -44,18 +60,21 @@ function toConcepts(data: ConceptsLlm, s: GraphState): Concept[] {
     let pages = carousel && c.pages ? c.pages : undefined;
     if (pages && wanted && pages.length > wanted) pages = [...pages.slice(0, wanted - 1), pages[pages.length - 1]!];
     return {
-      id: `c${first + i}`, strategy: c.strategy, archetype: c.archetype, idea: c.idea, headline: c.headline.trim(),
-      structure: c.structure.map((z) => ({ zone: z.zone, share: Math.min(1, Math.max(0, z.share)), holds: z.holds })),
-      itemTreatment: c.itemTreatment?.trim() || null, visual: c.visual, approach: block ? 'block' : 'free', ...(block ? { block } : {}),
+      id: `c${first + i}`, strategy: c.strategy, idea: c.idea, headline: c.headline.trim(),
+      direction: {
+        ...c.direction, theme: c.direction.theme.trim(), wireframe: clipWireframe(c.direction.wireframe),
+        imageBrief: c.direction.material === 'image' ? c.direction.imageBrief?.trim() || null : null,
+      },
+      approach: block ? 'block' : 'free', ...(block ? { block } : {}),
       borrows: c.borrows.filter((b) => known.has(b.itemId)), newIdea: c.newIdea, ...(pages ? { pages } : {}),
     } satisfies Concept;
   });
 }
 
-/** Archetypes this run can use: numbers need an approved fact with one, and generation has no uploaded photo. */
-function usableArchetypes(s: GraphState): Archetype[] {
+/** Families this run can use: a hero number needs an approved fact with one, and image-led needs image generation. */
+function usableFamilies(s: GraphState): CompositionFamily[] {
   const numbers = s.facts.some((f) => f.approved && f.numbers.length > 0);
-  return ARCHETYPES.filter((a) => a !== 'photo-led' && (numbers || (a !== 'big-number' && a !== 'chart')));
+  return COMPOSITION_FAMILIES.filter((f) => f !== 'other' && (IMAGE_AVAILABLE || f !== 'image-led') && (numbers || f !== 'hero-number'));
 }
 
 function planProblem(concepts: Concept[], s: GraphState): string | null {
@@ -65,16 +84,21 @@ function planProblem(concepts: Concept[], s: GraphState): string | null {
   return bad.length ? `each carousel page plan needs exactly ${n} pages starting with the cover (${bad.map((c) => c.id).join(', ')} did not)` : null;
 }
 
-/** Three different concepts (ids continue from earlier ones); checked by code, regenerated once. Writes concepts/c<n>/concept.json. */
+/** CONCEPT_COUNT different concepts with art directions (ids continue from earlier ones); checked by code, regenerated once. Writes concepts/c<n>/concept.json. */
 export async function conceptsNode(rt: Runtime, s: GraphState, ctx: NodeCtx = {}): Promise<Partial<GraphState>> {
   const prompt = rt.prompts.load('concepts');
   const brief = s.brief!;
-  const system = assertFilled(rt.prompts.fill(prompt.text, { platform: platformFor(rt, brief.platform).name, blockLimits: blockLimitsForPrompt() }), 'concepts prompt');
+  const system = assertFilled(rt.prompts.fill(prompt.text, {
+    platform: platformFor(rt, brief.platform).name, blockLimits: blockLimitsForPrompt(), conceptCount: String(CONCEPT_COUNT),
+    families: familiesForPrompt(), themes: themesForPrompt(rt.brand), imageAvailable: imageAvailableLine(IMAGE_AVAILABLE), avoidList: avoidList(rt),
+  }), 'concepts prompt');
   const lib = s.library && s.references !== 'off' ? await libraryPayload(s.library, libraryReader(rt)) : { text: '', images: [] };
   const avoid = await cliches(rt, brief.topicTags);
-  // "Three more": the concepts already shown, whose ideas, strategies and archetypes the new ones must leave.
+  // "Three more": the concepts already shown, whose ideas, strategies and families the new ones must leave.
   const earlier = s.concepts.filter((c) => s.excludeIdeas.includes(c.idea));
-  const rules: ConceptRules = { brief, format: s.input.format, earlier, usable: usableArchetypes(s) };
+  const rules: ConceptRules = {
+    brief, format: s.input.format, earlier, usable: usableFamilies(s), themes: Object.keys(rt.brand.themes), defaultTheme: rt.brand.defaultTheme, imageAvailable: IMAGE_AVAILABLE,
+  };
   const user = [
     `Format: ${s.input.format}${s.input.format === 'carousel' ? `, ${brief.pages ?? 5} pages` : ''}.`,
     `Brief: audience ${brief.audience}. Core message: "${brief.coreMessage}". Angle: ${brief.angle}. Tone: ${brief.tone}.`,
@@ -89,8 +113,8 @@ export async function conceptsNode(rt: Runtime, s: GraphState, ctx: NodeCtx = {}
     lib.text ? `Library items to study:\n${libraryForPrompt(lib.text)}` : 'No library items this time (borrows stays empty).',
     earlier.length ? [
       'Already shown to the user; do not repeat or resemble these ideas:',
-      ...earlier.map((c) => `- ${c.idea} (strategy ${c.strategy}, archetype ${c.archetype})`),
-      'Use other archetypes and strategies: at least two of the three concepts need an archetype that is not in this list.',
+      ...earlier.map((c) => `- ${c.idea} (strategy ${c.strategy}, family ${familyOf(c) ?? 'unknown'})`),
+      'Use other families and strategies: at least two of the new concepts need a family that is not in this list.',
     ].join('\n') : '',
   ].filter(Boolean).join('\n\n');
   const call = { runId: s.runId, projectId: s.projectId, node: 'concepts', promptVersion: prompt.version, budget: ctx.budget };
@@ -115,7 +139,7 @@ export async function conceptsNode(rt: Runtime, s: GraphState, ctx: NodeCtx = {}
   const problem = await problemOf(concepts);
   if (problem) {
     await logProblem(problem, 1);
-    concepts = await ask(`${user}\n\nYour previous concepts were rejected: ${problem}. Write three new concepts that fix this.`);
+    concepts = await ask(`${user}\n\nYour previous concepts were rejected: ${problem}. Write new concepts that fix this.`);
     const again = await problemOf(concepts);
     if (again) {
       await logProblem(`${again} (accepted after one retry)`, 2);

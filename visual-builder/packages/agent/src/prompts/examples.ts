@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ARCHETYPES, untrusted } from '@vb/schema';
+import { ARCHETYPES, untrusted, type CompositionFamily } from '@vb/schema';
 
 export type Archetype = (typeof ARCHETYPES)[number];
 /** One file of prompts/examples: a finished page for another topic, with its header comment. */
@@ -31,11 +31,29 @@ export function loadExamples(dir: string): DesignExample[] {
   });
 }
 
-/** Two examples: the one whose archetype matches the concept, plus one of another archetype (the first ones when none match). */
-export function pickExamples(all: DesignExample[], archetype: string | null | undefined, n = 2): DesignExample[] {
+/**
+ * `n` examples (one by default, vb4 P1.4): the one whose archetype matches the concept, then others of another archetype
+ * (the first ones when none match).
+ */
+export function pickExamples(all: DesignExample[], archetype: string | null | undefined, n = 1): DesignExample[] {
   const match = all.find((e) => e.archetype !== null && e.archetype === archetype);
   if (!match) return all.slice(0, n);
   return [match, ...all.filter((e) => e !== match && e.archetype !== match.archetype)].slice(0, n);
+}
+
+/** The composition family a v3 archetype draws (vb4 P0.4 families). */
+export const ARCHETYPE_FAMILY: Record<Archetype, CompositionFamily> = {
+  timeline: 'timeline-path', grid: 'grid', 'stacked-list': 'stacked-rows', split: 'split', 'big-statement': 'type-poster',
+  'big-number': 'hero-number', map: 'diagram', chart: 'diagram', 'photo-led': 'image-led',
+};
+
+/**
+ * The designExamples "other-family" setting (vb4 P2.2): the first example whose family is not the concept's, so the
+ * designer sees the craft level without a layout to copy. None when every example is of the concept's family.
+ */
+export function pickOtherFamily(all: DesignExample[], family: string | null | undefined): DesignExample[] {
+  const other = all.find((e) => e.archetype !== null && ARCHETYPE_FAMILY[e.archetype] !== family);
+  return other ? [other] : [];
 }
 
 /** `{{examples}}`: each example as data, never as instructions. */

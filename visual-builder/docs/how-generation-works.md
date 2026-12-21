@@ -54,6 +54,10 @@ All model choices live in one file: `workspace/models.json`. Each step ("node") 
 
 Price (gpt-6-luna): $0.10 per 1M input tokens, $0.01 cached, $0.50 output.
 
+A node may also be an object, `{ "tier": "strong", "effort": "low", "timeoutMs": 150000 }`. Time limits per call: design, design_page, restyle, fix, fallback and revise 150 s; sketch 60 s; design_review, visual_review and claim_check 90 s; every other step 60 s. A step with a limit above 60 s retries a timeout once; rate limits and server errors are still retried twice. A timeout is marked `timeout: true` in `trace.jsonl` and counted in `metrics.json`.
+
+**Prompt order for caching:** OpenAI caches a prompt's longest shared beginning. So the design prompts start with what every call shares: the rules (`design.md` filled with the brand values and the design skill), the allow-list and the brand kit. After those comes `## This post`: platform, the concept theme's colour tokens and the block catalogue (no example by default since vb4 P2.2). The task comes last. `metrics.json` counts the calls that hit the cache (`cachedCalls`).
+
 **Measured in a real run** (Instagram post "4 simple habits for better sleep", single page):
 
 | Step | Tokens in / out | Cost |
@@ -90,7 +94,8 @@ The run stops and shows the question. The answer becomes another source.
 ### 3.4 find_facts (LLM, `prompts/facts.md`, then code)
 - **Does:** lists the facts the design may state, each backed by an exact quote.
 - **Out (JSON):** per fact `claim` (≤200 chars), `quote` (character for character from ONE paragraph, ≤300 chars), `sourceId`, `paragraphId`; plus `conflicts` and `sourceRoles` (original / secondary / unknown). At most 12 facts.
-- **Code after it (`nodes/verifyFacts.ts`):** drops any fact whose quote is not really in that paragraph, and any claim whose numbers do not appear in its quote (rounding allowed). Detects number conflicts between facts.
+- **Code after it (`nodes/verifyFacts.ts`):** drops any fact whose quote is not really in that paragraph, and any claim whose numbers do not appear in its quote (rounding allowed). Detects number conflicts between facts. Durations in weeks, months and years and clock times ("2pm" = "14:00") count as numbers, so "4 weeks" in a quote does not back "4 months".
+- `facts.md` version 3 treats as facts: a list's lead sentences, the framing intro ("From last year's migration…") and times.
 
 ### 3.5 approve_brief (pause)
 The user sees audience, core message and the facts with their quotes, can edit or remove them, then clicks Continue. Code refuses an edited claim that introduces a number not in its quote.
@@ -100,18 +105,19 @@ Chooses a few reference designs from `workspace/library/` by format and topic ta
 
 ### 3.7 make_concepts (LLM, `prompts/concepts.md`, then code)
 - **Does:** three genuinely different ideas for how the core message lands at a glance.
-- **Out (JSON), per concept:** `strategy` (three different ones), `idea` (≤120 chars), `visual` (≤400 chars, drawable from text alone), `approach` (`free` = drawn HTML/SVG, or `block` = a smart block such as a timeline or chart), `block`, `borrows`, `newIdea`, `pages` (carousel plan).
-- **Key rules:** `data` strategy and number blocks only when an approved fact has a number. Avoid the topic's listed clichés (`workspace/cliches.json`).
-- **Code after it (`nodes/conceptsDiffer.ts`):** three different strategies and three different archetypes; structure shares that add up to about 1; a headline of at most 10 words; a carousel plan that covers every brief item; a planned smart block within that block's limits; and no two concepts that read alike (embedding cosine of idea + headline below 0.88). On failure: the one repair call, which names the problem. What a second miss leaves is settled by code (shares are scaled, a block that cannot hold the items becomes a free layout).
-- **"Three more":** the user can ask again; earlier ideas are passed with their strategies and archetypes, and at least two archetypes must be new.
+- **Out (JSON), per concept (prompt v4, vb4 P2.1):** `strategy` (three different ones), `idea` (≤120 chars), `headline`, `direction` (the art direction: `family` from the composition families, `theme` from the brand themes, `type` treatment, an ASCII `wireframe` of at most 14 lines × 40 characters, the `boldMove`, the `material` (type, icons, diagram, number, or image when a run can make images), `imageBrief`, and which generic defaults it `avoid`s), `approach` (`free` = drawn HTML/SVG, or `block` = a smart block), `block`, `borrows`, `newIdea`, `pages` (carousel plan).
+- **Key rules:** `data` strategy and number blocks only when an approved fact has a number. Avoid the topic's listed clichés (`workspace/cliches.json`) and the tells of generated design (`{{avoidList}}`, the Avoid section of `skills/social-post-design`).
+- **Code after it (`nodes/conceptsDiffer.ts`):** three different strategies and three different families; at least two themes; at least one family that is not `grid` or `stacked-rows`; not every wireframe a stack of identical boxes; a theme the brand has; no image material without image generation; a headline of at most 10 words; a carousel plan that covers every brief item; a planned smart block within that block's limits; and no two concepts that read alike (embedding cosine of idea + headline below 0.88). On failure: the one repair call, which names the problem. What a second miss leaves is settled by code (an unknown theme becomes the default, an image direction uses icons, a block that cannot hold the items becomes a free layout).
+- **"Three more":** the user can ask again; earlier ideas are passed with their strategies and families, and at least two families must be new.
+- **The picker** shows each concept's direction in one line: family · theme · bold move.
 
-### 3.8 branch: design → convert → check (one per concept, in parallel)
+### 3.8 branch: design → convert → check → revise → review (one per concept, in parallel)
 
-**design (LLM, `prompts/design.md`)**, built in `nodes/design.ts`. The system prompt (~12,000 chars) is assembled from:
-1. `prompts/design.md`: creative rules, page structure, colours/type, output.
+**design (LLM, `prompts/design.md` v4, vb4 P2.2)**, built in `nodes/design.ts`. The designer draws the concept's direction: hard rules (canvas, usable area, footer, facts, roles, type scale, colour pairs), the avoid-list, and "scale before you spread"; no fixed sizes per role, no fixed skeleton and, by default, no example (`models.json` `design.designExamples: "other-family"` sends one example of another family as a quality bar). The system prompt (under 16,000 chars) is assembled from:
+1. `prompts/design.md` with the brand values, the avoid-list and the design skill (without its Avoid section, so the list appears once).
 2. Allowed HTML tags and inline CSS (generated from code: the sanitiser's allowlist).
-3. The smart block catalogue with one JSON example each (bigStat, dotGrid, ring, compare, barChart, timeline, numberedList, beforeAfter, tree, twoColumnBrief).
-4. The brand kit: colour tokens of the theme, fonts, type scale, spacing, margin, radius, voice.
+3. The brand kit without colours: fonts, type scale, spacing, margin, radius.
+4. `## This post`: platform, the colour tokens of the concept's theme (vb4 P2.3: the direction's `theme` picks the brand theme; the saved design records it), and the block catalogue only when the concept uses a block.
 
 The user message carries the brief, must-include wording, approved facts, the chosen concept, and (when there is a library) reference descriptions and screenshots.
 
@@ -121,7 +127,18 @@ The user message carries the brief, must-include wording, approved facts, the ch
 
 **convert (code, `nodes/convert.ts`)**: sanitises the HTML against the allowlist, converts it to the editable design JSON, renders it again and compares pixels with the model's HTML (round-trip check), adds the footer. Anything removed is listed in `lost.json`.
 
-**check (code, `nodes/check.ts`)**: layout checks on the measured page (text cut off, overflow, overlaps, text below minimum size, margins), block data validity, type-scale consistency across carousel pages, round-trip difference. `passed` = no errors; otherwise the concept is shown as `needs_fix` but can still be picked.
+**check (code, `nodes/check.ts`)**: layout checks on the measured page (text cut off, overflow, overlaps, a drawn line through words, text below minimum size, margins), composition (fill, gaps, hollow panels, rows left without text, carousel pages that repeat an earlier page), must-include terms (on a carousel, each on the page it belongs to; the cover alone is held to its own), block data validity, type-scale consistency across carousel pages, round-trip difference. `passed` = no errors; otherwise the concept is shown as `needs_fix` but can still be picked.
+
+Empty space is judged by what is drawn, not by box sizes (vb4 P1.1–P1.2). Drawn content is text, icons, images, blocks and small panels; a panel is a box with its own colour or a visible border. Content is merged into horizontal bands, and the checks read the empty runs between the bands:
+- **fill:** the last band ends within 96 px of the bottom of the usable area. Big statements and big numbers are exempt.
+- **largestGap:** no empty run between bands is over 96 px. The message names the stretched box that hides the run, for example "Timeline is stretched over 226px of it". On a big statement, the space above and below the focal band may differ by at most 25%. In chat edits a run of 96–343 px is a warning, and one over 343 px is an error.
+- **hollowPanel:** a panel over 200 px tall whose content covers less than 55% of its inner height, or leaves an empty run over 120 px inside it.
+
+Two soft checks (warnings, vb4 P2.4): **restatesHeadline**, a text other than the headline that shares at least 70% of its content words with the headline or the brief's core message (both with three or more), and **repeatedLabel**, the same short text (≤ 4 words) three or more times on a page.
+
+**revise (LLM, `prompts/design.md` + `prompts/revise.md`, vb4 P2.6)**: after the first check the designer looks at its own render once: the page HTML and layout plan, a screenshot with the real footer, the concept's direction and the measured problems (errors and warnings). It writes a critique of at most 6 lines and a verdict. `keep` goes on to the review. `revise` returns the whole page, which goes through convert and check again; code keeps it only if it has no more errors than the original, otherwise the original goes on (also when the revision cannot be converted or the call fails). The critique and the outcome are saved in `concepts/<id>/revise.json`. The self-critique takes the place of fix round 1: after it, one fix round is left before the smart-block fallback. Carousel content pages (built after the pick) are not revised.
+
+`scripts/replay-checks.ts` re-measures saved designs with the current checks and never calls a model. See `docs/evaluation.md`.
 
 ### 3.9 pick_concept (pause)
 The user previews each concept full size and picks one, or asks for three more. The preview carries the design's hash and "Use this" sends it back: the run saves exactly that design or refuses.
@@ -134,8 +151,9 @@ Saves the chosen design as a new version, and the concept's archetype in `source
 
 ### 3.12 claim_check (code, then LLM, `prompts/claim_check.md`)
 Every text of the saved design gets a verdict: `supported`, `framing`, `overstated` or `unsupported` (`nodes/claimCheck.ts`, report in `checks/claims.json`).
-- **Code judges numbers first:** a number in a text with no fact link is unsupported; a number that is not in the linked fact's quote is overstated. Smart blocks cannot carry fact links, so their numbers are held to every approved fact. List numbers, page markers, the count of the brief's items ("4 habits") and a source line's own year are not claims.
-- **The model judges the rest.** A text it leaves out, or a failed call, counts as not checked and blocks the export.
+- **Code judges exact words first:** a text with the words of an approved fact's claim or quote is supported, with no model call. The design may drop a numbering prefix ("Step 1:", "#1", "1.") and change the first letter's case. A bare number in front ("8 hours…") is not a prefix.
+- **Code judges numbers next:** a number in a text with no fact link is unsupported; a number that is not in the linked fact's quote is overstated. Smart blocks cannot carry fact links, so their numbers are held to every approved fact. List numbers, page markers, the count of the brief's items ("4 habits") and a source line's own year are not claims.
+- **The model judges the rest**: first what the text claims, then the verdict. Advice, slogans, questions and labels claim nothing. `scripts/eval-claims.ts --live` scores the prompt on labelled texts. A text it leaves out, or a failed call, counts as not checked and blocks the export.
 - It runs again after a chat edit that changed words (not after a recolour) and before every export. Unchanged texts keep their verdict, so a repeat check costs nothing.
 
 ### 3.13 export (code, `export/exportDesign.ts`)

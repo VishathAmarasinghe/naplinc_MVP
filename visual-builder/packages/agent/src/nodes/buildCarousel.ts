@@ -42,7 +42,7 @@ async function buildOne(rt: Runtime, s: GraphState, b: BranchState, ctx: NodeCtx
     let last: unknown;
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
-        const r = await designPage(rt, s, b, { n, total, plan: p, examples }, ctx);
+        const r = await designPage(rt, s, b, { n, total, plan: p, examples, others: plan.map((x, i) => ({ n: i + 1, message: x.message })).filter((x) => x.n !== n) }, ctx);
         costs.push(r.cost);
         r.usedFactIds.forEach((id) => used.add(id));
         emit({ type: 'step_done', node: 'design_page', branch: b.conceptId, label: `Page ${n}`, ms: Date.now() - t0, usd: r.cost.usd });

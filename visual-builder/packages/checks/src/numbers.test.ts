@@ -35,3 +35,33 @@ test('sameNumber: rounding, tolerance and unit normalisation', () => {
   expect(sameNumber(p('4.2'), p('4.25'))).toBe(false);
   expect(sameNumber(p('4'), p('4.4'))).toBe(true);
 });
+
+test('parseNumbers: clock times are one number, minutes after midnight, however they are written (vb4 P1.5)', () => {
+  expect(parseNumbers('Friday at 5pm')).toEqual([{ raw: '5pm', value: 1020, unit: 'clock' }]);
+  expect(parseNumbers('standup at 9:30 a.m., review at 14:00, retro at 2 PM')).toEqual([
+    { raw: '9:30 a.m.', value: 570, unit: 'clock' }, { raw: '14:00', value: 840, unit: 'clock' }, { raw: '2 PM', value: 840, unit: 'clock' }]);
+  expect(parseNumbers('12am and 12pm')).toEqual([{ raw: '12am', value: 0, unit: 'clock' }, { raw: '12pm', value: 720, unit: 'clock' }]);
+  // not times: a ratio-like score, a version, words that start with am/pm
+  expect(parseNumbers('2 amazing teams')).toEqual([{ raw: '2', value: 2 }]);
+  expect(parseNumbers('v1.2 ships')).toEqual([]);
+});
+
+test('parseNumbers: weeks, months and years are durations (vb4 P1.5)', () => {
+  expect(parseNumbers('4 months, 2 weeks, 3 years, 1 wk, 6 mo, 2 yrs')).toEqual([
+    { raw: '4 months', value: 4, unit: 'mo' }, { raw: '2 weeks', value: 2, unit: 'wk' }, { raw: '3 years', value: 3, unit: 'yr' },
+    { raw: '1 wk', value: 1, unit: 'wk' }, { raw: '6 mo', value: 6, unit: 'mo' }, { raw: '2 yrs', value: 2, unit: 'yr' }]);
+  expect(parseNumbers('5 moments')).toEqual([{ raw: '5', value: 5 }]);
+});
+
+test('sameNumber: clock times match across 12- and 24-hour forms; durations do not match a bare number or another span', () => {
+  expect(sameNumber(p('2pm'), p('14:00'))).toBe(true);
+  expect(sameNumber(p('14:00'), p('2 p.m.'))).toBe(true);
+  expect(sameNumber(p('3pm'), p('14:00'))).toBe(false);
+  expect(sameNumber(p('2:05pm'), p('2pm'))).toBe(false);
+  expect(sameNumber(p('2pm'), p('2'))).toBe(false);
+  expect(sameNumber(p('4 months'), p('4 weeks'))).toBe(false);
+  expect(sameNumber(p('4 months'), p('4'))).toBe(false);
+  expect(sameNumber(p('12 months'), p('1 year'))).toBe(true);
+  expect(sameNumber(p('2 weeks'), p('14 days'))).toBe(true);
+  expect(sameNumber(p('1 hour'), p('60 minutes'))).toBe(true);
+});

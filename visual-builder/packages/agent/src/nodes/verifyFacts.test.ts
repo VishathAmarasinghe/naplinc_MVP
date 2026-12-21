@@ -77,3 +77,42 @@ test('paragraph ids written as the prompt label "[p2]" still resolve', () => {
     [src('s1', ['Many people reuse passwords.', 'A password manager removes the need to remember logins.'])]);
   expect(r.facts.map((f) => f.paragraphId)).toEqual(['p2']);
 });
+
+const R1 = src('s1', [
+  '3 lessons from splitting our monolith into microservices last year:',
+  '1. Start with the seams, not the services. We mapped which modules changed together before drawing any boundaries.',
+  '2. One database per service is the goal, not day one. We shared the database for 4 months and it was fine.',
+  '3. Add tracing before you split. Without it, our first incident took 6 hours to find.',
+]);
+
+test('R1: the intro, each lesson\'s lead sentence and its support sentence are kept as facts (vb4 P1.5)', () => {
+  const r = verifyFacts({ ...none, facts: [
+    { claim: "From last year's monolith-to-microservices split", quote: '3 lessons from splitting our monolith into microservices last year', sourceId: 's1', paragraphId: 'p1' },
+    { claim: 'Start with the seams, not the services', quote: 'Start with the seams, not the services.', sourceId: 's1', paragraphId: 'p2' },
+    { claim: 'Map which modules change together before drawing boundaries', quote: 'We mapped which modules changed together before drawing any boundaries.', sourceId: 's1', paragraphId: 'p2' },
+    { claim: 'The shared database was fine for 4 months', quote: 'We shared the database for 4 months and it was fine.', sourceId: 's1', paragraphId: 'p3' },
+    { claim: 'The first incident took 6 hours to find', quote: 'Without it, our first incident took 6 hours to find.', sourceId: 's1', paragraphId: 'p4' },
+  ] }, [R1]);
+  expect(r.dropped).toEqual([]);
+  expect(r.facts.map((f) => f.claim)).toContain('Start with the seams, not the services');
+  expect(r.facts.find((f) => f.claim.includes('4 months'))!.numbers).toEqual([{ raw: '4 months', value: 4, unit: 'mo' }]);
+});
+
+test('times and durations must match their quote: 4 weeks is not 4 months; 2pm is 14:00 (vb4 P1.5)', () => {
+  const r = verifyFacts({ ...none, facts: [
+    { claim: 'The shared database was fine for 4 weeks', quote: 'We shared the database for 4 months and it was fine.', sourceId: 's1', paragraphId: 'p3' },
+    { claim: 'Standup moved to 2pm', quote: 'we moved standup to 14:00', sourceId: 's2', paragraphId: 'p1' },
+    { claim: 'Standup moved to 3pm', quote: 'we moved standup to 14:00', sourceId: 's2', paragraphId: 'p1' },
+  ] }, [R1, src('s2', ['In March we moved standup to 14:00 for the whole team.'])]);
+  expect(r.facts.map((f) => f.claim)).toEqual(['Standup moved to 2pm']);
+  expect(r.dropped.map((d) => d.reason)).toEqual(['number not in the quote', 'number not in the quote']);
+});
+
+test('two sources giving different durations for the same thing conflict', () => {
+  const r = verifyFacts({ ...none, facts: [
+    { claim: 'We shared the database for 4 months', quote: 'We shared the database for 4 months and it was fine.', sourceId: 's1', paragraphId: 'p3' },
+    { claim: 'We shared the database for 6 weeks', quote: 'they shared the database for 6 weeks', sourceId: 's2', paragraphId: 'p1' },
+  ] }, [R1, src('s2', ['In the write-up they shared the database for 6 weeks before splitting it.'])]);
+  expect(r.conflicts).toHaveLength(1);
+  expect(r.facts.filter((f) => !f.approved)).toHaveLength(1);
+});

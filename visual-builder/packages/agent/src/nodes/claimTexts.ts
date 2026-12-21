@@ -14,7 +14,7 @@ const norm = (t: string) => t.replace(/\s+/g, ' ').trim();
 const NOT_WORDS = new Set(['id', 'icon', 'image', 'asset', 'color', 'design', 'palette', 'unit']);
 
 /** The words and numbers a block shows, one piece per field: "38%", "Manual: 12h". */
-function blockPieces(data: unknown, unit = ''): string[] {
+export function blockPieces(data: unknown, unit = ''): string[] {
   if (Array.isArray(data)) return data.flatMap((x) => blockPieces(x, unit));
   if (!data || typeof data !== 'object') return [];
   const o = data as Record<string, unknown>;

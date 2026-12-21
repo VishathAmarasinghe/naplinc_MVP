@@ -53,3 +53,16 @@ test('notes in another language with no numbers: every kept fact carries its exa
     expect(out.dropped).toEqual([{ claim: 'Todos reutilizan contraseñas', reason: 'quote not found in the source' }]);
   } finally { await env.cleanup(); }
 });
+
+test('facts prompt v3: list leads, the framing intro and times are facts (vb4 P1.5)', async () => {
+  const env = await testEnv({ responses: [{ facts: [], conflicts: [], sourceRoles: [] } satisfies FactsLlm] });
+  try {
+    await factsNode(env.rt, baseState(env.projectId, { sources: [notes], brief: sampleBrief() }));
+    const system = String(env.fake.calls[0]![0]!.content);
+    expect(system).toContain("each item's lead sentence is a fact of its own");
+    expect(system).toContain('Never keep only the support sentence and drop the lead.');
+    expect(system).toContain('**Framing intro:**');
+    expect(system).toContain('"14:00"');
+    expect(system).not.toMatch(/\{\{\s*[\w-]+\s*\}\}/);
+  } finally { await env.cleanup(); }
+});

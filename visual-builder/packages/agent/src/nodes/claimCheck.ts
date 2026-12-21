@@ -28,8 +28,8 @@ const LIST_NUMBER = /^(?:step|day|part|tip|no\.?|#)?\s*0?(\d{1,2})[.):]?$/i;
 const LEADING_NUMBER = /^0?(\d{1,2})[.)]\s+(?=\S)/;
 /** "Continue to Step 2", "See page 3": pointing at a step or page of the design itself. */
 const POINTER = /\b(?:steps?|pages?|parts?|slides?|tips?)\s+(\d{1,2})\b/gi;
-/** "2/5": a page marker. */
-const PAGE_MARKER = /^\d{1,2}\s*\/\s*(\d{1,2})$/;
+/** "2/5", also beside other words ("3/6 · Swipe →"): a page marker. */
+const PAGE_MARKER = /(?<![\d/])(\d{1,2})\s*\/\s*(\d{1,2})(?![\d/])/g;
 
 /** Whether the list numbers on a design count up from 1 (two or more): then they number the items and state nothing. */
 function countsUp(texts: ClaimText[]): boolean {
@@ -42,12 +42,11 @@ function countsUp(texts: ClaimText[]): boolean {
  * source line or footer note, the numbers of the sources' own names and dates ("Sonar survey, 2026").
  */
 export function statedNumbers(t: ClaimText, ctx: { listed: boolean; items: number; pages: number; sources?: string }): NumberLike[] {
-  const marker = PAGE_MARKER.exec(t.text);
-  if (marker && Number(marker[1]) === ctx.pages) return [];
   if (ctx.listed && LIST_NUMBER.test(t.text)) return [];
   const credit = t.role === 'source' || t.partId === footerNoteId(t.pageId) ? parseNumbers(ctx.sources ?? '') : [];
   const last = Math.max(ctx.items, ctx.pages);
-  const said = (ctx.listed ? t.text.replace(LEADING_NUMBER, '') : t.text).replace(POINTER, (m, n: string) => (Number(n) <= last ? ' ' : m));
+  const said = (ctx.listed ? t.text.replace(LEADING_NUMBER, '') : t.text)
+    .replace(PAGE_MARKER, (m, n: string, of: string) => (Number(of) === ctx.pages && Number(n) >= 1 && Number(n) <= ctx.pages ? ' ' : m)).replace(POINTER, (m, n: string) => (Number(n) <= last ? ' ' : m));
   return parseNumbers(said)
     .filter((n) => !(ctx.items >= 2 && !n.unit && n.value === ctx.items) && !credit.some((c) => !c.unit && !n.unit && c.value === n.value));
 }
@@ -77,6 +76,34 @@ export function numberVerdict(t: ClaimText, stated: NumberLike[], approved: Fact
     verdict: 'unsupported', by: 'code', reason: t.block ? `${raw} is in no approved fact` : `${raw} has no approved fact behind it`,
     suggestion: other ? `An approved fact has this number: "${other.claim}". Use its wording, or accept the text.` : 'Take the number out, or accept the text if you know it is right.',
   };
+}
+
+/**
+ * "Step 1:", "Step 1", "#1", "1.", "01 —", "Tip 2)": a numbering prefix the design may drop when it numbers the items
+ * itself. A bare number needs its punctuation: "8 hours of sleep" states an amount.
+ */
+const NUMBER_PREFIX = /^(?:(?:step|tip|day|part|no\.?|#)\s*0?\d{1,2}\s*[.):\u2013\u2014-]?|0?\d{1,2}\s*[.):\u2013\u2014-])\s*(?=\S)/i;
+/** Straight quotes, one space, no outer quotes and no closing punctuation: the words as written. */
+const wordsOf = (t: string) => t.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\s+/g, ' ').trim()
+  .replace(/^["']+|["']+$/g, '').replace(/[.!;:,]+$/, '').trim();
+const lowerFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+
+/**
+ * A text that says exactly what an approved fact says (its claim or its quote) is supported, with no model call
+ * (vb4 P1.6): the design may drop a numbering prefix it draws itself ("Step 1:") and change the first letter's case.
+ * Any other change of words goes to the model. Block data keeps the number rules.
+ */
+export function sameWordsVerdict(t: ClaimText, approved: Fact[]): Verdict | null {
+  if (t.block) return null;
+  const said = wordsOf(t.text);
+  const forms = [said, wordsOf(said.replace(NUMBER_PREFIX, ''))].filter((x) => /[\p{L}]/u.test(x));
+  for (const f of approved) {
+    if (!f.approved) continue;
+    for (const own of [f.claim, f.quote].map(wordsOf)) {
+      if (forms.some((x) => x === own || lowerFirst(x) === lowerFirst(own))) return { verdict: 'supported', by: 'code', reason: `The words of approved fact ${f.id}` };
+    }
+  }
+  return null;
 }
 
 /** A source's own words about itself, with the year apart from its date. */
@@ -118,7 +145,7 @@ export async function claimCheck(rt: Runtime, args: ClaimCheckArgs): Promise<{ r
   const verdicts = new Map<string, Verdict>();
   for (const t of texts) {
     const old = known.get(textKey(t));
-    const v = numberVerdict(t, statedNumbers(t, ctx), approved)
+    const v = sameWordsVerdict(t, approved) ?? numberVerdict(t, statedNumbers(t, ctx), approved)
       ?? (old ? { verdict: old.verdict, reason: old.reason, by: 'model' as const, ...(old.suggestion ? { suggestion: old.suggestion } : {}) } : null);
     if (v) verdicts.set(t.partId, v);
   }
@@ -128,12 +155,12 @@ export async function claimCheck(rt: Runtime, args: ClaimCheckArgs): Promise<{ r
   const costs: CostEntry[] = [];
   let missingItems = sameWords ? prev.missingItems : [];
   if (texts.length && (ask.length || (items.length && !sameWords))) {
-    const answer = await askModel(rt, args, { texts, ask, approved, items, mustInclude, sources: sources ?? [] }).catch((e: unknown) => {
+    const answer = await judgeTexts(rt, args, { texts, ask, approved, items, mustInclude, sources: sources ?? [] }).catch((e: unknown) => {
       console.error('[claim_check]', e instanceof Error ? e.message : e);
       return null;
     });
     if (answer) {
-      costs.push(answer.cost);
+      costs.push(...answer.costs);
       const wanted = new Set(ask.map((t) => t.partId));
       for (const v of answer.data.texts) {
         if (!wanted.has(v.partId) || verdicts.has(v.partId)) continue;
@@ -154,9 +181,22 @@ export async function claimCheck(rt: Runtime, args: ClaimCheckArgs): Promise<{ r
   return { report, costs };
 }
 
-async function askModel(rt: Runtime, args: ClaimCheckArgs, input: {
+/**
+ * A verdict for every text in `ask`, with the others as context: one model call, and one more for the texts it left out
+ * (live run 2026-12-20: 3 of 49), since a text with no verdict blocks the export.
+ */
+export async function judgeTexts(rt: Runtime, args: Pick<ClaimCheckArgs, 'projectId' | 'runId' | 'budget'>, input: {
   texts: ClaimText[]; ask: ClaimText[]; approved: Fact[]; items: string[]; mustInclude: string[]; sources: Source[];
-}): Promise<{ data: ClaimCheckLlm; cost: CostEntry }> {
+}): Promise<{ data: ClaimCheckLlm; costs: CostEntry[] }> {
+  const first = await judgeOnce(rt, args, input);
+  const left = input.ask.filter((t) => !first.data.texts.some((v) => v.partId === t.partId));
+  if (!left.length) return { data: first.data, costs: [first.cost] };
+  const again = await judgeOnce(rt, args, { ...input, ask: left }).catch(() => null);
+  if (!again) return { data: first.data, costs: [first.cost] };
+  return { data: { ...first.data, texts: [...first.data.texts, ...again.data.texts] }, costs: [first.cost, again.cost] };
+}
+
+async function judgeOnce(rt: Runtime, args: Pick<ClaimCheckArgs, 'projectId' | 'runId' | 'budget'>, input: Parameters<typeof judgeTexts>[2]): Promise<{ data: ClaimCheckLlm; cost: CostEntry }> {
   const prompt = rt.prompts.load('claim_check');
   const list = (xs: string[]) => xs.map((x) => `- ${x}`).join('\n') || '(none)';
   const names = input.sources.map((s) => sourceName(s).join(', ')).filter(Boolean);

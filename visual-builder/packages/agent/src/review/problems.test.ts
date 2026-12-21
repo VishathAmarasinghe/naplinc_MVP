@@ -1,7 +1,8 @@
 import { afterAll, describe, expect, test } from 'vitest';
 import { checkId, type CheckItem } from '@vb/schema';
 import { cleanDesign, closeSharedMeasurer, nodeById, sampleDesign, testEnv } from '../../test/helpers.ts';
-import { CONCEPT_FILE, heldByHand, mayNameProblem, measuredProblems, namedProblems, problemLine } from './problems.ts';
+import { sampleBrief } from '../../test/graphState.ts';
+import { CONCEPT_FILE, editCheckOpts, heldByHand, mayNameProblem, measuredProblems, namedProblems, problemLine } from './problems.ts';
 
 afterAll(closeSharedMeasurer);
 
@@ -26,6 +27,8 @@ describe('namedProblems', () => {
     expect(namedProblems('the bedside text is cut off', all)).toEqual([bedside]);
     expect(namedProblems('use the empty space at the bottom', all)).toEqual([fill]);
     expect(namedProblems('there is one word alone on the last line', all)).toEqual([widow]);
+    const hollow = c('hollowPanel', 'n4', 'Step card', { message: 'Step card is 600px tall but its content covers 15% of it' });
+    for (const m of ['the step card is hollow', 'the cards look too empty', 'fill the empty card']) expect(namedProblems(m, [hollow, widow])).toEqual([hollow]);
     const design = sampleDesign();
     const onKey = c('overflow', 'n9', 'text n9');
     expect(namedProblems('this is cut off', [bedside, onKey], { design, selection: 'n5' })).toEqual([onKey]);
@@ -52,6 +55,7 @@ test('heldByHand: a lock on the field behind the problem, not any lock', () => {
   expect(heldByHand(at(['move']), key)).toBe(true);
   expect(heldByHand(at(['style.color']), key)).toBe(false);
   expect(heldByHand(at(['style.color']), { ...key, check: 'contrast' })).toBe(true);
+  expect(heldByHand(at(['style.height']), { ...key, check: 'hollowPanel' })).toBe(true);
 });
 
 test('edits judge gaps by the design\'s own archetype, saved with the project', async () => {
@@ -62,5 +66,19 @@ test('edits judge gaps by the design\'s own archetype, saved with the project', 
     expect(await gaps()).toHaveLength(1);
     await env.rt.store.writeProjectFile(env.projectId, CONCEPT_FILE, JSON.stringify({ archetype: 'big-statement' }));
     expect(await gaps()).toEqual([]);
+    // v4 concepts save their family (vb4 P2.1); a balanced family keeps its space too
+    await env.rt.store.writeProjectFile(env.projectId, CONCEPT_FILE, JSON.stringify({ family: 'type-poster' }));
+    expect(await gaps()).toEqual([]);
+    await env.rt.store.writeProjectFile(env.projectId, CONCEPT_FILE, JSON.stringify({ family: 'grid' }));
+    expect(await gaps()).toHaveLength(1);
+  } finally { await env.cleanup(); }
+}, 60000);
+
+test('edit checks get the saved brief\'s core message, so a restating text warns on edits too (vb4 P2.4)', async () => {
+  const env = await testEnv();
+  try {
+    expect((await editCheckOpts(env.rt, env.projectId)).coreMessage).toBeUndefined();
+    await env.rt.store.writeProjectFile(env.projectId, 'source/brief.json', JSON.stringify(sampleBrief()));
+    expect(await editCheckOpts(env.rt, env.projectId)).toMatchObject({ mode: 'edit', coreMessage: 'One leaked password unlocks every account you reuse it on.' });
   } finally { await env.cleanup(); }
 }, 60000);

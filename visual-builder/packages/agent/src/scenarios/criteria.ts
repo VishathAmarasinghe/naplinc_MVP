@@ -1,6 +1,7 @@
 import { parseNumbers, sameNumber } from '@vb/checks';
-import type { AutoCriterion, CheckReport, Design, Node, RunEvent } from '@vb/schema';
+import type { AutoCriterion, CheckReport, ClaimReport, Design, Node, RunEvent } from '@vb/schema';
 import type { GraphState } from '../graph/types.ts';
+import { blockPieces } from '../nodes/claimTexts.ts';
 import type { TraceEntry } from '../trace/trace.ts';
 
 /** Everything a scenario run left behind, for the criteria. */
@@ -12,6 +13,8 @@ export type ScenarioResult = {
   reports: Record<string, CheckReport>;
   trace: TraceEntry[];
   proposals: RunEvent[];
+  /** checks/claims.json of each run's project (the saved design's claim check); absent when none was saved. */
+  claims?: ClaimReport[];
   /** Measured by the runner for some scenarios. */
   extra?: {
     inventory?: { before: string[]; after: string[] | null };
@@ -29,6 +32,8 @@ function texts(d: Design, opts: { footer?: boolean } = {}): string[] {
   const walk = (n: Node) => {
     if (!opts.footer && (n.name === 'Footer' || (n.role && FOOTER.has(n.role)))) return;
     if ('runs' in n && Array.isArray(n.runs)) out.push(n.runs.map((r) => r.text).join(''));
+    // a smart block's words are in its data (a fallback concept is one): read as the claim check reads them
+    if ('type' in n && n.type === 'block') out.push(blockPieces(n.data).join(' · '));
     if ('children' in n && Array.isArray(n.children)) (n.children as Node[]).forEach(walk);
   };
   d.pages.forEach((p) => walk(p.root));
@@ -48,6 +53,24 @@ function allNodes(d: Design): Node[] {
 
 const isBlock = (n: Node, block: string) => 'type' in n && n.type === 'block' && (n as { block: string }).block === block;
 const runText = (n: Node) => ('runs' in n && Array.isArray(n.runs) ? n.runs.map((x) => x.text).join('') : '');
+const STOP = new Set(('the and for with not but you your our are was were has have had this that these those from into than then them they ' +
+  'its it\'s who what when where which will would can could should just only also very more most less any all each every one two three ' +
+  'about after before over under out off too how why use using').split(' '));
+/** Content-word stems of a text: lower case, 3+ letters, no stop words, cut to 5 characters so "boundaries" meets "boundary". */
+function stems(text: string): string[] {
+  return [...new Set((text.toLowerCase().match(/[a-z0-9][a-z0-9']*/g) ?? []).filter((w) => w.length >= 3 && !STOP.has(w)).map((w) => w.slice(0, 5)))];
+}
+const share = (want: string[], have: Set<string>) => (want.length ? want.filter((w) => have.has(w)).length / want.length : 1);
+/**
+ * Whether a brief item shows on a design: its lead sentence (up to the first full stop, colon or semicolon) by 60% of
+ * its content words, or the whole item by half. Designs may shorten an item and drop its support sentence.
+ */
+export function itemOnDesign(item: string, designText: string): boolean {
+  const have = new Set(stems(designText));
+  const lead = item.split(/(?<=[.:;!?])\s+/)[0] ?? item;
+  return share(stems(lead), have) >= 0.6 || share(stems(item), have) >= 0.5;
+}
+
 const withDesign = (s: GraphState) => s.concepts.filter((c) => s.branches[c.id]?.design && s.branches[c.id]?.status !== 'failed');
 
 /** One criterion against a scenario result: pass or fail, with a line saying what was measured. */
@@ -130,6 +153,32 @@ export function evaluateCriterion(c: AutoCriterion, r: ScenarioResult): { pass: 
     case 'resumedAfterRestart': {
       const v = r.extra?.resumedAfterRestart;
       return ok(v === true, v === undefined ? 'not measured' : v ? 'resumed at the approval step after a restart' : 'did not resume');
+    }
+    case 'itemsPresent': {
+      const items = r.state.brief?.items ?? [];
+      if (!items.length) return ok(true, 'the brief has no items');
+      const misses = designs.flatMap(([id, d]) => {
+        const all = texts(d).join('\n');
+        const lost = items.filter((item) => !itemOnDesign(item, all));
+        return lost.length ? [`${id} misses ${lost.map((x) => `"${x}"`).join(', ')}`] : [];
+      });
+      return ok(designs.length > 0 && misses.length === 0, misses.length ? misses.join('; ') : designs.length ? `${items.length} items on all ${designs.length} designs` : 'no designs');
+    }
+    case 'claimCheck': {
+      const reports = r.claims ?? [];
+      if (!reports.length) return ok(false, 'not measured (no claim check was saved)');
+      const all = reports.flatMap((x) => x.texts);
+      const n = (v: string) => all.filter((t) => t.verdict === v && !t.accepted).length;
+      const flagged = all.filter((t) => (t.verdict === 'unsupported' || t.verdict === 'overstated') && !t.accepted);
+      const items = reports.flatMap((x) => x.missingItems);
+      const terms = reports.flatMap((x) => x.mustIncludeMissing);
+      const detail = [
+        `${all.length} texts: ${n('supported')} supported, ${n('framing')} framing, ${n('unsupported')} unsupported, ${n('overstated')} overstated`,
+        flagged.length ? `flagged: ${flagged.slice(0, 6).map((t) => `"${t.text}"`).join(', ')}` : '',
+        items.length ? `items missing: ${items.join(', ')}` : '',
+        terms.length ? `terms missing: ${terms.join(', ')}` : '',
+      ].filter(Boolean).join('; ');
+      return ok(flagged.length <= c.maxFlagged && !items.length && !terms.length, detail);
     }
     case 'similarityOk':
       return r.extra?.similarity ? ok(r.extra.similarity.ok, r.extra.similarity.detail) : ok(false, 'not measured (the similarity check arrives in spec 06)');

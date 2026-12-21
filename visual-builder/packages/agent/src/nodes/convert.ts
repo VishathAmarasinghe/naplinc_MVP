@@ -14,7 +14,7 @@ export async function convertNode(rt: Runtime, s: GraphState, b: BranchState, _c
   const assetIds = new Set(Object.keys(await rt.store.listAssets(s.projectId)));
   try {
     const r = await draftToDesign(b.draft, {
-      ctx, brand: rt.brand, format: s.input.format, theme: rt.brand.defaultTheme,
+      ctx, brand: rt.brand, format: s.input.format, theme: b.draft.theme && rt.brand.themes[b.draft.theme] ? b.draft.theme : rt.brand.defaultTheme,
       screenshot: (html) => rt.measurer.screenshot(html), diff: pixelDiff,
       iconSearch: (q) => rt.icons.search(q, 1)[0]?.name ?? null, assetIds, sources: s.sources, facts: s.facts,
     });

@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
 export const MODEL_TIERS = ['strong', 'cheap', 'vision'] as const;
+/** models.json `designExamples` (vb4 P2.2). */
+export const DESIGN_EXAMPLES = ['none', 'other-family'] as const;
 export type ModelTier = (typeof MODEL_TIERS)[number];
 
 const EffortSchema = z.enum(['low', 'medium', 'high']);
@@ -17,8 +19,18 @@ const TierSchema = z.object({
 export const ModelsConfigSchema = z.object({
   tiers: z.object({ strong: TierSchema, cheap: TierSchema, vision: TierSchema }).strict(),
   embedding: z.object({ provider: z.literal('openai'), model: z.string().min(1), inputPerMTok: z.number().min(0) }).strict(),
-  /** The tier of each step, or a tier with its own reasoning effort. */
-  nodes: z.record(z.union([z.enum(MODEL_TIERS), z.object({ tier: z.enum(MODEL_TIERS), effort: EffortSchema }).strict()])),
+  /**
+   * The tier of each step, or a tier with its own reasoning effort and timeout (vb4 P1.3: long design steps need more than
+   * MODEL_TIMEOUT_MS; a step with a longer timeout retries a timeout once, not twice).
+   */
+  nodes: z.record(z.union([
+    z.enum(MODEL_TIERS),
+    z.object({
+      tier: z.enum(MODEL_TIERS), effort: EffortSchema.optional(), timeoutMs: z.number().int().min(1000).max(600000).optional(),
+      /** Design calls only (vb4 P2.2): no example (default), or one example of another family than the concept's, as a quality bar. */
+      designExamples: z.enum(DESIGN_EXAMPLES).optional(),
+    }).strict(),
+  ])),
   /** Date the model list and prices were checked against OpenAI's pages. */
   checkedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 }).strict();

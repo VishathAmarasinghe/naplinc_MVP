@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import {
-  ARCHETYPES, BLOCK_NAMES, CONTENT_SHAPES, FOOTER_NOTE_MAX_CHARS, HEADLINE_MAX_CHARS, HOOK_MAX_CHARS, LAYOUT_PLAN_MAX_CHARS, STRATEGIES,
+  ARCHETYPES, BLOCK_NAMES, COMPOSITION_FAMILIES, CONCEPT_MATERIALS, CONTENT_SHAPES, FOOTER_NOTE_MAX_CHARS, HEADLINE_MAX_CHARS, HOOK_MAX_CHARS, LAYOUT_PLAN_MAX_CHARS, STRATEGIES,
 } from './constants.ts';
 import { BackgroundLayerSchema, BlockNodeSchema, ClaimSchema, HexSchema } from './design.ts';
 
@@ -60,16 +60,36 @@ const PagePlanSchema = z.array(z.object({ role: z.enum(['cover', 'content', 'clo
 export const StructureZoneSchema = z.object({ zone: z.string().min(1), share: z.number().min(0).max(1), holds: z.string() }).strict();
 export type StructureZone = z.infer<typeof StructureZoneSchema>;
 
-/** Concept v3: archetype, headline, structure and item treatment. */
+/**
+ * A v4 concept's art direction (vb4 P2.1): the creative director's brief to the designer. `theme` is one of the brand's
+ * theme names (checked by code against brand.json, so not an enum here).
+ */
+export const ConceptDirectionSchema = z.object({
+  family: z.enum(COMPOSITION_FAMILIES),
+  theme: z.string().min(1),
+  type: z.string().min(1),
+  wireframe: z.string().min(1),
+  boldMove: z.string().min(1),
+  material: z.enum(CONCEPT_MATERIALS),
+  imageBrief: z.string().nullable(),
+  avoid: z.string(),
+}).strict();
+export type ConceptDirection = z.infer<typeof ConceptDirectionSchema>;
+
+/**
+ * Concept v4: idea, headline and an art direction. The v3 layout fields (archetype, structure, item treatment, visual)
+ * are optional so concept files written before v4 still parse; new concepts carry `direction` instead.
+ */
 export const ConceptSchema = z.object({
   id: z.string().min(1),
   strategy: z.enum(STRATEGIES),
-  archetype: z.enum(ARCHETYPES),
   idea: z.string().min(1).max(120),
   headline: z.string().min(1).max(HEADLINE_MAX_CHARS),
-  structure: z.array(StructureZoneSchema),
-  itemTreatment: z.string().nullable(),
-  visual: z.string().min(1).max(400),
+  direction: ConceptDirectionSchema.optional(),
+  archetype: z.enum(ARCHETYPES).optional(),
+  structure: z.array(StructureZoneSchema).optional(),
+  itemTreatment: z.string().nullable().optional(),
+  visual: z.string().min(1).max(400).optional(),
   approach: z.enum(['free', 'block']),
   block: z.enum(BLOCK_NAMES).optional(),
   borrows: z.array(z.object({ itemId: z.string().min(1), what: z.string() }).strict()),
@@ -81,6 +101,8 @@ export type Concept = z.infer<typeof ConceptSchema>;
 export const DesignDraftSchema = z.object({
   conceptId: z.string().min(1),
   approach: z.enum(['free', 'block']),
+  /** The brand theme the tokens come from (vb4 P2.3: the concept's direction picks it); the default theme when absent. */
+  theme: z.string().min(1).optional(),
   tokens: z.record(HexSchema),
   pages: z.array(z.object({
     id: z.string().min(1), html: z.string().optional(), block: BlockNodeSchema.optional(), background: z.array(BackgroundLayerSchema),
@@ -106,6 +128,7 @@ export const CHECK_KINDS = [
   'schema', 'sanitise', 'overflow', 'margin', 'textSize', 'overlap', 'contrast', 'claim', 'similarity', 'roundTrip', 'export', 'consistency',
   'squashed', 'widow', 'alignment', 'typeScale', 'footerClear',
   'groupOverlap', 'fill', 'largestGap', 'roleConsistency', 'typeRatio', 'wordBudget', 'mustInclude',
+  'lineThrough', 'pageRepeat', 'emptyRows', 'hollowPanel', 'restatesHeadline', 'repeatedLabel',
 ] as const;
 
 export const CheckItemSchema = z.object({

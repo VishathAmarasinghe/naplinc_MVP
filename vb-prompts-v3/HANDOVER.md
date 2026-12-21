@@ -109,6 +109,12 @@ The scenario files are `workspace/scenarios/S1, S6, S8, S9, S20, S21, S23.json`.
 11. Owner's decision (2026-12-20): one step of weight at the same size (700 against 800) is a `roleConsistency` **warning**; any size difference or a bigger weight step stays an error.
 12. Owner's decision (2026-12-20): the fallback page keeps its headline. Code takes it from the page's last HTML with its fact ids (`headlineOf` in the converter), draws it above the block, and stretches the block over the rest of the page (`fill` on the block node, `env.fill` and `whenFill` in `packages/blocks`; few words also go one type step up). Code gives block items fresh ids and fills in missing nullable fields: those two slips had made 2 of 4 live fallbacks fail.
 
+13. Weak spots fixed after the rerun (2026-12-20, asked for by the owner, confirmed live: §8):
+    - **Carousels that repeat a list.** The cause was ours: while only the cover existed, `checkMustInclude` demanded every term of the carousel on it, and the prompts said every item appears on "the page". Now the cover is held to its own message's terms, a missing term is reported on the page it belongs to (`PagePlan`), each page is told what the others say (design 4, design_page 3, concepts 4, fallback 3), and two checks catch what slips through: `pageRepeat` and `emptyRows` (errors on generation, warnings on edits).
+    - **Lines through words.** `measurePage` finds thin drawn boxes and straight SVG strokes that cross the letters (`lineThrough` on the text) and `checkLineThrough` reports an error. Strikethroughs, underlines and text on a filled chip do not count.
+    - **Claim check too strict.** claim_check 3 asks what the text claims before it gives a verdict; advice, slogans, questions and labels are framing. `scripts/eval-claims.ts --live` (about 1 cent) scores it on 49 labelled texts in `packages/agent/fixtures/claim-cases.json`; run it after any change to that prompt.
+    - The new checks were replayed on 256 saved designs: 30 hits, and the hits looked at were real defects.
+
 ## 5. What is left
 
 ### Phase 4: measure, then tune (§11, §12 remainder, §13, §14)
@@ -191,7 +197,16 @@ Total $0.38 for 15 runs and 45 concepts (S21 not run).
 
 The fallback pages were used on two carousels (S6 c2, c3) and rescued one. On the other, a five-card block ran over the footer unreported; fixed after the rerun (a filling block is never smaller than its content, tighter cards), tested but not rerun live. So is "Continue to Step 2", which the claim check flagged as a number.
 
-- **Open:** the claim check is strict about headlines ("One account. One password." is overstated): 3 of these 4 designs would be held back at export; the carousel S6 c1 repeats the same six-step list on every page, and page 5 shows steps with no text; nothing measured catches a line drawn through text (S1 c3); 2 fix calls in the first run hit the 60 s timeout; the model sometimes fills unused fields with nonsense (":null"); the reviewer marks the placeholder brand name "Your brand" in `brand.json` as unfinished.
+### Run after the weak-spot fixes (live, 2026-12-20): claim eval, S1, S6, all pass, $0.095
+
+- **Claim eval:** 33 of 33 fine texts let through, 16 of 16 real claims caught (first try 29 of 33: the model left out 3 texts, so `judgeTexts` now asks once more for those). S1 had no flagged text; S6 had one, the page marker "3/6 · Swipe →", now read as a marker (fixed by code after the run).
+- **S6:** $0.068 against $0.108, 211 s against 381 s; one fallback call against six; no page repeats another; all 3 carousels pass.
+- **Open:**
+  - The carousel cover is step 1, not a cover. With 6 steps and 6 pages the plan has no room for an opening page, and a headline about step 6 over step 1 (c3) cost four rounds.
+  - Content pages are sparse: one 28px sentence in a card most of the page high. `fill` sees the card, not the empty space in it.
+  - Content pages may have no headline (S6 c3, pages 2 to 6).
+- The points below are from the earlier runs; the first three are fixed.
+- **Earlier:** the claim check is strict about headlines ("One account. One password." is overstated): 3 of these 4 designs would be held back at export; the carousel S6 c1 repeats the same six-step list on every page, and page 5 shows steps with no text; nothing measured catches a line drawn through text (S1 c3); 2 fix calls in the first run hit the 60 s timeout; the model sometimes fills unused fields with nonsense (":null"); the reviewer marks the placeholder brand name "Your brand" in `brand.json` as unfinished.
 
 The 2.54:1 contrast is one brand pair, `accent2` #5B4BDB on `bg-light` #232046. The design prompt does not forbid it yet; a one-line rule in `prompts/design.md` would.
 

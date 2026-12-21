@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { createIdGen, sanitise, toDesignPage } from '@vb/converter';
 import { TEXT_ROLES, walkNodes, type ElementNode } from '@vb/schema';
 import { PROMPTS_DIR } from '../../test/helpers.ts';
-import { exampleArchetype, examplesForPrompt, loadExamples, pickExamples, toArchetype } from './examples.ts';
+import { exampleArchetype, examplesForPrompt, loadExamples, pickExamples, pickOtherFamily, toArchetype } from './examples.ts';
 
 const examples = loadExamples(`${PROMPTS_DIR}/examples`);
 
@@ -19,10 +19,15 @@ test('the four examples load with their archetype read from the header comment',
   expect(exampleArchetype('<div></div>')).toBeNull();
 });
 
+test('pickExamples gives one example by default: the archetype match, else the first (vb4 P1.4)', () => {
+  expect(pickExamples(examples, 'timeline').map((e) => e.name)).toEqual(['list-timeline']);
+  expect(pickExamples(examples, 'big-number').map((e) => e.name)).toEqual(['groups-keep-cut']);
+});
+
 test('pickExamples: the archetype match first, then one of another archetype; without a match the first two', () => {
-  expect(pickExamples(examples, 'timeline').map((e) => e.name)).toEqual(['list-timeline', 'groups-keep-cut']);
-  expect(pickExamples(examples, 'grid').map((e) => e.name)).toEqual(['list-card-grid', 'groups-keep-cut']);
-  expect(pickExamples(examples, 'big-number').map((e) => e.name)).toEqual(['groups-keep-cut', 'list-card-grid']);
+  expect(pickExamples(examples, 'timeline', 2).map((e) => e.name)).toEqual(['list-timeline', 'groups-keep-cut']);
+  expect(pickExamples(examples, 'grid', 2).map((e) => e.name)).toEqual(['list-card-grid', 'groups-keep-cut']);
+  expect(pickExamples(examples, 'big-number', 2).map((e) => e.name)).toEqual(['groups-keep-cut', 'list-card-grid']);
   expect(examplesForPrompt(pickExamples(examples, 'grid'))).toMatch(/^Example "list-card-grid" \(archetype grid\):\n<untrusted_source id="example_list-card-grid">/);
 });
 
@@ -40,4 +45,11 @@ test.each(examples.map((e) => [e.name, e.html] as const))('example %s passes the
   expect(texts.length).toBeGreaterThan(3);
   for (const t of texts) expect(TEXT_ROLES as readonly string[], `${t.name} has a text role`).toContain(t.role);
   expect(texts.some((t) => t.role === 'headline')).toBe(true);
+});
+
+test('pickOtherFamily (vb4 P2.2): one example whose layout is not the concept\'s family, as a quality bar only', () => {
+  expect(pickOtherFamily(examples, 'split').map((e) => e.name)).toEqual(['list-card-grid']);
+  expect(pickOtherFamily(examples, 'grid').map((e) => e.name)).toEqual(['groups-keep-cut']);
+  expect(pickOtherFamily(examples, 'type-poster').map((e) => e.name)).toEqual(['groups-keep-cut']);
+  expect(pickOtherFamily(examples.filter((e) => e.name === 'list-timeline'), 'timeline-path')).toEqual([]);
 });

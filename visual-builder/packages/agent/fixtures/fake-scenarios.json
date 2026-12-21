@@ -1,0 +1,698 @@
+{
+ "routes": [
+  {
+   "when": "## This task: look at your page and make it better",
+   "json": {
+    "critique": [
+     "Nothing a designer would change."
+    ],
+    "verdict": "keep",
+    "pages": [],
+    "usedFactIds": []
+   }
+  },
+  {
+   "when": "You check the words of one social post design",
+   "json": {
+    "texts": [
+     {
+      "partId": "n1",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n2",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n3",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n4",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n5",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n6",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n7",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n8",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n9",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n10",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n11",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n12",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n13",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n14",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n15",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n16",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n17",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n18",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n19",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n20",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n21",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n22",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n23",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n24",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n25",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n26",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n27",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n28",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n29",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n30",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n31",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n32",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n33",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n34",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n35",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n36",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n37",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n38",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n39",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n40",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     }
+    ],
+    "missingItems": [],
+    "mustIncludeMissing": []
+   }
+  },
+  {
+   "when": "Mode: generation",
+   "json": {
+    "scores": {
+     "hierarchy": 4,
+     "focus": 4,
+     "balance": 4,
+     "typography": 4,
+     "spacing": 4,
+     "polish": 4
+    },
+    "findings": [],
+    "summary": "Clean first draft."
+   }
+  },
+  {
+   "when": "You are the strategist",
+   "json": {
+    "platform": "LinkedIn",
+    "audience": "Office workers",
+    "contentShape": "opinion",
+    "items": null,
+    "coreMessage": "One leaked password unlocks every account you reuse it on.",
+    "angle": "skeleton key",
+    "hookOptions": [
+     {
+      "text": "One key, every door",
+      "basis": "reuse"
+     },
+     {
+      "text": "Your gym login opens payroll",
+      "basis": "work and home accounts"
+     },
+     {
+      "text": "Stop handing out spare keys",
+      "basis": "the advice"
+     }
+    ],
+    "tone": "direct",
+    "format": "single",
+    "pages": null,
+    "mustInclude": [],
+    "strategyHints": [
+     "metaphor"
+    ],
+    "missing": null,
+    "topicTags": [
+     "Security",
+     "passwords"
+    ]
+   }
+  },
+  {
+   "when": "You extract the facts",
+   "json": {
+    "facts": [
+     {
+      "claim": "62% reuse passwords at work",
+      "quote": "62% reuse the same password at work",
+      "sourceId": "s1",
+      "paragraphId": "p1"
+     }
+    ],
+    "conflicts": [],
+    "sourceRoles": [
+     {
+      "sourceId": "s1",
+      "role": "original"
+     }
+    ]
+   }
+  },
+  {
+   "when": "Format: carousel, 5 pages.",
+   "json": {
+    "concepts": [
+     {
+      "strategy": "metaphor",
+      "direction": {
+       "family": "type-poster",
+       "theme": "night",
+       "type": "one statement at hero size, everything else at body size",
+       "wireframe": "  HEADLINE\n\n  [ statement ]",
+       "boldMove": "A single brass key in a lock, a row of doors swinging open behind it",
+       "material": "type",
+       "imageBrief": null,
+       "avoid": "no cards, no accent word"
+      },
+      "idea": "One key opens every door you own",
+      "headline": "One key opens every door you own",
+      "approach": "free",
+      "block": null,
+      "borrows": [],
+      "newIdea": "Doors drawn as simple outlines",
+      "pages": [
+       {
+        "role": "cover",
+        "message": "Page 1 of One key opens every door you own"
+       },
+       {
+        "role": "content",
+        "message": "Page 2 of One key opens every door you own"
+       },
+       {
+        "role": "content",
+        "message": "Page 3 of One key opens every door you own"
+       },
+       {
+        "role": "content",
+        "message": "Page 4 of One key opens every door you own"
+       },
+       {
+        "role": "closing",
+        "message": "Page 5 of One key opens every door you own"
+       }
+      ]
+     },
+     {
+      "strategy": "data",
+      "direction": {
+       "family": "hero-number",
+       "theme": "light",
+       "type": "one jumbo number, everything else at body size",
+       "wireframe": "  HEADLINE\n\n  [ big number ]",
+       "boldMove": "A giant number beside a short label and a source line",
+       "material": "number",
+       "imageBrief": null,
+       "avoid": "no cards, no accent word"
+      },
+      "idea": "Sixty two percent reuse logins at work",
+      "headline": "Sixty two percent reuse logins at work",
+      "approach": "free",
+      "block": null,
+      "borrows": [],
+      "newIdea": "Doors drawn as simple outlines",
+      "pages": [
+       {
+        "role": "cover",
+        "message": "Page 1 of Sixty two percent reuse logins at work"
+       },
+       {
+        "role": "content",
+        "message": "Page 2 of Sixty two percent reuse logins at work"
+       },
+       {
+        "role": "content",
+        "message": "Page 3 of Sixty two percent reuse logins at work"
+       },
+       {
+        "role": "content",
+        "message": "Page 4 of Sixty two percent reuse logins at work"
+       },
+       {
+        "role": "closing",
+        "message": "Page 5 of Sixty two percent reuse logins at work"
+       }
+      ]
+     },
+     {
+      "strategy": "contrast",
+      "direction": {
+       "family": "split",
+       "theme": "night",
+       "type": "one statement at hero size, everything else at body size",
+       "wireframe": "  HEADLINE\n\n  [ statement ]",
+       "boldMove": "Two columns: tidy separate vaults on the left, a tangled cable on the right",
+       "material": "icons",
+       "imageBrief": null,
+       "avoid": "no cards, no accent word"
+      },
+      "idea": "Unique logins versus shared ones",
+      "headline": "Unique logins versus shared ones",
+      "approach": "free",
+      "block": null,
+      "borrows": [],
+      "newIdea": "Doors drawn as simple outlines",
+      "pages": [
+       {
+        "role": "cover",
+        "message": "Page 1 of Unique logins versus shared ones"
+       },
+       {
+        "role": "content",
+        "message": "Page 2 of Unique logins versus shared ones"
+       },
+       {
+        "role": "content",
+        "message": "Page 3 of Unique logins versus shared ones"
+       },
+       {
+        "role": "content",
+        "message": "Page 4 of Unique logins versus shared ones"
+       },
+       {
+        "role": "closing",
+        "message": "Page 5 of Unique logins versus shared ones"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "when": "You are the creative director",
+   "json": {
+    "concepts": [
+     {
+      "strategy": "metaphor",
+      "direction": {
+       "family": "type-poster",
+       "theme": "night",
+       "type": "one statement at hero size, everything else at body size",
+       "wireframe": "  HEADLINE\n\n  [ statement ]",
+       "boldMove": "A single brass key in a lock, a row of doors swinging open behind it",
+       "material": "type",
+       "imageBrief": null,
+       "avoid": "no cards, no accent word"
+      },
+      "idea": "One key opens every door you own",
+      "headline": "One key opens every door you own",
+      "approach": "free",
+      "block": null,
+      "borrows": [],
+      "newIdea": "Doors drawn as simple outlines",
+      "pages": null
+     },
+     {
+      "strategy": "data",
+      "direction": {
+       "family": "hero-number",
+       "theme": "light",
+       "type": "one jumbo number, everything else at body size",
+       "wireframe": "  HEADLINE\n\n  [ big number ]",
+       "boldMove": "A giant number beside a short label and a source line",
+       "material": "number",
+       "imageBrief": null,
+       "avoid": "no cards, no accent word"
+      },
+      "idea": "Sixty two percent reuse logins at work",
+      "headline": "Sixty two percent reuse logins at work",
+      "approach": "free",
+      "block": null,
+      "borrows": [],
+      "newIdea": "Doors drawn as simple outlines",
+      "pages": null
+     },
+     {
+      "strategy": "contrast",
+      "direction": {
+       "family": "split",
+       "theme": "night",
+       "type": "one statement at hero size, everything else at body size",
+       "wireframe": "  HEADLINE\n\n  [ statement ]",
+       "boldMove": "Two columns: tidy separate vaults on the left, a tangled cable on the right",
+       "material": "icons",
+       "imageBrief": null,
+       "avoid": "no cards, no accent word"
+      },
+      "idea": "Unique logins versus shared ones",
+      "headline": "Unique logins versus shared ones",
+      "approach": "free",
+      "block": null,
+      "borrows": [],
+      "newIdea": "Doors drawn as simple outlines",
+      "pages": null
+     }
+    ]
+   }
+  },
+  {
+   "when": "Design the cover only",
+   "json": {
+    "pages": [
+     {
+      "role": "cover",
+      "layoutPlan": "Header y 64–400: headline 96px, 2 lines. Body y 456–1206.",
+      "html": "<div data-name=\"Page\" style=\"position:relative;width:1080px;height:1350px;padding:64px 64px 144px\"><h1 data-name=\"Headline\" data-fact=\"f1\" style=\"font-size:96px\">62% reuse <span data-mark=\"accent\">one key</span></h1></div>",
+      "blockJson": null,
+      "background": [
+       {
+        "type": "gradient",
+        "color": null,
+        "angle": 160,
+        "from": "var(--bg)",
+        "to": "$bg-dark",
+        "gap": null,
+        "opacity": null
+       }
+      ],
+      "footerNote": null
+     }
+    ],
+    "usedFactIds": [
+     "f1",
+     "f2",
+     "f9"
+    ]
+   }
+  },
+  {
+   "when": "Design this single post",
+   "json": {
+    "pages": [
+     {
+      "role": "cover",
+      "layoutPlan": "Header y 64–400: headline 96px, 2 lines. Body y 456–1206.",
+      "html": "<div data-name=\"Page\" style=\"position:relative;width:1080px;height:1350px;padding:64px 64px 144px\"><h1 data-name=\"Headline\" data-fact=\"f1\" style=\"font-size:96px\">62% reuse <span data-mark=\"accent\">one key</span></h1></div>",
+      "blockJson": null,
+      "background": [
+       {
+        "type": "gradient",
+        "color": null,
+        "angle": 160,
+        "from": "var(--bg)",
+        "to": "$bg-dark",
+        "gap": null,
+        "opacity": null
+       }
+      ],
+      "footerNote": null
+     }
+    ],
+    "usedFactIds": [
+     "f1",
+     "f2",
+     "f9"
+    ]
+   }
+  },
+  {
+   "when": "(role closing)",
+   "json": {
+    "pages": [
+     {
+      "role": "closing",
+      "layoutPlan": "Title y 64-400; body below.",
+      "html": "<div data-name=\"Page\" style=\"position:relative;width:1080px;height:1350px;padding:64px 64px 144px;display:flex;flex-direction:column;gap:32px\"><h2 data-name=\"Title\" data-role=\"title\" style=\"font-size:72px\">Run one this week</h2><p data-name=\"Body\" data-role=\"body\" style=\"font-size:32px\">Share it with everyone.</p></div>",
+      "blockJson": null,
+      "background": [
+       {
+        "type": "solid",
+        "color": "var(--bg)",
+        "angle": null,
+        "from": null,
+        "to": null,
+        "gap": null,
+        "opacity": null
+       }
+      ],
+      "footerNote": null
+     }
+    ],
+    "usedFactIds": []
+   }
+  },
+  {
+   "when": "Design page 2 of 5",
+   "json": {
+    "pages": [
+     {
+      "role": "content",
+      "layoutPlan": "Title y 64-400; body below.",
+      "html": "<div data-name=\"Page\" style=\"position:relative;width:1080px;height:1350px;padding:64px 64px 144px;display:flex;flex-direction:column;gap:32px\"><h2 data-name=\"Title\" data-role=\"title\" style=\"font-size:72px\">Write the timeline first</h2><p data-name=\"Body\" data-role=\"body\" style=\"font-size:32px\">Times before causes.</p></div>",
+      "blockJson": null,
+      "background": [
+       {
+        "type": "solid",
+        "color": "var(--bg)",
+        "angle": null,
+        "from": null,
+        "to": null,
+        "gap": null,
+        "opacity": null
+       }
+      ],
+      "footerNote": null
+     }
+    ],
+    "usedFactIds": []
+   }
+  },
+  {
+   "when": "Design page 3 of 5",
+   "json": {
+    "pages": [
+     {
+      "role": "content",
+      "layoutPlan": "Title y 64-400; body below.",
+      "html": "<div data-name=\"Page\" style=\"position:relative;width:1080px;height:1350px;padding:64px 64px 144px;display:flex;flex-direction:column;gap:32px\"><h2 data-name=\"Title\" data-role=\"title\" style=\"font-size:72px\">Ask what made it possible</h2><p data-name=\"Body\" data-role=\"body\" style=\"font-size:32px\">Not who did it.</p></div>",
+      "blockJson": null,
+      "background": [
+       {
+        "type": "solid",
+        "color": "var(--bg)",
+        "angle": null,
+        "from": null,
+        "to": null,
+        "gap": null,
+        "opacity": null
+       }
+      ],
+      "footerNote": null
+     }
+    ],
+    "usedFactIds": []
+   }
+  },
+  {
+   "when": "Design page 4 of 5",
+   "json": {
+    "pages": [
+     {
+      "role": "content",
+      "layoutPlan": "Title y 64-400; body below.",
+      "html": "<div data-name=\"Page\" style=\"position:relative;width:1080px;height:1350px;padding:64px 64px 144px;display:flex;flex-direction:column;gap:32px\"><h2 data-name=\"Title\" data-role=\"title\" style=\"font-size:72px\">Give every action one owner</h2><p data-name=\"Body\" data-role=\"body\" style=\"font-size:32px\">And a date.</p></div>",
+      "blockJson": null,
+      "background": [
+       {
+        "type": "solid",
+        "color": "var(--bg)",
+        "angle": null,
+        "from": null,
+        "to": null,
+        "gap": null,
+        "opacity": null
+       }
+      ],
+      "footerNote": null
+     }
+    ],
+    "usedFactIds": []
+   }
+  }
+ ],
+ "queue": []
+}

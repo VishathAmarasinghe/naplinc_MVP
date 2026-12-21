@@ -4,20 +4,23 @@ import { MAX_FIX_ROUNDS, type CheckItem, type CostEntry, type RunEvent } from '@
 import { BudgetExceededError, type RunBudget } from '../models/budget.ts';
 import type { ImagePart } from '../models/messages.ts';
 import { checkNodeV1 } from '../nodes/check.ts';
+import { familyOf } from '../nodes/conceptsDiffer.ts';
 import { convertNode } from '../nodes/convert.ts';
 import { designNode, draftHtml } from '../nodes/design.ts';
-import { fallbackNode, fixNode } from '../nodes/fix.ts';
+import { fallbackNode, fixNode, reviseNode } from '../nodes/fix.ts';
 import { serverRenderCtx } from '../renderCtx.ts';
 import { designReview, REVIEW_MAX_PAGES } from '../review/designReview.ts';
 import type { Runtime } from '../runtime.ts';
-import { thumbnailUrl } from './interrupts.ts';
-import type { BranchReview, BranchSnapshot, BranchState, BranchStatus, GraphState } from './types.ts';
+import { directionLine, thumbnailUrl } from './interrupts.ts';
+import type { BranchReview, BranchRevise, BranchSnapshot, BranchState, BranchStatus, GraphState } from './types.ts';
 
 const BranchAnnotation = Annotation.Root({
   b: Annotation<BranchState>({ reducer: (a, u) => ({ ...a, ...u }) }),
   costs: Annotation<CostEntry[]>({ reducer: (a, u) => a.concat(u), default: () => [] }),
   /** Screenshots from the last review, handed to the fix step (not part of the saved branch). */
   images: Annotation<ImagePart[]>({ reducer: (_a, u) => u, default: () => [] }),
+  /** Set by convert when a revised page could not be converted and the original was put back: go on to the review. */
+  skip: Annotation<boolean>({ reducer: (_a, u) => u, default: () => false }),
 });
 
 type Emit = (e: RunEvent) => void;
@@ -27,6 +30,26 @@ const errorsOf = (s: Pick<BranchSnapshot, 'report'>) => s.report.items.filter((i
 const conceptName = (id: string) => `concept ${id.replace(/^c/, '')}`;
 
 export const COST_CAP_NOTE = 'cost cap reached: showing the best round so far';
+
+/**
+ * Fix rounds a branch may use: the self-critique takes the place of fix round 1 when it ran (vb4 P2.6), so one fewer;
+ * a self-critique call that failed leaves them all.
+ */
+export function fixRounds(b: Pick<BranchState, 'revise'>): number {
+  const ran = b.revise?.verdict === 'keep' || b.revise?.verdict === 'revise';
+  return MAX_FIX_ROUNDS - (ran ? 1 : 0);
+}
+
+/** One screenshot per page with the real footer, as the export renders it (for the self-critique). */
+async function pageShots(rt: Runtime, s: GraphState, b: BranchState): Promise<ImagePart[]> {
+  const ctx = await serverRenderCtx(rt, s.projectId, 'export');
+  return Promise.all(b.design!.pages.map(async (p) => ({ png: await rt.measurer.screenshot(renderPage(b.design!, p.id, ctx)), detail: 'high' as const, caption: p.id })));
+}
+
+/** concepts/<id>/revise.json: the self-critique and what code did with it, for people reading the run. Best effort. */
+async function saveRevise(rt: Runtime, s: GraphState, b: BranchState, revise: BranchRevise): Promise<void> {
+  try { await rt.store.writeProjectFile(s.projectId, `concepts/${b.conceptId}/revise.json`, JSON.stringify(revise, null, 2)); } catch { /* for people */ }
+}
 
 /** The status a branch ends with when its last review passed. */
 function readyStatus(b: BranchState): BranchStatus {
@@ -93,7 +116,10 @@ async function reviewRound(rt: Runtime, s: GraphState, b: BranchState, budget: R
     const r = await designReview(rt, {
       projectId: s.projectId, runId: s.runId, design: b.design!, pageIds, request: 'Generate the post from the brief.', budget, round: (b.attempt ?? 0) + 1,
       node: 'visual_review', branch: b.conceptId, checks: report.items,
-      context: { mode: 'generation', coreMessage: s.brief?.coreMessage ?? '', idea: b.concept.idea, archetype: b.concept.archetype, headline: b.concept.headline },
+      context: {
+        mode: 'generation', coreMessage: s.brief?.coreMessage ?? '', idea: b.concept.idea, family: familyOf(b.concept) ?? 'other',
+        ...(b.concept.direction ? { boldMove: b.concept.direction.boldMove } : {}), headline: b.concept.headline,
+      },
     });
     return { review: { passed: r.passed, scores: r.scores, findings: r.findings, summary: r.summary }, images: r.images, capped: false, costs: [r.cost] };
   } catch (err) {
@@ -104,8 +130,9 @@ async function reviewRound(rt: Runtime, s: GraphState, b: BranchState, budget: R
 /**
  * One concept's generation branch as a small graph of its own (SYSTEM-CHANGES §6). A state with a draft starts at
  * convert (build_carousel's full carousel); one without starts at design:
- * design → convert → check → visual_review; a failed review goes to fix (at most MAX_FIX_ROUNDS), then the smart-block
- * fallback, then needs_fix. The cost cap, a fix that cannot be converted, or a model failure stop the loop on the best
+ * design → convert → check → revise (the designer's look at its own render, once; a revised page goes through convert →
+ * check and is kept only with no more errors) → visual_review; a failed review goes to fix (MAX_FIX_ROUNDS, one fewer
+ * after the self-critique), then the smart-block fallback, then needs_fix. The cost cap, a fix that cannot be converted, or a model failure stop the loop on the best
  * round so far. It has no checkpointer: the parent's branch node is the unit that is saved.
  */
 export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunBudget) {
@@ -130,21 +157,55 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
   return new StateGraph(BranchAnnotation)
     .addNode('design', async (st) => step('design', 'Designing', st.b.conceptId, async () => {
       const r = await designNode(rt, s, st.b, { budget });
-      return { b: { ...st.b, draft: r.draft, attempt: 0 }, costs: r.costs };
+      return { b: { ...st.b, draft: r.draft, attempt: 0, revise: { state: 'pending' } }, costs: r.costs };
     })())
     .addNode('convert', async (st) => step('convert', 'Converting', st.b.conceptId, async () => {
       const out = await convertNode(rt, s, st.b);
+      // A revised page that cannot be converted is dropped: the original goes on to the review (vb4 P2.6).
+      if (out.status === 'failed' && st.b.revise?.state === 'checking' && st.b.best) {
+        const revise: BranchRevise = { ...st.b.revise, state: 'done', kept: false, reason: `the revised page could not be converted: ${out.reason ?? ''}`.trim() };
+        await saveRevise(rt, s, st.b, revise);
+        return { b: { ...st.b, ...restoreBest(st.b), attempt: st.b.best.round, revise }, skip: true };
+      }
       // A fix or fallback that cannot be converted ends the loop on the best round; a first draft that cannot fails the branch.
-      if (out.status === 'failed' && st.b.best) return { b: stop({ ...st.b, reason: out.reason }, 'a fix round could not be converted') };
-      return { b: { ...st.b, ...out } };
+      if (out.status === 'failed' && st.b.best) return { b: stop({ ...st.b, reason: out.reason }, 'a fix round could not be converted'), skip: false };
+      return { b: { ...st.b, ...out }, skip: false };
     })())
     .addNode('check', async (st) => step('check', 'Checking', st.b.conceptId, async () => {
       const report = await checkNodeV1(rt, st.b, s);
       const b = { ...st.b, reports: [...st.b.reports, report] };
       const snap = snapshotOf(b)!;
+      // The revised page is kept only with no more measured errors than the original (vb4 P2.6).
+      if (b.revise?.state === 'checking' && b.best) {
+        const original = b.best;
+        const revise: BranchRevise = { ...b.revise, state: 'done', errorsBefore: errorsOf(original), errorsAfter: errorsOf(snap), kept: errorsOf(snap) <= errorsOf(original) };
+        await saveRevise(rt, s, b, revise);
+        if (!revise.kept) return { b: { ...b, ...restoreBest({ ...b, best: original }), attempt: original.round, best: original, earlierBest: undefined, revise } };
+        return { b: { ...b, best: snap, earlierBest: errorsOf(snap) === errorsOf(original) ? original : undefined, revise } };
+      }
       const best = !b.best || errorsOf(snap) <= errorsOf(b.best) ? snap : b.best;
       const tied = b.best && errorsOf(snap) === errorsOf(b.best) ? b.best : undefined;
       return { b: { ...b, best, earlierBest: tied } };
+    })())
+    .addNode('revise', async (st) => step('revise', `Looking again at ${conceptName(st.b.conceptId)}`, st.b.conceptId, async () => {
+      const report = st.b.reports.at(-1)!;
+      const errorsBefore = errorsOf({ report });
+      try {
+        const images = await pageShots(rt, s, st.b);
+        const r = await reviseNode(rt, s, st.b, { items: report.items, images }, { budget });
+        if (r.verdict === 'keep') {
+          const revise: BranchRevise = { state: 'done', verdict: 'keep', critique: r.critique, kept: false, errorsBefore };
+          await saveRevise(rt, s, st.b, revise);
+          return { b: { ...st.b, revise }, costs: r.costs };
+        }
+        return { b: { ...st.b, draft: r.draft, attempt: (st.b.attempt ?? 0) + 1, revise: { state: 'checking', verdict: 'revise', critique: r.critique, errorsBefore } }, costs: r.costs };
+      } catch (err) {
+        const reason = err instanceof Error ? err.message : String(err);
+        const revise: BranchRevise = { state: 'done', verdict: 'failed', reason, errorsBefore };
+        if (err instanceof BudgetExceededError) return { b: stop({ ...st.b, revise }, COST_CAP_NOTE) };
+        await saveRevise(rt, s, st.b, revise);
+        return { b: { ...st.b, revise } };
+      }
     })())
     .addNode('visual_review', async (st) => step('visual_review', `Reviewing ${conceptName(st.b.conceptId)}`, st.b.conceptId, async () => {
       const r = await reviewRound(rt, s, st.b, budget);
@@ -175,7 +236,7 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
         const report = st.b.reports.at(-1)!;
         try {
           const r = await fixNode(rt, s, st.b, {
-            round, pageIds,
+            round, pageIds, maxRounds: fixRounds(st.b),
             items: report.items.filter((i: CheckItem) => pageIds.includes(i.pageId)),
             findings: (st.b.review?.findings ?? []).filter((f) => pageIds.includes(f.pageId)),
             images: st.images.filter((i) => pageIds.includes(i.caption)),
@@ -201,11 +262,16 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
     // A branch that already has a draft (the full carousel from build_carousel) starts at convert.
     .addConditionalEdges(START, (st) => (st.b.draft ? 'convert' : 'design'), ['design', 'convert'])
     .addEdge('design', 'convert')
-    .addConditionalEdges('convert', (st) => (st.b.status === 'running' ? 'check' : END), ['check', END])
-    .addEdge('check', 'visual_review')
+    .addConditionalEdges('convert', (st) => (st.b.status !== 'running' ? END : st.skip ? 'visual_review' : 'check'), ['check', 'visual_review', END])
+    // The first draft's check goes to the self-critique once (vb4 P2.6), every later check to the review.
+    .addConditionalEdges('check', (st) => (st.b.revise?.state === 'pending' ? 'revise' : 'visual_review'), ['revise', 'visual_review'])
+    .addConditionalEdges('revise', (st) => {
+      if (st.b.status !== 'running') return END;
+      return st.b.revise?.state === 'checking' ? 'convert' : 'visual_review';
+    }, ['convert', 'visual_review', END])
     .addConditionalEdges('visual_review', (st) => {
       if (st.b.status !== 'running') return END;
-      return st.b.rounds < MAX_FIX_ROUNDS ? 'fix' : 'fallback';
+      return st.b.rounds < fixRounds(st.b) ? 'fix' : 'fallback';
     }, ['fix', 'fallback', END])
     .addConditionalEdges('fix', (st) => (st.b.status === 'running' ? 'convert' : END), ['convert', END])
     .addConditionalEdges('fallback', (st) => (st.b.status === 'running' ? 'convert' : END), ['convert', END])
@@ -244,7 +310,8 @@ export async function runBranch(rt: Runtime, s: GraphState, conceptId: string, e
       await rt.store.writeProjectFile(s.projectId, `${dir}/render.png`, png);
       const report = b.reports.at(-1);
       if (report) await rt.store.writeProjectFile(s.projectId, `${dir}/checks.json`, JSON.stringify(report, null, 2));
-      emit({ type: 'concept_ready', conceptId, idea: concept.idea, thumbnail: thumbnailUrl(s.projectId, conceptId, b.design) });
+      const direction = directionLine(concept);
+      emit({ type: 'concept_ready', conceptId, idea: concept.idea, thumbnail: thumbnailUrl(s.projectId, conceptId, b.design), ...(direction ? { direction } : {}) });
     } catch (err) {
       b = { ...b, status: 'failed', reason: `could not render the concept: ${err instanceof Error ? err.message : String(err)}` };
     }

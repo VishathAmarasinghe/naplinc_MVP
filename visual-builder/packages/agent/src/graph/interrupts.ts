@@ -1,6 +1,6 @@
 import { interrupt } from '@langchain/langgraph';
 import { parseNumbers, sameNumber } from '@vb/checks';
-import type { Brief, Design, Source } from '@vb/schema';
+import type { Brief, Concept, Design, Source } from '@vb/schema';
 import type { Runtime } from '../runtime.ts';
 import { designHash } from './designHash.ts';
 import type { GraphUpdate } from './state.ts';
@@ -47,12 +47,18 @@ export function approveBriefPayload(s: GraphState) {
   };
 }
 
+/** The concept's art direction in one line for the picker: "family · theme · bold move" (vb4 P2.1); null for a v3 concept. */
+export function directionLine(c: Concept): string | null {
+  const d = c.direction;
+  return d ? `${d.family} · ${d.theme} · ${d.boldMove}` : null;
+}
+
 export function pickConceptPayload(s: GraphState) {
   return {
     concepts: s.concepts.map((c) => {
       const b = s.branches[c.id];
       return {
-        id: c.id, idea: c.idea, strategy: c.strategy, status: b?.status ?? 'running', rounds: b?.rounds ?? 0,
+        id: c.id, idea: c.idea, strategy: c.strategy, ...(directionLine(c) ? { direction: directionLine(c)! } : {}), status: b?.status ?? 'running', rounds: b?.rounds ?? 0,
         thumbnail: b?.design ? thumbnailUrl(s.projectId, c.id, b.design) : '', ...(b?.reason ? { reason: b.reason } : {}),
       };
     }),

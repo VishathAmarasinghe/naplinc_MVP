@@ -63,7 +63,7 @@ export function measuredText(checks: CheckItem[], newErrors: CheckItem[] = check
 
 /** What the review is of: generation (the concept to judge) or an edit (the user's request), for `{{context}}`. */
 export type ReviewContext =
-  | { mode: 'generation'; coreMessage: string; idea: string; archetype: string; headline: string }
+  | { mode: 'generation'; coreMessage: string; idea: string; family: string; boldMove?: string; headline: string }
   | { mode: 'edit'; request: string; problemIds?: string[] };
 
 /**
@@ -75,7 +75,8 @@ export function reviewContext(c: ReviewContext): string {
     return [
       'Mode: generation: a first draft, before the user sees it.',
       `Core message: ${untrusted(c.coreMessage, 'core_message')}`,
-      `Concept: idea ${untrusted(c.idea, 'idea')}, archetype ${c.archetype}, headline ${untrusted(c.headline, 'headline')}.`,
+      `Concept: idea ${untrusted(c.idea, 'idea')}, family ${c.family}, headline ${untrusted(c.headline, 'headline')}.`,
+      ...(c.boldMove ? [`Bold move the direction asked for: ${untrusted(c.boldMove, 'bold_move')}`] : []),
       'Measured problems: listed with the outline below.',
     ].join('\n');
   }
@@ -95,7 +96,7 @@ export async function designReview(rt: Runtime, args: DesignReviewArgs): Promise
   const known = new Set(args.design.pages.map((p) => p.id));
   const pageIds = [...new Set(args.pageIds)].filter((id) => known.has(id)).slice(0, REVIEW_MAX_PAGES);
   const opts: CompositionOpts = args.context?.mode === 'generation'
-    ? { mode: 'generation', archetype: args.context.archetype } : await editCheckOpts(rt, args.projectId);
+    ? { mode: 'generation', archetype: args.context.family } : await editCheckOpts(rt, args.projectId);
   const measured = await measureDesign(rt, args.projectId, args.design, pageIds);
   const base = args.base;
   const basePages = base ? pageIds.filter((id) => base.pages.some((p) => p.id === id)) : [];

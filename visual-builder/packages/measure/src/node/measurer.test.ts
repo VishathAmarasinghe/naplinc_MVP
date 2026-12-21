@@ -89,3 +89,43 @@ test('a fixed-height box made for its tightly set lines is not cut off; a line t
   expect(await cut(box(120, 'overflow:hidden'))).toBeGreaterThan(60);
 });
 
+
+describe('lines through words', () => {
+  const at = (x: number, y: number, w: number, h: number) => `position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+  const through = async (line: string, text = '', extra = '') => {
+    const r = await m.measure(page(`<div data-vb-page="p1" style="position:relative;width:1080px;height:1350px"><div data-vb-id="n1" style="position:absolute;inset:0">${line}
+      <p data-vb-id="n2" style="position:absolute;left:100px;top:200px;width:880px;font-size:44px;line-height:1.2;text-align:center;${text}">Reuse it across accounts</p>${extra}</div></div>`), 'p1');
+    return r.nodes.find((n) => n.id === 'n2')!.lineThrough;
+  };
+  const rail = (style = 'background:#f00') => `<div data-vb-id="n3" data-name="Rail" style="${at(538, 100, 4, 400)};${style}"></div>`;
+
+  test('a rail or a straight SVG stroke through the middle of centred text is named', async () => {
+    expect(await through(rail())).toBe('Rail');
+    expect(await through(`<svg data-vb-id="n3" data-name="Connector" style="${at(500, 100, 80, 400)}" viewBox="0 0 80 400"><line x1="40" y1="0" x2="40" y2="400" stroke="#f00" stroke-width="4"/></svg>`)).toBe('Connector');
+    expect(await through(`<div data-vb-id="n3" data-name="Track" style="${at(64, 225, 950, 4)};background:#f00"></div>`)).toBe('Track');
+  });
+
+  test('not when the line is invisible, beside the words, under them, as long as them, or behind a filled chip', async () => {
+    expect(await through(rail('background:transparent'))).toBeUndefined();
+    expect(await through(rail('background:#f00;opacity:.05'))).toBeUndefined();
+    expect(await through(`<div data-vb-id="n3" style="${at(130, 100, 4, 400)};background:#f00"></div>`)).toBeUndefined();
+    expect(await through(`<div data-vb-id="n3" style="${at(64, 254, 950, 3)};background:#f00"></div>`)).toBeUndefined();
+    expect(await through(`<div data-vb-id="n3" style="${at(290, 225, 500, 4)};background:#f00"></div>`)).toBeUndefined();
+    expect(await through(rail(), 'background:#fff')).toBeUndefined();
+  });
+});
+
+test('an element reports a visible border and its vertical inset (padding plus border), for the hollow-panel check', async () => {
+  const r = await m.measure(page(`<div data-vb-page="p1" style="width:1080px;height:1350px"><div data-vb-id="n1">
+    <div data-vb-id="n2" style="border:2px solid #333;padding:40px 10px 24px"><p data-vb-id="t2">A</p></div>
+    <div data-vb-id="n3" style="border:2px solid transparent;padding:0"><p data-vb-id="t3">B</p></div>
+    <div data-vb-id="n4" style="border-top:0 solid #333"><p data-vb-id="t4">C</p></div>
+  </div></div>`), 'p1');
+  const at = (id: string) => r.nodes.find((n) => n.id === id)!;
+  expect(at('n2')).toMatchObject({ bordered: true, inset: { top: 42, bottom: 26 } });
+  expect(at('n3').bordered).toBeUndefined();
+  expect(at('n3').inset).toEqual({ top: 2, bottom: 2 });
+  expect(at('n4').bordered).toBeUndefined();
+  expect(at('n4').inset).toBeUndefined();
+  expect(() => PageMeasurementSchema.parse(r)).not.toThrow();
+});

@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createIconIndex, emptyIconIndex, type IconIndex } from '@vb/assets';
 import { createMeasurer, type Measurer } from '@vb/measure/node';
-import { DEFAULT_PLATFORMS, loadBrand, ModelsConfigSchema, PlatformsSchema, type BrandKit, type Platforms } from '@vb/schema';
+import { DEFAULT_PLATFORMS, loadBrand, ModelsConfigSchema, PlatformsSchema, type BrandKit, type ModelsConfig, type Platforms } from '@vb/schema';
 import { FileStore, type Storage } from '@vb/store';
 import { createModelClient, type ChatFactory, type ModelClient } from './models/client.ts';
 import { createPromptLoader, type PromptLoader } from './prompts/loader.ts';
@@ -22,6 +22,8 @@ export type Runtime = {
   icons: IconIndex;
   measurer: Measurer;
   models: ModelClient;
+  /** workspace/models.json as parsed (per-node settings such as designExamples). */
+  modelsConfig: ModelsConfig;
   prompts: PromptLoader;
   skills: SkillLoader;
   workspace: string;
@@ -56,5 +58,5 @@ export async function createRuntime(opts: RuntimeOptions): Promise<Runtime> {
   const prompts = createPromptLoader(opts.promptsDir ?? DEFAULT_PROMPTS_DIR);
   const skills = createSkillLoader(opts.skillsDir ?? DEFAULT_SKILLS_DIR);
   const measurer = opts.measurer ?? (await createMeasurer({ filesRoot: opts.workspace }));
-  return { store, brand, platforms, icons, measurer, models, prompts, skills, workspace: opts.workspace };
+  return { store, brand, platforms, icons, measurer, models, modelsConfig: config, prompts, skills, workspace: opts.workspace };
 }

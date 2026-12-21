@@ -10,6 +10,8 @@ export type PageExample = { label: string; html: string };
 /** One carousel page (number n of total) in the style of the examples (the cover, then page 2). */
 export async function designPage(rt: Runtime, s: GraphState, b: BranchState, args: {
   n: number; total: number; plan: PagePlanEntry; examples: PageExample[];
+  /** What the carousel's other pages are about. */
+  others: { n: number; message: string }[];
 }, ctx: NodeCtx = {}): Promise<{ page: DesignDraft['pages'][number]; usedFactIds: string[]; cost: CostEntry }> {
   const system = designSystemPrompt(rt, 'design_page', { platform: s.brief?.platform ?? s.input.platform, concept: b.concept });
   const run = await runContext(rt, s, b);
@@ -17,8 +19,9 @@ export async function designPage(rt: Runtime, s: GraphState, b: BranchState, arg
   const user = [
     run.text,
     `Design page ${args.n} of ${args.total} (role ${args.plan.role}): ${args.plan.message}`,
+    args.others.length ? `The other pages say this, so leave it off this page:\n${args.others.map((p) => `- page ${p.n}: ${p.message}`).join('\n')}` : '',
     `Style reference: match these pages exactly.\n\n${examples}`,
-  ].join('\n\n');
+  ].filter(Boolean).join('\n\n');
   const { data, cost } = await rt.models.structured(
     { runId: s.runId, projectId: s.projectId, node: 'design_page', branch: b.conceptId, promptVersion: system.version, budget: ctx.budget },
     { schema: DesignLlmSchema, schemaName: 'design_page', system: system.text, user, images: run.images, check: designProblems },

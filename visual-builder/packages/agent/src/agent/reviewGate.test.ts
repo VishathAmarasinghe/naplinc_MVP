@@ -178,7 +178,17 @@ test('fixHints gives one how-to line per measured problem kind present, in a fix
   expect(hints).toHaveLength(2);
   expect(hints[0]).toMatch(/^squashed: .*style\.flex-shrink.*"0"/);
   expect(hints[1]).toMatch(/^widow: .*style\.width/);
-  for (const k of ['fill', 'largestGap', 'groupOverlap', 'roleConsistency', 'overlap', 'contrast']) expect(fixHints([c(k)])).toEqual([expect.stringMatching(new RegExp(`^${k}: `))]);
+  for (const k of ['fill', 'largestGap', 'hollowPanel', 'groupOverlap', 'roleConsistency', 'overlap', 'contrast', 'restatesHeadline', 'repeatedLabel']) expect(fixHints([c(k)])).toEqual([expect.stringMatching(new RegExp(`^${k}: `))]);
+});
+
+test('space hints scale what is drawn: a stretched box no longer counts, so they never advise flex 1 (vb4 P1.1)', () => {
+  const c = (check: string): CheckItem => ({ check, severity: 'error', pageId: 'p1', nodeId: 'n2', message: 'm' }) as CheckItem;
+  for (const k of ['fill', 'largestGap', 'hollowPanel']) {
+    const [hint] = fixHints([c(k)]);
+    expect(hint).not.toMatch(/flex\W{0,3}1/);
+    expect(hint).toMatch(/type step/);
+  }
+  expect(fixHints([c('hollowPanel')])[0]).toMatch(/shrink the panel/);
 });
 
 const textOf = (m: unknown) => {

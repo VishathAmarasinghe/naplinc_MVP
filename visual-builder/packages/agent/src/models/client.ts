@@ -3,12 +3,12 @@ import { HumanMessage, SystemMessage, type AIMessage, type BaseMessage } from '@
 import { tool } from '@langchain/core/tools';
 import { ChatOpenAI, OpenAIEmbeddings } from '@langchain/openai';
 import type { z } from 'zod';
-import { MODEL_RETRIES, MODEL_TIMEOUT_MS, type CostEntry, type ModelsConfig } from '@vb/schema';
+import { LONG_STEP_TIMEOUT_RETRIES, MODEL_RETRIES, MODEL_TIMEOUT_MS, type CostEntry, type ModelsConfig } from '@vb/schema';
 import type { TraceSink } from '../trace/trace.ts';
 import { BudgetExceededError, ModelOutputError, ModelUnavailableError, RunBudget } from './budget.ts';
 import { costUsd, type TierConfig, type Usage } from './cost.ts';
 import { humanMessage, textOf, toLangChain, traceText, userTraceText, type AgentMessage, type ImagePart, type ToolCall } from './messages.ts';
-import { isRetryable, RETRY_DELAYS_MS, sleep } from './retry.ts';
+import { isRetryable, isTimeout, RETRY_DELAYS_MS, sleep } from './retry.ts';
 
 export { BudgetExceededError, ModelOutputError, ModelUnavailableError, RunBudget } from './budget.ts';
 export type { AgentMessage, ImagePart, ToolCall } from './messages.ts';
@@ -28,7 +28,9 @@ export interface ModelClient {
   embed(ctx: CallCtx, texts: string[]): Promise<{ vectors: number[][]; cost: CostEntry }>;
 }
 
-export type ChatFactory = (tier: TierConfig) => BaseChatModel;
+/** A step's tier as the chat model gets it: the tier, the step's own effort, and its timeout (models.json, else MODEL_TIMEOUT_MS). */
+export type StepTier = TierConfig & { timeoutMs: number };
+export type ChatFactory = (tier: StepTier) => BaseChatModel;
 
 export type ModelClientOptions = {
   config: ModelsConfig; trace: TraceSink; apiKey?: string; chatFactory?: ChatFactory;
@@ -47,11 +49,11 @@ function issueText(error: z.ZodError): string {
   return error.issues.slice(0, 5).map((i) => `${i.path.length ? i.path.join('.') + ': ' : ''}${i.message}`).join('; ');
 }
 
-function defaultChat(tier: TierConfig, apiKey?: string): BaseChatModel {
+function defaultChat(tier: StepTier, apiKey?: string): BaseChatModel {
   return new ChatOpenAI({
     model: tier.model,
     apiKey,
-    timeout: MODEL_TIMEOUT_MS,
+    timeout: tier.timeoutMs,
     maxRetries: 0,
     // Responses API: current models accept function tools together with a reasoning effort only there.
     useResponsesApi: true,
@@ -63,16 +65,20 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
   const { config, trace } = opts;
   const chats = new Map<string, BaseChatModel>();
 
-  const tierFor = (node: string): TierConfig => {
+  const tierFor = (node: string): StepTier => {
     const step = config.nodes[node];
     if (!step) throw new Error(`Unknown model node "${node}": add it to workspace/models.json`);
-    return typeof step === 'string' ? config.tiers[step] : { ...config.tiers[step.tier], reasoningEffort: step.effort };
+    if (typeof step === 'string') return { ...config.tiers[step], timeoutMs: MODEL_TIMEOUT_MS };
+    const tier = config.tiers[step.tier];
+    return { ...tier, reasoningEffort: step.effort ?? tier.reasoningEffort, timeoutMs: step.timeoutMs ?? MODEL_TIMEOUT_MS };
   };
-  const chatFor = (tier: TierConfig): BaseChatModel => {
-    let c = chats.get(tier.model + '|' + (tier.reasoningEffort ?? ''));
+  /** One chat model per model, effort and timeout: steps that share all three share the client (and its connections). */
+  const chatFor = (tier: StepTier): BaseChatModel => {
+    const key = `${tier.model}|${tier.reasoningEffort ?? ''}|${tier.timeoutMs}`;
+    let c = chats.get(key);
     if (!c) {
       c = opts.chatFactory ? opts.chatFactory(tier) : defaultChat(tier, opts.apiKey);
-      chats.set(tier.model + '|' + (tier.reasoningEffort ?? ''), c);
+      chats.set(key, c);
     }
     return c;
   };
@@ -80,8 +86,11 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
     if (ctx.budget?.exceeded) throw new BudgetExceededError(`Cost cap of $${ctx.budget.capUsd} reached`);
   };
 
-  /** One model call with retries; every attempt is traced. */
-  async function call<R>(ctx: CallCtx, tier: TierConfig, system: string, user: string, fn: () => Promise<Attempt<R>>): Promise<{ output: R; usage: Usage; ms: number }> {
+  /**
+   * One model call with retries; every attempt is traced. 429, 5xx and timeouts are retried MODEL_RETRIES times, except
+   * that a step with a longer timeout than the default retries a timeout only LONG_STEP_TIMEOUT_RETRIES times.
+   */
+  async function call<R>(ctx: CallCtx, tier: TierConfig & { timeoutMs?: number }, system: string, user: string, fn: () => Promise<Attempt<R>>): Promise<{ output: R; usage: Usage; ms: number }> {
     for (let attempt = 0; ; attempt++) {
       const started = Date.now();
       try {
@@ -99,10 +108,11 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
         await trace.write(ctx.projectId, ctx.runId, {
           at: new Date().toISOString(), node: ctx.node, ...(ctx.branch ? { branch: ctx.branch } : {}), promptVersion: ctx.promptVersion,
           model: tier.model, system, user, output: null, inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, usd: 0, ms,
-          error: (err as Error).message, attempt: attempt + 1,
+          error: (err as Error).message, attempt: attempt + 1, ...(isTimeout(err) ? { timeout: true as const } : {}),
         });
         if (!isRetryable(err)) throw err;
-        if (attempt >= MODEL_RETRIES) throw new ModelUnavailableError(`The model did not respond after ${attempt + 1} attempts: ${(err as Error).message}`);
+        const retries = isTimeout(err) && (tier.timeoutMs ?? MODEL_TIMEOUT_MS) > MODEL_TIMEOUT_MS ? LONG_STEP_TIMEOUT_RETRIES : MODEL_RETRIES;
+        if (attempt >= retries) throw new ModelUnavailableError(`The model did not respond after ${attempt + 1} attempts: ${(err as Error).message}`);
         await sleep(RETRY_DELAYS_MS[Math.min(attempt, RETRY_DELAYS_MS.length - 1)]!);
       }
     }

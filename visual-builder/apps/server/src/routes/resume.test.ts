@@ -1,5 +1,5 @@
 import type { BaseMessage } from '@langchain/core/messages';
-import { afterAll, beforeAll, expect, test } from 'vitest';
+import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import brandJson from '../../../../workspace/brand.json' with { type: 'json' };
 import { generateTool, registerAgentTool, unregisterAgentTool } from '@vb/agent';
 import { loadBrand, type FactsLlm, type RunEvent } from '@vb/schema';
@@ -7,6 +7,9 @@ import { fakeMeasurer } from '../../../../packages/agent/test/fakeMeasurer.ts';
 import { briefLlm, conceptsLlm, designLlm } from '../../../../packages/agent/test/graphState.ts';
 import { sampleDesign, testEnv, type TestEnv } from '../../../../packages/agent/test/helpers.ts';
 import { createApp } from '../app.ts';
+
+// A whole run across restarts (with the vb4 P2.6 self-critique step): ~1 s alone, over 5 s on a loaded machine.
+vi.setConfig({ testTimeout: 20_000 });
 
 beforeAll(() => registerAgentTool(generateTool));
 afterAll(() => unregisterAgentTool('generate'));
@@ -16,7 +19,12 @@ const factsLlm: FactsLlm = {
   facts: [{ claim: '62% reuse passwords', quote: '62% reuse the same password', sourceId: 's1', paragraphId: 'p1' }],
   conflicts: [], sourceRoles: [{ sourceId: 's1', role: 'original' }],
 };
-const route = (m: BaseMessage[]) => (/Design this single post/.test(m.map((x) => String(x.content)).join('\n')) ? designLlm() : undefined);
+/** Designs by content; each first draft's self-critique (vb4 P2.6) keeps the page. */
+const keepPage = { critique: [], verdict: 'keep', pages: [], usedFactIds: [] };
+const route = (m: BaseMessage[]) => {
+  const t = m.map((x) => String(x.content)).join('\n');
+  return t.includes('## This task: look at your page and make it better') ? keepPage : /Design this single post/.test(t) ? designLlm() : undefined;
+};
 const parseSse = (text: string): RunEvent[] => text.split('\n').filter((l) => l.startsWith('data:')).map((l) => JSON.parse(l.slice(5)));
 const json = { 'content-type': 'application/json' };
 const appOf = (env: TestEnv) => createApp({ store: env.rt.store, brand: loadBrand(brandJson), runtime: env.rt });

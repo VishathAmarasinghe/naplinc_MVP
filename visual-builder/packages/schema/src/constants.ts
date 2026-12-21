@@ -14,6 +14,8 @@ export const FILTER_RANGE = [0, 200] as const;
 export const MAX_FIX_ROUNDS = 2;
 export const MODEL_RETRIES = 2;
 export const MODEL_TIMEOUT_MS = 60000;
+/** A step with its own, longer timeout (models.json `timeoutMs`) retries a timeout this many times: a second long wait rarely helps (vb4 P1.3). */
+export const LONG_STEP_TIMEOUT_RETRIES = 1;
 export const FETCH_TIMEOUT_MS = 10000;
 export const FETCH_MAX_BYTES = 2 * 1024 * 1024;
 export const COST_CAP_USD = { single: 1.0, carousel: 2.5 } as const;
@@ -61,5 +63,51 @@ export const FILL_MAX_GAP = 96;
 export const LARGEST_GAP_MAX = 96;
 /** Big statement: the space above and below it may differ by at most this share of the larger one. */
 export const BIG_STATEMENT_BALANCE = 0.25;
+/**
+ * Content bands (vb4 P1.1): an empty run between bands over LARGEST_GAP_MAX is an error on generation; on edits it is a
+ * warning up to this share of the usable height (343px), and an error above it.
+ */
+export const LARGEST_GAP_ERROR_SHARE = 0.3;
+export const LARGEST_GAP_ERROR_PX = Math.round(LARGEST_GAP_ERROR_SHARE * (USABLE_AREA.bottom - USABLE_AREA.top));
+/** Layouts with one focal element: the space around it is balanced, not capped, and fill does not apply. */
+export const BALANCED_LAYOUTS = ['big-statement', 'big-number', 'hero-number', 'type-poster'] as const;
+/** A drawn box this thin (a rule, rail or connector) is a line, not content. */
+export const THIN_LINE_PX = 12;
+/** A panel (own background or border) taller than this counts as content only where its content is, and is checked for hollowness. */
+export const PANEL_MIN_H = 200;
+/** Hollow panel (vb4 P1.2): content covers at least this share of the panel's inner height … */
+export const HOLLOW_MIN_COVER = 0.55;
+/** … and leaves no empty run inside it over this. */
+export const HOLLOW_MAX_RUN = 120;
 /** The headline is at least this many times the largest body size. */
 export const TYPE_RATIO_MIN = 2.5;
+
+/**
+ * Composition families (vb4 PLAN P0.4): the blind score sheet labels every concept with one, and v4 concepts choose one as
+ * their direction. Distinctness = how many different families the concepts of one run use.
+ */
+export const COMPOSITION_FAMILIES = [
+  'type-poster', 'hero-number', 'split', 'timeline-path', 'grid', 'stacked-rows', 'diagram', 'image-led', 'annotated-object', 'editorial', 'other',
+] as const;
+export type CompositionFamily = (typeof COMPOSITION_FAMILIES)[number];
+/** What carries a v4 concept's visual (vb4 P2.1): `image` only when image generation is available in the run (P3.3). */
+export const CONCEPT_MATERIALS = ['type', 'icons', 'diagram', 'image', 'number'] as const;
+export type ConceptMaterial = (typeof CONCEPT_MATERIALS)[number];
+/** Concepts per make_concepts call (P4.1 raises it to six sketches). */
+export const CONCEPT_COUNT = 3;
+/** A concept's ASCII wireframe: at most this many lines of at most WIREFRAME_MAX_COLS characters (longer is clipped). */
+export const WIREFRAME_MAX_LINES = 14;
+export const WIREFRAME_MAX_COLS = 40;
+export const COMPOSITION_FAMILY_NOTES: Record<CompositionFamily, string> = {
+  'type-poster': 'Type only: a statement set large, no panels or cards.',
+  'hero-number': 'One huge number carries the page; everything else is small.',
+  split: 'Two halves set against each other: before/after, this/that, left/right.',
+  'timeline-path': 'Items placed along a line, path or sequence of steps.',
+  grid: 'Items in a grid of equal cells (2×2, 3×2 and so on).',
+  'stacked-rows': 'Items stacked top to bottom as rows, cards or a list.',
+  diagram: 'A drawn diagram: flow with arrows, cycle, tree, Venn, matrix or chart.',
+  'image-led': 'A photo or illustration takes most of the page; text sits on or beside it.',
+  'annotated-object': 'One icon or image in the centre with labels or callouts around it.',
+  editorial: 'Magazine layout: columns, a pull quote, a deck under the headline.',
+  other: 'None of the above (say what in the note).',
+};

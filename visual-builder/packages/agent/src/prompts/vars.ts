@@ -29,11 +29,13 @@ const CAMEL = BLOCK_NAMES.filter((n) => /[A-Z]/.test(n));
  * Camel-case names count anywhere; one-word names (timeline, tree, ring, compare) only beside the word "block", since
  * "a timeline" is also an archetype drawn as free HTML.
  */
-export function conceptUsesBlock(c: Pick<Concept, 'approach' | 'visual'> | null | undefined): boolean {
+export function conceptUsesBlock(c: Pick<Concept, 'approach' | 'visual' | 'direction'> | null | undefined): boolean {
   if (!c) return false;
   if (c.approach === 'block') return true;
-  if (CAMEL.some((n) => new RegExp(`\\b${n}\\b`, 'i').test(c.visual))) return true;
-  return ONE_WORD.some((n) => new RegExp(`\\b${n}\\s+block\\b|\\bblock\\s+${n}\\b`, 'i').test(c.visual));
+  // v4 concepts describe the visual in their direction (bold move, type, wireframe); v3 ones in `visual`.
+  const text = [c.visual, c.direction?.boldMove, c.direction?.type, c.direction?.wireframe].filter(Boolean).join('\n');
+  if (CAMEL.some((n) => new RegExp(`\\b${n}\\b`, 'i').test(text))) return true;
+  return ONE_WORD.some((n) => new RegExp(`\\b${n}\\s+block\\b|\\bblock\\s+${n}\\b`, 'i').test(text));
 }
 
 export const NO_BLOCK_LINE = 'This concept uses no smart block.';

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { checkContrastEstimate, checkFooterClear, checkMargins, checkOverflow, checkOverlap, checkTextSize, pageColor, runLayoutChecks } from './layout.ts';
+import { checkLineThrough, checkContrastEstimate, checkFooterClear, checkMargins, checkOverflow, checkOverlap, checkTextSize, pageColor, runLayoutChecks } from './layout.ts';
 import { brand, node, page, sample } from './testkit.ts';
 
 describe('overflow', () => {
@@ -122,6 +122,11 @@ describe('contrast estimate', () => {
     d.pages[0]!.background = [{ type: 'image', asset: 'a1', overlay: null }] as never;
     expect(checkContrastEstimate(m, d, d.pages[0]!)).toEqual([]);
   });
+});
+
+test('a line through words is an error that names the line and the text', () => {
+  const items = checkLineThrough(page([node('a', { name: 'Stop 2 text', lineThrough: 'Connecting line' }), node('b')]));
+  expect(items).toEqual([expect.objectContaining({ check: 'lineThrough', severity: 'error', nodeId: 'a', message: 'Connecting line runs through the words of Stop 2 text' })]);
 });
 
 test('runLayoutChecks puts overflow first', () => {

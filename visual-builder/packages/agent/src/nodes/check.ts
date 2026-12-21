@@ -1,9 +1,10 @@
 import { validateBlockData } from '@vb/blocks';
-import { checkMustInclude, checkRoleConsistency, runCompositionChecks, runDesignChecks, runLayoutChecks, type CheckMode } from '@vb/checks';
+import { checkMustInclude, checkPageRepeats, checkRoleConsistency, runCompositionChecks, runDesignChecks, runLayoutChecks, type CheckMode } from '@vb/checks';
 import { PIXEL_DIFF_MAX_PERCENT, type CheckItem, type CheckReport, type Node } from '@vb/schema';
 import type { BranchState, GraphState } from '../graph/types.ts';
 import { measureDesign } from '../renderCtx.ts';
 import { platformFor } from '../prompts/vars.ts';
+import { familyOf } from './conceptsDiffer.ts';
 import type { Runtime } from '../runtime.ts';
 
 function* walk(n: Node): Generator<Node> {
@@ -14,7 +15,7 @@ function* walk(n: Node): Generator<Node> {
 /**
  * Check for a converted concept: sanitiser losses, block data, layout, design and composition checks per page
  * (SYSTEM-CHANGES §4: fill, gaps, group overlap, type ratio, word budget), role consistency across every page,
- * must-include terms and the round trip. passed = no errors. `mode` is generation unless an edit re-checks.
+ * repeated carousel pages, must-include terms and the round trip. passed = no errors. `mode` is generation unless an edit re-checks.
  */
 export async function checkNodeV1(rt: Runtime, b: BranchState, s: GraphState, mode: CheckMode = 'generation'): Promise<CheckReport> {
   const design = b.design!;
@@ -38,14 +39,19 @@ export async function checkNodeV1(rt: Runtime, b: BranchState, s: GraphState, mo
     }
   }
   const measured = await measureDesign(rt, s.projectId, design);
-  const opts = { mode, archetype: b.concept.archetype, maxWords: platformFor(rt, s.brief?.platform ?? s.input?.platform).maxWords };
+  const opts = {
+    mode, archetype: familyOf(b.concept), maxWords: platformFor(rt, s.brief?.platform ?? s.input?.platform).maxWords,
+    ...(s.brief?.coreMessage ? { coreMessage: s.brief.coreMessage } : {}),
+  };
   for (const p of design.pages) {
     const m = measured[p.id]?.m;
     if (!m) continue;
     items.push(...runLayoutChecks(design, p.id, m, rt.brand), ...runDesignChecks(design, p.id, m, rt.brand), ...runCompositionChecks(design, p.id, m, opts));
   }
   items.push(...checkRoleConsistency(Object.fromEntries(Object.entries(measured).map(([id, x]) => [id, x.m]))));
-  items.push(...checkMustInclude(design, s.brief?.mustInclude ?? []));
+  const plan = b.draft?.pagePlan;
+  items.push(...checkPageRepeats(design, mode));
+  items.push(...checkMustInclude(design, s.brief?.mustInclude ?? [], plan && { pages: plan, items: s.brief?.items ?? [] }));
   for (const t of b.roundTrip) {
     if (t.percent > PIXEL_DIFF_MAX_PERCENT) {
       items.push({ check: 'roundTrip', severity: 'warning', pageId: t.pageId, ...rootOf(t.pageId), message: `The converted page differs from the model's HTML by ${t.percent.toFixed(2)}%`, measured: { percent: t.percent } });

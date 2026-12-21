@@ -50,7 +50,7 @@ export type ApproveBriefData = {
   sources: { id: string; label: string; publisher: string | null; url: string | null }[];
 };
 /** status: ready, ready_after_fix, fallback, needs_fix, failed or running; rounds: fix rounds it took. */
-export type ConceptCard = { id: string; idea: string; strategy: string; status: string; rounds?: number; thumbnail: string; reason?: string };
+export type ConceptCard = { id: string; idea: string; strategy: string; /** family · theme · bold move (vb4 P2.1). */ direction?: string; status: string; rounds?: number; thumbnail: string; reason?: string };
 export type PickConceptData = { concepts: ConceptCard[] };
 export type RunInterrupt =
   | { kind: 'question'; data: QuestionData }

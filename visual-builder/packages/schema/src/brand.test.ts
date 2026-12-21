@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import brandJson from '../../../workspace/brand.json' with { type: 'json' };
-import { BrandError, loadBrand, textTones, themeTokens } from './brand.ts';
+import { BrandError, isPlaceholderBrand, loadBrand, textTones, themeTokens } from './brand.ts';
 import { mix } from './color.ts';
 
 const raw = () => structuredClone(brandJson) as unknown as { themes: Record<string, Record<string, string>>; defaultTheme: string };
@@ -52,9 +52,9 @@ describe('brand kit', () => {
     expect(textTones(b).onDark['ink-muted']).toBe('#C9C5E8');
   });
 
-  test('textTones falls back when both themes are dark', () => {
+  test('textTones falls back when every theme is dark', () => {
     const j = raw();
-    j.themes['light'] = { ...j.themes['night']! };
+    for (const name of Object.keys(j.themes)) j.themes[name] = { ...j.themes['night']! };
     const b = loadBrand(j);
     expect(textTones(b)).toEqual({
       onDark: { ink: '#FFFFFF', 'ink-muted': '#E6E6EE' },
@@ -64,5 +64,31 @@ describe('brand kit', () => {
 
   test('themeTokens on an unknown theme throws', () => {
     expect(() => themeTokens(loadBrand(brandJson), 'sunset')).toThrow(/sunset/);
+  });
+
+  test('vb4 P1.7: a jumbo step for one number or a short statement, 200px unless the kit sets it', () => {
+    expect(loadBrand(brandJson).typeScale.jumbo).toBe(200);
+    const j = structuredClone(brandJson) as unknown as { typeScale: Record<string, number> };
+    delete j.typeScale['jumbo'];
+    expect(loadBrand(j).typeScale.jumbo).toBe(200);
+    j.typeScale['jumbo'] = 240;
+    expect(loadBrand(j).typeScale.jumbo).toBe(240);
+  });
+
+  test('vb4 P1.7: an accent theme: the page is the brand accent, text in its on-accent colour, and it passes the contrast pairs', () => {
+    const b = loadBrand(brandJson);
+    const night = themeTokens(b, 'night');
+    const accent = themeTokens(b, 'accent');
+    expect(accent['bg']).toBe(night['accent']);
+    expect(accent['ink']).toBe(night['on-accent']);
+    expect(Object.keys(accent).sort()).toEqual(Object.keys(night).sort());
+    // the accent theme is not the dark or light reference for text tones
+    expect(textTones(b).onLight.ink).toBe(themeTokens(b, 'light')['ink']);
+  });
+
+  test('vb4 P1.7: the placeholder brand name is recognised, so scored runs can refuse it', () => {
+    expect(isPlaceholderBrand(loadBrand({ ...brandJson, name: 'Your brand', handle: '@yourname' }))).toBe(true);
+    expect(isPlaceholderBrand(loadBrand({ ...brandJson, name: ' your Brand ' }))).toBe(true);
+    expect(isPlaceholderBrand(loadBrand({ ...brandJson, name: 'Acme Studio', handle: '@acme' }))).toBe(false);
   });
 });

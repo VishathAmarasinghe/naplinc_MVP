@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import type { CheckReport, Design } from '@vb/schema';
-import { baseState, branchOf, sampleConcept } from '../../test/graphState.ts';
+import type { CheckReport, ClaimReport } from '@vb/schema';
+import { baseState, branchOf, sampleBrief, sampleConcept } from '../../test/graphState.ts';
 import { sampleDesign } from '../../test/helpers.ts';
 import { evaluateCriterion, type ScenarioResult } from './criteria.ts';
 
@@ -53,4 +53,51 @@ test('evaluateCriterion: counts, numbers, pages, checks, round trip, cost, inven
   expect(evaluateCriterion({ kind: 'similarityOk' }, result())).toMatchObject({ pass: false, detail: expect.stringMatching(/not measured/) });
   expect(evaluateCriterion({ kind: 'splitProposed' }, result({ proposals: [{ type: 'proposal', kind: 'split', data: {} }] })).pass).toBe(true);
   expect(evaluateCriterion({ kind: 'resumedAfterRestart' }, result({ extra: { resumedAfterRestart: true } })).pass).toBe(true);
+});
+
+test('itemsPresent: every brief item on every design, by its lead sentence or most of its words', () => {
+  const withItems = (items: string[] | null) => {
+    const r = result();
+    r.state.brief = { ...(r.state.brief ?? sampleBrief()), items };
+    return r;
+  };
+  expect(evaluateCriterion({ kind: 'itemsPresent' }, withItems(null))).toMatchObject({ pass: true, detail: 'the brief has no items' });
+  // The lead sentence is enough: designs may drop the support sentence.
+  expect(evaluateCriterion({ kind: 'itemsPresent' }, withItems(['Start with one door. Doors are where people get in, so they come first.', 'Pick the task you repeat most and automate it first'])))
+    .toMatchObject({ pass: true, detail: '2 items on all 3 designs' });
+  const r = evaluateCriterion({ kind: 'itemsPresent' }, withItems(['Start with one door', 'Rotate your passwords every quarter']));
+  expect(r.pass).toBe(false);
+  expect(r.detail).toBe('c1 misses "Rotate your passwords every quarter"; c2 misses "Rotate your passwords every quarter"; c3 misses "Rotate your passwords every quarter"');
+});
+
+test('claimCheck: flagged texts, missing items and terms of the saved design', () => {
+  const text = (partId: string, verdict: ClaimReport['texts'][number]['verdict'], accepted = false) => ({
+    partId, pageId: 'p1', name: partId, text: `text ${partId}`, factIds: [], verdict, reason: 'r', by: 'model' as const, accepted,
+  });
+  const claims = (texts: ClaimReport['texts'], missingItems: string[] = [], mustIncludeMissing: string[] = []): ClaimReport =>
+    ({ version: 1, at: 'now', basis: 'b', texts, missingItems, mustIncludeMissing });
+  expect(evaluateCriterion({ kind: 'claimCheck', maxFlagged: 0 }, result())).toMatchObject({ pass: false, detail: 'not measured (no claim check was saved)' });
+  expect(evaluateCriterion({ kind: 'claimCheck', maxFlagged: 0 }, result({ claims: [claims([text('n1', 'supported'), text('n2', 'framing'), text('n3', 'unsupported', true)])] })))
+    .toMatchObject({ pass: true, detail: '3 texts: 1 supported, 1 framing, 0 unsupported, 0 overstated' });
+  const bad = evaluateCriterion({ kind: 'claimCheck', maxFlagged: 0 }, result({ claims: [claims([text('n1', 'overstated')], ['Add tracing'], ['3 Cs'])] }));
+  expect(bad.pass).toBe(false);
+  expect(bad.detail).toBe('1 texts: 0 supported, 0 framing, 0 unsupported, 1 overstated; flagged: "text n1"; items missing: Add tracing; terms missing: 3 Cs');
+  expect(evaluateCriterion({ kind: 'claimCheck', maxFlagged: 1 }, result({ claims: [claims([text('n1', 'overstated')])] })).pass).toBe(true);
+});
+
+test('criteria read the words and numbers of smart blocks too: a fallback concept is a block (v4-p1 R3 c2, R4 c3)', () => {
+  // the R3 c2 fallback: a two-column brief holding every item, shortened to a title and a line
+  const block = sampleDesign((d) => {
+    (d.pages[0]!.root as { children: unknown[] }).children = [{ id: 'n50', type: 'block', block: 'twoColumnBrief', name: 'Brief', data: {
+      points: [{ id: 'i2', icon: 'tabler:terminal-2', title: 'Write the subject as a command', text: '“Fix login timeout,” not “Fixed stuff.”' }],
+      panel: { title: 'At the boundary', items: [{ id: 'i5', text: 'Keep one change per commit.' }] },
+      takeaway: { icon: 'tabler:bulb', title: 'Message explains', text: 'Cut review time by 40%.' },
+    } }];
+  });
+  const r = result({ designs: { c1: block } });
+  r.state.brief = { ...(r.state.brief ?? sampleBrief()), items: ['Write the subject as a command: "Fix login timeout", not "Fixed stuff". It reads like what the commit does.', 'Keep one change per commit.'] };
+  expect(evaluateCriterion({ kind: 'itemsPresent' }, r)).toMatchObject({ pass: true, detail: '2 items on all 1 designs' });
+  // a number only in block data is held to the list, and found when required
+  expect(evaluateCriterion({ kind: 'numbersSubsetOf', values: [] }, r)).toMatchObject({ pass: false, detail: expect.stringContaining('40%') });
+  expect(evaluateCriterion({ kind: 'numberAbsent', raw: '40%' }, r).pass).toBe(false);
 });

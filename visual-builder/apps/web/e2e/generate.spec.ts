@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { FileStore } from '@vb/store';
+import brand from '../../../workspace/brand.json' with { type: 'json' };
 import { frame, open, WORKSPACE } from './helpers.ts';
 
 const MESSAGE = 'Make a post: a 2026 survey of office workers found 62% reuse the same password at work, and 45% never change it.';
@@ -49,7 +50,8 @@ test('generate with fake model: brief review, remove a fact, continue, 3 thumbna
   await expect(page.getByRole('status', { name: 'Concept preview' })).toBeHidden();
   await expect(picker).toBeHidden();
   await expect(frame(page).getByText('for every door')).toBeVisible();
-  await expect(frame(page).getByText('Your brand')).toBeVisible();
+  // the footer's brand name, from the workspace brand kit (the e2e workspace copies it)
+  await expect(frame(page).getByText(brand.name)).toBeVisible();
 });
 
 test('reload while waiting for pick restores the picker', async ({ page, request }) => {

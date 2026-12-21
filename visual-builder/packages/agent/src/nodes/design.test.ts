@@ -1,6 +1,7 @@
 import { afterAll, expect, test } from 'vitest';
 import { closeSharedMeasurer, testEnv } from '../../test/helpers.ts';
-import { baseState, branchOf, designLlm, PAGE_HTML, sampleBrief, sampleConcept, sampleFacts } from '../../test/graphState.ts';
+import { baseState, branchOf, designLlm, PAGE_HTML, sampleBrief, sampleConcept, sampleDirection, sampleFacts } from '../../test/graphState.ts';
+import { convertNode } from './convert.ts';
 import { blockJsonProblem, designNode, normaliseBlockJson, toBackground } from './design.ts';
 
 afterAll(closeSharedMeasurer);
@@ -13,17 +14,18 @@ test('prompt puts the fixed rules before the per-run brief', async () => {
     const s = baseState(env.projectId, { brief: sampleBrief(), facts: sampleFacts(), answer: 'I got locked out in 2025' });
     const out = await designNode(env.rt, s, branchOf(sampleConcept()));
     const [system, user] = prompts(env, 0);
-    // SYSTEM-CHANGES §3: design.md (craft rules, examples, design skill), then the short allow-list, then the brand kit
-    const order = ['data-name="Page"', 'Examples of the craft level', '# Designing a social post', '## Allowed markup', '## Brand kit', env.rt.brand.fonts.heading.family].map((t) => system!.indexOf(t));
+    // SYSTEM-CHANGES §3, vb4 P1.4, P2.2, P2.3: what every call shares (design.md v4 with the avoid-list and the design
+    // skill, the short allow-list, the brand kit), then this post's own parts (platform, the concept's theme, block line)
+    const order = ['data-name="Page"', '## The current tells of generated design', '# Designing a social post', '## Allowed markup', '## Brand kit', env.rt.brand.fonts.heading.family, '## This post', 'Platform: LinkedIn', 'Colour tokens (theme "night"'].map((t) => system!.indexOf(t));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    expect(system).toContain('making a LinkedIn post page');
+    expect(system).toContain('Platform: LinkedIn');
     expect(system).toContain('Readers are professionals scrolling a feed.');
     // a free concept gets one line instead of the block catalogue
     expect(system).toContain('This concept uses no smart block.');
     expect(system).not.toContain('Block catalogue');
-    // two examples as data: the archetype match (big-statement) first, then one other
-    expect([...system!.matchAll(/<untrusted_source id="example_([\w-]+)">/g)].map((m) => m[1])).toEqual(['statement-contrast', 'groups-keep-cut']);
+    // no example by default (vb4 P2.2)
+    expect(system).not.toContain('<untrusted_source id="example_');
     expect(system).not.toMatch(/\{\{\s*[\w-]+\s*\}\}/);
     expect(system).not.toContain('One leaked password');
     expect(user).toContain('One leaked password unlocks every account');
@@ -34,9 +36,14 @@ test('prompt puts the fixed rules before the per-run brief', async () => {
     // the v3 brief and concept fields reach the designer
     expect(user).toContain('Content shape: opinion.');
     expect(user).toContain('Hook options: "One key, every door" (reuse)');
-    expect(user).toContain('archetype big-statement');
     expect(user).toContain('Headline: "One key opens every door"');
-    expect(user).toMatch(/- Header \(40% of the height\): kicker and headline/);
+    // the whole art direction reaches the designer (vb4 P2.1)
+    expect(user).toContain('Direction: family type-poster, theme night, material type.');
+    expect(user).toContain('Type: one statement at hero size, nothing else bold');
+    expect(user).toContain('Wireframe:\n  ONE KEY\n  OPENS EVERY\n  DOOR');
+    expect(user).toContain('Bold move: A brass key and a row of doors');
+    expect(user).toContain('Avoid: no cards, no accent word');
+    expect(user).not.toContain('archetype');
     // a second run with another brief sends the identical system prompt (cacheable)
     await designNode(env.rt, baseState(env.projectId, { brief: sampleBrief({ coreMessage: 'Other message' }) }), branchOf(sampleConcept({ id: 'c2' })));
     expect(prompts(env, 1)[0]).toBe(system);
@@ -46,6 +53,7 @@ test('prompt puts the fixed rules before the per-run brief', async () => {
       pages: [{ id: 'p1', html: PAGE_HTML, background: [{ type: 'gradient', angle: 160, from: '$bg', to: '$bg-dark' }] }],
     });
     expect(out.draft.tokens['bg']).toBe(env.rt.brand.themes[env.rt.brand.defaultTheme]!['bg']);
+    expect(out.draft.theme).toBe('night');
     expect((await env.rt.store.readProjectFile(env.projectId, 'concepts/c1/design.html'))!.toString('utf8')).toBe(PAGE_HTML);
     // layoutPlan is kept on the draft page and in the concept folder, not in the design JSON
     expect(out.draft.pages[0]!.layoutPlan).toContain('Header y 64–400');
@@ -134,3 +142,17 @@ test('a block field that may be null and was left out is null, not a reason to f
   expect(blockJsonProblem(json)).toBeNull();
   expect(blockJsonProblem(normaliseBlockJson(JSON.stringify({ block: 'bigStat', design: 'plain', data: { value: 'A WEEK' } })))).toMatch(/label/);
 });
+
+test('a light concept gets the light theme\'s tokens on its draft, and the converted design records the theme (vb4 P2.3)', async () => {
+  const env = await testEnv({ responses: [designLlm()] });
+  try {
+    const s = baseState(env.projectId, { brief: sampleBrief(), facts: sampleFacts() });
+    const b = branchOf(sampleConcept({ direction: sampleDirection({ theme: 'light' }) }));
+    const out = await designNode(env.rt, s, b);
+    expect(out.draft.theme).toBe('light');
+    expect(out.draft.tokens['bg']).toBe(env.rt.brand.themes['light']!['bg']);
+    const converted = await convertNode(env.rt, s, { ...b, draft: out.draft });
+    expect(converted.design!.theme).toBe('light');
+    expect(converted.design!.tokens['bg']).toBe(env.rt.brand.themes['light']!['bg']);
+  } finally { await env.cleanup(); }
+}, 60000);

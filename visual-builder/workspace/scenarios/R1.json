@@ -1,0 +1,48 @@
+{
+  "id": "R1",
+  "title": "Lessons from experience: monolith to microservices (LinkedIn)",
+  "input": {
+    "kind": "notes",
+    "format": "single",
+    "text": "3 lessons from splitting our monolith into microservices last year:\n\n1. Start with the seams, not the services. We mapped which modules changed together before drawing any boundaries.\n\n2. One database per service is the goal, not day one. We shared the database for 4 months and it was fine.\n\n3. Add tracing before you split. Without it, our first incident took 6 hours to find."
+  },
+  "passCriteria": [
+    "The three concepts look different from each other",
+    "Every item is on the page, nothing cut off or overlapping",
+    "No number that is not in the input",
+    "A designer would post at least one concept as is (blind score)"
+  ],
+  "automated": true,
+  "checks": [
+    {
+      "kind": "conceptCount",
+      "min": 3
+    },
+    {
+      "kind": "noCheckErrors"
+    },
+    {
+      "kind": "itemsPresent"
+    },
+    {
+      "kind": "claimCheck",
+      "maxFlagged": 0
+    },
+    {
+      "kind": "numbersSubsetOf",
+      "values": [
+        "1",
+        "2",
+        "3",
+        "4 months",
+        "6 hours",
+        "4",
+        "6"
+      ]
+    },
+    {
+      "kind": "costMax",
+      "usd": 0.1
+    }
+  ]
+}

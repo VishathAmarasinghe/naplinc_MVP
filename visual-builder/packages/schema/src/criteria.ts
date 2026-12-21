@@ -22,5 +22,9 @@ export const AutoCriterionSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('inventoryUnchanged') }).strict(),
   z.object({ kind: z.literal('resumedAfterRestart') }).strict(),
   z.object({ kind: z.literal('similarityOk') }).strict(),
+  /** Every brief item shows on every design (most of its content words are there; designs may shorten). */
+  z.object({ kind: z.literal('itemsPresent') }).strict(),
+  /** The claim check of the saved design: at most this many unsupported or overstated texts, no item or mustInclude term missing. */
+  z.object({ kind: z.literal('claimCheck'), maxFlagged: z.number().int().min(0) }).strict(),
 ]);
 export type AutoCriterion = z.infer<typeof AutoCriterionSchema>;

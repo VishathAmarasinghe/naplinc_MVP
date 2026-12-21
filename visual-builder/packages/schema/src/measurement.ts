@@ -21,6 +21,12 @@ export const MeasuredNodeSchema = z.object({
   /** Text parts: rendered line count and the number of words on the last line. */
   lines: z.number().int().min(0).optional(),
   lastLineWords: z.number().int().min(0).optional(),
+  /** Name of a drawn line that runs through this part's words, with nothing opaque between them. */
+  lineThrough: z.string().optional(),
+  /** Elements: a visible border on at least one side (a drawn outline card, even with no background). */
+  bordered: z.boolean().optional(),
+  /** Elements: padding plus border at the top and bottom, in page pixels; absent when both are 0. */
+  inset: z.object({ top: z.number().min(0), bottom: z.number().min(0) }).strict().optional(),
   free: z.boolean(),
   parentId: z.string().optional(),
   decoration: z.boolean(),

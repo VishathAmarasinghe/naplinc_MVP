@@ -6,7 +6,8 @@ type MeasuredKind = 'text' | 'element' | 'image' | 'icon' | 'block' | 'blockItem
 export type DomMeasuredNode = {
   id: string; itemId?: string; name?: string; role?: string; kind: MeasuredKind; box: Box;
   clipped: { x: number; y: number }; fontSizePx?: number; minFontSizePx?: number; fontWeight?: number; color?: string; bgColor?: string | null;
-  textLength?: number; lines?: number; lastLineWords?: number; free: boolean; parentId?: string; decoration: boolean;
+  textLength?: number; lines?: number; lastLineWords?: number; lineThrough?: string; free: boolean; parentId?: string; decoration: boolean;
+  bordered?: boolean; inset?: { top: number; bottom: number };
 };
 export type DomPageMeasurement = { pageId: string; w: number; h: number; nodes: DomMeasuredNode[]; fontsReady: boolean };
 
@@ -123,6 +124,7 @@ export function measurePage(pageId: string, doc?: Document): DomPageMeasurement 
 
   const rootEl = pageEl.querySelector('[data-vb-id]');
   const nodes: DomMeasuredNode[] = [];
+  const nodeOf = new Map<Element, DomMeasuredNode>();
   for (const el of Array.from(pageEl.querySelectorAll<HTMLElement>('[data-vb-id],[data-vb-item]'))) {
     const cs = win.getComputedStyle(el);
     const r = el.getBoundingClientRect();
@@ -168,7 +170,78 @@ export function measurePage(pageId: string, doc?: Document): DomPageMeasurement 
       n.textLength = (el.innerText ?? el.textContent ?? '').length;
     }
     if (isText) Object.assign(n, lineInfo(el));
+    if (kind === 'element') {
+      const sides = ['top', 'right', 'bottom', 'left'];
+      const width = (s: string) => parseFloat(cs.getPropertyValue(`border-${s}-width`)) || 0;
+      if (sides.some((s) => width(s) >= 1 && cs.getPropertyValue(`border-${s}-style`) !== 'none' && (toHex(cs.getPropertyValue(`border-${s}-color`))?.alpha ?? 0) > 0.05)) n.bordered = true;
+      const top = width('top') + (parseFloat(cs.paddingTop) || 0);
+      const low = width('bottom') + (parseFloat(cs.paddingBottom) || 0);
+      if (top > 0 || low > 0) n.inset = { top: round(top), bottom: round(low) };
+    }
     nodes.push(n);
+    nodeOf.set(el, n);
+  }
+
+  // Drawn lines (timeline rails, connectors, rules): thin painted boxes and straight SVG strokes, in page pixels.
+  const THIN = 12, LONG = 40;
+  type Line = { el: Element; x0: number; x1: number; y0: number; y1: number };
+  const drawn: Line[] = [];
+  for (const el of Array.from(pageEl.querySelectorAll<HTMLElement | SVGElement>('*'))) {
+    const r = el.getBoundingClientRect();
+    let x0 = (r.left - pr.left) / sx, x1 = (r.right - pr.left) / sx, y0 = (r.top - pr.top) / sy, y1 = (r.bottom - pr.top) / sy;
+    const thin = (w: number, h: number) => (w <= THIN && h >= LONG) || (h <= THIN && w >= LONG);
+    if (!thin(x1 - x0, y1 - y0) || (el.textContent ?? '').trim()) continue;
+    const cs = win.getComputedStyle(el);
+    let seen = 1;
+    if (/^(line|path|polyline|rect)$/.test(el.tagName.toLowerCase())) {
+      const stroked = cs.stroke && cs.stroke !== 'none';
+      if (!stroked && (!cs.fill || cs.fill === 'none')) continue;
+      // The box of an SVG shape leaves out its stroke.
+      if (stroked) { const half = (parseFloat(cs.strokeWidth) || 1) / 2; x0 -= half; x1 += half; y0 -= half; y1 += half; }
+    } else {
+      const side = ['Left', 'Right', 'Top', 'Bottom'].some((s) => parseFloat(cs.getPropertyValue(`border-${s.toLowerCase()}-width`)) > 0);
+      const bg = toHex(cs.backgroundColor);
+      if (!side && (!cs.backgroundImage || cs.backgroundImage === 'none')) seen = bg ? bg.alpha : 0;
+    }
+    for (let e: Element | null = el; e && e !== pageEl; e = e.parentElement) seen *= Number(win.getComputedStyle(e).opacity || 1);
+    if (seen >= 0.15) drawn.push({ el, x0, x1, y0, y1 });
+  }
+  if (drawn.length) {
+    const nameOfLine = (el: Element) => el.closest('[data-name]')?.getAttribute('data-name') ?? 'A line';
+    /** Something opaque between the words and the line: a chip or panel the text sits on. */
+    const covered = (text: Element, line: Element) => {
+      for (let e: Element | null = text; e && !e.contains(line); e = e.parentElement) {
+        const cs = win.getComputedStyle(e);
+        if ((cs.backgroundImage && cs.backgroundImage !== 'none') || (toHex(cs.backgroundColor)?.alpha ?? 0) >= 0.9) return true;
+      }
+      return false;
+    };
+    const walker = d.createTreeWalker(pageEl, 4 /* NodeFilter.SHOW_TEXT */);
+    const range = d.createRange();
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      const el = t.parentElement;
+      if (!el || !(t.textContent ?? '').trim() || el.closest('svg')) continue;
+      const owner = el.closest('[data-vb-id],[data-vb-item]');
+      const n = owner && nodeOf.get(owner);
+      if (!n || n.lineThrough || el.closest('[data-role="decoration"]')) continue;
+      range.selectNodeContents(t);
+      for (const rc of Array.from(range.getClientRects())) {
+        const left = (rc.left - pr.left) / sx, right = (rc.right - pr.left) / sx;
+        // The middle half of the line of text, where the letters are: a rule under it or between lines does not count.
+        const top = (rc.top - pr.top) / sy + rc.height / sy / 4, low = (rc.bottom - pr.top) / sy - rc.height / sy / 4;
+        const hit = drawn.find((l) => {
+          if (l.y1 - l.y0 > l.x1 - l.x0) {
+            if (l.x0 <= left + 3 || l.x1 >= right - 3 || Math.min(low, l.y1) - Math.max(top, l.y0) < (low - top) / 2) return false;
+          } else {
+            const mid = (l.y0 + l.y1) / 2;
+            // A line about as long as the words is a strikethrough: drawn on purpose.
+            if (mid < top || mid > low || Math.min(right, l.x1) - Math.max(left, l.x0) < 20 || l.x1 - l.x0 <= 1.5 * (right - left)) return false;
+          }
+          return !covered(el, l.el);
+        });
+        if (hit) { n.lineThrough = nameOfLine(hit.el); break; }
+      }
+    }
   }
   return { pageId, w: pageEl.offsetWidth, h: pageEl.offsetHeight, nodes, fontsReady: d.fonts ? d.fonts.status === 'loaded' : true };
 }

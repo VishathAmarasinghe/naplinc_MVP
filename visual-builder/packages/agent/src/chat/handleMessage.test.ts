@@ -81,7 +81,8 @@ test('a problem picked in the app reaches the agent by id and name, with a fresh
 const retitle = (text: string) => new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'New title', ops: [{ op: 'setRuns', id: 'n2', runs: [{ text, mark: null, bold: null, italic: null }] }] } }]);
 test('an edit that changes words is checked against the facts and the reply says what to look at; a recolour is not', () => withEnv([
   retitle('90% of leaks start here'), 'Changed the title.',
-  { texts: [], missingItems: [], mustIncludeMissing: [] },
+  // No verdicts: the claim check asks once more for the texts left out.
+  { texts: [], missingItems: [], mustIncludeMissing: [] }, { texts: [], missingItems: [], mustIncludeMissing: [] },
   new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Accent', ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] } }]), 'Recoloured it.',
 ], async (env) => {
   const worded = await send(env, 'Say 90% of leaks start here');
@@ -91,3 +92,15 @@ test('an edit that changes words is checked against the facts and the reply says
   expect(replyOf(recoloured)).toBe('Recoloured it.');
   expect(recoloured.some((e) => e.type === 'step_started' && e.node === 'claim_check')).toBe(false);
 }, cleanDesign()), 30000);
+
+test('a chat edit writes runs/<id>/metrics.json: its wall time and model calls (PLAN P0.3)', () => withEnv([
+  new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Accent', ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] } }]),
+  'Made the headline yellow.',
+], async (env) => {
+  await send(env, 'make the headline yellow', { nodeId: 'n2' });
+  const m = JSON.parse((await env.rt.store.readProjectFile(env.projectId, 'runs/r1/metrics.json'))!.toString('utf8'));
+  expect(m).toMatchObject({ runId: 'r1', mode: 'interactive', status: 'done', format: 'carousel', waits: [], timings: { conceptsShown: 0, continueAtMs: null } });
+  expect(m.wallMs).toBeGreaterThan(0);
+  expect(m.models.byNode.find((n: { node: string }) => n.node === 'chat_agent')).toMatchObject({ calls: 2 });
+  expect(m.costUsd).toBeGreaterThan(0);
+}));

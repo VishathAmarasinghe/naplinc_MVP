@@ -40,6 +40,17 @@ describe('agent data schemas', () => {
     expect(ConceptSchema.safeParse({ ...concept, archetype: 'collage' }).success).toBe(false);
     expect(ConceptSchema.safeParse({ ...concept, headline: 'x'.repeat(71) }).success).toBe(false);
   });
+  test('concept v4 (vb4 P2.1): an art direction with a family, theme, type, wireframe, bold move and material; v3 files still parse', () => {
+    const direction = {
+      family: 'hero-number', theme: 'light', type: 'one jumbo number, everything else at body size', wireframe: '+------+\n| 38%  |\n+------+',
+      boldMove: 'the number fills the width', material: 'number', imageBrief: null, avoid: 'no cards, no accent word',
+    };
+    const { archetype: _a, structure: _s, itemTreatment: _i, visual: _v, ...v4 } = concept;
+    expect(ConceptSchema.parse({ ...v4, direction }).direction?.family).toBe('hero-number');
+    expect(ConceptSchema.safeParse({ ...v4, direction: { ...direction, family: 'collage' } }).success).toBe(false);
+    expect(ConceptSchema.safeParse({ ...v4, direction: { ...direction, material: 'video' } }).success).toBe(false);
+    expect(ConceptSchema.parse(concept).archetype).toBe('big-number');
+  });
   test('fact quote over 300 chars fails', () => expect(FactSchema.safeParse({ ...fact, quote: 'x'.repeat(301) }).success).toBe(false));
   test('fact claim over 200 chars fails', () => expect(FactSchema.safeParse({ ...fact, claim: 'x'.repeat(201) }).success).toBe(false));
   test('concept idea over 120 chars fails', () => expect(ConceptSchema.safeParse({ ...concept, idea: 'x'.repeat(121) }).success).toBe(false));
@@ -89,6 +100,19 @@ describe('run, library, scenario, measurement and models schemas', () => {
       nodes: [{ id: 'n2', kind: 'text', box: { x: 64, y: 64, w: 900, h: 80 }, clipped: { x: 0, y: 0 }, fontSizePx: 72, color: '#FFFFFF', bgColor: null, free: false, decoration: false }],
     })).toBeTruthy();
   });
+  test('a node may set its own timeoutMs (vb4 P1.3): long design steps 150 s, reviews 90 s, sketches 60 s', () => {
+    const m = ModelsConfigSchema.parse(modelsJson);
+    const timeout = (node: string) => { const step = m.nodes[node]!; return typeof step === 'string' ? undefined : step.timeoutMs; };
+    for (const node of ['design', 'design_page', 'fix', 'revise', 'fallback', 'restyle']) expect(timeout(node), node).toBe(150000);
+    for (const node of ['visual_review', 'design_review']) expect(timeout(node), node).toBe(90000);
+    // v4-p1: three claim checks hit the 60 s default (a carousel's 34 texts); on the cheap tier, 90 s
+    expect(m.nodes['claim_check']).toEqual({ tier: 'cheap', timeoutMs: 90000 });
+    expect(timeout('sketch')).toBe(60000);
+    expect(m.nodes['design']).toEqual({ tier: 'strong', timeoutMs: 150000 });
+    const bad = (timeoutMs: number) => ModelsConfigSchema.safeParse({ ...m, nodes: { design: { tier: 'strong', timeoutMs } } }).success;
+    expect([bad(999), bad(600001), bad(1.5), bad(150000)]).toEqual([false, false, false, true]);
+  });
+
   test('workspace/models.json parses and routes every node to a tier', () => {
     const m = ModelsConfigSchema.parse(modelsJson);
     for (const node of ['brief', 'facts', 'concepts', 'design', 'design_page', 'fix', 'fallback', 'restyle', 'split', 'chat_agent', 'claim_check', 'visual_review', 'library_import']) {

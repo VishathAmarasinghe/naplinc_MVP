@@ -2,6 +2,9 @@ import { z } from 'zod';
 import { contrastRatio, type Hex, isHex, mix, relativeLuminance } from './color.ts';
 import { MIN_CONTRAST } from './constants.ts';
 
+/** The jumbo type step when the kit does not set one. */
+export const JUMBO_DEFAULT = 200;
+
 export class BrandError extends Error {
   constructor(message: string) {
     super(message);
@@ -21,6 +24,8 @@ export const BrandKitSchema = z.object({
   typeScale: z.object({
     caption: z.number(), body: z.number(), lead: z.number(), h3: z.number(),
     h2: z.number(), h1: z.number(), display: z.number(), hero: z.number(),
+    /** One number or a statement of up to 4 words per page (vb4 P1.7). */
+    jumbo: z.number().default(JUMBO_DEFAULT),
   }).strict(),
   minBody: z.number().positive(),
   lineHeight: z.object({ heading: z.number().positive(), body: z.number().positive() }).strict(),
@@ -79,6 +84,11 @@ export function loadBrand(json: unknown): BrandKit {
     }
   }
   return { ...brand, themes };
+}
+
+/** The kit's name and handle are still the template's ("Your brand", "@yourname"): no scored or published run should show them. */
+export function isPlaceholderBrand(brand: Pick<BrandKit, 'name' | 'handle'>): boolean {
+  return brand.name.trim().toLowerCase() === 'your brand' || brand.handle.trim().toLowerCase() === '@yourname';
 }
 
 export function themeTokens(brand: BrandKit, theme: string): Record<string, Hex> {

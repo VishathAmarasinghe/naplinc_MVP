@@ -1,0 +1,661 @@
+{
+ "schemaVersion": 1,
+ "version": 3,
+ "format": {
+  "kind": "single",
+  "w": 1080,
+  "h": 1350
+ },
+ "theme": "night",
+ "tokens": {
+  "bg": "#14122B",
+  "bg-dark": "#0B0A18",
+  "bg-light": "#232046",
+  "panel": "#232046",
+  "ink": "#FFFFFF",
+  "ink-muted": "#C9C5E8",
+  "accent": "#FFC94A",
+  "accent-dark": "#C99A1C",
+  "accent-light": "#FFE3A1",
+  "on-accent": "#2A1E00",
+  "accent2": "#5B4BDB",
+  "on-accent2": "#FFFFFF",
+  "panel-dark": "#1A1835",
+  "panel-light": "#A7A6B5",
+  "ink-dark": "#BFBFBF",
+  "ink-light": "#FFFFFF",
+  "accent2-dark": "#4438A4",
+  "accent2-light": "#BDB7F1"
+ },
+ "pages": [
+  {
+   "id": "p1",
+   "footerNote": "Save this sequence",
+   "background": [
+    {
+     "type": "gradient",
+     "angle": 135,
+     "from": "$bg",
+     "to": "$bg-dark"
+    }
+   ],
+   "root": {
+    "id": "n1",
+    "name": "Page",
+    "tag": "div",
+    "style": {
+     "position": "relative",
+     "width": "1080px",
+     "height": "1350px",
+     "padding": "64px 64px 144px",
+     "display": "flex",
+     "flex-direction": "column",
+     "gap": "32px"
+    },
+    "children": [
+     {
+      "id": "n2",
+      "name": "Header",
+      "tag": "div",
+      "style": {
+       "display": "flex",
+       "flex-direction": "column",
+       "gap": "16px"
+      },
+      "children": [
+       {
+        "id": "n3",
+        "name": "Kicker",
+        "role": "label",
+        "tag": "p",
+        "style": {
+         "font-size": "22px",
+         "line-height": "1.2",
+         "font-weight": "800",
+         "letter-spacing": "3px",
+         "text-transform": "uppercase",
+         "color": "$accent"
+        },
+        "runs": [
+         {
+          "text": "3 lessons"
+         }
+        ]
+       },
+       {
+        "id": "n4",
+        "name": "Headline",
+        "role": "headline",
+        "tag": "h1",
+        "style": {
+         "font-size": "96px",
+         "line-height": "1.02",
+         "letter-spacing": "-3px",
+         "font-weight": "800",
+         "width": "82%"
+        },
+        "runs": [
+         {
+          "text": "Find the seams\nbefore services"
+         }
+        ]
+       },
+       {
+        "id": "n5",
+        "name": "Context",
+        "role": "body",
+        "tag": "p",
+        "style": {
+         "font-size": "28px",
+         "line-height": "1.35",
+         "color": "$ink-muted"
+        },
+        "runs": [
+         {
+          "text": "From last year’s monolith-to-microservices migration."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "n6",
+      "name": "Timeline",
+      "tag": "div",
+      "style": {
+       "position": "relative",
+       "flex": "1",
+       "display": "flex",
+       "flex-direction": "column",
+       "justify-content": "flex-start",
+       "gap": "32px"
+      },
+      "children": [
+       {
+        "id": "n7",
+        "name": "Timeline connector",
+        "tag": "div",
+        "style": {
+         "position": "absolute",
+         "left": "54px",
+         "top": "48px",
+         "bottom": "48px",
+         "width": "4px",
+         "background": "$accent",
+         "opacity": "0.42"
+        }
+       },
+       {
+        "id": "n8",
+        "name": "Lesson 1",
+        "tag": "div",
+        "style": {
+         "position": "relative",
+         "display": "flex",
+         "align-items": "center",
+         "gap": "24px",
+         "min-height": "112px"
+        },
+        "children": [
+         {
+          "id": "n9",
+          "name": "Lesson 1 node",
+          "tag": "div",
+          "style": {
+           "flex": "0 0 96px",
+           "height": "96px",
+           "border-radius": "48px",
+           "border": "3px solid $accent",
+           "background": "$panel",
+           "display": "flex",
+           "align-items": "center",
+           "justify-content": "center",
+           "margin-left": "8px"
+          },
+          "children": [
+           {
+            "id": "n10",
+            "name": "Lesson 1 number",
+            "role": "label",
+            "tag": "span",
+            "style": {
+             "font-size": "22px",
+             "line-height": "1.2",
+             "font-weight": "800",
+             "letter-spacing": "2px",
+             "color": "$accent"
+            },
+            "runs": [
+             {
+              "text": "01"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "n11",
+          "name": "Lesson 1 text",
+          "tag": "div",
+          "style": {
+           "display": "flex",
+           "flex-direction": "column",
+           "gap": "8px",
+           "flex": "1"
+          },
+          "children": [
+           {
+            "id": "n12",
+            "name": "Lesson 1 title",
+            "role": "title",
+            "tag": "h2",
+            "style": {
+             "font-size": "44px",
+             "line-height": "1.12",
+             "font-weight": "700"
+            },
+            "runs": [
+             {
+              "text": "Map modules that change together"
+             }
+            ]
+           },
+           {
+            "id": "n13",
+            "name": "Lesson 1 detail",
+            "role": "body",
+            "tag": "p",
+            "style": {
+             "font-size": "28px",
+             "line-height": "1.35",
+             "color": "$ink-muted"
+            },
+            "runs": [
+             {
+              "text": "Before drawing any boundaries."
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "n14",
+        "name": "Lesson 2",
+        "tag": "div",
+        "style": {
+         "position": "relative",
+         "display": "flex",
+         "align-items": "center",
+         "gap": "24px",
+         "min-height": "112px"
+        },
+        "children": [
+         {
+          "id": "n15",
+          "name": "Lesson 2 node",
+          "tag": "div",
+          "style": {
+           "flex": "0 0 96px",
+           "height": "96px",
+           "border-radius": "48px",
+           "border": "3px solid $accent",
+           "background": "$panel",
+           "display": "flex",
+           "align-items": "center",
+           "justify-content": "center",
+           "margin-left": "8px"
+          },
+          "children": [
+           {
+            "id": "n16",
+            "name": "Lesson 2 number",
+            "role": "label",
+            "tag": "span",
+            "style": {
+             "font-size": "22px",
+             "line-height": "1.2",
+             "font-weight": "800",
+             "letter-spacing": "2px",
+             "color": "$accent"
+            },
+            "runs": [
+             {
+              "text": "02"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "n17",
+          "name": "Lesson 2 text",
+          "tag": "div",
+          "style": {
+           "display": "flex",
+           "flex-direction": "column",
+           "gap": "8px",
+           "flex": "1"
+          },
+          "children": [
+           {
+            "id": "n18",
+            "name": "Lesson 2 title",
+            "role": "title",
+            "tag": "h2",
+            "style": {
+             "font-size": "44px",
+             "line-height": "1.12",
+             "font-weight": "700"
+            },
+            "runs": [
+             {
+              "text": "Add tracing before the split"
+             }
+            ]
+           },
+           {
+            "id": "n19",
+            "name": "Lesson 2 detail",
+            "role": "body",
+            "tag": "p",
+            "style": {
+             "font-size": "28px",
+             "line-height": "1.35",
+             "color": "$ink-muted"
+            },
+            "runs": [
+             {
+              "text": "Without tracing, the first incident took "
+             },
+             {
+              "text": "6 hours",
+              "mark": "accent",
+              "bold": true
+             },
+             {
+              "text": " to find."
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "n20",
+        "name": "Lesson 3",
+        "tag": "div",
+        "style": {
+         "position": "relative",
+         "display": "flex",
+         "align-items": "center",
+         "gap": "24px",
+         "min-height": "112px"
+        },
+        "children": [
+         {
+          "id": "n21",
+          "name": "Lesson 3 node",
+          "tag": "div",
+          "style": {
+           "flex": "0 0 96px",
+           "height": "96px",
+           "border-radius": "48px",
+           "border": "3px solid $accent",
+           "background": "$panel",
+           "display": "flex",
+           "align-items": "center",
+           "justify-content": "center",
+           "margin-left": "8px"
+          },
+          "children": [
+           {
+            "id": "n22",
+            "name": "Lesson 3 number",
+            "role": "label",
+            "tag": "span",
+            "style": {
+             "font-size": "22px",
+             "line-height": "1.2",
+             "font-weight": "800",
+             "letter-spacing": "2px",
+             "color": "$accent"
+            },
+            "runs": [
+             {
+              "text": "03"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "n23",
+          "name": "Lesson 3 text",
+          "tag": "div",
+          "style": {
+           "display": "flex",
+           "flex-direction": "column",
+           "gap": "8px",
+           "flex": "1"
+          },
+          "children": [
+           {
+            "id": "n24",
+            "name": "Lesson 3 title",
+            "role": "title",
+            "tag": "h2",
+            "style": {
+             "font-size": "44px",
+             "line-height": "1.12",
+             "font-weight": "700"
+            },
+            "runs": [
+             {
+              "text": "One database per service"
+             }
+            ]
+           },
+           {
+            "id": "n25",
+            "name": "Lesson 3 detail",
+            "role": "body",
+            "tag": "p",
+            "style": {
+             "font-size": "28px",
+             "line-height": "1.35",
+             "color": "$ink-muted"
+            },
+            "runs": [
+             {
+              "text": "Not day one: the shared database was fine for "
+             },
+             {
+              "text": "4 months",
+              "mark": "accent",
+              "bold": true
+             },
+             {
+              "text": "."
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "n26",
+      "name": "Takeaway bar",
+      "tag": "div",
+      "style": {
+       "min-height": "160px",
+       "padding": "24px 34px",
+       "background": "$panel",
+       "border-radius": "24px",
+       "display": "flex",
+       "flex-direction": "column",
+       "justify-content": "center",
+       "gap": "8px"
+      },
+      "children": [
+       {
+        "id": "n27",
+        "name": "Takeaway label",
+        "role": "label",
+        "tag": "p",
+        "style": {
+         "font-size": "22px",
+         "line-height": "1.2",
+         "font-weight": "800",
+         "letter-spacing": "3px",
+         "text-transform": "uppercase",
+         "color": "$accent"
+        },
+        "runs": [
+         {
+          "text": "THE ORDER"
+         }
+        ]
+       },
+       {
+        "id": "n28",
+        "name": "Takeaway",
+        "role": "body",
+        "tag": "p",
+        "style": {
+         "font-size": "28px",
+         "line-height": "1.35",
+         "color": "$ink-muted"
+        },
+        "runs": [
+         {
+          "text": "Understand the seams → add visibility → separate databases."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "n31",
+      "name": "Footer",
+      "role": "group",
+      "tag": "div",
+      "style": {
+       "position": "absolute",
+       "left": "64px",
+       "right": "64px",
+       "bottom": "64px",
+       "display": "flex",
+       "flex-wrap": "wrap",
+       "align-items": "center",
+       "column-gap": "24px",
+       "row-gap": "8px"
+      },
+      "children": [
+       {
+        "id": "n29",
+        "name": "Brand",
+        "role": "brand",
+        "tag": "p",
+        "style": {
+         "font-size": "22px",
+         "font-weight": "700",
+         "color": "$ink",
+         "line-height": "1.3"
+        },
+        "runs": [
+         {
+          "text": "Your brand"
+         }
+        ]
+       },
+       {
+        "id": "n30",
+        "name": "Footer note",
+        "role": "caption",
+        "tag": "p",
+        "style": {
+         "font-size": "22px",
+         "line-height": "1.3",
+         "color": "$ink-muted",
+         "margin-left": "auto",
+         "text-align": "right"
+        },
+        "runs": [
+         {
+          "text": "Save this sequence"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "claims": [
+  {
+   "nodeId": "n3",
+   "factIds": [],
+   "sentence": "3 lessons",
+   "kind": "factual",
+   "status": "unchecked"
+  },
+  {
+   "nodeId": "n5",
+   "factIds": [
+    "f1",
+    "f2",
+    "f3",
+    "f4"
+   ],
+   "sentence": "From last year’s monolith-to-microservices migration.",
+   "kind": "factual",
+   "status": "unchecked"
+  },
+  {
+   "nodeId": "n10",
+   "factIds": [],
+   "sentence": "01",
+   "kind": "factual",
+   "status": "unchecked"
+  },
+  {
+   "nodeId": "n12",
+   "factIds": [
+    "f1"
+   ],
+   "sentence": "Map modules that change together",
+   "kind": "factual",
+   "status": "unchecked"
+  },
+  {
+   "nodeId": "n13",
+   "factIds": [
+    "f1"
+   ],
+   "sentence": "Before drawing any boundaries.",
+   "kind": "factual",
+   "status": "unchecked"
+  },
+  {
+   "nodeId": "n16",
+   "factIds": [],
+   "sentence": "02",
+   "kind": "factual",
+   "status": "unchecked"
+  },
+  {
+   "nodeId": "n18",
+   "factIds": [
+    "f4"
+   ],
+   "sentence": "Add tracing before the split",
+   "kind": "factual",
+   "status": "unchecked"
+  },
+  {
+   "nodeId": "n19",
+   "factIds": [
+    "f4"
+   ],
+   "sentence": "Without tracing, the first incident took 6 hours to find.",
+   "kind": "factual",
+   "status": "unchecked"
+  },
+  {
+   "nodeId": "n22",
+   "factIds": [],
+   "sentence": "03",
+   "kind": "factual",
+   "status": "unchecked"
+  },
+  {
+   "nodeId": "n24",
+   "factIds": [
+    "f2"
+   ],
+   "sentence": "One database per service",
+   "kind": "factual",
+   "status": "unchecked"
+  },
+  {
+   "nodeId": "n25",
+   "factIds": [
+    "f2",
+    "f3"
+   ],
+   "sentence": "Not day one: the shared database was fine for 4 months.",
+   "kind": "factual",
+   "status": "unchecked"
+  }
+ ],
+ "motion": null,
+ "nextId": 32,
+ "lockedTokens": []
+}

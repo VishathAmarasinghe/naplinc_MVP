@@ -2,7 +2,8 @@ import { create } from 'zustand';
 import type { Design, RunEvent } from '@vb/schema';
 import { api, type RunRecord, type RunInterrupt } from '../api.ts';
 
-export type ReadyConcept = { id: string; idea: string; thumbnail: string };
+/** `direction`: the concept's art direction in one line (vb4 P2.1). */
+export type ReadyConcept = { id: string; idea: string; thumbnail: string; direction?: string };
 
 type GenerationState = {
   projectId: string | null;
@@ -65,7 +66,7 @@ export const useGeneration = create<GenerationState>((set, get) => ({
         set({ interrupt: { kind: e.kind, data: e.data } as RunInterrupt, designing: false });
         return;
       case 'concept_ready':
-        if (!get().ready.some((c) => c.id === e.conceptId)) set({ ready: [...get().ready, { id: e.conceptId, idea: e.idea, thumbnail: e.thumbnail }] });
+        if (!get().ready.some((c) => c.id === e.conceptId)) set({ ready: [...get().ready, { id: e.conceptId, idea: e.idea, thumbnail: e.thumbnail, ...(e.direction ? { direction: e.direction } : {}) }] });
         return;
       case 'step_started':
         if (GRAPH_STEPS.has(e.node) && !get().runId && lastStarted) set({ runId: lastStarted });

@@ -37,6 +37,7 @@ export function ConceptPicker({ cards, ready, waiting, busy, onPreview, onMore }
               className="flex flex-col gap-1 rounded-md border p-1 text-left text-xs hover:border-primary disabled:cursor-default">
               <img src={c.thumbnail} alt={`Concept ${n}: ${c.idea}`} className="aspect-[4/5] w-full rounded object-cover" />
               <span className="line-clamp-2">{c.idea}</span>
+              {c.direction && <span className="line-clamp-2 text-muted-foreground" title={c.direction}>{c.direction}</span>}
               {note && <span className={'status' in c && c.status === 'needs_fix' ? 'text-amber-600' : 'text-muted-foreground'}>{note}</span>}
             </button>
           );

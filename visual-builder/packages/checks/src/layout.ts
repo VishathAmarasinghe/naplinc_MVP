@@ -134,6 +134,11 @@ export function checkOverlap(m: PageMeasurement): CheckItem[] {
   return items;
 }
 
+/** A drawn line (a timeline rail, a connector) that runs through words, with nothing opaque between them. */
+export function checkLineThrough(m: PageMeasurement): CheckItem[] {
+  return m.nodes.filter((n) => n.lineThrough && !n.decoration).map((n) => item(m, n, 'lineThrough', `${n.lineThrough} runs through the words of ${nameOf(n)}`));
+}
+
 /** The page's own colour behind its parts: the solid layers and overlays mixed on white (a page with no background is drawn white), or null over a photo or gradient. */
 export function pageColor(design: Design, page: Page): string | null {
   const tok = (c: string) => (c.startsWith('$') ? design.tokens[c.slice(1)] ?? null : c);
@@ -172,6 +177,7 @@ export function runLayoutChecks(design: Design, pageId: string, m: PageMeasureme
   const page = design.pages.find((p) => p.id === pageId);
   return [
     ...checkOverflow(m),
+    ...checkLineThrough(m),
     ...checkMargins(m, brand),
     ...checkTextSize(m, brand),
     ...checkOverlap(m),

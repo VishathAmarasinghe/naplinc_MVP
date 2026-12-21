@@ -10,7 +10,9 @@ test('size steps up and down through the type scale', () => {
   expect(nextSize(80, scale, 'up', 'title', 22)).toBe(96);
   expect(nextSize(80, scale, 'down', 'title', 22)).toBe(72);
   expect(nextSize(22, scale, 'down', 'body', 22)).toBeNull();
-  expect(nextSize(120, scale, 'up', 'title', 22)).toBeNull();
+  // vb4 P1.7: the jumbo step (200px) is the top of the scale
+  expect(nextSize(120, scale, 'up', 'title', 22)).toBe(200);
+  expect(nextSize(200, scale, 'up', 'title', 22)).toBeNull();
 });
 
 test('body-like roles never go below the minimum; others may', () => {

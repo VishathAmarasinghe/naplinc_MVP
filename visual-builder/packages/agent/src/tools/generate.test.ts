@@ -34,7 +34,7 @@ test('toRunInput: a URL anywhere -> link; more than 40 words -> notes; else idea
 });
 
 async function chat(responses: FakeResponse[]) {
-  const env = await testEnv({ design: empty, responses, measurer: fakeMeasurer(), route: (m) => (/Design this single post/.test(userText(m)) ? designLlm() : undefined) });
+  const env = await testEnv({ design: empty, responses, measurer: fakeMeasurer(), route: (m) => (userText(m).includes('## This task: look at your page and make it better') ? { critique: [], verdict: 'keep', pages: [], usedFactIds: [] } : /Design this single post/.test(userText(m)) ? designLlm() : undefined) });
   const send = async (message: string) => {
     const events: RunEvent[] = [];
     await handleChatMessage(env.rt, { projectId: env.projectId, message, selection: null, format: 'single', runId: `c${Math.random()}` }, { emit: (e) => events.push(e) });

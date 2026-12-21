@@ -4,6 +4,7 @@ import type { Storage } from '@vb/store';
 import { newRunId } from '../chat/runRegistry.ts';
 import type { RunInput } from '../nodes/ingest.ts';
 import type { Runtime } from '../runtime.ts';
+import { runLogSink, writeRunMetrics } from '../metrics/metrics.ts';
 import type { EventSink } from '../tools/types.ts';
 import { budgetFor, forgetBudget, generationGraph, type GenerationGraph } from './graph.ts';
 import { ResumeError, validateResume, type InterruptKind, type InterruptValue, type ResumeValue } from './interrupts.ts';
@@ -55,8 +56,31 @@ async function pendingInterrupt(graph: GenerationGraph, runId: string): Promise<
   return first ? (first.value as InterruptValue) : null;
 }
 
+type LoggedSink = ReturnType<typeof runLogSink>;
+/** Every event of a generation run goes to the client and, timed, to runs/<id>/timeline.jsonl (for metrics.json). */
+const logged = (rt: Runtime, projectId: string, runId: string, sink: EventSink): LoggedSink => runLogSink(rt.store, projectId, runId, sink);
+
+/** Writes runs/<id>/metrics.json at a stop of the run (vb4 PLAN P0.3). Metrics never fail the run. */
+async function recordMetrics(rt: Runtime, graph: GenerationGraph, runId: string, sink: LoggedSink): Promise<void> {
+  try {
+    await sink.flush();
+    const values = (await graph.getState(threadOf(runId))).values as GraphState;
+    const record = values.projectId ? await readRunRecord(rt.store, values.projectId, runId) : null;
+    if (!record) return;
+    await writeRunMetrics(rt.store, record, values);
+  } catch (err) {
+    console.error('[metrics]', err instanceof Error ? err.message : err);
+  }
+}
+
 /** Streams the graph until it ends or waits on the user, forwarding node events, and records the outcome. */
-async function drive(rt: Runtime, graph: GenerationGraph, input: unknown, record: RunRecord, sink: EventSink): Promise<RunStatus> {
+async function drive(rt: Runtime, graph: GenerationGraph, input: unknown, record: RunRecord, sink: LoggedSink): Promise<RunStatus> {
+  const status = await driveOnce(rt, graph, input, record, sink);
+  await recordMetrics(rt, graph, record.runId, sink);
+  return status;
+}
+
+async function driveOnce(rt: Runtime, graph: GenerationGraph, input: unknown, record: RunRecord, sink: EventSink): Promise<RunStatus> {
   const abort = new AbortController();
   streaming.set(record.runId, abort);
   const cancelled = async () => {
@@ -105,13 +129,14 @@ export async function startRun(rt: Runtime, args: {
   const runId = newRunId();
   const now = new Date().toISOString();
   const record: RunRecord = { runId, projectId: args.projectId, status: 'running', startedAt: now, updatedAt: now, mode: args.mode };
+  const sink = logged(rt, args.projectId, runId, args.sink);
   await rt.store.writeProjectFile(args.projectId, LATEST, JSON.stringify({ runId }));
-  await setStatus(rt, args.sink, record, 'running');
+  await setStatus(rt, sink, record, 'running');
   const initial: Partial<GraphState> = {
     runId, projectId: args.projectId, mode: args.mode, input: args.input, references: args.references ?? 'on',
     scenarioAnswer: args.scenarioAnswer ?? null,
   };
-  return { runId, status: await drive(rt, graph, initial, record, args.sink) };
+  return { runId, status: await drive(rt, graph, initial, record, sink) };
 }
 
 /** The project a run belongs to (from its checkpoint), or a 404 ResumeError. */
@@ -139,8 +164,9 @@ export async function checkResume(rt: Runtime, runId: string, value: ResumeValue
 export async function resumeRun(rt: Runtime, runId: string, value: ResumeValue, sink: EventSink, opts: RunOpts = {}): Promise<{ status: RunStatus }> {
   const graph = opts.graph ?? generationGraph(rt);
   const { record } = await checkResume(rt, runId, value, { graph });
-  const running = await setStatus(rt, sink, record, 'running');
-  return { status: await drive(rt, graph, new Command({ resume: value }), running, sink) };
+  const log = logged(rt, record.projectId, runId, sink);
+  const running = await setStatus(rt, log, record, 'running');
+  return { status: await drive(rt, graph, new Command({ resume: value }), running, log) };
 }
 
 /** Stops the run: a streaming run stops before its next step (and records itself cancelled); a waiting one is marked cancelled. */
@@ -171,6 +197,8 @@ export async function recoverRuns(rt: Runtime, opts: RunOpts = {}): Promise<{ in
     const next: RunRecord = { ...r, status: pending ? 'interrupted' : 'failed', updatedAt: new Date().toISOString() };
     if (pending) next.interrupt = pending; else delete next.interrupt;
     await writeRunRecord(rt.store, next);
+    const values = (await graph.getState(threadOf(r.runId)).catch(() => null))?.values as GraphState | undefined;
+    await writeRunMetrics(rt.store, next, values?.projectId ? values : null).catch((e: unknown) => console.error('[metrics]', e instanceof Error ? e.message : e));
     out[pending ? 'interrupted' : 'failed']++;
   }
   return out;

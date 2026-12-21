@@ -1,6 +1,6 @@
 import {
-  DesignLlmSchema, FixLlmSchema, MAX_FIX_ROUNDS, untrusted,
-  type CheckItem, type CostEntry, type DesignDraft, type DesignFinding, type DesignLlm,
+  DesignLlmSchema, FixLlmSchema, MAX_FIX_ROUNDS, ReviseLlmSchema, untrusted,
+  type CheckItem, type CostEntry, type DesignDraft, type DesignFinding, type DesignLlm, type ReviseLlm,
 } from '@vb/schema';
 import { headlineOf } from '@vb/converter';
 import type { BranchState, GraphState, NodeCtx } from '../graph/types.ts';
@@ -10,8 +10,10 @@ import type { Runtime } from '../runtime.ts';
 import { designProblems, designSystemPrompt, draftHtml, layoutPlanText, runContext, toDraftPages } from './design.ts';
 
 export type FixInput = {
-  /** Fix round, 1 … MAX_FIX_ROUNDS. */
+  /** Fix round, 1 … maxRounds. */
   round: number;
+  /** Fix rounds this branch may use (MAX_FIX_ROUNDS, one fewer after the self-critique). */
+  maxRounds?: number;
   /** The pages to redo, in page order; the other pages are kept as they are. */
   pageIds: string[];
   /** Measured check items on those pages (errors and warnings). */
@@ -28,7 +30,7 @@ const findingLine = (f: DesignFinding) =>
   `- ${f.priority} ${f.pageId}${f.partId ? ` ${f.partId}` : ''}: ${f.problem} Fix: ${f.fix}${f.needsUser ? ' (needsUser)' : ''}`;
 
 /** The returned pages put in place of the pages asked for (ids kept), in order; pages the model left out stay as they were. */
-function replacePages(draft: DesignDraft, pageIds: string[], pages: DesignLlm['pages']): DesignDraft['pages'] {
+export function replacePages(draft: DesignDraft, pageIds: string[], pages: DesignLlm['pages']): DesignDraft['pages'] {
   const fresh = toDraftPages(pages.slice(0, pageIds.length));
   const byId = new Map(pageIds.map((id, i) => [id, fresh[i]]));
   return draft.pages.map((p) => {
@@ -58,25 +60,28 @@ const approvedIds = (s: GraphState) => new Set(s.facts.filter((f) => f.approved)
  */
 export async function fixNode(rt: Runtime, s: GraphState, b: BranchState, input: FixInput, ctx: NodeCtx = {}): Promise<FixResult> {
   const draft = b.draft!;
+  const maxRounds = input.maxRounds ?? MAX_FIX_ROUNDS;
   const system = designSystemPrompt(rt, 'fix', {
     platform: s.brief?.platform ?? s.input.platform, concept: b.concept, blocks: draft.pages.some((p) => p.block),
-    vars: { round: String(input.round), maxRounds: String(MAX_FIX_ROUNDS) },
+    vars: { round: String(input.round), maxRounds: String(maxRounds) },
   });
   const run = await runContext(rt, s, b);
   const targets = input.pageIds.map((id) => draft.pages.find((p) => p.id === id)).filter((p): p is DesignDraft['pages'][number] => !!p);
   const cover = draft.pages[0]!;
   const styleRef = draft.pages.length > 1 && !input.pageIds.includes(cover.id)
     ? [`Style reference (the cover; keep the pages consistent with it):\n${untrusted(draftHtml([cover]), 'cover_html')}`] : [];
+  const messageOf = (id: string) => draft.pagePlan?.[draft.pages.findIndex((p) => p.id === id)]?.message;
   const user = [
     run.text,
     ...styleRef,
     ...targets.map((p) => [
+      ...(messageOf(p.id) ? [`Page ${p.id}: the one message it carries: ${messageOf(p.id)}`] : []),
       `Page ${p.id}: current HTML:\n${untrusted(draftHtml([p]), `page_${p.id}_html`)}`,
       `Page ${p.id}: your previous layoutPlan:\n${untrusted(p.layoutPlan ?? '(none)', `page_${p.id}_plan`)}`,
     ].join('\n\n')),
     `Check report (measured on the rendered pages):\n${untrusted(measuredText(input.items), 'measured')}`,
     `Review findings:\n${untrusted(input.findings.map(findingLine).join('\n') || 'none', 'review')}`,
-    `Fix round ${input.round} of ${MAX_FIX_ROUNDS}. Return ${targets.length === 1 ? 'the page' : `the pages in this order: ${targets.map((p) => p.id).join(', ')}`}.${input.images.length ? ` Screenshots below: ${input.images.map((i) => i.caption).join(', ')}.` : ''}`,
+    `Fix round ${input.round} of ${maxRounds}. Return ${targets.length === 1 ? 'the page' : `the pages in this order: ${targets.map((p) => p.id).join(', ')}`}.${input.images.length ? ` Screenshots below: ${input.images.map((i) => i.caption).join(', ')}.` : ''}`,
   ].join('\n\n');
   const { data, cost } = await rt.models.structured(
     { runId: s.runId, projectId: s.projectId, node: 'fix', branch: b.conceptId, promptVersion: system.version, budget: ctx.budget },
@@ -139,4 +144,47 @@ export async function fallbackNode(rt: Runtime, s: GraphState, b: BranchState, i
   };
   await saveDraft(rt, s, b.conceptId, pages);
   return { draft: next, changes: [], notFixed: [], costs };
+}
+
+export type ReviseResult = { verdict: 'keep' | 'revise'; critique: string[]; draft: DesignDraft; costs: CostEntry[] };
+
+/** A revise answer needs the revised page; the page itself goes through the same block checks as a design. */
+function reviseProblems(d: ReviseLlm): string | null {
+  if (d.verdict === 'revise' && !d.pages.length) return 'verdict is revise but pages is empty: return the whole revised page, or set verdict to keep';
+  return d.pages.length ? designProblems({ pages: d.pages, usedFactIds: d.usedFactIds }) : null;
+}
+
+/**
+ * The self-critique (vb4 P2.6): design.md + revise.md, with each page's HTML and layoutPlan, the concept and its
+ * direction, the measured problems (errors and warnings) and a screenshot per page with the real footer. On revise the
+ * returned pages replace the old ones; code decides afterwards whether to keep them.
+ */
+export async function reviseNode(rt: Runtime, s: GraphState, b: BranchState, input: { items: CheckItem[]; images: ImagePart[] }, ctx: NodeCtx = {}): Promise<ReviseResult> {
+  const draft = b.draft!;
+  const system = designSystemPrompt(rt, 'revise', { platform: s.brief?.platform ?? s.input.platform, concept: b.concept, blocks: draft.pages.some((p) => p.block), theme: draft.theme });
+  const run = await runContext(rt, s, b);
+  const user = [
+    run.text,
+    ...draft.pages.map((p) => [
+      `Page ${p.id}: current HTML:\n${untrusted(draftHtml([p]), `page_${p.id}_html`)}`,
+      `Page ${p.id}: your layoutPlan:\n${untrusted(p.layoutPlan ?? '(none)', `page_${p.id}_plan`)}`,
+    ].join('\n\n')),
+    `Measured problems (errors must be fixed; warnings are hints):\n${untrusted(measuredText(input.items) || 'none', 'measured')}`,
+    `Look at ${draft.pages.length === 1 ? 'the page' : `the pages in this order: ${draft.pages.map((p) => p.id).join(', ')}`}.${input.images.length ? ` Screenshot below: ${input.images.map((i) => i.caption).join(', ')}.` : ''}`,
+  ].join('\n\n');
+  const { data, cost } = await rt.models.structured(
+    { runId: s.runId, projectId: s.projectId, node: 'revise', branch: b.conceptId, promptVersion: system.version, budget: ctx.budget },
+    { schema: ReviseLlmSchema, schemaName: 'revise', system: system.text, user, images: [...run.images, ...input.images], check: reviseProblems },
+  );
+  const critique = data.critique.map((x) => x.trim()).filter(Boolean).slice(0, 6);
+  if (data.verdict === 'keep' || !data.pages.length) return { verdict: 'keep', critique, draft, costs: [cost] };
+  const ids = draft.pages.map((p) => p.id);
+  const pages = replacePages(draft, ids, data.pages);
+  const approved = approvedIds(s);
+  const next: DesignDraft = {
+    ...draft, pages,
+    approach: pages.every((p) => p.block) ? 'block' : 'free',
+    usedFactIds: [...new Set([...draft.usedFactIds, ...data.usedFactIds])].filter((id) => approved.has(id)),
+  };
+  return { verdict: 'revise', critique, draft: next, costs: [cost] };
 }

@@ -1,0 +1,49 @@
+{
+  "id": "R9",
+  "title": "Personal story with a turn: a failed deploy (LinkedIn)",
+  "input": {
+    "kind": "notes",
+    "format": "single",
+    "text": "The worst deploy of my career was a Friday at 5pm. A one-line config change took checkout down for 40 minutes, and I was the one who pushed it.\n\nNobody blamed me. My lead asked one question the next Monday: \"What made it easy to ship that line without anyone noticing?\" We found three answers: no staging check for config, no second reviewer for infra files, and no alert on checkout errors.\n\nWe fixed all three that month. The lesson I kept: when something breaks, ask what made the mistake easy, not who made it."
+  },
+  "passCriteria": [
+    "The three concepts look different from each other",
+    "Every item is on the page, nothing cut off or overlapping",
+    "No number that is not in the input",
+    "A designer would post at least one concept as is (blind score)"
+  ],
+  "automated": true,
+  "checks": [
+    {
+      "kind": "conceptCount",
+      "min": 3
+    },
+    {
+      "kind": "noCheckErrors"
+    },
+    {
+      "kind": "itemsPresent"
+    },
+    {
+      "kind": "claimCheck",
+      "maxFlagged": 0
+    },
+    {
+      "kind": "numbersSubsetOf",
+      "values": [
+        "1",
+        "2",
+        "3",
+        "5pm",
+        "40 minutes",
+        "1",
+        "5",
+        "40"
+      ]
+    },
+    {
+      "kind": "costMax",
+      "usd": 0.1
+    }
+  ]
+}

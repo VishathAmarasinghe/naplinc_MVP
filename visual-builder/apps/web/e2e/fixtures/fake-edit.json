@@ -118,6 +118,17 @@
  ],
  "routes": [
   {
+   "when": "## This task: look at your page and make it better",
+   "json": {
+    "critique": [
+     "Nothing a designer would change."
+    ],
+    "verdict": "keep",
+    "pages": [],
+    "usedFactIds": []
+   }
+  },
+  {
    "when": "You check the words of one social post design",
    "json": {
     "texts": [
@@ -570,23 +581,18 @@
     "concepts": [
      {
       "strategy": "metaphor",
-      "archetype": "big-statement",
+      "direction": {
+       "family": "type-poster",
+       "theme": "night",
+       "type": "one statement at hero size, everything else at body size",
+       "wireframe": "  HEADLINE\n\n  [ statement ]",
+       "boldMove": "A brass key and a row of open doors",
+       "material": "type",
+       "imageBrief": null,
+       "avoid": "no cards, no accent word"
+      },
       "idea": "One key opens every door you own",
       "headline": "One key opens every door you own",
-      "structure": [
-       {
-        "zone": "Header",
-        "share": 0.4,
-        "holds": "headline"
-       },
-       {
-        "zone": "Body",
-        "share": 0.6,
-        "holds": "the main structure"
-       }
-      ],
-      "itemTreatment": null,
-      "visual": "A brass key and a row of open doors",
       "approach": "free",
       "block": null,
       "borrows": [],
@@ -595,23 +601,18 @@
      },
      {
       "strategy": "data",
-      "archetype": "big-number",
+      "direction": {
+       "family": "hero-number",
+       "theme": "light",
+       "type": "one jumbo number, everything else at body size",
+       "wireframe": "  HEADLINE\n\n  [ big number ]",
+       "boldMove": "A giant number with a short label",
+       "material": "number",
+       "imageBrief": null,
+       "avoid": "no cards, no accent word"
+      },
       "idea": "Sixty two percent reuse logins at work",
       "headline": "Sixty two percent reuse logins at work",
-      "structure": [
-       {
-        "zone": "Header",
-        "share": 0.4,
-        "holds": "headline"
-       },
-       {
-        "zone": "Body",
-        "share": 0.6,
-        "holds": "the main structure"
-       }
-      ],
-      "itemTreatment": null,
-      "visual": "A giant number with a short label",
       "approach": "free",
       "block": null,
       "borrows": [],
@@ -620,23 +621,18 @@
      },
      {
       "strategy": "contrast",
-      "archetype": "split",
+      "direction": {
+       "family": "split",
+       "theme": "night",
+       "type": "one statement at hero size, everything else at body size",
+       "wireframe": "  HEADLINE\n\n  [ statement ]",
+       "boldMove": "Two columns: tidy vaults and a tangled cable",
+       "material": "icons",
+       "imageBrief": null,
+       "avoid": "no cards, no accent word"
+      },
       "idea": "Unique logins versus shared ones",
       "headline": "Unique logins versus shared ones",
-      "structure": [
-       {
-        "zone": "Header",
-        "share": 0.4,
-        "holds": "headline"
-       },
-       {
-        "zone": "Body",
-        "share": 0.6,
-        "holds": "the main structure"
-       }
-      ],
-      "itemTreatment": null,
-      "visual": "Two columns: tidy vaults and a tangled cable",
       "approach": "free",
       "block": null,
       "borrows": [],

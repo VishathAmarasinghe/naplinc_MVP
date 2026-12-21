@@ -1,5 +1,5 @@
 import type { BaseMessage } from '@langchain/core/messages';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import type { FactsLlm, RunEvent } from '@vb/schema';
 import { testEnv, type TestEnv } from '../../test/helpers.ts';
 import { fakeMeasurer } from '../../test/fakeMeasurer.ts';
@@ -7,6 +7,10 @@ import { briefLlm, conceptsLlm, designLlm } from '../../test/graphState.ts';
 import type { FakeResponse } from '../models/fake.ts';
 import { buildGenerationGraph } from './graph.ts';
 import { ResumeError, activeRun, cancelRun, readRunRecord, recoverRuns, resumeRun, startRun } from './runs.ts';
+
+// Whole runs with several branches (vb4 P2.6 adds a self-critique step per branch): ~1–2 s alone, but over 5 s when the
+// full suite runs on a loaded machine.
+vi.setConfig({ testTimeout: 20_000 });
 
 const NOTES = 'A 2026 survey of office workers found 62% reuse the same password at work.';
 const factsLlm: FactsLlm = {
@@ -19,6 +23,10 @@ const isDesign = (m: BaseMessage[]) => /Design this single post|Design the cover
 const isReview = (m: BaseMessage[]) => userText(m).includes('Mode: generation');
 const passReview = { scores: { hierarchy: 4, focus: 4, balance: 4, typography: 4, spacing: 4, polish: 4 }, findings: [], summary: 'Clean.' };
 
+/** The self-critique of each first draft (vb4 P2.6): nothing to change. */
+const isRevise = (m: BaseMessage[]) => userText(m).includes('## This task: look at your page and make it better');
+const keepPage = { critique: ['Nothing a designer would change.'], verdict: 'keep', pages: [], usedFactIds: [] };
+
 /** The claim check after the save: one answer for any design; code judges the numbers. */
 const isClaims = (m: BaseMessage[]) => userText(m).includes('You check the words of one social post design');
 const noClaims = { texts: Array.from({ length: 30 }, (_, i) => ({ partId: `n${i + 1}`, verdict: 'framing', reason: 'states no fact', suggestion: null })), missingItems: [], mustIncludeMissing: [] };
@@ -27,7 +35,7 @@ const noClaims = { texts: Array.from({ length: 30 }, (_, i) => ({ partId: `n${i 
 async function env(queue: FakeResponse[], failIdea?: string): Promise<TestEnv & { sink: { emit(e: RunEvent): void } }> {
   const e = await testEnv({
     responses: queue, measurer: fakeMeasurer(),
-    route: (m) => (isReview(m) ? passReview : isClaims(m) ? noClaims : isDesign(m) ? (failIdea && userText(m).includes(failIdea) ? new Error('model exploded') : designLlm()) : undefined),
+    route: (m) => (isRevise(m) ? keepPage : isReview(m) ? passReview : isClaims(m) ? noClaims : isDesign(m) ? (failIdea && userText(m).includes(failIdea) ? new Error('model exploded') : designLlm()) : undefined),
   });
   return { ...e, sink: { emit: (ev: RunEvent) => { e.events.push(ev); } } };
 }
@@ -35,7 +43,7 @@ const input = { kind: 'notes' as const, text: NOTES, format: 'single' as const }
 const interrupts = (events: RunEvent[]) => events.filter((e): e is Extract<RunEvent, { type: 'interrupt' }> => e.type === 'interrupt');
 const lastInterrupt = (events: RunEvent[]) => interrupts(events).at(-1)!;
 const approve = { kind: 'approve_brief' as const, brief: { audience: 'Office workers', coreMessage: 'One leaked password unlocks every account you reuse it on.' }, facts: [{ id: 'f1', approved: true, claim: '62% reuse passwords' }] };
-type PickData = { concepts: { id: string; idea: string; strategy: string; status: string; thumbnail: string; reason?: string }[] };
+type PickData = { concepts: { id: string; idea: string; strategy: string; direction?: string; status: string; thumbnail: string; reason?: string }[] };
 
 test('happy path with fakes: interrupts at approve_brief, resume -> 3 concept_ready events -> interrupt pick_concept', async () => {
   const t = await env([briefLlm(), factsLlm, conceptsLlm()]);
@@ -60,6 +68,9 @@ test('happy path with fakes: interrupts at approve_brief, resume -> 3 concept_re
     const pick = lastInterrupt(t.events);
     expect(pick.kind).toBe('pick_concept');
     expect((pick.data as PickData).concepts.map((c) => [c.id, c.status])).toEqual([['c1', 'ready'], ['c2', 'ready'], ['c3', 'ready']]);
+    // the picker shows each concept's direction in one line (vb4 P2.1)
+    expect((pick.data as PickData).concepts[1]).toMatchObject({ direction: 'hero-number · light · A giant number beside a short label and a source line' });
+    expect(ready.find((e) => (e as { conceptId: string }).conceptId === 'c2')).toMatchObject({ direction: 'hero-number · light · A giant number beside a short label and a source line' });
     for (const f of ['render.png', 'checks.json', 'design.json', 'lost.json', 'design.html', 'concept.json']) {
       expect(await t.rt.store.readProjectFile(t.projectId, `concepts/c2/${f}`), f).not.toBeNull();
     }
@@ -75,7 +86,7 @@ test('happy path with fakes: interrupts at approve_brief, resume -> 3 concept_re
     // The words are checked right after the save, and the design's concept is kept for later edits.
     expect(t.events.filter((e) => e.type === 'step_done').map((e) => (e as { node: string }).node).slice(-2)).toEqual(['finalize', 'claim_check']);
     const read = async (f: string) => JSON.parse((await t.rt.store.readProjectFile(t.projectId, f))!.toString('utf8'));
-    expect(await read('source/concept.json')).toMatchObject({ id: 'c2', archetype: expect.any(String), idea: 'Sixty two percent reuse logins at work' });
+    expect(await read('source/concept.json')).toMatchObject({ id: 'c2', family: 'hero-number', idea: 'Sixty two percent reuse logins at work' });
     const report = await read('checks/claims.json');
     expect(report.version).toBe(versions.at(-1)!.version);
     expect(report.texts.length).toBeGreaterThan(0);
@@ -231,7 +242,7 @@ test('carousel: covers first, then the picked concept becomes a full carousel th
   };
   const e = await testEnv({
     responses: [briefLlm({ format: 'carousel', pages: 4 }), factsLlm, conceptsLlm('carousel', 4)], measurer: fakeMeasurer(),
-    route: (m) => (isReview(m) ? passReview : isClaims(m) ? noClaims : isDesign(m) ? designLlm() : pageRoute(m)),
+    route: (m) => (isRevise(m) ? keepPage : isReview(m) ? passReview : isClaims(m) ? noClaims : isDesign(m) ? designLlm() : pageRoute(m)),
   });
   const sink = { emit: (ev: RunEvent) => { e.events.push(ev); } };
   try {
@@ -256,7 +267,7 @@ test('carousel: a page left out is told to the user when the design is saved (re
   };
   const e = await testEnv({
     responses: [briefLlm({ format: 'carousel', pages: 4 }), factsLlm, conceptsLlm('carousel', 4)], measurer: fakeMeasurer(),
-    route: (m) => (isReview(m) ? passReview : isClaims(m) ? noClaims : isDesign(m) ? designLlm() : pageRoute(m)),
+    route: (m) => (isRevise(m) ? keepPage : isReview(m) ? passReview : isClaims(m) ? noClaims : isDesign(m) ? designLlm() : pageRoute(m)),
   });
   const sink = { emit: (ev: RunEvent) => { e.events.push(ev); } };
   try {
@@ -287,5 +298,32 @@ test('recoverRuns at server start: a run left running at an interrupt becomes in
     expect(await readRunRecord(t.rt.store, t.projectId, runId)).toMatchObject({ status: 'interrupted', interrupt: { kind: 'approve_brief' } });
     expect((await readRunRecord(t.rt.store, other.id, 'r-gone'))!.status).toBe('failed');
     expect(await activeRun(t.rt.store, other.id)).toBeNull();
+    // metrics.json follows the recovered status, also for a run with no checkpoint left.
+    const metrics = async (pid: string, id: string) => JSON.parse((await t.rt.store.readProjectFile(pid, `runs/${id}/metrics.json`))!.toString('utf8'));
+    expect(await metrics(t.projectId, runId)).toMatchObject({ status: 'interrupted' });
+    expect(await metrics(other.id, 'r-gone')).toMatchObject({ status: 'failed', branches: [] });
+  } finally { await t.cleanup(); }
+});
+
+test('every stop of a run writes runs/<id>/metrics.json from the logged events, the trace and the rounds (PLAN P0.3)', async () => {
+  const t = await env([briefLlm(), factsLlm, conceptsLlm()]);
+  try {
+    const { runId } = await startRun(t.rt, { projectId: t.projectId, input, mode: 'interactive', sink: t.sink });
+    const metrics = async () => JSON.parse((await t.rt.store.readProjectFile(t.projectId, `runs/${runId}/metrics.json`))!.toString('utf8'));
+    expect(await metrics()).toMatchObject({ runId, status: 'interrupted', mode: 'interactive', timings: { continueAtMs: null, conceptsShown: 0 } });
+    await resumeRun(t.rt, runId, approve, t.sink);
+    expect(await metrics()).toMatchObject({ status: 'interrupted', timings: { conceptsShown: 3, pickWaitMs: null }, waits: [{ kind: 'approve_brief' }] });
+    await resumeRun(t.rt, runId, { kind: 'pick_concept', action: 'pick', conceptId: 'c2' }, t.sink);
+    const m = await metrics();
+    expect(m).toMatchObject({ status: 'done', format: 'single', platform: 'linkedin', timings: { conceptsShown: 3, firstConceptMs: expect.any(Number), afterPickMs: expect.any(Number) } });
+    expect(m.waits.map((w: { kind: string }) => w.kind)).toEqual(['approve_brief', 'pick_concept']);
+    expect(m.branches.map((b: { conceptId: string; status: string; attempts: number }) => [b.conceptId, b.status, b.attempts])).toEqual([['c1', 'ready', 1], ['c2', 'ready', 1], ['c3', 'ready', 1]]);
+    expect(m.branches[0].reviews).toEqual([{ round: 0, passed: true, scores: passReview.scores, average: 4 }]);
+    expect(m.models.byNode.find((n: { node: string }) => n.node === 'design')).toMatchObject({ calls: 3, timeouts: 0 });
+    expect(m.nodes.map((n: { node: string }) => n.node)).toEqual(expect.arrayContaining(['brief', 'facts', 'concepts', 'design', 'check', 'visual_review', 'finalize', 'claim_check']));
+    expect(m.costUsd).toBeGreaterThan(0);
+    // The timed log is kept beside the trace (events.jsonl stays the Debug panel's); the events the client got are unchanged.
+    expect((await t.rt.store.readProjectFile(t.projectId, `runs/${runId}/timeline.jsonl`))!.toString('utf8')).toContain('"concept_ready"');
+    expect(t.events.at(-1)).toEqual({ type: 'run_status', runId, status: 'done' });
   } finally { await t.cleanup(); }
 });

@@ -25,3 +25,4 @@ export * from './llm/design.ts';
 export * from './llm/claimCheck.ts';
 export * from './untrusted.ts';
 export * from './criteria.ts';
+export * from './metrics.ts';

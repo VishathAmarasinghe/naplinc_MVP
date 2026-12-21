@@ -22,3 +22,9 @@ test('refresh clears the cards when the run is no longer active (failed after a 
   await useGeneration.getState().refresh();
   expect(useGeneration.getState()).toMatchObject({ runId: null, designing: false, interrupt: null, ready: [] });
 });
+
+test('a concept_ready event keeps the concept\'s direction line for the picker (vb4 P2.1)', () => {
+  useGeneration.setState({ ready: [] });
+  useGeneration.getState().onEvent({ type: 'concept_ready', conceptId: 'c4', idea: 'One key', thumbnail: '/t/c4.png', direction: 'type-poster · light · the statement fills the page' });
+  expect(useGeneration.getState().ready).toEqual([{ id: 'c4', idea: 'One key', thumbnail: '/t/c4.png', direction: 'type-poster · light · the statement fills the page' }]);
+});

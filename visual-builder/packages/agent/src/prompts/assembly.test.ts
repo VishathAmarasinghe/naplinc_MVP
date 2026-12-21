@@ -1,7 +1,7 @@
 import { afterAll, expect, test } from 'vitest';
 import type { FactsLlm } from '@vb/schema';
 import { closeSharedMeasurer, testEnv } from '../../test/helpers.ts';
-import { baseState, briefLlm, conceptsLlm, sampleBrief, sampleConcept } from '../../test/graphState.ts';
+import { baseState, briefLlm, conceptsLlm, sampleBrief, sampleConcept, sampleDirection } from '../../test/graphState.ts';
 import { briefNode } from '../nodes/brief.ts';
 import { conceptsNode } from '../nodes/concepts.ts';
 import { designSystemPrompt, type DesignPromptNode } from '../nodes/design.ts';
@@ -26,14 +26,14 @@ test('every design system prompt (design, design_page, restyle, fix, fallback) i
         const vars: Record<string, string> = node === 'fix' ? { round: '1', maxRounds: '2' } : {};
         const p = designSystemPrompt(env.rt, node, { platform: 'instagram', concept, vars });
         expect(p.text, `${node} / ${concept.approach}`).not.toMatch(LEFT);
-        expect(p.text).toContain('Instagram post page');
+        expect(p.text).toContain('Platform: Instagram');
         expect(p.text).toContain('Fewer words, bigger type');
         expect(p.text.includes('Block catalogue')).toBe(node === 'fallback' || concept.approach === 'block');
       }
     }
     expect(designSystemPrompt(env.rt, 'fix', { vars: { round: '2', maxRounds: '2' } }).text).toContain('This is round 2 of at most 2.');
     expect(() => designSystemPrompt(env.rt, 'fix')).toThrow(/round/);
-    expect(designSystemPrompt(env.rt, 'design_page').version).toBe('3+design_page@2+social-post-design@1');
+    expect(designSystemPrompt(env.rt, 'design_page').version).toBe('6+design_page@3+social-post-design@2');
   } finally { await env.cleanup(); }
 }, 60000);
 
@@ -65,5 +65,87 @@ test('the block catalogue goes in only for a block concept or a visual that name
   expect(conceptUsesBlock({ approach: 'free', visual: 'A numberedList of four tips' })).toBe(true);
   expect(conceptUsesBlock({ approach: 'free', visual: 'a timeline block with five steps' })).toBe(true);
   expect(conceptUsesBlock({ approach: 'free', visual: 'Four stops on a vertical timeline' })).toBe(false);
+  // v4 concepts name a block in their direction (vb4 P2.1)
+  expect(conceptUsesBlock({ approach: 'free', direction: sampleDirection({ boldMove: 'a numberedList set huge' }) })).toBe(true);
+  expect(conceptUsesBlock({ approach: 'free', direction: sampleDirection({ boldMove: 'four stops on a timeline' }) })).toBe(false);
   expect(conceptUsesBlock(null)).toBe(false);
 });
+
+test('design prompts put what every branch and run shares first, so the provider caches it; the run\'s own parts come last (vb4 P1.4)', async () => {
+  const env = await testEnv();
+  try {
+    const head = (t: string) => t.slice(0, t.indexOf('## This post'));
+    const a = designSystemPrompt(env.rt, 'design', { platform: 'linkedin', concept: sampleConcept({ archetype: 'timeline' }) }).text;
+    const b = designSystemPrompt(env.rt, 'design', { platform: 'instagram', concept: sampleConcept({ approach: 'block', block: 'timeline', archetype: 'grid' }) }).text;
+    const fix = designSystemPrompt(env.rt, 'fix', { platform: 'linkedin', concept: sampleConcept(), vars: { round: '1', maxRounds: '2' } }).text;
+    expect(a.indexOf('## This post')).toBeGreaterThan(0);
+    expect(head(b)).toBe(head(a));
+    expect(head(fix)).toBe(head(a));
+    // The shared head holds the rules, the allow-list, the brand kit and the design skill, and most of the prompt.
+    for (const part of ['## How to work', '## Brand kit', '## Design rules']) expect(head(a)).toContain(part);
+    expect(head(a).length / a.length).toBeGreaterThan(0.7);
+    // The run's own parts: platform, block catalogue, examples, then the task section.
+    for (const part of ['Platform: LinkedIn', 'This concept uses no smart block.', 'Colour tokens']) expect(head(a)).not.toContain(part);
+    expect(a.slice(head(a).length)).toMatch(/^## This post\nPlatform: LinkedIn\.[\s\S]*Colour tokens \(theme "night"[\s\S]*This concept uses no smart block\./);
+    expect(b.slice(head(b).length)).toContain('Block catalogue');
+    expect(fix.indexOf('## This task: fix a page you designed')).toBeGreaterThan(fix.indexOf('## This post'));
+  } finally { await env.cleanup(); }
+}, 60000);
+
+test('no example by default (vb4 P2.2); the designExamples setting "other-family" sends one example of another family', async () => {
+  const env = await testEnv();
+  try {
+    const concept = sampleConcept({ direction: sampleDirection({ family: 'timeline-path' }) });
+    const plain = designSystemPrompt(env.rt, 'design', { concept }).text;
+    expect(plain).not.toMatch(/^Example "/m);
+    expect(plain).not.toContain('<untrusted_source id="example_');
+    env.rt.modelsConfig.nodes['design'] = { tier: 'strong', designExamples: 'other-family' };
+    const withOne = designSystemPrompt(env.rt, 'design', { concept }).text;
+    expect(withOne.match(/^Example "/gm)).toEqual(['Example "']);
+    // a quality bar only: never the concept's own family (list-timeline is a timeline)
+    expect(withOne).not.toContain('Example "list-timeline"');
+    expect(withOne).toContain('quality bar');
+  } finally { await env.cleanup(); }
+}, 60000);
+
+test('design prompt v4 (vb4 P2.2): hard rules, the avoid-list once, scale before spreading, no fixed skeleton, under 16,000 characters', async () => {
+  const env = await testEnv();
+  try {
+    const t = designSystemPrompt(env.rt, 'design', { concept: sampleConcept() }).text;
+    expect(t.split('A near-black background with one bright accent colour').length - 1).toBe(1);
+    expect(t).not.toContain('## Avoid');
+    for (const part of ['## Hard rules', '## Space: scale before you spread', '## The current tells of generated design', 'data-fact', 'footerNote', 'x 64–1016, y 64–1206']) expect(t).toContain(part);
+    expect(t).not.toMatch(/flex:\s*1\b/);
+    expect(t.length).toBeLessThan(16000);
+  } finally { await env.cleanup(); }
+}, 60000);
+
+test('the concept\'s theme picks the tokens the designer sees, in "This post" only (vb4 P2.3)', async () => {
+  const env = await testEnv();
+  try {
+    const head = (t: string) => t.slice(0, t.indexOf('## This post'));
+    const light = designSystemPrompt(env.rt, 'design', { concept: sampleConcept({ direction: sampleDirection({ theme: 'light' }) }) }).text;
+    const night = designSystemPrompt(env.rt, 'design', { concept: sampleConcept() }).text;
+    expect(light).toContain(`Colour tokens (theme "light"; use as var(--name)): bg ${env.rt.brand.themes['light']!['bg']}`);
+    expect(light).not.toContain('theme "night"');
+    expect(head(light)).toBe(head(night));
+    // an unknown theme (a settled or v3 concept) falls back to the brand default
+    expect(designSystemPrompt(env.rt, 'design', { concept: sampleConcept({ direction: sampleDirection({ theme: 'sepia' }) }) }).text).toContain('Colour tokens (theme "night"');
+  } finally { await env.cleanup(); }
+}, 60000);
+
+test('the designer may drop a numbering prefix it draws itself and must capitalise items (vb4 P1.6)', async () => {
+  const env = await testEnv();
+  try {
+    expect(designSystemPrompt(env.rt, 'design').text).toContain('Drop a numbering prefix from an item ("Step 1:", "1.", "#1") when your design numbers the items itself, and start every item with a capital letter.');
+  } finally { await env.cleanup(); }
+}, 60000);
+
+test('the type scale the models read names the jumbo step and what it is for (vb4 P1.7)', async () => {
+  const env = await testEnv();
+  try {
+    const t = designSystemPrompt(env.rt, 'design').text;
+    expect(t).toContain('hero 120px, jumbo 200px (one number or a statement of up to 4 words per page)');
+    expect(t).toContain('hero 120, jumbo 200 (one number or a statement of up to 4 words per page)');
+  } finally { await env.cleanup(); }
+}, 60000);

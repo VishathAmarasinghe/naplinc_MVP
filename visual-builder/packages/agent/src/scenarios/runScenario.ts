@@ -1,4 +1,4 @@
-import { COST_CAP_USD, newDesign, type CheckReport, type Design, type RunEvent, type Scenario } from '@vb/schema';
+import { ClaimReportSchema, COST_CAP_USD, newDesign, type CheckReport, type ClaimReport, type Design, type RunEvent, type RunMetrics, type Scenario } from '@vb/schema';
 import { Draft } from '../edit/draft.ts';
 import { RunBudget } from '../models/budget.ts';
 import { generationGraph } from '../graph/graph.ts';
@@ -9,12 +9,14 @@ import type { Runtime } from '../runtime.ts';
 import { restyleTool } from '../tools/restyle.ts';
 import { textInventory } from '../tools/textInventory.ts';
 import { readTrace } from '../trace/trace.ts';
+import { readRunMetrics } from '../metrics/metrics.ts';
+import { CLAIMS_FILE } from '../nodes/claimCheck.ts';
 import { evaluateCriterion, type ScenarioResult } from './criteria.ts';
 
 export type CriterionResult = { kind: string; pass: boolean; detail: string };
 export type ScenarioRun = {
   id: string; title: string; criteria: CriterionResult[]; costUsd: number; ms: number;
-  runs: { projectId: string; runId: string; status: string }[];
+  runs: { projectId: string; runId: string; status: string; metrics: RunMetrics | null }[];
   result: ScenarioResult;
 };
 export type ScenarioOptions = {
@@ -139,6 +141,16 @@ function collect(runs: OneRun[]): Pick<ScenarioResult, 'state' | 'designs' | 're
   return { state, designs, reports };
 }
 
+/** The project's saved claim check (after finalize), or null. */
+async function readClaims(rt: Runtime, projectId: string): Promise<ClaimReport | null> {
+  const buf = await rt.store.readProjectFile(projectId, CLAIMS_FILE).catch(() => null);
+  if (!buf) return null;
+  try {
+    const r = ClaimReportSchema.safeParse(JSON.parse(buf.toString('utf8')));
+    return r.success ? r.data : null;
+  } catch { return null; }
+}
+
 /** Runs one scenario in-process on fresh projects and checks its criteria. */
 export async function runScenario(rt: Runtime, sc: Scenario, opts: ScenarioOptions = {}): Promise<ScenarioRun> {
   const started = Date.now();
@@ -193,14 +205,16 @@ export async function runScenario(rt: Runtime, sc: Scenario, opts: ScenarioOptio
 
   extra.timings = runs[0]!.timings;
   const trace = (await Promise.all(traced.map((r) => readTrace(current.store, r.projectId, r.runId)))).flat();
+  const metrics = await Promise.all(runs.map((r) => readRunMetrics(current.store, r.projectId, r.runId).catch(() => null)));
+  const claims = (await Promise.all(runs.map((r) => readClaims(current, r.projectId)))).filter((c): c is ClaimReport => !!c);
   const result: ScenarioResult = {
-    ...collect(runs), trace, proposals: runs.flatMap((r) => r.events.filter((e) => e.type === 'proposal')), extra,
+    ...collect(runs), trace, proposals: runs.flatMap((r) => r.events.filter((e) => e.type === 'proposal')), extra, claims,
   };
   const criteria = (sc.checks ?? []).map((c) => ({ kind: c.kind, ...evaluateCriterion(c, result) }));
   const costUsd = runs.reduce((t, r) => t + r.state.costs.reduce((a, c) => a + c.usd, 0), 0) + trace.filter((t) => t.node === 'restyle').reduce((a, t) => a + t.usd, 0);
   return {
     id: sc.id, title: sc.title, criteria, costUsd, ms: Date.now() - started,
-    runs: runs.map((r) => ({ projectId: r.projectId, runId: r.runId, status: r.status })), result,
+    runs: runs.map((r, i) => ({ projectId: r.projectId, runId: r.runId, status: r.status, metrics: metrics[i] ?? null })), result,
   };
 }
 

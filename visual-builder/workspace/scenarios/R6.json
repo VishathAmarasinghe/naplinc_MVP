@@ -1,0 +1,43 @@
+{
+  "id": "R6",
+  "title": "Opinion with a personal angle: standups (LinkedIn)",
+  "input": {
+    "kind": "notes",
+    "format": "single",
+    "text": "Most standups are status reports for the manager, and everyone knows it. I ran ours that way for two years. People read out yesterday's tickets, nobody listened, and the real problems came up in private messages afterwards.\n\nWhat changed it: we stopped reporting and asked one question instead, \"What is blocking you, and who can help today?\" Standups got shorter, and the blockers finally got said out loud where someone could act on them."
+  },
+  "passCriteria": [
+    "The three concepts look different from each other",
+    "Every item is on the page, nothing cut off or overlapping",
+    "No number that is not in the input",
+    "A designer would post at least one concept as is (blind score)"
+  ],
+  "automated": true,
+  "checks": [
+    {
+      "kind": "conceptCount",
+      "min": 3
+    },
+    {
+      "kind": "noCheckErrors"
+    },
+    {
+      "kind": "itemsPresent"
+    },
+    {
+      "kind": "claimCheck",
+      "maxFlagged": 0
+    },
+    {
+      "kind": "numbersSubsetOf",
+      "values": [
+        "2",
+        "1"
+      ]
+    },
+    {
+      "kind": "costMax",
+      "usd": 0.1
+    }
+  ]
+}

@@ -1,11 +1,11 @@
-import { checkRoleConsistency, runCompositionChecks, runDesignChecks, runLayoutChecks, type CompositionOpts } from '@vb/checks';
+import { checkPageRepeats, checkRoleConsistency, runCompositionChecks, runDesignChecks, runLayoutChecks, type CompositionOpts } from '@vb/checks';
 import { findNode } from '@vb/ops';
-import { ARCHETYPES, checkId, walkNodes, type Brief, type CheckItem, type Design, type PageMeasurement } from '@vb/schema';
+import { ARCHETYPES, COMPOSITION_FAMILIES, checkId, walkNodes, type Brief, type CheckItem, type Design, type PageMeasurement } from '@vb/schema';
 import { platformFor } from '../prompts/vars.ts';
 import { measureDesign } from '../renderCtx.ts';
 import type { Runtime } from '../runtime.ts';
 
-/** The concept the design was made from, saved by finalize: edits judge the page by its archetype. */
+/** The concept the design was made from, saved by finalize: edits judge the page by its family (v3: archetype). */
 export const CONCEPT_FILE = 'source/concept.json';
 
 async function readJson<T>(rt: Runtime, projectId: string, rel: string): Promise<T | null> {
@@ -19,9 +19,11 @@ async function readJson<T>(rt: Runtime, projectId: string, rel: string): Promise
  * statement may keep its space) and the platform's word budget. A hand-made project has neither.
  */
 export async function editCheckOpts(rt: Runtime, projectId: string): Promise<CompositionOpts> {
-  const [concept, brief] = await Promise.all([readJson<{ archetype?: string }>(rt, projectId, CONCEPT_FILE), readJson<Brief>(rt, projectId, 'source/brief.json')]);
-  const archetype = (ARCHETYPES as readonly string[]).includes(concept?.archetype ?? '') ? concept!.archetype : undefined;
-  return { mode: 'edit', ...(archetype ? { archetype } : {}), ...(brief ? { maxWords: platformFor(rt, brief.platform).maxWords } : {}) };
+  const [concept, brief] = await Promise.all([readJson<{ archetype?: string; family?: string }>(rt, projectId, CONCEPT_FILE), readJson<Brief>(rt, projectId, 'source/brief.json')]);
+  // v4 concepts save their family (vb4 P2.1), v3 ones their archetype.
+  const layout = concept?.family ?? concept?.archetype ?? '';
+  const archetype = ([...ARCHETYPES, ...COMPOSITION_FAMILIES] as readonly string[]).includes(layout) ? layout : undefined;
+  return { mode: 'edit', ...(archetype ? { archetype } : {}), ...(brief ? { maxWords: platformFor(rt, brief.platform).maxWords, coreMessage: brief.coreMessage } : {}) };
 }
 
 /** Every layout, design and composition check of one measured page. */
@@ -38,7 +40,7 @@ export async function measuredProblems(rt: Runtime, projectId: string, design: D
   if (!ids.length) return [];
   const [measured, opts] = await Promise.all([measureDesign(rt, projectId, design, ids), editCheckOpts(rt, projectId)]);
   const ms = Object.fromEntries(ids.map((id) => [id, measured[id]!.m]));
-  const role = roleWarnings(ms);
+  const role = [...roleWarnings(ms), ...checkPageRepeats(design, 'edit')];
   return ids.flatMap((id) => [...pageProblems(rt, design, id, ms[id]!, opts), ...role.filter((i) => i.pageId === id)]);
 }
 
@@ -71,6 +73,9 @@ const KIND_WORDS: Partial<Record<CheckItem['check'], RegExp>> = {
   alignment: /\bmisalign|\b(not|isn'?t|aren'?t) (aligned|lined up|straight|cent(er|re)d)\b|\boff[\s-]cent(er|re)\b|\bfix\b.*\balign/i,
   typeScale: /\btype scale\b/i,
   roleConsistency: /\binconsistent\b|\b(different|same|uneven|mismatch\w*) (font |text |type )?(sizes?|weights?)\b/i,
+  lineThrough: /\bline\b[^.?!]*\b(through|across|over|behind|cross\w*|touch\w*)\b/i,
+  pageRepeat: /\brepeat|\bsame (page|text|list|content)\b|\bduplicat/i,
+  emptyRows: /\bempty (rows?|steps?|items?)\b|\bmissing text\b|\bno text\b/i,
   typeRatio: /\bheadline\b.*\btoo small\b/i,
   wordBudget: /\btoo (many words|much text|wordy)\b/i,
 };
@@ -79,15 +84,21 @@ const SPACE = /\b(empty|blank|unused|dead|white ?space|gaps?|space)\b/i;
 const WANTS_IT_GONE = /\b(fix|fill|use|remove|close|reduce|tighten|shrink|get rid|too (much|big|large|wide))\b/i;
 const FIX_ALL = /\b(fix|solve|clear|repair|sort out)\b[^.?!]*\b(problems?|issues?|warnings?|errors?|checks?)\b/i;
 
-const names = (message: string, kind: CheckItem['check']) =>
-  (kind === 'fill' || kind === 'largestGap' ? SPACE.test(message) && WANTS_IT_GONE.test(message) : KIND_WORDS[kind]?.test(message) ?? false);
+/** A panel with little in it: "hollow", "the cards look too empty". */
+const HOLLOW = /\bhollow\b|\b(too |look\w* |half[\s-]?)empty\b|\bempty (cards?|panels?|boxe?s?)\b/i;
+
+const names = (message: string, kind: CheckItem['check']) => {
+  if (kind === 'fill' || kind === 'largestGap') return SPACE.test(message) && WANTS_IT_GONE.test(message);
+  if (kind === 'hollowPanel') return HOLLOW.test(message);
+  return KIND_WORDS[kind]?.test(message) ?? false;
+};
 
 /** The most problems one request is held to. */
 const MAX_NAMED = 20;
 
 /** Whether the message could name a measured problem at all: measuring every page is skipped when it cannot. */
 export const mayNameProblem = (message: string): boolean =>
-  FIX_ALL.test(message) || (SPACE.test(message) && WANTS_IT_GONE.test(message)) || Object.values(KIND_WORDS).some((re) => re!.test(message));
+  FIX_ALL.test(message) || (SPACE.test(message) && WANTS_IT_GONE.test(message)) || HOLLOW.test(message) || Object.values(KIND_WORDS).some((re) => re!.test(message));
 
 /**
  * The measured problems a request is about: the ones picked in the app (by check id), else the ones its words name. A
@@ -117,8 +128,8 @@ export function namedProblems(message: string, items: CheckItem[], opts: { picke
 
 const PLACED = /^(move|position|frame|size|style\.(width|height|max-width|left|right|top|bottom|transform|margin|font-size))/;
 const HELD_BY: Partial<Record<CheckItem['check'], RegExp>> = {
-  margin: PLACED, overflow: PLACED, footerClear: PLACED, overlap: PLACED, groupOverlap: PLACED, largestGap: PLACED, squashed: PLACED,
-  textSize: /^style\.font-size/, contrast: /^(style\.color|color)$/,
+  margin: PLACED, overflow: PLACED, footerClear: PLACED, overlap: PLACED, groupOverlap: PLACED, largestGap: PLACED, hollowPanel: PLACED, squashed: PLACED,
+  lineThrough: PLACED, textSize: /^style\.font-size/, contrast: /^(style\.color|color)$/,
 };
 
 /** The problem sits on a field the user edited by hand: locks stop the agent from changing it, so only the user can fix it. */

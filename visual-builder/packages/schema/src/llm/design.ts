@@ -38,3 +38,15 @@ export const FixLlmSchema = z.object({
   notFixed: z.array(z.object({ id: z.string(), reason: z.string() }).strict()),
 }).strict();
 export type FixLlm = z.infer<typeof FixLlmSchema>;
+
+/**
+ * The self-critique (prompt revise, vb4 P2.6): what a senior designer would change, keep or revise, and on revise the
+ * whole revised page (pages is empty on keep).
+ */
+export const ReviseLlmSchema = z.object({
+  critique: z.array(z.string()),
+  verdict: z.enum(['keep', 'revise']),
+  pages: z.array(DesignPageLlmSchema),
+  usedFactIds: z.array(z.string()),
+}).strict();
+export type ReviseLlm = z.infer<typeof ReviseLlmSchema>;

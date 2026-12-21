@@ -16,7 +16,9 @@
     "test:live": "vitest run --config vitest.live.config.ts",
     "test:e2e": "playwright test",
     "typecheck": "tsc -p tsconfig.json",
-    "scenarios": "node -e \"console.log('not yet implemented')\"",
+    "scenarios": "tsx scripts/run-scenario.ts",
+    "score-sheet": "tsx scripts/score-sheet.ts",
+    "score-report": "tsx scripts/score-report.ts",
     "import-library": "tsx scripts/import-library.ts",
     "sync-assets": "tsx scripts/sync-assets.ts"
   },

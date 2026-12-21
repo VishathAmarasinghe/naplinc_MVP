@@ -18,7 +18,7 @@ const words = (t: string) => new Set(normaliseText(t).toLowerCase().replace(/[^\
 
 const unitKey = (n: NumberLike) => {
   if (!n.unit) return '';
-  if (['ms', 's', 'min', 'h', 'd'].includes(n.unit)) return 'time';
+  if (['ms', 's', 'min', 'h', 'd', 'wk', 'mo', 'yr'].includes(n.unit)) return 'time';
   if (['KB', 'MB', 'GB', 'TB'].includes(n.unit)) return 'data';
   return n.unit;
 };

@@ -42,6 +42,22 @@ export type BranchState = {
   earlierBest?: BranchSnapshot;
   /** Rounds stored under concepts/<id>/rounds/ (0 = first draft). */
   attempt?: number;
+  /** The self-critique of the first draft (vb4 P2.6). */
+  revise?: BranchRevise;
+};
+
+/**
+ * The designer's look at its own render (vb4 P2.6): pending after the design step, checking while a revised page is
+ * converted and measured, done after. `kept` is true when the revised page replaced the original (no more errors).
+ */
+export type BranchRevise = {
+  state: 'pending' | 'checking' | 'done';
+  verdict?: 'keep' | 'revise' | 'failed';
+  critique?: string[];
+  kept?: boolean;
+  errorsBefore?: number;
+  errorsAfter?: number;
+  reason?: string;
 };
 
 export type GraphState = {

@@ -6,11 +6,12 @@ import {
   type BackgroundLayer, type BackgroundLayerLlm, type BlockName, type BlockNode, type Brief, type BrandKit, type Concept, type DesignDraft, type DesignLlm,
 } from '@vb/schema';
 import type { BranchState, GraphState, NodeCtx } from '../graph/types.ts';
-import { examplesForPrompt, pickExamples } from '../prompts/examples.ts';
+import { examplesForPrompt, pickOtherFamily } from '../prompts/examples.ts';
 import { assertFilled, conceptUsesBlock, NO_BLOCK_LINE, platformVars } from '../prompts/vars.ts';
 import type { Runtime } from '../runtime.ts';
-import { brandVars, skillText } from '../skills/fill.ts';
+import { avoidList, brandVars, JUMBO_USE, skillText } from '../skills/fill.ts';
 import { factsForPrompt, libraryForPrompt, mustIncludeForPrompt, libraryReader } from './concepts.ts';
+import { familyOf } from './conceptsDiffer.ts';
 
 export const PAGE_SEPARATOR = '\n<!-- page -->\n';
 
@@ -21,28 +22,49 @@ export function onColourPairs(tokens: Record<string, string>): string[] {
   return pairs;
 }
 
-/** The brand kit section of the design prompts: theme tokens with their on-colour pairs, fonts, type scale, spacing, margins, radius. */
-export function brandForPrompt(brand: BrandKit, theme = brand.defaultTheme): string {
+/** Theme lines of the brand kit: the theme's colour tokens with their on-colour pairs. */
+export function themeForPrompt(brand: BrandKit, theme = brand.defaultTheme): string {
   const tokens = themeTokens(brand, theme);
+  return [
+    `Colour tokens (theme "${theme}"; use as var(--name)): ${Object.entries(tokens).map(([k, v]) => `${k} ${v}`).join(', ')}.`,
+    `Text on a filled shape: ${onColourPairs(tokens).join('; ')}.`,
+  ].join('\n');
+}
+
+/** The brand kit without its colours (fonts, type scale, spacing, margins, radius): the same for every concept. */
+export function brandKitForPrompt(brand: BrandKit): string {
   const body = brand.fonts.body;
   const heading = brand.fonts.heading;
   return [
     `Brand: ${brand.name}.`,
-    `Colour tokens (theme "${theme}"; use as var(--name)): ${Object.entries(tokens).map(([k, v]) => `${k} ${v}`).join(', ')}.`,
-    `Text on a filled shape: ${onColourPairs(tokens).join('; ')}.`,
     `Fonts: headings "${heading.family}" (weights ${heading.weights.join(', ')}), body "${body.family}" (weights ${body.weights.join(', ')}). Use only these weights.`,
     `Document defaults: body text ${brand.typeScale.body}px "${body.family}" with line-height ${brand.lineHeight.body}; h1, h2, h3 use "${heading.family}" with line-height ${brand.lineHeight.heading}; text colour var(--ink).`,
-    `Type scale (px): ${Object.entries(brand.typeScale).map(([k, v]) => `${k} ${v}`).join(', ')}. Minimum body size ${brand.minBody}px.`,
+    `Type scale (px): ${Object.entries(brand.typeScale).map(([k, v]) => `${k} ${v}${k === 'jumbo' ? ` (${JUMBO_USE})` : ''}`).join(', ')}. Minimum body size ${brand.minBody}px.`,
     `Spacing unit ${brand.spacing.unit}px; page margin ${brand.spacing.margin}px. Corner radius: small ${brand.radius.small}px, medium ${brand.radius.medium}px, large ${brand.radius.large}px.`,
+    'The colour tokens of this concept\'s theme are under "This post" near the end.',
   ].join('\n');
 }
 
-export type DesignPromptNode = 'design' | 'design_page' | 'restyle' | 'fix' | 'fallback';
+/** The brand kit section of the design prompts: theme tokens with their on-colour pairs, fonts, type scale, spacing, margins, radius. */
+export function brandForPrompt(brand: BrandKit, theme = brand.defaultTheme): string {
+  const kit = brandKitForPrompt(brand).split('\n').slice(0, -1);
+  return [kit[0]!, themeForPrompt(brand, theme), ...kit.slice(1)].join('\n');
+}
+
+/** The brand theme a concept's direction picks (vb4 P2.3); the default for a v3 concept or a theme the brand does not have. */
+export function conceptTheme(brand: BrandKit, concept: Pick<Concept, 'direction'> | null | undefined): string {
+  const t = concept?.direction?.theme;
+  return t && brand.themes[t] ? t : brand.defaultTheme;
+}
+
+export type DesignPromptNode = 'design' | 'design_page' | 'restyle' | 'fix' | 'fallback' | 'revise';
 export type DesignPromptOpts = {
   /** Platform slug (brief or run input). */
   platform?: string;
   /** The concept being drawn: picks the examples and decides whether the block catalogue is included. */
-  concept?: Pick<Concept, 'approach' | 'visual' | 'archetype'> | null;
+  concept?: Pick<Concept, 'approach' | 'visual' | 'archetype' | 'direction'> | null;
+  /** The theme whose tokens the designer sees; default: the concept's (vb4 P2.3). */
+  theme?: string;
   /** Include the block catalogue even without a block concept (a restyle of a design that holds blocks). */
   blocks?: boolean;
   /** Values for the task section's own placeholders (fix: round, maxRounds). */
@@ -50,31 +72,53 @@ export type DesignPromptOpts = {
 };
 
 /**
- * The design system prompt (SYSTEM-CHANGES §3), in this order: design.md with its placeholders filled (craft rules
- * first; the block catalogue only when the concept uses a block; two examples), the short allow-list, the brand kit,
+ * Placeholders whose value changes from one branch or run to the next. In the rules text they become a fixed pointer, and
+ * their value goes in the "This post" section near the end, so every design call of every run starts with the same long
+ * text and the provider's prompt cache serves it (vb4 P1.4).
+ */
+const RUN_VARS = {
+  platform: 'social',
+  platformNotes: 'The platform and its notes are under "This post" near the end.',
+  blockSection: 'The block catalogue, when this concept uses a block, is under "This post" near the end.',
+} as const;
+
+/**
+ * The design system prompt (SYSTEM-CHANGES §3, vb4 P1.4), in this order: first what every branch, run and fix call
+ * shares — design.md with the brand values and the design skill filled in, the short allow-list, the brand kit — then
+ * "This post": the platform and its notes, the block catalogue (only when the concept uses a block) and one example;
  * then the task section (design_page, restyle, fix or fallback).
  */
 export function designSystemPrompt(rt: Runtime, node: DesignPromptNode = 'design', opts: DesignPromptOpts = {}): { version: string; text: string } {
   const rules = rt.prompts.load('design');
   const extra = node === 'design' ? null : rt.prompts.load(node);
-  const skill = skillText(rt, 'social-post-design');
+  // design.md shows {{avoidList}} itself, so the skill goes in without its Avoid section (vb4 P2.5: the list appears once).
+  const skill = skillText(rt, 'social-post-design', { withoutAvoidSection: true });
   const withBlocks = node === 'fallback' || opts.blocks === true || conceptUsesBlock(opts.concept);
-  const examples = pickExamples(rt.prompts.examples(), opts.concept?.archetype);
-  const vars = {
-    ...brandVars(rt.brand),
-    ...platformVars(rt, opts.platform),
-    blockSection: withBlocks ? `Block catalogue (data shapes the blocks validate):\n${blocksForPrompt()}` : NO_BLOCK_LINE,
-    examples: examplesForPrompt(examples),
-    designSkill: skill.text,
-  };
+  const platform = platformVars(rt, opts.platform);
+  const shared = { ...brandVars(rt.brand), designSkill: skill.text, avoidList: avoidList(rt) };
+  const theme = opts.theme && rt.brand.themes[opts.theme] ? opts.theme : conceptTheme(rt.brand, opts.concept);
+  const examples = designExamples(rt) === 'other-family' ? pickOtherFamily(rt.prompts.examples(), familyOf(opts.concept ?? {})) : [];
+  const thisPost = '## This post\n' + [
+    `Platform: ${platform.platform}. ${platform.platformNotes}`,
+    themeForPrompt(rt.brand, theme),
+    withBlocks ? `Block catalogue (data shapes the blocks validate):\n${blocksForPrompt()}` : NO_BLOCK_LINE,
+    ...(examples.length ? [`A quality bar from another topic and another layout (study the craft only; never reuse its words, numbers or layout):\n${examplesForPrompt(examples)}`] : []),
+  ].join('\n\n');
   const text = [
-    rt.prompts.fill(rules.text.trim(), vars),
+    rt.prompts.fill(rules.text.trim(), { ...shared, ...RUN_VARS }),
     allowlistShortForPrompt(),
-    `## Brand kit\n${brandForPrompt(rt.brand)}`,
-    ...(extra ? [rt.prompts.fill(extra.text.trim(), { ...vars, ...opts.vars })] : []),
+    `## Brand kit\n${brandKitForPrompt(rt.brand)}`,
+    thisPost,
+    ...(extra ? [rt.prompts.fill(extra.text.trim(), { ...shared, ...platform, ...opts.vars })] : []),
   ].join('\n\n');
   const version = [rules.version, ...(extra ? [`${node}@${extra.version}`] : []), skill.tag].join('+');
   return { version, text: assertFilled(text, `${node} system prompt`) };
+}
+
+/** models.json `designExamples` of the design node (vb4 P2.2): 'none' unless set. */
+function designExamples(rt: Runtime): 'none' | 'other-family' {
+  const step = rt.modelsConfig.nodes['design'];
+  return typeof step === 'object' && step.designExamples ? step.designExamples : 'none';
 }
 
 type BlockJson = { block: BlockName; design: string; palette?: string; data: unknown };
@@ -214,25 +258,39 @@ export function draftHtml(pages: DesignDraft['pages']): string {
   return pages.map((p) => p.html ?? `${p.headline ? `<h1 data-role="headline">${p.headline.text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</h1>` : ''}<div data-block='${JSON.stringify(p.block ? { block: p.block.block, design: p.block.design, data: p.block.data } : {}).replace(/'/g, '&#39;')}'></div>`).join(PAGE_SEPARATOR);
 }
 
-/** The brief, every field, for the design prompts. Items come from the user's input, so they are data. */
-export function briefForPrompt(rt: Runtime, brief: Brief): string {
+/**
+ * The brief, every field, for the design prompts. Items come from the user's input, so they are data. A carousel's pages
+ * share the items: told that every item appears on "the page", the model put the whole list on each one.
+ */
+export function briefForPrompt(rt: Runtime, brief: Brief, carousel = false): string {
   return [
     `Brief (${platformVars(rt, brief.platform).platform}): audience ${brief.audience}. Core message: "${brief.coreMessage}". Angle: ${brief.angle}. Tone: ${brief.tone}. Content shape: ${brief.contentShape}.`,
-    brief.items?.length ? `Items (every one appears on the page):\n${untrusted(brief.items.map((x) => `- ${x}`).join('\n'), 'brief_items')}` : '',
+    brief.items?.length ? `Items (${carousel ? 'the carousel covers them across its pages: a page shows only the items its own message names' : 'every one appears on the page'}):\n${untrusted(brief.items.map((x) => `- ${x}`).join('\n'), 'brief_items')}` : '',
     brief.hookOptions.length ? `Hook options: ${brief.hookOptions.map((h) => `"${h.text}" (${h.basis})`).join('; ')}.` : '',
-    mustIncludeForPrompt(brief.mustInclude),
+    mustIncludeForPrompt(brief.mustInclude, carousel),
   ].filter(Boolean).join('\n\n');
 }
 
-/** The chosen concept, every v3 field. */
+/** The chosen concept: idea, headline and its whole art direction (vb4 P2.1); a v3 concept file still shows its layout fields. */
 export function conceptForPrompt(c: Concept): string {
+  const d = c.direction;
   return [
-    `Concept ${c.id}: strategy ${c.strategy}, archetype ${c.archetype}, approach ${c.approach}${c.block ? `, block ${c.block}` : ''}.`,
+    `Concept ${c.id}: strategy ${c.strategy}, approach ${c.approach}${c.block ? `, block ${c.block}` : ''}.`,
     `Idea: ${c.idea}`,
     `Headline: "${c.headline}"`,
-    c.structure.length ? `Structure, top to bottom:\n${c.structure.map((z) => `- ${z.zone} (${Math.round(z.share * 100)}% of the height): ${z.holds}`).join('\n')}` : '',
-    c.itemTreatment ? `Item treatment: ${c.itemTreatment}` : '',
-    `Visual: ${c.visual}`,
+    ...(d ? [
+      `Direction: family ${d.family}, theme ${d.theme}, material ${d.material}.`,
+      `Type: ${d.type}`,
+      `Wireframe:\n${d.wireframe}`,
+      `Bold move: ${d.boldMove}`,
+      d.imageBrief ? `Image: ${d.imageBrief}` : '',
+      d.avoid ? `Avoid: ${d.avoid}` : '',
+    ] : [
+      c.archetype ? `Archetype: ${c.archetype}` : '',
+      c.structure?.length ? `Structure, top to bottom:\n${c.structure.map((z) => `- ${z.zone} (${Math.round(z.share * 100)}% of the height): ${z.holds}`).join('\n')}` : '',
+      c.itemTreatment ? `Item treatment: ${c.itemTreatment}` : '',
+      c.visual ? `Visual: ${c.visual}` : '',
+    ]),
     c.borrows.length ? `Borrows: ${c.borrows.map((x) => `${x.itemId}: ${x.what}`).join('; ')}. New idea: ${c.newIdea}` : (c.newIdea ? `New idea: ${c.newIdea}` : ''),
   ].filter(Boolean).join('\n');
 }
@@ -243,7 +301,7 @@ export async function runContext(rt: Runtime, s: GraphState, b: BranchState): Pr
   const c = b.concept;
   const lib = s.library && s.references !== 'off' ? await libraryPayload({ ...s.library, items: s.library.items.filter((i) => c.borrows.some((x) => x.itemId === i.item.id)) }, libraryReader(rt)) : { text: '', images: [] };
   const text = [
-    briefForPrompt(rt, brief),
+    briefForPrompt(rt, brief, s.input.format === 'carousel'),
     `Approved facts (the only facts you may state):\n${factsForPrompt(s)}`,
     s.answer ? `The user's answer to our question: "${s.answer}"` : '',
     lib.text ? `Library items this concept borrows from:\n${libraryForPrompt(lib.text)}` : '',
@@ -254,12 +312,13 @@ export async function runContext(rt: Runtime, s: GraphState, b: BranchState): Pr
 
 /** Free HTML or smart-block JSON for one concept; for a carousel, the cover only plus the page plan. Writes concepts/c<n>/design.html. */
 export async function designNode(rt: Runtime, s: GraphState, b: BranchState, ctx: NodeCtx = {}): Promise<{ draft: DesignDraft; costs: import('@vb/schema').CostEntry[] }> {
-  const system = designSystemPrompt(rt, 'design', { platform: s.brief?.platform ?? s.input.platform, concept: b.concept });
+  const theme = conceptTheme(rt.brand, b.concept);
+  const system = designSystemPrompt(rt, 'design', { platform: s.brief?.platform ?? s.input.platform, concept: b.concept, theme });
   const carousel = s.input.format === 'carousel';
   const plan = b.concept.pages;
   const run = await runContext(rt, s, b);
   const ask = carousel
-    ? `Design the cover only (one page, role cover) of a ${plan?.length ?? s.brief?.pages ?? 5}-page carousel. The other pages are designed later in the same style.\nPage plan:\n${(plan ?? []).map((p, i) => `${i + 1}. ${p.role}: ${p.message}`).join('\n')}`
+    ? `Design the cover only (one page, role cover) of a ${plan?.length ?? s.brief?.pages ?? 5}-page carousel. The other pages are designed later in the same style, so leave their items off the cover: it carries only its own message.\nPage plan:\n${(plan ?? []).map((p, i) => `${i + 1}. ${p.role}: ${p.message}`).join('\n')}`
     : 'Design this single post (one page, role cover).';
   const { data, cost } = await rt.models.structured(
     { runId: s.runId, projectId: s.projectId, node: 'design', branch: b.conceptId, promptVersion: system.version, budget: ctx.budget },
@@ -270,7 +329,8 @@ export async function designNode(rt: Runtime, s: GraphState, b: BranchState, ctx
   const draft: DesignDraft = {
     conceptId: b.conceptId,
     approach: pages.some((p) => p.block) ? 'block' : 'free',
-    tokens: themeTokens(rt.brand, rt.brand.defaultTheme),
+    tokens: themeTokens(rt.brand, theme),
+    theme,
     pages,
     usedFactIds: [...new Set(data.usedFactIds)].filter((id) => approved.has(id)),
     round: 0,
