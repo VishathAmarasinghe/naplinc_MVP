@@ -7,7 +7,8 @@
  *   --label writes a batch report to workspace/reports/<date>-<label>/ (report.json, report.md, renders/); a run of more
  *     than one scenario writes one too (label "batch"). Score it blind with scripts/score-sheet.ts.
  *   --max-usd starts no further scenario once the batch has spent that much (each run also has its own cost cap).
- *   --engine picks the system: classic (default) or team, the two agents of docs/two-agent-plan.md (not built yet: refused).
+ *   --engine picks the system: classic (default) or team, the two agents of docs/two-agent-plan.md. Team runs stop at the
+ *     approved words until the design agent is built (phase 2), print the hand-over, and refuse carousels.
  *   --models runs on another models file than workspace/models.json: a path, or a file name in the workspace.
  *   --allow-placeholder-brand lets a live run use the template brand name ("Your brand"), which live runs refuse by default.
  */
@@ -111,7 +112,6 @@ export async function runScenarioCli(argv: string[], opts: CliOptions = {}): Pro
   const fakeFile = opts.fakeFile ?? env.VB_FAKE_MODEL;
   if (!args.ids.length) { print(USAGE); return 2; }
   if (!args.live && !fakeFile) { print('Refusing to call the model: pass --live (costs money) or set VB_FAKE_MODEL to a scripted fake model.'); return 2; }
-  if (args.engine === 'team') { print('--engine team is not built yet (docs/two-agent-plan.md, phase 1): only classic runs.'); return 2; }
   if (args.live && !env.OPENAI_API_KEY) { print('--live needs OPENAI_API_KEY'); return 2; }
 
   const workspace = resolve(opts.workspace ?? env.VB_WORKSPACE ?? join(ROOT, 'workspace'));
@@ -138,6 +138,8 @@ export async function runScenarioCli(argv: string[], opts: CliOptions = {}): Pro
     if (!raw) { print(`No scenario file ${join(dir, `${id}.json`)}`); return 2; }
     scenarios.push(ScenarioSchema.parse(JSON.parse(raw)));
   }
+  const carousels = scenarios.filter((s) => s.input.format === 'carousel').map((s) => s.id);
+  if (args.engine === 'team' && carousels.length) { print(`--engine team makes single posts only: leave out ${carousels.join(', ')}.`); return 2; }
   const label = args.label ?? (scenarios.length > 1 ? 'batch' : null);
 
   const runtimeOptions = async (): Promise<RuntimeOptions> => ({
@@ -170,7 +172,7 @@ export async function runScenarioCli(argv: string[], opts: CliOptions = {}): Pro
       const started = Date.now();
       try {
         const run = await runScenario(rt, scenario, {
-          log: print,
+          log: print, engine: args.engine,
           restart: async (old) => { await close(old); rt = await createRuntime(await runtimeOptions()); return rt; },
         });
         for (const line of formatScenarioRun(run)) print(line);

@@ -1,0 +1,71 @@
+import { AskUserArgsSchema, ReadSourceArgsSchema, TEAM_LIMITS, type AskUserArgs, type ReadSourceArgs, type Source } from '@vb/schema';
+import type { ResumeValue } from '../../graph/interrupts.ts';
+import { sourcesForPrompt } from '../../nodes/sourceText.ts';
+import { FetchError, fetchPage } from '../../sources/fetchSource.ts';
+import { splitParagraphs } from '../../sources/paragraphs.ts';
+import type { TeamTool } from '../loop.ts';
+import { ANSWER_LABEL, requestText } from '../messages.ts';
+import type { ContentCtx, ContentWork } from './state.ts';
+
+const LINK = /https?:\/\/[^\s<>"')\]]+/gi;
+const hrefOf = (t: string): string | null => { try { return new URL(t.trim().replace(/[.,;:!?]+$/, '')).href; } catch { return null; } };
+
+export const nextSourceId = (sources: Source[]) => `s${Math.max(0, ...sources.map((s) => Number(/^s(\d+)$/.exec(s.id)?.[1] ?? 0))) + 1}`;
+export const saveSources = (ctx: Pick<ContentCtx, 'rt' | 'projectId'>, sources: Source[]) =>
+  ctx.rt.store.writeProjectFile(ctx.projectId, 'source/source.json', JSON.stringify(sources, null, 2));
+
+/** What the user typed, as a source the facts can quote. */
+export const userSource = (sources: Source[], label: string, text: string): Source =>
+  ({ id: nextSourceId(sources), kind: 'notes', role: 'original', label, paragraphs: splitParagraphs(text) });
+
+export function readSourceTool(ctx: ContentCtx): TeamTool<ReadSourceArgs, ContentWork> {
+  return {
+    name: 'read_source',
+    description: 'Read a page the user linked to, or read a saved source again. Your first message already holds the sources the user gave, so use this only for a link inside their text or for a source you need to see again. A new page is saved as a source you can quote.',
+    schema: ReadSourceArgsSchema,
+    label: (a) => (/^s\d+$/.test(a.target.trim()) ? 'Reading a source again' : 'Reading a linked page'),
+    run: async ({ target }, w) => {
+      const saved = w.sources.find((s) => s.id === target.trim() || (s.url && s.url === hrefOf(target)));
+      if (saved) return { text: sourcesForPrompt([saved]) };
+      const href = hrefOf(target);
+      if (!href) return { text: `There is no source "${target}". Saved sources: ${w.sources.map((s) => s.id).join(', ')}.` };
+      // Only the user decides which pages are opened: a page's own text could name an address to send something to.
+      const given = [...requestText(ctx.input, w.sources).matchAll(LINK)].map((m) => hrefOf(m[0]));
+      if (!given.includes(href)) return { text: 'Not read: the user did not give this link. Work with the sources you have, or ask the user.' };
+      try {
+        const { source, raw } = await fetchPage(href, ctx.fetch);
+        const added: Source = { ...source, id: nextSourceId(w.sources) };
+        const sources = [...w.sources, added];
+        await ctx.rt.store.writeProjectFile(ctx.projectId, `source/fetched-${added.id}.html`, raw);
+        await saveSources(ctx, sources);
+        return { text: `Saved as source ${added.id}.\n\n${sourcesForPrompt([added])}`, patch: { sources } };
+      } catch (err) {
+        if (!(err instanceof FetchError)) throw err;
+        return { text: `The page could not be read (${err.reason}). Work with the sources you have, or ask the user to paste its text.` };
+      }
+    },
+  };
+}
+
+export function askUserTool(ctx: ContentCtx): TeamTool<AskUserArgs, ContentWork> {
+  const allowed = (w: ContentWork) => w.questions < TEAM_LIMITS.questionsBeforeDrafts;
+  return {
+    name: 'ask_user',
+    description: `Ask the user one short question and wait for the answer. Only for something that is missing, that only they know, and that would make the post clearly better: a number, an experience, an opinion, an example. At most ${TEAM_LIMITS.questionsBeforeDrafts} questions. The answer is saved as a source you can quote.`,
+    schema: AskUserArgsSchema,
+    label: () => 'Asking you a question',
+    pause: (a, w) => (ctx.mode === 'batch' || !allowed(w) || !a.question.trim() ? null : { kind: 'question', data: { question: a.question.trim(), reason: a.reason.trim() } }),
+    run: async (a, w, { resume }) => {
+      if (!a.question.trim()) return { text: 'The question is empty.' };
+      if (!allowed(w)) return { text: `You already asked ${w.questions} questions. Write the post with what you have, and claim nothing you do not know.` };
+      const v = resume as Extract<ResumeValue, { kind: 'question' }> | undefined;
+      const answer = (ctx.mode === 'batch' ? (w.questions === 0 ? ctx.scenarioAnswer : null) : v?.answer)?.trim();
+      const questions = w.questions + 1;
+      if (!answer) return { text: 'The user skipped the question. Write the post without it, and claim nothing you do not know.', patch: { questions } };
+      const added = userSource(w.sources, ANSWER_LABEL, answer);
+      const sources = [...w.sources, added];
+      await saveSources(ctx, sources);
+      return { text: `The user answered. Saved as source ${added.id}; save what you use from it as facts.\n\n${sourcesForPrompt([added])}`, patch: { questions, sources } };
+    },
+  };
+}

@@ -1,13 +1,15 @@
 import { Command } from '@langchain/langgraph';
-import type { RunEvent, RunStatus } from '@vb/schema';
+import type { CopySheet, Engine, RunEvent, RunStatus } from '@vb/schema';
 import type { Storage } from '@vb/store';
 import { newRunId } from '../chat/runRegistry.ts';
 import type { RunInput } from '../nodes/ingest.ts';
 import type { Runtime } from '../runtime.ts';
-import { observeRun, readable } from '../trace/langfuse.ts';
+import { teamGraph } from '../team/graph.ts';
+import { activeTrace, observe, observeRun, readable, traceEvent, type Attributes, type Observation, type TraceRef, type TraceScope } from '../trace/langfuse.ts';
+import { TEAM_ANSWERS, TEAM_FIRST_PART, TEAM_ROOT } from '../trace/names.ts';
 import { runLogSink, writeRunMetrics } from '../metrics/metrics.ts';
 import type { EventSink } from '../tools/types.ts';
-import { budgetFor, forgetBudget, generationGraph, type GenerationGraph } from './graph.ts';
+import { budgetFor, forgetBudget, generationGraph, restoreBudget, type GenerationGraph } from './graph.ts';
 import { ResumeError, validateResume, type InterruptKind, type InterruptValue, type ResumeValue } from './interrupts.ts';
 import type { GraphState } from './types.ts';
 
@@ -15,6 +17,10 @@ export { ResumeError, type ResumeValue } from './interrupts.ts';
 
 export type RunRecord = {
   runId: string; projectId: string; status: RunStatus; interrupt?: InterruptValue; startedAt: string; updatedAt: string; mode: GraphState['mode'];
+  /** Absent on classic runs. */
+  engine?: 'team';
+  /** Two agents: the run's place in Langfuse, so its later parts land in the same trace, also after a restart. */
+  trace?: TraceRef;
 };
 
 const recordPath = (runId: string) => `runs/${runId}/run.json`;
@@ -39,6 +45,14 @@ export async function activeRun(store: Storage, projectId: string): Promise<RunR
 }
 
 type RunOpts = { graph?: GenerationGraph };
+const graphOf = (rt: Runtime, engine: Engine | undefined): GenerationGraph => (engine === 'team' ? teamGraph(rt) : generationGraph(rt));
+/** The graph a saved run belongs to, when only its id is known. The two graphs share one checkpoint file. */
+async function graphOfRun(rt: Runtime, runId: string, opts: RunOpts): Promise<GenerationGraph> {
+  if (opts.graph) return opts.graph;
+  const classic = generationGraph(rt);
+  const saved = typeof classic.checkpointer === 'object' ? await classic.checkpointer.getTuple(threadOf(runId)) : undefined;
+  return graphOf(rt, saved?.checkpoint.channel_values.engine as Engine | undefined);
+}
 /** The abort switch of each run that is streaming in this process (cancelRun flips it). */
 const streaming = new Map<string, AbortController>();
 const threadOf = (runId: string) => ({ configurable: { thread_id: runId } });
@@ -77,22 +91,46 @@ async function recordMetrics(rt: Runtime, graph: GenerationGraph, runId: string,
 /** What this part of the run gave the user: the card it waits on, or the concept that was saved. */
 async function runOutput(rt: Runtime, graph: GenerationGraph, record: RunRecord, status: RunStatus): Promise<Record<string, unknown>> {
   if (status === 'interrupted') return { status, waitingFor: (await readRunRecord(rt.store, record.projectId, record.runId))?.interrupt };
-  const v = (await graph.getState(threadOf(record.runId))).values as Partial<GraphState>;
+  const v = (await graph.getState(threadOf(record.runId))).values as Partial<GraphState> & { copy?: CopySheet };
   const saved = v.concepts?.find((c) => c.id === v.chosenConceptId);
-  return { status, ...(saved ? { savedConcept: saved } : {}), ...(v.errors?.length ? { errors: readable(v.errors) } : {}) };
+  return { status, ...(saved ? { savedConcept: saved } : v.copy ? { words: v.copy } : {}), ...(v.errors?.length ? { errors: readable(v.errors) } : {}) };
 }
 
+/** How a part of a run shows in Langfuse; `event` is the user's answer that started it (two agents). */
+type PartTrace = { name: string; input: unknown; format: string; event?: string };
+
 /** Streams the graph until it ends or waits on the user, forwarding node events, and records the outcome. */
-async function drive(rt: Runtime, graph: GenerationGraph, input: unknown, record: RunRecord, sink: LoggedSink, trace: { name: string; input: unknown; format: string }): Promise<RunStatus> {
-  const scope = { projectId: record.projectId, runId: record.runId, tags: ['generation', trace.format] };
-  const status = await observeRun(trace.name, 'chain', scope, () => ({ input: trace.input }), async (o) => {
+async function drive(rt: Runtime, graph: GenerationGraph, input: unknown, record: RunRecord, sink: LoggedSink, trace: PartTrace): Promise<RunStatus> {
+  const scope = { projectId: record.projectId, runId: record.runId, tags: ['generation', trace.format, `engine:${record.engine ?? 'classic'}`] };
+  const attrs = () => ({ input: trace.input });
+  const work = async (o: Observation): Promise<RunStatus> => {
     const s = await driveOnce(rt, graph, input, record, sink);
     const shown = await runOutput(rt, graph, record, s).catch(() => ({ status: s }));
     o.update(() => ({ output: shown, ...(s === 'failed' ? { level: 'ERROR', statusMessage: 'the run failed' } : {}) }));
     return s;
-  });
+  };
+  const status = record.engine === 'team' ? await inOneTrace(rt, record, trace, scope, attrs, work) : await observeRun(trace.name, 'chain', scope, attrs, work);
   await recordMetrics(rt, graph, record.runId, sink);
   return status;
+}
+
+/**
+ * A two-agent run is one trace: its first part opens it and notes where it is on the run's record; every later part goes
+ * under that, also in another process.
+ */
+async function inOneTrace(rt: Runtime, record: RunRecord, part: PartTrace, scope: TraceScope, attrs: () => Attributes, work: (o: Observation) => Promise<RunStatus>): Promise<RunStatus> {
+  if (record.trace) {
+    if (part.event) traceEvent(part.event, scope, attrs, record.trace);
+    return observeRun(part.name, 'chain', scope, attrs, work, record.trace);
+  }
+  return observeRun(TEAM_ROOT, 'chain', scope, attrs, async (root) => {
+    const at = activeTrace();
+    if (at) {
+      record.trace = at;
+      await writeRunRecord(rt.store, record);
+    }
+    return observe(part.name, 'chain', attrs, (o) => work({ update: (next) => { o.update(next); root.update(next); } }));
+  });
 }
 
 async function driveOnce(rt: Runtime, graph: GenerationGraph, input: unknown, record: RunRecord, sink: EventSink): Promise<RunStatus> {
@@ -139,24 +177,28 @@ async function driveOnce(rt: Runtime, graph: GenerationGraph, input: unknown, re
 
 export async function startRun(rt: Runtime, args: {
   projectId: string; input: RunInput; mode: 'interactive' | 'batch'; references?: 'on' | 'off'; scenarioAnswer?: string | null; sink: EventSink;
+  /** Default classic. `team`: the two agents (docs/two-agent-plan.md), single posts only. */
+  engine?: Engine;
 }, opts: RunOpts = {}): Promise<{ runId: string; status: RunStatus }> {
-  const graph = opts.graph ?? generationGraph(rt);
+  const team = args.engine === 'team';
+  if (team && args.input.format !== 'single') throw new Error('The two agents make single posts only; carousels use the classic engine');
+  const graph = opts.graph ?? graphOf(rt, args.engine);
   const runId = newRunId();
   const now = new Date().toISOString();
-  const record: RunRecord = { runId, projectId: args.projectId, status: 'running', startedAt: now, updatedAt: now, mode: args.mode };
+  const record: RunRecord = { runId, projectId: args.projectId, status: 'running', startedAt: now, updatedAt: now, mode: args.mode, ...(team ? { engine: 'team' as const } : {}) };
   const sink = logged(rt, args.projectId, runId, args.sink);
   await rt.store.writeProjectFile(args.projectId, LATEST, JSON.stringify({ runId }));
   await setStatus(rt, sink, record, 'running');
-  const initial: Partial<GraphState> = {
+  const initial: Partial<GraphState> & { engine?: 'team' } = {
     runId, projectId: args.projectId, mode: args.mode, input: args.input, references: args.references ?? 'on',
-    scenarioAnswer: args.scenarioAnswer ?? null,
+    scenarioAnswer: args.scenarioAnswer ?? null, ...(team ? { engine: 'team' } : {}),
   };
-  return { runId, status: await drive(rt, graph, initial, record, sink, { name: 'generate-post', input: args.input, format: args.input.format }) };
+  return { runId, status: await drive(rt, graph, initial, record, sink, { name: team ? TEAM_FIRST_PART : 'generate-post', input: args.input, format: args.input.format }) };
 }
 
 /** The project a run belongs to (from its checkpoint), or a 404 ResumeError. */
 export async function projectOfRun(rt: Runtime, runId: string, opts: RunOpts = {}): Promise<string> {
-  const graph = opts.graph ?? generationGraph(rt);
+  const graph = await graphOfRun(rt, runId, opts);
   const values = (await graph.getState(threadOf(runId))).values as Partial<GraphState>;
   if (!values.projectId) throw new ResumeError(404, { error: 'unknown_run', runId });
   return values.projectId;
@@ -164,7 +206,7 @@ export async function projectOfRun(rt: Runtime, runId: string, opts: RunOpts = {
 
 /** Throws a ResumeError when the run cannot take this answer (unknown or cancelled run, wrong kind, invalid edits). */
 export async function checkResume(rt: Runtime, runId: string, value: ResumeValue, opts: RunOpts = {}): Promise<{ projectId: string; record: RunRecord }> {
-  const graph = opts.graph ?? generationGraph(rt);
+  const graph = await graphOfRun(rt, runId, opts);
   const projectId = await projectOfRun(rt, runId, { graph });
   const record = await readRunRecord(rt.store, projectId, runId);
   if (!record) throw new ResumeError(404, { error: 'unknown_run', runId });
@@ -177,12 +219,19 @@ export async function checkResume(rt: Runtime, runId: string, value: ResumeValue
 
 /** Answers the interrupt the run waits on. Refuses (ResumeError) a wrong kind, a cancelled run or invalid edits. */
 export async function resumeRun(rt: Runtime, runId: string, value: ResumeValue, sink: EventSink, opts: RunOpts = {}): Promise<{ status: RunStatus }> {
-  const graph = opts.graph ?? generationGraph(rt);
+  const graph = await graphOfRun(rt, runId, opts);
   const { record } = await checkResume(rt, runId, value, { graph });
   const log = logged(rt, record.projectId, runId, sink);
   const running = await setStatus(rt, log, record, 'running');
-  const { format } = ((await graph.getState(threadOf(runId))).values as GraphState).input;
-  return { status: await drive(rt, graph, new Command({ resume: value }), running, log, { name: 'continue-post', input: value, format }) };
+  const state = (await graph.getState(threadOf(runId))).values as GraphState;
+  const { format } = state.input;
+  let trace: PartTrace = { name: 'continue-post', input: value, format };
+  if (record.engine === 'team') {
+    await restoreBudget(rt, state);
+    const answer = TEAM_ANSWERS[value.kind === 'approve_copy' && value.action === 'change' ? 'change_copy' : value.kind];
+    if (answer) trace = { ...trace, name: answer.part, event: answer.event };
+  }
+  return { status: await drive(rt, graph, new Command({ resume: value }), running, log, trace) };
 }
 
 /** Stops the run: a streaming run stops before its next step (and records itself cancelled); a waiting one is marked cancelled. */
@@ -204,11 +253,11 @@ export async function cancelRun(rt: Runtime, runId: string, opts: RunOpts = {}):
  * project is free for a new run.
  */
 export async function recoverRuns(rt: Runtime, opts: RunOpts = {}): Promise<{ interrupted: number; failed: number }> {
-  const graph = opts.graph ?? generationGraph(rt);
   const out = { interrupted: 0, failed: 0 };
   for (const p of await rt.store.listProjects()) {
     const r = await activeRun(rt.store, p.id);
     if (!r || r.status !== 'running' || streaming.has(r.runId)) continue;
+    const graph = opts.graph ?? graphOf(rt, r.engine);
     const pending = await pendingInterrupt(graph, r.runId).catch(() => null);
     const next: RunRecord = { ...r, status: pending ? 'interrupted' : 'failed', updatedAt: new Date().toISOString() };
     if (pending) next.interrupt = pending; else delete next.interrupt;

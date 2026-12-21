@@ -11,15 +11,15 @@ import type { TraceSink } from '../trace/trace.ts';
 import { BudgetExceededError, ModelOutputError, ModelUnavailableError, RunBudget } from './budget.ts';
 import { costUsd, type TierConfig, type Usage } from './cost.ts';
 import { openAiImage, type ImageImpl } from './image.ts';
-import { assistantMessage, chatMessages, dataUri, humanMessage, textOf, toLangChain, traceText, userTraceText, type AgentMessage, type ImagePart, type ToolCall } from './messages.ts';
+import { assistantMessage, chatMessages, dataUri, humanMessage, textOf, thoughtOf, toLangChain, traceText, userTraceText, type AgentMessage, type ImagePart, type Thought, type ToolCall } from './messages.ts';
 import { isRetryable, isTimeout, RETRY_DELAYS_MS, sleep } from './retry.ts';
 
 export { BudgetExceededError, ModelOutputError, ModelUnavailableError, RunBudget } from './budget.ts';
-export type { AgentMessage, ImagePart, ToolCall } from './messages.ts';
+export type { AgentMessage, ImagePart, Thought, ToolCall } from './messages.ts';
 
 export type CallCtx = { runId: string; projectId: string; node: string; branch?: string; budget?: RunBudget; promptVersion: string };
 export type ToolSpec = { name: string; description: string; schema: z.ZodType };
-export type StepMessage = { text: string; toolCalls: ToolCall[] };
+export type StepMessage = { text: string; toolCalls: ToolCall[]; thought?: Thought };
 
 export interface ModelClient {
   /**
@@ -28,7 +28,8 @@ export interface ModelClient {
    */
   structured<T>(ctx: CallCtx, args: { schema: z.ZodType<T>; schemaName: string; system: string; user: string; images?: ImagePart[]; check?: (data: T) => string | null }): Promise<{ data: T; cost: CostEntry }>;
   text(ctx: CallCtx, args: { system: string; user: string; onDelta?: (t: string) => void }): Promise<{ text: string; cost: CostEntry }>;
-  step(ctx: CallCtx, args: { system: string; messages: AgentMessage[]; tools: ToolSpec[] }): Promise<{ message: StepMessage; cost: CostEntry }>;
+  /** `keepThought`: the answer brings the model's thinking along, readable for the trace and to send back with the next step. */
+  step(ctx: CallCtx, args: { system: string; messages: AgentMessage[]; tools: ToolSpec[]; keepThought?: boolean }): Promise<{ message: StepMessage; cost: CostEntry }>;
   embed(ctx: CallCtx, texts: string[]): Promise<{ vectors: number[][]; cost: CostEntry }>;
   /** Whether image() can make pictures: models.json turns it on and there is a key (vb4 P3.3). */
   readonly canMakeImages: boolean;
@@ -37,7 +38,7 @@ export interface ModelClient {
 }
 
 /** A step's tier as the chat model gets it: the tier, the step's own effort, and its timeout (models.json, else MODEL_TIMEOUT_MS). */
-export type StepTier = TierConfig & { timeoutMs: number };
+export type StepTier = TierConfig & { timeoutMs: number; keepThought?: boolean };
 export type ChatFactory = (tier: StepTier) => BaseChatModel;
 
 export type ModelClientOptions = {
@@ -88,7 +89,9 @@ function defaultChat(tier: StepTier, apiKey?: string): BaseChatModel {
     maxRetries: 0,
     // Responses API: current models accept function tools together with a reasoning effort only there.
     useResponsesApi: true,
-    ...(tier.reasoningEffort ? { reasoning: { effort: tier.reasoningEffort } } : {}),
+    ...(tier.reasoningEffort ? { reasoning: { effort: tier.reasoningEffort, ...(tier.keepThought ? { summary: 'auto' as const } : {}) } } : {}),
+    // The conversation is ours to keep, also over a pause of weeks: OpenAI stores nothing and hands the thinking out encrypted.
+    ...(tier.keepThought ? { zdrEnabled: true } : {}),
   });
 }
 
@@ -105,7 +108,7 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
   };
   /** One chat model per model, effort and timeout: steps that share all three share the client (and its connections). */
   const chatFor = (tier: StepTier): BaseChatModel => {
-    const key = `${tier.model}|${tier.reasoningEffort ?? ''}|${tier.timeoutMs}`;
+    const key = `${tier.model}|${tier.reasoningEffort ?? ''}|${tier.timeoutMs}|${tier.keepThought ?? ''}`;
     let c = chats.get(key);
     if (!c) {
       c = opts.chatFactory ? opts.chatFactory(tier) : defaultChat(tier, opts.apiKey);
@@ -260,13 +263,13 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
     },
 
     async step(ctx, args) {
-      const tier = tierFor(ctx.node);
+      const tier: StepTier = { ...tierFor(ctx.node), ...(args.keepThought ? { keepThought: true } : {}) };
       guard(ctx);
       const chat = chatFor(tier);
       const runnable = args.tools.length
         ? chat.bindTools!(
           args.tools.map((t) => tool(async () => '', { name: t.name, description: t.description, schema: t.schema as z.ZodObject<z.ZodRawShape> })),
-          { strict: true, parallel_tool_calls: false } as Record<string, unknown>,
+          { strict: true, parallel_tool_calls: false, ...(args.keepThought ? { include: ['reasoning.encrypted_content'] } : {}) } as Record<string, unknown>,
         )
         : chat;
       const r = await call(ctx, tier, args.system, traceText(args.messages), {
@@ -281,7 +284,9 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
           calls.push({ id: bad.id ?? `call_${calls.length + 1}`, name: bad.name ?? '', args: parsed });
         }
         const message: StepMessage = { text: textOf(raw.content), toolCalls: calls };
-        return { output: message, raw, traceOutput: message, shown: assistantMessage(message) };
+        const thought = args.keepThought ? thoughtOf(raw) : undefined;
+        const full: StepMessage = thought ? { ...message, thought } : message;
+        return { output: full, raw, traceOutput: thought?.summary ? { ...message, thinking: thought.summary } : message, shown: assistantMessage(full) };
       });
       return { message: r.output, cost: settle(ctx, costEntry(ctx, tier, r.usage, r.ms)) };
     },

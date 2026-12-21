@@ -13,7 +13,7 @@ export const CLAIMS_FILE = 'checks/claims.json';
 const ACCEPTED_FILE = 'checks/claims-accepted.json';
 const NOT_CHECKED = 'Not checked: the model gave no answer. Try again, or read it yourself and accept it.';
 
-type Verdict = Pick<ClaimReportText, 'verdict' | 'reason' | 'suggestion' | 'by'>;
+export type Verdict = Pick<ClaimReportText, 'verdict' | 'reason' | 'suggestion' | 'by'>;
 type Accepted = { partId: string; text: string };
 
 async function readJson<T>(rt: Runtime, projectId: string, rel: string): Promise<T | null> {
@@ -32,7 +32,7 @@ const POINTER = /\b(?:steps?|pages?|parts?|slides?|tips?)\s+(\d{1,2})\b/gi;
 const PAGE_MARKER = /(?<![\d/])(\d{1,2})\s*\/\s*(\d{1,2})(?![\d/])/g;
 
 /** Whether the list numbers on a design count up from 1 (two or more): then they number the items and state nothing. */
-function countsUp(texts: ClaimText[]): boolean {
+export function countsUp(texts: ClaimText[]): boolean {
   const n = [...new Set(texts.flatMap((t) => { const m = LIST_NUMBER.exec(t.text) ?? LEADING_NUMBER.exec(t.text); return m ? [Number(m[1])] : []; }))].sort((a, b) => a - b);
   return n.length >= 2 && n.every((v, i) => v === i + 1);
 }
@@ -55,6 +55,9 @@ const WORD_NUMBERS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'ei
 /** A quote with its small numbers as digits, so "1 hour" on the page matches "one hour" in the source. */
 const withDigits = (q: string) => q.replace(new RegExp(`\\b(${WORD_NUMBERS.join('|')})\\b`, 'gi'), (w) => String(WORD_NUMBERS.indexOf(w.toLowerCase()) + 1));
 
+/** The role of realistic sample words (two agents, plan A12): they need no fact, but may not state a result, a statistic or a claim. */
+export const EXAMPLE_ROLE = 'example';
+
 /**
  * The verdicts code can give before any model call (SYSTEM-CHANGES §7): a number in a text with no fact link is
  * unsupported; a number in a linked text that is missing from its facts' quotes is overstated. Null: the model judges it.
@@ -63,6 +66,12 @@ export function numberVerdict(t: ClaimText, stated: NumberLike[], approved: Fact
   // Dots, dashes, arrows: no words, so nothing is stated.
   if (!/[\p{L}\p{N}]/u.test(t.text)) return { verdict: 'framing', by: 'code', reason: 'has no words' };
   if (!stated.length) return null;
+  if (t.role === EXAMPLE_ROLE) {
+    // Sample words in a drawn panel may hold a time or an order number; a share or a factor reads as a statistic.
+    const stat = stated.filter((n) => n.unit === '%' || n.unit === 'x');
+    if (!stat.length) return null;
+    return { verdict: 'unsupported', by: 'code', reason: `${stat.map((n) => n.raw).join(', ')} is a statistic, and example words may not state one`, suggestion: 'Use sample words without a result or a statistic.' };
+  }
   const inQuote = (n: NumberLike, facts: Fact[]) => facts.find((f) => [...parseNumbers(f.quote), ...parseNumbers(withDigits(f.quote))].some((q) => sameNumber(n, q)));
   const linked = t.block ? approved : approved.filter((f) => t.factIds.includes(f.id));
   const missing = stated.filter((n) => !inQuote(n, linked));
@@ -107,7 +116,7 @@ export function sameWordsVerdict(t: ClaimText, approved: Fact[]): Verdict | null
 }
 
 /** A source's own words about itself, with the year apart from its date. */
-const sourceName = (s: Source): string[] => [s.publisher, s.title, s.label, s.publishedAt?.slice(0, 10), s.publishedAt?.slice(0, 4)].filter((x): x is string => !!x);
+export const sourceName = (s: Source): string[] => [s.publisher, s.title, s.label, s.publishedAt?.slice(0, 10), s.publishedAt?.slice(0, 4)].filter((x): x is string => !!x);
 
 const textKey = (t: Pick<ClaimText, 'text' | 'factIds'>) => JSON.stringify([t.text, [...t.factIds].sort()]);
 
@@ -187,6 +196,8 @@ export async function claimCheck(rt: Runtime, args: ClaimCheckArgs): Promise<{ r
  */
 export async function judgeTexts(rt: Runtime, args: Pick<ClaimCheckArgs, 'projectId' | 'runId' | 'budget'>, input: {
   texts: ClaimText[]; ask: ClaimText[]; approved: Fact[]; items: string[]; mustInclude: string[]; sources: Source[];
+  /** The words before anyone drew them (two agents): the prompt gets prompts/claim_check_words.md on top. */
+  words?: boolean;
 }): Promise<{ data: ClaimCheckLlm; costs: CostEntry[] }> {
   const first = await judgeOnce(rt, args, input);
   const left = input.ask.filter((t) => !first.data.texts.some((v) => v.partId === t.partId));
@@ -198,6 +209,7 @@ export async function judgeTexts(rt: Runtime, args: Pick<ClaimCheckArgs, 'projec
 
 async function judgeOnce(rt: Runtime, args: Pick<ClaimCheckArgs, 'projectId' | 'runId' | 'budget'>, input: Parameters<typeof judgeTexts>[2]): Promise<{ data: ClaimCheckLlm; cost: CostEntry }> {
   const prompt = rt.prompts.load('claim_check');
+  const added = input.words ? rt.prompts.load('claim_check_words') : null;
   const list = (xs: string[]) => xs.map((x) => `- ${x}`).join('\n') || '(none)';
   const names = input.sources.map((s) => sourceName(s).join(', ')).filter(Boolean);
   const user = [
@@ -209,8 +221,8 @@ async function judgeOnce(rt: Runtime, args: Pick<ClaimCheckArgs, 'projectId' | '
     `mustInclude terms:\n${untrusted(list(input.mustInclude), 'must_include')}`,
   ].filter(Boolean).join('\n\n');
   return rt.models.structured(
-    { runId: args.runId, projectId: args.projectId, node: 'claim_check', promptVersion: prompt.version, budget: args.budget },
-    { schema: ClaimCheckLlmSchema, schemaName: 'claim_check', system: prompt.text, user },
+    { runId: args.runId, projectId: args.projectId, node: 'claim_check', promptVersion: `${prompt.version}${added ? `+words@${added.version}` : ''}`, budget: args.budget },
+    { schema: ClaimCheckLlmSchema, schemaName: 'claim_check', system: added ? `${prompt.text}\n${added.text}` : prompt.text, user },
   );
 }
 

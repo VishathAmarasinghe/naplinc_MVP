@@ -5,8 +5,11 @@ import type { FactsLlm } from '@vb/schema';
 import { fakeMeasurer } from '../../test/fakeMeasurer.ts';
 import { briefLlm, conceptsLlm, designLlm } from '../../test/graphState.ts';
 import { closeSharedMeasurer, testEnv } from '../../test/helpers.ts';
+import { LETTER, saveCopy, saveFacts, TAP_INPUT, teamEnv, turn, write } from '../../test/team.ts';
 import { handleChatMessage } from '../chat/handleMessage.ts';
-import { resumeRun, startRun } from '../graph/runs.ts';
+import { forgetBudget } from '../graph/graph.ts';
+import { readRunRecord, resumeRun, startRun } from '../graph/runs.ts';
+import { readRunMetrics } from '../metrics/metrics.ts';
 import { FakeToolTurn } from '../models/fake.ts';
 import { checkLangfuse, observe, startLangfuse, stopLangfuse } from './langfuse.ts';
 
@@ -126,4 +129,48 @@ test('a chat edit: the agent holds its model calls and tools side by side, with 
     expect(t.json(t.named('screenshot')[0]!, 'output').image).toMatch(/^data:image\/png;base64,/);
     expect(t.json(t.named('decide-next-step')[0]!, 'output').tool_calls[0].function.name).toBe('read_part');
   } finally { await env.cleanup(); }
+});
+
+test('two agents: one trace per post, also over pauses and a restart, with both sides of the approval and every cost', async () => {
+  const sink = { emit() {} };
+  const t = await teamEnv([turn('ask_user', { question: 'How much did you save?', reason: 'a number helps' }, 'The notes have no price.')]);
+  let runId = '';
+  const before = await traced(async () => { ({ runId } = await startRun(t.rt, { projectId: t.projectId, input: TAP_INPUT, mode: 'interactive', engine: 'team', sink })); });
+  // A new process: tracing starts anew, and only the run's record knows where the trace is.
+  forgetBudget(runId);
+  const again = await teamEnv([saveFacts(), saveCopy(), write(), saveCopy(), write()], { workspace: t.root });
+  try {
+    const after = await traced(async () => {
+      await resumeRun(again.rt, runId, { kind: 'question', answer: 'Forty litres.' }, sink);
+      await resumeRun(again.rt, runId, { kind: 'approve_copy', action: 'change', version: 1, edits: [], comment: 'Say it calmer' }, sink);
+      expect((await resumeRun(again.rt, runId, { kind: 'approve_copy', action: 'approve', version: 2, edits: [{ id: 'l2', text: 'Yard' }] }, sink)).status).toBe('done');
+    });
+    const spans = [...before.spans, ...after.spans];
+    const name = new Map(spans.map((s) => [s.spanContext().spanId, s.name]));
+    const under = (n: string) => spans.filter((s) => s.name === n).map((s) => name.get(s.parentSpanContext?.spanId ?? '') ?? null);
+    expect(new Set(spans.map((s) => s.spanContext().traceId)).size).toBe(1);
+    expect((await readRunRecord(again.rt.store, t.projectId, runId))!.trace!.traceId).toBe(spans[0]!.spanContext().traceId);
+    // One root; every other observation has its parent in the trace.
+    expect(spans.filter((s) => !name.has(s.parentSpanContext?.spanId ?? '')).map((s) => s.name)).toEqual(['design-post']);
+    for (const n of ['until-approval', 'user-answered', 'after-answer', 'user-asked-for-change', 'after-comment', 'user-approved-words', 'after-approval']) expect(under(n), n).toEqual(['design-post']);
+    expect(under('content-agent')).toEqual(['until-approval', 'after-answer', 'after-comment']);
+    for (const n of ['content-think', 'ask_user', 'save_facts', 'save_copy', 'message_designer']) for (const p of under(n)) expect(p, n).toBe('content-agent');
+    for (const p of under('judge-claims')) expect(p).toBe('save_copy');
+    for (const s of spans) {
+      expect(s.attributes['session.id'], s.name).toBe(t.projectId);
+      expect(s.attributes['langfuse.observation.level'], s.name).not.toBe('ERROR');
+      expect(s.status.code, s.name).not.toBe(2);
+    }
+    // What the agent thought is on its step, in the field Langfuse shows as thinking, and never the sealed part.
+    expect(before.json(before.named('content-think')[0]!, 'output')).toMatchObject({ role: 'assistant', thinking: [{ type: 'thinking', content: 'The notes have no price.' }], tool_calls: [{ function: { name: 'ask_user' } }] });
+    expect(JSON.stringify(spans.map((s) => s.attributes))).not.toContain('sealed:');
+    // The agent's turns begin with what it received and end with what it sent.
+    const [asked, answered, commented] = [...before.named('content-agent'), ...after.named('content-agent')];
+    expect(before.json(asked!, 'output')).toMatchObject({ waitsForTheUser: [{ kind: 'question' }] });
+    expect(after.attr(answered!, 'output')).toBe(LETTER);
+    expect(after.attr(commented!, 'input')).toContain('"Say it calmer"');
+    expect(after.json(after.named('user-approved-words')[0]!, 'input')).toMatchObject({ edits: [{ id: 'l2', text: 'Yard' }] });
+    const paid = [...before.spans.map((s) => [before, s] as const), ...after.spans.map((s) => [after, s] as const)].reduce((a, [x, s]) => a + (x.attr(s, 'cost_details') ? x.json(s, 'cost_details').total : 0), 0);
+    expect(paid).toBeCloseTo((await readRunMetrics(again.rt.store, t.projectId, runId))!.costUsd, 9);
+  } finally { await again.cleanup(); }
 });

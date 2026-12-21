@@ -38,9 +38,13 @@ function numbersConflict(a: Fact, b: Fact): boolean {
  * Keep only facts whose quote is in its paragraph and whose numbers are in the quote; ids f1… in order.
  * Model conflicts are mapped to ids, code adds number conflicts between sources; the fact from the original source
  * (else the model's choice, else the first) is preferred and the others are not approved.
+ *
+ * `known`: facts saved earlier. They come back first with their ids, the new ones continue the numbering, and a new fact
+ * that repeats a known one keeps that one's id. `conflicts` holds the new ones only.
  */
-export function verifyFacts(llm: FactsLlm, sources: Source[]): { facts: Fact[]; dropped: DroppedFact[]; conflicts: FactConflict[] } {
-  const facts: Fact[] = [];
+export function verifyFacts(llm: FactsLlm, sources: Source[], known: Fact[] = []): { facts: Fact[]; dropped: DroppedFact[]; conflicts: FactConflict[] } {
+  const facts: Fact[] = known.map((f) => ({ ...f }));
+  const lastId = Math.max(0, ...known.map((f) => Number(/^f(\d+)$/.exec(f.id)?.[1] ?? 0)));
   const dropped: DroppedFact[] = [];
   const idByIndex = new Map<number, string>();
   llm.facts.forEach((raw, index) => {
@@ -55,7 +59,9 @@ export function verifyFacts(llm: FactsLlm, sources: Source[]): { facts: Fact[]; 
     if (quote.length > MAX_QUOTE) return dropped.push({ claim, reason: 'quote too long' });
     const numbers = parseNumbers(quote);
     if (!parseNumbers(claim).every((c) => numbers.some((q) => sameNumber(c, q)))) return dropped.push({ claim, reason: 'number not in the quote' });
-    const id = `f${facts.length + 1}`;
+    const same = known.find((k) => k.claim === claim && k.quote === quote && k.sourceId === f.sourceId);
+    if (same) return idByIndex.set(index, same.id);
+    const id = `f${lastId + facts.length - known.length + 1}`;
     idByIndex.set(index, id);
     facts.push({ id, claim, quote, sourceId: f.sourceId, paragraphId: f.paragraphId, numbers, approved: true });
   });
@@ -80,6 +86,7 @@ export function verifyFacts(llm: FactsLlm, sources: Source[]): { facts: Fact[]; 
     for (let j = i + 1; j < facts.length; j++) {
       const a = facts[i]!;
       const b = facts[j]!;
+      if (j < known.length) continue; // both known: compared when they were saved
       if (a.sourceId === b.sourceId || seen.has(key([a.id, b.id])) || !numbersConflict(a, b)) continue;
       const note = `Different numbers for the same thing: "${a.claim}" (${a.sourceId}) vs "${b.claim}" (${b.sourceId})`;
       conflicts.push({ factIds: [a.id, b.id], note, preferredFactId: preferred([a.id, b.id], undefined) });

@@ -3,9 +3,14 @@ import { AIMessage, HumanMessage, SystemMessage, ToolMessage, type BaseMessage, 
 export type ImagePart = { png: Buffer; detail: 'low' | 'high'; caption: string };
 /** A tool call as the model sent it; args are parsed JSON, not yet validated. */
 export type ToolCall = { id: string; name: string; args: unknown };
+/**
+ * What a model thought before it answered. `summary` is the readable part, for the trace. `items` is its answer as OpenAI
+ * gave it, with the thinking encrypted: sent back with the next step, the model goes on from there instead of starting over.
+ */
+export type Thought = { summary: string; items: unknown[] };
 export type AgentMessage =
   | { role: 'user'; text: string; images: ImagePart[] }
-  | { role: 'assistant'; text: string; toolCalls: ToolCall[] }
+  | { role: 'assistant'; text: string; toolCalls: ToolCall[]; thought?: Thought }
   | { role: 'tool'; toolCallId: string; text: string };
 
 export function humanMessage(text: string, images: ImagePart[] = []): HumanMessage {
@@ -26,10 +31,21 @@ export function toLangChain(system: string, messages: AgentMessage[]): BaseMessa
       out.push(new AIMessage({
         content: m.text,
         tool_calls: m.toolCalls.map((c) => ({ id: c.id, name: c.name, args: (c.args ?? {}) as Record<string, unknown>, type: 'tool_call' as const })),
+        ...(m.thought?.items.length ? { response_metadata: { model_provider: 'openai', output: m.thought.items } } : {}),
       }));
     } else out.push(new ToolMessage({ content: m.text, tool_call_id: m.toolCallId }));
   }
   return out;
+}
+
+type OutputItem = { type?: string; encrypted_content?: string | null; summary?: { text?: string }[] };
+/** The thought in an answer of the Responses API; undefined when the model did not think, or its thinking cannot be sent back. */
+export function thoughtOf(raw: AIMessage): Thought | undefined {
+  const output = (raw.response_metadata as { output?: unknown }).output;
+  const items = Array.isArray(output) ? (output as OutputItem[]) : [];
+  const thinking = items.filter((x) => x.type === 'reasoning');
+  if (!thinking.length || !thinking.every((x) => x.encrypted_content)) return undefined;
+  return { summary: thinking.flatMap((x) => (x.summary ?? []).map((s) => s.text ?? '')).filter(Boolean).join('\n\n'), items: JSON.parse(JSON.stringify(items)) as unknown[] };
 }
 
 /** Plain text of a message's content (string or text parts). */
@@ -74,9 +90,11 @@ export function chatMessages(system: string, messages: AgentMessage[]): Record<s
   ];
 }
 
-export function assistantMessage(m: { text: string; toolCalls: ToolCall[] }): Record<string, unknown> {
+export function assistantMessage(m: { text: string; toolCalls: ToolCall[]; thought?: Thought }): Record<string, unknown> {
   return {
     role: 'assistant', content: m.text,
+    // Langfuse shows this field as the model's thinking.
+    ...(m.thought?.summary ? { thinking: [{ type: 'thinking', content: m.thought.summary }] } : {}),
     ...(m.toolCalls.length ? { tool_calls: m.toolCalls.map((c) => ({ id: c.id, type: 'function', function: { name: c.name, arguments: JSON.stringify(c.args ?? {}) } })) } : {}),
   };
 }

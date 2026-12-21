@@ -161,17 +161,48 @@ test('--models runs on another models file and the report names it (two-agent pl
   } finally { await rm(dir, { recursive: true, force: true }); }
 }, 120_000);
 
-test('a models file that is missing or invalid, and the team engine before it is built, stop before any run', async () => {
+test('a models file that is missing or invalid, and a carousel on the team engine, stop before any run', async () => {
   const dir = await workspace();
   const lines: string[] = [];
-  const cli = (...argv: string[]) => runScenarioCli(['R1', ...argv], { workspace: dir, print: (l) => lines.push(l), fakeFile: FAKE_SCENARIOS, measurer: fakeMeasurer() });
+  const cli = (...argv: string[]) => runScenarioCli([argv.includes('team') ? 'R10' : 'R1', ...argv], { workspace: dir, print: (l) => lines.push(l), fakeFile: FAKE_SCENARIOS, measurer: fakeMeasurer() });
   try {
     await writeFile(join(dir, 'broken.json'), '{"tiers":{}}');
     expect(await cli('--models', 'nowhere.json')).toBe(2);
     expect(lines.at(-1)).toMatch(/No models file at .*nowhere\.json/);
     expect(await cli('--models', 'broken.json')).toBe(2);
     expect(await cli('--engine', 'team')).toBe(2);
-    expect(lines.at(-1)).toMatch(/--engine team is not built yet/);
+    expect(lines.at(-1)).toMatch(/--engine team makes single posts only: leave out R10/);
     expect(await stat(join(dir, 'projects')).catch(() => null)).toBeNull();
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
+
+test('--engine team runs to the approved words, prints the hand-over and reports what phase 1 must give', async () => {
+  const dir = await workspace();
+  const lines: string[] = [];
+  const script = join(dir, 'team.json');
+  try {
+    const quote = '61% of engineers said they lose at least one hour a day to waiting: for builds, reviews or test environments.';
+    const text = (id: string, words: string, kind: string, factIds: string[] = []) => ({ id, text: words, kind, required: true, factIds, note: '' });
+    await writeFile(script, JSON.stringify({
+      queue: [
+        { toolCalls: [{ name: 'save_facts', args: { facts: [{ claim: '61% of engineers lose an hour a day to waiting', quote, sourceId: 's1', paragraphId: 'p2' }], conflicts: [], sourceRoles: [{ sourceId: 's1', role: 'original' }] } }] },
+        { toolCalls: [{ name: 'save_copy', args: {
+          audience: 'Engineering leads', coreMessage: 'Waiting takes an hour a day from most engineers.', angle: 'a cost nobody plans for', tone: 'plain', contentShape: 'single-number', topicTags: ['engineering'],
+          headline: text('h1', '61% of engineers lose an hour a day', 'headline', ['f1']), headlineOptions: [], texts: [text('l1', 'Builds', 'label'), text('l2', 'Reviews', 'label')], groups: [],
+          showable: [{ what: 'A working day with one hour cut out', labelIds: ['l1', 'l2'], factIds: ['f1'], note: '' }], callToAction: null, mustInclude: ['61%'], priorities: 'The number first.',
+        } }] },
+        { toolCalls: [{ name: 'message_designer', args: { message: 'This is for leads who never see waiting on a roadmap. The number is the message, so give it the page; I would show a day with one hour cut out of it, and the reasons beside the gap.' } }] },
+      ],
+      routes: [{ when: 'You check the words of one social post design', json: { texts: ['h1', 'l1', 'l2'].map((partId) => ({ partId, reason: 'ok', verdict: 'framing', suggestion: null })), missingItems: [], mustIncludeMissing: [] } }],
+    }));
+    const code = await runScenarioCli(['R5', '--engine', 'team', '--label', 'team'], { workspace: dir, print: (l) => lines.push(l), fakeFile: script, measurer: fakeMeasurer() });
+    const out = lines.join('\n');
+    expect(out).toContain('Engine team');
+    expect(out).toContain('  | [h1] headline: "61% of engineers lose an hour a day" (f1)');
+    expect(out).toContain('4/4 criteria passed');
+    expect(code).toBe(0);
+    const [name] = await readdir(join(dir, 'reports'));
+    const report = JSON.parse(await readFile(join(dir, 'reports', name!, 'report.json'), 'utf8'));
+    expect(report).toMatchObject({ engine: 'team', scenarios: [{ id: 'R5', passed: true, concepts: [], criteria: [{ kind: 'wordsChecked' }, { kind: 'showable' }, { kind: 'handover' }, { kind: 'costAddsUp' }] }] });
+  } finally { await rm(dir, { recursive: true, force: true }); }
+}, 60_000);

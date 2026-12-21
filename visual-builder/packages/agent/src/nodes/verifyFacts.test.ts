@@ -116,3 +116,17 @@ test('two sources giving different durations for the same thing conflict', () =>
   expect(r.conflicts).toHaveLength(1);
   expect(r.facts.filter((f) => !f.approved)).toHaveLength(1);
 });
+
+test('facts added later keep the earlier ids, go on counting, and are compared with the earlier ones (two agents)', () => {
+  const sources = [src('s1', ['Churn fell to 4% after launch.', 'We mailed everyone.']), src('s2', ['Churn fell to 9% after launch.'], { role: 'original' })];
+  const first = verifyFacts({ ...none, facts: [
+    { claim: 'Churn fell to 4% after launch', quote: 'Churn fell to 4% after launch.', sourceId: 's1', paragraphId: 'p1' }, { claim: 'They mailed everyone', quote: 'We mailed everyone.', sourceId: 's1', paragraphId: 'p2' },
+  ] }, sources).facts;
+  const again = { claim: 'They mailed everyone', quote: 'We mailed everyone.', sourceId: 's1', paragraphId: 'p2' };
+  const r = verifyFacts({ ...none, facts: [again, { claim: 'Churn fell to 9% after launch', quote: 'Churn fell to 9% after launch.', sourceId: 's2', paragraphId: 'p1' }] }, sources, first);
+  expect(r.facts.map((f) => [f.id, f.approved])).toEqual([['f1', false], ['f2', true], ['f3', true]]);
+  expect(r.conflicts).toMatchObject([{ factIds: ['f1', 'f3'], preferredFactId: 'f3' }]);
+  expect(first[0]!.approved).toBe(true); // the caller's list is not changed
+  // A gap in the ids is not filled: an id always means the same fact.
+  expect(verifyFacts({ ...none, facts: [again] }, sources, [{ ...first[0]!, id: 'f7' }]).facts.map((f) => f.id)).toEqual(['f7', 'f8']);
+});

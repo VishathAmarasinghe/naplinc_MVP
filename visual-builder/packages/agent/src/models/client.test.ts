@@ -1,3 +1,4 @@
+import { convertMessagesToResponsesInput } from '@langchain/openai';
 import { HumanMessage, ToolMessage, type AIMessage, type BaseMessage } from '@langchain/core/messages';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
@@ -147,6 +148,47 @@ describe('step', () => {
     expect(sent.map((m) => m.getType())).toEqual(['system', 'human', 'ai', 'tool']);
     expect((sent[2] as AIMessage).tool_calls).toEqual([expect.objectContaining({ id: 'call_9', name: 'read_part', args: { id: 'n2' } })]);
     expect((sent[3] as ToolMessage).tool_call_id).toBe('call_9');
+  });
+});
+
+describe('keepThought (the two agents)', () => {
+  const tools = [{ name: 'read_part', description: 'Read one part', schema: z.object({ id: z.string() }).strict() }];
+  const hi = { role: 'user' as const, text: 'hi', images: [] };
+
+  test('the thinking comes with the answer, is readable in the trace without its sealed part, and goes back with the next step', async () => {
+    const fake = new FakeChatModel([new FakeToolTurn([{ name: 'read_part', args: { id: 'n2' } }], '', 'First I look at n2.'), 'done']);
+    const { entries, s } = sink();
+    const c = client(fake, s);
+    const { message } = await c.step(ctx(), { system: 's', messages: [hi], tools, keepThought: true });
+    expect(message.thought!.summary).toBe('First I look at n2.');
+    expect(fake.boundKwargs).toMatchObject({ include: ['reasoning.encrypted_content'], parallel_tool_calls: false });
+    expect(entries[0]!.output).toMatchObject({ thinking: 'First I look at n2.', toolCalls: [{ name: 'read_part' }] });
+    expect(JSON.stringify(entries)).not.toContain('sealed:');
+    await c.step(ctx(), { system: 's', messages: [hi, { role: 'assistant', ...message }, { role: 'tool', toolCallId: 'call_1', text: 'n2 is the headline' }], tools, keepThought: true });
+    const items = convertMessagesToResponsesInput({ messages: fake.calls[1]!, zdrEnabled: true, model: 'gpt-6-luna' }) as { type?: string; encrypted_content?: string; call_id?: string }[];
+    expect(items.map((i) => i.type)).toEqual(['message', 'message', 'reasoning', 'function_call', 'function_call_output']);
+    expect(items[2]!.encrypted_content).toBe('sealed:First I look at n2.');
+    expect(items[3]!.call_id).toBe('call_1');
+  });
+
+  test('the request: Responses API, thinking summarised and sealed, nothing stored; other steps are asked as before', async () => {
+    const bodies: Record<string, unknown>[] = [];
+    const urls: string[] = [];
+    const real = globalThis.fetch;
+    globalThis.fetch = async (url, init) => {
+      urls.push(String(url)); bodies.push(JSON.parse(String(init!.body)) as Record<string, unknown>);
+      return new Response(JSON.stringify({ id: 'r', object: 'response', created_at: 1, model: 'm', status: 'completed', output: [], usage: { input_tokens: 1, output_tokens: 1, total_tokens: 2 } }), { headers: { 'content-type': 'application/json' } });
+    };
+    try {
+      const c = createModelClient({ config, trace: { write: async () => {} }, apiKey: 'test' });
+      await c.step(ctx({ node: 'content_agent' }), { system: 's', messages: [hi], tools, keepThought: true });
+      await c.step(ctx(), { system: 's', messages: [hi], tools });
+    } finally { globalThis.fetch = real; }
+    expect(urls.every((u) => u.endsWith('/v1/responses'))).toBe(true);
+    expect(bodies[0]).toMatchObject({ store: false, include: ['reasoning.encrypted_content'], reasoning: { effort: 'medium', summary: 'auto' } });
+    expect(bodies[1]).not.toHaveProperty('store');
+    expect(bodies[1]).not.toHaveProperty('include');
+    expect(bodies[1]!.reasoning).not.toHaveProperty('summary');
   });
 });
 

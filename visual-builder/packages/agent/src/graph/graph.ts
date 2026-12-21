@@ -13,6 +13,7 @@ import { pickLibraryNode } from '../nodes/pickLibraryNode.ts';
 import type { Runtime } from '../runtime.ts';
 import { observe, readable } from '../trace/langfuse.ts';
 import { stepName } from '../trace/names.ts';
+import { readTrace } from '../trace/trace.ts';
 import { FetchError, type FetchOptions } from '../sources/fetchSource.ts';
 import { branchSummary, runBranch } from './branch.ts';
 import { finalizeNode } from './finalize.ts';
@@ -34,6 +35,18 @@ export function budgetFor(s: Pick<GraphState, 'runId' | 'input' | 'costs'>): Run
   return b;
 }
 export const forgetBudget = (runId: string) => budgets.delete(runId);
+/**
+ * For a run that continues in a new process: its budget from trace.jsonl, which has every paid call. The state misses what
+ * an agent paid before it paused, because its step is only saved when the turn ends.
+ */
+export async function restoreBudget(rt: Runtime, s: Pick<GraphState, 'runId' | 'projectId' | 'input'>): Promise<void> {
+  if (budgets.has(s.runId)) return;
+  const b = new RunBudget(COST_CAP_USD[s.input.format]);
+  for (const t of await readTrace(rt.store, s.projectId, s.runId)) {
+    if (t.usd) b.add({ node: t.node, ...(t.branch ? { branch: t.branch } : {}), model: t.model, inputTokens: t.inputTokens, outputTokens: t.outputTokens, usd: t.usd, ms: t.ms });
+  }
+  budgets.set(s.runId, b);
+}
 
 const emitter = (config: LangGraphRunnableConfig) => (e: RunEvent) => { config.writer?.(e); };
 
@@ -51,7 +64,7 @@ function stepInput(node: string, s: GraphState): unknown {
  * Wraps a node with step_started / step_done events (time and cost). The node works on its own scope of the run's budget,
  * and that scope is what the state's `costs` get: it also holds paid calls whose answer the node could not use.
  */
-function step(node: string, label: string, fn: (s: GraphState, budget: RunBudget, config: LangGraphRunnableConfig) => Promise<GraphUpdate>) {
+export function step(node: string, label: string, fn: (s: GraphState, budget: RunBudget, config: LangGraphRunnableConfig) => Promise<GraphUpdate>) {
   return async (s: GraphState, config: LangGraphRunnableConfig): Promise<GraphUpdate> => {
     const emit = emitter(config);
     emit({ type: 'step_started', node, label });
@@ -68,20 +81,22 @@ function step(node: string, label: string, fn: (s: GraphState, budget: RunBudget
   };
 }
 
+/** Reads the user's input into sources; a link that cannot be read ends the run with needs_text. */
+export const ingestStep = (rt: Runtime, opts: GraphOptions) => step('ingest', 'Reading the source', async (s) => {
+  try {
+    return { sources: await ingest(rt, s.input, { projectId: s.projectId, runId: s.runId }, opts.fetch) };
+  } catch (err) {
+    if (!(err instanceof FetchError)) throw err;
+    return { halt: 'needs_text', errors: [{ node: 'ingest', message: `could not read the page (${err.reason})`, retryable: false }] };
+  }
+});
+
 /** Node ids differ from state keys (LangGraph forbids a node named like a channel): brief → write_brief and so on. */
 export function buildGenerationGraph(rt: Runtime, opts: GraphOptions = {}) {
-  const ingestNode = step('ingest', 'Reading the source', async (s) => {
-    try {
-      return { sources: await ingest(rt, s.input, { projectId: s.projectId, runId: s.runId }, opts.fetch) };
-    } catch (err) {
-      if (!(err instanceof FetchError)) throw err;
-      return { halt: 'needs_text', errors: [{ node: 'ingest', message: `could not read the page (${err.reason})`, retryable: false }] };
-    }
-  });
   const newConcepts = (s: GraphState) => s.concepts.filter((c) => !s.branches[c.id]).map((c) => c.id);
 
   const graph = new StateGraph(GraphAnnotation)
-    .addNode('ingest', ingestNode)
+    .addNode('ingest', ingestStep(rt, opts))
     .addNode('write_brief', step('brief', 'Writing the brief', (s, budget) => briefNode(rt, s, { budget })))
     .addNode('ask_question', askQuestionNode)
     .addNode('find_facts', step('facts', 'Checking the facts', (s, budget) => factsNode(rt, s, { budget })))

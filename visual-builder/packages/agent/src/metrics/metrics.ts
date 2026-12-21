@@ -198,8 +198,9 @@ export function computeRunMetrics(input: MetricsInput): RunMetrics {
       made: pictures.filter((p) => p.assetId).length, failed: pictures.filter((p) => !p.assetId).length,
       usd: byNode.get('make_image')?.usd ?? 0,
     },
-    // A run that failed or was cancelled lost the step it was in, so only the trace knows what that step paid for.
-    costUsd: state?.costs && record.status !== 'failed' && record.status !== 'cancelled' ? round6(state.costs.reduce((a, c) => a + c.usd, 0)) : modelUsd,
+    // A run that failed or was cancelled lost the step it was in, and an agent that asks the user pauses in the middle of
+    // its step: only the trace knows what that step paid for.
+    costUsd: state?.costs && record.status === 'done' ? round6(state.costs.reduce((a, c) => a + c.usd, 0)) : modelUsd,
     errors: state?.errors?.length ?? 0,
   };
 }

@@ -28,8 +28,20 @@ const STEPS: Record<string, Step> = {
 };
 export const stepName = (node: string): Step => STEPS[node] ?? [node.replace(/_/g, '-'), 'span'];
 
+/** Two agents: the one trace of a post, and its parts between the user's answers (docs/two-agent-plan.md B8). */
+export const TEAM_ROOT = 'design-post';
+export const TEAM_FIRST_PART = 'until-approval';
+/** By the user's answer: the event that shows it, and the part of the run it starts. */
+export const TEAM_ANSWERS: Record<string, { event: string; part: string }> = {
+  question: { event: 'user-answered', part: 'after-answer' },
+  approve_copy: { event: 'user-approved-words', part: 'after-approval' },
+  change_copy: { event: 'user-asked-for-change', part: 'after-comment' },
+  pick_concept: { event: 'user-picked', part: 'after-pick' },
+};
+
 /** Model calls, by the node name in models.json. */
 const CALLS: Record<string, string> = {
+  content_agent: 'content-think',
   brief: 'generate-brief',
   facts: 'extract-facts',
   concepts: 'generate-concepts',

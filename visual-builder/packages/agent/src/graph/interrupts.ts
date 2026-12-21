@@ -1,16 +1,23 @@
 import { interrupt } from '@langchain/langgraph';
 import { parseNumbers, sameNumber } from '@vb/checks';
-import type { Brief, Concept, Design, Source } from '@vb/schema';
+import type { Brief, Concept, CopySheet, Design, Source } from '@vb/schema';
 import type { Runtime } from '../runtime.ts';
+import { editProblem, type CopyEdit } from '../team/copy.ts';
 import { designHash } from './designHash.ts';
 import type { GraphUpdate } from './state.ts';
 import { SHOWN_STATUSES, type GraphState } from './types.ts';
 
-export type InterruptKind = 'question' | 'approve_brief' | 'pick_concept';
+export type InterruptKind = 'question' | 'approve_brief' | 'approve_copy' | 'pick_concept';
 
 export type ResumeValue =
   | { kind: 'question'; answer: string | null }
   | { kind: 'approve_brief'; brief: Pick<Brief, 'audience' | 'coreMessage'>; facts: { id: string; approved: boolean; claim: string }[] }
+  /**
+   * Two agents: the words card. `version` is the one the user read; `edits` are their own words, by text id. "change" sends
+   * the comment back to the content agent.
+   */
+  | { kind: 'approve_copy'; action: 'approve'; version: number; edits: CopyEdit[] }
+  | { kind: 'approve_copy'; action: 'change'; version: number; edits: CopyEdit[]; comment: string }
   /** `designHash`: the fingerprint of the design the user previewed; refused when the concept's design is another one. */
   | { kind: 'pick_concept'; action: 'pick'; conceptId: string; designHash?: string }
   | { kind: 'pick_concept'; action: 'more' };
@@ -27,7 +34,7 @@ export class ResumeError extends Error {
 }
 
 const DEFAULT_LABEL: Record<Source['kind'], string> = { notes: 'Your notes', idea: 'Your idea', link: 'Linked page' };
-const sourceLabel = (s: Source) => s.label ?? (s.kind === 'link' ? s.publisher ?? s.title ?? DEFAULT_LABEL.link : DEFAULT_LABEL[s.kind]);
+export const sourceLabel = (s: Source) => s.label ?? (s.kind === 'link' ? s.publisher ?? s.title ?? DEFAULT_LABEL.link : DEFAULT_LABEL[s.kind]);
 /**
  * The concept's screenshot. Concept ids start at c1 again in every run of a project, so the address carries the design's
  * fingerprint: without it the browser kept showing an earlier run's picture for the same id, and "Use this" looked as if
@@ -106,7 +113,7 @@ export async function pickConceptNode(s: GraphState): Promise<GraphUpdate> {
 }
 
 /** Checks a resume against the interrupt the run waits on, before the graph sees it. */
-export function validateResume(s: GraphState, waiting: InterruptKind | null, value: ResumeValue): void {
+export function validateResume(s: GraphState & { copy?: CopySheet }, waiting: InterruptKind | null, value: ResumeValue): void {
   if (waiting !== value.kind) throw new ResumeError(409, { error: 'not_waiting_for_that', waiting });
   if (value.kind === 'approve_brief') {
     for (const edit of value.facts) {
@@ -118,6 +125,12 @@ export function validateResume(s: GraphState, waiting: InterruptKind | null, val
         throw new ResumeError(400, { error: 'claim_number_not_in_quote', factId: edit.id });
       }
     }
+  }
+  if (value.kind === 'approve_copy') {
+    if (value.version !== s.copy!.version) throw new ResumeError(409, { error: 'copy_changed', version: s.copy!.version });
+    const problem = editProblem(s.copy!, value.edits);
+    if (problem) throw new ResumeError(400, problem);
+    if (value.action === 'change' && !value.comment.trim()) throw new ResumeError(400, { error: 'empty_comment' });
   }
   if (value.kind === 'pick_concept' && value.action === 'pick') {
     const b = s.branches[value.conceptId];

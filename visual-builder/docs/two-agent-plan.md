@@ -1,6 +1,6 @@
 # Build plan: two agents that talk to each other
 
-*Written 2026-12-21. Status: the design is approved, and so are about $0.50 of smoke runs for phases 1 to 3. The Langfuse work is committed (`e73afe1`, branch `vb/langfuse-tracing`). Sections A10 (prompts), A11 (design quality), A12 (what your sample posts teach us) and B8 (tracing) were added afterwards. **Phase 0 is built (2026-12-21); phase 1 is next.***
+*Written 2026-12-21. Status: the design is approved, and so are about $0.50 of smoke runs for phases 1 to 3. The Langfuse work is committed (`e73afe1`, branch `vb/langfuse-tracing`). Sections A10 (prompts), A11 (design quality), A12 (what your sample posts teach us) and B8 (tracing) were added afterwards. **Phase 0 is built. Phase 1 is built and tested with the fake and the real model (2026-12-21).***
 
 Part A explains the design in plain words. Part B maps it onto LangGraph. Part C is the build, phase by phase. Part D is the test that decides whether we keep it.
 
@@ -637,6 +637,23 @@ The Langfuse work is already committed separately (`e73afe1`).
 
 **Done when:** you have read `content_agent.md`, S1 and R5 give checked words, at least one useful `showable` and a full handover message, and one Langfuse trace shows both sides of the approval.
 
+**Result (2026-12-21): done. S1, R5 and one S1 run with an answer, a comment, an edit and an approval passed on the real model (second round $0.0123, first round $0.0095).**
+- **Checked live:** checked words, a `showable` and a full message in all three; one Langfuse trace per post with the question, the comment and the approval in it, and the same cost as the run.
+- **Thinking:** every call uses OpenAI's Responses API. The two agents keep their thinking from step to step (`keepThought` in `models/client.ts`: sent back encrypted, `store: false`), also over a pause and a restart. A readable summary is on each `content-think` step in Langfuse and in `trace.jsonl`; OpenAI gives none for short thoughts. Today's system is asked as before, so the test stays fair.
+- **Corrected after the first round:** the `save_copy` schema (OpenAI refuses inner `$ref`s); hand over after a good save instead of polishing; the claim check reads a short headline like a normal reader; `mustInclude` says where its terms must stand (changed after the last live run).
+- **Known limits:** an idea without an answer from the user stays a thin post (headline and labels). R5 takes 70 to 90 seconds before the card.
+- **The prompt is at version 3:** the owner's rewrite merged with the writing rules of version 1, then corrected after the first live round. The owner's own text is kept in `docs/content_agent.owner-draft.md`. **For phase 3, add its rules on the three directions:** work only on the direction and version you were given, never mix them, and ask the user nothing while the drafts run; tell the designer what is missing instead.
+- Run it with `--engine team`. It stops at the approved words and prints the hand-over.
+- **Still open:** a look at Langfuse's Graph tab.
+- **Added to the plan:**
+  - `prompts/claim_check_words.md`: the extra rules for the words (such as `example`), so today's `claim_check.md` stays as it is.
+  - `team/messages.ts` is here already (planned for phase 3), because the hand-over needs it.
+  - When the agent's steps run out before a clean save, its best refused words go to you with what is wrong with them. The run fails only when there are no usable words.
+  - Words you wrote yourself are marked as yours. They are not checked against the facts, and the agents are told to keep them. Phase 2 must respect this mark in `submit_design`.
+  - `read_source` opens only links you gave. A page's own text cannot send the agent to another address.
+- **Changed:** the trace id is not made from the run id. The first part of a run writes its place in Langfuse into `run.json`, and later parts go under it. That gives one real root instead of a made-up parent.
+- **Not in the app yet:** the server does not accept `approve_copy` (phase 5).
+
 ## Phase 2: the design agent, alone
 
 **First: the seven fixes of A11.** Files: `packages/schema/src/allowlist.ts` (`stop-opacity`, see-through colours), `packages/measure/src/dom/index.ts` (parts inside a decoration), `packages/checks/src/layout.ts` (contrast from pixels over drawings and gradients), `packages/converter` (lost gradient, invisible gradient text), and the new prompt. See-through colours must also survive the editor and the export. The new contrast check is used only by the two-agent system until the test is over, so that today's system stays comparable. The other fixes apply to both.
@@ -807,7 +824,7 @@ Today all three concepts take about 165 seconds. One draw takes about 30 seconds
 - The posts in `design-samples/` show the level the results must reach (A12).
 
 **Still open**
-1. **Start:** phase 0 is done. Phase 1 begins when you say yes.
+1. **Phase 1 is done.** Phase 2 starts when you say yes.
 2. **An extra headline font?** The brand has Outfit and JetBrains Mono only. One more display font would give more variety in text design. I suggest we first see what phase 2 does without it.
 3. **Dense cheat sheets?** Several samples are full-page sheets with small text. I suggest leaving them out for now and stopping at 6 parts, because our minimum text size is 22px.
-4. **Example words in panels (A12):** are you happy with realistic sample text when it carries an "Example" label? I suggest yes; without it, the proof type is not possible.
+4. **Example words in panels (A12):** are you happy with realistic sample text when it carries an "Example" label? I suggest yes; without it, the proof type is not possible. Phase 1 is built this way; a no means taking one kind and one prompt section out.

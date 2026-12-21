@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { renderPage } from '@vb/renderer';
 import type { CriterionResult, ScenarioRun } from './runScenario.ts';
-import type { RunMetrics, Scenario } from '@vb/schema';
+import type { Engine, RunMetrics, Scenario } from '@vb/schema';
 import { serverRenderCtx } from '../renderCtx.ts';
 import type { Runtime } from '../runtime.ts';
 
@@ -36,10 +36,6 @@ export type ScenarioEntry = {
   concepts: ConceptEntry[];
   claims: ClaimCounts | null;
 };
-/** The system that makes the posts: today's chain of steps, or the two agents (docs/two-agent-plan.md). */
-export const ENGINES = ['classic', 'team'] as const;
-export type Engine = (typeof ENGINES)[number];
-
 export type BatchReport = {
   version: 1; label: string; createdAt: string; live: boolean;
   /** Reports from before the switch have neither field: classic, on models.json. */

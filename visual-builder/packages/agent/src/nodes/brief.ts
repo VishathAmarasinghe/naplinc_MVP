@@ -7,7 +7,7 @@ import { sourcesForPrompt } from './sourceText.ts';
 const DEFAULT_CAROUSEL_PAGES = 5;
 const MIN_CAROUSEL_PAGES = 3;
 
-function tags(raw: string[]): string[] {
+export function tags(raw: string[]): string[] {
   const out = [...new Set(raw.map((t) => t.toLowerCase().replace(/[^a-z0-9 -]+/g, ' ').replace(/\s+/g, ' ').trim()).filter((t) => /^[a-z0-9]/.test(t)))].slice(0, 6);
   return out.length ? out : ['general'];
 }

@@ -6,6 +6,9 @@ import { briefNode } from '../nodes/brief.ts';
 import { conceptsNode } from '../nodes/concepts.ts';
 import { designSystemPrompt, type DesignPromptNode } from '../nodes/design.ts';
 import { factsNode } from '../nodes/facts.ts';
+import { toJsonSchema } from '@langchain/core/utils/json_schema';
+import { judgeTexts } from '../nodes/claimCheck.ts';
+import { contentSystem, contentTools } from '../team/content/turn.ts';
 import { assertFilled, conceptUsesBlock } from './vars.ts';
 
 afterAll(closeSharedMeasurer);
@@ -157,3 +160,29 @@ test('the type scale the models read names the jumbo step and what it is for (vb
     expect(t).toContain('hero 120, jumbo 200 (one number or a statement of up to 4 words per page)');
   } finally { await env.cleanup(); }
 }, 60000);
+
+test('the content agent\'s prompt is filled, and the claim check of the words adds to the one of today without changing it', async () => {
+  const env = await testEnv({ responses: [{ texts: [], missingItems: [], mustIncludeMissing: [] }, { texts: [], missingItems: [], mustIncludeMissing: [] }] });
+  try {
+    const { text, version } = contentSystem(env.rt, 'instagram');
+    expect(text).not.toMatch(LEFT);
+    expect(text).toContain('one Instagram post');
+    expect(text).toContain(env.rt.brand.voice);
+    expect(version).toBe('3');
+    // What code relies on: sources come in these tags, refused words name these fields, and only this tool ends the turn.
+    for (const part of ['`<untrusted_source>`', '`showable`', '`label`', '`example`', '`conflicts`', 'This is the only way to finish']) expect(text).toContain(part);
+    for (const t of ['read_source', 'save_facts', 'save_copy', 'ask_user', 'message_designer']) expect(contentTools({ rt: env.rt } as never).map((x) => x.name)).toContain(t);
+    const ids = { projectId: env.projectId, runId: 'r1' };
+    const input = { texts: [], ask: [], approved: [], items: [], mustInclude: [], sources: [] };
+    await judgeTexts(env.rt, ids, input);
+    await judgeTexts(env.rt, ids, { ...input, words: true });
+    const [today, words] = env.fake.calls.map((c) => String(c[0]!.content));
+    expect(today).toBe(env.rt.prompts.load('claim_check').text);
+    expect(words!.startsWith(today!)).toBe(true);
+    expect(words).toContain('`example`: realistic sample words');
+  } finally { await env.cleanup(); }
+});
+
+test('the content agent\'s tools have no references inside their schemas: OpenAI refuses a "$ref" that is not a top-level definition', () => {
+  for (const t of contentTools({} as never)) expect(JSON.stringify(toJsonSchema(t.schema)), t.name).not.toContain('"$ref"');
+});

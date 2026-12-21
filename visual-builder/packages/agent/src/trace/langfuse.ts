@@ -1,5 +1,6 @@
 import { LangfuseSpanProcessor } from '@langfuse/otel';
-import { propagateAttributes, startActiveObservation, type LangfuseGenerationAttributes, type LangfuseObservationType } from '@langfuse/tracing';
+import { propagateAttributes, startActiveObservation, startObservation, type LangfuseGenerationAttributes, type LangfuseObservationType } from '@langfuse/tracing';
+import { isGraphInterrupt } from '@langchain/langgraph';
 import { context, propagation, trace } from '@opentelemetry/api';
 import type { SpanExporter } from '@opentelemetry/sdk-trace-base';
 import { NodeTracerProvider } from '@opentelemetry/sdk-trace-node';
@@ -73,10 +74,24 @@ export type Attributes = LangfuseGenerationAttributes;
 export type Observation = { update(attrs: () => Attributes): void };
 const OFF: Observation = { update() {} };
 
-/** Runs `fn` as one observation, nested under the one that is active. An error is recorded and thrown on. */
-export async function observe<T>(name: string, type: LangfuseObservationType, attrs: () => Attributes, fn: (o: Observation) => Promise<T>): Promise<T> {
+/** Where an observation is, so that a later part of the same run, also in another process, can go under it. */
+export type TraceRef = { traceId: string; spanId: string };
+const parentOf = (ref: TraceRef) => ({ traceId: ref.traceId, spanId: ref.spanId, traceFlags: 1, isRemote: true });
+
+/** The active observation; null while tracing is off. */
+export function activeTrace(): TraceRef | null {
+  const c = provider ? trace.getActiveSpan()?.spanContext() : undefined;
+  return c ? { traceId: c.traceId, spanId: c.spanId } : null;
+}
+
+/**
+ * Runs `fn` as one observation, nested under the one that is active, or under `parent`. An error is recorded and thrown
+ * on; a graph that pauses for the user is no error.
+ */
+export async function observe<T>(name: string, type: LangfuseObservationType, attrs: () => Attributes, fn: (o: Observation) => Promise<T>, parent?: TraceRef): Promise<T> {
   if (!provider) return fn(OFF);
-  return startActiveObservation(name, async (span) => {
+  let paused: unknown;
+  const out = await startActiveObservation(name, async (span) => {
     const o: Observation = {
       update(next) {
         try { span.update(next() as never); } catch (e) { console.warn('[langfuse]', e instanceof Error ? e.message : e); }
@@ -86,22 +101,42 @@ export async function observe<T>(name: string, type: LangfuseObservationType, at
     try {
       return await fn(o);
     } catch (err) {
+      if (isGraphInterrupt(err)) {
+        // Thrown on outside: an error that leaves the observation marks it as failed.
+        o.update(() => ({ output: { waitsForTheUser: err.interrupts.map((i) => i.value) } }));
+        paused = err;
+        return undefined as T;
+      }
       o.update(() => ({ level: 'ERROR', statusMessage: err instanceof Error ? err.message : String(err) }));
       throw err;
     }
-  }, { asType: type as 'span' }) as Promise<T>;
+  }, { asType: type as 'span', ...(parent ? { parentSpanContext: parentOf(parent) } : {}) }) as T;
+  if (paused) throw paused;
+  return out;
 }
 
 /** What groups traces: the project is the session, so a post's generation, edits and exports read as one story. */
 export type TraceScope = { projectId: string; runId?: string; tags?: string[] };
 
+const traceAttributes = (scope: TraceScope) => ({
+  sessionId: scope.projectId, ...(scope.tags?.length ? { tags: scope.tags } : {}), ...(scope.runId ? { metadata: { runId: scope.runId } } : {}),
+});
+
 /** An observation that starts a trace (or nests, when called inside one), with its session, tags and run id. */
-export async function observeRun<T>(name: string, type: LangfuseObservationType, scope: TraceScope, attrs: () => Attributes, fn: (o: Observation) => Promise<T>): Promise<T> {
+export async function observeRun<T>(name: string, type: LangfuseObservationType, scope: TraceScope, attrs: () => Attributes, fn: (o: Observation) => Promise<T>, parent?: TraceRef): Promise<T> {
   if (!provider) return fn(OFF);
   return propagateAttributes(
-    { sessionId: scope.projectId, ...(scope.tags?.length ? { tags: scope.tags } : {}), ...(scope.runId ? { metadata: { runId: scope.runId } } : {}) },
-    () => observe(name, type, attrs, fn),
+    traceAttributes(scope),
+    () => observe(name, type, attrs, fn, parent),
   );
+}
+
+/** Something that happened at one moment, such as an answer of the user, under `parent`. */
+export function traceEvent(name: string, scope: TraceScope, attrs: () => Attributes, parent: TraceRef): void {
+  if (!provider) return;
+  try {
+    propagateAttributes(traceAttributes(scope), () => { startObservation(name, attrs() as never, { asType: 'event', parentSpanContext: parentOf(parent) }); });
+  } catch (e) { console.warn('[langfuse]', e instanceof Error ? e.message : e); }
 }
 
 /** A state value for a step's output: raw bytes become their size, so a picture is never dumped as numbers. */

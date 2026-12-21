@@ -5,7 +5,7 @@ import { RunnableLambda } from '@langchain/core/runnables';
 
 /** A queued model turn that calls tools. */
 export class FakeToolTurn {
-  constructor(readonly calls: { name: string; args: unknown }[], readonly text = '') {}
+  constructor(readonly calls: { name: string; args: unknown }[], readonly text = '', readonly thinking = '') {}
 }
 
 export type FakeResponse = string | object | Error | FakeToolTurn;
@@ -47,10 +47,13 @@ export class FakeChatModel extends BaseChatModel {
       input_token_details: { cache_read: this.usage.cachedInput },
     };
     if (r instanceof FakeToolTurn) {
+      const tool_calls = r.calls.map((c) => ({ id: `call_${this.nextCallId++}`, name: c.name, args: c.args as Record<string, unknown>, type: 'tool_call' as const }));
       return new AIMessage({
-        content: r.text,
-        tool_calls: r.calls.map((c) => ({ id: `call_${this.nextCallId++}`, name: c.name, args: c.args as Record<string, unknown>, type: 'tool_call' as const })),
-        usage_metadata,
+        content: r.text, tool_calls, usage_metadata,
+        ...(r.thinking ? { response_metadata: { output: [
+          { type: 'reasoning', id: `rs_${tool_calls[0]?.id}`, summary: [{ type: 'summary_text', text: r.thinking }], encrypted_content: `sealed:${r.thinking}` },
+          ...tool_calls.map((c) => ({ type: 'function_call', call_id: c.id, name: c.name, arguments: JSON.stringify(c.args) })),
+        ] } } : {}),
       });
     }
     return new AIMessage({ content: typeof r === 'string' ? r : JSON.stringify(r), usage_metadata });
