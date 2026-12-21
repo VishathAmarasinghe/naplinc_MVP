@@ -2,11 +2,17 @@
   "linkedin": {
     "name": "LinkedIn",
     "maxWords": 70,
+    "strictWords": false,
+    "minBody": 28,
+    "maxItemsPerPage": 7,
     "designNotes": "Readers are professionals scrolling a feed. An insight or a useful structure wins; a little more text is fine when it is well organised."
   },
   "instagram": {
     "name": "Instagram",
     "maxWords": 45,
+    "strictWords": true,
+    "minBody": 34,
+    "maxItemsPerPage": 4,
     "designNotes": "The image must work at a glance on a phone. Fewer words, bigger type, one strong visual idea; detail belongs in the caption."
   }
 }

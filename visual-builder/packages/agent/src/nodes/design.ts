@@ -67,6 +67,8 @@ export type DesignPromptOpts = {
   theme?: string;
   /** Include the block catalogue even without a block concept (a restyle of a design that holds blocks). */
   blocks?: boolean;
+  /** The post is a carousel: carousel.md goes in before the task section (vb4 P7.1). */
+  carousel?: boolean;
   /** Values for the task section's own placeholders (fix: round, maxRounds). */
   vars?: Record<string, string>;
 };
@@ -91,6 +93,7 @@ const RUN_VARS = {
 export function designSystemPrompt(rt: Runtime, node: DesignPromptNode = 'design', opts: DesignPromptOpts = {}): { version: string; text: string } {
   const rules = rt.prompts.load('design');
   const extra = node === 'design' ? null : rt.prompts.load(node);
+  const carousel = opts.carousel || node === 'design_page' ? rt.prompts.load('carousel') : null;
   // design.md shows {{avoidList}} itself, so the skill goes in without its Avoid section (vb4 P2.5: the list appears once).
   const skill = skillText(rt, 'social-post-design', { withoutAvoidSection: true });
   const withBlocks = node === 'fallback' || opts.blocks === true || conceptUsesBlock(opts.concept);
@@ -109,9 +112,10 @@ export function designSystemPrompt(rt: Runtime, node: DesignPromptNode = 'design
     allowlistShortForPrompt(),
     `## Brand kit\n${brandKitForPrompt(rt.brand)}`,
     thisPost,
+    ...(carousel ? [carousel.text.trim()] : []),
     ...(extra ? [rt.prompts.fill(extra.text.trim(), { ...shared, ...platform, ...opts.vars })] : []),
   ].join('\n\n');
-  const version = [rules.version, ...(extra ? [`${node}@${extra.version}`] : []), skill.tag].join('+');
+  const version = [rules.version, ...(carousel ? [`carousel@${carousel.version}`] : []), ...(extra ? [`${node}@${extra.version}`] : []), skill.tag].join('+');
   return { version, text: assertFilled(text, `${node} system prompt`) };
 }
 
@@ -242,6 +246,28 @@ export function cleanFooterNote(v: string | null | undefined): string | undefine
   return t;
 }
 
+/** What code writes in the footer of every carousel page but the last. */
+export const SWIPE_NOTE = 'Swipe →';
+const SWIPE = /\bswipe\b/i;
+
+/**
+ * A carousel's footer notes, set by code (vb4 P7.1): the swipe cue on every page that has a next one (a model's own
+ * swipe line stays), never on the last. The page plan tells how many pages there will be while only the cover exists.
+ */
+export function withSwipeNotes(draft: DesignDraft): DesignDraft {
+  const total = Math.max(draft.pages.length, draft.pagePlan?.length ?? 0);
+  if (total < 2) return draft;
+  return {
+    ...draft,
+    pages: draft.pages.map((p, i) => {
+      const { footerNote, ...rest } = p;
+      const swipes = footerNote !== undefined && SWIPE.test(footerNote);
+      const note = i < total - 1 ? (swipes ? footerNote : SWIPE_NOTE) : swipes ? undefined : footerNote;
+      return { ...rest, ...(note ? { footerNote: note } : {}) };
+    }),
+  };
+}
+
 /** DesignLlm pages → DesignDraft pages with ids p1… (blockJson parsed into a block node; layoutPlan clipped; footerNote cleaned). */
 export function toDraftPages(pages: DesignLlm['pages'], firstPage = 1): DesignDraft['pages'] {
   return pages.map(cleanPage).map((p, i) => {
@@ -335,12 +361,12 @@ export async function runContext(rt: Runtime, s: GraphState, b: BranchState): Pr
 /** Free HTML or smart-block JSON for one concept; for a carousel, the cover only plus the page plan. Writes concepts/c<n>/design.html. */
 export async function designNode(rt: Runtime, s: GraphState, b: BranchState, ctx: NodeCtx = {}): Promise<{ draft: DesignDraft; costs: import('@vb/schema').CostEntry[] }> {
   const theme = conceptTheme(rt.brand, b.concept);
-  const system = designSystemPrompt(rt, 'design', { platform: s.brief?.platform ?? s.input.platform, concept: b.concept, theme });
   const carousel = s.input.format === 'carousel';
+  const system = designSystemPrompt(rt, 'design', { platform: s.brief?.platform ?? s.input.platform, concept: b.concept, theme, carousel });
   const plan = b.concept.pages;
   const run = await runContext(rt, s, b);
   const ask = carousel
-    ? `Design the cover only (one page, role cover) of a ${plan?.length ?? s.brief?.pages ?? 5}-page carousel. The other pages are designed later in the same style, so leave their items off the cover: it carries only its own message.\nPage plan:\n${(plan ?? []).map((p, i) => `${i + 1}. ${p.role}: ${p.message}`).join('\n')}`
+    ? `Design the cover only (one page, role cover) of a ${plan?.length ?? s.brief?.pages ?? 5}-page carousel. The other pages are designed later in the same style, so leave their items off the cover: it carries only the hook.\nPage plan:\n${(plan ?? []).map((p, i) => `${i + 1}. ${p.role}: ${p.message}`).join('\n')}`
     : 'Design this single post (one page, role cover).';
   const { data, cost } = await rt.models.structured(
     { runId: s.runId, projectId: s.projectId, node: 'design', branch: b.conceptId, promptVersion: system.version, budget: ctx.budget },

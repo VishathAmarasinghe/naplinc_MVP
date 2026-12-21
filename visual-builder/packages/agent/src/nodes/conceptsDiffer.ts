@@ -123,7 +123,7 @@ export function conceptProblems(concepts: Concept[], r: ConceptRules): string[] 
     else if (isImage(c) && !c.direction!.imageBrief) out.push(`${c.id}: material "image" needs an imageBrief: what the picture shows`);
     if (words(c.headline) > HEADLINE_MAX_WORDS) out.push(`${c.id}: the headline has ${words(c.headline)} words; at most ${HEADLINE_MAX_WORDS}`);
     if (items.length && r.format === 'carousel' && c.pages) {
-      const missing = uncoveredItems(items, c.pages.map((p) => p.message));
+      const missing = uncoveredItems(items, c.pages.slice(1).map((p) => p.message));
       if (missing.length) out.push(`${c.id}: the page plan leaves out brief items: ${missing.map((x) => `"${x}"`).join(', ')}`);
     }
     const block = blockProblem(c, r);

@@ -33,7 +33,13 @@ test('every design system prompt (design, design_page, restyle, fix, fallback) i
     }
     expect(designSystemPrompt(env.rt, 'fix', { vars: { round: '2', maxRounds: '2' } }).text).toContain('This is round 2 of at most 2.');
     expect(() => designSystemPrompt(env.rt, 'fix')).toThrow(/round/);
-    expect(designSystemPrompt(env.rt, 'design_page').version).toBe('9+design_page@3+social-post-design@2');
+    expect(designSystemPrompt(env.rt, 'design_page').version).toBe('10+carousel@1+design_page@4+social-post-design@2');
+    // Every carousel call has the carousel rules, before its task; a single post's calls do not (vb4 P7.1).
+    const fix = designSystemPrompt(env.rt, 'fix', { carousel: true, vars: { round: '1', maxRounds: '2' } }).text;
+    expect(fix.indexOf('## This post is a carousel')).toBeGreaterThan(fix.indexOf('## This post\n'));
+    expect(fix.indexOf('## This post is a carousel')).toBeLessThan(fix.indexOf('## This task: fix'));
+    expect(designSystemPrompt(env.rt, 'design').text).not.toContain('## This post is a carousel');
+    expect(designSystemPrompt(env.rt, 'design', { platform: 'instagram' }).text).toContain('Body text is at least 34px here. Aim for at most 4 items a page; more than 45 words on a page is an error.');
   } finally { await env.cleanup(); }
 }, 60000);
 

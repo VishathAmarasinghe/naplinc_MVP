@@ -36,9 +36,9 @@ export const COST_CAP_NOTE = 'cost cap reached: showing the best round so far';
  * Fix rounds a branch may use: the self-critique takes the place of fix round 1 when it ran (vb4 P2.6), so one fewer;
  * a self-critique call that failed leaves them all.
  */
-export function fixRounds(b: Pick<BranchState, 'revise'>): number {
+export function fixRounds(b: Pick<BranchState, 'revise'>, carousel = false): number {
   const ran = b.revise?.verdict === 'keep' || b.revise?.verdict === 'revise';
-  return MAX_FIX_ROUNDS - (ran ? 1 : 0);
+  return MAX_FIX_ROUNDS - (ran ? 1 : 0) + (carousel ? 1 : 0);
 }
 
 /** One screenshot per page with the real footer, as the export renders it (for the self-critique). */
@@ -155,6 +155,11 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
     return { ...b, ...restoreBest(b), status: passed ? readyStatus(b) : 'needs_fix', ...(note ? { reason: [b.reason, note].filter(Boolean).join('; ') } : {}) };
   };
 
+  /**
+   * A carousel gets one more fix round in place of the smart-block fallback (vb4 P7.1): a block needs items to show, so it
+   * put every item on the cover and drew hollow boxes on the pages that carry one.
+   */
+  const carousel = s.input.format === 'carousel';
   return new StateGraph(BranchAnnotation)
     .addNode('design', async (st) => step('design', 'Designing', st.b.conceptId, async () => {
       const r = await designNode(rt, s, st.b, { budget });
@@ -225,7 +230,7 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
       await saveRound(rt, s, b, r.review, r.images);
       if (r.capped) return { b: stop(b, COST_CAP_NOTE), costs: r.costs };
       if (passed) b = { ...b, status: readyStatus(b) };
-      else if (b.fellBack) b = stop(b);
+      else if (b.fellBack || (carousel && b.rounds >= fixRounds(b, carousel))) b = stop(b);
       return { b, costs: r.costs, images: r.images };
     })())
     .addNode('fix', async (st) => {
@@ -237,7 +242,7 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
         const report = st.b.reports.at(-1)!;
         try {
           const r = await fixNode(rt, s, st.b, {
-            round, pageIds, maxRounds: fixRounds(st.b),
+            round, pageIds, maxRounds: fixRounds(st.b, carousel),
             items: report.items.filter((i: CheckItem) => pageIds.includes(i.pageId)),
             findings: (st.b.review?.findings ?? []).filter((f) => pageIds.includes(f.pageId)),
             images: st.images.filter((i) => pageIds.includes(i.caption)),
@@ -272,7 +277,7 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
     }, ['convert', 'visual_review', END])
     .addConditionalEdges('visual_review', (st) => {
       if (st.b.status !== 'running') return END;
-      return st.b.rounds < fixRounds(st.b) ? 'fix' : 'fallback';
+      return st.b.rounds < fixRounds(st.b, carousel) ? 'fix' : 'fallback';
     }, ['fix', 'fallback', END])
     .addConditionalEdges('fix', (st) => (st.b.status === 'running' ? 'convert' : END), ['convert', END])
     .addConditionalEdges('fallback', (st) => (st.b.status === 'running' ? 'convert' : END), ['convert', END])

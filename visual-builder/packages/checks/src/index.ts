@@ -4,6 +4,6 @@ export { runDesignChecks, checkSquashed, checkWidows, checkAlignment, checkTypeS
 export { parseNumbers, sameNumber, type ParsedNumber, type NumberLike, type NumberUnit } from './numbers.ts';
 export { checkTypeScaleConsistency } from './consistency.ts';
 export {
-  runCompositionChecks, checkFill, checkLargestGap, checkHollowPanels, contentBands, checkGroupOverlap, checkTypeRatio, checkRoleConsistency, checkWordBudget, checkMustInclude, checkPageRepeats, checkEmptyRows,
+  runCompositionChecks, checkFill, checkLargestGap, checkHollowPanels, contentBands, checkGroupOverlap, checkTypeRatio, checkRoleConsistency, checkWordBudget, checkMustInclude, checkPageRepeats, checkCoverItems, checkBodySize, checkEmptyRows,
   topLevelGroups, pageTexts, designWords, type CheckMode, type CompositionOpts, type PagePlan, type ContentBand, type SpaceOpts,
 } from './composition.ts';

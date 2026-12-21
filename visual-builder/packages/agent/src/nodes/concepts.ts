@@ -58,7 +58,8 @@ function toConcepts(data: ConceptsLlm, s: GraphState): Concept[] {
   const carousel = s.input.format === 'carousel';
   const wanted = s.brief?.pages;
   return data.concepts.map((c, i) => {
-    const block = c.approach === 'block' && c.block ? c.block : undefined;
+    // A smart block lays out several items at once, which is what a carousel's pages must not do (vb4 P7.1).
+    const block = !carousel && c.approach === 'block' && c.block ? c.block : undefined;
     let pages = carousel && c.pages ? c.pages : undefined;
     if (pages && wanted && pages.length > wanted) pages = [...pages.slice(0, wanted - 1), pages[pages.length - 1]!];
     return {

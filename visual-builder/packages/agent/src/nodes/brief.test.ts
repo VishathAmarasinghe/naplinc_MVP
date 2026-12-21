@@ -41,3 +41,13 @@ test('carousel pages come from the input, else the model, within 3-8; missing is
     expect(b.brief!.missing).toBeUndefined();
   } finally { await env.cleanup(); }
 });
+
+test('a carousel gets a page per item plus a cover and a closing page, unless the user chose the number (vb4 P7.1)', async () => {
+  const llm = briefLlm({ format: 'carousel', pages: 4, items: ['a', 'b', 'c', 'd'] });
+  const env = await testEnv({ responses: [llm, llm] });
+  try {
+    const state = (pages?: number) => baseState(env.projectId, { input: { kind: 'notes', text: 'Notes', format: 'carousel', ...(pages ? { pages } : {}) } });
+    expect((await briefNode(env.rt, state())).brief!.pages).toBe(6);
+    expect((await briefNode(env.rt, state(4))).brief!.pages).toBe(4);
+  } finally { await env.cleanup(); }
+});

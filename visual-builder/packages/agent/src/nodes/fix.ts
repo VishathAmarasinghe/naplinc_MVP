@@ -62,14 +62,20 @@ export async function fixNode(rt: Runtime, s: GraphState, b: BranchState, input:
   const draft = b.draft!;
   const maxRounds = input.maxRounds ?? MAX_FIX_ROUNDS;
   const system = designSystemPrompt(rt, 'fix', {
-    platform: s.brief?.platform ?? s.input.platform, concept: b.concept, blocks: draft.pages.some((p) => p.block),
+    platform: s.brief?.platform ?? s.input.platform, concept: b.concept, blocks: draft.pages.some((p) => p.block), carousel: s.input.format === 'carousel',
     vars: { round: String(input.round), maxRounds: String(maxRounds) },
   });
   const run = await runContext(rt, s, b);
   const targets = input.pageIds.map((id) => draft.pages.find((p) => p.id === id)).filter((p): p is DesignDraft['pages'][number] => !!p);
   const cover = draft.pages[0]!;
-  const styleRef = draft.pages.length > 1 && !input.pageIds.includes(cover.id)
-    ? [`Style reference (the cover; keep the pages consistent with it):\n${untrusted(draftHtml([cover]), 'cover_html')}`] : [];
+  // A content page follows the other content pages' layout and sizes, and only the cover's style (vb4 P7.1).
+  const sibling = draft.pages.slice(1).find((p) => !input.pageIds.includes(p.id));
+  const styleRef = [
+    ...(draft.pages.length > 1 && !input.pageIds.includes(cover.id)
+      ? [`Style reference (the cover: match its fonts, colours and line work, not its layout or sizes):\n${untrusted(draftHtml([cover]), 'cover_html')}`] : []),
+    ...(sibling && input.pageIds.some((id) => id !== cover.id)
+      ? [`Layout reference (content page ${sibling.id}, which is not being fixed: the content pages share its zones and its size per role):\n${untrusted(draftHtml([sibling]), 'content_page_html')}`] : []),
+  ];
   const messageOf = (id: string) => draft.pagePlan?.[draft.pages.findIndex((p) => p.id === id)]?.message;
   const user = [
     run.text,
@@ -168,7 +174,7 @@ function reviseProblems(d: ReviseLlm): string | null {
  */
 export async function reviseNode(rt: Runtime, s: GraphState, b: BranchState, input: { items: CheckItem[]; images: ImagePart[] }, ctx: NodeCtx = {}): Promise<ReviseResult> {
   const draft = b.draft!;
-  const system = designSystemPrompt(rt, 'revise', { platform: s.brief?.platform ?? s.input.platform, concept: b.concept, blocks: draft.pages.some((p) => p.block), theme: draft.theme });
+  const system = designSystemPrompt(rt, 'revise', { platform: s.brief?.platform ?? s.input.platform, concept: b.concept, carousel: s.input.format === 'carousel', blocks: draft.pages.some((p) => p.block), theme: draft.theme });
   const run = await runContext(rt, s, b);
   const user = [
     run.text,

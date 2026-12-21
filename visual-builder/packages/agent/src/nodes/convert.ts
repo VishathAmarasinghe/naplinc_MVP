@@ -5,6 +5,7 @@ import { ICON_CANDIDATES } from '@vb/schema';
 import type { GraphState, BranchState, NodeCtx } from '../graph/types.ts';
 import { serverRenderCtx } from '../renderCtx.ts';
 import type { Runtime } from '../runtime.ts';
+import { withSwipeNotes } from './design.ts';
 
 /**
  * Draft HTML → Design for one branch: sanitise, convert, round-trip check, footer. Writes concepts/<id>/design.json
@@ -15,7 +16,7 @@ export async function convertNode(rt: Runtime, s: GraphState, b: BranchState, _c
   const ctx = await serverRenderCtx(rt, s.projectId, 'export');
   const assetIds = new Set(Object.keys(await rt.store.listAssets(s.projectId)));
   try {
-    const r = await draftToDesign(b.draft, {
+    const r = await draftToDesign(s.input.format === 'carousel' ? withSwipeNotes(b.draft) : b.draft, {
       ctx, brand: rt.brand, format: s.input.format, theme: b.draft.theme && rt.brand.themes[b.draft.theme] ? b.draft.theme : rt.brand.defaultTheme,
       screenshot: (html) => rt.measurer.screenshot(html), diff: pixelDiff,
       iconSearch: (q) => iconCandidates(rt.icons, q, ICON_CANDIDATES), assetIds, sources: s.sources, facts: s.facts,

@@ -134,7 +134,7 @@ The user message carries the brief, must-include wording, approved facts, the ch
 
 **convert (code, `nodes/convert.ts`)**: sanitises the HTML against the allowlist, converts it to the editable design JSON, renders it again and compares pixels with the model's HTML (round-trip check), adds the footer. Anything removed is listed in `lost.json`.
 
-**check (code, `nodes/check.ts`)**: layout checks on the measured page (text cut off, overflow, overlaps, a drawn line through words, text below minimum size, margins), words hidden by a picture or hard to read on one (three screenshots, only for pages with a picture), composition (fill, gaps, hollow panels, rows left without text, carousel pages that repeat an earlier page), must-include terms (on a carousel, each on the page it belongs to; the cover alone is held to its own), block data validity, type-scale consistency across carousel pages, round-trip difference. `passed` = no errors; otherwise the concept is shown as `needs_fix` but can still be picked.
+**check (code, `nodes/check.ts`)**: layout checks on the measured page (text cut off, overflow, overlaps, a drawn line through words, text below minimum size, margins), words hidden by a picture or hard to read on one (three screenshots, only for pages with a picture), composition (fill, gaps, hollow panels, rows left without text, carousel pages that repeat an earlier page, a cover that gives the items away), the platform's rules (`platforms.json`: smallest body text, word budget, an error where `strictWords` is set), must-include terms (on a carousel, each on the page it belongs to; the cover alone is held to its own), block data validity, type-scale consistency across carousel pages, round-trip difference. `passed` = no errors; otherwise the concept is shown as `needs_fix` but can still be picked.
 
 Empty space is judged by what is drawn, not by box sizes (vb4 P1.1–P1.2). Drawn content is text, icons, images, blocks and small panels; a panel is a box with its own colour or a visible border. Content is merged into horizontal bands, and the checks read the empty runs between the bands:
 - **fill:** the last band ends within 96 px of the bottom of the usable area. Big statements and big numbers are exempt.
@@ -147,15 +147,18 @@ Icons (vb4 P3.1): 32–480 px. The converter asks for the three best icons for a
 
 Two soft checks (warnings, vb4 P2.4): **restatesHeadline**, a text other than the headline that shares at least 70% of its content words with the headline or the brief's core message (both with three or more), and **repeatedLabel**, the same short text (≤ 4 words) three or more times on a page.
 
-**revise (LLM, `prompts/design.md` + `prompts/revise.md`, vb4 P2.6)**: after the first check the designer looks at its own render once: the page HTML and layout plan, a screenshot with the real footer, the concept's direction and the measured problems (errors and warnings). It writes a critique of at most 6 lines and a verdict. `keep` goes on to the review. `revise` returns the whole page, which goes through convert and check again; code keeps it only if it has no more errors than the original, otherwise the original goes on (also when the revision cannot be converted or the call fails). The critique and the outcome are saved in `concepts/<id>/revise.json`. The self-critique takes the place of fix round 1: after it, one fix round is left before the smart-block fallback. Carousel content pages (built after the pick) are not revised.
+**revise (LLM, `prompts/design.md` + `prompts/revise.md`, vb4 P2.6)**: after the first check the designer looks at its own render once: the page HTML and layout plan, a screenshot with the real footer, the concept's direction and the measured problems (errors and warnings). It writes a critique of at most 6 lines and a verdict. `keep` goes on to the review. `revise` returns the whole page, which goes through convert and check again; code keeps it only if it has no more errors than the original, otherwise the original goes on (also when the revision cannot be converted or the call fails). The critique and the outcome are saved in `concepts/<id>/revise.json`. The self-critique takes the place of fix round 1: after it, one fix round is left before the smart-block fallback. A carousel has no fallback: it gets a second fix round instead, because a block needs several items to show (vb4 P7.1). Carousel content pages (built after the pick) are not revised.
 
 `scripts/replay-checks.ts` re-measures saved designs with the current checks and never calls a model. See `docs/evaluation.md`.
 
 ### 3.9 pick_concept (pause)
 The user previews each concept full size and picks one, or asks for three more. The preview carries the design's hash and "Use this" sends it back: the run saves exactly that design or refuses.
 
-### 3.10 build_carousel (LLM, `prompts/design.md` + `prompts/design_page.md`), carousels only
-Designs the remaining pages one by one, given the cover (and page 2) HTML as a style reference: same fonts, sizes per text role (`data-role` title/body/label), colours, margins. The closing page ends the story with no new facts.
+### 3.10 build_carousel (LLM, `prompts/design.md` + `prompts/carousel.md` + `prompts/design_page.md`), carousels only
+Designs the remaining pages one by one. The cover gives the style (fonts, colours, margins, line work); page 2 gives the layout and the sizes the other content pages follow. `prompts/carousel.md` also goes into every other carousel call (cover, self-critique, fixes).
+- The cover carries the hook only: two or more of the brief's items on it is an error (`coverItems`).
+- Role sizes are compared among the content pages; the cover and the closing page have their own.
+- Pages: the user's number, else one per item plus a cover and a closing page. Code writes "Swipe →" in the footer of every page but the last.
 
 ### 3.11 finalize (code)
 Saves the chosen design as a new version, and the concept's archetype in `source/concept.json` (later edits are judged by it).

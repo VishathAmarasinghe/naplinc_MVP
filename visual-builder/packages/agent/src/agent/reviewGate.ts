@@ -38,6 +38,7 @@ const FIX_HINTS: [CheckItem['check'], string][] = [
   ['contrast', 'the text is too close in colour to what is behind it: use the pair of the fill ($on-accent on $accent) or $ink on the page, not a lighter shade.'],
   ['textSize', 'text is under the minimum size: raise style.font-size to at least the smallest step of the type scale and make room for it.'],
   ['emptyRows', 'rows of a list show a marker and no text: remove them, or write their text; never leave a row half done.'],
+  ['coverItems', 'the cover lists what the other pages say: delete those texts from it and enlarge the headline and the visual.'],
   ['pageRepeat', 'two pages say the same: keep the text on one page and give the other its own message.'],
   ['restatesHeadline', 'a text says the headline or the core message again: delete it (op delete) or rewrite it to add something the headline does not say; give the space to what is left.'],
   ['repeatedLabel', 'the same label is used again and again: keep it once (or not at all) and let the items speak for themselves.'],

@@ -6,6 +6,7 @@ import { baseState, branchOf, designLlm, PAGE_HTML, sampleBrief, sampleConcept, 
 import { testEnv } from '../../test/helpers.ts';
 import type { GraphState } from '../graph/types.ts';
 import { buildCarouselNode } from './buildCarousel.ts';
+import { withSwipeNotes } from './design.ts';
 
 // Whole runs with several branches (vb4 P2.6 adds a self-critique step per branch): ~1–2 s alone, but over 5 s when the
 // full suite runs on a loaded machine.
@@ -56,6 +57,8 @@ test('build_carousel produces pages in plan order with cover first and closing l
     expect(b.design!.pages.map((p) => p.id)).toEqual(['p1', 'p2', 'p3', 'p4']);
     expect(titles(b.design!.pages[0]!.root)).toContain('62% reuse');
     for (const n of [2, 3, 4]) expect(titles(b.design!.pages[n - 1]!.root)).toContain(`Page ${n} title`);
+    // Code writes the swipe cue on every page but the last (vb4 P7.1).
+    expect(b.design!.pages.map((p) => p.footerNote)).toEqual(['Swipe →', 'Swipe →', 'Swipe →', undefined]);
     expect(b.status).toBe('ready');
     expect(b.reason).toBeUndefined();
     expect(b.roundTrip.map((t) => t.pageId)).toEqual(['p1', 'p2', 'p3', 'p4']);
@@ -145,4 +148,14 @@ test('the carousel goes through review and fix: only the page the review names i
     expect(events).toEqual(['review_done:1', 'fix_started:1', 'review_done:2']);
     expect(await env.rt.store.readProjectFile(env.projectId, 'concepts/c1/rounds/2/review.json')).not.toBeNull();
   } finally { await env.cleanup(); }
+});
+
+test('swipe notes: a cover alone knows more pages follow; a call to action stays on the last page only (vb4 P7.1)', () => {
+  const page = (id: string, footerNote?: string) => ({ id, html: PAGE_HTML, background: [], ...(footerNote ? { footerNote } : {}) });
+  const draft = (pages: DesignDraft['pages'], pagePlan?: DesignDraft['pagePlan']): DesignDraft => ({ conceptId: 'c1', approach: 'free', tokens: {}, usedFactIds: [], round: 0, pages, ...(pagePlan ? { pagePlan } : {}) });
+  const notes = (d: DesignDraft) => withSwipeNotes(d).pages.map((p) => p.footerNote);
+  expect(notes(draft([page('p1', 'Save this')], PLAN))).toEqual(['Swipe →']);
+  expect(notes(draft([page('p1', 'Swipe for the steps'), page('p2'), page('p3', 'Save this')]))).toEqual(['Swipe for the steps', 'Swipe →', 'Save this']);
+  expect(notes(draft([page('p1'), page('p2', 'Swipe →')]))).toEqual(['Swipe →', undefined]);
+  expect(notes(draft([page('p1', 'Save this')]))).toEqual(['Save this']);
 });

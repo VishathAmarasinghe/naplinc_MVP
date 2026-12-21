@@ -118,7 +118,7 @@ export async function designReview(rt: Runtime, args: DesignReviewArgs): Promise
     images.push({ png, detail: 'high', caption: id });
   }
 
-  if (!args.checks) checks.push(...roleWarnings(Object.fromEntries(pageIds.map((id) => [id, measured[id]!.m]))));
+  if (!args.checks) checks.push(...roleWarnings(Object.fromEntries(pageIds.map((id) => [id, measured[id]!.m])), args.design));
 
   const isNew = (c: CheckItem) => !before.has(checkId(c));
   const all = checks.filter((c) => c.severity === 'error');

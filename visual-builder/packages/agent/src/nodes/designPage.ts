@@ -21,7 +21,7 @@ export async function designPage(rt: Runtime, s: GraphState, b: BranchState, arg
     `Design page ${args.n} of ${args.total} (role ${args.plan.role}): ${args.plan.message}`,
     b.picture?.assetId ? `The picture is on the cover. On this page leave it out unless the page's own message needs it.` : '',
     args.others.length ? `The other pages say this, so leave it off this page:\n${args.others.map((p) => `- page ${p.n}: ${p.message}`).join('\n')}` : '',
-    `Style reference: match these pages exactly.\n\n${examples}`,
+    `Reference pages: take the style from the cover, and the layout and sizes from page 2 when it is here.\n\n${examples}`,
   ].filter(Boolean).join('\n\n');
   const { data, cost } = await rt.models.structured(
     { runId: s.runId, projectId: s.projectId, node: 'design_page', branch: b.conceptId, promptVersion: system.version, budget: ctx.budget },

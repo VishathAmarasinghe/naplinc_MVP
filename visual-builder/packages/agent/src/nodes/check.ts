@@ -1,5 +1,5 @@
 import { validateBlockData } from '@vb/blocks';
-import { checkMustInclude, checkPageRepeats, checkRoleConsistency, checkWordsOnPicture, hasPicture, runCompositionChecks, runDesignChecks, runLayoutChecks, type CheckMode, type PictureShots } from '@vb/checks';
+import { checkCoverItems, checkMustInclude, checkPageRepeats, checkRoleConsistency, checkWordsOnPicture, hasPicture, runCompositionChecks, runDesignChecks, runLayoutChecks, type CheckMode, type PictureShots } from '@vb/checks';
 import { readPixels } from '@vb/measure/node';
 import { PIXEL_DIFF_MAX_PERCENT, type CheckItem, type CheckReport, type Node } from '@vb/schema';
 import type { BranchState, GraphState } from '../graph/types.ts';
@@ -46,8 +46,9 @@ export async function checkNodeV1(rt: Runtime, b: BranchState, s: GraphState, mo
     }
   }
   const measured = await measureDesign(rt, s.projectId, design);
+  const platform = platformFor(rt, s.brief?.platform ?? s.input?.platform);
   const opts = {
-    mode, archetype: familyOf(b.concept), maxWords: platformFor(rt, s.brief?.platform ?? s.input?.platform).maxWords,
+    mode, archetype: familyOf(b.concept), maxWords: platform.maxWords, strictWords: platform.strictWords, minBody: platform.minBody,
     ...(s.brief?.coreMessage ? { coreMessage: s.brief.coreMessage } : {}),
   };
   for (const p of design.pages) {
@@ -56,9 +57,9 @@ export async function checkNodeV1(rt: Runtime, b: BranchState, s: GraphState, mo
     items.push(...runLayoutChecks(design, p.id, m, rt.brand), ...runDesignChecks(design, p.id, m, rt.brand), ...runCompositionChecks(design, p.id, m, opts));
     if (hasPicture(p, m)) items.push(...checkWordsOnPicture(m, await pictureShots(rt, measured[p.id]!.html)));
   }
-  items.push(...checkRoleConsistency(Object.fromEntries(Object.entries(measured).map(([id, x]) => [id, x.m]))));
+  items.push(...checkRoleConsistency(Object.fromEntries(Object.entries(measured).map(([id, x]) => [id, x.m])), design));
   const plan = b.draft?.pagePlan;
-  items.push(...checkPageRepeats(design, mode));
+  items.push(...checkPageRepeats(design, mode), ...checkCoverItems(design, s.brief?.items ?? [], mode));
   items.push(...checkMustInclude(design, s.brief?.mustInclude ?? [], plan && { pages: plan, items: s.brief?.items ?? [] }));
   for (const t of b.roundTrip) {
     if (t.percent > PIXEL_DIFF_MAX_PERCENT) {

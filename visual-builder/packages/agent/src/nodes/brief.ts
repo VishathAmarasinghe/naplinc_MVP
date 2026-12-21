@@ -28,10 +28,11 @@ export async function briefNode(rt: Runtime, s: GraphState, ctx: NodeCtx = {}): 
     { runId: s.runId, projectId: s.projectId, node: 'brief', promptVersion: prompt.version, budget: ctx.budget },
     { schema: BriefLlmSchema, schemaName: 'brief', system, user },
   );
-  const pages = s.input.format === 'carousel'
-    ? Math.min(MAX_PAGES, Math.max(MIN_CAROUSEL_PAGES, s.input.pages ?? data.pages ?? DEFAULT_CAROUSEL_PAGES))
-    : undefined;
   const items = data.items?.map((x) => x.trim()).filter(Boolean) ?? [];
+  // One page per item plus a cover and a closing page, unless the user chose the number (vb4 P7.1).
+  const pages = s.input.format === 'carousel'
+    ? Math.min(MAX_PAGES, Math.max(MIN_CAROUSEL_PAGES, s.input.pages ?? (items.length > 1 ? items.length + 2 : data.pages) ?? DEFAULT_CAROUSEL_PAGES))
+    : undefined;
   const brief: Brief = BriefSchema.parse({
     platform: platform.slug, audience: data.audience, contentShape: data.contentShape, items: items.length ? items : null,
     coreMessage: data.coreMessage, angle: data.angle, hookOptions: data.hookOptions, tone: data.tone, format: s.input.format,

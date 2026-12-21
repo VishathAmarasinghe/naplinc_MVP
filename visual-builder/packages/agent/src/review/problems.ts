@@ -32,7 +32,7 @@ export function pageProblems(rt: Runtime, design: Design, pageId: string, m: Pag
 }
 
 /** Role consistency on an edit is a warning: the user may have asked for that one part only. */
-export const roleWarnings = (ms: Record<string, PageMeasurement>): CheckItem[] => checkRoleConsistency(ms).map((i) => ({ ...i, severity: 'warning' as const }));
+export const roleWarnings = (ms: Record<string, PageMeasurement>, design: Design): CheckItem[] => checkRoleConsistency(ms, design).map((i) => ({ ...i, severity: 'warning' as const }));
 
 /** A fresh measure of the design: every problem on these pages (all pages when omitted), in page order. */
 export async function measuredProblems(rt: Runtime, projectId: string, design: Design, pageIds?: string[]): Promise<CheckItem[]> {
@@ -40,7 +40,7 @@ export async function measuredProblems(rt: Runtime, projectId: string, design: D
   if (!ids.length) return [];
   const [measured, opts] = await Promise.all([measureDesign(rt, projectId, design, ids), editCheckOpts(rt, projectId)]);
   const ms = Object.fromEntries(ids.map((id) => [id, measured[id]!.m]));
-  const role = [...roleWarnings(ms), ...checkPageRepeats(design, 'edit')];
+  const role = [...roleWarnings(ms, design), ...checkPageRepeats(design, 'edit')];
   return ids.flatMap((id) => [...pageProblems(rt, design, id, ms[id]!, opts), ...role.filter((i) => i.pageId === id)]);
 }
 
@@ -74,6 +74,7 @@ const KIND_WORDS: Partial<Record<CheckItem['check'], RegExp>> = {
   typeScale: /\btype scale\b/i,
   roleConsistency: /\binconsistent\b|\b(different|same|uneven|mismatch\w*) (font |text |type )?(sizes?|weights?)\b/i,
   lineThrough: /\bline\b[^.?!]*\b(through|across|over|behind|cross\w*|touch\w*)\b/i,
+  coverItems: /\bgives? (it|everything|the answers?) away\b|\bcover\b.*\b(list|items|every)/i,
   pageRepeat: /\brepeat|\bsame (page|text|list|content)\b|\bduplicat/i,
   emptyRows: /\bempty (rows?|steps?|items?)\b|\bmissing text\b|\bno text\b/i,
   typeRatio: /\bheadline\b.*\btoo small\b/i,

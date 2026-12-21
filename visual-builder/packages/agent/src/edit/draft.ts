@@ -62,7 +62,7 @@ export class Draft {
   async newRoleProblems(before: Design, ops: Operation[]): Promise<CheckItem[]> {
     if (!ops.some(canResizeText)) return [];
     const inconsistent = async (d: Design) =>
-      roleWarnings(Object.fromEntries(Object.entries(await measureDesign(this.rt, this.projectId, d)).map(([id, x]) => [id, x.m])));
+      roleWarnings(Object.fromEntries(Object.entries(await measureDesign(this.rt, this.projectId, d)).map(([id, x]) => [id, x.m])), d);
     const now = await inconsistent(this._design);
     if (!now.length) return [];
     const had = new Set((await inconsistent(before)).map(checkId));

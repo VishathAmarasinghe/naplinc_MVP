@@ -243,3 +243,18 @@ What the notes say:
 - **What worked:** the headlines, R12 (4.0, all postable), R1 and R9 (3.7).
 
 **P3 verdict:** better than P2 on every quality measure; the best postable share so far; average quality still below P1 and well below the target.
+
+## P7: carousel and platform (built 2026-12-21, before P4, not measured)
+
+Causes found in the saved carousels (v4-p2, v4-p3, recheck):
+- Inner pages could not grow: the role check compared their text sizes with the cover's (29 errors such as "44px; other body texts are 34px").
+- The covers that list every item were mostly drawn by the smart-block fallback, which needs items to show.
+- design.md told every page, the cover included, to show every item; the fix and self-critique calls had no carousel rules.
+
+Built:
+- `prompts/carousel.md`, in every carousel call; design_page v4, design v10, concepts v7 (no item on the cover, a page per item, a closing page only when there is room), brief v+1 (pages = items + 2 unless the user chose).
+- Check `coverItems`: two or more items on the cover is an error. On 21 saved carousel covers it flags 8, all of them covers that list the items.
+- Role sizes compared among content pages only. A second fix round instead of the block fallback. "Swipe →" written by code; no drawn page numbers (a change from the plan, which wanted "2/6" on each page: drawn numbers caused gap errors, and the platforms show the count).
+- Platforms: smallest body text (LinkedIn 28, Instagram 34), items a page (7, 4), word budget an error on Instagram.
+
+**To measure:** R10, R11 and R2.

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  checkEmptyRows, checkFill, checkGroupOverlap, checkHollowPanels, contentBands, checkLargestGap, checkMustInclude, checkPageRepeats, checkRepeatedLabel, checkRestatesHeadline, checkRoleConsistency, checkTypeRatio, checkWordBudget,
+  checkBodySize, checkCoverItems, checkEmptyRows, checkFill, checkGroupOverlap, checkHollowPanels, contentBands, checkLargestGap, checkMustInclude, checkPageRepeats, checkRepeatedLabel, checkRestatesHeadline, checkRoleConsistency, checkTypeRatio, checkWordBudget,
   designWords, runCompositionChecks, topLevelGroups,
 } from './composition.ts';
 import type { Design } from '@vb/schema';
@@ -368,6 +368,36 @@ describe('repeated carousel pages', () => {
     expect(checkPageRepeats(carousel([steps, [steps[0]!], [steps[1]!]]), 'generation')).toEqual([]);
     expect(checkPageRepeats(carousel([['Step 1', 'Step 2'], ['Step 1', 'Step 2']]), 'generation')).toEqual([]);
     expect(checkPageRepeats(carousel([steps, steps], 'label'), 'generation')).toEqual([]);
+  });
+});
+
+describe('carousel covers and content pages (vb4 P7)', () => {
+  const items = ['Neck: drop your ear toward your shoulder, hold for 15 seconds on each side.', 'Shoulders: roll them back slowly 10 times, then forward 10 times.', 'Back: sit tall, cross your arms and twist slowly to each side.'];
+  test('a cover that gives two items away is an error; names of the items, or one item, are a teaser', () => {
+    expect(checkCoverItems(carousel([['Four stretches', ...items], [items[0]!]]), items, 'generation')).toEqual([expect.objectContaining({ check: 'coverItems', severity: 'error', pageId: 'p1' })]);
+    expect(checkCoverItems(carousel([['Four stretches', ...items]]), items, 'edit')[0]!.severity).toBe('warning');
+    expect(checkCoverItems(carousel([['Four stretches', 'Neck', 'Shoulders', 'Back'], items]), items, 'generation')).toEqual([]);
+    expect(checkCoverItems(carousel([['Four stretches', items[0]!], items]), items, 'generation')).toEqual([]);
+    const single = carousel([['Four stretches', ...items]]);
+    expect(checkCoverItems({ ...single, format: { ...single.format, kind: 'single' } }, items, 'generation')).toEqual([]);
+  });
+
+  test('content pages keep one size per role among themselves; the cover and the closing page have their own', () => {
+    const base = carousel([['a'], ['b'], ['c'], ['d']]);
+    const d = { ...base, pages: base.pages.map((p, i) => ({ ...p, role: (['cover', 'content', 'content', 'closing'] as const)[i]! })) };
+    const at = (pageId: string, px: number) => page([node(`${pageId}b`, { role: 'body', fontSizePx: px })], { pageId });
+    expect(checkRoleConsistency({ p1: at('p1', 34), p2: at('p2', 44), p3: at('p3', 44), p4: at('p4', 72) }, d)).toEqual([]);
+    expect(checkRoleConsistency({ p1: at('p1', 34), p2: at('p2', 44), p3: at('p3', 34), p4: at('p4', 72) }, d)).toEqual([expect.objectContaining({ check: 'roleConsistency', pageId: 'p3' })]);
+  });
+
+  test('platform rules: over the word budget is an error when strict; body text under the platform minimum is an error', () => {
+    const d = carousel([['one two three four five six']]);
+    expect(checkWordBudget(d, 'p1', 5, true).map((i) => i.severity)).toEqual(['error']);
+    const m = page([node('b', { role: 'body', fontSizePx: 28 }), node('l', { role: 'label', fontSizePx: 22 }), node('ok', { role: 'body', fontSizePx: 34 })]);
+    expect(checkBodySize(m, 34)).toEqual([expect.objectContaining({ check: 'textSize', severity: 'error', nodeId: 'b' })]);
+    const run = (mode: 'generation' | 'edit') => runCompositionChecks(d, 'p1', m, { mode, maxWords: 5, strictWords: true, minBody: 34 }).filter((i) => ['textSize', 'wordBudget'].includes(i.check)).map((i) => [i.check, i.severity]);
+    expect(run('generation')).toEqual([['wordBudget', 'error'], ['textSize', 'error']]);
+    expect(run('edit')).toEqual([['wordBudget', 'warning']]);
   });
 });
 

@@ -26,7 +26,7 @@ const kindOf = (m: BaseMessage[]): Kind | null => {
   if (t.includes('## This task: fix a page you designed')) return 'fix';
   if (t.includes('## This task: give the concept as a smart block')) return 'fallback';
   if (t.includes('Mode: generation')) return 'review';
-  if (t.includes('Design this single post')) return 'design';
+  if (t.includes('Design this single post') || t.includes('Design the cover only')) return 'design';
   return null;
 };
 
@@ -35,7 +35,7 @@ const keep = { critique: ['Nothing a designer would change.'], verdict: 'keep', 
 const revised = (html: string) => ({ critique: ['The headline should carry the page.'], verdict: 'revise', pages: designLlm({ pages: [{ ...designLlm().pages[0]!, html }] }).pages, usedFactIds: ['f1'] });
 
 /** Each kind of call answers from its own list, in order; an empty list throws (a model that is down). */
-async function run(script: Partial<Record<Kind, (FakeResponse | Error)[]>>, budget = new RunBudget(1), brief = sampleBrief(), measurer = fakeMeasurer()) {
+async function run(script: Partial<Record<Kind, (FakeResponse | Error)[]>>, budget = new RunBudget(1), brief = sampleBrief(), measurer = fakeMeasurer(), format: 'single' | 'carousel' = 'single') {
   const lists = { design: [designLlm()], revise: [keep], fix: [], fallback: [], review: [], ...script } as Record<Kind, (FakeResponse | Error)[]>;
   const calls: Kind[] = [];
   const seen: Partial<Record<Kind, BaseMessage[]>> = {};
@@ -50,7 +50,7 @@ async function run(script: Partial<Record<Kind, (FakeResponse | Error)[]>>, budg
     },
   });
   const events: RunEvent[] = [];
-  const s = baseState(env.projectId, { brief, facts: sampleFacts(), concepts: [sampleConcept()] });
+  const s = baseState(env.projectId, { ...(format === 'carousel' ? { input: { kind: 'idea' as const, text: 'x', format } } : {}), brief, facts: sampleFacts(), concepts: [sampleConcept()] });
   const out = await runBranch(env.rt, s, 'c1', (e) => events.push(e), budget);
   return { env, b: out.branches!['c1']!, costs: out.costs ?? [], events, calls, seen };
 }
@@ -92,6 +92,15 @@ test('the self-critique takes the place of fix round 1: then one failed fix roun
     expect(calls).toEqual(['design', 'revise', 'review', 'fix', 'review', 'fallback', 'review']);
     expect(b).toMatchObject({ status: 'fallback', rounds: 1, fellBack: true });
     expect(b.design!.pages[0]!.root).toMatchObject({ children: expect.arrayContaining([expect.objectContaining({ type: 'block', block: 'numberedList' })]) });
+  } finally { await env.cleanup(); }
+});
+
+test('a carousel gets a second fix round instead of the smart-block fallback, then ends on its best round (vb4 P7.1)', async () => {
+  const { env, b, calls } = await run({ review: [fail, fail, fail], fix: [fixed(), fixed()], fallback: [block()] }, undefined, undefined, undefined, 'carousel');
+  try {
+    expect(calls).toEqual(['design', 'revise', 'review', 'fix', 'review', 'fix', 'review']);
+    expect(b).toMatchObject({ status: 'needs_fix', rounds: 2 });
+    expect(b.design!.pages[0]!.root).not.toMatchObject({ children: expect.arrayContaining([expect.objectContaining({ type: 'block' })]) });
   } finally { await env.cleanup(); }
 });
 

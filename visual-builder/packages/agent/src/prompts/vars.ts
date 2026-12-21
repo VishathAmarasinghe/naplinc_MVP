@@ -18,7 +18,7 @@ export function platformFor(rt: Runtime, slug: string | undefined): Platform & {
 /** `{{platform}}` and `{{platformNotes}}`. */
 export function platformVars(rt: Runtime, slug: string | undefined): { platform: string; platformNotes: string } {
   const p = platformFor(rt, slug);
-  return { platform: p.name, platformNotes: p.designNotes };
+  return { platform: p.name, platformNotes: `${p.designNotes} Body text is at least ${p.minBody}px here. Aim for at most ${p.maxItemsPerPage} items a page; ${p.strictWords ? `more than ${p.maxWords} words on a page is an error` : `at most ${p.maxWords} words a page`}.` };
 }
 
 const ONE_WORD = BLOCK_NAMES.filter((n) => !/[A-Z]/.test(n));

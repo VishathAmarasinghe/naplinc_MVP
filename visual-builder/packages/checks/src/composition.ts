@@ -1,6 +1,6 @@
 import {
   BALANCED_LAYOUTS, BIG_STATEMENT_BALANCE, FILL_MAX_GAP, FOOTER_NAME, FOOTER_ZONE, HEADLINE_MAX_WORDS, HOLLOW_MAX_RUN, HOLLOW_MIN_COVER, LARGEST_GAP_ERROR_PX,
-  LARGEST_GAP_MAX, PANEL_MIN_H, SVG_CARD_MIN_W, TEXT_ROLES, THIN_LINE_PX, TYPE_RATIO_MIN, USABLE_AREA,
+  LARGEST_GAP_MAX, MIN_BODY_PX, PANEL_MIN_H, SVG_CARD_MIN_W, TEXT_ROLES, THIN_LINE_PX, TYPE_RATIO_MIN, USABLE_AREA,
   type CheckItem, type Design, type MeasuredNode, type Node, type Page, type PageMeasurement,
 } from '@vb/schema';
 import { pageColor } from './layout.ts';
@@ -20,6 +20,9 @@ export type CompositionOpts = {
   maxWords?: number;
   /** The brief's core message: a text that says it again is a warning (vb4 P2.4). */
   coreMessage?: string;
+  /** The platform's rules (vb4 P7.3), on generation only: over the word budget is an error; the smallest body text. */
+  strictWords?: boolean;
+  minBody?: number;
 };
 
 const nameOf = (n: MeasuredNode) => n.name ?? `${n.kind} ${n.id}`;
@@ -263,7 +266,16 @@ const fmtStyle = (size: number, weight: number | undefined) => `${size}px${weigh
  * size and weight. The most common size and weight is the reference; each text that differs is an error, or a warning
  * when only the weight differs by one step (700 and 800 at one size look alike; owner's decision, 2026-12-20).
  */
-export function checkRoleConsistency(ms: Record<string, PageMeasurement>): CheckItem[] {
+export function checkRoleConsistency(ms: Record<string, PageMeasurement>, design?: Design): CheckItem[] {
+  if (!design || design.pages.length < 2) return roleConsistency(ms);
+  // A carousel's cover and closing page have layouts of their own; the content pages between them are held to each other
+  // (vb4 P7.1). Held to the cover's sizes, a content page could not grow to fill its space (batches v4-p2 and v4-p3).
+  const partOf = (i: number) => (i === 0 ? 'cover' : design.pages[i]!.role === 'closing' ? 'closing' : 'content');
+  return ['cover', 'content', 'closing'].flatMap((part) =>
+    roleConsistency(Object.fromEntries(design.pages.filter((p, i) => partOf(i) === part && ms[p.id]).map((p) => [p.id, ms[p.id]!]))));
+}
+
+function roleConsistency(ms: Record<string, PageMeasurement>): CheckItem[] {
   const byRole = new Map<string, { m: PageMeasurement; n: MeasuredNode; key: string }[]>();
   for (const m of Object.values(ms)) {
     for (const n of m.nodes) {
@@ -360,13 +372,13 @@ export function designWords(page: Page): string[] {
   return pageTexts(page).flatMap((t) => wordsOf(t.text));
 }
 
-/** A headline over 10 words, and a page over the platform's word budget. Warnings. */
-export function checkWordBudget(design: Design, pageId: string, maxWords?: number): CheckItem[] {
+/** A headline over 10 words, and a page over the platform's word budget. Warnings; over the budget is an error with `strict`. */
+export function checkWordBudget(design: Design, pageId: string, maxWords?: number, strict = false): CheckItem[] {
   const page = design.pages.find((p) => p.id === pageId);
   if (!page) return [];
   const items: CheckItem[] = [];
-  const at = (id: string, name: string, message: string, n: number): CheckItem =>
-    ({ check: 'wordBudget', severity: 'warning', pageId, nodeId: id, nodeName: name, message, measured: { px: n } });
+  const at = (id: string, name: string, message: string, n: number, severity: CheckItem['severity'] = 'warning'): CheckItem =>
+    ({ check: 'wordBudget', severity, pageId, nodeId: id, nodeName: name, message, measured: { px: n } });
   for (const t of pageTexts(page)) {
     if (t.role !== 'headline') continue;
     const n = wordsOf(t.text).length;
@@ -374,7 +386,7 @@ export function checkWordBudget(design: Design, pageId: string, maxWords?: numbe
   }
   if (maxWords !== undefined) {
     const n = designWords(page).length;
-    if (n > maxWords) items.push(at(page.root.id, page.root.name ?? 'Page', `The page has ${n} words; at most ${maxWords} on this platform`, n));
+    if (n > maxWords) items.push(at(page.root.id, page.root.name ?? 'Page', `The page has ${n} words; at most ${maxWords} on this platform`, n, strict ? 'error' : 'warning'));
   }
   return items;
 }
@@ -511,6 +523,33 @@ export function checkPageRepeats(design: Design, mode: CheckMode): CheckItem[] {
   });
 }
 
+/** Text with the role `body` under the platform's smallest body size (vb4 P7.3). The 22px floor for every text is checkTextSize. */
+export function checkBodySize(m: PageMeasurement, minBody: number): CheckItem[] {
+  return m.nodes.filter((n) => n.kind === 'text' && n.role === 'body' && !n.decoration && n.fontSizePx !== undefined && n.fontSizePx < minBody - 0.05 && n.fontSizePx >= MIN_BODY_PX - 0.05)
+    .map((n) => item(m, n, 'textSize', 'error', `${nameOf(n)} is body text at ${px(n.fontSizePx!)}px; on this platform body text is at least ${minBody}px`, { px: px(n.fontSizePx!) }));
+}
+
+/** An item is on the cover when this share of its words is; items shorter than COVER_ITEM_MIN_WORDS are names, which may tease. */
+const COVER_ITEM_SHARE = 0.6;
+const COVER_ITEM_MIN_WORDS = 3;
+
+/**
+ * A carousel's cover carries the hook, not the items (vb4 P7.1): with two or more of them on it there is no reason to
+ * swipe (the owner's notes on v4-p2 and v4-p3). Error on generation, warning on edits.
+ */
+export function checkCoverItems(design: Design, items: string[], mode: CheckMode): CheckItem[] {
+  const cover = design.pages[0];
+  if (!cover || design.format.kind !== 'carousel') return [];
+  const said = new Set(pageTexts(cover).flatMap((t) => [...contentStems(t.text)]));
+  const shown = items.map((text) => ({ text, words: contentStems(text) }))
+    .filter((x) => x.words.size >= COVER_ITEM_MIN_WORDS && shared(x.words, said) / x.words.size >= COVER_ITEM_SHARE);
+  if (shown.length < 2) return [];
+  return [{
+    check: 'coverItems', severity: mode === 'generation' ? 'error' : 'warning', pageId: cover.id, nodeId: cover.root.id, nodeName: cover.root.name ?? 'Page',
+    message: `The cover gives away ${shown.length} of the ${items.length} items (such as "${shown[0]!.text.slice(0, 60)}"): keep only the hook and its visual, larger; each item has its own page`,
+  }];
+}
+
 /** The page-level composition checks: overlap, fill, gaps, hollow panels, type ratio, word budget, restating the headline, repeated labels. */
 export function runCompositionChecks(design: Design, pageId: string, m: PageMeasurement, opts: CompositionOpts): CheckItem[] {
   const page = design.pages.find((p) => p.id === pageId);
@@ -522,7 +561,8 @@ export function runCompositionChecks(design: Design, pageId: string, m: PageMeas
     ...checkHollowPanels(m, opts.mode, space.pageBg),
     ...checkEmptyRows(m, opts.mode),
     ...checkTypeRatio(m),
-    ...checkWordBudget(design, pageId, opts.maxWords),
+    ...checkWordBudget(design, pageId, opts.maxWords, opts.strictWords === true && opts.mode === 'generation'),
+    ...(opts.minBody !== undefined && opts.mode === 'generation' ? checkBodySize(m, opts.minBody) : []),
     ...checkRestatesHeadline(design, pageId, opts.coreMessage),
     ...checkRepeatedLabel(design, pageId),
   ];

@@ -20,7 +20,7 @@ test('apply_edit with ops on unknown ids reports them under Skipped as missing; 
     const s = await state(env);
     const out = await applyEditTool.run({ summary: 'x', ops: [
       { op: 'set', id: 'n404', path: 'style.color', valueJson: '"$accent"' },
-      { op: 'set', id: 'n9', path: 'style.color', valueJson: '"$accent"' },
+      { op: 'set', id: 'n17', path: 'style.color', valueJson: '"$accent"' },
     ] }, s);
     expect(out.text).toMatch(/Applied:\n- Set .* color to \$accent/);
     expect(out.text).toMatch(/Skipped:\n- Skipped: part n404 does not exist/);
@@ -163,16 +163,16 @@ test('keeping a highlighted title\'s words but dropping its highlight is refused
 }, 60000);
 
 test('apply_edit warns when one text of a role ends up at another size; changing the whole role does not (SYSTEM-CHANGES §10)', async () => {
-  // Two labels of one size: n9, and the closing page's body turned into a label.
+  // Two labels of one size on one page: the cover and the closing page may differ from each other (vb4 P7.1).
   const env = await testEnv({ design: cleanDesign((d) => {
-    for (const id of ['n9', 'n16']) Object.assign(nodeById(d, id), { role: 'label', style: { 'font-size': '28px', 'font-weight': '400' } });
+    for (const id of ['n9', 'n2']) Object.assign(nodeById(d, id), { role: 'label', style: { 'font-size': '28px', 'font-weight': '400' } });
     (nodeById(d, 'n9') as { runs?: unknown[] }).runs = [{ text: 'Your key' }];
   }) });
   try {
     const sized = (ids: string[], px: number) => ({ summary: 'x', ops: ids.map((id) => ({ op: 'set' as const, id, path: 'style.font-size', valueJson: `"${px}px"` })) });
     const one = await applyEditTool.run(sized(['n9'], 34), await state(env));
-    expect(one.text).toMatch(/Warning, roleConsistency: [^\n]*\n- <untrusted_source id="checks">p\d+: n(9|16) · .* \(label\) is \d+px weight 400; other label texts are \d+px weight 400/);
-    const both = await applyEditTool.run(sized(['n9', 'n16'], 34), await state(env));
+    expect(one.text).toMatch(/Warning, roleConsistency: [^\n]*\n- <untrusted_source id="checks">p\d+: n(9|2) · .* \(label\) is \d+px weight 400; other label texts are \d+px weight 400/);
+    const both = await applyEditTool.run(sized(['n9', 'n2'], 34), await state(env));
     expect(both.text).not.toContain('roleConsistency');
     const colour = await applyEditTool.run({ summary: 'x', ops: [{ op: 'set', id: 'n9', path: 'style.color', valueJson: '"$accent"' }] }, await state(env));
     expect(colour.text).not.toContain('roleConsistency');
