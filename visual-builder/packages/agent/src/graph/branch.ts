@@ -1,6 +1,6 @@
 import { Annotation, END, START, StateGraph } from '@langchain/langgraph';
 import { renderPage } from '@vb/renderer';
-import { MAX_FIX_ROUNDS, type CheckItem, type CostEntry, type RunEvent } from '@vb/schema';
+import { MAX_FIX_ROUNDS, type CheckItem, type RunEvent } from '@vb/schema';
 import { BudgetExceededError, type RunBudget } from '../models/budget.ts';
 import type { ImagePart } from '../models/messages.ts';
 import { checkNodeV1 } from '../nodes/check.ts';
@@ -19,7 +19,6 @@ import type { BranchReview, BranchRevise, BranchSnapshot, BranchState, BranchSta
 
 const BranchAnnotation = Annotation.Root({
   b: Annotation<BranchState>({ reducer: (a, u) => ({ ...a, ...u }) }),
-  costs: Annotation<CostEntry[]>({ reducer: (a, u) => a.concat(u), default: () => [] }),
   /** Screenshots from the last review, handed to the fix step (not part of the saved branch). */
   images: Annotation<ImagePart[]>({ reducer: (_a, u) => u, default: () => [] }),
   /** Set by convert when a revised page could not be converted and the original was put back: go on to the review. */
@@ -38,7 +37,6 @@ export function branchSummary(b: BranchState): Record<string, unknown> {
   };
 }
 
-const sum = (costs: CostEntry[]) => Math.round(costs.reduce((t, c) => t + c.usd, 0) * 1e6) / 1e6;
 const errorsOf = (s: Pick<BranchSnapshot, 'report'>) => s.report.items.filter((i) => i.severity === 'error').length;
 /** "concept 2" for c2, for the chat's step labels. */
 const conceptName = (id: string) => `concept ${id.replace(/^c/, '')}`;
@@ -123,7 +121,7 @@ async function saveRound(rt: Runtime, s: GraphState, b: BranchState, review: Bra
 }
 
 /** One visual review of the branch's current round. Null when the review could not run (the checks then decide). */
-async function reviewRound(rt: Runtime, s: GraphState, b: BranchState, budget: RunBudget): Promise<{ review: BranchReview | null; images: ImagePart[]; costs: CostEntry[]; capped: boolean }> {
+async function reviewRound(rt: Runtime, s: GraphState, b: BranchState, budget: RunBudget): Promise<{ review: BranchReview | null; images: ImagePart[]; capped: boolean }> {
   const report = b.reports.at(-1)!;
   const pageIds = pagesToReview(b);
   try {
@@ -135,9 +133,9 @@ async function reviewRound(rt: Runtime, s: GraphState, b: BranchState, budget: R
         ...(b.concept.direction ? { boldMove: b.concept.direction.boldMove } : {}), headline: b.concept.headline,
       },
     });
-    return { review: { passed: r.passed, scores: r.scores, findings: r.findings, summary: r.summary }, images: r.images, capped: false, costs: [r.cost] };
+    return { review: { passed: r.passed, scores: r.scores, findings: r.findings, summary: r.summary }, images: r.images, capped: false };
   } catch (err) {
-    return { review: null, images: [], costs: [], capped: err instanceof BudgetExceededError };
+    return { review: null, images: [], capped: err instanceof BudgetExceededError };
   }
 }
 
@@ -147,20 +145,22 @@ async function reviewRound(rt: Runtime, s: GraphState, b: BranchState, budget: R
  * design → convert → check → revise (the designer's look at its own render, once; a revised page goes through convert →
  * check and is kept only with no more errors) → visual_review; a failed review goes to fix (MAX_FIX_ROUNDS, one fewer
  * after the self-critique), then the smart-block fallback, then needs_fix. The cost cap, a fix that cannot be converted, or a model failure stop the loop on the best
- * round so far. It has no checkpointer: the parent's branch node is the unit that is saved.
+ * round so far. It has no checkpointer: the parent's branch node is the unit that is saved. What its calls cost is on
+ * `budget`, not in its result.
  */
 export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunBudget) {
-  type StepOut = { b: Partial<BranchState> & BranchState; costs?: CostEntry[]; images?: ImagePart[] };
-  const step = (st: { b: BranchState }, node: string, label: string, branch: string, fn: () => Promise<StepOut>) => async (): Promise<StepOut> => {
+  type StepOut = { b: Partial<BranchState> & BranchState; images?: ImagePart[] };
+  const step = (st: { b: BranchState }, node: string, label: string, branch: string, fn: (budget: RunBudget) => Promise<StepOut>) => async (): Promise<StepOut> => {
     emit({ type: 'step_started', node, branch, label });
     const t0 = Date.now();
+    const paid = budget.scope();
     const [name, type] = stepName(node);
     const out = await observe(name, type, () => ({ input: branchSummary(st.b) }), async (o) => {
-      const r = await fn();
+      const r = await fn(paid);
       o.update(() => ({ output: branchSummary(r.b) }));
       return r;
     });
-    emit({ type: 'step_done', node, branch, label, ms: Date.now() - t0, usd: sum(out.costs ?? []) });
+    emit({ type: 'step_done', node, branch, label, ms: Date.now() - t0, usd: paid.spentUsd });
     return out;
   };
   /**
@@ -179,9 +179,9 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
    */
   const carousel = s.input.format === 'carousel';
   return new StateGraph(BranchAnnotation)
-    .addNode('design', async (st) => step(st, 'design', 'Designing', st.b.conceptId, async () => {
+    .addNode('design', async (st) => step(st, 'design', 'Designing', st.b.conceptId, async (budget) => {
       const r = await designNode(rt, s, st.b, { budget });
-      return { b: { ...st.b, draft: r.draft, attempt: 0, revise: { state: 'pending' } }, costs: r.costs };
+      return { b: { ...st.b, draft: r.draft, attempt: 0, revise: { state: 'pending' } } };
     })())
     .addNode('convert', async (st) => step(st, 'convert', 'Converting', st.b.conceptId, async () => {
       const out = await convertNode(rt, s, st.b);
@@ -211,7 +211,7 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
       const tied = b.best && errorsOf(snap) === errorsOf(b.best) ? b.best : undefined;
       return { b: { ...b, best, earlierBest: tied } };
     })())
-    .addNode('revise', async (st) => step(st, 'revise', `Looking again at ${conceptName(st.b.conceptId)}`, st.b.conceptId, async () => {
+    .addNode('revise', async (st) => step(st, 'revise', `Looking again at ${conceptName(st.b.conceptId)}`, st.b.conceptId, async (budget) => {
       const report = st.b.reports.at(-1)!;
       const errorsBefore = errorsOf({ report });
       try {
@@ -220,9 +220,9 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
         if (r.verdict === 'keep') {
           const revise: BranchRevise = { state: 'done', verdict: 'keep', critique: r.critique, kept: false, errorsBefore };
           await saveRevise(rt, s, st.b, revise);
-          return { b: { ...st.b, revise }, costs: r.costs };
+          return { b: { ...st.b, revise } };
         }
-        return { b: { ...st.b, draft: r.draft, attempt: (st.b.attempt ?? 0) + 1, revise: { state: 'checking', verdict: 'revise', critique: r.critique, errorsBefore } }, costs: r.costs };
+        return { b: { ...st.b, draft: r.draft, attempt: (st.b.attempt ?? 0) + 1, revise: { state: 'checking', verdict: 'revise', critique: r.critique, errorsBefore } } };
       } catch (err) {
         const reason = err instanceof Error ? err.message : String(err);
         const revise: BranchRevise = { state: 'done', verdict: 'failed', reason, errorsBefore };
@@ -231,7 +231,7 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
         return { b: { ...st.b, revise } };
       }
     })())
-    .addNode('visual_review', async (st) => step(st, 'visual_review', `Reviewing ${conceptName(st.b.conceptId)}`, st.b.conceptId, async () => {
+    .addNode('visual_review', async (st) => step(st, 'visual_review', `Reviewing ${conceptName(st.b.conceptId)}`, st.b.conceptId, async (budget) => {
       const r = await reviewRound(rt, s, st.b, budget);
       const round = st.b.attempt ?? 0;
       emit({ type: 'review_done', branch: st.b.conceptId, round, passed: r.review ? r.review.passed : st.b.reports.at(-1)!.passed, ...(r.review ? { scores: { ...r.review.scores } } : {}) });
@@ -246,15 +246,15 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
       }
       let b: BranchState = { ...st.b, review: r.review, ...(best ? { best } : {}) };
       await saveRound(rt, s, b, r.review, r.images);
-      if (r.capped) return { b: stop(b, COST_CAP_NOTE), costs: r.costs };
+      if (r.capped) return { b: stop(b, COST_CAP_NOTE) };
       if (passed) b = { ...b, status: readyStatus(b) };
       else if (b.fellBack || (carousel && b.rounds >= fixRounds(b, carousel))) b = stop(b);
-      return { b, costs: r.costs, images: r.images };
+      return { b, images: r.images };
     })())
     .addNode('fix', async (st) => {
       const round = st.b.rounds + 1;
       emit({ type: 'fix_started', branch: st.b.conceptId, round });
-      return step(st, 'fix', `Fixing ${conceptName(st.b.conceptId)}, round ${round}`, st.b.conceptId, async () => {
+      return step(st, 'fix', `Fixing ${conceptName(st.b.conceptId)}, round ${round}`, st.b.conceptId, async (budget) => {
         const reviewed = st.images.map((i) => i.caption);
         const pageIds = pagesToFix(st.b, reviewed.length ? reviewed : pagesToReview(st.b));
         const report = st.b.reports.at(-1)!;
@@ -265,7 +265,7 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
             findings: (st.b.review?.findings ?? []).filter((f) => pageIds.includes(f.pageId)),
             images: st.images.filter((i) => pageIds.includes(i.caption)),
           }, { budget });
-          return { b: { ...st.b, draft: r.draft, rounds: round, attempt: (st.b.attempt ?? 0) + 1 }, costs: r.costs };
+          return { b: { ...st.b, draft: r.draft, rounds: round, attempt: (st.b.attempt ?? 0) + 1 } };
         } catch (err) {
           return { b: stop(st.b, err instanceof BudgetExceededError ? COST_CAP_NOTE : `fix round ${round} failed: ${err instanceof Error ? err.message : String(err)}`) };
         }
@@ -273,11 +273,11 @@ export function branchGraph(rt: Runtime, s: GraphState, emit: Emit, budget: RunB
     })
     .addNode('fallback', async (st) => {
       emit({ type: 'fix_started', branch: st.b.conceptId, round: st.b.rounds + 1, fallback: true });
-      return step(st, 'fallback', `Redrawing ${conceptName(st.b.conceptId)} as a smart block`, st.b.conceptId, async () => {
+      return step(st, 'fallback', `Redrawing ${conceptName(st.b.conceptId)} as a smart block`, st.b.conceptId, async (budget) => {
         const pageIds = pagesToFix(st.b, st.images.map((i) => i.caption));
         try {
           const r = await fallbackNode(rt, s, st.b, { pageIds }, { budget });
-          return { b: { ...st.b, draft: r.draft, fellBack: true, attempt: (st.b.attempt ?? 0) + 1 }, costs: r.costs };
+          return { b: { ...st.b, draft: r.draft, fellBack: true, attempt: (st.b.attempt ?? 0) + 1 } };
         } catch (err) {
           return { b: stop(st.b, err instanceof BudgetExceededError ? COST_CAP_NOTE : `fallback failed: ${err instanceof Error ? err.message : String(err)}`) };
         }
@@ -315,11 +315,13 @@ export async function runBranch(rt: Runtime, s: GraphState, conceptId: string, e
   });
 }
 
-async function designConcept(rt: Runtime, s: GraphState, conceptId: string, emit: Emit, budget: RunBudget): Promise<Partial<GraphState>> {
+async function designConcept(rt: Runtime, s: GraphState, conceptId: string, emit: Emit, runBudget: RunBudget): Promise<Partial<GraphState>> {
+  // What this branch paid for, whatever becomes of it: a call whose answer could not be used still counts.
+  const budget = runBudget.scope();
+  const costs = budget.entries;
   const concept = s.concepts.find((c) => c.id === conceptId)!;
   const start: BranchState = { conceptId, concept, lost: [], reports: [], rounds: 0, status: 'running', roundTrip: [] };
   let b: BranchState;
-  let costs: CostEntry[] = [];
   // An image concept gets its picture first (vb4 P3.3); the other branches' designs run meanwhile.
   if (concept.direction?.material === 'image') {
     if (pictureConcepts(rt, s).includes(conceptId)) {
@@ -332,14 +334,12 @@ async function designConcept(rt: Runtime, s: GraphState, conceptId: string, emit
         return r;
       });
       start.picture = made.picture;
-      costs = made.costs;
-      emit({ type: 'step_done', ...at, label: made.picture.assetId ? `Made a picture for ${conceptName(conceptId)}` : `No picture for ${conceptName(conceptId)}: designing without one`, ms: Date.now() - t0, usd: sum(costs) });
+      emit({ type: 'step_done', ...at, label: made.picture.assetId ? `Made a picture for ${conceptName(conceptId)}` : `No picture for ${conceptName(conceptId)}: designing without one`, ms: Date.now() - t0, usd: budget.spentUsd });
     } else start.picture = { reason: 'this run makes no more pictures' };
   }
   try {
     const out = await branchGraph(rt, s, emit, budget).invoke({ b: start }, { recursionLimit: 64 });
     b = out.b;
-    costs = [...costs, ...out.costs];
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     b = { ...start, status: 'failed', reason: message };

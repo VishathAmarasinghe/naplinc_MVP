@@ -6,6 +6,7 @@ import { fakeMeasurer } from '../../test/fakeMeasurer.ts';
 import { briefLlm, conceptsLlm, designLlm } from '../../test/graphState.ts';
 import type { FakeResponse } from '../models/fake.ts';
 import { buildGenerationGraph } from './graph.ts';
+import { readTrace } from '../trace/trace.ts';
 import { ResumeError, activeRun, cancelRun, readRunRecord, recoverRuns, resumeRun, startRun } from './runs.ts';
 
 // Whole runs with several branches (vb4 P2.6 adds a self-critique step per branch): ~1–2 s alone, but over 5 s when the
@@ -325,5 +326,40 @@ test('every stop of a run writes runs/<id>/metrics.json from the logged events, 
     // The timed log is kept beside the trace (events.jsonl stays the Debug panel's); the events the client got are unchanged.
     expect((await t.rt.store.readProjectFile(t.projectId, `runs/${runId}/timeline.jsonl`))!.toString('utf8')).toContain('"concept_ready"');
     expect(t.events.at(-1)).toEqual({ type: 'run_status', runId, status: 'done' });
+  } finally { await t.cleanup(); }
+});
+
+/** The run's cost in metrics.json, its last cost_update and what its trace says was paid. */
+async function costsOf(t: TestEnv, runId: string) {
+  const round = (v: number) => Math.round(v * 1e6) / 1e6;
+  const m = JSON.parse((await t.rt.store.readProjectFile(t.projectId, `runs/${runId}/metrics.json`))!.toString('utf8')) as { costUsd: number };
+  const state = (await buildGenerationGraph(t.rt).getState({ configurable: { thread_id: runId } })).values.costs as { usd: number }[];
+  const update = t.events.flatMap((e) => (e.type === 'cost_update' ? [e.totalUsd] : [])).at(-1);
+  return { metrics: m.costUsd, state: round(state.reduce((a, c) => a + c.usd, 0)), update, trace: round((await readTrace(t.rt.store, t.projectId, runId)).reduce((a, x) => a + x.usd, 0)) };
+}
+
+test('the total of a run is the sum of its trace, with repairs, "three more" that failed and a claim check that failed', async () => {
+  // The brief needs a repair; "three more" answers with nonsense twice.
+  const t = await env([{ nonsense: 1 }, briefLlm(), factsLlm, conceptsLlm(), { nonsense: 1 }, { nonsense: 2 }]);
+  try {
+    const { runId } = await startRun(t.rt, { projectId: t.projectId, input, mode: 'interactive', sink: t.sink });
+    await resumeRun(t.rt, runId, approve, t.sink);
+    expect((await resumeRun(t.rt, runId, { kind: 'pick_concept', action: 'more' }, t.sink)).status).toBe('interrupted');
+    noClaims.texts[0]!.verdict = 'nonsense';
+    expect((await resumeRun(t.rt, runId, { kind: 'pick_concept', action: 'pick', conceptId: 'c2' }, t.sink)).status).toBe('done');
+    const c = await costsOf(t, runId);
+    expect(c.trace).toBeGreaterThan(0);
+    expect(c).toEqual({ metrics: c.trace, state: c.trace, update: c.trace, trace: c.trace });
+  } finally { noClaims.texts[0]!.verdict = 'framing'; await t.cleanup(); }
+});
+
+test('a run that failed reports what its last step paid, which the saved state cannot know', async () => {
+  const t = await env([briefLlm(), { nonsense: 1 }, { nonsense: 2 }]);
+  try {
+    const out = await startRun(t.rt, { projectId: t.projectId, input, mode: 'interactive', sink: t.sink });
+    expect(out.status).toBe('failed');
+    const c = await costsOf(t, out.runId);
+    expect(c.metrics).toBe(c.trace);
+    expect(c.state).toBeLessThan(c.trace);
   } finally { await t.cleanup(); }
 });

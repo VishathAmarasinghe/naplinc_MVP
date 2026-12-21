@@ -211,7 +211,7 @@ export async function runScenario(rt: Runtime, sc: Scenario, opts: ScenarioOptio
     ...collect(runs), trace, proposals: runs.flatMap((r) => r.events.filter((e) => e.type === 'proposal')), extra, claims,
   };
   const criteria = (sc.checks ?? []).map((c) => ({ kind: c.kind, ...evaluateCriterion(c, result) }));
-  const costUsd = runs.reduce((t, r) => t + r.state.costs.reduce((a, c) => a + c.usd, 0), 0) + trace.filter((t) => t.node === 'restyle').reduce((a, t) => a + t.usd, 0);
+  const costUsd = runs.reduce((t, r, i) => t + (metrics[i]?.costUsd ?? r.state.costs.reduce((a, c) => a + c.usd, 0)), 0) + trace.filter((t) => t.node === 'restyle').reduce((a, t) => a + t.usd, 0);
   return {
     id: sc.id, title: sc.title, criteria, costUsd, ms: Date.now() - started,
     runs: runs.map((r, i) => ({ projectId: r.projectId, runId: r.runId, status: r.status, metrics: metrics[i] ?? null })), result,

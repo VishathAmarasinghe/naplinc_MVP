@@ -6,6 +6,7 @@ playwright-report/
 workspace/*
 !workspace/brand.json
 !workspace/models.json
+!workspace/models.terra-design.json
 !workspace/cliches.json
 !workspace/platforms.json
 !workspace/library/

@@ -1,21 +1,24 @@
 /**
  * Runs scenarios in-process (batch mode, fresh projects) and prints each criterion's pass or fail, plus cost and time.
- * Usage: npx tsx scripts/run-scenario.ts <ids…> [--live] [--label <name>] [--max-usd <n>] [--allow-placeholder-brand]
+ * Usage: npx tsx scripts/run-scenario.ts <ids…> [--live] [--label <name>] [--max-usd <n>] [--engine classic|team] [--models <file>]
+ *     [--allow-placeholder-brand]
  *   ids: S1, R10, a comma list (R1,R2), or a bare prefix (R = every R<n> scenario, in number order).
  *   --live calls OpenAI (costs money). Without it, VB_FAKE_MODEL=<script.json> must name a scripted fake model.
  *   --label writes a batch report to workspace/reports/<date>-<label>/ (report.json, report.md, renders/); a run of more
  *     than one scenario writes one too (label "batch"). Score it blind with scripts/score-sheet.ts.
  *   --max-usd starts no further scenario once the batch has spent that much (each run also has its own cost cap).
+ *   --engine picks the system: classic (default) or team, the two agents of docs/two-agent-plan.md (not built yet: refused).
+ *   --models runs on another models file than workspace/models.json: a path, or a file name in the workspace.
  *   --allow-placeholder-brand lets a live run use the template brand name ("Your brand"), which live runs refuse by default.
  */
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  bagOfWordsEmbed, createRuntime, failedEntry, fakeChatFactoryFromFile, formatBatchReport, formatScenarioRun, runScenario, scenarioEntry, startLangfuse, stopLangfuse,
-  type BatchReport, type Runtime, type RuntimeOptions,
+  bagOfWordsEmbed, createRuntime, ENGINES, failedEntry, fakeChatFactoryFromFile, formatBatchReport, formatScenarioRun, runScenario, scenarioEntry, startLangfuse, stopLangfuse,
+  type BatchReport, type Engine, type Runtime, type RuntimeOptions,
 } from '@vb/agent';
-import { isPlaceholderBrand, ScenarioSchema, type Scenario } from '@vb/schema';
+import { isPlaceholderBrand, ModelsConfigSchema, ScenarioSchema, type ModelsConfig, type Scenario } from '@vb/schema';
 
 type Measurer = Runtime['measurer'];
 export type CliOptions = {
@@ -25,14 +28,14 @@ export type CliOptions = {
   /** Tests reuse a measurer; otherwise each runtime launches (and closes) its own. */
   measurer?: Measurer;
 };
-export type CliArgs = { ids: string[]; live: boolean; label: string | null; maxUsd: number | null; allowPlaceholderBrand: boolean };
+export type CliArgs = { ids: string[]; live: boolean; label: string | null; maxUsd: number | null; engine: Engine; models: string | null; allowPlaceholderBrand: boolean };
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const USAGE = 'Usage: npx tsx scripts/run-scenario.ts <S1|R10|R1,R2|R …> [--live] [--label <name>] [--max-usd <n>] [--allow-placeholder-brand]';
+const USAGE = 'Usage: npx tsx scripts/run-scenario.ts <S1|R10|R1,R2|R …> [--live] [--label <name>] [--max-usd <n>] [--engine classic|team] [--models <file>] [--allow-placeholder-brand]';
 
 /** Ids and flags; a flag's value may follow it or come after "=". Throws on an unknown or incomplete flag. */
 export function parseCliArgs(argv: string[]): CliArgs {
-  const out: CliArgs = { ids: [], live: false, label: null, maxUsd: null, allowPlaceholderBrand: false };
+  const out: CliArgs = { ids: [], live: false, label: null, maxUsd: null, engine: 'classic', models: null, allowPlaceholderBrand: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (!a.startsWith('--')) { out.ids.push(...a.split(',').map((x) => x.trim()).filter(Boolean)); continue; }
@@ -52,7 +55,12 @@ export function parseCliArgs(argv: string[]): CliArgs {
       const v = Number(value());
       if (!Number.isFinite(v) || v < 0) throw new Error('--max-usd needs a number of dollars');
       out.maxUsd = v;
-    } else throw new Error(`unknown option ${flag}`);
+    } else if (flag === '--engine') {
+      const v = value() as Engine;
+      if (!ENGINES.includes(v)) throw new Error(`--engine is ${ENGINES.join(' or ')}`);
+      out.engine = v;
+    } else if (flag === '--models') out.models = value();
+    else throw new Error(`unknown option ${flag}`);
   }
   return out;
 }
@@ -69,11 +77,15 @@ export function expandScenarioIds(ids: string[], files: string[]): string[] {
   return [...new Set(out)];
 }
 
-/** Model per tier from models.json, recorded in the report; the image model when it is on. */
-async function tierModels(workspace: string): Promise<Record<string, string>> {
-  const raw = await readFile(join(workspace, 'models.json'), 'utf8').catch(() => null);
-  if (!raw) return {};
-  const { tiers = {}, image } = JSON.parse(raw) as { tiers?: Record<string, { model: string }>; image?: { model: string; enabled: boolean } };
+/** The models file of a run: `--models` as a path or as a file name in the workspace, else the workspace's models.json. */
+async function modelsFileOf(workspace: string, given: string | null): Promise<string> {
+  const paths = given ? [resolve(given), resolve(workspace, given)] : [join(workspace, 'models.json')];
+  for (const p of paths) if ((await stat(p).catch(() => null))?.isFile()) return p;
+  throw new Error(`No models file at ${paths.join(' or ')}`);
+}
+
+/** Model per tier, recorded in the report; the image model when it is on. */
+function tierModels({ tiers, image }: ModelsConfig): Record<string, string> {
   return { ...Object.fromEntries(Object.entries(tiers).map(([t, v]) => [t, v.model])), ...(image?.enabled ? { image: image.model } : {}) };
 }
 
@@ -99,6 +111,7 @@ export async function runScenarioCli(argv: string[], opts: CliOptions = {}): Pro
   const fakeFile = opts.fakeFile ?? env.VB_FAKE_MODEL;
   if (!args.ids.length) { print(USAGE); return 2; }
   if (!args.live && !fakeFile) { print('Refusing to call the model: pass --live (costs money) or set VB_FAKE_MODEL to a scripted fake model.'); return 2; }
+  if (args.engine === 'team') { print('--engine team is not built yet (docs/two-agent-plan.md, phase 1): only classic runs.'); return 2; }
   if (args.live && !env.OPENAI_API_KEY) { print('--live needs OPENAI_API_KEY'); return 2; }
 
   const workspace = resolve(opts.workspace ?? env.VB_WORKSPACE ?? join(ROOT, 'workspace'));
@@ -110,6 +123,12 @@ export async function runScenarioCli(argv: string[], opts: CliOptions = {}): Pro
       return 2;
     }
   }
+  let modelsFile: string;
+  let models: ModelsConfig;
+  try {
+    modelsFile = await modelsFileOf(workspace, args.models);
+    models = ModelsConfigSchema.parse(JSON.parse(await readFile(modelsFile, 'utf8')));
+  } catch (e) { print(`Models: ${(e as Error).message}`); return 2; }
   const dir = join(workspace, 'scenarios');
   const ids = expandScenarioIds(args.ids, await readdir(dir).catch(() => []));
   if (!ids.length) { print(`No scenario matches ${args.ids.join(' ')} in ${dir}`); return 2; }
@@ -122,19 +141,20 @@ export async function runScenarioCli(argv: string[], opts: CliOptions = {}): Pro
   const label = args.label ?? (scenarios.length > 1 ? 'batch' : null);
 
   const runtimeOptions = async (): Promise<RuntimeOptions> => ({
-    workspace,
+    workspace, modelsFile,
     ...(opts.measurer ? { measurer: opts.measurer } : {}),
     ...(args.live ? { apiKey: env.OPENAI_API_KEY } : { chatFactory: await fakeChatFactoryFromFile(fakeFile!), embedImpl: bagOfWordsEmbed }),
   });
   const close = async (rt: Runtime) => { if (!opts.measurer) await rt.measurer.close(); };
 
   print(`${args.live ? 'LIVE' : 'fake model'} · workspace ${workspace}${scenarios.length > 1 ? ` · ${scenarios.length} scenarios` : ''}`);
+  print(`Engine ${args.engine} · ${basename(modelsFile)}: ${Object.entries(tierModels(models)).map(([t, m]) => `${t} ${m}`).join(', ')}`);
   if (args.live) { const lf = startLangfuse(env); print(`Langfuse tracing ${lf.on ? `on (${lf.baseUrl})` : `off (${lf.reason})`}`); }
   let rt = await createRuntime(await runtimeOptions());
   const out = label ? await reportDir(workspace, label) : null;
   const report: BatchReport = {
     version: 1, label: label ?? '', createdAt: new Date().toISOString(), live: args.live,
-    models: await tierModels(workspace),
+    engine: args.engine, modelsFile: basename(modelsFile), models: tierModels(models),
     scenarios: [], skipped: [],
   };
   let spent = 0;

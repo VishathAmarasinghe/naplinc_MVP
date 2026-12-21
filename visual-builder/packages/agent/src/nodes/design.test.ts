@@ -2,7 +2,7 @@ import { afterAll, expect, test } from 'vitest';
 import { closeSharedMeasurer, testEnv } from '../../test/helpers.ts';
 import { baseState, branchOf, designLlm, PAGE_HTML, sampleBrief, sampleConcept, sampleDirection, sampleFacts } from '../../test/graphState.ts';
 import { convertNode } from './convert.ts';
-import { blockJsonProblem, designNode, normaliseBlockJson, toBackground } from './design.ts';
+import { blockJsonProblem, designNode, normaliseBlockJson, toBackground, toBlockNode } from './design.ts';
 
 afterAll(closeSharedMeasurer);
 
@@ -160,3 +160,18 @@ test('a light concept gets the light theme\'s tokens on its draft, and the conve
     expect(converted.design!.tokens['bg']).toBe(env.rt.brand.themes['light']!['bg']);
   } finally { await env.cleanup(); }
 }, 60000);
+
+test('a block palette given as colours instead of a name is dropped, and the block takes the brand palette (saved answer, live run 2026-12-20)', () => {
+  const answer = {
+    block: 'numberedList', design: 'cards', palette: { background: '$bg', text: '$ink', accent: '$accent', panel: '$panel' } as unknown,
+    data: { items: [
+      { id: 'seams', title: 'Start with the seams, not the services.', text: 'We mapped which modules changed together before drawing any boundaries.' },
+      { id: 'tracing', title: 'Add tracing before you split.', text: 'Without it, our first incident took 6 hours to find.' },
+    ] },
+  };
+  const node = toBlockNode(JSON.stringify(answer));
+  expect(node).toMatchObject({ block: 'numberedList', design: 'cards', data: answer.data });
+  expect(node).not.toHaveProperty('palette');
+  for (const palette of [null, ['$accent'], 3, '']) expect(toBlockNode(JSON.stringify({ ...answer, palette }))).not.toHaveProperty('palette');
+  expect(toBlockNode(JSON.stringify({ ...answer, palette: 'warm' }))).toMatchObject({ palette: 'warm' });
+});

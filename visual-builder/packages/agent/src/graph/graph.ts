@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { END, Send, START, StateGraph, type LangGraphRunnableConfig } from '@langchain/langgraph';
 import { SqliteSaver } from '@langchain/langgraph-checkpoint-sqlite';
-import { COST_CAP_USD, type CostEntry, type RunEvent } from '@vb/schema';
+import { COST_CAP_USD, type RunEvent } from '@vb/schema';
 import { RunBudget } from '../models/budget.ts';
 import { briefNode } from '../nodes/brief.ts';
 import { buildCarouselNode } from '../nodes/buildCarousel.ts';
@@ -36,7 +36,6 @@ export function budgetFor(s: Pick<GraphState, 'runId' | 'input' | 'costs'>): Run
 export const forgetBudget = (runId: string) => budgets.delete(runId);
 
 const emitter = (config: LangGraphRunnableConfig) => (e: RunEvent) => { config.writer?.(e); };
-const usd = (costs: CostEntry[] | undefined) => Math.round((costs ?? []).reduce((t, c) => t + c.usd, 0) * 1e6) / 1e6;
 
 /** What a step works from, for its trace: the parts of the state that decide its result, not the whole state. */
 function stepInput(node: string, s: GraphState): unknown {
@@ -48,20 +47,24 @@ function stepInput(node: string, s: GraphState): unknown {
   return { chosenConcept: s.concepts?.find((c) => c.id === s.chosenConceptId) ?? s.chosenConceptId };
 }
 
-/** Wraps a node with step_started / step_done events (time and cost). */
-function step(node: string, label: string, fn: (s: GraphState, config: LangGraphRunnableConfig) => Promise<GraphUpdate>) {
+/**
+ * Wraps a node with step_started / step_done events (time and cost). The node works on its own scope of the run's budget,
+ * and that scope is what the state's `costs` get: it also holds paid calls whose answer the node could not use.
+ */
+function step(node: string, label: string, fn: (s: GraphState, budget: RunBudget, config: LangGraphRunnableConfig) => Promise<GraphUpdate>) {
   return async (s: GraphState, config: LangGraphRunnableConfig): Promise<GraphUpdate> => {
     const emit = emitter(config);
     emit({ type: 'step_started', node, label });
     const t0 = Date.now();
+    const budget = budgetFor(s).scope();
     const [name, type] = stepName(node);
     const out = await observe(name, type, () => ({ input: stepInput(node, s) }), async (o) => {
-      const update = await fn(s, config);
+      const update = await fn(s, budget, config);
       o.update(() => { const { costs: _costs, branches, ...rest } = update as Partial<GraphState>; return { output: readable({ ...rest, ...(branches ? { concepts: Object.values(branches).map(branchSummary) } : {}) }) }; });
       return update;
     });
-    emit({ type: 'step_done', node, label, ms: Date.now() - t0, usd: usd(out.costs) });
-    return out;
+    emit({ type: 'step_done', node, label, ms: Date.now() - t0, usd: budget.spentUsd });
+    return { ...out, costs: budget.entries };
   };
 }
 
@@ -79,14 +82,14 @@ export function buildGenerationGraph(rt: Runtime, opts: GraphOptions = {}) {
 
   const graph = new StateGraph(GraphAnnotation)
     .addNode('ingest', ingestNode)
-    .addNode('write_brief', step('brief', 'Writing the brief', (s) => briefNode(rt, s, { budget: budgetFor(s) })))
+    .addNode('write_brief', step('brief', 'Writing the brief', (s, budget) => briefNode(rt, s, { budget })))
     .addNode('ask_question', askQuestionNode)
-    .addNode('find_facts', step('facts', 'Checking the facts', (s) => factsNode(rt, s, { budget: budgetFor(s) })))
+    .addNode('find_facts', step('facts', 'Checking the facts', (s, budget) => factsNode(rt, s, { budget })))
     .addNode('approve_brief', approveBriefNode(rt))
     .addNode('pick_library', step('pick_library', 'Choosing references', (s) => pickLibraryNode(rt, s)))
-    .addNode('make_concepts', step('concepts', 'Finding three ideas', async (s, config) => {
+    .addNode('make_concepts', step('concepts', 'Finding three ideas', async (s, budget, config) => {
       try {
-        return await conceptsNode(rt, s, { budget: budgetFor(s) });
+        return await conceptsNode(rt, s, { budget });
       } catch (err) {
         // "Three more" failing must not cost the user the concepts already made: back to the picker with an error.
         if (!s.concepts.length) throw err;
@@ -99,11 +102,11 @@ export function buildGenerationGraph(rt: Runtime, opts: GraphOptions = {}) {
     .addNode('branch', (async (s: GraphState & { sendConceptId: string }, config: LangGraphRunnableConfig) =>
       runBranch(rt, s, s.sendConceptId, emitter(config), budgetFor(s))) as any)
     .addNode('pick_concept', pickConceptNode)
-    .addNode('build_carousel', step('build_carousel', 'Designing the other pages', (s, config) =>
-      buildCarouselNode(rt, s, { budget: budgetFor(s), sink: { emit: emitter(config) } })))
-    .addNode('finalize', step('finalize', 'Saving the design', (s, config) => finalizeNode(rt, s, emitter(config))))
-    .addNode('claim_check', step('claim_check', 'Checking the words', (s, config) =>
-      claimCheckNode(rt, s, { budget: budgetFor(s), sink: { emit: emitter(config) } })))
+    .addNode('build_carousel', step('build_carousel', 'Designing the other pages', (s, budget, config) =>
+      buildCarouselNode(rt, s, { budget, sink: { emit: emitter(config) } })))
+    .addNode('finalize', step('finalize', 'Saving the design', (s, _budget, config) => finalizeNode(rt, s, emitter(config))))
+    .addNode('claim_check', step('claim_check', 'Checking the words', (s, budget, config) =>
+      claimCheckNode(rt, s, { budget, sink: { emit: emitter(config) } })))
     .addEdge(START, 'ingest')
     .addConditionalEdges('ingest', (s) => (s.halt ? END : 'write_brief'), ['write_brief', END])
     .addConditionalEdges('write_brief', (s) => (s.brief?.missing && !s.answer ? 'ask_question' : 'find_facts'), ['ask_question', 'find_facts'])

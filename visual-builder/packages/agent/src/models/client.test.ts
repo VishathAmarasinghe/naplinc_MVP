@@ -42,6 +42,26 @@ describe('structured', () => {
     await expect(client(fake).structured(ctx(), { schema: Ok, schemaName: 'ok', system: 's', user: 'u' })).rejects.toBeInstanceOf(ModelOutputError);
   });
 
+  test('an answer that stays invalid, or whose repair call fails, is still paid for: the budget holds every traced call', async () => {
+    for (const second of ['not json', new Error('bad request')]) {
+      const { entries, s } = sink();
+      const budget = new RunBudget(1);
+      const step = budget.scope();
+      await expect(client(new FakeChatModel([{ ok: 'a' }, second]), s).structured(ctx({ budget: step }), { schema: Ok, schemaName: 'ok', system: 's', user: 'u' })).rejects.toThrow();
+      const paid = entries.filter((e) => e.usd > 0);
+      expect(paid).toHaveLength(second instanceof Error ? 1 : 2);
+      expect(step.entries.map((e) => e.usd)).toEqual(paid.map((e) => e.usd));
+      expect(budget.totalUsd).toBeCloseTo(paid.reduce((t, e) => t + e.usd, 0), 9);
+    }
+  });
+
+  test('a repaired answer is one cost for the caller and two entries on the budget', async () => {
+    const budget = new RunBudget(1);
+    const { cost } = await client(new FakeChatModel([{ ok: 'a' }, { ok: true }])).structured(ctx({ budget }), { schema: Ok, schemaName: 'ok', system: 's', user: 'u' });
+    expect(budget.entries).toHaveLength(2);
+    expect(cost).toMatchObject({ inputTokens: 200, outputTokens: 40, usd: budget.totalUsd });
+  });
+
   test('429 twice then success: 3 attempts, waits 1000 and 3000 ms (fake timers)', async () => {
     vi.useFakeTimers();
     const fake = new FakeChatModel([rate(), rate(), { ok: true }]);
@@ -217,6 +237,13 @@ describe('image (vb4 P3.3)', () => {
     const r = await Promise.allSettled([c.image({ ...call, budget }, ask), c.image({ ...call, budget }, ask)]);
     expect(r.map((x) => x.status)).toEqual(['fulfilled', 'rejected']);
     expect((r[1] as PromiseRejectedResult).reason).toBeInstanceOf(BudgetExceededError);
+  });
+
+  test('two branches, each on its own scope of the run budget, cannot both pass either', async () => {
+    const budget = new RunBudget(img.usdPerImage * 1.5);
+    const c = createModelClient({ config, trace: sink().s, imageImpl: async () => ({ png: Buffer.from('x') }) });
+    const r = await Promise.allSettled([c.image({ ...call, budget: budget.scope() }, ask), c.image({ ...call, budget: budget.scope() }, ask)]);
+    expect(r.map((x) => x.status)).toEqual(['fulfilled', 'rejected']);
   });
 
   test('a picture that timed out is not asked for again', async () => {

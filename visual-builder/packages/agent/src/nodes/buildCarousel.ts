@@ -25,12 +25,14 @@ async function pool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>
 const exampleOf = (label: string, page: DesignDraft['pages'][number]): PageExample => ({ label, html: sanitise(draftHtml([page])).html });
 
 /** The other pages of one concept's carousel, then the review-and-fix loop over the whole design. Never throws. */
-async function buildOne(rt: Runtime, s: GraphState, b: BranchState, ctx: NodeCtx): Promise<{ branch: BranchState; costs: CostEntry[] }> {
+async function buildOne(rt: Runtime, s: GraphState, b: BranchState, nodeCtx: NodeCtx): Promise<{ branch: BranchState; costs: CostEntry[] }> {
+  const budget = (nodeCtx.budget ?? new RunBudget(COST_CAP_USD.carousel)).scope();
+  const ctx: NodeCtx = { ...nodeCtx, budget };
   const emit = (e: RunEvent) => ctx.sink?.emit(e);
   const draft = b.draft!;
   const plan = draft.pagePlan ?? b.concept.pages ?? [];
   const total = plan.length;
-  const costs: CostEntry[] = [];
+  const costs = budget.entries;
   const used = new Set(draft.usedFactIds);
   const missing: string[] = [];
   const cover = draft.pages[0]!;
@@ -39,18 +41,18 @@ async function buildOne(rt: Runtime, s: GraphState, b: BranchState, ctx: NodeCtx
     const p = plan[n - 1]!;
     emit({ type: 'step_started', node: 'design_page', branch: b.conceptId, label: `Page ${n}` });
     const t0 = Date.now();
+    const paid = budget.scope();
     let last: unknown;
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
-        const r = await designPage(rt, s, b, { n, total, plan: p, examples, others: plan.map((x, i) => ({ n: i + 1, message: x.message })).filter((x) => x.n !== n) }, ctx);
-        costs.push(r.cost);
+        const r = await designPage(rt, s, b, { n, total, plan: p, examples, others: plan.map((x, i) => ({ n: i + 1, message: x.message })).filter((x) => x.n !== n) }, { ...ctx, budget: paid });
         r.usedFactIds.forEach((id) => used.add(id));
-        emit({ type: 'step_done', node: 'design_page', branch: b.conceptId, label: `Page ${n}`, ms: Date.now() - t0, usd: r.cost.usd });
+        emit({ type: 'step_done', node: 'design_page', branch: b.conceptId, label: `Page ${n}`, ms: Date.now() - t0, usd: paid.spentUsd });
         return r.page;
       } catch (err) { last = err; }
     }
     missing.push(`left out page ${n} of ${total} (${p.role}): ${last instanceof Error ? last.message : String(last)}`);
-    emit({ type: 'step_done', node: 'design_page', branch: b.conceptId, label: `Page ${n} left out`, ms: Date.now() - t0 });
+    emit({ type: 'step_done', node: 'design_page', branch: b.conceptId, label: `Page ${n} left out`, ms: Date.now() - t0, usd: paid.spentUsd });
     return null;
   };
 
@@ -72,8 +74,7 @@ async function buildOne(rt: Runtime, s: GraphState, b: BranchState, ctx: NodeCtx
     attempt: (b.attempt ?? 0) + 1, ...(reason ? { reason } : {}),
   };
   try {
-    const out = await branchGraph(rt, s, emit, ctx.budget ?? new RunBudget(COST_CAP_USD.carousel)).invoke({ b: start }, { recursionLimit: 64 });
-    costs.push(...out.costs);
+    const out = await branchGraph(rt, s, emit, budget).invoke({ b: start }, { recursionLimit: 64 });
     const { best: _best, ...next } = out.b;
     if (next.status === 'failed' || !next.design) throw new Error(next.reason ?? 'the carousel could not be converted');
     const dir = `concepts/${b.conceptId}`;

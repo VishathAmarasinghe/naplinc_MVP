@@ -1,0 +1,63 @@
+{
+  "tiers": {
+    "strong": {
+      "provider": "openai",
+      "model": "gpt-6.1-terra",
+      "inputPerMTok": 1,
+      "cachedInputPerMTok": 0.05,
+      "outputPerMTok": 5,
+      "reasoningEffort": "medium"
+    },
+    "cheap": {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "inputPerMTok": 0.1,
+      "cachedInputPerMTok": 0.01,
+      "outputPerMTok": 0.5,
+      "reasoningEffort": "low"
+    },
+    "vision": {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "inputPerMTok": 0.1,
+      "cachedInputPerMTok": 0.01,
+      "outputPerMTok": 0.5,
+      "reasoningEffort": "low"
+    }
+  },
+  "embedding": {
+    "provider": "openai",
+    "model": "text-embedding-3-small",
+    "inputPerMTok": 0.02
+  },
+  "image": {
+    "provider": "openai",
+    "model": "gpt-image-2.6-flare",
+    "enabled": true,
+    "quality": "medium",
+    "usdPerImage": 0.06,
+    "inputPerMTok": 5,
+    "outputPerMTok": 30,
+    "timeoutMs": 150000
+  },
+  "nodes": {
+    "brief": { "tier": "cheap", "effort": "medium" },
+    "facts": { "tier": "cheap", "effort": "medium" },
+    "concepts": { "tier": "cheap", "effort": "medium" },
+    "sketch": { "tier": "cheap", "effort": "low", "timeoutMs": 60000 },
+    "image_brief": "cheap",
+    "design": { "tier": "strong", "timeoutMs": 150000 },
+    "design_page": { "tier": "strong", "timeoutMs": 150000 },
+    "revise": { "tier": "strong", "timeoutMs": 150000 },
+    "fix": { "tier": "strong", "timeoutMs": 150000 },
+    "fallback": { "tier": "strong", "timeoutMs": 150000 },
+    "restyle": { "tier": "strong", "timeoutMs": 150000 },
+    "split": { "tier": "cheap", "effort": "medium" },
+    "chat_agent": { "tier": "cheap", "effort": "medium" },
+    "claim_check": { "tier": "cheap", "timeoutMs": 90000 },
+    "visual_review": { "tier": "vision", "timeoutMs": 90000 },
+    "design_review": { "tier": "vision", "timeoutMs": 90000 },
+    "library_import": "vision"
+  },
+  "checkedAt": "2026-12-21"
+}

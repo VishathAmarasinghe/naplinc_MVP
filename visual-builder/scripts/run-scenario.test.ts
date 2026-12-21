@@ -59,10 +59,13 @@ test('run-scenario S20: a restyle the model fails is a failed criterion, not a c
 }, 60_000);
 
 test('arguments: ids, a prefix, comma lists and flags with values', () => {
-  expect(parseCliArgs(['R', '--live', '--label', 'v3-baseline', '--max-usd=0.5'])).toEqual({ ids: ['R'], live: true, label: 'v3-baseline', maxUsd: 0.5, allowPlaceholderBrand: false });
-  expect(parseCliArgs(['R1,R2', 'S6', '--label=x'])).toEqual({ ids: ['R1', 'R2', 'S6'], live: false, label: 'x', maxUsd: null, allowPlaceholderBrand: false });
+  expect(parseCliArgs(['R', '--live', '--label', 'v3-baseline', '--max-usd=0.5'])).toEqual({ ids: ['R'], live: true, label: 'v3-baseline', maxUsd: 0.5, engine: 'classic', models: null, allowPlaceholderBrand: false });
+  expect(parseCliArgs(['R1,R2', 'S6', '--label=x'])).toEqual({ ids: ['R1', 'R2', 'S6'], live: false, label: 'x', maxUsd: null, engine: 'classic', models: null, allowPlaceholderBrand: false });
   expect(() => parseCliArgs(['R1', '--label'])).toThrow(/--label needs a value/);
   expect(() => parseCliArgs(['R1', '--max-usd', 'lots'])).toThrow(/--max-usd/);
+  expect(parseCliArgs(['R1', '--engine', 'team', '--models=models.terra-design.json'])).toMatchObject({ engine: 'team', models: 'models.terra-design.json' });
+  expect(() => parseCliArgs(['R1', '--engine', 'both'])).toThrow(/--engine is classic or team/);
+  expect(() => parseCliArgs(['R1', '--models'])).toThrow(/--models needs a value/);
   expect(() => parseCliArgs(['R1', '--nope'])).toThrow(/unknown option --nope/);
 });
 
@@ -84,7 +87,7 @@ test('a batch (R1 and the R10 carousel) writes one report: criteria, metrics, a 
     const out = join(dir, 'reports', reports[0]!);
     expect(lines.join('\n')).toContain(`Report: ${join(out, 'report.md')}`);
     const report = JSON.parse(await readFile(join(out, 'report.json'), 'utf8'));
-    expect(report).toMatchObject({ version: 1, label: 'fake-batch', live: false });
+    expect(report).toMatchObject({ version: 1, label: 'fake-batch', live: false, engine: 'classic', modelsFile: 'models.json' });
     expect(report.scenarios.map((s: { id: string }) => s.id)).toEqual(['R1', 'R10']);
     const [r1, r10] = report.scenarios;
     expect(r1).toMatchObject({ platform: 'linkedin', format: 'single', input: expect.stringContaining('Start with the seams') });
@@ -134,5 +137,41 @@ test('a live run refuses the template brand name ("Your brand") unless asked to 
     expect(lines.join('\n')).toContain('brand.json still has the template name "Your brand"');
     expect(parseCliArgs(['R1', '--live', '--allow-placeholder-brand'])).toMatchObject({ live: true, allowPlaceholderBrand: true });
     expect(parseCliArgs(['R1']).allowPlaceholderBrand).toBe(false);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('--models runs on another models file and the report names it (two-agent plan, phase 0)', async () => {
+  const dir = await workspace();
+  await cp(join(ROOT, 'workspace/models.terra-design.json'), join(dir, 'models.terra-design.json'));
+  const lines: string[] = [];
+  try {
+    await runScenarioCli(['R1', '--label', 'terra', '--models', 'models.terra-design.json'], { workspace: dir, print: (l) => lines.push(l), fakeFile: FAKE_SCENARIOS, measurer: fakeMeasurer() });
+    expect(lines.join('\n')).toContain('Engine classic · models.terra-design.json: strong gpt-6.1-terra, cheap gpt-6-luna');
+    const [name] = await readdir(join(dir, 'reports'));
+    const report = JSON.parse(await readFile(join(dir, 'reports', name!, 'report.json'), 'utf8'));
+    expect(report).toMatchObject({ engine: 'classic', modelsFile: 'models.terra-design.json', models: { strong: 'gpt-6.1-terra', cheap: 'gpt-6-luna' } });
+    expect(await readFile(join(dir, 'reports', name!, 'report.md'), 'utf8')).toContain('engine: classic · models (models.terra-design.json): strong gpt-6.1-terra');
+    // The runtime used the file, not only the report: the drawing calls are terra's, the others luna's.
+    const run = report.scenarios[0].runs[0];
+    const trace = (await readFile(join(dir, 'projects', run.projectId, 'runs', run.runId, 'trace.jsonl'), 'utf8')).trim().split('\n').map((l) => JSON.parse(l) as { node: string; model: string; usd: number });
+    const models = (node: string) => [...new Set(trace.filter((t) => t.node === node).map((t) => t.model))];
+    expect([models('design'), models('brief')]).toEqual([['gpt-6.1-terra'], ['gpt-6-luna']]);
+    // Phase 0 is done when the total of a run is the sum of its trace.
+    expect(report.scenarios[0].costUsd).toBeCloseTo(trace.reduce((a, t) => a + t.usd, 0), 6);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+}, 120_000);
+
+test('a models file that is missing or invalid, and the team engine before it is built, stop before any run', async () => {
+  const dir = await workspace();
+  const lines: string[] = [];
+  const cli = (...argv: string[]) => runScenarioCli(['R1', ...argv], { workspace: dir, print: (l) => lines.push(l), fakeFile: FAKE_SCENARIOS, measurer: fakeMeasurer() });
+  try {
+    await writeFile(join(dir, 'broken.json'), '{"tiers":{}}');
+    expect(await cli('--models', 'nowhere.json')).toBe(2);
+    expect(lines.at(-1)).toMatch(/No models file at .*nowhere\.json/);
+    expect(await cli('--models', 'broken.json')).toBe(2);
+    expect(await cli('--engine', 'team')).toBe(2);
+    expect(lines.at(-1)).toMatch(/--engine team is not built yet/);
+    expect(await stat(join(dir, 'projects')).catch(() => null)).toBeNull();
   } finally { await rm(dir, { recursive: true, force: true }); }
 });

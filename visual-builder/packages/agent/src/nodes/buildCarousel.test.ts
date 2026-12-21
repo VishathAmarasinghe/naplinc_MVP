@@ -5,6 +5,7 @@ import { fakeMeasurer } from '../../test/fakeMeasurer.ts';
 import { baseState, branchOf, designLlm, PAGE_HTML, sampleBrief, sampleConcept, sampleFacts } from '../../test/graphState.ts';
 import { testEnv } from '../../test/helpers.ts';
 import type { GraphState } from '../graph/types.ts';
+import { RunBudget } from '../models/budget.ts';
 import { buildCarouselNode } from './buildCarousel.ts';
 import { withSwipeNotes } from './design.ts';
 
@@ -158,4 +159,16 @@ test('swipe notes: a cover alone knows more pages follow; a call to action stays
   expect(notes(draft([page('p1', 'Swipe for the steps'), page('p2'), page('p3', 'Save this')]))).toEqual(['Swipe for the steps', 'Swipe →', 'Save this']);
   expect(notes(draft([page('p1'), page('p2', 'Swipe →')]))).toEqual(['Swipe →', undefined]);
   expect(notes(draft([page('p1', 'Save this')]))).toEqual(['Save this']);
+});
+
+test('a page whose answers stay invalid is left out, and what it cost is in the costs', async () => {
+  const { env, s } = await setup(undefined, (m) => (pageOf(m) === 3 ? { nonsense: true } : undefined));
+  try {
+    const budget = new RunBudget(1);
+    const out = await buildCarouselNode(env.rt, s, { budget });
+    expect(out.branches!['c1']!.reason).toMatch(/left out page 3 of 4/);
+    // two tries of page 3, each with its repair, and pages 2 and 4
+    expect(out.costs!.map((c) => c.node)).toEqual(Array.from({ length: 6 }, () => 'design_page'));
+    expect(budget.entries).toHaveLength(6);
+  } finally { await env.cleanup(); }
 });

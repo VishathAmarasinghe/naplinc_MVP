@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import modelsJson from '../../../workspace/models.json' with { type: 'json' };
+import terraJson from '../../../workspace/models.terra-design.json' with { type: 'json' };
 import { BriefSchema, ConceptSchema, FactSchema, SourceSchema } from './agent.ts';
 import { LibraryItemSchema } from './library.ts';
 import { PageMeasurementSchema } from './measurement.ts';
@@ -111,6 +112,24 @@ describe('run, library, scenario, measurement and models schemas', () => {
     expect(m.nodes['design']).toEqual({ tier: 'strong', timeoutMs: 150000 });
     const bad = (timeoutMs: number) => ModelsConfigSchema.safeParse({ ...m, nodes: { design: { tier: 'strong', timeoutMs } } }).success;
     expect([bad(999), bad(600001), bad(1.5), bad(150000)]).toEqual([false, false, false, true]);
+  });
+
+  test('models.terra-design.json draws with terra and is models.json for everything else (two-agent plan, test B)', () => {
+    const [base, terra] = [ModelsConfigSchema.parse(modelsJson), ModelsConfigSchema.parse(terraJson)];
+    const resolved = (m: typeof base, node: string) => {
+      const step = m.nodes[node]!;
+      const own = typeof step === 'string' ? { tier: step } : step;
+      const { reasoningEffort, ...tier } = m.tiers[own.tier];
+      const { tier: _tier, effort, ...rest } = { effort: undefined, ...own };
+      return { ...tier, effort: effort ?? reasoningEffort, ...rest };
+    };
+    const drawing = ['design', 'design_page', 'revise', 'fix', 'fallback', 'restyle'];
+    expect(Object.keys(terra.nodes)).toEqual(Object.keys(base.nodes));
+    for (const node of Object.keys(base.nodes)) {
+      if (drawing.includes(node)) expect(resolved(terra, node), node).toEqual({ ...resolved(base, node), model: 'gpt-6.1-terra', inputPerMTok: 1, cachedInputPerMTok: 0.05, outputPerMTok: 5 });
+      else expect(resolved(terra, node), node).toEqual(resolved(base, node));
+    }
+    expect([terra.embedding, terra.image]).toEqual([base.embedding, base.image]);
   });
 
   test('workspace/models.json parses and routes every node to a tier', () => {

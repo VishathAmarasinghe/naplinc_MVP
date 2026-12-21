@@ -6,6 +6,7 @@ import { baseState, designLlm, PAGE_HTML, sampleBrief, sampleConcept, sampleFact
 import { testEnv } from '../../test/helpers.ts';
 import { RunBudget } from '../models/budget.ts';
 import type { FakeResponse } from '../models/fake.ts';
+import { readTrace } from '../trace/trace.ts';
 import { COST_CAP_NOTE, runBranch } from './branch.ts';
 
 const all = (m: BaseMessage[]) => m.map((x) => (typeof x.content === 'string' ? x.content : JSON.stringify(x.content))).join('\n');
@@ -215,4 +216,42 @@ test('self-critique: a revised page that cannot be converted is dropped; the ori
     expect(events.filter((e) => e.type === 'step_started').map((e) => (e as { node: string }).node)).toEqual(['design', 'convert', 'check', 'revise', 'convert', 'visual_review']);
     expect(events.filter((e) => e.type === 'review_done')).toEqual([expect.objectContaining({ round: 0, passed: true })]);
   } finally { await env.cleanup(); }
+});
+
+// Phase 0 of docs/two-agent-plan.md: 23 saved runs reported less than their trace says they paid.
+const round = (v: number) => Math.round(v * 1e6) / 1e6;
+async function expectCostsMatchTrace({ env, costs }: Awaited<ReturnType<typeof run>>, calls: number) {
+  const paid = (await readTrace(env.rt.store, env.projectId, 'r1')).filter((t) => t.usd > 0);
+  expect(paid).toHaveLength(calls);
+  expect(costs).toHaveLength(calls);
+  expect(round(costs.reduce((t, c) => t + c.usd, 0))).toBe(round(paid.reduce((t, c) => t + c.usd, 0)));
+}
+const invalid = () => ({ nonsense: true });
+
+test('calls whose answer stays invalid are in the branch\'s costs: self-critique, review and fix', async () => {
+  const r = await run({ revise: [invalid(), invalid()], review: [fail], fix: [invalid(), invalid()] });
+  try {
+    expect(r.b).toMatchObject({ status: 'needs_fix', reason: expect.stringMatching(/fix round 1 failed/) });
+    await expectCostsMatchTrace(r, 6);
+    expect(r.events.find((e) => e.type === 'step_done' && e.node === 'fix')).toMatchObject({ usd: round(r.costs.filter((c) => c.node === 'fix').reduce((t, c) => t + c.usd, 0)) });
+  } finally { await r.env.cleanup(); }
+});
+
+test('a branch that fails on its first design still reports what the design cost', async () => {
+  const r = await run({ design: [invalid(), invalid()] });
+  try {
+    expect(r.b.status).toBe('failed');
+    await expectCostsMatchTrace(r, 2);
+  } finally { await r.env.cleanup(); }
+});
+
+test('a fallback whose palette is an object becomes the block (it used to end the branch, unpaid)', async () => {
+  const answer = block();
+  const json = JSON.parse(answer.pages[0]!.blockJson!) as object;
+  answer.pages[0]!.blockJson = JSON.stringify({ ...json, palette: { background: '$bg', ink: '$ink', accent: '$accent' } });
+  const r = await run({ review: [fail, fail, pass], fix: [fixed()], fallback: [answer] });
+  try {
+    expect(r.b).toMatchObject({ status: 'fallback', fellBack: true });
+    await expectCostsMatchTrace(r, 7);
+  } finally { await r.env.cleanup(); }
 });

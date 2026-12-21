@@ -36,9 +36,17 @@ export type ScenarioEntry = {
   concepts: ConceptEntry[];
   claims: ClaimCounts | null;
 };
+/** The system that makes the posts: today's chain of steps, or the two agents (docs/two-agent-plan.md). */
+export const ENGINES = ['classic', 'team'] as const;
+export type Engine = (typeof ENGINES)[number];
+
 export type BatchReport = {
   version: 1; label: string; createdAt: string; live: boolean;
-  /** Model per tier, from models.json, so a label says what it ran on. */
+  /** Reports from before the switch have neither field: classic, on models.json. */
+  engine?: Engine;
+  /** File name of the models config it ran on. */
+  modelsFile?: string;
+  /** Model per tier, from that file, so a label says what it ran on. */
   models: Record<string, string>;
   scenarios: ScenarioEntry[];
   /** Scenarios the --max-usd limit kept from running. */
@@ -171,7 +179,7 @@ export function formatBatchReport(report: BatchReport): string {
   return [
     `# Scenario batch: ${report.label}`,
     '',
-    `${report.createdAt} · ${report.live ? 'live' : 'fake model'} · models: ${Object.entries(report.models).map(([t, m]) => `${t} ${m}`).join(', ')}`,
+    `${report.createdAt} · ${report.live ? 'live' : 'fake model'} · engine: ${report.engine ?? 'classic'} · models${report.modelsFile ? ` (${report.modelsFile})` : ''}: ${Object.entries(report.models).map(([t, m]) => `${t} ${m}`).join(', ')}`,
     '',
     `${passed} of ${report.scenarios.length} scenarios passed every criterion.${report.skipped.length ? ` Not run (cost limit): ${report.skipped.join(', ')}.` : ''}`,
     '',

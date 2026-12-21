@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createIconIndex, emptyIconIndex, type IconIndex } from '@vb/assets';
@@ -32,6 +33,8 @@ export type Runtime = {
 
 export type RuntimeOptions = {
   workspace: string;
+  /** Another models file than the workspace's models.json (absolute path; scenario runs compare models with it). */
+  modelsFile?: string;
   apiKey?: string;
   /** Tests pass FakeChatModel through this. */
   chatFactory?: ChatFactory;
@@ -54,7 +57,7 @@ export async function createRuntime(opts: RuntimeOptions): Promise<Runtime> {
   const platformsBuf = await store.readWorkspaceFile('platforms.json');
   const platforms = platformsBuf ? PlatformsSchema.parse(JSON.parse(platformsBuf.toString('utf8'))) : DEFAULT_PLATFORMS;
   const icons = await createIconIndex(join(opts.workspace, 'icons', 'tabler')).catch(() => emptyIconIndex);
-  const modelsBuf = await store.readWorkspaceFile('models.json');
+  const modelsBuf = opts.modelsFile ? await readFile(opts.modelsFile) : await store.readWorkspaceFile('models.json');
   if (!modelsBuf) throw new Error(`Missing models.json in ${opts.workspace}`);
   const config = ModelsConfigSchema.parse(JSON.parse(modelsBuf.toString('utf8')));
   const models = createModelClient({ config, trace: fileTraceSink(store), apiKey: opts.apiKey, chatFactory: opts.chatFactory, embedImpl: opts.embedImpl, imageImpl: opts.imageImpl });

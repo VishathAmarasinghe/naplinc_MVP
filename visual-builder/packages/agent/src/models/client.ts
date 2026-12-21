@@ -56,7 +56,10 @@ const usageOf = (raw: AIMessage | null): Usage => {
   const u = raw?.usage_metadata;
   return { input: u?.input_tokens ?? 0, cachedInput: u?.input_token_details?.cache_read ?? 0, output: u?.output_tokens ?? 0 };
 };
-const addUsage = (a: Usage, b: Usage): Usage => ({ input: a.input + b.input, cachedInput: a.cachedInput + b.cachedInput, output: a.output + b.output });
+/** A call and its repair as one entry, for the caller; the budget holds them one by one. */
+const addCost = (a: CostEntry, b: CostEntry): CostEntry => ({
+  ...a, inputTokens: a.inputTokens + b.inputTokens, outputTokens: a.outputTokens + b.outputTokens, usd: Math.round((a.usd + b.usd) * 1e6) / 1e6, ms: a.ms + b.ms,
+});
 
 /** Tokens and cost for Langfuse, where every token is counted in exactly one bucket (OpenAI's input includes the cached ones). */
 function usageAttributes(tier: Pick<TierConfig, 'inputPerMTok' | 'cachedInputPerMTok' | 'outputPerMTok'>, raw: AIMessage | null, usage: Usage, usd: number): Attributes {
@@ -163,6 +166,7 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
     node: ctx.node, ...(ctx.branch ? { branch: ctx.branch } : {}), model: tier.model,
     inputTokens: usage.input, outputTokens: usage.output, usd: costUsd(tier, usage), ms,
   });
+  /** Charges a paid call as soon as it returned, so what happens to its answer cannot lose the cost. */
   const settle = (ctx: CallCtx, cost: CostEntry) => { ctx.budget?.add(cost); return cost; };
 
   const img = config.image;
@@ -176,7 +180,8 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
     async image(ctx, { prompt, aspect }) {
       if (!img || !makeImage) throw new Error('Image generation is off (models.json "image")');
       guard(ctx);
-      const { budget } = ctx;
+      // The run's own budget: branches hold money on different scopes of it.
+      const budget = ctx.budget?.run;
       const held = budget ? reserved.get(budget) ?? 0 : 0;
       if (budget && budget.totalUsd + held + img.usdPerImage > budget.capUsd) throw new BudgetExceededError(`A picture (about $${img.usdPerImage}) would pass the cost cap of $${budget.capUsd}`);
       if (budget) reserved.set(budget, held + img.usdPerImage);
@@ -201,13 +206,16 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
       const runnable = chatFor(tier).withStructuredOutput(args.schema as z.ZodType<Record<string, unknown>>, {
         name: args.schemaName, method: 'jsonSchema', strict: true, includeRaw: true,
       });
-      const ask = async (user: string, repairOf?: string) => call(ctx, tier, args.system, userTraceText(user, args.images), {
-        input: () => chatMessages(args.system, [{ role: 'user', text: user, images: args.images ?? [] }]),
-        metadata: { schema: args.schemaName, ...(repairOf ? { repairOf } : {}) },
-      }, async () => {
-        const res = (await runnable.invoke([new SystemMessage(args.system), humanMessage(user, args.images)])) as { raw: AIMessage; parsed: unknown };
-        return { output: res.parsed, raw: res.raw, traceOutput: res.parsed ?? textOf(res.raw.content) };
-      });
+      const ask = async (user: string, repairOf?: string) => {
+        const r = await call(ctx, tier, args.system, userTraceText(user, args.images), {
+          input: () => chatMessages(args.system, [{ role: 'user', text: user, images: args.images ?? [] }]),
+          metadata: { schema: args.schemaName, ...(repairOf ? { repairOf } : {}) },
+        }, async () => {
+          const res = (await runnable.invoke([new SystemMessage(args.system), humanMessage(user, args.images)])) as { raw: AIMessage; parsed: unknown };
+          return { output: res.parsed, raw: res.raw, traceOutput: res.parsed ?? textOf(res.raw.content) };
+        });
+        return { output: r.output, cost: settle(ctx, costEntry(ctx, tier, r.usage, r.ms)) };
+      };
       const check = (parsed: unknown) => {
         if (parsed === null || parsed === undefined) return { ok: false as const, error: 'The output was not valid JSON.' };
         const r = args.schema.safeParse(parsed);
@@ -217,17 +225,14 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
       };
 
       const first = await ask(args.user);
-      let usage = first.usage;
-      let ms = first.ms;
+      let { cost } = first;
       let verdict = check(first.output);
       if (!verdict.ok) {
         guard(ctx);
         const repair = await ask(`${args.user}\n\nYour previous output was invalid: ${verdict.error}\nReturn output that matches the schema exactly.`, verdict.error);
-        usage = addUsage(usage, repair.usage);
-        ms += repair.ms;
+        cost = addCost(cost, repair.cost);
         verdict = check(repair.output);
       }
-      const cost = settle(ctx, costEntry(ctx, tier, usage, ms));
       if (!verdict.ok) throw new ModelOutputError(`${ctx.node}: output did not match ${args.schemaName} after one repair: ${verdict.error}`);
       return { data: verdict.data, cost };
     },

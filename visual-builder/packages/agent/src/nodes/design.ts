@@ -136,13 +136,15 @@ export function blocksForPrompt(): string {
 }
 
 /**
- * List items the model left without an id get i1, i2 … (ids are bookkeeping, not design), and a field that may be null and
- * was left out is null. Invalid JSON is returned as is.
+ * List items the model left without an id get i1, i2 … (ids are bookkeeping, not design), a field that may be null and was
+ * left out is null, and a `palette` that is not a name is dropped: models often write the theme's colours as an object
+ * there, and without a name the block takes the brand palette. Invalid JSON is returned as is.
  */
 export function normaliseBlockJson(json: string): string {
   let o: Partial<BlockJson> | null;
   try { o = JSON.parse(json) as Partial<BlockJson>; } catch { return json; }
   if (!o || typeof o !== 'object' || !(BLOCK_NAMES as readonly string[]).includes(String(o.block)) || !o.data || typeof o.data !== 'object') return json;
+  if (typeof o.palette !== 'string') delete o.palette;
   const def = getBlock(o.block as BlockName);
   if (def.schema instanceof z.ZodObject) {
     const data = o.data as Record<string, unknown>;
