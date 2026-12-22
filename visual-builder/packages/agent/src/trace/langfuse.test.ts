@@ -5,7 +5,7 @@ import type { FactsLlm } from '@vb/schema';
 import { fakeMeasurer } from '../../test/fakeMeasurer.ts';
 import { briefLlm, conceptsLlm, designLlm } from '../../test/graphState.ts';
 import { closeSharedMeasurer, testEnv } from '../../test/helpers.ts';
-import { LETTER, saveCopy, saveFacts, TAP_INPUT, teamEnv, turn, write } from '../../test/team.ts';
+import { draw, LETTER, saveCopy, saveFacts, scriptRoute, submit, TAP_INPUT, teamEnv, turn, write } from '../../test/team.ts';
 import { handleChatMessage } from '../chat/handleMessage.ts';
 import { forgetBudget } from '../graph/graph.ts';
 import { readRunRecord, resumeRun, startRun } from '../graph/runs.ts';
@@ -138,13 +138,19 @@ test('two agents: one trace per post, also over pauses and a restart, with both 
   const before = await traced(async () => { ({ runId } = await startRun(t.rt, { projectId: t.projectId, input: TAP_INPUT, mode: 'interactive', engine: 'team', sink })); });
   // A new process: tracing starts anew, and only the run's record knows where the trace is.
   forgetBudget(runId);
-  const again = await teamEnv([saveFacts(), saveCopy(), write(), saveCopy(), write()], { workspace: t.root });
+  // Draft c2 talks: the designer asks, the content agent answers, the designer goes on and finishes.
+  const ask = 'The number stands alone at the top and the two places sit far below it, so the page reads as two posts. Could one short line tie the litres to the tap? About six words per line fit.';
+  const answer = 'The litres are proof, not the point, so I would not add a line: keep the tap and its places together and let the number be small. Nothing in the words changed.';
+  const scripts = scriptRoute({ 'draft:c2': [draw(), turn('message_content', { message: ask, attachParts: [] }), submit(), submit()], 'content:c2': [write(answer)] });
+  const again = await teamEnv([saveFacts(), saveCopy(), write(), saveCopy(), write()], { workspace: t.root, scripts });
   try {
     const after = await traced(async () => {
       await resumeRun(again.rt, runId, { kind: 'question', answer: 'Forty litres.' }, sink);
       await resumeRun(again.rt, runId, { kind: 'approve_copy', action: 'change', version: 1, edits: [], comment: 'Say it calmer' }, sink);
-      expect((await resumeRun(again.rt, runId, { kind: 'approve_copy', action: 'approve', version: 2, edits: [{ id: 'l2', text: 'Yard' }] }, sink)).status).toBe('done');
+      expect((await resumeRun(again.rt, runId, { kind: 'approve_copy', action: 'approve', version: 2, edits: [{ id: 'l2', text: 'Yard' }] }, sink)).status).toBe('interrupted');
+      expect((await resumeRun(again.rt, runId, { kind: 'pick_concept', action: 'pick', conceptId: 'c2' }, sink)).status).toBe('done');
     });
+    expect(scripts.left()).toEqual({});
     const spans = [...before.spans, ...after.spans];
     const name = new Map(spans.map((s) => [s.spanContext().spanId, s.name]));
     const under = (n: string) => spans.filter((s) => s.name === n).map((s) => name.get(s.parentSpanContext?.spanId ?? '') ?? null);
@@ -152,10 +158,27 @@ test('two agents: one trace per post, also over pauses and a restart, with both 
     expect((await readRunRecord(again.rt.store, t.projectId, runId))!.trace!.traceId).toBe(spans[0]!.spanContext().traceId);
     // One root; every other observation has its parent in the trace.
     expect(spans.filter((s) => !name.has(s.parentSpanContext?.spanId ?? '')).map((s) => s.name)).toEqual(['design-post']);
-    for (const n of ['until-approval', 'user-answered', 'after-answer', 'user-asked-for-change', 'after-comment', 'user-approved-words', 'after-approval']) expect(under(n), n).toEqual(['design-post']);
-    expect(under('content-agent')).toEqual(['until-approval', 'after-answer', 'after-comment']);
+    for (const n of ['until-approval', 'user-answered', 'after-answer', 'user-asked-for-change', 'after-comment', 'user-approved-words', 'after-approval', 'user-picked', 'after-pick']) expect(under(n), n).toEqual(['design-post']);
+    expect(under('content-agent')).toEqual(['until-approval', 'after-answer', 'after-comment', 'draft']);
+    // Three drafts side by side after the approval, the polish of the picked one after the pick; the designer only inside them.
+    expect(under('draft')).toEqual(['after-approval', 'after-approval', 'after-approval']);
+    expect(under('polish')).toEqual(['after-pick']);
+    expect(new Set(under('design-agent'))).toEqual(new Set(['after-approval', 'draft', 'polish']));
+    for (const p of under('message_content')) expect(p).toBe('design-agent');
+    // The message is on both sides: sent by the designer, received by the content agent; the answer the other way.
+    const talked = after.named('content-agent').find((x) => after.attr(x, 'input').includes(ask))!;
+    expect(after.attr(talked, 'input')).toContain('from the designer, working on direction c2');
+    expect(after.attr(talked, 'output')).toBe(answer);
+    expect(after.named('design-agent').some((x) => after.attr(x, 'output') === ask)).toBe(true);
+    expect(after.named('design-agent').some((x) => after.attr(x, 'input')?.includes(answer))).toBe(true);
+    // Each draft is its own: the one that talked is the one for c2.
+    const c2 = after.named('draft').find((x) => after.attr(x, 'input').startsWith('Direction c2'))!;
+    expect(after.json(c2, 'output')).toMatchObject({ messages: 2 }); // its page still says "Garden", which the user changed to "Yard"
+    expect(after.named('draft').filter((x) => x !== c2).map((x) => after.json(x, 'output').messages)).toEqual([0, 0]);
     for (const n of ['content-think', 'ask_user', 'save_facts', 'save_copy', 'message_designer']) for (const p of under(n)) expect(p, n).toBe('content-agent');
-    for (const p of under('judge-claims')) expect(p).toBe('save_copy');
+    // The words are judged when they are saved, and the saved page once more at the end.
+    for (const p of under('judge-claims')) expect(['save_copy', 'check-claims']).toContain(p);
+    expect(under('check-claims')).toEqual(['after-pick']);
     for (const s of spans) {
       expect(s.attributes['session.id'], s.name).toBe(t.projectId);
       expect(s.attributes['langfuse.observation.level'], s.name).not.toBe('ERROR');

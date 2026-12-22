@@ -50,7 +50,7 @@ export const imageAvailableLine = (images: number): string => (images > 0
 export const clipWireframe = (w: string): string =>
   w.replace(/\r/g, '').split('\n').slice(0, WIREFRAME_MAX_LINES).map((l) => l.trimEnd().slice(0, WIREFRAME_MAX_COLS)).join('\n');
 
-const nextNumber = (concepts: Concept[]) => concepts.reduce((n, c) => Math.max(n, Number(c.id.replace(/^c/, '')) || 0), 0) + 1;
+export const nextNumber = (concepts: Concept[]) => concepts.reduce((n, c) => Math.max(n, Number(c.id.replace(/^c/, '')) || 0), 0) + 1;
 
 function toConcepts(data: ConceptsLlm, s: GraphState): Concept[] {
   const first = nextNumber(s.concepts);

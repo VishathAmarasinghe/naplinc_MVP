@@ -5,8 +5,9 @@ import { platformFor } from '../../prompts/vars.ts';
 import { allTexts, cleanCopy, codeVerdicts, copyClaimTexts, diffCopy, nextCopy, requiredWords, structureProblems, verdictKey, wordProblems } from '../copy.ts';
 import type { TeamTool } from '../loop.ts';
 import { changeText, isThin } from '../messages.ts';
-import type { ContentCtx, ContentWork } from './state.ts';
+import { wordsDir, type ContentCtx, type ContentWork } from './state.ts';
 
+/** The approved words of the run; a draft keeps its own in concepts/<id>/words/. */
 export const COPY_FILE = 'source/copy.json';
 
 /**
@@ -60,14 +61,16 @@ export function saveCopyTool(ctx: ContentCtx): TeamTool<SaveCopyArgs, ContentWor
         const best = !w.attempt || problems.length <= w.attempt.problems.length ? { copy, problems } : w.attempt;
         return { text: `Not saved. Correct these and send the complete words again:\n${problems.map((x) => `- ${x}`).join('\n')}`, patch: { judged, attempt: best } };
       }
-      await ctx.rt.store.writeProjectFile(ctx.projectId, COPY_FILE, JSON.stringify(copy, null, 2));
-      ctx.emit({ type: 'copy_saved', version: copy.version, headline: copy.headline.text, texts: copy.texts.length });
+      await ctx.rt.store.writeProjectFile(ctx.projectId, `${wordsDir(ctx)}/copy.json`, JSON.stringify(copy, null, 2));
+      ctx.emit({ type: 'copy_saved', version: copy.version, headline: copy.headline.text, texts: copy.texts.length, ...(ctx.branch ? { branch: ctx.branch } : {}) });
       const words = requiredWords(copy);
       const changes = w.copy ? diffCopy(w.copy, copy) : [];
       const text = [
         `Saved as version ${copy.version}. The required texts have ${words} words; ${platform.name} pages hold about ${platform.maxWords}.${words > platform.maxWords ? ' That is a lot: make the texts that are not needed optional, or shorten them.' : ''}`,
         ...(changes.length ? [`Changed:\n${changeText(changes)}`] : []),
-        'These words can go to the designer: write to them with message_designer now. Save again only when something is clearly wrong: the headline needs a second reading, a number can be misread, or a text adds nothing. Do not polish; a reworded headline is often worse.',
+        ctx.stage === 'words'
+          ? 'These words can go to the designer: write to them with message_designer now. Save again only when something is clearly wrong: the headline needs a second reading, a number can be misread, or a text adds nothing. Do not polish; a reworded headline is often worse.'
+          : 'Now answer the designer with message_designer, and say what you changed and why.',
       ].join('\n\n');
       return { text, patch: { copy, judged, unchecked, attempt: null } };
     },
@@ -77,7 +80,7 @@ export function saveCopyTool(ctx: ContentCtx): TeamTool<SaveCopyArgs, ContentWor
 export function messageDesignerTool(): TeamTool<MessageArgs, ContentWork> {
   return {
     name: 'message_designer',
-    description: 'Write to the designer and hand over. This ends your turn: the user reads the words, then the designer starts. The saved words, their facts and the user\'s request are attached for you, so do not repeat them. Explain what the designer cannot see in them: what the post is really about, what matters most and why, what could be shown and what it would explain, what belongs together, what may be left out, and what must not be misunderstood.',
+    description: 'Write to the designer. This ends your turn. The first time it hands over the words: the user reads them, then the designer starts; later it answers the designer\'s message. The saved words, their facts and the user\'s request are attached for you, so do not repeat them. Explain what the designer cannot see in them: what the post is really about, what matters most and why, what could be shown and what it would explain, what belongs together, what may be left out, and what must not be misunderstood. When you answer, say what you changed and why, or why you did not.',
     schema: MessageArgsSchema,
     label: () => 'Writing to the designer',
     run: async ({ message }, w) => {

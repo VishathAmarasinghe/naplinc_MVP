@@ -1,23 +1,21 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { isGraphBubbleUp, type LangGraphRunnableConfig } from '@langchain/langgraph';
+import type { LangGraphRunnableConfig } from '@langchain/langgraph';
 import { allowlistShortForPrompt, MAX_GENERATED_IMAGES, TEAM_LIMITS, type Concept } from '@vb/schema';
-import { directionLine, thumbnailUrl } from '../../graph/interrupts.ts';
-import type { BranchState } from '../../graph/types.ts';
 import { BudgetExceededError, type RunBudget } from '../../models/budget.ts';
 import { brandKitForPrompt, themeForPrompt } from '../../nodes/design.ts';
 import { familiesForPrompt } from '../../nodes/concepts.ts';
 import { assertFilled, platformVars } from '../../prompts/vars.ts';
 import type { Runtime } from '../../runtime.ts';
 import { brandVars, skillText } from '../../skills/fill.ts';
-import { agentTurn, type TeamTool, type TurnStop } from '../loop.ts';
+import { agentTurn, type TeamTool } from '../loop.ts';
 import type { TalkMessage } from '../history.ts';
-import type { TeamState, TeamUpdate } from '../state.ts';
-import { loadDesign, loadReport, versionDir } from './page.ts';
+import type { TeamUpdate } from '../state.ts';
 import { picturesLeft } from './pictures.ts';
 import { newWork, versionOf, type DesignCtx, type DesignWork, type DraftRecord, type PageVersion } from './state.ts';
 import { planDirectionsTool, settleDirections } from './tools/directions.ts';
 import { findIconTool, makePictureTool } from './tools/material.ts';
+import { messageContentTool } from './tools/message.ts';
 import { drawPageTool, editPageTool, goBackTool } from './tools/pages.ts';
 import { submitDesignTool } from './tools/submit.ts';
 
@@ -42,7 +40,7 @@ export function designSystem(rt: Runtime): { text: string; version: string } {
 export function designTools(ctx: DesignCtx, promptVersion: string): TeamTool<never, DesignWork>[] {
   return [
     planDirectionsTool(ctx, promptVersion), drawPageTool(ctx), editPageTool(ctx), goBackTool(ctx), findIconTool(ctx),
-    ...(ctx.rt.models.canMakeImages ? [makePictureTool(ctx)] : []), submitDesignTool(ctx),
+    ...(ctx.rt.models.canMakeImages ? [makePictureTool(ctx)] : []), messageContentTool(ctx), submitDesignTool(ctx),
   ] as TeamTool<never, DesignWork>[];
 }
 
@@ -52,8 +50,11 @@ export async function directionsTask(ctx: DesignCtx): Promise<string> {
   const { rt, s } = ctx;
   const p = platformVars(rt, s.brief?.platform ?? s.input.platform);
   const left = await picturesLeft(rt, s.projectId, s.runId);
+  const shown = s.excludeIdeas.filter(Boolean);
   return [
-    'Plan three directions for this post with plan_directions.',
+    shown.length
+      ? `The user saw your directions and asks for three more. Plan three directions for this post with plan_directions, each a new idea, not one of these again or a variation of it:\n${shown.map((i) => `- ${i}`).join('\n')}`
+      : 'Plan three directions for this post with plan_directions.',
     `Platform: ${p.platform}. ${p.platformNotes} The approved words win over these numbers.`,
     pictureLine(left),
     `The three differ in post type (at least two), main visual, background and text design, not only in layout. Three different ideas, not one idea drawn three ways: each has its own main visual. Checked by code: each has its own strategy and its own family, together they use at least two themes, at least two materials and three kinds of background, and at most one is made of type only. Families: ${familiesForPrompt(left)}`,
@@ -76,8 +77,27 @@ export async function draftTask(ctx: DesignCtx, c: Concept): Promise<string> {
     `Now make this one direction, from the first drawing to the finished page.\n${directionText(c)}`,
     `Keep its idea. Improve how it is done as you see it. The colours are those of the theme "${c.direction!.theme}".`,
     pictureLine(await picturesLeft(ctx.rt, ctx.s.projectId, ctx.s.runId)),
-    'In this run you cannot message the content agent (message_content comes later): solve the page with the approved words, leaving out optional texts where that helps.',
+    `When the page needs something only the content agent can give (shorter words, an example, a label, which text may go), write to them with message_content. At most ${TEAM_LIMITS.exchanges} conversations for this design, its polish included. The other two directions are drawn at the same time by colleagues: what you and the content agent change here is this draft's alone.`,
     `You have ${TEAM_LIMITS.draftSteps} steps, and at most ${TEAM_LIMITS.fullDraws} of them may draw the whole page.`,
+  ].join('\n\n');
+}
+
+/** Why a stage of a draft ended, in words, when it was not submitted. */
+export const STOPPED: Record<Exclude<DraftRecord['stopped'], 'done'>, string> = {
+  steps: 'the designer ran out of steps', time: 'the time was up', cost: 'the run reached its cost cap', error: 'the draft broke off',
+};
+
+/** The designer's task after the pick: a craft pass first, then the biggest weakness (plan A11). */
+export function polishTask(c: Concept, at: { picked: boolean; draft: DraftRecord; current: PageVersion | null; exchangesLeft: number; unasked: string | null }): string {
+  const d = at.draft;
+  const how = d.submitted ? `You submitted version ${d.used} of the draft.` : `The draft ended before you submitted it (${STOPPED[d.stopped as keyof typeof STOPPED] ?? d.stopped}); it stands at version ${at.current?.n ?? d.used}.`;
+  return [
+    `Polish direction ${c.id} into the finished post. ${at.picked ? 'The user picked it from the three drafts.' : 'It is one of the drafts that go on to be finished.'} ${how}`,
+    ...(at.current?.blocked.length ? [`Still blocked:\n${at.current.blocked.map((b) => `- ${b}`).join('\n')}\nSolve this first.`] : []),
+    'Start with a craft pass over the current picture: edges that should line up and nearly do, gaps that should be equal, line breaks that split a thought, tones that fight, a drawing whose details are unfinished. Then fix the biggest weakness that is left. Keep the idea; this is finishing, not a new design.',
+    ...(at.unasked ? [`The content agent wanted to ask the user "${at.unasked}", but it could not be asked: work without it, and claim nothing it would have given.`] : []),
+    `You have ${TEAM_LIMITS.polishSteps} steps; ${TEAM_LIMITS.polishDraws} of them may draw the whole page anew, only if the composition itself is wrong. ${at.exchangesLeft > 0 ? `You can still write to the content agent ${at.exchangesLeft} time${at.exchangesLeft === 1 ? '' : 's'}.` : 'Your conversations with the content agent for this design are used up: solve it with the words you have.'}`,
+    'Submit when nothing you can still do would make the page clearly better, and say what you changed.',
   ].join('\n\n');
 }
 
@@ -104,6 +124,7 @@ const NO_TOOL = 'That reached nobody: you work through your tools. Use one now.'
 
 /** The turn before anything is drawn: three directions, accepted by the rules or settled by code when the tries run out. */
 export async function directionsTurn(ctx: DesignCtx, budget: RunBudget, config: LangGraphRunnableConfig): Promise<TeamUpdate> {
+  // "Three more" plans after the directions shown: their ids go on, and the drafts of those stay.
   const { rt, s } = ctx;
   const system = designSystem(rt);
   const out = await agentTurn<DesignWork>({
@@ -115,8 +136,8 @@ export async function directionsTurn(ctx: DesignCtx, budget: RunBudget, config: 
     if (out.stopped === 'cost') throw new BudgetExceededError('The run reached its cost cap before the directions were planned');
     throw new Error(`The design agent planned no directions in ${TEAM_LIMITS.directionSteps} steps`);
   }
-  const concepts = out.work.concepts.length ? out.work.concepts : await settleDirections(ctx, out.work.attempt!);
-  return { concepts, designTalk: out.talk, costs: out.costs };
+  const added = out.work.concepts.length ? out.work.concepts : await settleDirections(ctx, out.work.attempt!);
+  return { concepts: [...s.concepts, ...added], designTalk: out.talk, costs: out.costs };
 }
 
 /**
@@ -128,56 +149,4 @@ export function bestVersion(w: Pick<DesignWork, 'versions' | 'current'>): PageVe
   if (current && !current.blocked.length) return current;
   const clean = w.versions.filter((v) => !v.blocked.length);
   return clean.at(-1) ?? w.versions.reduce<PageVersion | null>((a, v) => (!a || v.blocked.length <= a.blocked.length ? v : a), null);
-}
-
-const STOPPED: Record<Exclude<DraftRecord['stopped'], 'done'>, string> = {
-  steps: 'the designer ran out of steps', time: 'the time for one draft was up', cost: 'the run reached its cost cap', error: 'the draft broke off',
-};
-
-/** One direction from its first drawing to a finished page, in today's branch shape. It never throws for a bad page. */
-export async function draftTurn(ctx: DesignCtx, conceptId: string, budget: RunBudget, config: LangGraphRunnableConfig): Promise<TeamUpdate> {
-  const { rt, s, emit } = ctx;
-  const concept = s.concepts.find((c) => c.id === conceptId)!;
-  const system = designSystem(rt);
-  // What a broken-off turn had: its versions are saved, so the best of them is still a result.
-  let work = newWork({ concepts: s.concepts, conceptId, references: await referencePosts(ctx) });
-  const tools = designTools(ctx, system.version).map((t) => ({
-    ...t, run: async (...at: Parameters<typeof t.run>) => { const a = await t.run(...at); work = { ...at[1], ...a.patch }; return a; },
-  }));
-  const spent = budget.scope();
-  let costs = spent.entries;
-  let stopped: TurnStop | 'error' = 'error';
-  let failure = '';
-  try {
-    const out = await agentTurn<DesignWork>({
-      rt, projectId: s.projectId, runId: s.runId, budget: spent, emit, branch: conceptId,
-      agent: 'design-agent', node: 'design_agent', system: system.text, promptVersion: system.version, tools,
-      maxSteps: TEAM_LIMITS.draftSteps, lastSteps: 'Solve what is blocked, then submit your best version.', noTool: NO_TOOL,
-      time: { ms: TEAM_LIMITS.draftMs, steps: TEAM_LIMITS.lateSteps, text: 'Your time is up: finish now.' },
-      sent: (w) => (w.versions.length ? { submitted: w.submitted, version: w.current, blocked: versionOf(w, w.current)?.blocked } : null),
-    }, { talk: [...s.designTalk, { role: 'user', text: await draftTask(ctx, concept) }], work }, config);
-    ({ work, stopped, costs } = out);
-  } catch (err) {
-    if (isGraphBubbleUp(err) || config.signal?.aborted) throw err;
-    failure = err instanceof Error ? err.message : String(err);
-    console.error(`[design-agent] ${conceptId}`, err);
-    emit({ type: 'error', error: { node: 'design_agent', branch: conceptId, message: failure, retryable: false } });
-  }
-
-  const v = bestVersion(work);
-  const reason = work.submitted ? '' : [STOPPED[stopped as keyof typeof STOPPED], failure].filter(Boolean).join(': ');
-  const draft: DraftRecord = { conceptId, versions: work.versions, draws: work.draws, pictures: work.pictures, used: v?.n ?? null, submitted: work.submitted, lastReview: work.lastReview, stopped };
-  const b: BranchState = { conceptId, concept, lost: v?.lost ?? [], reports: [], rounds: Math.max(0, work.versions.length - 1), status: 'failed', roundTrip: [] };
-  if (!v) {
-    const message = `no page was made: ${reason}`;
-    return { branches: { [conceptId]: { ...b, reason: message } }, drafts: { [conceptId]: draft }, costs, errors: [{ node: 'design_agent', branch: conceptId, message, retryable: false }] };
-  }
-  const design = await loadDesign(ctx, conceptId, v.n);
-  const files = (from: string, to: string) => rt.store.readProjectFile(s.projectId, `${versionDir(conceptId, v.n)}/${from}`).then((buf) => buf && rt.store.writeProjectFile(s.projectId, `concepts/${conceptId}/${to}`, buf));
-  await Promise.all([files('design.json', 'design.json'), files('page.png', 'render.png'), files('checks.json', 'checks.json'), files('page.html', 'design.html')]);
-  emit({ type: 'concept_ready', conceptId, idea: concept.idea, thumbnail: thumbnailUrl(s.projectId, conceptId, design), direction: directionLine(concept)! });
-  return {
-    branches: { [conceptId]: { ...b, design, reports: [await loadReport(ctx, conceptId, v.n)], status: v.blocked.length ? 'needs_fix' : 'ready', ...(reason ? { reason: `${reason}${v.blocked.length ? `; still wrong: ${v.blocked.join(' ')}` : ''}` } : {}) } },
-    drafts: { [conceptId]: draft }, costs,
-  };
 }

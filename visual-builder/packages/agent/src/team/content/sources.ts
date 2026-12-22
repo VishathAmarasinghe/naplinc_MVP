@@ -5,14 +5,14 @@ import { FetchError, fetchPage } from '../../sources/fetchSource.ts';
 import { splitParagraphs } from '../../sources/paragraphs.ts';
 import type { TeamTool } from '../loop.ts';
 import { ANSWER_LABEL, requestText } from '../messages.ts';
-import type { ContentCtx, ContentWork } from './state.ts';
+import { wordsDir, type ContentCtx, type ContentWork } from './state.ts';
 
 const LINK = /https?:\/\/[^\s<>"')\]]+/gi;
 const hrefOf = (t: string): string | null => { try { return new URL(t.trim().replace(/[.,;:!?]+$/, '')).href; } catch { return null; } };
 
 export const nextSourceId = (sources: Source[]) => `s${Math.max(0, ...sources.map((s) => Number(/^s(\d+)$/.exec(s.id)?.[1] ?? 0))) + 1}`;
-export const saveSources = (ctx: Pick<ContentCtx, 'rt' | 'projectId'>, sources: Source[]) =>
-  ctx.rt.store.writeProjectFile(ctx.projectId, 'source/source.json', JSON.stringify(sources, null, 2));
+export const saveSources = (ctx: Pick<ContentCtx, 'rt' | 'projectId' | 'branch'>, sources: Source[]) =>
+  ctx.rt.store.writeProjectFile(ctx.projectId, `${wordsDir(ctx)}/source.json`, JSON.stringify(sources, null, 2));
 
 /** What the user typed, as a source the facts can quote. */
 export const userSource = (sources: Source[], label: string, text: string): Source =>
@@ -36,7 +36,7 @@ export function readSourceTool(ctx: ContentCtx): TeamTool<ReadSourceArgs, Conten
         const { source, raw } = await fetchPage(href, ctx.fetch);
         const added: Source = { ...source, id: nextSourceId(w.sources) };
         const sources = [...w.sources, added];
-        await ctx.rt.store.writeProjectFile(ctx.projectId, `source/fetched-${added.id}.html`, raw);
+        await ctx.rt.store.writeProjectFile(ctx.projectId, `${wordsDir(ctx)}/fetched-${added.id}.html`, raw);
         await saveSources(ctx, sources);
         return { text: `Saved as source ${added.id}.\n\n${sourcesForPrompt([added])}`, patch: { sources } };
       } catch (err) {
@@ -48,16 +48,23 @@ export function readSourceTool(ctx: ContentCtx): TeamTool<ReadSourceArgs, Conten
 }
 
 export function askUserTool(ctx: ContentCtx): TeamTool<AskUserArgs, ContentWork> {
-  const allowed = (w: ContentWork) => w.questions < TEAM_LIMITS.questionsBeforeDrafts;
+  const allowed = (w: ContentWork) => ctx.stage !== 'draft' && w.questions < ctx.askLimit;
   return {
     name: 'ask_user',
-    description: `Ask the user one short question and wait for the answer. Only for something that is missing, that only they know, and that would make the post clearly better: a number, an experience, an opinion, an example. At most ${TEAM_LIMITS.questionsBeforeDrafts} questions. The answer is saved as a source you can quote.`,
+    description: `Ask the user one short question and wait for the answer. Only for something that is missing, that only they know, and that would make the post clearly better: a number, an experience, an opinion, an example. At most ${TEAM_LIMITS.questionsBeforeDrafts} questions before the drafts and ${TEAM_LIMITS.questionsAfterPick} after the user picks one. While the three drafts are made the user is asked nothing: your question is noted, and asked only if the user picks that draft. The answer is saved as a source you can quote.`,
     schema: AskUserArgsSchema,
-    label: () => 'Asking you a question',
+    label: () => (ctx.stage === 'draft' ? 'Noting a question for later' : 'Asking you a question'),
     pause: (a, w) => (ctx.mode === 'batch' || !allowed(w) || !a.question.trim() ? null : { kind: 'question', data: { question: a.question.trim(), reason: a.reason.trim() } }),
     run: async (a, w, { resume }) => {
       if (!a.question.trim()) return { text: 'The question is empty.' };
-      if (!allowed(w)) return { text: `You already asked ${w.questions} questions. Write the post with what you have, and claim nothing you do not know.` };
+      if (ctx.stage === 'draft') {
+        if (w.pendingQuestion) return { text: `A question is noted already ("${w.pendingQuestion.question}"). Tell the designer what is missing and how to work without it.` };
+        return {
+          text: 'Not asked now: three drafts are made at the same time, so the user is asked nothing until they pick one. Your question is noted, and asked if they pick this draft. Meanwhile tell the designer what is missing and how to work without it, and claim nothing you do not know.',
+          patch: { pendingQuestion: { question: a.question.trim(), reason: a.reason.trim() } },
+        };
+      }
+      if (!allowed(w)) return { text: ctx.stage === 'polish' ? 'The user cannot be asked again for this post. Answer the designer with what you have, and claim nothing you do not know.' : `You already asked ${w.questions} questions. Write the post with what you have, and claim nothing you do not know.` };
       const v = resume as Extract<ResumeValue, { kind: 'question' }> | undefined;
       const answer = (ctx.mode === 'batch' ? (w.questions === 0 ? ctx.scenarioAnswer : null) : v?.answer)?.trim();
       const questions = w.questions + 1;

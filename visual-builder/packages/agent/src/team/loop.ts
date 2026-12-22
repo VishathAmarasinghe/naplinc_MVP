@@ -2,6 +2,7 @@ import { Annotation, END, interrupt, isGraphBubbleUp, START, StateGraph, type La
 import type { z } from 'zod';
 import { AGENT_KEEP_IMAGES, type CostEntry, type RunEvent } from '@vb/schema';
 import type { InterruptValue } from '../graph/interrupts.ts';
+import { stopIfAsked } from '../graph/stop.ts';
 import { BudgetExceededError, type RunBudget } from '../models/budget.ts';
 import type { Runtime } from '../runtime.ts';
 import { observe } from '../trace/langfuse.ts';
@@ -51,7 +52,8 @@ export type AgentTurn<W extends object> = {
   sent(work: W): unknown;
 };
 export type TurnStop = 'done' | 'steps' | 'time' | 'cost';
-export type TurnResult<W> = { talk: TalkMessage[]; work: W; stopped: TurnStop; costs: CostEntry[] };
+/** `steps`: tool calls of this turn, also those before a pause or a crash. */
+export type TurnResult<W> = { talk: TalkMessage[]; work: W; stopped: TurnStop; costs: CostEntry[]; steps: number };
 
 const append = <T>() => Annotation<T[]>({ reducer: (a, b) => a.concat(b), default: () => [] });
 
@@ -71,6 +73,8 @@ function loopGraph<W extends object>(t: AgentTurn<W>) {
   const byName = new Map(t.tools.map((x) => [x.name, x]));
 
   const think = async (s: State): Promise<Partial<State>> => {
+    // Before the call: a stopped run pays for nothing more (see graph/stop.ts).
+    stopIfAsked(t.runId);
     const budget = t.budget.scope();
     try {
       const { message } = await t.rt.models.step(
@@ -165,6 +169,6 @@ export async function agentTurn<W extends object>(t: AgentTurn<W>, start: { talk
     const work = out.work as W;
     const stopped = out.stopped ?? 'steps';
     o.update(() => ({ output: t.sent(work) ?? `(no message: stopped at the ${stopped === 'cost' ? 'cost cap' : `${stopped === 'time' ? 'time' : 'step'} limit`})`, metadata: { stopped, steps: out.steps } }));
-    return { talk: out.talk, work, stopped, costs: out.costs };
+    return { talk: out.talk, work, stopped, costs: out.costs, steps: out.steps };
   });
 }

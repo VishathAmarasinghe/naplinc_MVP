@@ -1,4 +1,4 @@
-import { PLATFORM_DEFAULT, RunMetricsSchema, type BranchMetrics, type CheckReport, type RunEvent, type RunMetrics } from '@vb/schema';
+import { PLATFORM_DEFAULT, RunMetricsSchema, type BranchMetrics, type CheckReport, type DraftMetrics, type RunEvent, type RunMetrics, type TeamMessage } from '@vb/schema';
 import type { Storage } from '@vb/store';
 import type { GraphState } from '../graph/types.ts';
 import type { EventSink } from '../tools/types.ts';
@@ -12,7 +12,7 @@ import { readTrace, type TraceEntry } from '../trace/trace.ts';
 
 /** One logged event: its time (epoch ms) and the event, trimmed to what the metrics read. */
 export type RunLogLine = { t: number; e: { type: string; [k: string]: unknown } };
-export type RunMetricsRecord = { runId: string; projectId: string; mode: 'interactive' | 'batch'; status: string; startedAt: string; updatedAt: string };
+export type RunMetricsRecord = { runId: string; projectId: string; mode: 'interactive' | 'batch'; status: string; startedAt: string; updatedAt: string; restarts?: number };
 export type MetricsInput = {
   record: RunMetricsRecord;
   events: RunLogLine[];
@@ -28,7 +28,9 @@ export const METRICS_FILE = (runId: string) => `runs/${runId}/metrics.json`;
 const MAX_ROUNDS_ON_DISK = 12;
 const REPAIR = 'Your previous output was invalid';
 const TIMEOUT = /timed out|timeout/i;
-const AFTER_PICK = new Set(['build_carousel', 'finalize']);
+const AFTER_PICK = new Set(['build_carousel', 'polish', 'finalize']);
+/** Where the designs start after the user approved: the classic run picks its references, the two agents plan directions. */
+const CONTINUE = new Set(['pick_library', 'directions']);
 
 /** What is kept of an event in the log: the metrics need no thumbnails, interrupt payloads or message text. */
 function trim(e: RunEvent): RunLogLine['e'] | null {
@@ -94,8 +96,8 @@ export function computeRunMetrics(input: MetricsInput): RunMetrics {
   /** Time since the start with the waits on the user left out. */
   const activeAt = (t: number) => t - t0 - closed.reduce((sum, w) => sum + Math.max(0, Math.min(t, w.to) - w.from), 0);
 
-  const continueT = events.find((x) => x.e.type === 'step_started' && x.e.node === 'pick_library')?.t ?? null;
-  const continueIdx = events.findIndex((x) => x.e.type === 'step_started' && x.e.node === 'pick_library');
+  const continueIdx = events.findIndex((x) => x.e.type === 'step_started' && CONTINUE.has(str(x.e.node) ?? ''));
+  const continueT = continueIdx < 0 ? null : events[continueIdx]!.t;
   // The first picker: concepts shown after Continue and before the pick (an event index: times can tie to the ms).
   const found = events.findIndex((x, i) => i > continueIdx && (
     (x.e.type === 'interrupt' && x.e.kind === 'pick_concept') || (x.e.type === 'step_started' && AFTER_PICK.has(str(x.e.node) ?? ''))));
@@ -170,6 +172,7 @@ export function computeRunMetrics(input: MetricsInput): RunMetrics {
   const models = [...byNode.values()];
   const total = <K extends 'calls' | 'attempts' | 'retries' | 'timeouts' | 'repairs' | 'cachedCalls' | 'inputTokens' | 'cachedInputTokens' | 'outputTokens' | 'ms'>(k: K) => models.reduce((a, n) => a + n[k], 0);
   const modelUsd = round6(models.reduce((a, n) => a + n.usd, 0));
+  const team = teamMetrics(state as (Partial<GraphState> & TeamParts) | null);
 
   return {
     version: 1, runId: record.runId, projectId: record.projectId, mode: record.mode, status: record.status,
@@ -198,11 +201,29 @@ export function computeRunMetrics(input: MetricsInput): RunMetrics {
       made: pictures.filter((p) => p.assetId).length, failed: pictures.filter((p) => !p.assetId).length,
       usd: byNode.get('make_image')?.usd ?? 0,
     },
-    // A run that failed or was cancelled lost the step it was in, and an agent that asks the user pauses in the middle of
-    // its step: only the trace knows what that step paid for.
-    costUsd: state?.costs && record.status === 'done' ? round6(state.costs.reduce((a, c) => a + c.usd, 0)) : modelUsd,
+    // A run that failed or was cancelled lost the step it was in, an agent that asks the user pauses in the middle of
+    // its step, and a run continued after a server stop may have paid a call twice: only the trace knows what was paid.
+    costUsd: state?.costs && record.status === 'done' && !record.restarts ? round6(state.costs.reduce((a, c) => a + c.usd, 0)) : modelUsd,
     errors: state?.errors?.length ?? 0,
+    ...(team ? { team } : {}),
   };
+}
+
+type TeamParts = {
+  drafts?: Record<string, { conceptId: string; versions: { by: string }[]; draws: number; exchanges: number; refusedSubmits: number; wordsChanged: unknown[]; submitted: boolean; stopped: string; polish: { stopped: string } | null }>;
+  talks?: Record<string, { messages: TeamMessage[] }>;
+  messages?: TeamMessage[];
+};
+/** Two agents: how each draft went (plan phase 3). Undefined for a classic run. */
+function teamMetrics(state: (Partial<GraphState> & TeamParts) | null): RunMetrics['team'] {
+  if (!state?.drafts || !Object.keys(state.drafts).length) return undefined;
+  const handover = state.messages?.length ?? 0;
+  const drafts: DraftMetrics[] = Object.values(state.drafts).map((d) => ({
+    conceptId: d.conceptId, draws: d.draws, edits: d.versions.filter((v) => v.by === 'edit').length, exchanges: d.exchanges,
+    messages: Math.max(0, (state.talks?.[d.conceptId]?.messages.length ?? handover) - handover), wordsChanged: d.wordsChanged.length,
+    refusedSubmits: d.refusedSubmits, submitted: d.submitted, stopped: d.stopped, polishStopped: d.polish?.stopped ?? null,
+  }));
+  return { drafts };
 }
 
 export async function readRunLog(store: Storage, projectId: string, runId: string): Promise<RunLogLine[]> {

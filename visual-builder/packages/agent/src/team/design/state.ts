@@ -1,4 +1,4 @@
-import type { Concept, LostItem, RunEvent } from '@vb/schema';
+import { TEAM_LIMITS, type Concept, type CopyChange, type LostItem, type RunEvent } from '@vb/schema';
 import type { Runtime } from '../../runtime.ts';
 import type { TurnStop } from '../loop.ts';
 import type { TeamState } from '../state.ts';
@@ -21,6 +21,8 @@ export type PageVersion = {
   lost: LostItem[];
 };
 
+export type DraftStop = TurnStop | 'error';
+
 /** How a draft went, kept in the run's state. */
 export type DraftRecord = {
   conceptId: string; versions: PageVersion[]; draws: number; pictures: string[];
@@ -31,7 +33,15 @@ export type DraftRecord = {
   /** What it wrote with that. */
   lastReview: string;
   /** `error`: the draft broke off. */
-  stopped: TurnStop | 'error';
+  stopped: DraftStop;
+  /** Conversations with the content agent, and submits that came back. */
+  exchanges: number;
+  refusedSubmits: number;
+  /** How this draft's words differ from the approved ones, and the facts its content agent added since. */
+  wordsChanged: CopyChange[];
+  newFacts: string[];
+  /** After the pick: how the polish ended, and its first version. Null until it is polished. */
+  polish: { stopped: DraftStop; submitted: boolean; from: number | null } | null;
 };
 
 /** What the design agent works on during a turn; saved with its conversation after every step. */
@@ -55,12 +65,24 @@ export type DesignWork = {
   references: string[];
   /** Assets this draft had made. */
   pictures: string[];
+  /** A draft, or the polish of a picked one. */
+  stage: 'draft' | 'polish';
+  /** Whole pages it may have drawn by the end of this stage. */
+  drawLimit: number;
+  /** Conversations with the content agent so far, the draft and its polish together. */
+  exchanges: number;
+  /** A message that said too little was sent back already: the next one goes. */
+  sentBack: boolean;
+  /** The message message_content sent in this turn, for the content agent; null when it sent none. */
+  outbox: { text: string; parts: string[] } | null;
+  refusedSubmits: number;
 };
 
 export type DesignCtx = { rt: Runtime; s: TeamState; emit(e: RunEvent): void };
 
 export const newWork = (over: Partial<DesignWork> = {}): DesignWork => ({
-  concepts: [], attempt: null, conceptId: null, versions: [], current: null, draws: 0, gapAsked: false, submitted: false, lastReview: '', lookedAgain: false, references: [], pictures: [], ...over,
+  concepts: [], attempt: null, conceptId: null, versions: [], current: null, draws: 0, gapAsked: false, submitted: false, lastReview: '', lookedAgain: false, references: [], pictures: [],
+  stage: 'draft', drawLimit: TEAM_LIMITS.fullDraws, exchanges: 0, sentBack: false, outbox: null, refusedSubmits: 0, ...over,
 });
 
 /** The direction being drawn and the version it stands at. */

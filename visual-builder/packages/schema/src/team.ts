@@ -33,6 +33,16 @@ export const TEAM_LIMITS = {
   lateSteps: 2,
   /** A review below this many words says nothing about the picture it looks at. */
   reviewMinWords: 12,
+  /** Conversations of the designer with the content agent per design, the draft and its polish together. */
+  exchanges: 3,
+  /** Tool calls of the design agent when it polishes the picked draft, how many may draw the page anew, and its time. */
+  polishSteps: 8,
+  polishDraws: 1,
+  polishMs: 4 * 60_000,
+  /** Questions to the user after the pick: one the content agent noted during the draft, or one during the polish. */
+  questionsAfterPick: 1,
+  /** Parts of the page the designer can show the content agent with a message. */
+  attachParts: 3,
 } as const;
 
 /** Limits of the words. A page at 22px and more holds no longer texts; the designer asks for fewer when it needs to. */
@@ -124,6 +134,13 @@ export const MessageArgsSchema = z.object({
   message: z.string().describe('The full message, in normal language.'),
 }).strict();
 export type MessageArgs = z.infer<typeof MessageArgsSchema>;
+
+/** Arguments of message_content: the designer writes to the content agent; code attaches the page and the words. */
+export const MessageContentArgsSchema = z.object({
+  message: z.string().describe('The full message, in normal language: what you see, what the problem is, what you tried, what you need with its limits, and your own suggestion.'),
+  attachParts: z.array(z.string()).describe(`Ids of up to ${TEAM_LIMITS.attachParts} parts of the page the content agent should look at closely, with their words; [] for none.`),
+}).strict();
+export type MessageContentArgs = z.infer<typeof MessageContentArgsSchema>;
 
 const review = (what: string) => z.string().describe(what);
 

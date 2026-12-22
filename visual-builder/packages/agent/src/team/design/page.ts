@@ -1,6 +1,6 @@
 import { createIdGen, ensureFooter, sourceLabel } from '@vb/converter';
 import { cropPng } from '@vb/measure/node';
-import { DesignSchema, themeTokens, walkNodes, type CheckReport, type Design, type DesignDraft, type DrawPageArgs, type LostItem, type PageMeasurement } from '@vb/schema';
+import { DesignSchema, TEAM_LIMITS, themeTokens, walkNodes, type CheckReport, type Design, type DesignDraft, type DrawPageArgs, type LostItem, type PageMeasurement } from '@vb/schema';
 import type { BranchState } from '../../graph/types.ts';
 import { designHash } from '../../graph/designHash.ts';
 import { checkNodeV1 } from '../../nodes/check.ts';
@@ -11,7 +11,9 @@ import { measureDesign } from '../../renderCtx.ts';
 import { outlineDesign } from '../../tools/outline.ts';
 import type { ToolAnswer } from '../loop.ts';
 import type { ImageRef } from '../history.ts';
-import { claimsOf, judgePage, type Judgement } from './gate.ts';
+import { findNode } from '@vb/ops';
+import { claimsOf, isWordLine, judgePage, markSources, notOnPage, spaceLines, type Judgement } from './gate.ts';
+import { partLabel } from '../../tools/outline.ts';
 import { conceptOf, versionOf, type DesignCtx, type DesignWork, type PageVersion } from './state.ts';
 
 /**
@@ -41,7 +43,8 @@ const branchOf = (w: DesignWork, over: Partial<BranchState>): BranchState => ({
 });
 
 /** The facts behind the words on the page, and the source line they need in the footer. */
-function withSources(ctx: DesignCtx, design: Design): Design {
+function withSources(ctx: DesignCtx, drawn: Design): Design {
+  const design = markSources(drawn, ctx.s.copy!);
   const { claims, showsSource } = claimsOf(design, ctx.s.copy!);
   const used = [...new Set(claims.flatMap((c) => c.factIds))];
   const label = showsSource ? null : sourceLabel(ctx.s.sources, used, ctx.s.facts);
@@ -60,17 +63,24 @@ function flatBackground(design: Design): boolean {
   return (page.background ?? []).every((l) => l.type === 'solid') && ![...walkNodes(page.root)].some((n) => n.role === 'decoration');
 }
 
+/** Where the designer turns when the words are the problem: the content agent, while conversations are left (plan A4). */
+export function askForWords(w: Pick<DesignWork, 'exchanges'>): string {
+  if (w.exchanges >= TEAM_LIMITS.exchanges) return '';
+  return 'The words are the content agent\'s. If the page needs a text that is not approved (a caption, a heading for a group, a shorter line), do not make one up: ask the content agent with message_content, saying what the text is for and how much room it has. It can save new words for this draft.';
+}
+
 const section = (title: string, lines: string[]) => (lines.length ? `${title}\n${lines.map((l) => `- ${l}`).join('\n')}` : '');
 const lostLine = (l: LostItem) => `${l.what} at ${l.where}: ${l.reason}`;
 
 /** What the designer reads about a version, beside its picture. */
-function describe(v: PageVersion, j: Pick<Judgement, 'info'>, design: Design, m: PageMeasurement | undefined, fresh: LostItem[]): string {
+function describe(v: PageVersion, j: Pick<Judgement, 'info'>, w: DesignWork, design: Design, m: PageMeasurement | undefined, fresh: LostItem[]): string {
   const boxes = new Map((m?.nodes ?? []).filter((n) => !n.itemId).map((n) => [n.id, n.box]));
   const at = (id: string) => { const b = boxes.get(id); return b ? ` · x ${Math.round(b.x)}–${Math.round(b.x + b.w)}, y ${Math.round(b.y)}–${Math.round(b.y + b.h)}` : null; };
   const more = (xs: string[], max: number) => (xs.length > max ? [...xs.slice(0, max), `and ${xs.length - max} more`] : xs);
   return [
     `This is version ${v.n}. Look at the picture before you read on.`,
     v.blocked.length ? section('Blocked: it cannot be submitted until these are solved.', v.blocked) : 'Nothing blocks it.',
+    v.blocked.some(isWordLine) ? askForWords(w) : '',
     section('Measured, for your judgement (not blocked):', more([...(flatBackground(design) ? [FLAT] : []), ...j.info], INFO_MAX)),
     section('Removed or changed when your HTML was converted:', more(fresh.map(lostLine), LOST_MAX)),
     v.added.length ? `Labels of your own on the page: ${v.added.map((a) => `"${a}"`).join(', ')}.` : '',
@@ -116,7 +126,7 @@ async function saveVersion(ctx: DesignCtx, w: DesignWork, made: {
   return {
     version,
     answer: {
-      text: [made.note ?? '', describe(version, j, design, m, made.fresh)].filter(Boolean).join('\n\n'), images,
+      text: [made.note ?? '', describe(version, j, w, design, m, made.fresh)].filter(Boolean).join('\n\n'), images,
       patch: { versions: [...w.versions, version], current: n, gapAsked: false },
     },
   };
@@ -153,5 +163,35 @@ export async function showVersion(ctx: DesignCtx, w: DesignWork, v: PageVersion)
   const j = judgePage(design, await loadReport(ctx, conceptId, v.n), ctx.s.copy!);
   const pageId = design.pages[0]!.id;
   const m = (await measureDesign(ctx.rt, ctx.s.projectId, design, [pageId]))[pageId]!.m;
-  return { text: describe(v, j, design, m, []), images: [pictureOf(conceptId, v.n)], patch: { current: v.n, gapAsked: false } };
+  return { text: describe(v, j, w, design, m, []), images: [pictureOf(conceptId, v.n)], patch: { current: v.n, gapAsked: false } };
+}
+
+/** One part of the page as the content agent reads it: what it is and the words in it. */
+function partForContent(design: Design, id: string): string | null {
+  const hit = findNode(design, id);
+  if (!hit) return null;
+  const texts = [...walkNodes(hit.node)].flatMap((n) => {
+    const runs = (n as { runs?: { text: string }[] }).runs;
+    const t = Array.isArray(runs) ? runs.map((r) => r.text).join('').replace(/\s+/g, ' ').trim() : '';
+    return t ? [`"${t}"`] : [];
+  });
+  return `- ${id} "${partLabel(hit.node, id)}"${hit.node.role ? `, ${hit.node.role}` : ''}: ${texts.length ? texts.join(', ') : 'no words'}`;
+}
+
+/** What code attaches to the designer's message about the current version (plan A4): its picture, the words not on it, the empty areas and the parts the designer names. */
+export async function pageForContent(ctx: DesignCtx, w: DesignWork, parts: string[]): Promise<{ version: number | null; picture: ImageRef | null; notOnPage: string[]; space: string[]; parts: string[] }> {
+  const v = versionOf(w, w.current);
+  if (!v) return { version: null, picture: null, notOnPage: [], space: [], parts: [] };
+  const conceptId = w.conceptId!;
+  const [design, report] = await Promise.all([loadDesign(ctx, conceptId, v.n), loadReport(ctx, conceptId, v.n)]);
+  return {
+    version: v.n, picture: { ...pictureOf(conceptId, v.n), caption: `the designer's version ${v.n}` },
+    notOnPage: notOnPage(design, ctx.s.copy!), space: spaceLines(report),
+    parts: parts.flatMap((id) => partForContent(design, id) ?? []),
+  };
+}
+
+/** Whether a part with this id is on the current version. */
+export async function hasPart(ctx: DesignCtx, w: DesignWork, id: string): Promise<boolean> {
+  return w.current !== null && !!findNode(await loadDesign(ctx, w.conceptId!, w.current), id);
 }

@@ -295,7 +295,7 @@ test('recoverRuns at server start: a run left running at an interrupt becomes in
     await t.rt.store.writeProjectFile(other.id, 'runs/r-gone/run.json', JSON.stringify({ ...rec, runId: 'r-gone', projectId: other.id, status: 'running' }));
 
     const graph = buildGenerationGraph(t.rt);
-    expect(await recoverRuns(t.rt, { graph })).toEqual({ interrupted: 1, failed: 1 });
+    expect(await recoverRuns(t.rt, { graph })).toEqual({ interrupted: 1, failed: 1, stopped: 0 });
     expect(await readRunRecord(t.rt.store, t.projectId, runId)).toMatchObject({ status: 'interrupted', interrupt: { kind: 'approve_brief' } });
     expect((await readRunRecord(t.rt.store, other.id, 'r-gone'))!.status).toBe('failed');
     expect(await activeRun(t.rt.store, other.id)).toBeNull();

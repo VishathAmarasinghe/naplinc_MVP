@@ -1,4 +1,4 @@
-import { ClaimReportSchema, COST_CAP_USD, newDesign, type CheckReport, type ClaimReport, type Design, type Engine, type RunEvent, type RunMetrics, type Scenario } from '@vb/schema';
+import { ClaimReportSchema, COST_CAP_USD, newDesign, type CheckReport, type ClaimReport, type Design, type Engine, type RunEvent, type RunMetrics, type Scenario, type TeamMessage } from '@vb/schema';
 import { Draft } from '../edit/draft.ts';
 import { RunBudget } from '../models/budget.ts';
 import { generationGraph } from '../graph/graph.ts';
@@ -14,7 +14,10 @@ import { textInventory } from '../tools/textInventory.ts';
 import { readTrace } from '../trace/trace.ts';
 import { readRunMetrics } from '../metrics/metrics.ts';
 import { CLAIMS_FILE } from '../nodes/claimCheck.ts';
-import { evaluateCriterion, type ScenarioResult } from './criteria.ts';
+import { CONCEPT_FILE } from '../review/problems.ts';
+import { platformFor } from '../prompts/vars.ts';
+import { briefOf } from '../team/copy.ts';
+import { evaluateCriterion, evaluatePerDesign, type ScenarioResult } from './criteria.ts';
 
 export type CriterionResult = { kind: string; pass: boolean; detail: string };
 export type ScenarioRun = {
@@ -25,12 +28,14 @@ export type ScenarioRun = {
   handover?: string;
   /** Two agents: how each draft went. */
   drafts?: DraftRecord[];
+  /** Two agents: every message of each draft's conversation, in order (the hand-over is first). */
+  talks?: { conceptId: string; messages: TeamMessage[] }[];
 };
 export type ScenarioOptions = {
   /** S23: closes the current runtime and returns a new one on the same workspace (a server restart). */
   restart?: (rt: Runtime) => Promise<Runtime>;
   log?: (line: string) => void;
-  /** Default classic. `team`: the two agents; they make one design until phase 3 of their plan is built. */
+  /** Default classic. `team`: the two agents (three drafts, each polished in batch mode). */
   engine?: Engine;
 };
 
@@ -164,29 +169,53 @@ async function readClaims(rt: Runtime, projectId: string): Promise<ClaimReport |
  * A scenario on the two agents, up to the approved words: the design agent does not exist yet, so the scenario's own
  * criteria (about designs) cannot be checked. What phase 1 must give is.
  */
+/** Scenario checks the two-agent flow has nothing to measure for: no split proposals, layout round trips, restyle or restart step. */
+const NOT_IN_TEAM = new Set(['splitProposed', 'roundTripMax', 'inventoryUnchanged', 'resumedAfterRestart', 'lostIncludes', 'similarityOk']);
+/** Scenario checks that read the words: with two agents each draft is held to its own words, which its conversation may have changed. */
+const PER_DRAFT = new Set(['itemsPresent']);
+
+/**
+ * The two agents in batch mode: the words, three drafts at once (each a conversation), every ready draft polished, the
+ * first saved. Its own criteria, then the scenario's checks that apply.
+ */
 async function teamScenario(rt: Runtime, sc: Scenario, opts: ScenarioOptions, started: number): Promise<ScenarioRun> {
   const run = await batchRun(rt, sc, opts);
   const s = run.state as TeamState;
-  const [metrics, trace, handover] = await Promise.all([
+  const [metrics, trace, handover, claims, saved] = await Promise.all([
     readRunMetrics(rt.store, run.projectId, run.runId).catch(() => null), readTrace(rt.store, run.projectId, run.runId), rt.store.readProjectFile(run.projectId, HANDOVER_FILE).catch(() => null),
+    readClaims(rt, run.projectId), rt.store.readProjectFile(run.projectId, CONCEPT_FILE).catch(() => null),
   ]);
   const paid = trace.reduce((a, t) => a + t.usd, 0);
   const costUsd = metrics?.costUsd ?? paid;
+  const drafts = s.concepts.map((c) => ({ c, d: s.drafts[c.id], b: s.branches[c.id] }));
+  const ready = drafts.filter((x) => x.b?.status === 'ready' && x.b.design);
+  const polished = ready.filter((x) => x.d?.polish);
+  const savedId = saved ? (JSON.parse(saved.toString('utf8')) as { id?: string }).id : undefined;
+  const line = ({ c, d, b }: (typeof drafts)[number]) =>
+    d ? `${c.id} ${b?.status ?? 'none'}: version ${d.used ?? '–'} of ${d.versions.length}, drawn ${d.draws}, ${d.exchanges} conversation(s), draft ${d.submitted ? 'submitted' : `ended (${d.stopped})`}${d.polish ? `, polish ${d.polish.submitted ? 'submitted' : `ended (${d.polish.stopped})`}` : ''}` : `${c.id}: no draft`;
+  const result: ScenarioResult = { ...collect([run]), trace, proposals: [], extra: { timings: run.timings }, claims: claims ? [claims] : [] };
+  const checks = (sc.checks ?? []).filter((c) => !NOT_IN_TEAM.has(c.kind));
+  const platform = platformFor(rt, s.input.platform).slug;
+  // Each draft's brief from its own words; unchanged words keep the run's brief, as the designer saw it.
+  const briefs = Object.fromEntries(Object.entries(s.talks).filter(([, t]) => t.words.copy.version !== s.copy?.version).map(([id, t]) => [id, briefOf(t.words.copy, s.input, platform)]));
   const criteria: CriterionResult[] = [
     { kind: 'wordsChecked', pass: !!s.copy && !s.copyOpen.length, detail: s.copy ? s.copyOpen.join(' ') || `version ${s.copy.version}, ${s.facts.filter((f) => f.approved).length} facts` : 'no words' },
     { kind: 'showable', pass: !!s.copy?.showable.length, detail: s.copy?.showable.map((x) => x.what).join(' | ') || 'nothing to draw' },
-    { kind: 'handover', pass: !!handover, detail: handover ? `${s.messages.at(-1)!.text.split(/\s+/).length} words written by the agent` : 'none' },
-    ...s.concepts.slice(0, 1).map((c): CriterionResult => {
-      const d = s.drafts[c.id], b = s.branches[c.id];
-      return { kind: 'designed', pass: b?.status === 'ready' && !!d?.submitted, detail: d ? `${c.id} ${b?.status}: version ${d.used ?? '–'} of ${d.versions.length}, drawn ${d.draws} times, ${b?.reason ?? 'submitted by the designer'}` : 'no draft' };
-    }),
+    { kind: 'handover', pass: !!handover, detail: handover ? `${s.messages.find((m) => m.from === 'content')?.text.split(/\s+/).length ?? 0} words written by the agent` : 'none' },
+    { kind: 'drafted', pass: drafts.length === 3 && ready.length === 3, detail: drafts.map(line).join(' | ') || 'no directions' },
+    { kind: 'polished', pass: ready.length > 0 && polished.length === ready.length && polished.every((x) => x.d!.polish!.submitted), detail: `${polished.length} of ${ready.length} ready draft(s) polished, ${polished.filter((x) => x.d!.polish!.submitted).length} submitted` },
+    { kind: 'saved', pass: !!savedId && savedId === s.chosenConceptId && run.status === 'done', detail: savedId ? `${savedId} saved, run ${run.status}` : `nothing saved, run ${run.status}` },
     { kind: 'costAddsUp', pass: Math.abs(costUsd - paid) < 1e-6, detail: `$${costUsd.toFixed(6)} in the run, $${paid.toFixed(6)} in its trace` },
+    ...checks.map((c) => ({ kind: c.kind, ...(PER_DRAFT.has(c.kind) ? evaluatePerDesign(c, result, briefs) : evaluateCriterion(c, result)) })),
   ];
+  const skipped = (sc.checks ?? []).filter((c) => NOT_IN_TEAM.has(c.kind)).map((c) => c.kind);
+  if (skipped.length) opts.log?.(`  · not measured with two agents: ${skipped.join(', ')}`);
   return {
     id: sc.id, title: sc.title, criteria, costUsd, ms: Date.now() - started,
     runs: [{ projectId: run.projectId, runId: run.runId, status: run.status, metrics }],
-    result: { ...collect([run]), trace, proposals: [], extra: {}, claims: [] }, ...(handover ? { handover: handover.toString('utf8') } : {}),
-    drafts: Object.values(s.drafts ?? {}),
+    result, ...(handover ? { handover: handover.toString('utf8') } : {}),
+    drafts: s.concepts.map((c) => s.drafts[c.id]).filter((d): d is DraftRecord => !!d),
+    talks: s.concepts.flatMap((c) => (s.talks[c.id] ? [{ conceptId: c.id, messages: s.talks[c.id]!.messages }] : [])),
   };
 }
 
@@ -258,13 +287,22 @@ export async function runScenario(rt: Runtime, sc: Scenario, opts: ScenarioOptio
   };
 }
 
-/** How a draft went, in the designer's own words: what it saw before each version. */
+/** How a draft went, in the designer's own words: what it saw before each version, in the draft and in its polish. */
 function draftLines(d: DraftRecord): string[] {
   const one = (t: string) => t.replace(/\s+/g, ' ');
+  const was = (t: string | null) => (t === null ? 'nothing' : `"${one(t)}"`);
   return [
     ...d.versions.map((v) => `  ${d.conceptId} v${v.n} ${v.by === 'draw' ? 'drawn' : `edited from v${v.from}`}${v.review ? `: ${one(v.review)}` : ''}${v.blocked.length ? `\n      blocked: ${one(v.blocked.join(' | '))}` : ''}`),
     ...(d.lastReview ? [`  ${d.conceptId} submitted: ${one(d.lastReview)}`] : []),
+    ...(d.wordsChanged.length ? [`  ${d.conceptId} words changed: ${d.wordsChanged.map((c) => `[${c.id}] ${was(c.before)} is now ${was(c.after)}`).join('; ')}`] : []),
   ];
+}
+
+/** A draft's conversation after the hand-over, each message whole: the owner reads them against the five points. */
+function talkLines(t: { conceptId: string; messages: TeamMessage[] }): string[] {
+  const after = t.messages.slice(1);
+  if (!after.length) return [`  ${t.conceptId}: no conversation`];
+  return after.flatMap((m) => [`  ${t.conceptId} ${m.id} ${m.from === 'design' ? 'designer to content' : 'content to designer'}${m.replyTo ? ` (answers ${m.replyTo})` : ''}:`, ...m.text.trimEnd().split('\n').map((l) => `    > ${l}`)]);
 }
 
 /** The lines run-scenario prints. */
@@ -275,6 +313,7 @@ export function formatScenarioRun(r: ScenarioRun): string[] {
     ...r.runs.map((x) => `  run ${x.runId} (project ${x.projectId}): ${x.status}`),
     ...r.criteria.map((c) => `  ${c.pass ? 'PASS' : 'FAIL'} ${c.kind}: ${c.detail}`),
     ...(r.drafts ?? []).flatMap(draftLines),
+    ...(r.talks?.length ? ['', '  Conversations:', ...r.talks.flatMap(talkLines)] : []),
     ...(r.handover ? ['', ...r.handover.trimEnd().split('\n').map((l) => `  | ${l}`), ''] : []),
     `${passed}/${r.criteria.length} criteria passed · $${r.costUsd.toFixed(4)} · ${(r.ms / 1000).toFixed(1)} s`,
   ];

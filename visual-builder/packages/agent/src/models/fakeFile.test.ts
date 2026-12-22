@@ -28,3 +28,20 @@ test('fake model file: { queue, routes } answers matching requests by content an
   expect(fakeScriptFromJson(['a']).queue).toEqual(['a']);
   expect(() => fakeScriptFromJson({ queue: [], routes: [{ when: '', json: {} }] })).toThrow(/route 0/);
 });
+
+test('fake model file: a route gives tool calls every time, or its replies one by one and then nothing', async () => {
+  const { HumanMessage } = await import('@langchain/core/messages');
+  const { fakeScriptFromJson } = await import('./fakeFile.ts');
+  const script = fakeScriptFromJson({ routes: [
+    { when: 'Polish', toolCalls: [{ name: 'submit_design', args: { review: 'ok' } }] },
+    { when: 'Direction c2:', replies: [{ toolCalls: [{ name: 'draw_page', args: {} }] }, 'done'] },
+  ] });
+  const ask = (t: string) => script.route([new HumanMessage(t)]);
+  expect(ask('Polish direction c1')).toEqual(new FakeToolTurn([{ name: 'submit_design', args: { review: 'ok' } }]));
+  expect(ask('Polish direction c2')).toEqual(new FakeToolTurn([{ name: 'submit_design', args: { review: 'ok' } }]));
+  // Earlier routes win: the polish of c2 never takes a draft reply.
+  expect(ask('Direction c2: one tap')).toEqual(new FakeToolTurn([{ name: 'draw_page', args: {} }]));
+  expect(ask('Direction c2: one tap')).toBe('done');
+  expect(ask('Direction c2: one tap')).toBeUndefined();
+  expect(() => fakeScriptFromJson({ routes: [{ when: 'x', replies: 'no' }] })).toThrow(/route 0: "replies" must be a list/);
+});

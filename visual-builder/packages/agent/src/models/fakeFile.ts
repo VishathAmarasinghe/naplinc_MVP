@@ -15,25 +15,32 @@ export function fakeResponsesFromJson(data: unknown): FakeResponse[] {
 }
 
 /**
- * A fake model script: a JSON list (the queue), or { queue, routes } where each route { when, json | text } answers
- * every request whose messages contain `when` (the generation graph's parallel calls), before the queue.
+ * A fake model script: a JSON list (the queue), or { queue, routes }. A route answers the requests whose messages contain
+ * `when`, before the queue; the first route that matches and has an answer wins. Its answer is one entry, given every
+ * time (`json`, `text` or `toolCalls`, as in the queue), or `replies`, a list given one by one, after which the route
+ * matches nothing more. Routes are for parallel calls (the generation graph's concepts, the two agents' drafts).
  */
 export function fakeScriptFromJson(data: unknown): { queue: FakeResponse[]; route: FakeRoute } {
   if (Array.isArray(data)) return { queue: fakeResponsesFromJson(data), route: () => undefined };
   const o = data as { queue?: unknown; routes?: unknown };
   if (!o || typeof o !== 'object' || !Array.isArray(o.routes)) throw new Error('fake model file must hold a JSON list or { queue, routes }');
   const routes = o.routes.map((r, i) => {
-    const e = r as { when?: unknown; json?: unknown; text?: unknown };
+    const e = r as { when?: unknown; json?: unknown; text?: unknown; toolCalls?: unknown; replies?: unknown };
     if (typeof e.when !== 'string' || !e.when) throw new Error(`fake model file route ${i}: "when" must be a non-empty string`);
-    const reply: FakeResponse = e.json && typeof e.json === 'object' ? e.json : String(e.text ?? '');
-    return { when: e.when, reply };
+    if (e.replies !== undefined) {
+      if (!Array.isArray(e.replies)) throw new Error(`fake model file route ${i}: "replies" must be a list`);
+      return { when: e.when, next: fakeResponsesFromJson(e.replies), always: null };
+    }
+    const always: FakeResponse = e.toolCalls ? fakeResponsesFromJson([{ toolCalls: e.toolCalls, text: e.text }])[0]! : e.json && typeof e.json === 'object' ? e.json : String(e.text ?? '');
+    return { when: e.when, next: [] as FakeResponse[], always };
   });
   const text = (m: BaseMessage[]) => m.map((x) => (typeof x.content === 'string' ? x.content : JSON.stringify(x.content))).join('\n');
   return {
     queue: fakeResponsesFromJson(o.queue ?? []),
     route: (m) => {
       const all = text(m);
-      return routes.find((r) => all.includes(r.when))?.reply;
+      const r = routes.find((x) => all.includes(x.when) && (x.always !== null || x.next.length));
+      return r ? (r.always ?? r.next.shift()) : undefined;
     },
   };
 }

@@ -642,7 +642,7 @@ The Langfuse work is already committed separately (`e73afe1`).
 - **Thinking:** every call uses OpenAI's Responses API. The two agents keep their thinking from step to step (`keepThought` in `models/client.ts`: sent back encrypted, `store: false`), also over a pause and a restart. A readable summary is on each `content-think` step in Langfuse and in `trace.jsonl`; OpenAI gives none for short thoughts. Today's system is asked as before, so the test stays fair.
 - **Corrected after the first round:** the `save_copy` schema (OpenAI refuses inner `$ref`s); hand over after a good save instead of polishing; the claim check reads a short headline like a normal reader; `mustInclude` says where its terms must stand (changed after the last live run).
 - **Known limits:** an idea without an answer from the user stays a thin post (headline and labels). R5 takes 70 to 90 seconds before the card.
-- **The prompt is at version 3:** the owner's rewrite merged with the writing rules of version 1, then corrected after the first live round. The owner's own text is kept in `docs/content_agent.owner-draft.md`. **For phase 3, add its rules on the three directions:** work only on the direction and version you were given, never mix them, and ask the user nothing while the drafts run; tell the designer what is missing instead.
+- **The prompt was at version 3:** the owner's rewrite merged with the writing rules of version 1, then corrected after the first live round. The owner's own text is kept in `docs/content_agent.owner-draft.md`. **Version 4 (phase 3) adds its rules on the three directions** (section 11 of the prompt): work only on the direction and version you were given, never mix them, and ask the user nothing while the drafts run; tell the designer what is missing instead.
 - Run it with `--engine team`. It stops at the approved words and prints the hand-over.
 - **Still open:** a look at Langfuse's Graph tab.
 - **Added to the plan:**
@@ -730,6 +730,37 @@ What is left for phase 3: draw all three directions so the light and accent back
 **Tests:** a full run; two drafts change the words differently and do not affect each other; the third conversation is the last; a short message is returned once; the content agent refuses to invent a number; a question during polish pauses and continues after a restart; the process is killed in the middle of a draft and continues without repeating a finished AI call; one failed draft leaves two; the cost cap ends with the best version.
 
 **Done when:** a live S1 run finishes, I have read every message against the five points in section 4, and you can follow the whole post in one Langfuse trace.
+
+**Result so far (2026-12-22): built, and tested with the fake model only. No paid run yet.**
+- **What runs:** words → approval → three directions → three drafts at once, each with its own conversation → the pick (interactive), or all three polished (batch) → the picked one saved with its words → claim check. "Three more" adds `c4` to `c6`; the first three stay on the card.
+- **Each draft has its own words.** A draft's copy, facts and sources are saved in `concepts/<id>/words/`. The picked draft's words become the project's (`source/copy.json`, `brief.json`, `facts.json`), and the final note tells the user which words changed during design and which facts were added.
+- **A stop:** at server start `recoverRuns` marks a two-agent run that is not waiting at a card as `stopped`. `continueRun` goes on from the last saved step and rebuilds the cost from `trace.jsonl`. A finished AI call is not repeated (tested).
+- **Found and fixed while testing:** a cancelled run's drafts kept running and paying. LangGraph does not pass the stream's abort signal to the agent loop inside a draft (a graph run by a subgraph that `Send` started). `graph/stop.ts` now keeps one switch per run, and the agent loop checks it before every AI call. The stopped step is not saved, so it runs again on continue.
+- **`metrics.json`** has `team.drafts`: for each draft its draws, edits, conversations, messages, words changed, refused submits, whether it was submitted, and why the draft and its polish stopped.
+- **Langfuse:** the three drafts sit under `after-approval`, the polish under `after-pick`. Every message is the output of the side that wrote it and the input of the side that read it.
+- **`run-scenario --engine team`** checks `drafted`, `polished` and `saved`, plus the scenario's own checks that apply to two agents. It prints every message of every draft in full, for reading against the five points.
+- **Tests:** `team/draft.test.ts` covers the nine tests above, plus the question that waits for the pick and "three more". The Langfuse test follows one conversation through the pick and the polish.
+
+**Different from the plan above, on purpose:**
+- The parts the designer points to are attached as their text and role, not as HTML (`attachParts`, at most 3): the content agent judges words, not code.
+- The polish is a craft pass, not a new draft: at most one new drawing (`polishDraws: 1`), 8 steps and 4 minutes.
+- A question during a draft is noted, not asked, because three drafts at once would ask three times. It is asked once after the pick, and the content agent opens the polish with the answer. In batch mode nobody answers, and the designer is told that the question was not asked. If nothing was asked after the pick, the content agent may ask one question during the polish.
+- At most 3 conversations per design, counted over the draft and its polish together.
+- The server has no route to continue a stopped run until phase 5. The web app treats `stopped` as finished.
+
+**Paid runs (2026-12-22), `gpt-6-luna`.**
+| Round | Label | Cost | What changed before it | What we saw |
+|---|---|---|---|---|
+| 1 | `team-p3` | $0.236 (S1 $0.096, R5 $0.140) | — | S1 9/9, R5 11/14. All six drafts ready and polished, 6 to 9 versions each, real craft passes. But **no conversation in any draft**: in R5 the designer made up captions, was blocked, and worked around it alone |
+| 2 | `team-p3b` (R5 only) | $0.104 | When words are blocked (a made-up text, a missing one) or an empty area is asked about, the designer is told to ask the content agent with `message_content`, while it has conversations left | **Two of three drafts talked.** Both designers asked for a shorter author line to fit 70 words, with the problem, what they tried, the limit and a suggestion. The content agent saved a shorter line in each (c3: the user's own words, not the designer's suggestion) and said what must stay. All five points are in every designer message |
+
+Found in round 2, and fixed after it (fake model only, no paid run):
+- **A number split from its sentence.** The saved c1 split the headline into "61%" and the rest; the final claim check read "61%" alone and flagged it. Now a part that is a piece of an approved text the page shows in full carries that text's facts (`claimsOf`).
+- **Each draft against its own words.** `itemsPresent` held every draft to the project's words, so c2, whose words changed, failed. With two agents it is now checked per draft (`evaluatePerDesign`).
+- **The source line.** The content agent wrote the survey into a `detail`. The prompt (version 5) now asks for a short `source` text when the material names where it comes from, and code gives the source role to a part that shows an approved `source` text, whatever role the designer chose (`markSources`).
+- Not changed: R5's `costMax` of $0.10 was set for today's system; three polished drafts cost $0.10 to $0.14.
+
+**Still open (needs the owner):** following the post in one Langfuse trace (run `rmxy5ianx-xggt`).
 
 ## Phase 5: into the app (only if the test is won)
 

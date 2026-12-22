@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import type { CheckReport, ClaimReport } from '@vb/schema';
 import { baseState, branchOf, sampleBrief, sampleConcept } from '../../test/graphState.ts';
 import { sampleDesign } from '../../test/helpers.ts';
-import { evaluateCriterion, type ScenarioResult } from './criteria.ts';
+import { evaluateCriterion, evaluatePerDesign, type ScenarioResult } from './criteria.ts';
 
 const c1 = sampleConcept();
 const c2 = sampleConcept({ id: 'c2', idea: 'Second', strategy: 'metaphor' });
@@ -68,6 +68,17 @@ test('itemsPresent: every brief item on every design, by its lead sentence or mo
   const r = evaluateCriterion({ kind: 'itemsPresent' }, withItems(['Start with one door', 'Rotate your passwords every quarter']));
   expect(r.pass).toBe(false);
   expect(r.detail).toBe('c1 misses "Rotate your passwords every quarter"; c2 misses "Rotate your passwords every quarter"; c3 misses "Rotate your passwords every quarter"');
+});
+
+test('itemsPresent per design: a draft whose words changed is held to its own words, the others to the run\'s', () => {
+  const r = result();
+  const brief = (items: string[]) => ({ ...(r.state.brief ?? sampleBrief()), items });
+  r.state.brief = brief(['Start with one door', 'Rotate your passwords every quarter']);
+  const own = { c1: brief(['Start with one door']), c2: brief(['Start with one door']), c3: brief(['Start with one door']) };
+  expect(evaluatePerDesign({ kind: 'itemsPresent' }, r, own)).toEqual({ pass: true, detail: 'each of 3 designs against its own words: 1 items on all 1 designs' });
+  // c2 keeps the run's brief: only c2 is held to the item none of the designs shows.
+  const { c2: _kept, ...changed } = own;
+  expect(evaluatePerDesign({ kind: 'itemsPresent' }, r, changed)).toEqual({ pass: false, detail: 'c2 misses "Rotate your passwords every quarter"' });
 });
 
 test('claimCheck: flagged texts, missing items and terms of the saved design', () => {

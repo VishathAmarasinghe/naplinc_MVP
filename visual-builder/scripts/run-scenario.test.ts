@@ -188,7 +188,7 @@ test('--engine team runs from the words to one finished design, and prints the h
     idea: 'A day with one hour cut out', postType: 'statement', strategy: 'data', headlineId: 'h1', mainVisual: 'A day as a bar with a gap', whatItExplains: 'An hour is gone', background: 'one flat colour, because the gap must be seen',
     textDesign: 'headline 96', markedWords: 'an hour', family: 'hero-number', theme: 'night', material: 'number', imageBrief: null, wireframe: '+--+', ...over,
   });
-  const page = '<div data-name="Page" style="position:relative;width:1080px;height:1350px"><h1 data-name="Headline" data-role="headline" style="font-size:96px">61% of engineers lose an hour a day</h1><p data-name="One" style="font-size:44px">Builds</p><p data-name="Two" style="font-size:44px">Reviews</p></div>';
+  const page = '<div data-name="Page" style="position:relative;width:1080px;height:1350px"><h1 data-name="Headline" data-role="headline" style="font-size:96px">61% of engineers lose an hour a day</h1><p data-name="One" style="font-size:44px">Builds</p><p data-name="Two" style="font-size:44px">Reviews</p><p data-name="Source" data-role="source" style="font-size:28px">Source: internal developer survey</p></div>';
   try {
     const quote = '61% of engineers said they lose at least one hour a day to waiting: for builds, reviews or test environments.';
     const text = (id: string, words: string, kind: string, factIds: string[] = []) => ({ id, text: words, kind, required: true, factIds, note: '' });
@@ -197,7 +197,7 @@ test('--engine team runs from the words to one finished design, and prints the h
         { toolCalls: [{ name: 'save_facts', args: { facts: [{ claim: '61% of engineers lose an hour a day to waiting', quote, sourceId: 's1', paragraphId: 'p2' }], conflicts: [], sourceRoles: [{ sourceId: 's1', role: 'original' }] } }] },
         { toolCalls: [{ name: 'save_copy', args: {
           audience: 'Engineering leads', coreMessage: 'Waiting takes an hour a day from most engineers.', angle: 'a cost nobody plans for', tone: 'plain', contentShape: 'single-number', topicTags: ['engineering'],
-          headline: text('h1', '61% of engineers lose an hour a day', 'headline', ['f1']), headlineOptions: [], texts: [text('l1', 'Builds', 'label'), text('l2', 'Reviews', 'label')], groups: [],
+          headline: text('h1', '61% of engineers lose an hour a day', 'headline', ['f1']), headlineOptions: [], texts: [text('l1', 'Builds', 'label'), text('l2', 'Reviews', 'label'), text('s1', 'Source: internal developer survey', 'source')], groups: [],
           showable: [{ what: 'A working day with one hour cut out', labelIds: ['l1', 'l2'], factIds: ['f1'], note: '' }], callToAction: null, mustInclude: ['61%'], priorities: 'The number first.',
         } }] },
         { toolCalls: [{ name: 'message_designer', args: { message: 'This is for leads who never see waiting on a roadmap. The number is the message, so give it the page; I would show a day with one hour cut out of it, and the reasons beside the gap.' } }] },
@@ -208,18 +208,33 @@ test('--engine team runs from the words to one finished design, and prints the h
         { toolCalls: [{ name: 'submit_design', args: { review: seen } }] },
         { toolCalls: [{ name: 'submit_design', args: { review: seen } }] },
       ],
-      routes: [{ when: 'You check the words of one social post design', json: { texts: ['h1', 'l1', 'l2'].map((partId) => ({ partId, reason: 'ok', verdict: 'framing', suggestion: null })), missingItems: [], mustIncludeMissing: [] } }],
+      routes: [
+        // The saved page's check (its parts by node id) first, then the words' check (by text id).
+        { when: 'these parts only (code has judged the others): n', json: { texts: ['n2', 'n3', 'n4', 'n5'].map((partId) => ({ partId, reason: 'ok', verdict: 'framing', suggestion: null })), missingItems: [], mustIncludeMissing: [] } },
+        { when: 'You check the words of one social post design', json: { texts: ['h1', 'l1', 'l2', 's1'].map((partId) => ({ partId, reason: 'ok', verdict: 'framing', suggestion: null })), missingItems: [], mustIncludeMissing: [] } },
+        // Every polish submits; drafts c2 and c3, made at the same time as c1, each draw one page. c1 comes from the queue.
+        { when: 'into the finished post', toolCalls: [{ name: 'submit_design', args: { review: seen } }] },
+        ...['c2', 'c3'].map((id) => ({ when: `Direction ${id}:`, replies: [
+          { toolCalls: [{ name: 'draw_page', args: { review: '', layoutPlan: 'number, reasons', html: page, background: [], footerNote: null } }] },
+          { toolCalls: [{ name: 'submit_design', args: { review: seen } }] },
+          { toolCalls: [{ name: 'submit_design', args: { review: seen } }] },
+        ] })),
+      ],
     }));
     const code = await runScenarioCli(['R5', '--engine', 'team', '--label', 'team'], { workspace: dir, print: (l) => lines.push(l), fakeFile: script, measurer: fakeMeasurer() });
     const out = lines.join('\n');
     expect(out).toContain('Engine team');
     expect(out).toContain('  | [h1] headline: "61% of engineers lose an hour a day" (f1)');
-    expect(out).toContain('5/5 criteria passed');
-    expect(out).toContain('  c1 v1 drawn');
+    // The two agents' own criteria, then R5's checks that apply to them.
+    for (const kind of ['drafted', 'polished', 'saved', 'claimCheck', 'sourceLabelIncludes']) expect(out).toContain(`  PASS ${kind}:`);
+    expect(out).toContain('14/14 criteria passed');
+    for (const id of ['c1', 'c2', 'c3']) expect(out).toContain(`  ${id} v1 drawn`);
     expect(out).toContain(`  c1 submitted: ${seen}`);
+    expect(out).toContain('  Conversations:\n  c1: no conversation');
     expect(code).toBe(0);
     const [name] = await readdir(join(dir, 'reports'));
     const report = JSON.parse(await readFile(join(dir, 'reports', name!, 'report.json'), 'utf8'));
-    expect(report).toMatchObject({ engine: 'team', scenarios: [{ id: 'R5', passed: true, concepts: [{ conceptId: 'c1', status: 'ready', family: 'hero-number', renders: [expect.stringMatching(/\.png$/)] }], criteria: [{ kind: 'wordsChecked' }, { kind: 'showable' }, { kind: 'handover' }, { kind: 'designed' }, { kind: 'costAddsUp' }] }] });
+    expect(report).toMatchObject({ engine: 'team', scenarios: [{ id: 'R5', passed: true, criteria: expect.arrayContaining([{ kind: 'drafted', pass: true, detail: expect.any(String) }, { kind: 'polished', pass: true, detail: '3 of 3 ready draft(s) polished, 3 submitted' }]) }] });
+    expect(report.scenarios[0].concepts.map((c: { conceptId: string; status: string }) => [c.conceptId, c.status])).toEqual([['c1', 'ready'], ['c2', 'ready'], ['c3', 'ready']]);
   } finally { await rm(dir, { recursive: true, force: true }); }
 }, 60_000);

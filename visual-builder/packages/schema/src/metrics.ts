@@ -32,6 +32,25 @@ export const BranchMetricsSchema = z.object({
   reviews: z.array(z.object({ round: count, passed: z.boolean(), scores: z.record(z.number()), average: z.number().nullable() }).strict()),
 }).strict();
 
+/** Two agents: how one draft went, with its polish (docs/two-agent-plan.md, phase 3). */
+export const DraftMetricsSchema = z.object({
+  conceptId: z.string(),
+  /** Pages drawn whole, and versions made by an edit, drafts and polish together. */
+  draws: count, edits: count,
+  /** Conversations of the designer with the content agent, and messages between them. */
+  exchanges: count, messages: count,
+  /** Approved texts this draft's words differ in at the end. */
+  wordsChanged: count,
+  /** Submits that came back: blocked, a gap asked about, or the hard look. */
+  refusedSubmits: count,
+  submitted: z.boolean(),
+  /** Why the draft ended: done (submitted), steps, time, cost or error. */
+  stopped: z.string(),
+  /** The same for its polish; null when it was not polished. */
+  polishStopped: z.string().nullable(),
+}).strict();
+export type DraftMetrics = z.infer<typeof DraftMetricsSchema>;
+
 export const RunMetricsSchema = z.object({
   version: z.literal(1),
   runId: z.string(), projectId: z.string(),
@@ -67,6 +86,8 @@ export const RunMetricsSchema = z.object({
   /** The run's cost as its budget counts it. */
   costUsd: z.number().min(0),
   errors: count,
+  /** Two agents only. */
+  team: z.object({ drafts: z.array(DraftMetricsSchema) }).strict().optional(),
 }).strict();
 export type RunMetrics = z.infer<typeof RunMetricsSchema>;
 export type BranchMetrics = z.infer<typeof BranchMetricsSchema>;

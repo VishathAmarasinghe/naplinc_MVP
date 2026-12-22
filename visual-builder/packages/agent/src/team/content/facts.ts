@@ -2,7 +2,7 @@ import { FactsLlmSchema, type FactsLlm } from '@vb/schema';
 import { verifyFacts } from '../../nodes/verifyFacts.ts';
 import type { TeamTool } from '../loop.ts';
 import { saveSources } from './sources.ts';
-import type { ContentCtx, ContentWork } from './state.ts';
+import { wordsDir, type ContentCtx, type ContentWork } from './state.ts';
 
 /** What to do about a refused fact, by verifyFacts' reason. */
 const ADVICE: Record<string, string> = {
@@ -32,7 +32,7 @@ export function saveFactsTool(ctx: ContentCtx): TeamTool<FactsLlm, ContentWork> 
         dropped: [...w.dropped, ...dropped].filter((d) => !facts.some((f) => f.claim === d.claim)),
       };
       await saveSources(ctx, sources);
-      await ctx.rt.store.writeProjectFile(ctx.projectId, 'source/facts.json', JSON.stringify({ facts, dropped: patch.dropped, conflicts: patch.conflicts }, null, 2));
+      await ctx.rt.store.writeProjectFile(ctx.projectId, `${wordsDir(ctx)}/facts.json`, JSON.stringify({ facts, dropped: patch.dropped, conflicts: patch.conflicts }, null, 2));
       const text = [
         added.length ? `Saved:\n${added.map((f) => `- ${f.id}: ${f.claim}${f.approved ? '' : ' (not approved: see the conflict)'}`).join('\n')}` : 'Nothing new was saved.',
         ...(conflicts.length ? [`Conflicts:\n${conflicts.map((c) => `- ${c.factIds.join(' and ')}: ${c.note}. Use ${c.preferredFactId}.`).join('\n')}`] : []),

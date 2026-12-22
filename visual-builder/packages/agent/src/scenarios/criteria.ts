@@ -73,6 +73,18 @@ export function itemOnDesign(item: string, designText: string): boolean {
 
 const withDesign = (s: GraphState) => s.concepts.filter((c) => s.branches[c.id]?.design && s.branches[c.id]?.status !== 'failed');
 
+/**
+ * One criterion held per design to that design's own brief (two agents: a draft's conversation may change its words).
+ * A design without its own brief is held to the run's.
+ */
+export function evaluatePerDesign(c: AutoCriterion, r: ScenarioResult, briefs: Record<string, GraphState['brief']>): { pass: boolean; detail: string } {
+  const ids = Object.keys(r.designs);
+  if (!ids.length) return evaluateCriterion(c, r);
+  const each = ids.map((id) => evaluateCriterion(c, { ...r, state: { ...r.state, brief: id in briefs ? briefs[id]! : r.state.brief }, designs: { [id]: r.designs[id]! } }));
+  const failed = each.filter((x) => !x.pass);
+  return { pass: !failed.length, detail: failed.length ? failed.map((x) => x.detail).join('; ') : `each of ${ids.length} designs against its own words: ${[...new Set(each.map((x) => x.detail))].join('; ')}` };
+}
+
 /** One criterion against a scenario result: pass or fail, with a line saying what was measured. */
 export function evaluateCriterion(c: AutoCriterion, r: ScenarioResult): { pass: boolean; detail: string } {
   const designs = Object.entries(r.designs);

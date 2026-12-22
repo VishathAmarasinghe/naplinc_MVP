@@ -1,9 +1,10 @@
 import { sideBySide } from '@vb/measure/node';
-import { SubmitDesignArgsSchema, type SubmitDesignArgs } from '@vb/schema';
+import { SubmitDesignArgsSchema, TEAM_LIMITS, type SubmitDesignArgs } from '@vb/schema';
 import type { ImageRef } from '../../history.ts';
 import type { TeamTool } from '../../loop.ts';
-import { versionDir } from '../page.ts';
+import { askForWords, versionDir } from '../page.ts';
 import { versionOf, type DesignCtx, type DesignWork } from '../state.ts';
+import { isWordLine } from '../gate.ts';
 import { noReview } from './pages.ts';
 
 /** The look before the first accepted submit needs a step to act on and one to submit again. */
@@ -24,8 +25,10 @@ export function submitDesignTool(ctx: DesignCtx): TeamTool<SubmitDesignArgs, Des
       if (!v) return { text: 'There is no page yet. Draw it first with draw_page.' };
       const early = noReview(args.review);
       if (early) return { text: early };
-      if (v.blocked.length) return { text: `Refused: version ${v.n} still has these problems.\n${v.blocked.map((b) => `- ${b}`).join('\n')}\nCorrect them with edit_page, or go back to a version that nothing blocks${w.versions.some((x) => !x.blocked.length) ? ` (${w.versions.filter((x) => !x.blocked.length).map((x) => x.n).join(', ')})` : ''}.` };
-      const gap = v.gap && !w.gapAsked ? `${v.gap}. Use the space for the message: make the main visual or the words larger, or move the composition so the space is balanced. If it is deliberate, say why.` : '';
+      const refused = w.refusedSubmits + 1;
+      if (v.blocked.length) return { text: `Refused: version ${v.n} still has these problems.\n${v.blocked.map((b) => `- ${b}`).join('\n')}\nCorrect them with edit_page, or go back to a version that nothing blocks${w.versions.some((x) => !x.blocked.length) ? ` (${w.versions.filter((x) => !x.blocked.length).map((x) => x.n).join(', ')})` : ''}.${v.blocked.some(isWordLine) && askForWords(w) ? `\n${askForWords(w)}` : ''}`, patch: { refusedSubmits: refused } };
+      const ask = w.exchanges < TEAM_LIMITS.exchanges ? ' If the space wants words the page does not have (an example, a short explanation), ask the content agent with message_content; never fill it with words of your own.' : '';
+      const gap = v.gap && !w.gapAsked ? `${v.gap}. Use the space for the message: make the main visual or the words larger, or move the composition so the space is balanced.${ask} If it is deliberate, say why.` : '';
       if (!w.lookedAgain && left >= LOOK_MIN_STEPS) {
         const images: ImageRef[] = [];
         if (w.references.length) {
@@ -45,10 +48,10 @@ export function submitDesignTool(ctx: DesignCtx): TeamTool<SubmitDesignArgs, Des
             ...(gap ? [`Also: ${gap}`] : []),
             'Submit again when nothing you can still do would make the page clearly better, and say what you changed.',
           ].join('\n\n'),
-          images, patch: { lookedAgain: true, ...(gap ? { gapAsked: true } : {}) },
+          images, patch: { lookedAgain: true, refusedSubmits: refused, ...(gap ? { gapAsked: true } : {}) },
         };
       }
-      if (gap) return { text: `Not yet: ${gap} Then submit again.`, patch: { gapAsked: true } };
+      if (gap) return { text: `Not yet: ${gap} Then submit again.`, patch: { gapAsked: true, refusedSubmits: refused } };
       return { text: `Accepted: version ${v.n}.`, patch: { submitted: true, lastReview: args.review.trim() }, end: true };
     },
   };

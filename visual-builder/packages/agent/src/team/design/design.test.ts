@@ -5,7 +5,7 @@ import { afterAll, expect, test, vi } from 'vitest';
 import { DesignSchema, TEAM_LIMITS, type Design } from '@vb/schema';
 import { closeSharedMeasurer, sharedMeasurer } from '../../../test/helpers.ts';
 import {
-  designerCalls, draw, edit, goBack, LETTER, plan, REVIEW, saveCopy, saveFacts, submit, TAP_INPUT, tapPage, teamEnv, text, turn, words, write, type TeamEnv,
+  callsIn, designerCalls, draw, edit, goBack, LETTER, plan, queuedDesignerCalls, said, REVIEW, saveCopy, saveFacts, submit, TAP_INPUT, tapPage, teamEnv, text, turn, words, write, type TeamEnv,
 } from '../../../test/team.ts';
 import { resumeRun, startRun } from '../../graph/runs.ts';
 import type { FakeResponse } from '../../models/fake.ts';
@@ -24,11 +24,12 @@ async function designed(turns: FakeResponse[], look: (r: { t: TeamEnv; s: TeamSt
   try {
     const started = await startRun(t.rt, { projectId: t.projectId, input: TAP_INPUT, mode: edits ? 'interactive' : 'batch', engine: 'team', sink: t.sink });
     const { runId } = started;
-    const { status } = edits ? await resumeRun(t.rt, runId, { kind: 'approve_copy', action: 'approve', version: 1, edits }, t.sink) : started;
+    let { status } = edits ? await resumeRun(t.rt, runId, { kind: 'approve_copy', action: 'approve', version: 1, edits }, t.sink) : started;
+    if (edits && status === 'interrupted') ({ status } = await resumeRun(t.rt, runId, { kind: 'pick_concept', action: 'pick', conceptId: 'c1' }, t.sink));
     expect(status, JSON.stringify(t.events.filter((e) => e.type === 'error'))).toBe('done');
     const s = (await teamGraph(t.rt).getState({ configurable: { thread_id: runId } })).values as TeamState;
-    // What the agent read before its n-th call: a tool's answer, or that and the note with its pictures.
-    const read = (n: number) => designerCalls(t)[n]!.slice(-2).map((m) => (typeof m.content === 'string' ? m.content : JSON.stringify(m.content))).join('\n');
+    // What the agent read before its n-th call of the directions and draft c1: a tool's answer, or that and the note with its pictures.
+    const read = (n: number) => queuedDesignerCalls(t)[n]!.slice(-2).map((m) => (typeof m.content === 'string' ? m.content : JSON.stringify(m.content))).join('\n');
     await look({ t, s, read });
     expect(t.fake.remaining).toBe(0);
   } finally { await t.cleanup(); }
@@ -54,7 +55,7 @@ test('three directions, one drawn page, a look, a finished design: measured in a
     expect(b.design!.claims).toMatchObject([{ factIds: ['f2'], sentence: 'Closed for a day, it saved 40 litres' }]);
     expect(DesignSchema.safeParse(await json(t, 'concepts/c1/design.json')).success).toBe(true);
     expect(await t.rt.store.readProjectFile(t.projectId, 'concepts/c1/render.png')).toBeTruthy();
-    expect(t.events.filter((e) => e.type === 'draft_updated' || e.type === 'concept_ready').map((e) => e.type)).toEqual(['draft_updated', 'concept_ready']);
+    expect(t.events.filter((e) => (e.type === 'draft_updated' && e.branch === 'c1') || (e.type === 'concept_ready' && e.conceptId === 'c1')).map((e) => e.type)).toEqual(['draft_updated', 'concept_ready']);
   }, { real: true });
 });
 
@@ -168,9 +169,11 @@ test('a picture is made once, counted for the whole run and shown; without pictu
 test('a draft that breaks off keeps its best version; one without any page fails, and says why', async () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
   try {
-    await designed([plan(), draw(), new Error('model exploded')], ({ s }) => {
-      expect(s.branches.c1).toMatchObject({ status: 'ready', reason: expect.stringContaining('the draft broke off') as string });
-      expect(s.drafts.c1).toMatchObject({ used: 1, stopped: 'error' });
+    await designed([plan(), draw(), new Error('model exploded')], ({ t, s }) => {
+      // The draft keeps version 1; its polish is told why the draft ended, and submits it.
+      expect(s.drafts.c1).toMatchObject({ used: 1, stopped: 'error', submitted: false, polish: { stopped: 'done', submitted: true, from: null } });
+      expect(said(callsIn(t, 'polish', 'c1')[0]!.slice(-1))).toContain('The draft ended before you submitted it (the draft broke off); it stands at version 1.');
+      expect(s.branches.c1).toMatchObject({ status: 'ready' });
     });
     await designed([plan(), ...Array.from({ length: TEAM_LIMITS.draftSteps }, () => 'I am thinking.')], ({ s }) => {
       expect(s.branches.c1).toMatchObject({ status: 'failed', reason: 'no page was made: the designer ran out of steps' });

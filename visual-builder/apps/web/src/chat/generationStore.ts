@@ -29,7 +29,7 @@ type GenerationState = {
   cancel(): Promise<void>;
 };
 
-const DONE = new Set(['done', 'failed', 'needs_text', 'cancelled']);
+const DONE = new Set(['done', 'failed', 'needs_text', 'cancelled', 'stopped']);
 /** Steps only the generation graph runs: the run that just started before one of them is the graph's run. */
 const GRAPH_STEPS = new Set(['ingest', 'brief', 'facts', 'pick_library', 'concepts']);
 let lastStarted: string | null = null;

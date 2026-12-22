@@ -31,6 +31,11 @@ export const stepName = (node: string): Step => STEPS[node] ?? [node.replace(/_/
 /** Two agents: the one trace of a post, and its parts between the user's answers (docs/two-agent-plan.md B8). */
 export const TEAM_ROOT = 'design-post';
 export const TEAM_FIRST_PART = 'until-approval';
+/** A draft of one direction, and the polish of a picked one: both sides of their conversation are inside. */
+export const TEAM_DRAFT = 'draft';
+export const TEAM_POLISH = 'polish';
+/** A run that a server stop broke off, continued: the event and the part it starts. */
+export const TEAM_CONTINUE = { event: 'run-continued', part: 'after-restart' } as const;
 /** By the user's answer: the event that shows it, and the part of the run it starts. */
 export const TEAM_ANSWERS: Record<string, { event: string; part: string }> = {
   question: { event: 'user-answered', part: 'after-answer' },

@@ -25,13 +25,13 @@ const notPlanned = (w: DesignWork) => (w.conceptId ? null : 'Plan the three dire
 export function drawPageTool(ctx: DesignCtx): TeamTool<DrawPageArgs, DesignWork> {
   return {
     name: 'draw_page',
-    description: `Draw the whole page as HTML. You get its picture, what blocks it, measurements, and the list of parts. At most ${TEAM_LIMITS.fullDraws} times per draft: the first time, and again only when the composition itself must change. For everything else use edit_page, which keeps what already works.`,
+    description: `Draw the whole page as HTML. You get its picture, what blocks it, measurements, and the list of parts. At most ${TEAM_LIMITS.fullDraws} times per draft and ${TEAM_LIMITS.polishDraws} more when you polish: the first time, and again only when the composition itself must change. For everything else use edit_page, which keeps what already works.`,
     schema: DrawPageArgsSchema,
     label: (a) => (a.review.trim() ? 'Drawing the page again' : 'Drawing the page'),
     run: async (args, w) => {
       const early = notPlanned(w) ?? (w.versions.length ? noReview(args.review) : null);
       if (early) return { text: early };
-      if (w.draws >= TEAM_LIMITS.fullDraws) return { text: `Not drawn: the page was drawn ${w.draws} times, which is the limit. Improve it with edit_page, or go back to a better version.` };
+      if (w.draws >= w.drawLimit) return { text: `Not drawn: the page was drawn ${w.draws} times, which is the limit${w.stage === 'polish' ? ' for this design' : ''}. Improve it with edit_page, or go back to a better version.` };
       return drawVersion(ctx, w, args);
     },
   };

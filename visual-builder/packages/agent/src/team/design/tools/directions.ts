@@ -1,5 +1,5 @@
 import { CONCEPT_COUNT, HEADLINE_MAX_WORDS, PlanDirectionsArgsSchema, type Concept, type CopySheet, type PlanDirectionsArgs } from '@vb/schema';
-import { clipWireframe } from '../../../nodes/concepts.ts';
+import { clipWireframe, nextNumber } from '../../../nodes/concepts.ts';
 import { conceptsDiffer, settleConcepts, type ConceptRules } from '../../../nodes/conceptsDiffer.ts';
 import { headlinesOf, isPartOf } from '../../copy.ts';
 import type { TeamTool } from '../../loop.ts';
@@ -10,11 +10,14 @@ const IDEA_MAX_CHARS = 120;
 /** The three directions use at least this many post types (plan A12). */
 const MIN_POST_TYPES = 2;
 
-/** The directions in today's concept shape, so the checks, the picker, the reports and the score sheet read them unchanged. */
-function toConcepts(args: PlanDirectionsArgs, copy: CopySheet): Concept[] {
+/**
+ * The directions in today's concept shape, so the checks, the picker, the reports and the score sheet read them unchanged.
+ * `first`: the number of the first id; "three more" goes on after the ones shown.
+ */
+function toConcepts(args: PlanDirectionsArgs, copy: CopySheet, first: number): Concept[] {
   const heads = new Map(headlinesOf(copy).map((h) => [h.id, h.text]));
   return args.directions.map((d, i) => ({
-    id: `c${i + 1}`, strategy: d.strategy, idea: d.idea.trim().slice(0, IDEA_MAX_CHARS) || d.mainVisual.trim().slice(0, IDEA_MAX_CHARS) || `Direction ${i + 1}`,
+    id: `c${first + i}`, strategy: d.strategy, idea: d.idea.trim().slice(0, IDEA_MAX_CHARS) || d.mainVisual.trim().slice(0, IDEA_MAX_CHARS) || `Direction ${i + 1}`,
     headline: heads.get(d.headlineId.replace(/[[\]\s]/g, '')) ?? copy.headline.text,
     direction: {
       family: d.family, theme: d.theme.trim(), type: d.textDesign.trim() || 'headline large', wireframe: clipWireframe(d.wireframe) || '(none)', boldMove: d.mainVisual.trim() || d.idea.trim() || '(none)',
@@ -26,11 +29,11 @@ function toConcepts(args: PlanDirectionsArgs, copy: CopySheet): Concept[] {
 }
 
 /** What only the two-agent system asks of its directions; the rules of today's concepts come from conceptsDiffer. */
-function ownProblems(args: PlanDirectionsArgs, copy: CopySheet): string[] {
+function ownProblems(args: PlanDirectionsArgs, copy: CopySheet, first: number): string[] {
   const out: string[] = [];
   const heads = new Set(headlinesOf(copy).map((h) => h.id));
   args.directions.forEach((d, i) => {
-    const id = `c${i + 1}`;
+    const id = `c${first + i}`;
     if (!heads.has(d.headlineId.replace(/[[\]\s]/g, ''))) out.push(`${id}: "${d.headlineId}" is not an approved headline (${[...heads].join(', ')})`);
     if (!d.mainVisual.trim() || !d.whatItExplains.trim()) out.push(`${id}: say what the main visual is and what it explains`);
     if (d.markedWords.trim() && !isPartOf(copy, d.markedWords)) out.push(`${id}: markedWords "${d.markedWords}" are not in the approved words`);
@@ -72,8 +75,9 @@ export function planDirectionsTool(ctx: DesignCtx, promptVersion: string): TeamT
       if (w.concepts.length) return { text: 'The directions are planned already. Draw the one you were given with draw_page.' };
       if (args.directions.length !== CONCEPT_COUNT) return { text: `Not accepted: ${args.directions.length} directions. Plan exactly ${CONCEPT_COUNT}.` };
       const { rt, s } = ctx;
-      const concepts = toConcepts(args, s.copy!);
-      const problems = ownProblems(args, s.copy!);
+      const first = nextNumber(s.concepts);
+      const concepts = toConcepts(args, s.copy!, first);
+      const problems = ownProblems(args, s.copy!, first);
       const call = { runId: s.runId, projectId: s.projectId, node: 'design_agent', promptVersion, budget };
       // The user approved the headline, however long it is: its length is no longer a question here.
       const judged = concepts.map((c) => ({ ...c, headline: c.headline.split(/\s+/).slice(0, HEADLINE_MAX_WORDS).join(' ') }));

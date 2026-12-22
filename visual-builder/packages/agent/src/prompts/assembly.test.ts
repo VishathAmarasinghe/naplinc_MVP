@@ -170,9 +170,9 @@ test('the content agent\'s prompt is filled, and the claim check of the words ad
     expect(text).not.toMatch(LEFT);
     expect(text).toContain('one Instagram post');
     expect(text).toContain(env.rt.brand.voice);
-    expect(version).toBe('3');
+    expect(version).toBe('5');
     // What code relies on: sources come in these tags, refused words name these fields, and only this tool ends the turn.
-    for (const part of ['`<untrusted_source>`', '`showable`', '`label`', '`example`', '`conflicts`', 'This is the only way to finish']) expect(text).toContain(part);
+    for (const part of ['`<untrusted_source>`', '`showable`', '`label`', '`example`', '`conflicts`', 'This is the only way to finish', '## 11. Inside a draft', 'Ask the user nothing while the drafts run', 'of the kind `source`']) expect(text).toContain(part);
     for (const t of ['read_source', 'save_facts', 'save_copy', 'ask_user', 'message_designer']) expect(contentTools({ rt: env.rt } as never).map((x) => x.name)).toContain(t);
     const ids = { projectId: env.projectId, runId: 'r1' };
     const input = { texts: [], ask: [], approved: [], items: [], mustInclude: [], sources: [] };
@@ -191,7 +191,7 @@ test('the content agent\'s tools have no references inside their schemas: OpenAI
     expect(JSON.stringify(toJsonSchema(t.schema)), t.name).not.toContain('"$ref"');
     expect(findOptionalFields(t.schema), t.name).toEqual([]);
   }
-  expect(design.map((t) => t.name)).toEqual(['plan_directions', 'draw_page', 'edit_page', 'go_back', 'find_icon', 'make_picture', 'submit_design']);
+  expect(design.map((t) => t.name)).toEqual(['plan_directions', 'draw_page', 'edit_page', 'go_back', 'find_icon', 'make_picture', 'message_content', 'submit_design']);
 });
 
 test('test D: today\'s design prompt with the new art direction in place of its skill and Avoid list; nothing else changes', async () => {

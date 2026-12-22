@@ -20,6 +20,12 @@ const cards = (events: RunEvent[]) => events.filter((e): e is Extract<RunEvent, 
 const card = (t: TeamEnv) => cards(t.events).at(-1)!.data as Card;
 const file = async (t: TeamEnv, f: string) => (await t.rt.store.readProjectFile(t.projectId, f))!.toString('utf8');
 const approve = (version = 1, edits: { id: string; text: string }[] = []): ResumeValue => ({ kind: 'approve_copy', action: 'approve', version, edits });
+/** Answers the card, and the picker after it with the first draft: the run to its end. */
+async function finish(rt: TeamEnv['rt'], runId: string, value: ResumeValue, sink: TeamEnv['sink']) {
+  let { status } = await resumeRun(rt, runId, value, sink);
+  if (status === 'interrupted') ({ status } = await resumeRun(rt, runId, { kind: 'pick_concept', action: 'pick', conceptId: 'c1' }, sink));
+  return status;
+}
 /** What the agent read last before its n-th call. */
 const read = (t: TeamEnv, n: number) => String(agentCalls(t)[n]!.at(-1)!.content);
 
@@ -39,16 +45,17 @@ test('from the notes to checked words, the card, and a full hand-over', async ()
       { type: 'agent_message', message: { id: 'm1', from: 'content', to: 'design', replyTo: null, text: LETTER } },
     ]);
 
-    expect((await resumeRun(t.rt, runId, approve(), t.sink)).status).toBe('done');
+    expect(await finish(t.rt, runId, approve(), t.sink)).toBe('done');
     const s = await stateOf(t, runId);
     const handover = await file(t, 'source/handover.md');
     expect(s.designTalk[0]).toEqual({ role: 'user', text: handover.trimEnd() });
     for (const part of [LETTER, 'We closed it for a day and saved 40 litres.', '[h1] headline: "One tap feeds three places"', '- One tap with a pipe to each place · labels l1, l2 · facts f1', '## Changed since the message was written\nNothing.']) expect(handover).toContain(part);
     expect(JSON.parse(await file(t, 'source/brief.json'))).toMatchObject({ coreMessage: 'One closed tap saves water in three places.', mustInclude: ['40 litres'] });
     expect(JSON.parse(await file(t, 'source/facts.json')).facts).toHaveLength(2);
-    // Every paid call is in the run's total: three of the content agent, one of the claim check, and the design agent's.
+    // Every paid call is in the run's total: three of the content agent, one of the claim check, the design agent's, and
+    // the claim check of the saved page.
     const trace = await readTrace(t.rt.store, t.projectId, runId);
-    expect(trace.map((x) => x.node).filter((n) => n !== 'design_agent')).toEqual(['content_agent', 'content_agent', 'claim_check', 'content_agent']);
+    expect(trace.map((x) => x.node).filter((n) => n !== 'design_agent')).toEqual(['content_agent', 'content_agent', 'claim_check', 'content_agent', 'claim_check']);
     expect(trace.map((x) => x.node).slice(0, 4)).not.toContain('design_agent');
     expect((await readRunMetrics(t.rt.store, t.projectId, runId))!.costUsd).toBeCloseTo(trace.reduce((a, x) => a + x.usd, 0), 9);
   } finally { await t.cleanup(); }
@@ -105,7 +112,7 @@ test('a question pauses the run; after a restart the answer is a source, the con
     // What it thought before the question goes back to the model, so it goes on from there.
     expect(JSON.stringify(first[2]!.response_metadata)).toContain('sealed:The notes have no price.');
     expect(String(first.at(-1)!.content)).toContain('[p1] About 7 euros a month.');
-    expect((await resumeRun(again.rt, runId, approve(), again.sink)).status).toBe('done');
+    expect(await finish(again.rt, runId, approve(), again.sink)).toBe('done');
     const s = await stateOf(again, runId);
     expect(s.sources.map((x) => [x.id, x.label ?? null, x.role])).toEqual([['s1', null, 'original'], ['s2', 'Your answer', 'original']]);
     expect(s.designTalk[0]!.text).toContain('Later, asked a question, the user answered: About 7 euros a month.');
@@ -195,7 +202,7 @@ test('out of steps: the best refused words go to the card with what is wrong; wi
     expect(card(t)).toMatchObject({ copy: { version: 1, texts: { length: 4 } }, open: ['t2 "Water makes you happy" is unsupported: a promised result.'] });
     expect(card(t).message).toContain('ran out of steps before it could write');
     // The user decides: approved as it is.
-    expect((await resumeRun(t.rt, runId, approve(), t.sink)).status).toBe('done');
+    expect(await finish(t.rt, runId, approve(), t.sink)).toBe('done');
   } finally { await t.cleanup(); }
   const none = await teamEnv(Array.from({ length: 8 }, () => 'Thinking about it.'));
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -252,9 +259,9 @@ test('the saved state is plain data without image bytes, and a run waiting on th
     // The server stopped before it could write down that the run waits.
     const record = (await readRunRecord(t.rt.store, t.projectId, runId))!;
     await t.rt.store.writeProjectFile(t.projectId, `runs/${runId}/run.json`, JSON.stringify({ ...record, status: 'running', interrupt: undefined }));
-    expect(await recoverRuns(t.rt)).toEqual({ interrupted: 1, failed: 0 });
+    expect(await recoverRuns(t.rt)).toEqual({ interrupted: 1, failed: 0, stopped: 0 });
     expect(await readRunRecord(t.rt.store, t.projectId, runId)).toMatchObject({ status: 'interrupted', engine: 'team', interrupt: { kind: 'approve_copy' } });
-    expect((await resumeRun(t.rt, runId, approve(), t.sink)).status).toBe('done');
+    expect(await finish(t.rt, runId, approve(), t.sink)).toBe('done');
   } finally { await t.cleanup(); }
 });
 

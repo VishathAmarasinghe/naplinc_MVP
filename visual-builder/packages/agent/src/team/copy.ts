@@ -225,6 +225,23 @@ export type PageWords = {
  * required one is there in full, possibly split over several parts. One of the headlines is enough.
  */
 export function compareWithPage(c: Words, pageTexts: string[]): PageWords {
+  const { approved, foreign, added } = coverage(c, pageTexts);
+  const whole = (id: string) => approved.find((a) => a.id === id)!.on.every(Boolean);
+  const missing = [
+    ...(headlinesOf(c).some((h) => whole(h.id)) ? [] : [{ id: c.headline.id, text: c.headline.text }]),
+    ...c.texts.filter((t) => t.required && !whole(t.id)).map(({ id, text }) => ({ id, text })),
+    ...(c.callToAction && !whole(CTA_ID) ? [{ id: CTA_ID, text: c.callToAction }] : []),
+  ];
+  return { foreign, missing, added };
+}
+
+/** The ids of the approved texts the page shows in full, in one part or split over several. */
+export function shownInFull(c: Words, pageTexts: string[]): Set<string> {
+  return new Set(coverage(c, pageTexts).approved.filter((a) => a.words.length && a.on.every(Boolean)).map((a) => a.id));
+}
+
+/** Which words of each approved text stand on the page, and the page texts that are no approved words. */
+function coverage(c: Words, pageTexts: string[]) {
   const approved = allTexts(c).map((t) => { const words = tokens(t.text); return { ...t, words, on: words.map(() => false) }; });
   const foreign: string[] = [];
   const added: string[] = [];
@@ -242,13 +259,7 @@ export function compareWithPage(c: Words, pageTexts: string[]): PageWords {
     if (found) continue;
     (said.length <= PAGE_LABEL_WORDS && !/\p{N}/u.test(raw) ? added : foreign).push(flat(raw));
   }
-  const whole = (id: string) => approved.find((a) => a.id === id)!.on.every(Boolean);
-  const missing = [
-    ...(headlinesOf(c).some((h) => whole(h.id)) ? [] : [{ id: c.headline.id, text: c.headline.text }]),
-    ...c.texts.filter((t) => t.required && !whole(t.id)).map(({ id, text }) => ({ id, text })),
-    ...(c.callToAction && !whole(CTA_ID) ? [{ id: CTA_ID, text: c.callToAction }] : []),
-  ];
-  return { foreign, missing, added };
+  return { approved, foreign, added };
 }
 
 /**
@@ -264,6 +275,13 @@ export function approvedTextOf(c: Words, raw: string): CopyText | null {
     if (inside && said.length / words.length > (best?.share ?? 0)) best = { text: t, share: said.length / words.length };
   }
   return best && best.share >= PART_OF_TEXT_MIN ? best.text : null;
+}
+
+/** The headlines and texts that hold these words, in this order (a piece of a text split over several parts). */
+export function textsContaining(c: Words, raw: string): CopyText[] {
+  const said = tokens(raw);
+  if (!said.length) return [];
+  return [...headlinesOf(c), ...c.texts].filter((t) => { const words = tokens(t.text); return words.some((_, i) => said.every((w, j) => words[i + j] === w)); });
 }
 
 /** Whether the words stand, in this order, in one of the approved texts or the call to action. */

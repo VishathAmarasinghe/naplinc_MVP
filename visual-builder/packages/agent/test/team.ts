@@ -74,21 +74,81 @@ export const submit = (review = REVIEW) => turn('submit_design', { review });
 export const goBack = (version: number) => turn('go_back', { version, review: REVIEW });
 
 const isDesigner = (m: BaseMessage[]) => said(m.slice(0, 1)).includes('You are a Senior Art Director and Lead Visual Designer');
-/** The design agent, for tests about something else: plans, draws the page above and submits it. */
-export const designerRoute: FakeRoute = (m) => {
+const isContent = (m: BaseMessage[]) => said(m.slice(0, 1)).includes('content strategist and editor of a small design studio');
+const textOf = (x: BaseMessage) => (typeof x.content === 'string' ? x.content : JSON.stringify(x.content));
+
+/** Where a design agent's call is: planning, a draft or a polish, by the last task it was given. */
+export function stageOf(m: BaseMessage[]): { stage: 'directions' | 'draft' | 'polish'; concept: string | null } {
+  for (const x of [...m].reverse()) {
+    if (x.getType() !== 'human') continue;
+    const t = textOf(x);
+    const polish = /Polish direction (c\d+)/.exec(t);
+    if (polish) return { stage: 'polish', concept: polish[1]! };
+    const draft = /Now make this one direction[^]*?Direction (c\d+):/.exec(t);
+    if (draft) return { stage: 'draft', concept: draft[1]! };
+    if (t.includes('Plan three directions')) return { stage: 'directions', concept: null };
+  }
+  return { stage: 'directions', concept: null };
+}
+/** The draft a content agent's call answers for, by the designer's message it was given; null before the drafts. */
+export function draftOfContent(m: BaseMessage[]): string | null {
+  for (const x of [...m].reverse()) {
+    if (x.getType() !== 'human') continue;
+    const hit = /working on direction (c\d+)|The user picked direction (c\d+)/.exec(textOf(x));
+    if (hit) return hit[1] ?? hit[2]!;
+  }
+  return null;
+}
+
+/**
+ * The design agent, for tests about something else: plans, draws the page above and submits it; a polish submits.
+ * `queue`: these calls fall through to the queue (the directions and draft c1, for tests that script one draft).
+ */
+export const designerRoute = (queue = false): FakeRoute => (m) => {
   if (!isDesigner(m)) return undefined;
-  const last = said(m.slice(-1));
-  if (last.includes('Plan three directions')) return plan();
-  return last.includes('Now make this one direction') ? draw() : submit();
+  const { stage, concept } = stageOf(m);
+  if (queue && (stage === 'directions' || (stage === 'draft' && concept === 'c1'))) return undefined;
+  if (stage === 'directions') return plan();
+  if (stage === 'polish') return submit();
+  return said(m.slice(-1)).includes('Now make this one direction') ? draw() : submit();
 };
-const both = (...routes: FakeRoute[]): FakeRoute => (m) => { for (const r of routes) { const a = r(m); if (a !== undefined) return a; } return undefined; };
+
+/**
+ * Scripted agents inside drafts and polishes, by concept: each key's turns are used in order. Keys: `draft:c2`,
+ * `polish:c1`, `content:c2` (the content agent answering in that draft or its polish). A key without turns left falls
+ * through to the next route.
+ */
+export function scriptRoute(scripts: Record<string, FakeResponse[]>): FakeRoute & { left(): Record<string, number> } {
+  const queues = new Map(Object.entries(scripts).map(([k, v]) => [k, [...v]]));
+  const route = ((m: BaseMessage[]) => {
+    let key: string | null = null;
+    if (isDesigner(m)) { const { stage, concept } = stageOf(m); key = concept ? `${stage}:${concept}` : null; }
+    else if (isContent(m)) { const c = draftOfContent(m); key = c ? `content:${c}` : null; }
+    const q = key ? queues.get(key) : undefined;
+    return q?.length ? q.shift() : undefined;
+  }) as FakeRoute & { left(): Record<string, number> };
+  route.left = () => Object.fromEntries([...queues].filter(([, q]) => q.length).map(([k, q]) => [k, q.length]));
+  return route;
+}
+
+export const both = (...routes: FakeRoute[]): FakeRoute => (m) => { for (const r of routes) { const a = r(m); if (a !== undefined) return a; } return undefined; };
 
 export type TeamEnv = TestEnv & { sink: { emit(e: RunEvent): void } };
-export async function teamEnv(queue: FakeResponse[], opts: { route?: FakeRoute; workspace?: string; /** The queue answers for the design agent too. */ designer?: 'queue'; measurer?: Measurer; image?: ImageImpl; ownFiles?: boolean } = {}): Promise<TeamEnv> {
-  const e = await testEnv({ responses: queue, ...(opts.ownFiles ? { ownFiles: true } : { measurer: opts.measurer ?? fakeMeasurer() }), ...(opts.image ? { image: opts.image } : {}), route: both(opts.route ?? claimRoute(), ...(opts.designer ? [] : [designerRoute])), ...(opts.workspace ? { workspace: opts.workspace } : {}) });
+export async function teamEnv(queue: FakeResponse[], opts: {
+  route?: FakeRoute; workspace?: string;
+  /** The queue answers the design agent's directions and draft c1; the other drafts and every polish draw and submit. */
+  designer?: 'queue'; measurer?: Measurer; image?: ImageImpl; ownFiles?: boolean;
+  /** Scripted turns inside drafts, before the default design agent (see scriptRoute). */
+  scripts?: FakeRoute;
+} = {}): Promise<TeamEnv> {
+  const e = await testEnv({ responses: queue, ...(opts.ownFiles ? { ownFiles: true } : { measurer: opts.measurer ?? fakeMeasurer() }), ...(opts.image ? { image: opts.image } : {}), route: both(opts.route ?? claimRoute(), ...(opts.scripts ? [opts.scripts] : []), designerRoute(opts.designer === 'queue')), ...(opts.workspace ? { workspace: opts.workspace } : {}) });
   return { ...e, sink: { emit: (ev) => { e.events.push(ev); } } };
 }
 /** The model calls of the content agent, without the claim check's. */
 export const agentCalls = (e: TestEnv) => e.fake.calls.filter((m) => said(m).includes('content strategist and editor of a small design studio'));
 /** The model calls of the design agent. */
 export const designerCalls = (e: TestEnv) => e.fake.calls.filter(isDesigner);
+/** The design agent's calls the queue answers with `designer: 'queue'`: the directions and draft c1, in order. */
+export const queuedDesignerCalls = (e: TestEnv) => designerCalls(e).filter((m) => { const { stage, concept } = stageOf(m); return stage === 'directions' || (stage === 'draft' && concept === 'c1'); });
+/** The design agent's calls in one stage of one draft, e.g. ('polish', 'c2'). */
+export const callsIn = (e: TestEnv, stage: 'draft' | 'polish', concept: string) => designerCalls(e).filter((m) => { const at = stageOf(m); return at.stage === stage && at.concept === concept; });
