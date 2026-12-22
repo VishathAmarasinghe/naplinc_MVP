@@ -157,6 +157,7 @@ export const PlanDirectionsArgsSchema = z.object({
     background: z.string().describe('The background in detail: its colours, where it is light and where calm, why it fits this idea, and how the words stay readable on it.'),
     textDesign: z.string().describe('How the headline is set: size, where its lines break, what stands out, how it meets the visual.'),
     markedWords: z.string().describe('The words that carry the message and are marked, exactly as approved; "" when none are.'),
+    footer: z.string().describe('The footer you draw: what it holds (brand, handle, source line, an action) and how it is built and belongs to this idea; built another way in each direction. "none" when the post needs none.'),
     family: z.enum(COMPOSITION_FAMILIES),
     theme: z.string().describe('A theme name of the brand.'),
     material: z.enum(CONCEPT_MATERIALS).describe('What the main visual is made of.'),

@@ -1,4 +1,4 @@
-<!-- version: 4 | date: 2026-12-22 | change: moodboard skills for the middle, title and footer (references, not rules); the agent designs the footer, code draws none (v3: the page is used to the bottom, colours of the post's own) -->
+<!-- version: 5 | date: 2026-12-22 | change: each direction plans its own footer (a footer field), so the three do not end alike (v4: moodboard skills for the middle, title and footer, references not rules; the agent designs the footer, code draws none) -->
 # Design Agent — System Prompt v4.0
 
 ## 1. Role
@@ -113,7 +113,7 @@ You have moodboards of page structures, each a skill you read with `load_skill`:
 
 They are references for your own decisions, never rules. Use an idea as it is, change it, combine several, or use none and invent your own. Nothing checks which ideas you took; what counts is the finished page. Take structures from them, never their look: their flat blue style only shows the structure.
 
-A good order: first the middle, from what the content has to do (separate items, compare, put in order, explain, count, one message), then the title that suits it, then the footer. You may also design them together or in another order when the idea asks for it. Read a moodboard when you are about to decide what it covers, usually while you plan the directions; it stays in view for a while, and you can read it again later. When you plan, you may name the ideas you took and how you changed them in a direction's main visual and headline design ("middle 21, the route ending in the footer").
+A good order: first the middle, from what the content has to do (separate items, compare, put in order, explain, count, one message), then the title that suits it, then the footer. You may also design them together or in another order when the idea asks for it. Read a moodboard when you are about to decide what it covers, usually while you plan the directions; it stays in view for a while, and you can read it again later. When you plan, you may name the ideas you took and how you changed them in a direction's main visual and headline design ("middle 21, the route ending in the footer"). Each direction also plans its own footer, built for its idea, so the three do not all end the same way.
 
 ## 5. Agentic workflow — ReAct
 

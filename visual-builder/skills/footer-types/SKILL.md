@@ -1,7 +1,7 @@
 ---
 name: footer-types
 description: Moodboard of 24 ways to build the bottom of a post (brand, handle, source line, call to action), for single posts, carousel pages and stories. One picture comes with it.
-version: 1
+version: 2
 date: 2026-12-22
 core: false
 agent: design-agent
@@ -15,6 +15,8 @@ One moodboard of footers: the bottom of a post. Each tile has a number and a nam
 
 ### How to choose
 Choose the footer last, or together with the title, so the page has one system: the same alignment, the same small size, colours that belong to the theme. A footer is quiet: it should never compete with the main visual. It can belong to the drawing: a route that ends in the footer, a field of colour that carries it, a line that continues the title's line.
+
+When you plan three directions, give each its own footer, chosen for its idea. Type 3 (a thin line, the brand on the left, the handle on the right) is a fine footer, but three pages that all end with it look alike at the bottom however different they are above. A solid bar, a band that also holds the call to action, the brand where the drawing ends, a centred brand, or no footer at all: the footer can be part of what makes a direction its own.
 
 Two things are not a matter of taste:
 - When the page shows facts that need a source, the source line must be readable somewhere on the page. The footer is the usual place, but not the only one.

@@ -58,6 +58,7 @@ export async function directionsTask(ctx: DesignCtx): Promise<string> {
     `Platform: ${p.platform}. ${p.platformNotes} The approved words win over these numbers.`,
     pictureLine(left),
     `The three differ in post type (at least two), main visual, background and text design, not only in layout. Three different ideas, not one idea drawn three ways: each has its own main visual. Checked by code: each has its own strategy and its own family, together they use at least two themes, at least two materials and three kinds of background, and at most one is made of type only. Give each direction the theme its idea needs: the strongest is not always the brand's default, and two may share a theme when their backgrounds differ. Families: ${familiesForPrompt(left)}`,
+    'Give each direction its own footer as well, built for its idea: three pages that all end in the same thin line with the brand on the left look alike at the bottom however different they are above. Your choice, as always: the footer moodboard has ideas.',
     'Before you call the tool, ask of each: what does the picture explain that the words alone do not?',
   ].join('\n\n');
 }
@@ -68,7 +69,7 @@ export function directionText(c: Concept): string {
   return [
     `Direction ${c.id}: ${c.idea}`, `Post type: ${c.postType}. Theme: ${d.theme}. Family: ${d.family}. Made of: ${d.material}.`, `Headline: "${c.headline}"`,
     `Main visual: ${c.mainVisual}`, `What it explains: ${c.whatItExplains}`, `Background (${c.backgroundKind ?? 'free'}): ${c.background}`, `Headline design: ${d.type}`,
-    `Marked words: ${c.markedWords ? `"${c.markedWords}"` : 'none'}`, ...(d.imageBrief ? [`Picture: ${d.imageBrief}`] : []), `Sketch:\n${d.wireframe}`,
+    `Marked words: ${c.markedWords ? `"${c.markedWords}"` : 'none'}`, ...(c.footer ? [`Footer: ${c.footer}`] : []), ...(d.imageBrief ? [`Picture: ${d.imageBrief}`] : []), `Sketch:\n${d.wireframe}`,
   ].join('\n');
 }
 

@@ -54,7 +54,7 @@ export const directions = (over: Partial<PlanDirectionsArgs['directions'][number
     { idea: 'A garden bed before and after the closed day', postType: 'comparison', strategy: 'contrast', family: 'split', theme: 'accent', material: 'icons', mainVisual: 'Two halves, one wet and one dry, with one icon each' },
   ] as const).map((d, i) => ({
     ...d, headlineId: 'h1', whatItExplains: 'Everything hangs on one tap', background: 'one flat colour, because the pipes carry the page', backgroundKind: (['flat', 'light', 'colour-field'] as const)[i]!, textDesign: 'headline 96, broken after "feeds"',
-    markedWords: 'three places', imageBrief: null, wireframe: `+----+\n| ${i} |\n+----+`, ...over[i],
+    markedWords: 'three places', footer: (['brand and handle under a thin line', 'a solid bar in the accent colour', 'the brand where the dry half ends'] as const)[i]!, imageBrief: null, wireframe: `+----+\n| ${i} |\n+----+`, ...over[i],
   })),
 });
 

@@ -25,6 +25,7 @@ function toConcepts(args: PlanDirectionsArgs, copy: CopySheet, first: number): C
     },
     approach: 'free', borrows: [], newIdea: '',
     postType: d.postType, mainVisual: d.mainVisual.trim(), whatItExplains: d.whatItExplains.trim(), background: d.background.trim(), backgroundKind: d.backgroundKind, markedWords: d.markedWords.trim(),
+    ...(d.footer.trim() ? { footer: d.footer.trim() } : {}),
   }));
 }
 

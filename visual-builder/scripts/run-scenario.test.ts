@@ -186,7 +186,7 @@ test('--engine team runs from the words to one finished design, and prints the h
   const seen = 'The number leads and the two reasons stand quietly under it, so the order is clear at a glance on a phone.';
   const direction = (over: object) => ({
     idea: 'A day with one hour cut out', postType: 'statement', strategy: 'data', headlineId: 'h1', mainVisual: 'A day as a bar with a gap', whatItExplains: 'An hour is gone', background: 'one flat colour, because the gap must be seen',
-    textDesign: 'headline 96', markedWords: 'an hour', family: 'hero-number', theme: 'night', material: 'number', imageBrief: null, wireframe: '+--+', ...over,
+    textDesign: 'headline 96', markedWords: 'an hour', footer: 'brand and handle under a thin line', family: 'hero-number', theme: 'night', material: 'number', imageBrief: null, wireframe: '+--+', ...over,
   });
   const page = '<div data-name="Page" style="position:relative;width:1080px;height:1350px"><h1 data-name="Headline" data-role="headline" style="font-size:96px">61% of engineers lose an hour a day</h1><p data-name="One" style="font-size:44px">Builds</p><p data-name="Two" style="font-size:44px">Reviews</p><p data-name="Source" data-role="source" style="font-size:28px">Source: internal developer survey</p></div>';
   try {

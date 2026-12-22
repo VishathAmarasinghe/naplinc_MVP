@@ -63,7 +63,13 @@ test('apply_edit that makes a title overflow lists it under New layout errors; a
 }, 60000);
 
 test('apply_edit undoes a whole call that pushes parts into the footer zone, and says why (SYSTEM-CHANGES §5)', async () => {
-  const env = await testEnv();
+  // A classic page: code drew its footer, which keeps the zone.
+  const env = await testEnv({
+    design: sampleDesign((d) => {
+      d.pages[0]!.root.children!.push({ id: 'n80', tag: 'div', name: 'Footer', role: 'group', style: { position: 'absolute', left: '64px', right: '64px', bottom: '64px', display: 'flex' }, children: [{ id: 'n81', tag: 'p', role: 'brand', name: 'Brand', style: { 'font-size': '22px' }, runs: [{ text: 'Your brand' }] }] });
+      d.nextId = 82;
+    }),
+  });
   try {
     const s = await state(env);
     const out = await applyEditTool.run({ summary: 'huge', ops: [{ op: 'set', id: 'n2', path: 'style.font-size', valueJson: '"400px"' }] }, s);

@@ -102,6 +102,8 @@ export const ConceptSchema = z.object({
   background: z.string().optional(),
   backgroundKind: z.enum(BACKGROUND_KINDS).optional(),
   markedWords: z.string().optional(),
+  /** The footer the design agent plans for this direction; it draws it itself. */
+  footer: z.string().optional(),
 }).strict();
 export type Concept = z.infer<typeof ConceptSchema>;
 

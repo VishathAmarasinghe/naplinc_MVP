@@ -158,8 +158,17 @@ describe('footer zone (SYSTEM-CHANGES §5)', () => {
   });
 
   test('a Footer that is not a child of the page root is not the footer', () => {
-    const m = page([node('n60', { kind: 'element', name: 'Footer', parentId: 'n9', box: { x: 64, y: 1240, w: 952, h: 46 } })]);
+    const m = page([...footer, node('n60', { kind: 'element', name: 'Footer', parentId: 'n9', box: { x: 64, y: 1240, w: 952, h: 46 } })]);
     expect(checkFooterClear(m).map((i) => i.nodeId)).toEqual(['n60']);
+  });
+
+  test('a page without a footer code drew keeps no zone: the design agent draws its own footer there', () => {
+    const m = page([
+      node('n2', { name: 'Body', box: { x: 64, y: 1100, w: 952, h: 130 } }),
+      node('n70', { kind: 'element', name: 'Page footer', box: { x: 64, y: 1230, w: 952, h: 56 } }),
+    ]);
+    expect(checkFooterClear(m)).toEqual([]);
+    expect(runLayoutChecks(sample(), 'p1', m, brand).some((i) => i.check === 'footerClear')).toBe(false);
   });
 });
 

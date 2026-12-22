@@ -41,7 +41,11 @@ test('three directions, one drawn page, a look, a finished design: measured in a
   await designed([plan(), draw(), submit(), submit()], async ({ t, s, read }) => {
     expect(s.concepts.map((c) => [c.id, c.postType, c.headline])).toEqual([['c1', 'explainer', 'One tap feeds three places'], ['c2', 'statement', 'One tap feeds three places'], ['c3', 'comparison', 'One tap feeds three places']]);
     expect(await json(t, 'concepts/c2/concept.json')).toMatchObject({ mainVisual: 'The number 40 standing in rising water', whatItExplains: 'Everything hangs on one tap' });
+    expect(read(0)).toContain('Give each direction its own footer as well');
     expect(read(1)).toContain('Direction c1: One tap in the middle with a pipe to each place');
+    // Each direction plans its own footer, and its draft is told which.
+    expect(s.concepts.map((c) => c.footer)).toEqual(['brand and handle under a thin line', 'a solid bar in the accent colour', 'the brand where the dry half ends']);
+    expect(read(1)).toContain('Footer: brand and handle under a thin line');
     const seen = read(2);
     expect(seen).toContain('This is version 1.');
     expect(seen).toContain('Nothing blocks it.');
