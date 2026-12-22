@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { DEFAULT_PLATFORMS, findOptionalFields, AskUserArgsSchema, BriefSchema, FactsLlmSchema, MessageArgsSchema, ReadSourceArgsSchema, SaveCopyArgsSchema, type CopySheet, type Fact } from '@vb/schema';
 import { TAP_INPUT, text, words } from '../../test/team.ts';
-import { applyEdits, briefOf, cleanCopy, codeVerdicts, compareWithPage, copyClaimTexts, CTA_ID, diffCopy, editProblem, nextCopy, requiredWords, structureProblems, wordProblems } from './copy.ts';
+import { keyNumbers, applyEdits, briefOf, cleanCopy, codeVerdicts, compareWithPage, copyClaimTexts, CTA_ID, diffCopy, editProblem, nextCopy, requiredWords, structureProblems, wordProblems } from './copy.ts';
 
 const fact = (id: string, quote: string, over: Partial<Fact> = {}): Fact => ({ id, claim: quote, quote, sourceId: 's1', paragraphId: 'p1', numbers: [], approved: true, ...over });
 const FACTS = [fact('f1', 'One tap feeds the kitchen, the bath and the garden.'), fact('f2', 'We closed it for a day and saved 40 litres.'), fact('f3', 'It saved 90 litres.', { approved: false, conflictsWith: ['f2'] })];
@@ -55,6 +55,16 @@ describe('problems in the words', () => {
     expect(wordProblems(cleanCopy(long), { ...ctx, platform: DEFAULT_PLATFORMS.instagram! }).join()).toContain('a page on Instagram holds 45');
     expect(wordProblems(cleanCopy(long), ctx)).toEqual([]);
   });
+});
+
+test('a number the headline says is not said again in a text; small numbers, years and the source line may repeat', () => {
+  const ctx = { facts: [] as Fact[], platform: DEFAULT_PLATFORMS.linkedin! };
+  const h = text('h1', '61% of engineers lose an hour a day', { kind: 'headline' });
+  const p = wordProblems(cleanCopy(words({ headline: h, mustInclude: [], texts: [
+    text('t1', 'In our survey of 412 engineers, 61 percent said they lose at least 1 hour a day'), text('s1', 'Survey 2026: 61% of 412 engineers', { kind: 'source' }), text('t2', 'Builds take 10 minutes'),
+  ] })), ctx).filter((x) => x.includes('again'));
+  expect(p).toEqual(['t1 says 61% again, which the headline already says. Say what the headline leaves out (who, where, how it was found) without the number.']);
+  expect([...keyNumbers('In 2026, 3 tips, 12 teams, 4.5% and 9 percent')]).toEqual(['12', '4.5%', '9%']);
 });
 
 test('code judges numbers in the words: from the linked fact, and no statistic in example words', () => {

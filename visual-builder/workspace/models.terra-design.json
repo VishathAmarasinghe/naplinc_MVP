@@ -42,6 +42,7 @@
   },
   "nodes": {
     "content_agent": { "tier": "cheap", "effort": "medium", "timeoutMs": 120000 },
+    "design_agent": { "tier": "strong", "timeoutMs": 150000 },
     "brief": { "tier": "cheap", "effort": "medium" },
     "facts": { "tier": "cheap", "effort": "medium" },
     "concepts": { "tier": "cheap", "effort": "medium" },

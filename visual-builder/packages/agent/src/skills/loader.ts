@@ -27,8 +27,11 @@ function parse(dir: string, folder: string): Skill {
   return { name: meta.name, description: meta.description, version: meta.version, core: meta.core === 'true', body: raw.slice(m[0].length).trim() };
 }
 
-/** Skills are source files in the repo's skills/ folder, read once and cached. */
-export function createSkillLoader(dir: string): SkillLoader {
+/**
+ * Skills are source files in the repo's skills/ folder, read once and cached. `instead` gives another skill's text for a
+ * name: test D of the two-agent plan draws with today's system and the new art direction.
+ */
+export function createSkillLoader(dir: string, instead: Record<string, string> = {}): SkillLoader {
   let cache: Map<string, Skill> | null = null;
   const all = () => {
     if (cache) return cache;
@@ -44,8 +47,9 @@ export function createSkillLoader(dir: string): SkillLoader {
   return {
     list: () => [...all().values()],
     load(name) {
-      const s = all().get(name);
-      if (!s) throw new Error(`Unknown skill "${name}"`);
+      const wanted = instead[name] ?? name;
+      const s = all().get(wanted);
+      if (!s) throw new Error(`Unknown skill "${wanted}"`);
       return s;
     },
   };

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import {
-  ARCHETYPES, BLOCK_NAMES, COMPOSITION_FAMILIES, CONCEPT_MATERIALS, CONTENT_SHAPES, FOOTER_NOTE_MAX_CHARS, HEADLINE_MAX_CHARS, HOOK_MAX_CHARS, LAYOUT_PLAN_MAX_CHARS, STRATEGIES,
+  ARCHETYPES, BLOCK_NAMES, COMPOSITION_FAMILIES, CONCEPT_MATERIALS, CONTENT_SHAPES, FOOTER_NOTE_MAX_CHARS, HEADLINE_MAX_CHARS, HOOK_MAX_CHARS, LAYOUT_PLAN_MAX_CHARS, POST_TYPES, BACKGROUND_KINDS, STRATEGIES,
 } from './constants.ts';
 import { BackgroundLayerSchema, BlockNodeSchema, ClaimSchema, HexSchema } from './design.ts';
 
@@ -95,6 +95,13 @@ export const ConceptSchema = z.object({
   borrows: z.array(z.object({ itemId: z.string().min(1), what: z.string() }).strict()),
   newIdea: z.string(),
   pages: PagePlanSchema.optional(),
+  /** What the design agent decides for its directions (two-agent plan A12). */
+  postType: z.enum(POST_TYPES).optional(),
+  mainVisual: z.string().optional(),
+  whatItExplains: z.string().optional(),
+  background: z.string().optional(),
+  backgroundKind: z.enum(BACKGROUND_KINDS).optional(),
+  markedWords: z.string().optional(),
 }).strict();
 export type Concept = z.infer<typeof ConceptSchema>;
 

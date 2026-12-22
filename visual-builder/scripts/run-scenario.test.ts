@@ -59,13 +59,14 @@ test('run-scenario S20: a restyle the model fails is a failed criterion, not a c
 }, 60_000);
 
 test('arguments: ids, a prefix, comma lists and flags with values', () => {
-  expect(parseCliArgs(['R', '--live', '--label', 'v3-baseline', '--max-usd=0.5'])).toEqual({ ids: ['R'], live: true, label: 'v3-baseline', maxUsd: 0.5, engine: 'classic', models: null, allowPlaceholderBrand: false });
-  expect(parseCliArgs(['R1,R2', 'S6', '--label=x'])).toEqual({ ids: ['R1', 'R2', 'S6'], live: false, label: 'x', maxUsd: null, engine: 'classic', models: null, allowPlaceholderBrand: false });
+  expect(parseCliArgs(['R', '--live', '--label', 'v3-baseline', '--max-usd=0.5'])).toEqual({ ids: ['R'], live: true, label: 'v3-baseline', maxUsd: 0.5, engine: 'classic', models: null, skill: null, allowPlaceholderBrand: false });
+  expect(parseCliArgs(['R1,R2', 'S6', '--label=x'])).toEqual({ ids: ['R1', 'R2', 'S6'], live: false, label: 'x', maxUsd: null, engine: 'classic', models: null, skill: null, allowPlaceholderBrand: false });
   expect(() => parseCliArgs(['R1', '--label'])).toThrow(/--label needs a value/);
   expect(() => parseCliArgs(['R1', '--max-usd', 'lots'])).toThrow(/--max-usd/);
   expect(parseCliArgs(['R1', '--engine', 'team', '--models=models.terra-design.json'])).toMatchObject({ engine: 'team', models: 'models.terra-design.json' });
   expect(() => parseCliArgs(['R1', '--engine', 'both'])).toThrow(/--engine is classic or team/);
   expect(() => parseCliArgs(['R1', '--models'])).toThrow(/--models needs a value/);
+  expect(parseCliArgs(['R1', '--skill', 'art-direction'])).toMatchObject({ skill: 'art-direction' });
   expect(() => parseCliArgs(['R1', '--nope'])).toThrow(/unknown option --nope/);
 });
 
@@ -172,14 +173,22 @@ test('a models file that is missing or invalid, and a carousel on the team engin
     expect(await cli('--models', 'broken.json')).toBe(2);
     expect(await cli('--engine', 'team')).toBe(2);
     expect(lines.at(-1)).toMatch(/--engine team makes single posts only: leave out R10/);
+    expect(await cli('--skill', 'nope')).toBe(2);
+    expect(lines.at(-1)).toMatch(/No skill "nope"/);
     expect(await stat(join(dir, 'projects')).catch(() => null)).toBeNull();
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
-test('--engine team runs to the approved words, prints the hand-over and reports what phase 1 must give', async () => {
+test('--engine team runs from the words to one finished design, and prints the hand-over and what the designer saw', async () => {
   const dir = await workspace();
   const lines: string[] = [];
   const script = join(dir, 'team.json');
+  const seen = 'The number leads and the two reasons stand quietly under it, so the order is clear at a glance on a phone.';
+  const direction = (over: object) => ({
+    idea: 'A day with one hour cut out', postType: 'statement', strategy: 'data', headlineId: 'h1', mainVisual: 'A day as a bar with a gap', whatItExplains: 'An hour is gone', background: 'one flat colour, because the gap must be seen',
+    textDesign: 'headline 96', markedWords: 'an hour', family: 'hero-number', theme: 'night', material: 'number', imageBrief: null, wireframe: '+--+', ...over,
+  });
+  const page = '<div data-name="Page" style="position:relative;width:1080px;height:1350px"><h1 data-name="Headline" data-role="headline" style="font-size:96px">61% of engineers lose an hour a day</h1><p data-name="One" style="font-size:44px">Builds</p><p data-name="Two" style="font-size:44px">Reviews</p></div>';
   try {
     const quote = '61% of engineers said they lose at least one hour a day to waiting: for builds, reviews or test environments.';
     const text = (id: string, words: string, kind: string, factIds: string[] = []) => ({ id, text: words, kind, required: true, factIds, note: '' });
@@ -192,6 +201,12 @@ test('--engine team runs to the approved words, prints the hand-over and reports
           showable: [{ what: 'A working day with one hour cut out', labelIds: ['l1', 'l2'], factIds: ['f1'], note: '' }], callToAction: null, mustInclude: ['61%'], priorities: 'The number first.',
         } }] },
         { toolCalls: [{ name: 'message_designer', args: { message: 'This is for leads who never see waiting on a roadmap. The number is the message, so give it the page; I would show a day with one hour cut out of it, and the reasons beside the gap.' } }] },
+        { toolCalls: [{ name: 'plan_directions', args: { directions: [
+          direction({ backgroundKind: 'flat' }), direction({ backgroundKind: 'light', idea: 'Reviews and builds as two queues at a door', postType: 'explainer', strategy: 'mapping', family: 'diagram', theme: 'light', material: 'diagram' }), direction({ backgroundKind: 'texture', idea: 'A calendar beside an hourglass', postType: 'comparison', strategy: 'contrast', family: 'split', theme: 'accent', material: 'icons' }),
+        ] } }] },
+        { toolCalls: [{ name: 'draw_page', args: { review: '', layoutPlan: 'number, reasons', html: page, background: [], footerNote: null } }] },
+        { toolCalls: [{ name: 'submit_design', args: { review: seen } }] },
+        { toolCalls: [{ name: 'submit_design', args: { review: seen } }] },
       ],
       routes: [{ when: 'You check the words of one social post design', json: { texts: ['h1', 'l1', 'l2'].map((partId) => ({ partId, reason: 'ok', verdict: 'framing', suggestion: null })), missingItems: [], mustIncludeMissing: [] } }],
     }));
@@ -199,10 +214,12 @@ test('--engine team runs to the approved words, prints the hand-over and reports
     const out = lines.join('\n');
     expect(out).toContain('Engine team');
     expect(out).toContain('  | [h1] headline: "61% of engineers lose an hour a day" (f1)');
-    expect(out).toContain('4/4 criteria passed');
+    expect(out).toContain('5/5 criteria passed');
+    expect(out).toContain('  c1 v1 drawn');
+    expect(out).toContain(`  c1 submitted: ${seen}`);
     expect(code).toBe(0);
     const [name] = await readdir(join(dir, 'reports'));
     const report = JSON.parse(await readFile(join(dir, 'reports', name!, 'report.json'), 'utf8'));
-    expect(report).toMatchObject({ engine: 'team', scenarios: [{ id: 'R5', passed: true, concepts: [], criteria: [{ kind: 'wordsChecked' }, { kind: 'showable' }, { kind: 'handover' }, { kind: 'costAddsUp' }] }] });
+    expect(report).toMatchObject({ engine: 'team', scenarios: [{ id: 'R5', passed: true, concepts: [{ conceptId: 'c1', status: 'ready', family: 'hero-number', renders: [expect.stringMatching(/\.png$/)] }], criteria: [{ kind: 'wordsChecked' }, { kind: 'showable' }, { kind: 'handover' }, { kind: 'designed' }, { kind: 'costAddsUp' }] }] });
   } finally { await rm(dir, { recursive: true, force: true }); }
 }, 60_000);

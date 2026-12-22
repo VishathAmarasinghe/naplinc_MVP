@@ -1,0 +1,233 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { PNG } from 'pngjs';
+import { afterAll, expect, test, vi } from 'vitest';
+import { DesignSchema, TEAM_LIMITS, type Design } from '@vb/schema';
+import { closeSharedMeasurer, sharedMeasurer } from '../../../test/helpers.ts';
+import {
+  designerCalls, draw, edit, goBack, LETTER, plan, REVIEW, saveCopy, saveFacts, submit, TAP_INPUT, tapPage, teamEnv, text, turn, words, write, type TeamEnv,
+} from '../../../test/team.ts';
+import { resumeRun, startRun } from '../../graph/runs.ts';
+import type { FakeResponse } from '../../models/fake.ts';
+import { teamGraph } from '../graph.ts';
+import type { TeamState } from '../state.ts';
+import { bestVersion, designSystem } from './turn.ts';
+import type { PageVersion } from './state.ts';
+
+vi.setConfig({ testTimeout: 30_000 });
+afterAll(closeSharedMeasurer);
+
+type Opts = Parameters<typeof teamEnv>[1] & { copy?: Parameters<typeof saveCopy>[0]; real?: boolean; /** The user's changes on the words card. */ edits?: { id: string; text: string }[] };
+/** A run from the notes to the finished draft, with the design agent's turns as given. */
+async function designed(turns: FakeResponse[], look: (r: { t: TeamEnv; s: TeamState; read(n: number): string }) => Promise<void> | void, { copy, real, edits, ...opts }: Opts = {}): Promise<void> {
+  const t = await teamEnv([saveFacts(), saveCopy(copy), write(LETTER), ...turns], { designer: 'queue', ...(real ? { measurer: await sharedMeasurer() } : {}), ...opts });
+  try {
+    const started = await startRun(t.rt, { projectId: t.projectId, input: TAP_INPUT, mode: edits ? 'interactive' : 'batch', engine: 'team', sink: t.sink });
+    const { runId } = started;
+    const { status } = edits ? await resumeRun(t.rt, runId, { kind: 'approve_copy', action: 'approve', version: 1, edits }, t.sink) : started;
+    expect(status, JSON.stringify(t.events.filter((e) => e.type === 'error'))).toBe('done');
+    const s = (await teamGraph(t.rt).getState({ configurable: { thread_id: runId } })).values as TeamState;
+    // What the agent read before its n-th call: a tool's answer, or that and the note with its pictures.
+    const read = (n: number) => designerCalls(t)[n]!.slice(-2).map((m) => (typeof m.content === 'string' ? m.content : JSON.stringify(m.content))).join('\n');
+    await look({ t, s, read });
+    expect(t.fake.remaining).toBe(0);
+  } finally { await t.cleanup(); }
+}
+const json = async <T>(t: TeamEnv, file: string) => JSON.parse((await t.rt.store.readProjectFile(t.projectId, file))!.toString('utf8')) as T;
+
+test('three directions, one drawn page, a look, a finished design: measured in a real browser', async () => {
+  await designed([plan(), draw(), submit(), submit()], async ({ t, s, read }) => {
+    expect(s.concepts.map((c) => [c.id, c.postType, c.headline])).toEqual([['c1', 'explainer', 'One tap feeds three places'], ['c2', 'statement', 'One tap feeds three places'], ['c3', 'comparison', 'One tap feeds three places']]);
+    expect(await json(t, 'concepts/c2/concept.json')).toMatchObject({ mainVisual: 'The number 40 standing in rising water', whatItExplains: 'Everything hangs on one tap' });
+    expect(read(1)).toContain('Direction c1: One tap in the middle with a pipe to each place');
+    const seen = read(2);
+    expect(seen).toContain('This is version 1.');
+    expect(seen).toContain('Nothing blocks it.');
+    expect(seen).toMatch(/n2 .*Headline.* · x 64–1016, y 80–/);
+    expect(seen).toContain('image_url');
+    expect(read(3)).toContain('Not yet: one hard look first.');
+    const b = s.branches.c1!;
+    expect(b).toMatchObject({ status: 'ready', concept: { id: 'c1' } });
+    expect(b.reason).toBeUndefined();
+    expect(s.drafts.c1).toMatchObject({ used: 1, submitted: true, stopped: 'done', draws: 1, lastReview: REVIEW });
+    // The facts behind the words are the page's claims, and its source stands in the footer.
+    expect(b.design!.claims).toMatchObject([{ factIds: ['f2'], sentence: 'Closed for a day, it saved 40 litres' }]);
+    expect(DesignSchema.safeParse(await json(t, 'concepts/c1/design.json')).success).toBe(true);
+    expect(await t.rt.store.readProjectFile(t.projectId, 'concepts/c1/render.png')).toBeTruthy();
+    expect(t.events.filter((e) => e.type === 'draft_updated' || e.type === 'concept_ready').map((e) => e.type)).toEqual(['draft_updated', 'concept_ready']);
+  }, { real: true });
+});
+
+test('changed words and a missing required text block the page; an edit with the right words frees it', async () => {
+  await designed([
+    plan(), draw({ html: tapPage({ headline: 'One tap feeds your whole home', line: '' }) }), submit(),
+    edit([{ op: 'setRuns', id: 'n2', runs: [{ text: 'One tap feeds three places', mark: null, bold: null, italic: null }] }, { op: 'insertHtml', parentId: 'n1', afterId: null, html: '<p data-name="Proof" data-role="body" style="position:absolute;left:64px;top:950px;width:952px;font-size:34px;line-height:1.35;color:var(--ink)">Closed for a day, it saved 40 litres</p>' }]),
+    submit(), submit(),
+  ], ({ s, read }) => {
+    for (const seen of [read(2), read(3)]) {
+      expect(seen).toContain('"One tap feeds your whole home" is not in the approved words');
+      expect(seen).toContain('[t1] "Closed for a day, it saved 40 litres" must be on the page in full');
+    }
+    expect(read(3)).toContain('Refused: version 1 still has these problems.');
+    expect(read(4)).toContain('Nothing blocks it.');
+    expect(s.drafts.c1!.versions.map((v) => [v.n, v.by, v.from, v.blocked.length])).toEqual([[1, 'draw', null, 3], [2, 'edit', 1, 0]]);
+  });
+});
+
+test('required words hidden in a background drawing do not count, and a sample needs its label', async () => {
+  const sample = (label: string) => tapPage({ line: '<span>Closed for a day, it saved 40 litres</span>', body: `<div data-role="decoration" data-name="Back"><p data-name="Hidden" style="font-size:28px">Did you close it?</p></div>${label}` });
+  const copy = { texts: [...words().texts, text('e1', 'Did you close it?', { kind: 'example' })] };
+  await designed([plan(), draw({ html: sample('') }), draw({ review: REVIEW, html: sample('<p data-name="Shown" style="font-size:28px">Did you close it?</p>') }), draw({ review: REVIEW, html: sample('<p data-name="Shown" style="font-size:28px">Did you close it?</p><p data-name="Tag" data-role="label" style="font-size:22px">Example</p>') }), submit(), submit()], ({ s, read }) => {
+    expect(read(2)).toContain('[e1] "Did you close it?" must be on the page in full, in these words (part of it is missing or changed, or stands inside a decoration)');
+    expect(read(3)).toContain('"Did you close it?" is made-up sample content');
+    expect(s.drafts.c1!.versions.map((v) => v.blocked.length)).toEqual([1, 1, 0]);
+    expect(read(4)).toContain('Labels of your own on the page: "Example"');
+  }, { copy });
+});
+
+test('a large empty area is questioned once, then accepted with a reason', async () => {
+  const html = tapPage().replace(/<svg.*<\/svg>\n/, '').replace('top:490px', 'top:990px').replace('top:730px', 'top:1060px').replace('top:950px', 'top:860px').replace('font-size:72px', 'font-size:34px');
+  await designed([plan(), draw({ html }), submit(), submit(`${REVIEW} The space above the proof is deliberate: it is the silence of the closed tap.`)], ({ s, read }) => {
+    expect(read(3)).toMatch(/Not yet: one hard look first\.[\s\S]*Also: .*px empty between/);
+    expect(s.branches.c1!.status).toBe('ready');
+    expect(s.drafts.c1!.versions[0]).toMatchObject({ blocked: [], gap: expect.stringContaining('px empty') as string });
+  }, { real: true });
+});
+
+test('going back restores the earlier version exactly, and the page goes on from there', async () => {
+  const red = (id: string) => edit([{ op: 'set', id, path: 'style.color', valueJson: '"#FF0000"' }]);
+  await designed([plan(), draw(), red('n2'), goBack(1), red('n8'), goBack(1), submit(), submit()], async ({ t, s }) => {
+    const v = (n: number) => json<Design>(t, `concepts/c1/versions/${n}/design.json`);
+    expect(s.branches.c1!.design).toEqual(await v(1));
+    expect(JSON.stringify(await v(2))).toContain('#FF0000');
+    // Version 3 was made from version 1, without the change of version 2.
+    expect(s.drafts.c1!.versions.map((x) => x.from)).toEqual([null, 1, 1]);
+    expect(JSON.stringify(await v(3)).match(/#FF0000/g)).toHaveLength(1);
+  });
+});
+
+test('out of steps: the last version that nothing blocks is used, not the last one', async () => {
+  const wrong = (n: number) => edit([{ op: 'setRuns', id: 'n6', runs: [{ text: `Kitchen and cellar and attic ${n}`, mark: null, bold: null, italic: null }] }]);
+  await designed([plan(), draw(), ...Array.from({ length: TEAM_LIMITS.draftSteps - 1 }, (_, i) => wrong(i))], ({ s, read }) => {
+    expect(read(TEAM_LIMITS.draftSteps)).toContain('1 step left. Solve what is blocked, then submit your best version.');
+    expect(s.drafts.c1).toMatchObject({ used: 1, submitted: false, stopped: 'steps' });
+    expect(s.branches.c1).toMatchObject({ status: 'ready', reason: 'the designer ran out of steps' });
+  });
+});
+
+test('a page that cannot be used, a review that says nothing and a fourth drawing are answered; nothing ends the draft', async () => {
+  await designed([
+    draw(), plan(), submit(), draw({ html: ' ' }), draw({ html: '<script>1</script>' }), draw(), draw({ review: 'Fine.' }), draw({ review: REVIEW }), draw({ review: REVIEW }), draw({ review: REVIEW }), submit('Good.'), submit(),
+  ], ({ s, read }) => {
+    expect(read(1)).toContain('Plan the three directions first');
+    expect(read(3)).toContain('There is no page yet');
+    expect(read(4)).toContain('Not drawn: html is empty');
+    expect(read(5)).toContain('This did not count as a draw.');
+    expect(read(7)).toContain('your review says too little');
+    expect(read(10)).toContain('the page was drawn 3 times, which is the limit');
+    expect(read(11)).toContain('your review says too little');
+    expect(s.drafts.c1).toMatchObject({ draws: 3, used: 3, submitted: true });
+  });
+});
+
+test('directions that are too alike come back with every reason; after the last try code settles them', async () => {
+  const same = { postType: 'statement', theme: 'night', family: 'diagram', strategy: 'data', headlineId: 'h9' } as const;
+  await designed([plan([same, same, same]), plan([same, same, same]), plan([same, same, same]), draw(), submit(), submit()], ({ s, read }) => {
+    expect(read(1)).toContain('c1: "h9" is not an approved headline (h1)');
+    expect(read(1)).toContain('use at least 2 post types');
+    expect(s.concepts.map((c) => [c.id, c.headline])).toEqual(['c1', 'c2', 'c3'].map((id) => [id, 'One tap feeds three places']));
+    expect(read(3)).toContain('Direction c1:');
+    expect(s.branches.c1!.status).toBe('ready');
+  });
+});
+
+test('a long headline that the user approved is no reason to refuse a direction', async () => {
+  const long = 'One single tap in the cellar feeds the kitchen and the garden';
+  const plain = { markedWords: '' };
+  await designed([plan([plain, plain, plain]), draw({ html: tapPage({ headline: long }) }), submit(), submit()], ({ s }) => {
+    expect(s.concepts[0]!.headline).toBe(long);
+    expect(s.branches.c1!.status).toBe('ready');
+  }, { edits: [{ id: 'h1', text: long }] });
+});
+
+test('a picture is made once, counted for the whole run and shown; without pictures the tool is not there', async () => {
+  const png = new PNG({ width: 64, height: 64 });
+  png.data.fill(200);
+  let made = 0;
+  const picture = () => turn('make_picture', { brief: 'Two hands closing a garden tap, seen from above, calm at the top' });
+  const written = { prompt: 'Two hands closing a tap', alt: 'Two hands closing a tap', aspect: 'portrait' };
+  await designed([plan(), picture(), written, picture(), written, picture(), draw(), submit(), submit()], ({ s, read }) => {
+    expect(made).toBe(2);
+    expect(read(2)).toContain('Made: image ');
+    expect(read(2)).toContain('image_url');
+    expect(read(4)).toContain('this post has no picture left');
+    expect(s.drafts.c1!.pictures).toHaveLength(2);
+  }, { image: async () => { made++; return { png: PNG.sync.write(png), usage: { input: 10, output: 10 } } as never; } });
+});
+
+test('a draft that breaks off keeps its best version; one without any page fails, and says why', async () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  try {
+    await designed([plan(), draw(), new Error('model exploded')], ({ s }) => {
+      expect(s.branches.c1).toMatchObject({ status: 'ready', reason: expect.stringContaining('the draft broke off') as string });
+      expect(s.drafts.c1).toMatchObject({ used: 1, stopped: 'error' });
+    });
+    await designed([plan(), ...Array.from({ length: TEAM_LIMITS.draftSteps }, () => 'I am thinking.')], ({ s }) => {
+      expect(s.branches.c1).toMatchObject({ status: 'failed', reason: 'no page was made: the designer ran out of steps' });
+    });
+  } finally { error.mockRestore(); }
+});
+
+test('edits may give plain values; a flat background is named; the hard look shows the page beside the owner\'s posts, and is skipped when steps run out', async () => {
+  const t0 = await teamEnv([]);
+  const refs = join(t0.root, 'references');
+  await mkdir(refs);
+  const png = new PNG({ width: 1080, height: 1350 });
+  png.data.fill(120);
+  for (const n of ['a.png', 'b.png', 'notes.txt']) await writeFile(join(refs, n), n.endsWith('png') ? PNG.sync.write(png) : 'x');
+  const workspace = t0.root;
+  await designed([plan(), draw(), edit([{ op: 'set', id: 'n2', path: 'style.letter-spacing', valueJson: '-2px' }]), submit(), submit()], async ({ t, read }) => {
+    // The directions are planned with the owner's two posts in view.
+    expect(designerCalls(t)[0]!.at(-1)!.content).toEqual(expect.arrayContaining([expect.objectContaining({ type: 'image_url' })]));
+    expect(String(JSON.stringify(designerCalls(t)[0]!.at(-1)!.content))).toContain('posts by the studio');
+    expect(read(2)).toContain('The background is one flat colour');
+    expect(read(3)).toContain('Done:');
+    expect(JSON.stringify(await json(t, 'concepts/c1/versions/2/design.json'))).toContain('-2px');
+    expect(read(4)).toContain('your page on the left and the reference posts on the right');
+    const compare = PNG.sync.read((await t.rt.store.readProjectFile(t.projectId, 'concepts/c1/versions/2/compare.png'))!);
+    expect([compare.width, compare.height]).toEqual([3 * 540 + 4 * 24, 675 + 48]);
+  }, { workspace });
+  await t0.cleanup();
+  await designed([plan(), ...Array.from({ length: TEAM_LIMITS.draftSteps - 2 }, () => goBack(9)), draw(), submit()], ({ s }) => {
+    expect(s.drafts.c1).toMatchObject({ submitted: true });
+  });
+});
+
+test('three directions with one kind of background are refused; an unused lower page is asked about once', async () => {
+  const glow = { backgroundKind: 'light' } as const;
+  const low = tapPage().replace(/top:950px;width:952px;font-size:72px/, 'top:700px;width:952px;font-size:34px').replace(/<svg.*<\/svg>\n/, '').replace('top:490px', 'top:420px').replace('top:730px', 'top:560px');
+  await designed([plan([glow, glow, glow]), plan(), draw({ html: low }), submit(), submit()], ({ read }) => {
+    expect(read(1)).toContain('each direction needs another kind of background (now light, light, light)');
+    expect(read(4)).toMatch(/Also: .*px of the usable area is empty above the footer/);
+  }, { real: true });
+});
+
+test('which version a draft ends with', () => {
+  const v = (n: number, blocked: number) => ({ n, blocked: Array.from({ length: blocked }, () => 'x') }) as PageVersion;
+  expect(bestVersion({ versions: [v(1, 0), v(2, 0), v(3, 2)], current: 1 })!.n).toBe(1);
+  expect(bestVersion({ versions: [v(1, 0), v(2, 0), v(3, 2)], current: 3 })!.n).toBe(2);
+  expect(bestVersion({ versions: [v(1, 3), v(2, 1), v(3, 1)], current: 3 })!.n).toBe(3);
+  expect(bestVersion({ versions: [], current: null })).toBeNull();
+});
+
+test('the system prompt is the same for every post, filled, with the skill in it, and not longer than the owner\'s version allows', async () => {
+  const t = await teamEnv([]);
+  try {
+    const { text: system, version } = designSystem(t.rt);
+    expect(version).toMatch(/^\d+\+art-direction@\d+$/);
+    expect(system).not.toContain('{{');
+    for (const theme of ['night', 'light', 'accent']) expect(system).toContain(`(theme "${theme}"`);
+    for (const part of ['| explainer |', 'width ÷ (0.55 × size)', 'At most 400 elements and 60 KB', 'radial-gradient']) expect(system).toContain(part);
+    expect(t.rt.prompts.load('design_agent').text.length + t.rt.skills.load('art-direction').body.length).toBeLessThan(24_000); // 15,500 was the plan; the owner's rewrite (2026-12-22) is longer
+  } finally { await t.cleanup(); }
+});

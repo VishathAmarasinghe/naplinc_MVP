@@ -32,7 +32,7 @@ export type TeamTool<A, W> = {
    */
   pause?(args: A, work: W): InterruptValue | null;
   /** `resume`: the user's answer, when `pause` asked. `budget`: what the tool pays for is written there. */
-  run(args: A, work: W, at: { callId: string; budget: RunBudget; resume?: unknown }): Promise<ToolAnswer<W>>;
+  run(args: A, work: W, at: { callId: string; budget: RunBudget; resume?: unknown; /** Steps after this one. */ left: number }): Promise<ToolAnswer<W>>;
 };
 
 export type AgentTurn<W extends object> = {
@@ -45,10 +45,12 @@ export type AgentTurn<W extends object> = {
   maxSteps: number;
   /** What to do when only a step or two is left, and when the agent answered without using a tool. */
   lastSteps: string; noTool: string;
+  /** After `ms` the agent reads `text` and has `steps` left. Counted from the start of this process's part of the turn. */
+  time?: { ms: number; steps: number; text: string };
   /** What it sent, for the trace. */
   sent(work: W): unknown;
 };
-export type TurnStop = 'done' | 'steps' | 'cost';
+export type TurnStop = 'done' | 'steps' | 'time' | 'cost';
 export type TurnResult<W> = { talk: TalkMessage[]; work: W; stopped: TurnStop; costs: CostEntry[] };
 
 const append = <T>() => Annotation<T[]>({ reducer: (a, b) => a.concat(b), default: () => [] });
@@ -58,11 +60,14 @@ function loopGraph<W extends object>(t: AgentTurn<W>) {
     talk: append<TalkMessage>(),
     work: Annotation<Partial<W>, Partial<W>>({ reducer: (a, b) => ({ ...a, ...b }), default: () => ({}) }),
     steps: Annotation<number>(),
+    /** Steps taken since the time was up. */
+    late: Annotation<number>(),
     stopped: Annotation<TurnStop | null>(),
     // Kept here and not on the outer step: a pause throws that step away, with everything it had counted.
     costs: append<CostEntry>(),
   });
   type State = typeof LoopState.State;
+  const began = Date.now();
   const byName = new Map(t.tools.map((x) => [x.name, x]));
 
   const think = async (s: State): Promise<Partial<State>> => {
@@ -80,7 +85,7 @@ function loopGraph<W extends object>(t: AgentTurn<W>) {
   };
 
   /** Checks the arguments, asks the user when the tool wants to, and runs it. */
-  const useTool = async (call: { id: string; name: string; args: unknown }, work: W, budget: RunBudget): Promise<ToolAnswer<W>> => {
+  const useTool = async (call: { id: string; name: string; args: unknown }, work: W, budget: RunBudget, left: number): Promise<ToolAnswer<W>> => {
     const tool = byName.get(call.name);
     const refuse = async (problem: string): Promise<ToolAnswer<W>> => {
       await observe(call.name || 'unknown-tool', 'tool', () => ({ input: call.args, output: problem, level: 'WARNING', statusMessage: problem, metadata: { toolCallId: call.id } }), async () => {});
@@ -97,7 +102,7 @@ function loopGraph<W extends object>(t: AgentTurn<W>) {
     t.emit({ type: 'step_started', node: tool.name, ...(t.branch ? { branch: t.branch } : {}), label: tool.label(args) });
     try {
       return await observe(tool.name, 'tool', () => ({ input: args, metadata: { toolCallId: call.id, ...(t.branch ? { concept: t.branch } : {}) } }), async (o) => {
-        const answer = await tool.run(args, work, { callId: call.id, budget, resume });
+        const answer = await tool.run(args, work, { callId: call.id, budget, resume, left });
         o.update(() => ({ output: answer.text }));
         return answer;
       });
@@ -115,17 +120,25 @@ function loopGraph<W extends object>(t: AgentTurn<W>) {
     const calls = last?.role === 'assistant' ? last.toolCalls : [];
     const steps = s.steps + 1;
     const left = t.maxSteps - steps;
-    const over: Partial<State> = left <= 0 ? { stopped: 'steps' } : {};
-    const hint = left > 0 && left <= 2 ? `\n\n${left} step${left === 1 ? '' : 's'} left. ${t.lastSteps}` : '';
-    if (!calls.length) return { talk: [{ role: 'user', text: t.noTool + hint }], steps, ...over };
+    // Read after the tool has run: drawing and checking a page takes seconds.
+    const ending = (): { over: Partial<State>; hint: string } => {
+      const late = t.time && Date.now() - began >= t.time.ms ? s.late + 1 : 0;
+      const lateLeft = late ? t.time!.steps - (late - 1) : Infinity;
+      const rest = Math.min(left, lateLeft);
+      if (rest <= 0) return { over: { stopped: left <= 0 ? 'steps' : 'time', late }, hint: '' };
+      const count = `${rest} step${rest === 1 ? '' : 's'} left.`;
+      return { over: { late }, hint: late ? `\n\n${t.time!.text} ${count}` : rest <= 2 ? `\n\n${count} ${t.lastSteps}` : '' };
+    };
+    if (!calls.length) { const { over, hint } = ending(); return { talk: [{ role: 'user', text: t.noTool + hint }], steps, ...over }; }
     const budget = t.budget.scope();
     let answer: ToolAnswer<W>;
     try {
-      answer = await useTool(calls[0]!, s.work as W, budget);
+      answer = await useTool(calls[0]!, s.work as W, budget, left);
     } catch (err) {
       if (!(err instanceof BudgetExceededError)) throw err;
       return { talk: calls.map((c) => ({ role: 'tool', toolCallId: c.id, text: 'Stopped: this run reached its cost cap.' })), steps, stopped: 'cost', costs: budget.entries };
     }
+    const { over, hint } = ending();
     const talk: TalkMessage[] = [
       { role: 'tool', toolCallId: calls[0]!.id, text: answer.text + (answer.end ? '' : hint) },
       // Every call needs an answer in the history, also one that did not run.
@@ -148,10 +161,10 @@ function loopGraph<W extends object>(t: AgentTurn<W>) {
 /** Runs one turn on a conversation that ends with what the agent received. Call it before anything else in a graph node. */
 export async function agentTurn<W extends object>(t: AgentTurn<W>, start: { talk: TalkMessage[]; work: W }, config: LangGraphRunnableConfig): Promise<TurnResult<W>> {
   return observe(t.agent, 'agent', () => ({ input: lastReceived(start.talk), ...(t.branch ? { metadata: { concept: t.branch } } : {}) }), async (o) => {
-    const out = await loopGraph(t).invoke({ talk: start.talk, work: start.work, steps: 0, stopped: null, costs: [] }, config);
+    const out = await loopGraph(t).invoke({ talk: start.talk, work: start.work, steps: 0, late: 0, stopped: null, costs: [] }, { ...config, recursionLimit: 2 * t.maxSteps + 5 });
     const work = out.work as W;
     const stopped = out.stopped ?? 'steps';
-    o.update(() => ({ output: t.sent(work) ?? `(no message: stopped at the ${stopped === 'cost' ? 'cost cap' : 'step limit'})`, metadata: { stopped, steps: out.steps } }));
+    o.update(() => ({ output: t.sent(work) ?? `(no message: stopped at the ${stopped === 'cost' ? 'cost cap' : `${stopped === 'time' ? 'time' : 'step'} limit`})`, metadata: { stopped, steps: out.steps } }));
     return { talk: out.talk, work, stopped, costs: out.costs };
   });
 }

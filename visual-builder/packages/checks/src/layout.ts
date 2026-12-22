@@ -235,8 +235,75 @@ export function checkWordsOnPicture(m: PageMeasurement, { full, noText, onlyText
   return items;
 }
 
-/** Every pure layout check for one page, overflow first. */
-export function runLayoutChecks(design: Design, pageId: string, m: PageMeasurement, brand: BrandKit): CheckItem[] {
+/** Measured contrast is a little lower than the colours' own: letter edges, and colours read in whole steps. */
+const PIXEL_TOLERANCE = 0.2;
+/** A letter pixel counts when the letter covers most of it; its edge pixels are a mix of both colours. */
+const MIN_COVER = 0.7;
+
+/**
+ * Contrast of every text from the page as it is drawn (two-agent plan A11.4), for the design agent's pages: a glow, a
+ * drawn shape, a glass card and a picture all have no single colour, and the estimate above then takes the page's.
+ * Each letter pixel is compared with the same pixel without the words, so highlighted words, see-through text and
+ * coloured runs count as they look. Squares as in checkWordsOnPicture: one lost word is found in a long headline.
+ */
+export function checkWordPixels(m: PageMeasurement, { full, noText, onlyText }: PictureShots): CheckItem[] {
+  const items: CheckItem[] = [];
+  const { width, height } = full;
+  const ratios = new Map<number, number>();
+  const ratioOf = (text: number[], behind: number[]) => {
+    const [a, b] = [text, behind].map((c) => c.map((v) => Math.max(0, Math.min(255, Math.round(v))) >> 2)) as [number[], number[]];
+    const key = [...a, ...b].reduce((k, v) => k * 64 + v, 0);
+    let r = ratios.get(key);
+    if (r === undefined) {
+      const hex = (c: number[]) => rgbToHex({ r: (c[0]! << 2) | 2, g: (c[1]! << 2) | 2, b: (c[2]! << 2) | 2 });
+      ratios.set(key, r = contrastRatio(hex(a), hex(b)));
+    }
+    return r;
+  };
+  for (const n of m.nodes) {
+    if (n.kind !== 'text' || n.decoration) continue;
+    const x0 = Math.max(0, Math.round(n.box.x)), x1 = Math.min(width, Math.round(n.box.x + n.box.w));
+    const y0 = Math.max(0, Math.round(n.box.y)), y1 = Math.min(height, Math.round(n.box.y + n.box.h));
+    const side = Math.max(16, Math.round((n.fontSizePx ?? 32) / 2));
+    let squares = 0, lost = 0, faint = 0, worst = Infinity;
+    for (let sy = y0; sy < y1; sy += side) {
+      for (let sx = x0; sx < x1; sx += side) {
+        const seen: number[] = [];
+        let unpainted = 0;
+        for (let y = sy; y < Math.min(sy + side, y1); y++) {
+          for (let x = sx; x < Math.min(sx + side, x1); x++) {
+            const i = (y * width + x) * 4;
+            const cover = 1 - onlyText.data[i]! / 255;
+            if (cover < MIN_COVER) continue;
+            const behind = [noText.data[i]!, noText.data[i + 1]!, noText.data[i + 2]!];
+            const text = behind.map((b, c) => b + (full.data[i + c]! - b) / cover);
+            if (text.every((v, c) => Math.abs(v - behind[c]!) <= 4)) unpainted++;
+            seen.push(ratioOf(text, behind));
+          }
+        }
+        if (seen.length < side * side * 0.03) continue;
+        squares++;
+        // The middle pixel of the square: grain and a letter's edge do not decide.
+        const ratio = seen.sort((p, q) => p - q)[seen.length >> 1]!;
+        if (ratio < MIN_CONTRAST - PIXEL_TOLERANCE) { faint++; worst = Math.min(worst, ratio); }
+        if (unpainted > seen.length / 2) lost++;
+      }
+    }
+    if (faint < Math.min(2, squares) || !faint) continue;
+    const percent = Math.max(1, Math.round((faint / squares) * 100));
+    const part = percent >= 95 ? nameOf(n) : `${percent}% of the words of ${nameOf(n)}`;
+    if (lost > faint / 2) {
+      items.push(item(m, n, 'contrast', `${part} cannot be seen: another part covers the words, or they have the colour of what is behind them`, { percent }));
+      continue;
+    }
+    const shown = Math.round(worst * 10) / 10;
+    items.push(item(m, n, 'contrast', `${part} is hard to read: contrast ${shown}:1 against what is drawn behind it; needs ${MIN_CONTRAST}:1. Change the words' colour, calm what is behind them, or put a solid panel there`, { ratio: shown, percent }));
+  }
+  return items;
+}
+
+/** Every pure layout check for one page, overflow first. `estimate: false` leaves the contrast to checkWordPixels. */
+export function runLayoutChecks(design: Design, pageId: string, m: PageMeasurement, brand: BrandKit, opts: { estimate?: boolean } = {}): CheckItem[] {
   const page = design.pages.find((p) => p.id === pageId);
   return [
     ...checkOverflow(m),
@@ -245,6 +312,6 @@ export function runLayoutChecks(design: Design, pageId: string, m: PageMeasureme
     ...checkTextSize(m, brand),
     ...checkOverlap(m),
     ...checkFooterClear(m),
-    ...(page ? checkContrastEstimate(m, design, page) : []),
+    ...(page && opts.estimate !== false ? checkContrastEstimate(m, design, page) : []),
   ];
 }

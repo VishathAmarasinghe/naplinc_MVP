@@ -42,6 +42,8 @@ export type BatchReport = {
   engine?: Engine;
   /** File name of the models config it ran on. */
   modelsFile?: string;
+  /** Another design skill in place of the classic system's own (test D of the two-agent plan). */
+  skill?: string;
   /** Model per tier, from that file, so a label says what it ran on. */
   models: Record<string, string>;
   scenarios: ScenarioEntry[];
@@ -175,7 +177,7 @@ export function formatBatchReport(report: BatchReport): string {
   return [
     `# Scenario batch: ${report.label}`,
     '',
-    `${report.createdAt} · ${report.live ? 'live' : 'fake model'} · engine: ${report.engine ?? 'classic'} · models${report.modelsFile ? ` (${report.modelsFile})` : ''}: ${Object.entries(report.models).map(([t, m]) => `${t} ${m}`).join(', ')}`,
+    `${report.createdAt} · ${report.live ? 'live' : 'fake model'} · engine: ${report.engine ?? 'classic'}${report.skill ? ` with the ${report.skill} skill` : ''} · models${report.modelsFile ? ` (${report.modelsFile})` : ''}: ${Object.entries(report.models).map(([t, m]) => `${t} ${m}`).join(', ')}`,
     '',
     `${passed} of ${report.scenarios.length} scenarios passed every criterion.${report.skipped.length ? ` Not run (cost limit): ${report.skipped.join(', ')}.` : ''}`,
     '',

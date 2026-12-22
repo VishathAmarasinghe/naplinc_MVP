@@ -148,7 +148,11 @@ function makeConverter(opts: Omit<ToDesignOpts, 'pageId'>) {
         const children = kids.filter(isElement).map((c) => convert(c, factIds, false)).filter((c): c is Node => c !== null);
         if (children.length) node.children = children;
       }
-      if (el.tagName === 'svg' && !(el.parentNode && isElement(el.parentNode as P5Node) && isSvg(el.parentNode as P5Element))) prefixDefsIds(node);
+      if (el.tagName === 'svg' && !(el.parentNode && isElement(el.parentNode as P5Node) && isSvg(el.parentNode as P5Element))) {
+        for (const id of prefixDefsIds(node)) {
+          lost.push({ kind: 'value', what: `url(#${id})`, where, reason: `"${id}" is not defined in this drawing, so what uses it is not painted. A gradient, clip path or arrow head works only inside the svg whose defs hold it: write it in this svg's own defs too` });
+        }
+      }
       return node;
     }
     if (el.tagName === 'br') return node;

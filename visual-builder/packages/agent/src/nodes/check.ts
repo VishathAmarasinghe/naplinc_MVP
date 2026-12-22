@@ -1,5 +1,5 @@
 import { validateBlockData } from '@vb/blocks';
-import { checkCoverItems, checkMustInclude, checkPageRepeats, checkRoleConsistency, checkWordsOnPicture, hasPicture, runCompositionChecks, runDesignChecks, runLayoutChecks, type CheckMode, type PictureShots } from '@vb/checks';
+import { checkCoverItems, checkMustInclude, checkPageRepeats, checkRoleConsistency, checkWordPixels, checkWordsOnPicture, hasPicture, runCompositionChecks, runDesignChecks, runLayoutChecks, type CheckMode, type PictureShots } from '@vb/checks';
 import { readPixels } from '@vb/measure/node';
 import { PIXEL_DIFF_MAX_PERCENT, type CheckItem, type CheckReport, type Node } from '@vb/schema';
 import type { BranchState, GraphState } from '../graph/types.ts';
@@ -23,8 +23,10 @@ export async function pictureShots(rt: Runtime, html: string): Promise<PictureSh
  * Check for a converted concept: sanitiser losses, block data, layout, design and composition checks per page
  * (SYSTEM-CHANGES §4: fill, gaps, group overlap, type ratio, word budget), role consistency across every page,
  * repeated carousel pages, must-include terms and the round trip. passed = no errors. `mode` is generation unless an edit re-checks.
+ * `pixels` reads every text's contrast from the drawn page instead of estimating it (two-agent plan A11.4): only the
+ * design agent's pages, so that the comparison with this system stays fair.
  */
-export async function checkNodeV1(rt: Runtime, b: BranchState, s: GraphState, mode: CheckMode = 'generation'): Promise<CheckReport> {
+export async function checkNodeV1(rt: Runtime, b: BranchState, s: GraphState, mode: CheckMode = 'generation', { pixels = false }: { pixels?: boolean } = {}): Promise<CheckReport> {
   const design = b.design!;
   const first = design.pages[0]!.id;
   // Page-wide problems point at the page's root part, so every item has an id the agent and the fix step can target.
@@ -54,8 +56,9 @@ export async function checkNodeV1(rt: Runtime, b: BranchState, s: GraphState, mo
   for (const p of design.pages) {
     const m = measured[p.id]?.m;
     if (!m) continue;
-    items.push(...runLayoutChecks(design, p.id, m, rt.brand), ...runDesignChecks(design, p.id, m, rt.brand), ...runCompositionChecks(design, p.id, m, opts));
-    if (hasPicture(p, m)) items.push(...checkWordsOnPicture(m, await pictureShots(rt, measured[p.id]!.html)));
+    items.push(...runLayoutChecks(design, p.id, m, rt.brand, { estimate: !pixels }), ...runDesignChecks(design, p.id, m, rt.brand), ...runCompositionChecks(design, p.id, m, opts));
+    if (pixels) items.push(...checkWordPixels(m, await pictureShots(rt, measured[p.id]!.html)));
+    else if (hasPicture(p, m)) items.push(...checkWordsOnPicture(m, await pictureShots(rt, measured[p.id]!.html)));
   }
   items.push(...checkRoleConsistency(Object.fromEntries(Object.entries(measured).map(([id, x]) => [id, x.m])), design));
   const plan = b.draft?.pagePlan;

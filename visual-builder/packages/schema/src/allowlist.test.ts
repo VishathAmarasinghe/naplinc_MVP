@@ -55,3 +55,16 @@ test('the short allow-list is four lines and names every tag and property; text-
   expect(isAllowedStyle('text-wrap', 'balance')).toEqual({ ok: true });
 });
 
+
+describe('see-through colours (two-agent plan A11.6)', () => {
+  test.each([
+    ['background', 'rgba(255,255,255,0.08)'], ['background', 'linear-gradient(180deg, rgba(20,18,43,0) 0%, #14122B 100%)'],
+    ['background-color', 'rgb(255 255 255 / 8%)'], ['background-image', 'radial-gradient(circle, rgba(91, 75, 219, .5), transparent 70%)'],
+    ['border', '2px solid rgba(255, 255, 255, 0.18)'], ['border-color', 'rgba(255,255,255,0.18)'], ['box-shadow', '0 24px 80px rgba(0,0,0,0.35)'],
+  ])('%s: %s is allowed', (prop, value) => { expect(isAllowedStyle(prop, value)).toEqual({ ok: true }); });
+
+  test.each([
+    ['color', 'rgba(255,255,255,0.5)'], ['background-color', 'rgba(var(--ink),0.1)'], ['background', 'rgba(255,255,255,2em)'],
+    ['background', 'hsla(0,0%,100%,0.1)'], ['transform', 'rgba(0,0,0,0.1)'],
+  ])('%s: %s is not', (prop, value) => { expect(isAllowedStyle(prop, value).ok).toBe(false); });
+});

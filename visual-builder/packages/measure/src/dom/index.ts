@@ -187,7 +187,8 @@ export function measurePage(pageId: string, doc?: Document): DomPageMeasurement 
       box: { x: round((r.left - pr.left) / sx), y: round((r.top - pr.top) / sy), w: round(r.width / sx), h: round(r.height / sy) },
       clipped: { x: round(cx), y: round(cy) },
       free: el !== rootEl && cs.position === 'absolute' && kind !== 'blockItem',
-      decoration: el.getAttribute('data-role') === 'decoration',
+      // Everything drawn inside a decoration is decoration too: a glow's circle may hang off the page like the glow itself.
+      decoration: !!el.closest('[data-role="decoration"]'),
     };
     if (kind === 'blockItem') n.itemId = el.getAttribute('data-vb-item')!;
     const name = kind === 'blockItem' ? null : el.getAttribute('data-name');

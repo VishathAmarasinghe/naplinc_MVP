@@ -29,6 +29,8 @@ export const RunEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('copy_saved'), version: z.number().int().min(1), headline: z.string(), texts: z.number().int().min(0) }).strict(),
   z.object({ type: z.literal('agent_message'), message: TeamMessageSchema, branch: z.string().optional() }).strict(),
   z.object({ type: z.literal('concept_ready'), conceptId: z.string(), idea: z.string(), thumbnail: z.string(), /** family · theme · bold move (vb4 P2.1). */ direction: z.string().optional() }).strict(),
+  /** Two agents: a draft has a new version, with its picture and how many problems still block it. */
+  z.object({ type: z.literal('draft_updated'), branch: z.string(), version: z.number().int().min(1), thumbnail: z.string(), blocked: z.number().int().min(0) }).strict(),
   /** Generation branch (SYSTEM-CHANGES §6): a concept's visual review finished, and a fix round started. */
   z.object({ type: z.literal('review_done'), branch: z.string(), round: z.number().int().min(0), passed: z.boolean(), scores: z.record(z.number()).optional() }).strict(),
   z.object({ type: z.literal('fix_started'), branch: z.string(), round: z.number().int().min(1), fallback: z.boolean().optional() }).strict(),

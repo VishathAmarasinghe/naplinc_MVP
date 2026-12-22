@@ -37,6 +37,12 @@ export function countsUp(texts: ClaimText[]): boolean {
   return n.length >= 2 && n.every((v, i) => v === i + 1);
 }
 
+/** What the texts say besides their list numbers, when those count up from 1; a text that is only a list number is left out. */
+export function withoutListNumbers(texts: ClaimText[]): ClaimText[] {
+  if (!countsUp(texts)) return texts;
+  return texts.filter((t) => !LIST_NUMBER.test(t.text)).map((t) => ({ ...t, text: t.text.replace(LEADING_NUMBER, '') }));
+}
+
 /**
  * The numbers a text states: without list numbers, page markers, the count of the brief's items ("4 habits") and, in a
  * source line or footer note, the numbers of the sources' own names and dates ("Sonar survey, 2026").

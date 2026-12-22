@@ -42,6 +42,7 @@ export const TEAM_ANSWERS: Record<string, { event: string; part: string }> = {
 /** Model calls, by the node name in models.json. */
 const CALLS: Record<string, string> = {
   content_agent: 'content-think',
+  design_agent: 'design-think',
   brief: 'generate-brief',
   facts: 'extract-facts',
   concepts: 'generate-concepts',

@@ -31,7 +31,8 @@ export function withoutAvoid(body: string): string {
 
 /** `{{avoidList}}`: the Avoid section of the social-post-design skill, read for every prompt that names the tells. */
 export function avoidList(rt: Runtime): string {
-  return avoidListOf(rt.skills.load('social-post-design').body);
+  // Only a run with another skill in its place has no such list (test D of the two-agent plan).
+  return avoidListOf(rt.skills.load('social-post-design').body) || '(No list for this run: the design rules say when each thing belongs.)';
 }
 
 /**

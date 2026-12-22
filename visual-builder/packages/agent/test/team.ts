@@ -1,5 +1,7 @@
 import type { BaseMessage } from '@langchain/core/messages';
-import type { CopyText, FactsLlm, RunEvent, SaveCopyArgs } from '@vb/schema';
+import type { CopyText, DrawPageArgs, EditPageArgs, FactsLlm, PlanDirectionsArgs, RunEvent, SaveCopyArgs } from '@vb/schema';
+import type { Measurer } from '@vb/measure/node';
+import type { ImageImpl } from '../src/models/image.ts';
 import { FakeToolTurn, type FakeResponse, type FakeRoute } from '../src/models/fake.ts';
 import { fakeMeasurer } from './fakeMeasurer.ts';
 import { testEnv, type TestEnv } from './helpers.ts';
@@ -44,10 +46,49 @@ export const claimRoute = (flag: Record<string, string> = {}): FakeRoute => (m) 
   return { texts: ids.map((partId) => ({ partId, reason: flag[partId] ?? 'makes no claim', verdict: flag[partId] ? 'unsupported' : 'framing', suggestion: null })), missingItems: [], mustIncludeMissing: [] };
 };
 
+/** Three directions the rules accept, on the words above. */
+export const directions = (over: Partial<PlanDirectionsArgs['directions'][number]>[] = []): PlanDirectionsArgs => ({
+  directions: ([
+    { idea: 'One tap in the middle with a pipe to each place', postType: 'explainer', strategy: 'mapping', family: 'diagram', theme: 'night', material: 'diagram', mainVisual: 'A large tap whose pipes reach two cards' },
+    { idea: 'Forty litres fill the page like water in a glass', postType: 'statement', strategy: 'data', family: 'hero-number', theme: 'light', material: 'number', mainVisual: 'The number 40 standing in rising water' },
+    { idea: 'A garden bed before and after the closed day', postType: 'comparison', strategy: 'contrast', family: 'split', theme: 'accent', material: 'icons', mainVisual: 'Two halves, one wet and one dry, with one icon each' },
+  ] as const).map((d, i) => ({
+    ...d, headlineId: 'h1', whatItExplains: 'Everything hangs on one tap', background: 'one flat colour, because the pipes carry the page', backgroundKind: (['flat', 'light', 'colour-field'] as const)[i]!, textDesign: 'headline 96, broken after "feeds"',
+    markedWords: 'three places', imageBrief: null, wireframe: `+----+\n| ${i} |\n+----+`, ...over[i],
+  })),
+});
+
+/** A page with every required word of `words()`; `body` adds to it. */
+export const tapPage = (over: { headline?: string; line?: string; body?: string } = {}): string => `<div data-name="Page" style="position:relative;width:1080px;height:1350px">
+<h1 data-name="Headline" data-role="headline" style="position:absolute;left:64px;top:80px;width:952px;font-size:120px;font-weight:800;line-height:1.05;color:var(--ink)">${over.headline ?? 'One tap feeds <span data-mark="accent">three places</span>'}</h1>
+<svg data-name="Pipes" viewBox="0 0 952 480" style="position:absolute;left:64px;top:400px;width:952px;height:480px"><circle cx="160" cy="240" r="120" fill="var(--accent)"/><path d="M280 240 L600 120 M280 240 L600 360" stroke="var(--accent)" stroke-width="8" fill="none"/></svg>
+<p data-name="Kitchen" data-role="title" style="position:absolute;left:688px;top:490px;width:328px;font-size:56px;font-weight:700;line-height:1.1;color:var(--ink)">Kitchen</p>
+<p data-name="Garden" data-role="title" style="position:absolute;left:688px;top:730px;width:328px;font-size:56px;font-weight:700;line-height:1.1;color:var(--ink)">Garden</p>
+<p data-name="Proof" data-role="body" style="position:absolute;left:64px;top:950px;width:952px;font-size:72px;line-height:1.35;color:var(--ink-muted)">${over.line ?? 'Closed for a day, it saved 40 litres'}</p>${over.body ?? ''}</div>`;
+
+export const REVIEW = 'The tap leads and the two places are easy to find. The proof line is clear at the bottom, and I would change nothing in the order.';
+export const plan = (over?: Parameters<typeof directions>[0]) => turn('plan_directions', directions(over));
+export const draw = (over: Partial<DrawPageArgs> = {}) => turn('draw_page', { review: '', layoutPlan: 'headline, tap, proof', html: tapPage(), background: [{ type: 'solid', color: '$bg', angle: null, from: null, to: null, gap: null, opacity: null, asset: null, focus: null }], footerNote: null, ...over });
+export const edit = (ops: EditPageArgs['ops'], review = REVIEW) => turn('edit_page', { review, summary: 'Improve the page', ops });
+export const submit = (review = REVIEW) => turn('submit_design', { review });
+export const goBack = (version: number) => turn('go_back', { version, review: REVIEW });
+
+const isDesigner = (m: BaseMessage[]) => said(m.slice(0, 1)).includes('You are a Senior Art Director and Lead Visual Designer');
+/** The design agent, for tests about something else: plans, draws the page above and submits it. */
+export const designerRoute: FakeRoute = (m) => {
+  if (!isDesigner(m)) return undefined;
+  const last = said(m.slice(-1));
+  if (last.includes('Plan three directions')) return plan();
+  return last.includes('Now make this one direction') ? draw() : submit();
+};
+const both = (...routes: FakeRoute[]): FakeRoute => (m) => { for (const r of routes) { const a = r(m); if (a !== undefined) return a; } return undefined; };
+
 export type TeamEnv = TestEnv & { sink: { emit(e: RunEvent): void } };
-export async function teamEnv(queue: FakeResponse[], opts: { route?: FakeRoute; workspace?: string } = {}): Promise<TeamEnv> {
-  const e = await testEnv({ responses: queue, measurer: fakeMeasurer(), route: opts.route ?? claimRoute(), ...(opts.workspace ? { workspace: opts.workspace } : {}) });
+export async function teamEnv(queue: FakeResponse[], opts: { route?: FakeRoute; workspace?: string; /** The queue answers for the design agent too. */ designer?: 'queue'; measurer?: Measurer; image?: ImageImpl; ownFiles?: boolean } = {}): Promise<TeamEnv> {
+  const e = await testEnv({ responses: queue, ...(opts.ownFiles ? { ownFiles: true } : { measurer: opts.measurer ?? fakeMeasurer() }), ...(opts.image ? { image: opts.image } : {}), route: both(opts.route ?? claimRoute(), ...(opts.designer ? [] : [designerRoute])), ...(opts.workspace ? { workspace: opts.workspace } : {}) });
   return { ...e, sink: { emit: (ev) => { e.events.push(ev); } } };
 }
 /** The model calls of the content agent, without the claim check's. */
 export const agentCalls = (e: TestEnv) => e.fake.calls.filter((m) => said(m).includes('content strategist and editor of a small design studio'));
+/** The model calls of the design agent. */
+export const designerCalls = (e: TestEnv) => e.fake.calls.filter(isDesigner);

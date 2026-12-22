@@ -1,5 +1,6 @@
 import { Annotation } from '@langchain/langgraph';
 import type { CopyChange, CopySheet, TeamMessage } from '@vb/schema';
+import type { DraftRecord } from './design/state.ts';
 import type { Verdict } from '../nodes/claimCheck.ts';
 import { GraphAnnotation } from '../graph/state.ts';
 import type { GraphState } from '../graph/types.ts';
@@ -27,10 +28,12 @@ export const TeamAnnotation = Annotation.Root({
   contentTalk: listOf<TalkMessage>(),
   designTalk: listOf<TalkMessage>(),
   messages: listOf<TeamMessage>(),
+  /** How each draft went, by concept id: its versions and why it stopped. The page itself is in `branches`. */
+  drafts: Annotation<Record<string, DraftRecord>>({ reducer: (a, b) => ({ ...a, ...b }), default: () => ({}) }),
 });
 
 export type TeamState = GraphState & {
   engine: 'team'; copy?: CopySheet; copyOpen: string[]; copyChanges: CopyChange[]; copyAction?: 'approve' | 'change';
-  judged?: Record<string, Verdict>; questions?: number; contentTalk: TalkMessage[]; designTalk: TalkMessage[]; messages: TeamMessage[];
+  judged?: Record<string, Verdict>; questions?: number; contentTalk: TalkMessage[]; designTalk: TalkMessage[]; messages: TeamMessage[]; drafts: Record<string, DraftRecord>;
 };
 export type TeamUpdate = Partial<TeamState>;

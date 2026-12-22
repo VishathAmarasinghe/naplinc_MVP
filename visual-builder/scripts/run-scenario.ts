@@ -1,15 +1,16 @@
 /**
  * Runs scenarios in-process (batch mode, fresh projects) and prints each criterion's pass or fail, plus cost and time.
  * Usage: npx tsx scripts/run-scenario.ts <ids…> [--live] [--label <name>] [--max-usd <n>] [--engine classic|team] [--models <file>]
- *     [--allow-placeholder-brand]
+ *     [--skill <name>] [--allow-placeholder-brand]
  *   ids: S1, R10, a comma list (R1,R2), or a bare prefix (R = every R<n> scenario, in number order).
  *   --live calls OpenAI (costs money). Without it, VB_FAKE_MODEL=<script.json> must name a scripted fake model.
  *   --label writes a batch report to workspace/reports/<date>-<label>/ (report.json, report.md, renders/); a run of more
  *     than one scenario writes one too (label "batch"). Score it blind with scripts/score-sheet.ts.
  *   --max-usd starts no further scenario once the batch has spent that much (each run also has its own cost cap).
- *   --engine picks the system: classic (default) or team, the two agents of docs/two-agent-plan.md. Team runs stop at the
- *     approved words until the design agent is built (phase 2), print the hand-over, and refuse carousels.
+ *   --engine picks the system: classic (default) or team, the two agents of docs/two-agent-plan.md. Team runs approve
+ *     the words by themselves, print the hand-over, make one design until phase 3 is built, and refuse carousels.
  *   --models runs on another models file than workspace/models.json: a path, or a file name in the workspace.
+ *   --skill gives the classic system another design skill in place of its own and its Avoid list, e.g. art-direction (test D).
  *   --allow-placeholder-brand lets a live run use the template brand name ("Your brand"), which live runs refuse by default.
  */
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
@@ -29,14 +30,14 @@ export type CliOptions = {
   /** Tests reuse a measurer; otherwise each runtime launches (and closes) its own. */
   measurer?: Measurer;
 };
-export type CliArgs = { ids: string[]; live: boolean; label: string | null; maxUsd: number | null; engine: Engine; models: string | null; allowPlaceholderBrand: boolean };
+export type CliArgs = { ids: string[]; live: boolean; label: string | null; maxUsd: number | null; engine: Engine; models: string | null; skill: string | null; allowPlaceholderBrand: boolean };
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const USAGE = 'Usage: npx tsx scripts/run-scenario.ts <S1|R10|R1,R2|R …> [--live] [--label <name>] [--max-usd <n>] [--engine classic|team] [--models <file>] [--allow-placeholder-brand]';
+const USAGE = 'Usage: npx tsx scripts/run-scenario.ts <S1|R10|R1,R2|R …> [--live] [--label <name>] [--max-usd <n>] [--engine classic|team] [--models <file>] [--skill <name>] [--allow-placeholder-brand]';
 
 /** Ids and flags; a flag's value may follow it or come after "=". Throws on an unknown or incomplete flag. */
 export function parseCliArgs(argv: string[]): CliArgs {
-  const out: CliArgs = { ids: [], live: false, label: null, maxUsd: null, engine: 'classic', models: null, allowPlaceholderBrand: false };
+  const out: CliArgs = { ids: [], live: false, label: null, maxUsd: null, engine: 'classic', models: null, skill: null, allowPlaceholderBrand: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (!a.startsWith('--')) { out.ids.push(...a.split(',').map((x) => x.trim()).filter(Boolean)); continue; }
@@ -61,6 +62,7 @@ export function parseCliArgs(argv: string[]): CliArgs {
       if (!ENGINES.includes(v)) throw new Error(`--engine is ${ENGINES.join(' or ')}`);
       out.engine = v;
     } else if (flag === '--models') out.models = value();
+    else if (flag === '--skill') out.skill = value();
     else throw new Error(`unknown option ${flag}`);
   }
   return out;
@@ -140,23 +142,25 @@ export async function runScenarioCli(argv: string[], opts: CliOptions = {}): Pro
   }
   const carousels = scenarios.filter((s) => s.input.format === 'carousel').map((s) => s.id);
   if (args.engine === 'team' && carousels.length) { print(`--engine team makes single posts only: leave out ${carousels.join(', ')}.`); return 2; }
+  if (args.skill && args.engine === 'team') { print('--skill is for the classic engine: the team engine has its own art direction.'); return 2; }
+  if (args.skill && !(await stat(join(ROOT, 'skills', args.skill, 'SKILL.md')).catch(() => null))) { print(`No skill "${args.skill}" in ${join(ROOT, 'skills')}`); return 2; }
   const label = args.label ?? (scenarios.length > 1 ? 'batch' : null);
 
   const runtimeOptions = async (): Promise<RuntimeOptions> => ({
-    workspace, modelsFile,
+    workspace, modelsFile, ...(args.skill ? { skillInstead: { 'social-post-design': args.skill } } : {}),
     ...(opts.measurer ? { measurer: opts.measurer } : {}),
     ...(args.live ? { apiKey: env.OPENAI_API_KEY } : { chatFactory: await fakeChatFactoryFromFile(fakeFile!), embedImpl: bagOfWordsEmbed }),
   });
   const close = async (rt: Runtime) => { if (!opts.measurer) await rt.measurer.close(); };
 
   print(`${args.live ? 'LIVE' : 'fake model'} · workspace ${workspace}${scenarios.length > 1 ? ` · ${scenarios.length} scenarios` : ''}`);
-  print(`Engine ${args.engine} · ${basename(modelsFile)}: ${Object.entries(tierModels(models)).map(([t, m]) => `${t} ${m}`).join(', ')}`);
+  print(`Engine ${args.engine}${args.skill ? ` with the ${args.skill} skill` : ''} · ${basename(modelsFile)}: ${Object.entries(tierModels(models)).map(([t, m]) => `${t} ${m}`).join(', ')}`);
   if (args.live) { const lf = startLangfuse(env); print(`Langfuse tracing ${lf.on ? `on (${lf.baseUrl})` : `off (${lf.reason})`}`); }
   let rt = await createRuntime(await runtimeOptions());
   const out = label ? await reportDir(workspace, label) : null;
   const report: BatchReport = {
     version: 1, label: label ?? '', createdAt: new Date().toISOString(), live: args.live,
-    engine: args.engine, modelsFile: basename(modelsFile), models: tierModels(models),
+    engine: args.engine, modelsFile: basename(modelsFile), models: tierModels(models), ...(args.skill ? { skill: args.skill } : {}),
     scenarios: [], skipped: [],
   };
   let spent = 0;

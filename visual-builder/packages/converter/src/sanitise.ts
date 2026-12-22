@@ -13,6 +13,21 @@ const URL_ATTRS = new Set(['fill', 'stroke', 'clip-path', 'marker-start', 'marke
 /** Namespace declarations carry no design; dropped without a note. */
 const SILENT_ATTRS = new Set(['xmlns', 'xmlns:xlink', 'version']);
 
+/**
+ * Gradient text (`background: gradient; background-clip: text; color: transparent`) cannot be kept: without the clip its
+ * colour would stay transparent and the words would vanish (two-agent plan A11.7). The words get the accent colour and
+ * the gradient goes, or it would become a bar behind them.
+ */
+function withoutGradientText(decls: [string, string][], onLost: (what: string) => void): [string, string][] {
+  const clip = decls.find(([p, v]) => /^(-webkit-)?background-clip$/.test(p) && /\btext\b/i.test(v));
+  const clear = (v: string) => /^transparent$/i.test(v.trim()) || /^rgba\(.*[,/]\s*0(\.0+)?%?\s*\)$/i.test(v.trim());
+  const fill = decls.find(([p, v]) => p === '-webkit-text-fill-color' && clear(v));
+  if (!clip && !fill) return decls;
+  onLost(`${(clip ?? fill)!.join(':')}`);
+  const rest = decls.filter(([p, v]) => !/^(-webkit-)?background-clip$|^-webkit-text-fill-color$/.test(p) && !(clip && /^background(-image)?$/.test(p)) && !(p === 'color' && clear(v)));
+  return rest.some(([p]) => p === 'color') ? rest : [...rest, ['color', 'var(--accent)']];
+}
+
 /** `Page > Headline`: data-names from the outermost to `el`, else the tag path. */
 export function wherePath(el: P5Element | null): string {
   const names: string[] = [];
@@ -59,7 +74,8 @@ export function sanitise(html: string, opts: { inSvg?: boolean } = {}): { html: 
       if (SILENT_ATTRS.has(name)) continue;
       if (name === 'style') {
         const kept: [string, string][] = [];
-        for (const [prop, value] of parseStyle(a.value)) {
+        const decls = withoutGradientText(parseStyle(a.value), (what) => lost.push({ kind: 'style', what, where: where(), reason: 'gradient text is not possible; the words were given one solid colour (the accent, unless they had their own)' }));
+        for (const [prop, value] of decls) {
           const r = isAllowedStyle(prop, value);
           if (r.ok) kept.push([prop, value]);
           else lost.push({ kind: Object.prototype.hasOwnProperty.call(ALLOW.cssProps, prop) ? 'value' : 'style', what: `${prop}:${value}`, where: where(), reason: r.reason });

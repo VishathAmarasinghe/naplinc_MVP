@@ -42,6 +42,7 @@
   },
   "nodes": {
     "content_agent": { "tier": "strong", "timeoutMs": 120000 },
+    "design_agent": { "tier": "strong", "timeoutMs": 150000 },
     "brief": "strong",
     "facts": "strong",
     "concepts": "strong",

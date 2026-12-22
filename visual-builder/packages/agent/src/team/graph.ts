@@ -10,6 +10,7 @@ import { applyEdits, briefOf, diffCopy } from './copy.ts';
 import { saveSources, userSource } from './content/sources.ts';
 import { contentTurn } from './content/turn.ts';
 import { COPY_FILE } from './content/words.ts';
+import { directionsTurn, draftTurn } from './design/turn.ts';
 import { approvedMessage, COMMENT_LABEL, commentMessage, handoverText } from './messages.ts';
 import { TeamAnnotation, type TeamState, type TeamUpdate } from './state.ts';
 
@@ -58,20 +59,28 @@ function approveCopyNode(rt: Runtime) {
   };
 }
 
-/** The two-agent run. Phase 1 ends when the words are approved and handed over; the design agent comes in phase 2. */
+/**
+ * The two-agent run. After the words are approved the design agent plans three directions and makes the strongest one
+ * (phase 2); the other two, the conversation and the pick come in phase 3.
+ */
 export function buildTeamGraph(rt: Runtime, opts: GraphOptions = {}) {
   const content = async (s: TeamState, config: LangGraphRunnableConfig): Promise<TeamUpdate> => {
     const emit = (e: RunEvent) => { config.writer?.(e); };
     return contentTurn({ rt, projectId: s.projectId, runId: s.runId, input: s.input, mode: s.mode, scenarioAnswer: s.scenarioAnswer, emit, fetch: opts.fetch }, s, budgetFor(s), config);
   };
+  const designer = (s: TeamState, config: LangGraphRunnableConfig) => ({ rt, s, emit: (e: RunEvent) => { config.writer?.(e); } });
   const graph = new StateGraph(TeamAnnotation)
     .addNode('ingest', ingestStep(rt, opts))
     .addNode('content', content)
     .addNode('approve_copy', approveCopyNode(rt))
+    .addNode('directions', (s: TeamState, config: LangGraphRunnableConfig) => directionsTurn(designer(s, config), budgetFor(s), config))
+    .addNode('draft', (s: TeamState, config: LangGraphRunnableConfig) => draftTurn(designer(s, config), s.concepts[0]!.id, budgetFor(s), config))
     .addEdge(START, 'ingest')
     .addConditionalEdges('ingest', (s) => (s.halt ? END : 'content'), ['content', END])
     .addEdge('content', 'approve_copy')
-    .addConditionalEdges('approve_copy', (s) => (s.copyAction === 'change' ? 'content' : END), ['content', END]);
+    .addConditionalEdges('approve_copy', (s) => (s.copyAction === 'change' ? 'content' : 'directions'), ['content', 'directions'])
+    .addEdge('directions', 'draft')
+    .addEdge('draft', END);
   // The run code only streams, reads and resumes a graph, which is the same for both.
   return graph.compile({ checkpointer: SqliteSaver.fromConnString(join(rt.workspace, 'checkpoints.sqlite')) }) as unknown as GenerationGraph;
 }

@@ -1,6 +1,6 @@
 # Build plan: two agents that talk to each other
 
-*Written 2026-12-21. Status: the design is approved, and so are about $0.50 of smoke runs for phases 1 to 3. The Langfuse work is committed (`e73afe1`, branch `vb/langfuse-tracing`). Sections A10 (prompts), A11 (design quality), A12 (what your sample posts teach us) and B8 (tracing) were added afterwards. **Phase 0 is built. Phase 1 is built and tested with the fake and the real model (2026-12-21).***
+*Written 2026-12-21. Status: the design is approved, and so are about $0.50 of smoke runs for phases 1 to 3. The Langfuse work is committed (`e73afe1`, branch `vb/langfuse-tracing`). Sections A10 (prompts), A11 (design quality), A12 (what your sample posts teach us) and B8 (tracing) were added afterwards. **Phase 0 is built. Phase 1 is built and tested with the fake and the real model (2026-12-21). Phase 2 is built and tested with the fake model; its first paid run waits for the owner to read the two texts.***
 
 Part A explains the design in plain words. Part B maps it onto LangGraph. Part C is the build, phase by phase. Part D is the test that decides whether we keep it.
 
@@ -242,7 +242,7 @@ The tool texts are prompts too: the agent reads them on every step, so they are 
 - Say what to do first; "avoid" lists stay short.
 - Examples only where words are not enough, always from another topic than the test posts.
 - Fixed text first, changing data last, so the cheap cached price can apply.
-- `design_agent.md` with its skill is not longer than the example (about 15,500 characters).
+- `design_agent.md` with its skill is not longer than the example (about 15,500 characters). *(2026-12-22: the owner's rewrite of `design_agent.md` with the skill is about 20,900; the test allows 21,500.)*
 - Every file keeps its version number, which Langfuse shows on every AI call.
 - **You read both prompts before the first paid run.** After a smoke run, a prompt is changed only for a problem we really saw, one change at a time.
 
@@ -658,14 +658,14 @@ The Langfuse work is already committed separately (`e73afe1`).
 
 **First: the seven fixes of A11.** Files: `packages/schema/src/allowlist.ts` (`stop-opacity`, see-through colours), `packages/measure/src/dom/index.ts` (parts inside a decoration), `packages/checks/src/layout.ts` (contrast from pixels over drawings and gradients), `packages/converter` (lost gradient, invisible gradient text), and the new prompt. See-through colours must also survive the editor and the export. The new contrast check is used only by the two-agent system until the test is over, so that today's system stays comparable. The other fixes apply to both.
 
-**Test for them:** the page I drew by hand (`docs/two-agent-plan-test-page.html`) becomes a fixed test page. Its soft glow stays soft and its background gives no false error.
+**Test for them:** the page I drew by hand became a fixed test page (`packages/agent/test/pages/layers.html`). Its soft glow stays soft and its background gives no false error.
 
 That page alone is not enough: its text is readable once the glow is soft (at least 8.8:1), its background already has the right role, and its gradients are in the right drawing. So four small test pages are added: text that is really too faint over a shape, a gradient used from another drawing, a glass card, and gradient text.
 
 **New files**
 | File | Contains |
 |---|---|
-| `team/design/tools/*.ts` | The eight tools |
+| `team/design/tools/*.ts` | The tools (`message_content` in phase 3) |
 | `team/design/page.ts` | One path for every change: HTML → `convertNode` → `checkNodeV1` → word comparison → screenshot → saved version |
 | `team/design/gate.ts` | Blocked or information (section 7) |
 | `prompts/design_agent.md`, `skills/art-direction/SKILL.md` | Written new, as described in A10. The hard rules and space arithmetic of `design.md` are carried over |
@@ -683,6 +683,31 @@ That page alone is not enough: its text is readable once the glow is soft (at le
 **Tests:** changed words are refused; a missing required text is refused; a big gap is questioned once and then accepted with a reason; `go_back` restores exactly; at the step limit the last unblocked version is used; a bad HTML answer does not end the draft.
 
 **Done when:** you have read `design_agent.md` and the art direction skill, one draft of S1 finishes, Langfuse shows a written review after every screenshot, and **you have compared the first pages (S1 and R5) with today's and with the closest samples, and like them better than today's**. If the drawings are the weak point, the next thing to try is showing the designer two of your own Loopwix posts as pictures.
+
+**Result so far (2026-12-21): built, and tested with the fake model only. No paid run yet.**
+- **What runs:** `--engine team` goes from the notes to one finished page: words → approval → three directions → a draft of the first (strongest) one. The other two drafts, the pick and saving to the project come in phase 3.
+- **The seven fixes of A11 are in.** The pixel contrast check is used by the two-agent system only.
+- **The technique examples** in the skill are a test: each one goes through the real converter and checks in all three themes. Their pictures: `docs/art-direction-techniques.png`.
+- **To read a run without Langfuse:** `run-scenario` prints what the designer wrote before every version, and what blocked it.
+- **Test D is ready:** `--skill art-direction` gives today's system the new art direction in place of its own skill and Avoid list.
+
+**Different from the plan above, on purpose:**
+- `message_content` comes in phase 3, with the conversation. Until then the prompt says that the words cannot be changed. So phase 2 has seven tools.
+- `draw_page` has its own small page format, without ready-made blocks: those pages scored lowest (2.17).
+- `edit_page` has one operation more than today's chat: `insertHtml`, which adds a part. Without it a forgotten part would cost a full redraw.
+- `go_back` also asks for a short reason. A page that cannot be converted does not count as a draw.
+- Words inside a part with the role `decoration` do not count as being on the page, because nothing there is checked. This closes a way around the checks.
+- At most one of the three directions may be type only.
+- **2026-12-22:** the owner rewrote `design_agent.md` (their v3.0, file version 2). Put back in it: the version header, the slot for the skill, and the exact space, size and drawing rules. Taken out of the skill: what the owner's text already says.
+
+**Paid runs (2026-12-22), S1 and R5, `gpt-6-luna`. Every run passed 5/5 checks.**
+| Round | Label | Cost | What changed before it | What we saw |
+|---|---|---|---|---|
+| 1 | `team-p2` | $0.024 | — | A main visual on every page, unlike today's. But flat dark backgrounds, an empty bottom, 61% said twice, three S1 directions that were one idea, and 3 of 6 edits failing because values were not JSON |
+| 2 | `team-p2b` | $0.049 | Plain values in `edit_page`; two of the owner's Loopwix posts shown as pictures (`workspace/references/`, not in git); one hard look before the first accepted submit, with the page beside the posts; a Backgrounds section in the skill; at least two materials | Backgrounds with depth. The hard look found real gaps and fixed them. But every page used the same glows, and R5 lost 4 edits to `move.x` (it replaces the offset, it does not add) |
+| 3 | `team-p2c` | $0.046 | Eight kinds of background, each direction a different one (code checks it); contrast rules for background colours; an unused lower fifth of the page is asked about once; a text may not repeat the headline's number; `move.x` explained | Different backgrounds per direction (grid, keyhole shape, picture; dots, glow, stage). R5 shows 61 of 100 dots, and 61% is said once. Still: the drawn page is the night one each time, as only the first direction is drawn |
+
+What is left for phase 3: draw all three directions so the light and accent backgrounds are seen, and let the owner pick. A finding for the owner: on `light`, white on `accent2` (#1F8A70) is 4.2:1, under 4.5:1.
 
 ## Phase 3: the conversation, drafts, pick and polish
 
@@ -824,7 +849,7 @@ Today all three concepts take about 165 seconds. One draw takes about 30 seconds
 - The posts in `design-samples/` show the level the results must reach (A12).
 
 **Still open**
-1. **Phase 1 is done.** Phase 2 starts when you say yes.
+1. **Phase 2 is built, not yet run on the real model.** Next: you read `prompts/design_agent.md` and `skills/art-direction/SKILL.md`, then the smoke runs of S1 and R5.
 2. **An extra headline font?** The brand has Outfit and JetBrains Mono only. One more display font would give more variety in text design. I suggest we first see what phase 2 does without it.
 3. **Dense cheat sheets?** Several samples are full-page sheets with small text. I suggest leaving them out for now and stopping at 6 parts, because our minimum text size is 22px.
 4. **Example words in panels (A12):** are you happy with realistic sample text when it carries an "Example" label? I suggest yes; without it, the proof type is not possible. Phase 1 is built this way; a no means taking one kind and one prompt section out.

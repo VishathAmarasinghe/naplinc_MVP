@@ -42,7 +42,7 @@ export const ALLOW = {
   svgTags: ['svg', 'g', 'rect', 'circle', 'ellipse', 'line', 'path', 'polygon', 'polyline', 'text', 'defs', 'linearGradient', 'radialGradient', 'stop', 'clipPath', 'marker'],
   svgPresentationAttrs: [
     'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'opacity', 'fill-opacity',
-    'stroke-opacity', 'font-size', 'font-family', 'font-weight', 'letter-spacing', 'text-anchor', 'dominant-baseline', 'stop-color',
+    'stroke-opacity', 'font-size', 'font-family', 'font-weight', 'letter-spacing', 'text-anchor', 'dominant-baseline', 'stop-color', 'stop-opacity',
     'marker-start', 'marker-mid', 'marker-end',
   ],
   svgGeometryAttrs: [
@@ -59,6 +59,16 @@ export const ALLOW = {
 const COLOR_PROPS = new Set([
   'color', 'background-color', 'border-color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
 ]);
+
+/** `rgba(255,255,255,0.08)`, also in the newer writing `rgb(255 255 255 / 8%)`. */
+const RGBA = String.raw`rgba?\(\s*\d{1,3}(?:\s*,\s*|\s+)\d{1,3}(?:\s*,\s*|\s+)\d{1,3}(?:\s*[,/]\s*(?:\d*\.\d+|[01]|\d{1,3}%))?\s*\)`;
+const RGBA_RE = new RegExp(RGBA, 'gi');
+const ONE_RGBA_RE = new RegExp(`^${RGBA}$`, 'i');
+/**
+ * Where a see-through colour may stand (two-agent plan A11.6): the glass card, the thin light edge and the soft shadow.
+ * Never on words, whose contrast must stay readable from their colour alone.
+ */
+const seeThrough = (prop: string) => /^(background|border|box-shadow)/.test(prop);
 
 const UNITS = new Set(['px', '%', 'em', 'deg', 'fr']);
 
@@ -114,8 +124,8 @@ export function isAllowedStyle(prop: string, value: string): StyleCheck {
   if (prop === 'display' && !(ALLOW.displayValues as readonly string[]).includes(lower)) return fail(`display: "${v}" is not allowed`);
   if (prop === 'position' && !(ALLOW.positionValues as readonly string[]).includes(lower)) return fail(`position: "${v}" is not allowed`);
 
-  if (COLOR_PROPS.has(prop) && !SINGLE_COLOR_RE.test(v)) {
-    return fail(`${prop}: colour must be a 6-digit hex, $token, var(--token), transparent or currentColor`);
+  if (COLOR_PROPS.has(prop) && !SINGLE_COLOR_RE.test(v) && !(seeThrough(prop) && ONE_RGBA_RE.test(v))) {
+    return fail(`${prop}: colour must be a 6-digit hex, $token, var(--token), transparent or currentColor${seeThrough(prop) ? ', or rgba()' : ''}`);
   }
 
   // Hex colours must have 6 digits.
@@ -125,7 +135,8 @@ export function isAllowedStyle(prop: string, value: string): StyleCheck {
 
   // Function names.
   const allowedFns = PROP_FUNCTIONS[prop] ?? FUNCTIONS;
-  for (const m of lower.matchAll(/([a-z-]+)\(/g)) {
+  const calls = seeThrough(prop) ? lower.replace(RGBA_RE, ' ') : lower;
+  for (const m of calls.matchAll(/([a-z-]+)\(/g)) {
     if (!allowedFns.has(m[1]!)) return fail(`${prop}: function "${m[1]}()" is not allowed`);
   }
   if (prop === 'background-image' && lower !== 'none' && !/^(linear|radial)-gradient\(/.test(lower)) {
@@ -136,7 +147,7 @@ export function isAllowedStyle(prop: string, value: string): StyleCheck {
   }
 
   // Units and named colours, after removing hex colours and token references.
-  const bare = v.replace(/#[0-9a-f]{6}/gi, ' ').replace(VAR_RE, ' ').replace(TOKEN_RE, ' ');
+  const bare = (seeThrough(prop) ? v.replace(RGBA_RE, ' ') : v).replace(/#[0-9a-f]{6}/gi, ' ').replace(VAR_RE, ' ').replace(TOKEN_RE, ' ');
   for (const m of bare.matchAll(/(\d*\.?\d+)([a-z%]+)/gi)) {
     if (!UNITS.has(m[2]!.toLowerCase())) return fail(`${prop}: unit "${m[2]}" is not allowed (use px, %, em)`);
   }

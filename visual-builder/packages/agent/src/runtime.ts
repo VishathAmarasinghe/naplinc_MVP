@@ -40,6 +40,8 @@ export type RuntimeOptions = {
   chatFactory?: ChatFactory;
   promptsDir?: string;
   skillsDir?: string;
+  /** Another skill's text in place of a skill, by name (test D of the two-agent plan). */
+  skillInstead?: Record<string, string>;
   /** Reuse a running measurer (tests); otherwise one is launched. */
   measurer?: Measurer;
   /** Tests and fake runs replace OpenAI embeddings. */
@@ -62,7 +64,7 @@ export async function createRuntime(opts: RuntimeOptions): Promise<Runtime> {
   const config = ModelsConfigSchema.parse(JSON.parse(modelsBuf.toString('utf8')));
   const models = createModelClient({ config, trace: fileTraceSink(store), apiKey: opts.apiKey, chatFactory: opts.chatFactory, embedImpl: opts.embedImpl, imageImpl: opts.imageImpl });
   const prompts = createPromptLoader(opts.promptsDir ?? DEFAULT_PROMPTS_DIR);
-  const skills = createSkillLoader(opts.skillsDir ?? DEFAULT_SKILLS_DIR);
+  const skills = createSkillLoader(opts.skillsDir ?? DEFAULT_SKILLS_DIR, opts.skillInstead);
   const measurer = opts.measurer ?? (await createMeasurer({ filesRoot: opts.workspace }));
   return { store, brand, platforms, icons, measurer, models, modelsConfig: config, prompts, skills, workspace: opts.workspace };
 }

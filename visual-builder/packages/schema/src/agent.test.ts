@@ -123,7 +123,7 @@ describe('run, library, scenario, measurement and models schemas', () => {
       const { tier: _tier, effort, ...rest } = { effort: undefined, ...own };
       return { ...tier, effort: effort ?? reasoningEffort, ...rest };
     };
-    const drawing = ['design', 'design_page', 'revise', 'fix', 'fallback', 'restyle'];
+    const drawing = ['design_agent', 'design', 'design_page', 'revise', 'fix', 'fallback', 'restyle'];
     expect(Object.keys(terra.nodes)).toEqual(Object.keys(base.nodes));
     for (const node of Object.keys(base.nodes)) {
       if (drawing.includes(node)) expect(resolved(terra, node), node).toEqual({ ...resolved(base, node), model: 'gpt-6.1-terra', inputPerMTok: 1, cachedInputPerMTok: 0.05, outputPerMTok: 5 });

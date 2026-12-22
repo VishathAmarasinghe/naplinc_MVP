@@ -1,6 +1,7 @@
 import { afterAll, expect, test } from 'vitest';
-import type { FactsLlm } from '@vb/schema';
-import { closeSharedMeasurer, testEnv } from '../../test/helpers.ts';
+import { findOptionalFields, type FactsLlm } from '@vb/schema';
+import { createSkillLoader } from '../skills/loader.ts';
+import { closeSharedMeasurer, SKILLS_DIR, testEnv } from '../../test/helpers.ts';
 import { baseState, briefLlm, conceptsLlm, sampleBrief, sampleConcept, sampleDirection } from '../../test/graphState.ts';
 import { briefNode } from '../nodes/brief.ts';
 import { conceptsNode } from '../nodes/concepts.ts';
@@ -9,6 +10,7 @@ import { factsNode } from '../nodes/facts.ts';
 import { toJsonSchema } from '@langchain/core/utils/json_schema';
 import { judgeTexts } from '../nodes/claimCheck.ts';
 import { contentSystem, contentTools } from '../team/content/turn.ts';
+import { designSystem, designTools } from '../team/design/turn.ts';
 import { assertFilled, conceptUsesBlock } from './vars.ts';
 
 afterAll(closeSharedMeasurer);
@@ -184,5 +186,24 @@ test('the content agent\'s prompt is filled, and the claim check of the words ad
 });
 
 test('the content agent\'s tools have no references inside their schemas: OpenAI refuses a "$ref" that is not a top-level definition', () => {
-  for (const t of contentTools({} as never)) expect(JSON.stringify(toJsonSchema(t.schema)), t.name).not.toContain('"$ref"');
+  const design = designTools({ rt: { models: { canMakeImages: true } } } as never, '1');
+  for (const t of [...contentTools({} as never), ...design]) {
+    expect(JSON.stringify(toJsonSchema(t.schema)), t.name).not.toContain('"$ref"');
+    expect(findOptionalFields(t.schema), t.name).toEqual([]);
+  }
+  expect(design.map((t) => t.name)).toEqual(['plan_directions', 'draw_page', 'edit_page', 'go_back', 'find_icon', 'make_picture', 'submit_design']);
 });
+
+test('test D: today\'s design prompt with the new art direction in place of its skill and Avoid list; nothing else changes', async () => {
+  const [env, other] = [await testEnv(), await testEnv()];
+  try {
+    other.rt.skills = createSkillLoader(SKILLS_DIR, { 'social-post-design': 'art-direction' });
+    const [today, d] = [env, other].map((e) => designSystemPrompt(e.rt, 'design', { concept: sampleConcept() }));
+    expect(d!.version).toBe(today!.version.replace(/social-post-design@\d+/, 'art-direction@4'));
+    expect(d!.text).toContain('### When to use what others overuse');
+    expect(d!.text).not.toMatch(LEFT);
+    for (const old of ['A near-black background with one bright accent colour', 'Be bold in one place']) { expect(today!.text).toContain(old); expect(d!.text).not.toContain(old); }
+    expect(d!.text.split('## Design rules')[0]!.split('## The current tells')[0]).toBe(today!.text.split('## Design rules')[0]!.split('## The current tells')[0]);
+    expect(designSystem(env.rt).text).not.toContain('A near-black background with one bright accent colour');
+  } finally { await env.cleanup(); await other.cleanup(); }
+}, 60000);

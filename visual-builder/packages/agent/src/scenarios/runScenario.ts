@@ -3,6 +3,7 @@ import { Draft } from '../edit/draft.ts';
 import { RunBudget } from '../models/budget.ts';
 import { generationGraph } from '../graph/graph.ts';
 import { HANDOVER_FILE, teamGraph } from '../team/graph.ts';
+import type { DraftRecord } from '../team/design/state.ts';
 import type { TeamState } from '../team/state.ts';
 import { readRunRecord, resumeRun, startRun, type ResumeValue } from '../graph/runs.ts';
 import { SHOWN_STATUSES, type GraphState } from '../graph/types.ts';
@@ -22,12 +23,14 @@ export type ScenarioRun = {
   result: ScenarioResult;
   /** Two agents: the hand-over as the designer receives it, with the words in it. */
   handover?: string;
+  /** Two agents: how each draft went. */
+  drafts?: DraftRecord[];
 };
 export type ScenarioOptions = {
   /** S23: closes the current runtime and returns a new one on the same workspace (a server restart). */
   restart?: (rt: Runtime) => Promise<Runtime>;
   log?: (line: string) => void;
-  /** Default classic. `team` runs up to the approved words (two agents, phase 1). */
+  /** Default classic. `team`: the two agents; they make one design until phase 3 of their plan is built. */
   engine?: Engine;
 };
 
@@ -161,7 +164,7 @@ async function readClaims(rt: Runtime, projectId: string): Promise<ClaimReport |
  * A scenario on the two agents, up to the approved words: the design agent does not exist yet, so the scenario's own
  * criteria (about designs) cannot be checked. What phase 1 must give is.
  */
-async function wordsScenario(rt: Runtime, sc: Scenario, opts: ScenarioOptions, started: number): Promise<ScenarioRun> {
+async function teamScenario(rt: Runtime, sc: Scenario, opts: ScenarioOptions, started: number): Promise<ScenarioRun> {
   const run = await batchRun(rt, sc, opts);
   const s = run.state as TeamState;
   const [metrics, trace, handover] = await Promise.all([
@@ -173,19 +176,24 @@ async function wordsScenario(rt: Runtime, sc: Scenario, opts: ScenarioOptions, s
     { kind: 'wordsChecked', pass: !!s.copy && !s.copyOpen.length, detail: s.copy ? s.copyOpen.join(' ') || `version ${s.copy.version}, ${s.facts.filter((f) => f.approved).length} facts` : 'no words' },
     { kind: 'showable', pass: !!s.copy?.showable.length, detail: s.copy?.showable.map((x) => x.what).join(' | ') || 'nothing to draw' },
     { kind: 'handover', pass: !!handover, detail: handover ? `${s.messages.at(-1)!.text.split(/\s+/).length} words written by the agent` : 'none' },
+    ...s.concepts.slice(0, 1).map((c): CriterionResult => {
+      const d = s.drafts[c.id], b = s.branches[c.id];
+      return { kind: 'designed', pass: b?.status === 'ready' && !!d?.submitted, detail: d ? `${c.id} ${b?.status}: version ${d.used ?? '–'} of ${d.versions.length}, drawn ${d.draws} times, ${b?.reason ?? 'submitted by the designer'}` : 'no draft' };
+    }),
     { kind: 'costAddsUp', pass: Math.abs(costUsd - paid) < 1e-6, detail: `$${costUsd.toFixed(6)} in the run, $${paid.toFixed(6)} in its trace` },
   ];
   return {
     id: sc.id, title: sc.title, criteria, costUsd, ms: Date.now() - started,
     runs: [{ projectId: run.projectId, runId: run.runId, status: run.status, metrics }],
     result: { ...collect([run]), trace, proposals: [], extra: {}, claims: [] }, ...(handover ? { handover: handover.toString('utf8') } : {}),
+    drafts: Object.values(s.drafts ?? {}),
   };
 }
 
 /** Runs one scenario in-process on fresh projects and checks its criteria. */
 export async function runScenario(rt: Runtime, sc: Scenario, opts: ScenarioOptions = {}): Promise<ScenarioRun> {
   const started = Date.now();
-  if (opts.engine === 'team') return wordsScenario(rt, sc, opts, started);
+  if (opts.engine === 'team') return teamScenario(rt, sc, opts, started);
   const steps = sc.steps ?? [];
   const runs: OneRun[] = [];
   const extra: NonNullable<ScenarioResult['extra']> = {};
@@ -250,6 +258,15 @@ export async function runScenario(rt: Runtime, sc: Scenario, opts: ScenarioOptio
   };
 }
 
+/** How a draft went, in the designer's own words: what it saw before each version. */
+function draftLines(d: DraftRecord): string[] {
+  const one = (t: string) => t.replace(/\s+/g, ' ');
+  return [
+    ...d.versions.map((v) => `  ${d.conceptId} v${v.n} ${v.by === 'draw' ? 'drawn' : `edited from v${v.from}`}${v.review ? `: ${one(v.review)}` : ''}${v.blocked.length ? `\n      blocked: ${one(v.blocked.join(' | '))}` : ''}`),
+    ...(d.lastReview ? [`  ${d.conceptId} submitted: ${one(d.lastReview)}`] : []),
+  ];
+}
+
 /** The lines run-scenario prints. */
 export function formatScenarioRun(r: ScenarioRun): string[] {
   const passed = r.criteria.filter((c) => c.pass).length;
@@ -257,6 +274,7 @@ export function formatScenarioRun(r: ScenarioRun): string[] {
     `${r.id} ${r.title}`,
     ...r.runs.map((x) => `  run ${x.runId} (project ${x.projectId}): ${x.status}`),
     ...r.criteria.map((c) => `  ${c.pass ? 'PASS' : 'FAIL'} ${c.kind}: ${c.detail}`),
+    ...(r.drafts ?? []).flatMap(draftLines),
     ...(r.handover ? ['', ...r.handover.trimEnd().split('\n').map((l) => `  | ${l}`), ''] : []),
     `${passed}/${r.criteria.length} criteria passed · $${r.costUsd.toFixed(4)} · ${(r.ms / 1000).toFixed(1)} s`,
   ];

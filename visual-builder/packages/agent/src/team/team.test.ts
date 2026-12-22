@@ -42,13 +42,14 @@ test('from the notes to checked words, the card, and a full hand-over', async ()
     expect((await resumeRun(t.rt, runId, approve(), t.sink)).status).toBe('done');
     const s = await stateOf(t, runId);
     const handover = await file(t, 'source/handover.md');
-    expect(s.designTalk).toEqual([{ role: 'user', text: handover.trimEnd() }]);
+    expect(s.designTalk[0]).toEqual({ role: 'user', text: handover.trimEnd() });
     for (const part of [LETTER, 'We closed it for a day and saved 40 litres.', '[h1] headline: "One tap feeds three places"', '- One tap with a pipe to each place · labels l1, l2 · facts f1', '## Changed since the message was written\nNothing.']) expect(handover).toContain(part);
     expect(JSON.parse(await file(t, 'source/brief.json'))).toMatchObject({ coreMessage: 'One closed tap saves water in three places.', mustInclude: ['40 litres'] });
     expect(JSON.parse(await file(t, 'source/facts.json')).facts).toHaveLength(2);
-    // Every paid call is in the run's total: three of the agent, one of the claim check.
+    // Every paid call is in the run's total: three of the content agent, one of the claim check, and the design agent's.
     const trace = await readTrace(t.rt.store, t.projectId, runId);
-    expect(trace.map((x) => x.node)).toEqual(['content_agent', 'content_agent', 'claim_check', 'content_agent']);
+    expect(trace.map((x) => x.node).filter((n) => n !== 'design_agent')).toEqual(['content_agent', 'content_agent', 'claim_check', 'content_agent']);
+    expect(trace.map((x) => x.node).slice(0, 4)).not.toContain('design_agent');
     expect((await readRunMetrics(t.rt.store, t.projectId, runId))!.costUsd).toBeCloseTo(trace.reduce((a, x) => a + x.usd, 0), 9);
   } finally { await t.cleanup(); }
 });

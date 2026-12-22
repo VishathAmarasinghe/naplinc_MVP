@@ -106,6 +106,12 @@ export function wordProblems(c: SaveCopyArgs, ctx: { facts: Fact[]; platform: Pl
     else seen.set(fold(t.text), t.id);
   }
   for (const t of [...headlinesOf(c), ...c.texts]) usable(t.factIds, t.id);
+  // A number is said once: the page shows the headline large, so the same number again in a text is the same news twice.
+  const inEvery = headlinesOf(c).map((h) => keyNumbers(h.text)).reduce((a, b) => new Set([...a].filter((n) => b.has(n))));
+  for (const t of c.texts) {
+    const twice = [...keyNumbers(t.text)].filter((n) => inEvery.has(n) && t.kind !== 'source');
+    if (twice.length) out.push(`${t.id} says ${twice.join(', ')} again, which the headline already says. Say what the headline leaves out (who, where, how it was found) without the number.`);
+  }
 
   // One headline is used, and nobody knows yet which: a term only counts there when every headline has it.
   const sure = fold([...c.texts.filter((t) => t.required).map((t) => t.text), c.callToAction ?? ''].join('\n'));
@@ -202,6 +208,8 @@ export function nextCopy(c: SaveCopyArgs, before: CopySheet | null): CopySheet {
 const TOKEN = /[$€£]?[\p{L}\p{N}]+(?:[.,:'’/-][\p{L}\p{N}]+)*%?/gu;
 const tokens = (t: string): string[] => (fold(t).match(TOKEN) ?? []);
 const PAGE_LABEL_WORDS = 3;
+/** A piece of an approved text counts as that text from a third of its words. */
+const PART_OF_TEXT_MIN = 1 / 3;
 
 export type PageWords = {
   /** Texts on the page that are not approved words. */
@@ -241,6 +249,38 @@ export function compareWithPage(c: Words, pageTexts: string[]): PageWords {
     ...(c.callToAction && !whole(CTA_ID) ? [{ id: CTA_ID, text: c.callToAction }] : []),
   ];
   return { foreign, missing, added };
+}
+
+/**
+ * The approved text a text of the page comes from: the one it says most of. Null when it is none of them, or only a
+ * word or two that many texts could hold.
+ */
+export function approvedTextOf(c: Words, raw: string): CopyText | null {
+  const said = tokens(raw);
+  let best: { text: CopyText; share: number } | null = null;
+  for (const t of [...headlinesOf(c), ...c.texts]) {
+    const words = tokens(t.text);
+    const inside = said.length > 0 && words.some((_, i) => said.every((w, j) => words[i + j] === w));
+    if (inside && said.length / words.length > (best?.share ?? 0)) best = { text: t, share: said.length / words.length };
+  }
+  return best && best.share >= PART_OF_TEXT_MIN ? best.text : null;
+}
+
+/** Whether the words stand, in this order, in one of the approved texts or the call to action. */
+export function isPartOf(c: Words, raw: string): boolean {
+  const said = tokens(raw);
+  return said.length > 0 && allTexts(c).some((t) => { const words = tokens(t.text); return words.some((_, i) => said.every((w, j) => words[i + j] === w)); });
+}
+
+/** The numbers that carry news: a share, or a value of 10 or more ("61%", "412"); "1 hour" or "3 tips" are left out. */
+export function keyNumbers(text: string): Set<string> {
+  const out = new Set<string>();
+  for (const m of text.matchAll(/(?<![\w.,])(\d+(?:[.,]\d+)?)\s*(%|percent\b)?/gi)) {
+    const value = Number(m[1]!.replace(',', '.'));
+    if (m[2]) out.add(`${m[1]}%`);
+    else if (value >= 10 && !/^(19|20)\d\d$/.test(m[1]!)) out.add(m[1]!);
+  }
+  return out;
 }
 
 const WITH_ITEMS = new Set<Brief['contentShape']>(['list', 'steps', 'comparison', 'framework']);

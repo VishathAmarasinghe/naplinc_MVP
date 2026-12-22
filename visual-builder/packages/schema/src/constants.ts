@@ -93,6 +93,12 @@ export const COMPOSITION_FAMILIES = [
 ] as const;
 export type CompositionFamily = (typeof COMPOSITION_FAMILIES)[number];
 /** What carries a v4 concept's visual (vb4 P2.1): `image` only when image generation is available in the run (P3.3). */
+/** What kind of post a direction makes (two-agent plan A12). */
+export const POST_TYPES = ['statement', 'explainer', 'comparison', 'proof', 'guide'] as const;
+export type PostType = (typeof POST_TYPES)[number];
+/** How a direction's background is built (two-agent plan): the three directions of a post use three different ones. */
+export const BACKGROUND_KINDS = ['flat', 'tonal-gradient', 'light', 'colour-field', 'texture', 'topic-shape', 'stage', 'picture'] as const;
+export type BackgroundKind = (typeof BACKGROUND_KINDS)[number];
 export const CONCEPT_MATERIALS = ['type', 'icons', 'diagram', 'image', 'number'] as const;
 export type ConceptMaterial = (typeof CONCEPT_MATERIALS)[number];
 /** Icons in a generated page (vb4 P3.1): any size in this range, from a small marker to the page's hero. */

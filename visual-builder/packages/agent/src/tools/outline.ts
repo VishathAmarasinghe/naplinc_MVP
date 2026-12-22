@@ -50,8 +50,11 @@ function itemLines(n: Node): string[] {
   });
 }
 
-/** A compact outline of the design for the agent: one line per named or text-bearing part, indented by depth. */
-export function outlineDesign(design: Design): string {
+/**
+ * A compact outline of the design for the agent: one line per named or text-bearing part, indented by depth. `note` adds
+ * something to a part's line (the design agent reads where each part is).
+ */
+export function outlineDesign(design: Design, note?: (id: string) => string | null): string {
   const out: string[] = [];
   design.pages.forEach((page, i) => {
     out.push(`page ${page.id} (${i + 1} of ${design.pages.length})${page.footerNote ? ` footerNote "${page.footerNote}"` : ''}`);
@@ -62,7 +65,7 @@ export function outlineDesign(design: Design): string {
         return;
       }
       const l = line(n);
-      if (l) out.push('  '.repeat(depth) + l);
+      if (l) out.push('  '.repeat(depth) + l + (note?.(n.id) ?? ''));
       for (const it of itemLines(n)) out.push('  '.repeat(depth + 1) + it);
       if (n.type === undefined || n.type === 'element') for (const c of n.children ?? []) visit(c, l ? depth + 1 : depth);
     };
