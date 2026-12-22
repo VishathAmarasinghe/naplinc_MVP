@@ -1,5 +1,3 @@
-import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import type { LangGraphRunnableConfig } from '@langchain/langgraph';
 import { allowlistShortForPrompt, MAX_GENERATED_IMAGES, TEAM_LIMITS, type Concept } from '@vb/schema';
 import { BudgetExceededError, type RunBudget } from '../../models/budget.ts';
@@ -7,16 +5,17 @@ import { brandKitForPrompt, themeForPrompt } from '../../nodes/design.ts';
 import { familiesForPrompt } from '../../nodes/concepts.ts';
 import { assertFilled, platformVars } from '../../prompts/vars.ts';
 import type { Runtime } from '../../runtime.ts';
-import { brandVars, skillText } from '../../skills/fill.ts';
+import { brandVars, onDemandSkillList, skillText } from '../../skills/fill.ts';
 import { agentTurn, type TeamTool } from '../loop.ts';
-import type { TalkMessage } from '../history.ts';
 import type { TeamUpdate } from '../state.ts';
 import { picturesLeft } from './pictures.ts';
-import { newWork, versionOf, type DesignCtx, type DesignWork, type DraftRecord, type PageVersion } from './state.ts';
+import { footerWords } from './footer.ts';
+import { DESIGN_AGENT, newWork, versionOf, type DesignCtx, type DesignWork, type DraftRecord, type PageVersion } from './state.ts';
 import { planDirectionsTool, settleDirections } from './tools/directions.ts';
 import { findIconTool, makePictureTool } from './tools/material.ts';
 import { messageContentTool } from './tools/message.ts';
 import { drawPageTool, editPageTool, goBackTool } from './tools/pages.ts';
+import { designSkills, loadSkillTool } from './tools/skills.ts';
 import { submitDesignTool } from './tools/submit.ts';
 
 /**
@@ -27,20 +26,21 @@ export function designSystem(rt: Runtime): { text: string; version: string } {
   const prompt = rt.prompts.load('design_agent');
   const skill = skillText(rt, 'art-direction');
   const kit = brandKitForPrompt(rt.brand).split('\n').slice(0, -1).join('\n'); // its last line points at another prompt
+  const onDemand = designSkills({ rt }).map((k) => `${k.name}@${k.version}`);
   const text = [
-    rt.prompts.fill(prompt.text.trim(), { ...brandVars(rt.brand), artDirection: skill.text }),
+    rt.prompts.fill(prompt.text.trim(), { ...brandVars(rt.brand), artDirection: skill.text, skillList: onDemandSkillList(rt, DESIGN_AGENT) }),
     allowlistShortForPrompt(),
     `## Brand kit\n${kit}`,
     `## Themes\n${Object.keys(rt.brand.themes).map((t) => themeForPrompt(rt.brand, t)).join('\n')}`,
   ].join('\n\n');
-  return { text: assertFilled(text, 'design_agent prompt'), version: `${prompt.version}+${skill.tag}` };
+  return { text: assertFilled(text, 'design_agent prompt'), version: [prompt.version, skill.tag, ...onDemand].join('+') };
 }
 
 /** The same tools in every turn, for the same reason; each one says when it is not its time. */
 export function designTools(ctx: DesignCtx, promptVersion: string): TeamTool<never, DesignWork>[] {
   return [
     planDirectionsTool(ctx, promptVersion), drawPageTool(ctx), editPageTool(ctx), goBackTool(ctx), findIconTool(ctx),
-    ...(ctx.rt.models.canMakeImages ? [makePictureTool(ctx)] : []), messageContentTool(ctx), submitDesignTool(ctx),
+    ...(ctx.rt.models.canMakeImages ? [makePictureTool(ctx)] : []), ...(designSkills(ctx).length ? [loadSkillTool(ctx)] : []), messageContentTool(ctx), submitDesignTool(),
   ] as TeamTool<never, DesignWork>[];
 }
 
@@ -77,6 +77,7 @@ export async function draftTask(ctx: DesignCtx, c: Concept): Promise<string> {
     `Now make this one direction, from the first drawing to the finished page.\n${directionText(c)}`,
     `Keep its idea. Improve how it is done as you see it. The colours are those of the theme "${c.direction!.theme}".`,
     pictureLine(await picturesLeft(ctx.rt, ctx.s.projectId, ctx.s.runId)),
+    footerWords(ctx).task,
     `When the page needs something only the content agent can give (shorter words, an example, a label, which text may go), write to them with message_content. At most ${TEAM_LIMITS.exchanges} conversations for this design, its polish included. The other two directions are drawn at the same time by colleagues: what you and the content agent change here is this draft's alone.`,
     `You have ${TEAM_LIMITS.draftSteps} steps, and at most ${TEAM_LIMITS.fullDraws} of them may draw the whole page.`,
   ].join('\n\n');
@@ -101,25 +102,6 @@ export function polishTask(c: Concept, at: { picked: boolean; draft: DraftRecord
   ].join('\n\n');
 }
 
-/** The owner's own posts in workspace/references (at most two PNGs, never committed), copied into the project. */
-export const REFERENCE_DIR = 'references';
-const REFERENCES_MAX = 2;
-export async function referencePosts(ctx: DesignCtx): Promise<string[]> {
-  const dir = join(ctx.rt.workspace, REFERENCE_DIR);
-  const names = (await readdir(dir).catch(() => [] as string[])).filter((f) => f.toLowerCase().endsWith('.png')).sort().slice(0, REFERENCES_MAX);
-  return Promise.all(names.map(async (n) => {
-    const file = `source/references/${n}`;
-    if (!(await ctx.rt.store.readProjectFile(ctx.s.projectId, file))) await ctx.rt.store.writeProjectFile(ctx.s.projectId, file, await readFile(join(dir, n)));
-    return file;
-  }));
-}
-const REFERENCES_TEXT = 'Attached: posts by the studio\'s owner. They show the level we aim for: depth in the background, one main visual that explains the idea, the key words marked, finished details. Learn from their craft. Do not copy their colours, layout, brand or words: this brand, its themes and this post are different.';
-
-async function withReferences(ctx: DesignCtx, text: string): Promise<TalkMessage> {
-  const files = await referencePosts(ctx);
-  return files.length ? { role: 'user', text: `${text}\n\n${REFERENCES_TEXT}`, images: files.map((file, i) => ({ file, detail: 'high', caption: `reference post ${i + 1}` })) } : { role: 'user', text };
-}
-
 const NO_TOOL = 'That reached nobody: you work through your tools. Use one now.';
 
 /** The turn before anything is drawn: three directions, accepted by the rules or settled by code when the tries run out. */
@@ -129,12 +111,12 @@ export async function directionsTurn(ctx: DesignCtx, budget: RunBudget, config: 
   const system = designSystem(rt);
   const out = await agentTurn<DesignWork>({
     rt, projectId: s.projectId, runId: s.runId, budget, emit: ctx.emit,
-    agent: 'design-agent', node: 'design_agent', system: system.text, promptVersion: system.version, tools: designTools(ctx, system.version),
-    maxSteps: TEAM_LIMITS.directionSteps, lastSteps: 'Send the three directions with plan_directions.', noTool: NO_TOOL, sent: (w) => (w.concepts.length ? w.concepts : null),
-  }, { talk: [...s.designTalk, await withReferences(ctx, await directionsTask(ctx))], work: newWork() }, config);
+    agent: DESIGN_AGENT, node: 'design_agent', system: system.text, promptVersion: system.version, tools: designTools(ctx, system.version),
+    maxSteps: TEAM_LIMITS.directionSteps + designSkills(ctx).length, lastSteps: 'Send the three directions with plan_directions.', noTool: NO_TOOL, sent: (w) => (w.concepts.length ? w.concepts : null),
+  }, { talk: [...s.designTalk, { role: 'user', text: await directionsTask(ctx) }], work: newWork() }, config);
   if (!out.work.concepts.length && !out.work.attempt) {
     if (out.stopped === 'cost') throw new BudgetExceededError('The run reached its cost cap before the directions were planned');
-    throw new Error(`The design agent planned no directions in ${TEAM_LIMITS.directionSteps} steps`);
+    throw new Error(`The design agent planned no directions in ${TEAM_LIMITS.directionSteps + designSkills(ctx).length} steps`);
   }
   const added = out.work.concepts.length ? out.work.concepts : await settleDirections(ctx, out.work.attempt!);
   return { concepts: [...s.concepts, ...added], designTalk: out.talk, costs: out.costs };

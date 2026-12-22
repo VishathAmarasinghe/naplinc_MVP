@@ -5,7 +5,7 @@ import type { FactsLlm } from '@vb/schema';
 import { fakeMeasurer } from '../../test/fakeMeasurer.ts';
 import { briefLlm, conceptsLlm, designLlm } from '../../test/graphState.ts';
 import { closeSharedMeasurer, testEnv } from '../../test/helpers.ts';
-import { draw, LETTER, saveCopy, saveFacts, scriptRoute, submit, TAP_INPUT, teamEnv, turn, write } from '../../test/team.ts';
+import { draw, LETTER, plan, saveCopy, saveFacts, scriptRoute, submit, TAP_INPUT, teamEnv, turn, write } from '../../test/team.ts';
 import { handleChatMessage } from '../chat/handleMessage.ts';
 import { forgetBudget } from '../graph/graph.ts';
 import { readRunRecord, resumeRun, startRun } from '../graph/runs.ts';
@@ -196,4 +196,33 @@ test('two agents: one trace per post, also over pauses and a restart, with both 
     const paid = [...before.spans.map((s) => [before, s] as const), ...after.spans.map((s) => [after, s] as const)].reduce((a, [x, s]) => a + (x.attr(s, 'cost_details') ? x.json(s, 'cost_details').total : 0), 0);
     expect(paid).toBeCloseTo((await readRunMetrics(again.rt.store, t.projectId, runId))!.costUsd, 9);
   } finally { await again.cleanup(); }
+});
+
+test('two agents: a moodboard read is its own tool step with fields to filter on, and every picture the designer sees is labelled', async () => {
+  const load = (name: string) => turn('load_skill', { name });
+  const t = await teamEnv([saveFacts(), saveCopy(), write(), load('middle-types'), plan(), load('middle-types'), load('nope'), draw(), submit(), submit()], { designer: 'queue' });
+  try {
+    const out = await traced(async () => { expect((await startRun(t.rt, { projectId: t.projectId, input: TAP_INPUT, mode: 'batch', engine: 'team', sink: t.sink })).status).toBe('done'); });
+    const reads = out.named('load_skill');
+    expect(reads).toHaveLength(3);
+    for (const r of reads) expect(out.parentOf(r)).toBe('design-agent');
+    // Langfuse keeps each metadata field as an attribute of its own, its value as JSON.
+    const metaOf = (x: (typeof out.spans)[number]) => Object.fromEntries(Object.entries(x.attributes).filter(([k]) => k.startsWith('langfuse.observation.metadata.')).map(([k, v]) => [k.slice('langfuse.observation.metadata.'.length), JSON.parse(String(v))]));
+    const meta = reads.map(metaOf);
+    expect(meta[0]).toMatchObject({ skill: 'middle-types', version: '1', found: true, firstRead: true, boardsSent: 2, boardsInView: ['middle-types'] });
+    expect(meta[1]).toMatchObject({ skill: 'middle-types', found: true, firstRead: false, boardsSent: 0, boardsInView: ['middle-types'], concept: 'c1' });
+    expect(meta[2]).toMatchObject({ skill: 'nope', found: false });
+    for (const m of meta) expect(m.toolCallId).toEqual(expect.any(String));
+    expect(out.json(reads[0]!, 'input')).toEqual({ name: 'middle-types' });
+    expect(out.attr(reads[0]!, 'output')).toContain('Attached: middle-types moodboard 1 and middle-types moodboard 2.');
+    // The step after the first read shows both boards, each after its label; the page after drawing is labelled too.
+    const parts = (s: (typeof out.spans)[number]) => (out.json(s, 'input') as { content: unknown }[]).flatMap((m) => (Array.isArray(m.content) ? m.content : [])) as { type: string; text?: string }[];
+    const thinks = out.named('design-think').map(parts);
+    const seen = thinks.find((p) => p.some((x) => x.text === '[image: middle-types moodboard 2, high]'))!;
+    const i = seen.findIndex((x) => x.text === '[image: middle-types moodboard 1, high]');
+    expect(seen.slice(i, i + 4).map((x) => x.type)).toEqual(['text', 'image_url', 'text', 'image_url']);
+    expect(thinks.some((p) => p.some((x) => x.text === '[image: version 1, high]'))).toBe(true);
+    // The prompt version names the skills the designer could read.
+    expect(metaOf(out.named('design-think')[0]!).promptVersion).toMatch(/\+middle-types@1\+title-types@1$/);
+  } finally { await t.cleanup(); }
 });

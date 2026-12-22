@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { COST_CAP_USD, TEAM_LIMITS, walkNodes, type Node, type RunEvent } from '@vb/schema';
+import { COST_CAP_USD, TEAM_LIMITS, walkNodes, type Design, type Node, type RunEvent } from '@vb/schema';
 import { fakeMeasurer } from '../../test/fakeMeasurer.ts';
 import {
   agentCalls, callsIn, draw, LETTER, REVIEW, said, saveCopy, saveFacts, scriptRoute, submit, TAP_INPUT, tapPage, teamEnv, text, turn, words, write, type TeamEnv,
@@ -384,19 +384,31 @@ test('when the time is up the designer hears it; a first submit with one step le
   } finally { now.mockRestore(); await t.cleanup(); }
 });
 
-test('an approved source line the page leaves out is set in the footer beside the brand, and counts as shown', async () => {
-  const source = text('s1', 'Source: our own tap notes', { kind: 'source', factIds: ['f2'] });
-  const scripts = scriptRoute({ 'draft:c1': [draw({ review: REVIEW }), submit(), submit()] });
+test('code draws no footer: a page that leaves out the approved source line of its facts is blocked; the agent\'s own footer with it passes, renamed, its brand word allowed', async () => {
+  const source = text('s1', 'Source: our own tap notes', { kind: 'source', required: false, factIds: ['f2'] });
+  const t0 = await teamEnv([]);
+  const name = t0.rt.brand.name;
+  await t0.cleanup();
+  const footer = `<div data-name="Footer" style="position:absolute;left:64px;top:1226px;width:952px;display:flex;justify-content:space-between"><p data-name="Brand" data-role="label" style="font-size:22px;color:var(--ink-muted)">${name}</p><p data-name="Source" data-role="label" style="font-size:22px;color:var(--ink-muted)">Source: our own tap notes</p></div>`;
+  const scripts = scriptRoute({ 'draft:c1': [draw({ review: REVIEW }), draw({ review: REVIEW, html: tapPage({ body: footer }) }), submit(), submit()] });
   const t = await teamEnv([saveFacts(), saveCopy({ texts: [...words().texts, source] }), write(LETTER)], { scripts });
   try {
     const { runId, status } = await start(t);
     expect(status).toBe('done');
     expect(scripts.left()).toEqual({});
     const s = await stateOf(t, runId);
-    // Nothing blocked the page: the required source line is in the footer, not missing.
-    expect(s.drafts.c1!.versions.map((v) => v.blocked)).toEqual([[]]);
+    expect(s.drafts.c1!.versions.map((v) => v.blocked)).toEqual([
+      ['The page shows facts from a source but not where they come from: put the source line "Source: our own tap notes" on the page where it can be read (the footer is the usual place).'],
+      [],
+    ]);
+    expect(s.drafts.c1!.versions[1]!.added).toEqual([]); // the brand is a footer word, not a label of the agent's own
     const design = await t.rt.store.loadDesign(t.projectId);
-    const footer = (design.pages[0]!.root as Node & { children: Node[] }).children.find((n) => n.name === 'Footer') as Node & { children: (Node & { runs?: { text: string }[] })[] };
-    expect(footer.children.map((n) => [n.role, n.runs?.map((r) => r.text).join('')])).toEqual([['brand', expect.any(String)], ['source', 'Source: our own tap notes']]);
+    const nodes = [...walkNodes(design.pages[0]!.root)] as (Node & { runs?: { text: string }[] })[];
+    expect(nodes.some((n) => n.name === 'Footer')).toBe(false);
+    const own = nodes.find((n) => n.name === 'Page footer') as Node & { children: (Node & { runs?: { text: string }[] })[] };
+    expect(own.children.map((n) => [n.role, n.runs?.map((r) => r.text).join('')])).toEqual([['label', name], ['source', 'Source: our own tap notes']]);
+    // The first page had nothing of code's on it either.
+    const first = JSON.parse((await t.rt.store.readProjectFile(t.projectId, 'concepts/c1/versions/1/design.json'))!.toString('utf8')) as Design;
+    expect(JSON.stringify(first)).not.toContain(`"text":"${name}"`);
   } finally { await t.cleanup(); }
 });

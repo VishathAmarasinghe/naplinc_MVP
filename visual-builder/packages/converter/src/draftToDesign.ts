@@ -15,6 +15,8 @@ export type DraftToDesignArgs = {
   iconSearch: IconSearch; assetIds: Set<string>; sources: Source[]; facts: Fact[];
   /** First id number to use (build_carousel continues after the cover). */
   firstId?: number;
+  /** Add the footer code draws (default true). False for the design agent, which draws its own. */
+  footer?: boolean;
 };
 
 export type ConvertedDesign = {
@@ -55,7 +57,8 @@ function knownPictures(layers: Page['background'], assetIds: Set<string>, onLost
 }
 
 /**
- * Per page: sanitise → baseline A → toDesignPage → render B → pixel difference; only then the footer is added.
+ * Per page: sanitise → baseline A → toDesignPage → render B → pixel difference; only then the footer is added (unless
+ * `footer` is false).
  * Returns a validated Design (throws when the result does not validate).
  */
 export async function draftToDesign(draft: DesignDraft, args: DraftToDesignArgs): Promise<ConvertedDesign> {
@@ -101,8 +104,10 @@ export async function draftToDesign(draft: DesignDraft, args: DraftToDesignArgs)
       trips.push({ pageId: p.id, ...t });
       root = conv.root;
     }
-    const label = pageClaims.length ? sourceLabel(args.sources, draft.usedFactIds, args.facts) : null;
-    root = ensureFooter(root, { brand: args.brand, sourceLabel: label, footerNote: p.footerNote ?? null, ids });
+    if (args.footer !== false) {
+      const label = pageClaims.length ? sourceLabel(args.sources, draft.usedFactIds, args.facts) : null;
+      root = ensureFooter(root, { brand: args.brand, sourceLabel: label, footerNote: p.footerNote ?? null, ids });
+    }
     claims.push(...pageClaims);
     pages.push({ id: p.id, ...(role ? { role } : {}), ...(p.footerNote ? { footerNote: p.footerNote } : {}), background, root });
   }

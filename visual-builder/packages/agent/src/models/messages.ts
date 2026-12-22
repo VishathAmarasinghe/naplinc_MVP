@@ -80,7 +80,8 @@ export function chatMessages(system: string, messages: AgentMessage[]): Record<s
         return {
           role: 'user',
           content: m.images.length
-            ? [{ type: 'text', text: m.text }, ...m.images.map((im) => ({ type: 'image_url', image_url: { url: dataUri(im.png), detail: im.detail } }))]
+            // Each picture after its label, so the trace says which one it is (the label is the trace's: the model gets the picture).
+            ? [{ type: 'text', text: m.text }, ...m.images.flatMap((im) => [{ type: 'text', text: imageNote(im) }, { type: 'image_url', image_url: { url: dataUri(im.png), detail: im.detail } }])]
             : m.text,
         };
       }

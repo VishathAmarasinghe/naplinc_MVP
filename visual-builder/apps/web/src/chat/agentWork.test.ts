@@ -65,3 +65,17 @@ test('the turn keeps the agents\' tool steps out of its step list, and its other
   expect(t.steps.map((s) => s.node)).toEqual(['draft']);
   expect(t.work.lanes[0]!.items[0]).toMatchObject({ kind: 'step', label: 'Drawing the whole page' });
 });
+
+test('load_skill: the design agent\'s moodboard reads show in its lane; today\'s chat agent\'s skill reads stay in the step list', () => {
+  const team = [
+    { type: 'step_started', node: 'directions', label: 'Planning three directions' },
+    step('d1', 'design', 'load_skill', undefined, { name: 'middle-types' }),
+    { type: 'step_started', node: 'load_skill', label: 'Looking at the middle-types moodboard' },
+    { type: 'agent_tool_result', agent: 'design', callId: 'd1', tool: 'load_skill', text: 'Skill middle-types, version 1.', ok: true },
+  ] as RunEvent[];
+  const t = team.reduce(reduceRun, newTurn());
+  expect(t.steps.map((s) => s.node)).toEqual(['directions']); // the planning stage, not the read
+  expect(t.work.lanes[0]!.items[0]).toMatchObject({ kind: 'step', tool: 'load_skill', label: 'Looking at the middle-types moodboard', result: { ok: true } });
+  const chat = ([{ type: 'step_started', node: 'load_skill', label: 'Reading the carousel-design skill' }] as RunEvent[]).reduce(reduceRun, newTurn());
+  expect(chat.steps.map((s) => s.label)).toEqual(['Reading the carousel-design skill']);
+});

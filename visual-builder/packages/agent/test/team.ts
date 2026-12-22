@@ -68,7 +68,7 @@ export const tapPage = (over: { headline?: string; line?: string; body?: string 
 
 export const REVIEW = 'The tap leads and the two places are easy to find. The proof line is clear at the bottom, and I would change nothing in the order.';
 export const plan = (over?: Parameters<typeof directions>[0]) => turn('plan_directions', directions(over));
-export const draw = (over: Partial<DrawPageArgs> = {}) => turn('draw_page', { review: '', layoutPlan: 'headline, tap, proof', html: tapPage(), background: [{ type: 'solid', color: '$bg', angle: null, from: null, to: null, gap: null, opacity: null, asset: null, focus: null }], footerNote: null, ...over });
+export const draw = (over: Partial<DrawPageArgs> = {}) => turn('draw_page', { review: '', layoutPlan: 'headline, tap, proof', html: tapPage(), background: [{ type: 'solid', color: '$bg', angle: null, from: null, to: null, gap: null, opacity: null, asset: null, focus: null }], ...over });
 export const edit = (ops: EditPageArgs['ops'], review = REVIEW) => turn('edit_page', { review, summary: 'Improve the page', ops });
 export const submit = (review = REVIEW) => turn('submit_design', { review });
 export const goBack = (version: number) => turn('go_back', { version, review: REVIEW });

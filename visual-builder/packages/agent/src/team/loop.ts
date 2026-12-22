@@ -23,6 +23,8 @@ export type ToolAnswer<W> = {
   images?: ImageRef[];
   /** The turn is over. */
   end?: boolean;
+  /** For the trace only: fields of the tool's observation that Langfuse can filter and count on. */
+  metadata?: Record<string, string | number | boolean | string[]>;
 };
 
 export type TeamTool<A, W> = {
@@ -119,9 +121,10 @@ function loopGraph<W extends object>(t: AgentTurn<W>) {
     const started = Date.now();
     t.emit({ type: 'step_started', node: tool.name, ...(t.branch ? { branch: t.branch } : {}), label: tool.label(args) });
     try {
-      return await observe(tool.name, 'tool', () => ({ input: args, metadata: { toolCallId: call.id, ...(t.branch ? { concept: t.branch } : {}) } }), async (o) => {
+      const metadata = { toolCallId: call.id, ...(t.branch ? { concept: t.branch } : {}) };
+      return await observe(tool.name, 'tool', () => ({ input: args, metadata }), async (o) => {
         const answer = await tool.run(args, work, { callId: call.id, budget, resume, left });
-        o.update(() => ({ output: answer.text }));
+        o.update(() => ({ output: answer.text, ...(answer.metadata ? { metadata: { ...metadata, ...answer.metadata } } : {}) }));
         t.emit({ type: 'agent_tool_result', agent: side, ...where, callId: call.id, tool: tool.name, text: shortResult(answer.text), ok: true });
         return answer;
       });

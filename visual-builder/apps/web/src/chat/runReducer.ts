@@ -1,5 +1,5 @@
 import type { Operation, RunEvent, SkippedOp } from '@vb/schema';
-import { emptyWork, reduceWork, TEAM_TOOLS, type AgentWork } from './agentWork.ts';
+import { emptyWork, inLanes, reduceWork, type AgentWork } from './agentWork.ts';
 import { stepLabel } from './stepLabels.ts';
 
 export type Step = { node: string; branch?: string; label: string; done: boolean; notes: string[] };
@@ -24,7 +24,7 @@ export function reduceRun(turn: AssistantTurn, e: RunEvent): AssistantTurn {
       return { ...t, runId: e.runId, running: e.status === 'running' ? t.running : false };
     case 'step_started':
       // The agents' tool steps show in their lanes (AgentWork), not in the step list.
-      if (e.node in TEAM_TOOLS) return t;
+      if (inLanes(e.node, t.work)) return t;
       return { ...t, steps: [...t.steps, { node: e.node, branch: e.branch, label: stepLabel(e), done: false, notes: [] }] };
     case 'step_done': {
       // The latest open step of that node (and branch) is the one that finished.

@@ -42,7 +42,7 @@ export function editPageTool(ctx: DesignCtx): TeamTool<EditPageArgs, DesignWork>
     name: 'edit_page',
     description: [
       'Change parts of the current page by id; one call may hold many changes. You get the new picture, and a close-up when you redraw a drawing. Operations:',
-      '- set: a value at a path of a part. valueJson is JSON; null removes the value. Paths: style.<css property>, attrs.<svg attribute>, name, role; move.x and move.y (the whole offset from where the layout puts the part, not a change to add: for a part with position:absolute set style.left and style.top instead); icon, size, color (icons); footerNote on the page p1.',
+      '- set: a value at a path of a part. valueJson is JSON; null removes the value. Paths: style.<css property>, attrs.<svg attribute>, name, role; move.x and move.y (the whole offset from where the layout puts the part, not a change to add: for a part with position:absolute set style.left and style.top instead); icon, size, color (icons).',
       '- setRuns: the whole text of a part again, as pieces with an optional mark ("accent" colours the words, "primary" puts a filled marker behind them).',
       '- replaceHtml: redraw one drawing or decorative group without touching the rest. A drawing must hold everything it uses, its defs too.',
       '- insertHtml: add a new part inside parentId, after the part afterId; null puts it last, on top.',
@@ -58,7 +58,7 @@ export function editPageTool(ctx: DesignCtx): TeamTool<EditPageArgs, DesignWork>
       const lost: LostItem[] = [];
       const themed = args.ops.filter((op) => op.op === 'setToken');
       const { ops, invalid } = toOperations(args.ops.filter((op) => op.op !== 'setToken'), before, {
-        iconSearch: (q) => iconCandidates(rt.icons, q, ICON_CANDIDATES), assetIds: new Set(Object.keys(await rt.store.listAssets(s.projectId))), onLost: (l) => lost.push(...l), plainValues: true,
+        iconSearch: (q) => iconCandidates(rt.icons, q, ICON_CANDIDATES), assetIds: new Set(Object.keys(await rt.store.listAssets(s.projectId))), onLost: (l) => lost.push(...l), plainValues: true, footerNote: false,
       });
       const out = apply(before, ops, { author: 'agent', validateBlock: validateBlockData });
       const refused = [

@@ -204,7 +204,7 @@ test('--engine team runs from the words to one finished design, and prints the h
         { toolCalls: [{ name: 'plan_directions', args: { directions: [
           direction({ backgroundKind: 'flat' }), direction({ backgroundKind: 'light', idea: 'Reviews and builds as two queues at a door', postType: 'explainer', strategy: 'mapping', family: 'diagram', theme: 'light', material: 'diagram' }), direction({ backgroundKind: 'texture', idea: 'A calendar beside an hourglass', postType: 'comparison', strategy: 'contrast', family: 'split', theme: 'accent', material: 'icons' }),
         ] } }] },
-        { toolCalls: [{ name: 'draw_page', args: { review: '', layoutPlan: 'number, reasons', html: page, background: [], footerNote: null } }] },
+        { toolCalls: [{ name: 'draw_page', args: { review: '', layoutPlan: 'number, reasons', html: page, background: [] } }] },
         { toolCalls: [{ name: 'submit_design', args: { review: seen } }] },
         { toolCalls: [{ name: 'submit_design', args: { review: seen } }] },
       ],
@@ -215,7 +215,7 @@ test('--engine team runs from the words to one finished design, and prints the h
         // Every polish submits; drafts c2 and c3, made at the same time as c1, each draw one page. c1 comes from the queue.
         { when: 'into the finished post', toolCalls: [{ name: 'submit_design', args: { review: seen } }] },
         ...['c2', 'c3'].map((id) => ({ when: `Direction ${id}:`, replies: [
-          { toolCalls: [{ name: 'draw_page', args: { review: '', layoutPlan: 'number, reasons', html: page, background: [], footerNote: null } }] },
+          { toolCalls: [{ name: 'draw_page', args: { review: '', layoutPlan: 'number, reasons', html: page, background: [] } }] },
           { toolCalls: [{ name: 'submit_design', args: { review: seen } }] },
           { toolCalls: [{ name: 'submit_design', args: { review: seen } }] },
         ] })),

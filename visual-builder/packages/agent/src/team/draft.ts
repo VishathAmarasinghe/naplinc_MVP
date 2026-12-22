@@ -13,9 +13,10 @@ import { briefOf, diffCopy } from './copy.ts';
 import type { ContentCtx } from './content/state.ts';
 import { contentReply, type ContentReply } from './content/turn.ts';
 import { loadDesign, loadReport, pageForContent, versionDir } from './design/page.ts';
-import { newWork, versionOf, type DesignCtx, type DesignWork, type DraftRecord, type DraftStop } from './design/state.ts';
-import { bestVersion, designSystem, designTools, directionText, draftTask, polishTask, referencePosts, STOPPED } from './design/turn.ts';
-import type { TalkMessage } from './history.ts';
+import { DESIGN_AGENT, newWork, versionOf, type DesignCtx, type DesignWork, type DraftRecord, type DraftStop } from './design/state.ts';
+import { bestVersion, designSystem, designTools, directionText, draftTask, polishTask, STOPPED } from './design/turn.ts';
+import { designSkills, skillsReadIn } from './design/tools/skills.ts';
+import { boardsInView, type TalkMessage } from './history.ts';
 import { agentTurn } from './loop.ts';
 import { designerMessageText, lastFrom, nextMessageId, noReplyText, replyText } from './messages.ts';
 import type { DraftTalk, DraftWords, TeamState, TeamUpdate } from './state.ts';
@@ -85,7 +86,7 @@ function draftGraph(env: Env) {
     try {
       const out = await agentTurn<DesignWork>({
         rt, projectId: s.projectId, runId: s.runId, budget: spent, emit, branch: conceptId,
-        agent: 'design-agent', node: 'design_agent', system: system.text, promptVersion: system.version, tools,
+        agent: DESIGN_AGENT, node: 'design_agent', system: system.text, promptVersion: system.version, tools,
         maxSteps: left, lastSteps: 'Solve what is blocked, then submit your best version.', noTool: NO_TOOL,
         time: { ms: Math.max(0, limits.ms - d.ms), steps: TEAM_LIMITS.lateSteps, text: 'Your time is up: finish now.' },
         sent: (w) => w.outbox?.text ?? (w.versions.length ? { submitted: w.submitted, version: w.current, blocked: versionOf(w, w.current)?.blocked } : null),
@@ -204,7 +205,8 @@ export async function draftNode(rt: Runtime, opts: GraphOptions, s: TeamState, c
     const ctx = designCtx(env, words);
     const out = await runDraft(env, {
       designTalk: s.designTalk, contentTalk: s.contentTalk, words, messages: s.messages,
-      work: newWork({ concepts: s.concepts, conceptId, references: await referencePosts(ctx) }),
+      // The draft goes on from the planning conversation: what was read and shown there still is.
+      work: newWork({ concepts: s.concepts, conceptId, skills: skillsReadIn(s.designTalk, designSkills(ctx)), boards: boardsInView(s.designTalk) }),
       inbox: { role: 'user', text: await draftTask(ctx, concept) }, next: 'designer', steps: 0, ms: 0, stopped: null, failure: '', preface: null, costs: [],
     }, config);
     const { branch, record } = await settle(env, concept, out, null);

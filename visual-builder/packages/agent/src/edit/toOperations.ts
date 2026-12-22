@@ -20,6 +20,8 @@ export type ToOperationsEnv = {
   onLost?(lost: LostItem[]): void;
   /** A value that is not JSON is taken as the text it is (`34px` for `"34px"`): the design agent's edits, not today's chat. */
   plainValues?: boolean;
+  /** The page's footer note may be set (default true). False for the design agent: code draws no footer on its pages. */
+  footerNote?: boolean;
 };
 /** The edits a model may write; `insertHtml` only reaches this from the design agent's edit_page. */
 type EditOp = LlmOp | InsertHtmlOp;
@@ -66,6 +68,7 @@ export function toOperations(ops: EditOp[], design: Design, env: ToOperationsEnv
         const v = !parsed.ok && env.plainValues && op.valueJson.trim() ? { ok: true as const, value: op.valueJson.trim() } : parsed;
         if (!v.ok) { invalid.push({ op, reason: v.reason }); break; }
         if (pageIds.has(op.id)) {
+          if (env.footerNote === false) { invalid.push({ op, reason: `${op.id} is the page, which has no value to set: change its parts` }); break; }
           // A page takes one field here: the footer note (the call to action code draws in the footer).
           if (op.path !== 'footerNote') { invalid.push({ op, reason: `${op.id} is a page: the only path to set on a page is footerNote` }); break; }
           if (v.value !== null && typeof v.value !== 'string') { invalid.push({ op, reason: 'footerNote must be a string (at most 5 words) or null' }); break; }

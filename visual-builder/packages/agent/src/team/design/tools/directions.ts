@@ -1,8 +1,8 @@
-import { CONCEPT_COUNT, HEADLINE_MAX_WORDS, PlanDirectionsArgsSchema, type Concept, type CopySheet, type PlanDirectionsArgs } from '@vb/schema';
+import { CONCEPT_COUNT, HEADLINE_MAX_WORDS, PlanDirectionsArgsSchema, TEAM_LIMITS, type Concept, type CopySheet, type PlanDirectionsArgs } from '@vb/schema';
 import { clipWireframe, nextNumber } from '../../../nodes/concepts.ts';
 import { conceptsDiffer, settleConcepts, type ConceptRules } from '../../../nodes/conceptsDiffer.ts';
 import { headlinesOf, isPartOf } from '../../copy.ts';
-import type { TeamTool } from '../../loop.ts';
+import type { TeamTool, ToolAnswer } from '../../loop.ts';
 import { picturesLeft } from '../pictures.ts';
 import type { DesignCtx, DesignWork } from '../state.ts';
 
@@ -73,7 +73,11 @@ export function planDirectionsTool(ctx: DesignCtx, promptVersion: string): TeamT
     label: () => 'Planning three directions',
     run: async (args, w, { budget }) => {
       if (w.concepts.length) return { text: 'The directions are planned already. Draw the one you were given with draw_page.' };
-      if (args.directions.length !== CONCEPT_COUNT) return { text: `Not accepted: ${args.directions.length} directions. Plan exactly ${CONCEPT_COUNT}.` };
+      // A refused try ends the turn when it was the last: reading moodboards takes steps, never tries.
+      const tries = w.planTries + 1;
+      const last = tries >= TEAM_LIMITS.directionSteps;
+      const refuse = (text: string, attempt?: Concept[]): ToolAnswer<DesignWork> => ({ text, patch: { planTries: tries, ...(attempt ? { attempt } : {}) }, ...(last ? { end: true } : {}) });
+      if (args.directions.length !== CONCEPT_COUNT) return refuse(`Not accepted: ${args.directions.length} directions. Plan exactly ${CONCEPT_COUNT}.`);
       const { rt, s } = ctx;
       const first = nextNumber(s.concepts);
       const concepts = toConcepts(args, s.copy!, first);
@@ -83,7 +87,7 @@ export function planDirectionsTool(ctx: DesignCtx, promptVersion: string): TeamT
       const judged = concepts.map((c) => ({ ...c, headline: c.headline.split(/\s+/).slice(0, HEADLINE_MAX_WORDS).join(' ') }));
       const differ = await conceptsDiffer(judged, async (t) => (await rt.models.embed(call, t)).vectors, await directionRules(ctx));
       if (differ.reason) problems.push(...differ.reason.split('; '));
-      if (problems.length) return { text: `Not accepted:\n${problems.map((p) => `- ${p}`).join('\n')}\nCorrect these and send all ${CONCEPT_COUNT} directions again. Change the idea, not only its wording.`, patch: { attempt: concepts } };
+      if (problems.length) return refuse(`Not accepted:\n${problems.map((p) => `- ${p}`).join('\n')}\n${last ? 'That was the last try: code settles the directions from this one.' : `Correct these and send all ${CONCEPT_COUNT} directions again. Change the idea, not only its wording.`}`, concepts);
       await saveConcepts(ctx, concepts);
       return { text: `Accepted: ${concepts.map((c) => `${c.id} "${c.idea}"`).join('; ')}.`, patch: { concepts, attempt: null }, end: true };
     },

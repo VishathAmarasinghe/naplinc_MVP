@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { ArrowRightLeft, BookOpen, CheckCheck, FileText, ImageIcon, Layers, MessageSquare, Paintbrush, PenLine, Search, Send, Sparkles, Undo2 } from 'lucide-react';
+import { ArrowRightLeft, BookOpen, CheckCheck, FileText, ImageIcon, LayoutGrid, Layers, MessageSquare, Paintbrush, PenLine, Search, Send, Sparkles, Undo2 } from 'lucide-react';
 import { ChainOfThought, ChainOfThoughtContent, ChainOfThoughtHeader, ChainOfThoughtImage, ChainOfThoughtStep } from '@/components/ai-elements/chain-of-thought';
 import { Reasoning, ReasoningContent, ReasoningTrigger } from '@/components/ai-elements/reasoning';
 import { Shimmer } from '@/components/ai-elements/shimmer';
@@ -10,7 +10,7 @@ import { laneCounts, laneStatus, laneTitle, TEAM_TOOLS, type AgentWork, type Cop
 
 const ICONS: Record<string, LucideIcon> = {
   read_source: BookOpen, save_facts: Search, ask_user: MessageSquare, save_copy: FileText, message_designer: Send, plan_directions: Layers,
-  draw_page: Paintbrush, edit_page: PenLine, go_back: Undo2, find_icon: Search, make_picture: ImageIcon, message_content: Send, submit_design: CheckCheck,
+  draw_page: Paintbrush, edit_page: PenLine, go_back: Undo2, find_icon: Search, make_picture: ImageIcon, load_skill: LayoutGrid, message_content: Send, submit_design: CheckCheck,
 };
 const WHO = { content: 'Content agent', design: 'Designer' } as const;
 
