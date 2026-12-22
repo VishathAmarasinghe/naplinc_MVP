@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { createRunRegistry, handleChatMessage, newRunId, type RunRegistry, type Runtime } from '@vb/agent';
+import { createRunRegistry, ENGINES, handleChatMessage, newRunId, type RunRegistry, type Runtime } from '@vb/agent';
 import { assertProjectId } from '@vb/store';
 import { streamRun } from './sse.ts';
 
@@ -13,6 +13,8 @@ const Body = z.object({
   problems: z.array(z.string().min(1).max(120)).max(20).optional(),
   /** Platform slug (workspace/platforms.json); an unknown one falls back to the default. */
   platform: z.string().regex(/^[a-z][a-z0-9-]*$/).max(32).optional(),
+  /** Which system makes a new design; default: the two agents for a single post. A carousel always uses the classic steps. */
+  engine: z.enum(ENGINES).optional(),
 }).strict();
 
 /** POST /chat: one run per project at a time; events stream as SSE and the run finishes even if the client leaves. */

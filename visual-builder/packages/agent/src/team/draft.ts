@@ -89,6 +89,7 @@ function draftGraph(env: Env) {
         maxSteps: left, lastSteps: 'Solve what is blocked, then submit your best version.', noTool: NO_TOOL,
         time: { ms: Math.max(0, limits.ms - d.ms), steps: TEAM_LIMITS.lateSteps, text: 'Your time is up: finish now.' },
         sent: (w) => w.outbox?.text ?? (w.versions.length ? { submitted: w.submitted, version: w.current, blocked: versionOf(w, w.current)?.blocked } : null),
+        userCanEnd: env.stage === 'polish',
       }, { talk: [...d.designTalk, ...(d.inbox ? [d.inbox] : [])], work: { ...d.work, outbox: null } }, config);
       const done = { designTalk: out.talk, work: out.work, steps: d.steps + out.steps, ms: d.ms + Date.now() - t0, costs: out.costs, inbox: null };
       const outbox = out.stopped === 'done' && !out.work.submitted ? out.work.outbox : null;

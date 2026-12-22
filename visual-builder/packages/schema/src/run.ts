@@ -35,6 +35,23 @@ export const RunEventSchema = z.discriminatedUnion('type', [
   /** Two agents: the designer polishes a picked draft, and is finished with it. */
   z.object({ type: z.literal('polish_started'), branch: z.string() }).strict(),
   z.object({ type: z.literal('polish_done'), branch: z.string(), version: z.number().int().min(1).nullable(), thumbnail: z.string(), status: z.string() }).strict(),
+  /**
+   * Two agents: one step of an agent, for people to follow (phase 5). `thinking`: the model's readable summary of what it
+   * thought ("" when it gave none); `tool`: the tool it chose, null when it answered without one; `args`: the tool's
+   * arguments, shortened (a page's HTML is only counted); `text`: what it wrote besides the tool call.
+   */
+  z.object({
+    type: z.literal('agent_step'), agent: z.enum(['content', 'design']), branch: z.string().optional(), callId: z.string(),
+    thinking: z.string(), tool: z.string().nullable(), args: z.record(z.string()).optional(), text: z.string().optional(),
+  }).strict(),
+  /** Two agents: what a tool gave back to the agent, shortened; `ok` false when it was refused or failed. */
+  z.object({ type: z.literal('agent_tool_result'), agent: z.enum(['content', 'design']), branch: z.string().optional(), callId: z.string(), tool: z.string(), text: z.string(), ok: z.boolean() }).strict(),
+  /** Two agents, at the save: the words that changed during design, the facts added, and the labels the designer added. */
+  z.object({
+    type: z.literal('copy_changes'), branch: z.string(),
+    changes: z.array(z.object({ id: z.string(), before: z.string().nullable(), after: z.string().nullable(), byUser: z.literal(true).optional() }).strict()),
+    newFacts: z.array(z.string()), labels: z.array(z.string()),
+  }).strict(),
   /** Generation branch (SYSTEM-CHANGES §6): a concept's visual review finished, and a fix round started. */
   z.object({ type: z.literal('review_done'), branch: z.string(), round: z.number().int().min(0), passed: z.boolean(), scores: z.record(z.number()).optional() }).strict(),
   z.object({ type: z.literal('fix_started'), branch: z.string(), round: z.number().int().min(1), fallback: z.boolean().optional() }).strict(),

@@ -111,7 +111,7 @@ async function answerMessage(rt: Runtime, input: ChatInput, sink: EventSink): Pr
       if (!tool) reply = NOT_YET;
       else {
         const state: LoopState = {
-          rt, projectId: input.projectId, runId: input.runId, message: input.message, format: input.format, platform: input.platform,
+          rt, projectId: input.projectId, runId: input.runId, message: input.message, format: input.format, platform: input.platform, ...(input.engine ? { engine: input.engine } : {}),
           draft: new Draft(rt, input.projectId, design), sink: out, budget, screenshots: 0, skipped: [], polishing: false,
         };
         reply = (await tool.run(tool.schema.parse({}), state)).text;
@@ -119,7 +119,7 @@ async function answerMessage(rt: Runtime, input: ChatInput, sink: EventSink): Pr
     } else {
       const { problems, summary } = await problemsFor(rt, input, design);
       const r = await runAgent(rt, {
-        projectId: input.projectId, runId: input.runId, message: input.message, format: input.format, platform: input.platform, selection: input.selection,
+        projectId: input.projectId, runId: input.runId, message: input.message, format: input.format, platform: input.platform, ...(input.engine ? { engine: input.engine } : {}), selection: input.selection,
         recentChat, lastCheckSummary: summary, problems, design, sink: out, budget,
       });
       // The edit is saved by now: a check that breaks must not read as a failed edit. The export checks again.

@@ -762,7 +762,7 @@ Found in round 2, and fixed after it (fake model only, no paid run):
 
 **Still open (needs the owner):** following the post in one Langfuse trace (run `rmxy5ianx-xggt`).
 
-## Phase 5: into the app (open: the owner chose the two-agent flow on 2026-12-22)
+## Phase 5: into the app (built 2026-12-22)
 
 - `CopyReview.tsx`: the words card, with edit fields, facts behind each text and a "change this" box.
 - A **Continue** button for a run that a server stop interrupted.
@@ -771,6 +771,17 @@ Found in round 2, and fixed after it (fake model only, no paid run):
 - At the end: the list of changed words.
 - `team` becomes the default for single posts. The old steps stay only for carousels. `docs/how-generation-works.md` is rewritten.
 - Tests: new e2e flows with the fake model; all 46 existing ones pass.
+
+**Result (2026-12-22): built and tested with the fake model only. No paid run yet (the plan's smoke run, about $0.20, needs the owner's yes).**
+- **Words card** (`chat/CopyReview.tsx`): every text editable with its limit, the facts and quotes behind it, optional texts marked, what is not settled yet, what changed since the last look, and the content agent's letter to the designer (folded). **Approve** (with the number of your changes) or **Ask for this change** with a comment, which goes back to the content agent and brings the card again.
+- **The agents' work in the chat**, folded by default, one lane per part: the words, the directions, each draft and the polish. Each step shows who works, the tool's label, the designer's written `review` ("What it sees"), the model's thinking summary ("What it thought"), and the tool with its short arguments and its answer; every message between the agents in full, with the one it answers; every page version as a picture. A running lane's header says live what happens ("Designer: Drawing the page…"). Built from AI Elements (Chain of Thought, Reasoning, Tool, Shimmer) in `components/ai-elements/`, adapted: our events instead of the AI SDK's message parts, Base UI's collapsible, plain text instead of Streamdown and Shiki, a CSS shimmer instead of `motion`, so no new packages. After a reload the lanes are rebuilt from the run's recorded events.
+- **New events** (`@vb/schema` run.ts): `agent_step` (thinking summary, tool, short arguments: a page's HTML is only counted, `team/visible.ts`), `agent_tool_result`, `copy_changes`. They come from the agent loop (`team/loop.ts`) and the save.
+- **Picker:** "Pick a draft"; a draft still being made shows its newest page with its version and how many problems block it. **Use and polish this** starts the polish.
+- **Polish card** with **Stop and keep this** (`POST /api/runs/:id/finish-polish`): the designer ends before its next AI call (new turn stop `user`, "you stopped it"), and the run saves the best version it has. A reload during the polish shows this card again (`polishing` on the run record).
+- **Continue** (`POST /api/runs/:id/continue`): `/runs/active` now also returns a `stopped` two-agent run; the card offers Continue (spends money, so only by hand) or Discard (cancels).
+- **At the end:** "Words after design": changed texts (before struck through), new facts, labels the designer added. The text note stays for batch runs; in the app the card replaces it.
+- **Default:** a chat message on an empty single post starts the two agents (`engineFor`); the composer's **Engine** switch can choose Classic; a carousel always uses the classic steps. The scenario CLI keeps classic as its default, because its lists include carousels. `docs/how-generation-works.md` has the two-agent flow as section 3.
+- **Tests:** unit tests for the visible steps, the default engine, "Stop and keep this" (no AI call after the stop, the picked draft saved), the server routes (words card edits and comments, continue, finish-polish refusals) and the app's reducer. Two new e2e flows with a scripted model (`e2e/fixtures/fake-team.ts`, loaded with `VB_FAKE_ROUTES`; a slow polish so it can be stopped by hand): the whole flow from the words to the saved post, and Continue after a stop with the lanes rebuilt. All 48 e2e pass (the classic generate spec now chooses Classic); full unit suite green except one classic timing test that passes alone.
 
 ## Phase 6: later, separate plans
 
@@ -876,6 +887,26 @@ First look (before the owner's review):
 - **The same three backgrounds in every post:** c1 dark, c2 cream, c3 yellow, from the brand palette. Across 21 pages they read as one family.
 - Small: T3 says "ABC is hiring" (the name taken from the email address); T4 highlights the word "often" in all three designs (the claim check's hedge shown as emphasis); T1 c1 labels both bars the same; many pages leave 100 to 240 px empty at the bottom.
 - Time: with the new limits the three designs took 163 to 220 s, median 189 s (phase 3: 132 to 259 s for the drafts alone).
+
+### Fixes after `p4-T` (2026-12-22, built and tested with the fake model; no paid run yet)
+
+**The empty lower part of the page.** It was on 18 of 21 designs (80 to 512 px, measured from the pixels), because:
+1. the fill check let content stop 96 px above the footer zone, and the zone itself (y 1206–1286) holds only the small brand name;
+2. it never blocked: the designer was asked once, only above 228 px, together with the hard look, and answered with other changes;
+3. centred layouts were not held to fill at all (T3 c1: 512 px empty);
+4. the prompt excused it ("Do not assume an empty area is automatically a problem", "unless open space is the idea") and kept the source line out of the footer, so it sat above the footer as the page's last line.
+
+Now, on the design agent's pages only:
+- Content ends at most 48 px above the footer zone (`TEAM_FILL_MAX_GAP`); a centred page may leave more below only when the space above it is about as large. The check **blocks the submit**, with how to use the height.
+- **The approved source line goes in the footer, beside the brand**, set by code when the page does not draw it, and it counts as shown.
+- The prompt (`design_agent.md` version 3) asks for the page used to the bottom and the source left to the footer.
+- `run-scenario` reports `bottomUsed` for each design.
+
+**A bug, found on the way:** the claim check and must-include read no text with the role `source` (phase 3 gave approved source lines that role), so T1 and T2 failed "Search Engine Roundtable is not on the page" with the source plainly shown. Must-include now reads every text a reader sees, the footer included.
+
+**The same three backgrounds.** The brand has three themes, the prompt allowed only their colours, and the three directions took night, light and accent in that order (6 of 7 posts). Now: the theme follows the idea (the strongest direction is not always the default, two may share a theme with different backgrounds); lighter and darker tones of the theme are allowed, and one colour of the post's own (for the main visual and marking, never body text). More themes in `brand.json` stay the owner's choice.
+
+**Also fixed:** the scenario list test did not know T1 to T7 (it failed after the phase 4 commit).
 
 ## 7. Prep and how to run it (2026-12-22)
 

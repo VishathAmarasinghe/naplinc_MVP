@@ -44,3 +44,19 @@ export const isStreaming = (runId: string): boolean => switches.get(runId)?.sign
 export function stopIfAsked(runId: string): void {
   if (switches.get(runId)?.signal.aborted) throw new RunStoppedError(runId);
 }
+
+/**
+ * "Stop and keep this" during the polish (plan phase 5): the designer ends its turn before its next AI call, and the run
+ * goes on to save the best version it has. Only a run streaming in this process can be asked; the ask ends with the stream.
+ */
+const wrapUps = new Set<string>();
+
+/** Asks the polishing designer of a streaming run to stop; false when the run is not streaming here. */
+export function askWrapUp(runId: string): boolean {
+  if (!isStreaming(runId)) return false;
+  wrapUps.add(runId);
+  return true;
+}
+
+export const wrapUpAsked = (runId: string): boolean => wrapUps.has(runId);
+export const clearWrapUp = (runId: string): void => { wrapUps.delete(runId); };

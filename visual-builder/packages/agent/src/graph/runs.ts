@@ -11,7 +11,7 @@ import { runLogSink, writeRunMetrics } from '../metrics/metrics.ts';
 import type { EventSink } from '../tools/types.ts';
 import { budgetFor, forgetBudget, generationGraph, restoreBudget, type GenerationGraph } from './graph.ts';
 import { ResumeError, validateResume, type InterruptKind, type InterruptValue, type ResumeValue } from './interrupts.ts';
-import { isStreaming, openSwitch, stopRun } from './stop.ts';
+import { askWrapUp, clearWrapUp, isStreaming, openSwitch, stopRun } from './stop.ts';
 import type { GraphState } from './types.ts';
 
 export { ResumeError, type ResumeValue } from './interrupts.ts';
@@ -24,6 +24,8 @@ export type RunRecord = {
   trace?: TraceRef;
   /** Two agents: how often the run was continued after a server stop. Its state then misses calls paid twice. */
   restarts?: number;
+  /** Two agents: the draft the user picked, which the designer polishes now (or after the question that follows the pick). */
+  polishing?: string;
 };
 
 const recordPath = (runId: string) => `runs/${runId}/run.json`;
@@ -172,6 +174,7 @@ async function driveOnce(rt: Runtime, graph: GenerationGraph, input: unknown, re
     return 'failed';
   } finally {
     abort.close();
+    clearWrapUp(record.runId);
   }
 }
 
@@ -222,7 +225,8 @@ export async function resumeRun(rt: Runtime, runId: string, value: ResumeValue, 
   const graph = await graphOfRun(rt, runId, opts);
   const { record } = await checkResume(rt, runId, value, { graph });
   const log = logged(rt, record.projectId, runId, sink);
-  const running = await setStatus(rt, log, record, 'running');
+  const picked = record.engine === 'team' && value.kind === 'pick_concept' && value.action === 'pick' ? { polishing: value.conceptId } : {};
+  const running = await setStatus(rt, log, { ...record, ...picked }, 'running');
   const state = (await graph.getState(threadOf(runId))).values as GraphState;
   const { format } = state.input;
   let trace: PartTrace = { name: 'continue-post', input: value, format };
@@ -255,6 +259,31 @@ export async function continueRun(rt: Runtime, runId: string, sink: EventSink, o
   const log = logged(rt, projectId, runId, sink);
   const running = await setStatus(rt, log, { ...record, restarts: (record.restarts ?? 0) + 1 }, 'running');
   return { status: await drive(rt, graph, null, running, log, { name: TEAM_CONTINUE.part, event: TEAM_CONTINUE.event, input: { continued: runId }, format: state.input.format }) };
+}
+
+/**
+ * "Stop and keep this" (plan phase 5): the designer polishing a two-agent run ends before its next AI call, and the run saves
+ * the best version it has. Refuses a run that is not polishing in this process.
+ */
+export async function finishPolish(rt: Runtime, runId: string, opts: RunOpts = {}): Promise<{ ok: true }> {
+  const projectId = await projectOfRun(rt, runId, opts);
+  const record = await readRunRecord(rt.store, projectId, runId);
+  if (!record) throw new ResumeError(404, { error: 'unknown_run', runId });
+  if (record.engine !== 'team' || record.status !== 'running') throw new ResumeError(409, { error: 'not_polishing', status: record.status });
+  const graph = await graphOfRun(rt, runId, opts);
+  const values = (await graph.getState(threadOf(runId))).values as Partial<GraphState>;
+  if (!values.chosenConceptId && !values.chosenConceptIds?.length) throw new ResumeError(409, { error: 'not_polishing', status: record.status });
+  if (!askWrapUp(runId)) throw new ResumeError(409, { error: 'not_streaming', runId });
+  return { ok: true };
+}
+
+/** The project's latest two-agent run if a server stop broke it off (status `stopped`): it can continue. */
+export async function stoppedRun(store: Storage, projectId: string): Promise<RunRecord | null> {
+  const buf = await store.readProjectFile(projectId, LATEST);
+  if (!buf) return null;
+  const { runId } = JSON.parse(buf.toString('utf8')) as { runId: string };
+  const r = await readRunRecord(store, projectId, runId);
+  return r?.status === 'stopped' ? r : null;
 }
 
 /** Stops the run: a streaming run stops before its next step (and records itself cancelled); a waiting one is marked cancelled. */

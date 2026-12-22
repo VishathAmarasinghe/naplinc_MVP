@@ -60,6 +60,8 @@ export const FOOTER_ZONE = { top: 1206, bottom: 1286 } as const;
 export const USABLE_AREA = { left: 64, right: 1016, top: 64, bottom: 1206 } as const;
 /** Composition checks (SYSTEM-CHANGES §4): the lowest group ends within this of the footer zone; no gap between groups over it. */
 export const FILL_MAX_GAP = 96;
+/** The same for the design agent's pages (owner, 2026-12-22): the lower part of the page is used, and code puts the source beside the brand. */
+export const TEAM_FILL_MAX_GAP = 48;
 export const LARGEST_GAP_MAX = 96;
 /** Big statement: the space above and below it may differ by at most this share of the larger one. */
 export const BIG_STATEMENT_BALANCE = 0.25;

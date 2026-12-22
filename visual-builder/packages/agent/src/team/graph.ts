@@ -103,16 +103,22 @@ function adoptWordsNode(rt: Runtime) {
   };
 }
 
-/** What the user is told after the save: the words that changed during design, new facts, and the designer's own labels (plan A7, A8). */
-export function finalNote(s: TeamState): string | null {
+/** What changed on the way from the approved words to the saved post (plan A7, A8); null without a saved draft. */
+export function finalChanges(s: TeamState): Extract<RunEvent, { type: 'copy_changes' }> | null {
   const id = s.chosenConceptId;
   const d = id ? s.drafts[id] : undefined;
-  if (!d) return null;
-  const added = d.versions.find((v) => v.n === d.used)?.added ?? [];
+  if (!id || !d) return null;
+  return { type: 'copy_changes', branch: id, changes: s.copyChanges, newFacts: d.newFacts, labels: d.versions.find((v) => v.n === d.used)?.added ?? [] };
+}
+
+/** What the user is told after the save: the words that changed during design, new facts, and the designer's own labels (plan A7, A8). */
+export function finalNote(s: TeamState): string | null {
+  const c = finalChanges(s);
+  if (!c) return null;
   const parts = [
-    ...(s.copyChanges.length ? [`Words changed during design (your approved words are in the hand-over):\n${changeText(s.copyChanges)}`] : []),
-    ...(d.newFacts.length ? [`New facts from your sources, marked new:\n${d.newFacts.map((f) => `- new: ${f}`).join('\n')}`] : []),
-    ...(added.length ? [`Labels the designer added: ${added.map((a) => `"${a}"`).join(', ')}.`] : []),
+    ...(c.changes.length ? [`Words changed during design (your approved words are in the hand-over):\n${changeText(c.changes)}`] : []),
+    ...(c.newFacts.length ? [`New facts from your sources, marked new:\n${c.newFacts.map((f) => `- new: ${f}`).join('\n')}`] : []),
+    ...(c.labels.length ? [`Labels the designer added: ${c.labels.map((a) => `"${a}"`).join(', ')}.`] : []),
   ];
   return parts.length ? parts.join('\n\n') : null;
 }
@@ -164,7 +170,12 @@ export function buildTeamGraph(rt: Runtime, opts: GraphOptions = {}) {
     .addNode('finalize', step('finalize', 'Saving the design', async (s, _budget, config) => {
       const out = await finalizeNode(rt, s, emitter(config));
       const note = finalNote(s as TeamState);
-      if (note && !out.errors?.length) emitter(config)({ type: 'message_delta', text: `\n\n${note}` });
+      const changes = finalChanges(s as TeamState);
+      if (!out.errors?.length) {
+        // The app shows the changes as a card; batch runs (scenarios, reports) read them as text.
+        if (s.mode === 'batch' && note) emitter(config)({ type: 'message_delta', text: `\n\n${note}` });
+        if (changes) emitter(config)(changes);
+      }
       return out;
     }))
     .addNode('claim_check', step('claim_check', 'Checking the words', (s, budget, config) => claimCheckNode(rt, s, { budget, sink: { emit: emitter(config) } })))

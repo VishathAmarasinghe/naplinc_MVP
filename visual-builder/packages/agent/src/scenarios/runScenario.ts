@@ -194,6 +194,12 @@ async function teamScenario(rt: Runtime, sc: Scenario, opts: ScenarioOptions, st
   const line = ({ c, d, b }: (typeof drafts)[number]) =>
     d ? `${c.id} ${b?.status ?? 'none'}: version ${d.used ?? '–'} of ${d.versions.length}, drawn ${d.draws}, ${d.exchanges} conversation(s), draft ${d.submitted ? 'submitted' : `ended (${d.stopped})`}${d.polish ? `, polish ${d.polish.submitted ? 'submitted' : `ended (${d.polish.stopped})`}` : ''}` : `${c.id}: no draft`;
   const result: ScenarioResult = { ...collect([run]), trace, proposals: [], extra: { timings: run.timings }, claims: claims ? [claims] : [] };
+  // The lower part of each finished design (owner, 2026-12-22): its last check report names any empty space left there.
+  const bottoms = await Promise.all(ready.map(async ({ c }) => {
+    const raw = await rt.store.readProjectFile(run.projectId, `concepts/${c.id}/checks.json`).catch(() => null);
+    const fill = raw ? (JSON.parse(raw.toString('utf8')) as CheckReport).items.find((i) => i.check === 'fill') : undefined;
+    return { id: c.id, measured: !!raw, empty: fill ? (fill.measured?.px ?? 0) : 0 };
+  }));
   const checks = (sc.checks ?? []).filter((c) => !NOT_IN_TEAM.has(c.kind));
   const platform = platformFor(rt, s.input.platform).slug;
   // Each draft's brief from its own words; unchanged words keep the run's brief, as the designer saw it.
@@ -205,6 +211,10 @@ async function teamScenario(rt: Runtime, sc: Scenario, opts: ScenarioOptions, st
     { kind: 'drafted', pass: drafts.length === 3 && ready.length === 3, detail: drafts.map(line).join(' | ') || 'no directions' },
     { kind: 'polished', pass: ready.length > 0 && polished.length === ready.length && polished.every((x) => x.d!.polish!.submitted), detail: `${polished.length} of ${ready.length} ready draft(s) polished, ${polished.filter((x) => x.d!.polish!.submitted).length} submitted` },
     { kind: 'saved', pass: !!savedId && savedId === s.chosenConceptId && run.status === 'done', detail: savedId ? `${savedId} saved, run ${run.status}` : `nothing saved, run ${run.status}` },
+    {
+      kind: 'bottomUsed', pass: bottoms.length > 0 && bottoms.every((x) => x.measured && !x.empty),
+      detail: bottoms.map((x) => `${x.id} ${!x.measured ? 'not measured' : x.empty ? `${x.empty}px empty at the bottom` : 'used to the bottom'}`).join(' | ') || 'no designs',
+    },
     { kind: 'costAddsUp', pass: Math.abs(costUsd - paid) < 1e-6, detail: `$${costUsd.toFixed(6)} in the run, $${paid.toFixed(6)} in its trace` },
     ...checks.map((c) => ({ kind: c.kind, ...(PER_DRAFT.has(c.kind) ? evaluatePerDesign(c, result, briefs) : evaluateCriterion(c, result)) })),
   ];

@@ -24,10 +24,13 @@ export class FakeChatModel extends BaseChatModel {
   private nextCallId = 1;
   private usage: { input: number; cachedInput: number; output: number };
   private route: FakeRoute | undefined;
+  private delay: ((messages: BaseMessage[]) => number) | undefined;
 
-  constructor(responses: FakeResponse[], opts: { usage?: { input: number; cachedInput: number; output: number }; route?: FakeRoute } = {}) {
+  /** `delay`: milliseconds to wait before answering a request (e2e: a polish slow enough to stop by hand). */
+  constructor(responses: FakeResponse[], opts: { usage?: { input: number; cachedInput: number; output: number }; route?: FakeRoute; delay?: (messages: BaseMessage[]) => number } = {}) {
     super({});
     this.queue = [...responses];
+    this.delay = opts.delay;
     this.route = opts.route;
     this.usage = opts.usage ?? { input: 100, cachedInput: 0, output: 20 };
   }
@@ -60,6 +63,8 @@ export class FakeChatModel extends BaseChatModel {
   }
 
   async _generate(messages: BaseMessage[]): Promise<ChatResult> {
+    const wait = this.delay?.(messages) ?? 0;
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     const message = this.nextMessage(messages);
     return { generations: [{ text: typeof message.content === 'string' ? message.content : '', message }] };
   }

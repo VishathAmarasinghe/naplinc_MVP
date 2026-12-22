@@ -1,5 +1,5 @@
 import type { BaseMessage } from '@langchain/core/messages';
-import type { CopyText, DrawPageArgs, EditPageArgs, FactsLlm, PlanDirectionsArgs, RunEvent, SaveCopyArgs } from '@vb/schema';
+import type { CopyText, Design, DrawPageArgs, EditPageArgs, FactsLlm, PlanDirectionsArgs, RunEvent, SaveCopyArgs } from '@vb/schema';
 import type { Measurer } from '@vb/measure/node';
 import type { ImageImpl } from '../src/models/image.ts';
 import { FakeToolTurn, type FakeResponse, type FakeRoute } from '../src/models/fake.ts';
@@ -64,7 +64,7 @@ export const tapPage = (over: { headline?: string; line?: string; body?: string 
 <svg data-name="Pipes" viewBox="0 0 952 480" style="position:absolute;left:64px;top:400px;width:952px;height:480px"><circle cx="160" cy="240" r="120" fill="var(--accent)"/><path d="M280 240 L600 120 M280 240 L600 360" stroke="var(--accent)" stroke-width="8" fill="none"/></svg>
 <p data-name="Kitchen" data-role="title" style="position:absolute;left:688px;top:490px;width:328px;font-size:56px;font-weight:700;line-height:1.1;color:var(--ink)">Kitchen</p>
 <p data-name="Garden" data-role="title" style="position:absolute;left:688px;top:730px;width:328px;font-size:56px;font-weight:700;line-height:1.1;color:var(--ink)">Garden</p>
-<p data-name="Proof" data-role="body" style="position:absolute;left:64px;top:950px;width:952px;font-size:72px;line-height:1.35;color:var(--ink-muted)">${over.line ?? 'Closed for a day, it saved 40 litres'}</p>${over.body ?? ''}</div>`;
+<p data-name="Proof" data-role="body" style="position:absolute;left:64px;top:1000px;width:952px;font-size:72px;line-height:1.35;color:var(--ink-muted)">${over.line ?? 'Closed for a day, it saved 40 litres'}</p>${over.body ?? ''}</div>`;
 
 export const REVIEW = 'The tap leads and the two places are easy to find. The proof line is clear at the bottom, and I would change nothing in the order.';
 export const plan = (over?: Parameters<typeof directions>[0]) => turn('plan_directions', directions(over));
@@ -135,13 +135,13 @@ export const both = (...routes: FakeRoute[]): FakeRoute => (m) => { for (const r
 
 export type TeamEnv = TestEnv & { sink: { emit(e: RunEvent): void } };
 export async function teamEnv(queue: FakeResponse[], opts: {
-  route?: FakeRoute; workspace?: string;
+  route?: FakeRoute; workspace?: string; design?: Design;
   /** The queue answers the design agent's directions and draft c1; the other drafts and every polish draw and submit. */
   designer?: 'queue'; measurer?: Measurer; image?: ImageImpl; ownFiles?: boolean;
   /** Scripted turns inside drafts, before the default design agent (see scriptRoute). */
   scripts?: FakeRoute;
 } = {}): Promise<TeamEnv> {
-  const e = await testEnv({ responses: queue, ...(opts.ownFiles ? { ownFiles: true } : { measurer: opts.measurer ?? fakeMeasurer() }), ...(opts.image ? { image: opts.image } : {}), route: both(opts.route ?? claimRoute(), ...(opts.scripts ? [opts.scripts] : []), designerRoute(opts.designer === 'queue')), ...(opts.workspace ? { workspace: opts.workspace } : {}) });
+  const e = await testEnv({ responses: queue, ...(opts.ownFiles ? { ownFiles: true } : { measurer: opts.measurer ?? fakeMeasurer() }), ...(opts.image ? { image: opts.image } : {}), route: both(opts.route ?? claimRoute(), ...(opts.scripts ? [opts.scripts] : []), designerRoute(opts.designer === 'queue')), ...(opts.workspace ? { workspace: opts.workspace } : {}), ...(opts.design ? { design: opts.design } : {}) });
   return { ...e, sink: { emit: (ev) => { e.events.push(ev); } } };
 }
 /** The model calls of the content agent, without the claim check's. */

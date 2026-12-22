@@ -23,6 +23,9 @@ export type CompositionOpts = {
   /** The platform's rules (vb4 P7.3), on generation only: over the word budget is an error; the smallest body text. */
   strictWords?: boolean;
   minBody?: number;
+  /** Stricter fill (the design agent's pages): see SpaceOpts. */
+  fillMaxGap?: number;
+  balancedFill?: boolean;
 };
 
 const nameOf = (n: MeasuredNode) => n.name ?? `${n.kind} ${n.id}`;
@@ -133,21 +136,37 @@ const balanced = (archetype?: string) => archetype !== undefined && (BALANCED_LA
 const lowestOf = (b: ContentBand) => b.nodes.reduce((a, c) => (bottom(c) > bottom(a) ? c : a));
 const topmostOf = (b: ContentBand) => b.nodes.reduce((a, c) => (c.box.y < a.box.y ? c : a));
 
-export type SpaceOpts = { archetype?: string; pageBg?: string | null };
+export type SpaceOpts = {
+  archetype?: string; pageBg?: string | null;
+  /** The most empty space allowed above the footer (default FILL_MAX_GAP). */
+  fillMaxGap?: number;
+  /** Hold a balanced layout to fill too: the space below its content may be at most the space above it, plus the balance share. */
+  balancedFill?: boolean;
+};
 
 /**
- * The last content band ends at y ≥ 1206 − 96. Error on generation, warning on edits. A balanced layout (one focal part)
- * is held to the balance of the space around it instead (checkLargestGap).
+ * The last content band ends at y ≥ 1206 − 96 (or `fillMaxGap`). Error on generation, warning on edits. A balanced layout
+ * (one focal part) is held to the balance of the space around it instead (checkLargestGap), unless `balancedFill`: then
+ * the space below its content may be at most the space above it, plus the balance share, so a centred page stays centred.
  */
 export function checkFill(m: PageMeasurement, mode: CheckMode, opts: SpaceOpts = {}): CheckItem[] {
-  if (balanced(opts.archetype)) return [];
+  const centred = balanced(opts.archetype);
+  if (centred && !opts.balancedFill) return [];
   const bands = contentBands(m, opts.pageBg);
   if (!bands.length) return [];
   const lowest = lowestOf(bands[bands.length - 1]!);
   const empty = USABLE_AREA.bottom - bottom(lowest);
-  if (px(empty) <= FILL_MAX_GAP) return [];
-  return [item(m, lowest, 'fill', mode === 'generation' ? 'error' : 'warning',
-    `Content ends at y ${px(bottom(lowest))}; ${px(empty)}px of the usable area is empty above the footer (at most ${FILL_MAX_GAP}px)`, { px: px(empty) })];
+  const max = opts.fillMaxGap ?? FILL_MAX_GAP;
+  const severity = mode === 'generation' ? 'error' : 'warning';
+  if (centred) {
+    const above = Math.max(0, bands[0]!.top - USABLE_AREA.top);
+    if (px(empty) <= Math.max(max, above * (1 + BIG_STATEMENT_BALANCE))) return [];
+    return [item(m, lowest, 'fill', severity,
+      `Content ends at y ${px(bottom(lowest))}; ${px(empty)}px is empty below it and ${px(above)}px above it: on a centred page the space below may be at most ${BIG_STATEMENT_BALANCE * 100}% more than above`, { px: px(empty) })];
+  }
+  if (px(empty) <= max) return [];
+  return [item(m, lowest, 'fill', severity,
+    `Content ends at y ${px(bottom(lowest))}; ${px(empty)}px of the usable area is empty above the footer (at most ${max}px)`, { px: px(empty) })];
 }
 
 /** The focal band of a balanced page: the one holding the headline, else the largest number or text, else the tallest. */
@@ -340,8 +359,11 @@ const norm = (t: string) => t.replace(/\s+/g, ' ').trim();
 
 type PageText = { id: string; role?: string; text: string; /** A block's texts one by one. */ pieces?: string[] };
 
-/** Every text written on a page, one entry per part (block data strings included), leaving out the footer. */
-export function pageTexts(page: Page): PageText[] {
+/**
+ * Every text written on a page, one entry per part (block data strings included), leaving out decoration and, unless
+ * `footer`, the footer and source lines (code draws those). What a reader can see, for must-include, needs `footer`.
+ */
+export function pageTexts(page: Page, { footer = false }: { footer?: boolean } = {}): PageText[] {
   const out: PageText[] = [];
   const strings = (v: unknown, acc: string[]) => {
     if (typeof v === 'string') acc.push(v);
@@ -350,7 +372,7 @@ export function pageTexts(page: Page): PageText[] {
     return acc;
   };
   const walk = (n: Node) => {
-    if (n.name === FOOTER_NAME || (n.role && FOOTER_ROLES.has(n.role)) || n.role === 'decoration') return;
+    if (n.role === 'decoration' || (!footer && (n.name === FOOTER_NAME || (n.role && FOOTER_ROLES.has(n.role))))) return;
     if ('runs' in n && Array.isArray(n.runs)) {
       const text = norm(n.runs.map((r) => r.text).join(''));
       if (text) out.push({ id: n.id, ...(n.role ? { role: n.role } : {}), text });
@@ -482,7 +504,8 @@ function planIndex(term: string, plan: PagePlan): number {
 export function checkMustInclude(design: Design, terms: string[], plan?: PagePlan): CheckItem[] {
   const first = design.pages[0];
   if (!first || !terms.length) return [];
-  const text = fold(design.pages.flatMap((p) => pageTexts(p).map((t) => t.text)).join(' \n '));
+  // Everything a reader sees counts, the source line and the footer too: a source shown there is on the page.
+  const text = fold(design.pages.flatMap((p) => pageTexts(p, { footer: true }).map((t) => t.text)).join(' \n '));
   const building = plan && design.pages.length < plan.pages.length;
   return terms.filter((t) => fold(t) && !text.includes(fold(t))).flatMap((t) => {
     const at = plan ? planIndex(t, plan) : 0;
@@ -553,7 +576,10 @@ export function checkCoverItems(design: Design, items: string[], mode: CheckMode
 /** The page-level composition checks: overlap, fill, gaps, hollow panels, type ratio, word budget, restating the headline, repeated labels. */
 export function runCompositionChecks(design: Design, pageId: string, m: PageMeasurement, opts: CompositionOpts): CheckItem[] {
   const page = design.pages.find((p) => p.id === pageId);
-  const space = { archetype: opts.archetype, pageBg: page ? pageColor(design, page) : null };
+  const space: SpaceOpts = {
+    archetype: opts.archetype, pageBg: page ? pageColor(design, page) : null,
+    ...(opts.fillMaxGap !== undefined ? { fillMaxGap: opts.fillMaxGap } : {}), ...(opts.balancedFill ? { balancedFill: true } : {}),
+  };
   return [
     ...checkGroupOverlap(m),
     ...checkFill(m, opts.mode, space),

@@ -1,5 +1,5 @@
 import { findNode } from '@vb/ops';
-import type { CheckItem, Design, Node } from '@vb/schema';
+import type { CheckItem, Design, Engine, Node } from '@vb/schema';
 import type { RunBudget } from '../models/budget.ts';
 import { untrusted } from '../prompts/untrusted.ts';
 import { problemLine } from '../review/problems.ts';
@@ -7,7 +7,7 @@ import { outlineDesign } from '../tools/outline.ts';
 import type { EventSink } from '../tools/types.ts';
 
 export type AgentInput = {
-  projectId: string; runId: string; message: string; format: 'single' | 'carousel'; platform?: string;
+  projectId: string; runId: string; message: string; format: 'single' | 'carousel'; platform?: string; engine?: Engine;
   /** Already checked to exist in the design (chat shortcuts handle a stale one). */
   selection: { nodeId: string; itemId?: string } | null;
   /** The last 6 chat messages. */

@@ -383,3 +383,20 @@ test('when the time is up the designer hears it; a first submit with one step le
     expect(s.drafts.c1).toMatchObject({ submitted: true, stopped: 'done', used: 2 });
   } finally { now.mockRestore(); await t.cleanup(); }
 });
+
+test('an approved source line the page leaves out is set in the footer beside the brand, and counts as shown', async () => {
+  const source = text('s1', 'Source: our own tap notes', { kind: 'source', factIds: ['f2'] });
+  const scripts = scriptRoute({ 'draft:c1': [draw({ review: REVIEW }), submit(), submit()] });
+  const t = await teamEnv([saveFacts(), saveCopy({ texts: [...words().texts, source] }), write(LETTER)], { scripts });
+  try {
+    const { runId, status } = await start(t);
+    expect(status).toBe('done');
+    expect(scripts.left()).toEqual({});
+    const s = await stateOf(t, runId);
+    // Nothing blocked the page: the required source line is in the footer, not missing.
+    expect(s.drafts.c1!.versions.map((v) => v.blocked)).toEqual([[]]);
+    const design = await t.rt.store.loadDesign(t.projectId);
+    const footer = (design.pages[0]!.root as Node & { children: Node[] }).children.find((n) => n.name === 'Footer') as Node & { children: (Node & { runs?: { text: string }[] })[] };
+    expect(footer.children.map((n) => [n.role, n.runs?.map((r) => r.text).join('')])).toEqual([['brand', expect.any(String)], ['source', 'Source: our own tap notes']]);
+  } finally { await t.cleanup(); }
+});

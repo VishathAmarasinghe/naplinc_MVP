@@ -38,7 +38,7 @@ test('active run endpoint returns the interrupt payload after restart; resume an
   const envs: TestEnv[] = [first];
   try {
     let app = appOf(first);
-    const res = await app.request('/api/chat', { method: 'POST', headers: json, body: JSON.stringify({ projectId: first.projectId, message: NOTES, selection: null, format: 'single' }) });
+    const res = await app.request('/api/chat', { method: 'POST', headers: json, body: JSON.stringify({ projectId: first.projectId, message: NOTES, selection: null, format: 'single', engine: 'classic' }) });
     const events = parseSse(await res.text());
     expect(events.find((e) => e.type === 'interrupt')).toMatchObject({ kind: 'approve_brief' });
 
@@ -85,7 +85,7 @@ test('active run endpoint returns the interrupt payload after restart; resume an
     const done = parseSse(await (await pick('c2', preview.designHash)).text());
     expect(done.find((e) => e.type === 'ops_applied')).toBeTruthy();
     expect(done.at(-1)).toMatchObject({ type: 'run_status', runId, status: 'done' });
-    expect(await (await app.request(`/api/projects/${first.projectId}/runs/active`)).json()).toEqual({ run: null });
+    expect(await (await app.request(`/api/projects/${first.projectId}/runs/active`)).json()).toEqual({ run: null, stopped: null });
     expect((await third.rt.store.loadDesign(first.projectId)).pages[0]!.root.children!.length).toBeGreaterThan(0);
   } finally { for (const e of envs.reverse()) await e.cleanup().catch(() => {}); }
 });
@@ -94,11 +94,11 @@ test('cancel ends the run: no active run, and a resume is refused', async () => 
   const env = await testEnv({ design: empty, responses: [briefLlm(), factsLlm], measurer: fakeMeasurer(), route });
   try {
     const app = appOf(env);
-    await (await app.request('/api/chat', { method: 'POST', headers: json, body: JSON.stringify({ projectId: env.projectId, message: NOTES, selection: null, format: 'single' }) })).text();
+    await (await app.request('/api/chat', { method: 'POST', headers: json, body: JSON.stringify({ projectId: env.projectId, message: NOTES, selection: null, format: 'single', engine: 'classic' }) })).text();
     const { run } = await (await app.request(`/api/projects/${env.projectId}/runs/active`)).json() as { run: { runId: string } };
     const cancelled = await app.request(`/api/runs/${run.runId}/cancel`, { method: 'POST' });
     expect(await cancelled.json()).toMatchObject({ runId: run.runId, status: 'cancelled' });
-    expect(await (await app.request(`/api/projects/${env.projectId}/runs/active`)).json()).toEqual({ run: null });
+    expect(await (await app.request(`/api/projects/${env.projectId}/runs/active`)).json()).toEqual({ run: null, stopped: null });
     const res = await app.request(`/api/runs/${run.runId}/resume`, { method: 'POST', headers: json, body: JSON.stringify(approve) });
     expect(res.status).toBe(409);
     expect(await res.json()).toMatchObject({ error: 'cancelled' });

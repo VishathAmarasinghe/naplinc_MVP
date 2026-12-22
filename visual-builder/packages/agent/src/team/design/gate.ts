@@ -1,4 +1,4 @@
-import { footerIds, LARGEST_GAP_ERROR_PX, USABLE_AREA, walkNodes, type CheckItem, type CheckReport, type CopySheet, type Design, type Node } from '@vb/schema';
+import { footerIds, footerOf, footerParts, LARGEST_GAP_ERROR_PX, walkNodes, type CheckItem, type CheckReport, type CopySheet, type Design, type Node } from '@vb/schema';
 import { withoutListNumbers } from '../../nodes/claimCheck.ts';
 import { claimTexts, type ClaimText } from '../../nodes/claimTexts.ts';
 import { measuredValue } from '../../review/problems.ts';
@@ -10,12 +10,12 @@ import { approvedTextOf, compareWithPage, shownInFull, textsContaining } from '.
  */
 const BLOCKING = new Set<CheckItem['check']>([
   'overflow', 'overlap', 'groupOverlap', 'lineThrough', 'footerClear', 'margin', 'squashed', 'textSize', 'contrast', 'schema', 'emptyRows',
+  // The lower part of the page left empty (owner, 2026-12-22: it was on most pages while it was only asked about).
+  'fill',
 ]);
+const FILL_HOW = ' Use the height: make the main visual or the words larger, spread the parts over the page, or move the last part down. Never add words or decoration only to fill it.';
 /** Reported in other words: the approved words cover the first two, and the converter's list the third. */
 const SAID_ELSEWHERE = new Set<CheckItem['check']>(['mustInclude', 'coverItems', 'sanitise']);
-
-/** An unused lower part of the page this tall is asked about: a fifth of the usable height. */
-const FILL_ASK_PX = Math.round(0.2 * (USABLE_AREA.bottom - USABLE_AREA.top));
 
 export type Judgement = { blocked: string[]; info: string[]; gap: string | null; added: string[] };
 
@@ -37,10 +37,16 @@ function decorationIds(design: Design): Set<string> {
 /** A block's data is one text for the claim check; here every field of it is a text of its own. */
 const pieces = (t: ClaimText) => (t.block ? t.text.split(' · ') : [t.text]);
 
-/** The texts a reader can see: not those inside a decoration, where nothing is checked. */
+/** The source lines code put in the footer: the reader sees them like any text. */
+const footerSources = (design: Design): string[] => design.pages.flatMap((p) => {
+  const source = footerParts(footerOf(p.root)).source;
+  return source?.runs ? [source.runs.map((r) => r.text).join('').replace(/\s+/g, ' ').trim()] : [];
+});
+
+/** The texts a reader can see: not those inside a decoration, where nothing is checked; the footer's source line too. */
 function readableTexts(design: Design): string[] {
   const decoration = decorationIds(design);
-  return withoutListNumbers(claimTexts(design)).filter((t) => !decoration.has(t.partId)).flatMap(pieces);
+  return [...withoutListNumbers(claimTexts(design)).filter((t) => !decoration.has(t.partId)).flatMap(pieces), ...footerSources(design)];
 }
 
 /** The approved texts the page does not show (yet): required ones not in full, and optional ones left out. */
@@ -65,11 +71,10 @@ const NOT_IN_FULL = 'must be on the page in full';
 export const isWordLine = (l: string): boolean => l.includes(NOT_APPROVED) || l.includes(NOT_IN_FULL);
 
 export function wordProblems(design: Design, copy: CopySheet): { blocked: string[]; added: string[] } {
-  const decoration = decorationIds(design);
-  const texts = withoutListNumbers(claimTexts(design));
-  const all = texts.flatMap(pieces);
-  // Words in a background drawing are not checked for size and contrast, so the reader cannot be expected to read them there.
-  const readable = texts.filter((t) => !decoration.has(t.partId)).flatMap(pieces);
+  const all = withoutListNumbers(claimTexts(design)).flatMap(pieces);
+  // Words in a background drawing are not checked for size and contrast, so the reader cannot be expected to read them
+  // there; the source line code set in the footer is read like any text.
+  const readable = readableTexts(design);
   const { foreign, added } = compareWithPage(copy, all);
   const { missing } = compareWithPage(copy, readable);
   const examples = readable.filter((t) => approvedTextOf(copy, t)?.kind === 'example');
@@ -87,11 +92,10 @@ export function wordProblems(design: Design, copy: CopySheet): { blocked: string
 export function judgePage(design: Design, report: CheckReport, copy: CopySheet): Judgement {
   const words = wordProblems(design, copy);
   const blocks = (i: CheckItem) => i.severity === 'error' && (BLOCKING.has(i.check) || i.check === 'sanitise');
-  // Asked about once on submit: a hole between parts, or the lower part of the page left unused.
-  const gap = report.items.find((i) => i.check === 'largestGap' && (i.measured?.px ?? 0) > LARGEST_GAP_ERROR_PX)
-    ?? report.items.find((i) => i.check === 'fill' && (i.measured?.px ?? 0) > FILL_ASK_PX);
+  // Asked about once on submit: a hole between parts. The lower part of the page left unused blocks (BLOCKING).
+  const gap = report.items.find((i) => i.check === 'largestGap' && (i.measured?.px ?? 0) > LARGEST_GAP_ERROR_PX);
   return {
-    blocked: [...report.items.filter(blocks).map(line), ...words.blocked],
+    blocked: [...report.items.filter(blocks).map((i) => line(i) + (i.check === 'fill' ? FILL_HOW : '')), ...words.blocked],
     info: report.items.filter((i) => !blocks(i) && !SAID_ELSEWHERE.has(i.check)).map(line),
     gap: gap ? line(gap) : null,
     added: words.added,

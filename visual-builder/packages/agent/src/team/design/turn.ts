@@ -57,7 +57,7 @@ export async function directionsTask(ctx: DesignCtx): Promise<string> {
       : 'Plan three directions for this post with plan_directions.',
     `Platform: ${p.platform}. ${p.platformNotes} The approved words win over these numbers.`,
     pictureLine(left),
-    `The three differ in post type (at least two), main visual, background and text design, not only in layout. Three different ideas, not one idea drawn three ways: each has its own main visual. Checked by code: each has its own strategy and its own family, together they use at least two themes, at least two materials and three kinds of background, and at most one is made of type only. Families: ${familiesForPrompt(left)}`,
+    `The three differ in post type (at least two), main visual, background and text design, not only in layout. Three different ideas, not one idea drawn three ways: each has its own main visual. Checked by code: each has its own strategy and its own family, together they use at least two themes, at least two materials and three kinds of background, and at most one is made of type only. Give each direction the theme its idea needs: the strongest is not always the brand's default, and two may share a theme when their backgrounds differ. Families: ${familiesForPrompt(left)}`,
     'Before you call the tool, ask of each: what does the picture explain that the words alone do not?',
   ].join('\n\n');
 }
@@ -84,7 +84,7 @@ export async function draftTask(ctx: DesignCtx, c: Concept): Promise<string> {
 
 /** Why a stage of a draft ended, in words, when it was not submitted. */
 export const STOPPED: Record<Exclude<DraftRecord['stopped'], 'done'>, string> = {
-  steps: 'the designer ran out of steps', time: 'the time was up', cost: 'the run reached its cost cap', error: 'the draft broke off',
+  steps: 'the designer ran out of steps', time: 'the time was up', cost: 'the run reached its cost cap', error: 'the draft broke off', user: 'you stopped it',
 };
 
 /** The designer's task after the pick: a craft pass first, then the biggest weakness (plan A11). */

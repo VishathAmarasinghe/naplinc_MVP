@@ -3,27 +3,39 @@ import { ArrowUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useProject } from '../state/projectStore.ts';
+import type { Engine } from '../api.ts';
 import { BriefReview } from './BriefReview.tsx';
 import { useChat } from './chatStore.ts';
 import { ConceptPicker } from './ConceptPicker.tsx';
+import { CopyReview } from './CopyReview.tsx';
+import { EngineToggle } from './EngineToggle.tsx';
 import { FormatToggle, type Format } from './FormatToggle.tsx';
 import { PlatformToggle, type Platform } from './PlatformToggle.tsx';
 import { useGeneration } from './generationStore.ts';
 import { MessageList } from './MessageList.tsx';
+import { PolishCard } from './PolishCard.tsx';
 import { QuestionCard } from './QuestionCard.tsx';
+import { StoppedRunCard } from './StoppedRunCard.tsx';
 
-/** The generation run's card (its question, the brief review or the concept picker) and a way to stop the run. */
+/**
+ * The generation run's card (its question, the words or the brief review, the picker, the polish) and a way to stop the
+ * run; or, for a run a server stop broke off, a way to continue it.
+ */
 function RunCards() {
-  const { interrupt, ready, designing, showPreview, cancel, runId } = useGeneration();
-  const { running, resume } = useChat();
+  const { interrupt, ready, designing, showPreview, cancel, runId, engine, drafting, polishing, finishPolish, stopped, discardStopped } = useGeneration();
+  const { running, resume, continueRun } = useChat();
   let card = null;
   if (interrupt?.kind === 'question') card = <QuestionCard data={interrupt.data} busy={running} onAnswer={(answer) => void resume({ kind: 'question', answer })} />;
   else if (interrupt?.kind === 'approve_brief') card = <BriefReview data={interrupt.data} busy={running} onContinue={(v) => void resume(v)} />;
+  else if (interrupt?.kind === 'approve_copy') card = <CopyReview key={interrupt.data.copy.version} data={interrupt.data} busy={running} onAnswer={(v) => void resume(v)} />;
+  else if (polishing) card = <PolishCard polishing={polishing} onFinish={() => void finishPolish()} />;
   else if (interrupt?.kind === 'pick_concept' || designing || ready.length) {
     card = (
       <ConceptPicker cards={interrupt?.kind === 'pick_concept' ? interrupt.data.concepts : null} ready={ready} waiting={interrupt?.kind === 'pick_concept'} busy={running}
-        onPreview={(id) => void showPreview(id)} onMore={() => void resume({ kind: 'pick_concept', action: 'more' })} />
+        onPreview={(id) => void showPreview(id)} onMore={() => void resume({ kind: 'pick_concept', action: 'more' })} team={engine === 'team'} drafting={drafting} />
     );
+  } else if (stopped && !runId) {
+    return <StoppedRunCard run={stopped} busy={running} onContinue={() => void continueRun()} onDiscard={() => void discardStopped()} />;
   }
   if (!card) return null;
   return (
@@ -44,16 +56,18 @@ export function Chat() {
   const [draft, setDraft] = useState('');
   const [format, setFormat] = useState<Format>('single');
   const [platform, setPlatform] = useState<Platform>('linkedin');
+  const [engine, setEngine] = useState<Engine>('team');
 
   useEffect(() => { if (projectId) { void load(projectId); void restore(projectId); } }, [projectId, load, restore]);
   // A run designing with no stream open here (this tab was reloaded mid-run): check on it until it waits or ends.
   const designing = useGeneration((s) => s.designing);
+  const polishing = useGeneration((s) => Boolean(s.polishing));
   const refresh = useGeneration((s) => s.refresh);
   useEffect(() => {
-    if (!designing || running) return;
+    if ((!designing && !polishing) || running) return;
     const t = setInterval(() => void refresh(), 3000);
     return () => clearInterval(t);
-  }, [designing, running, refresh]);
+  }, [designing, polishing, running, refresh]);
   useEffect(() => { if (designFormat) setFormat(designFormat); }, [projectId, designFormat]);
 
   const submit = (e?: FormEvent) => {
@@ -61,7 +75,8 @@ export function Chat() {
     const text = draft.trim();
     if (!text || running) return;
     setDraft('');
-    void send(text, format, platform);
+    // A carousel is always made by the classic steps (the two agents make single posts only).
+    void send(text, format, platform, undefined, format === 'single' ? engine : undefined);
   };
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) submit(e);
@@ -81,6 +96,7 @@ export function Chat() {
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs text-muted-foreground">{selection ? `About: ${selection.nodeId}${selection.itemId ? `/${selection.itemId}` : ''}` : 'Nothing selected'}</p>
           <div className="flex items-center gap-2">
+            {format === 'single' && <EngineToggle value={engine} onChange={setEngine} disabled={!projectId || running} />}
             <PlatformToggle value={platform} onChange={setPlatform} disabled={!projectId || running} />
             <FormatToggle value={format} onChange={setFormat} disabled={!projectId || running} />
           </div>

@@ -37,7 +37,7 @@ async function chat(responses: FakeResponse[]) {
   const env = await testEnv({ design: empty, responses, measurer: fakeMeasurer(), route: (m) => (userText(m).includes('## This task: look at your page and make it better') ? { critique: [], verdict: 'keep', pages: [], usedFactIds: [] } : /Design this single post/.test(userText(m)) ? designLlm() : undefined) });
   const send = async (message: string) => {
     const events: RunEvent[] = [];
-    await handleChatMessage(env.rt, { projectId: env.projectId, message, selection: null, format: 'single', runId: `c${Math.random()}` }, { emit: (e) => events.push(e) });
+    await handleChatMessage(env.rt, { projectId: env.projectId, message, selection: null, format: 'single', runId: `c${Math.random()}`, engine: 'classic' }, { emit: (e) => events.push(e) });
     return { events, reply: events.filter((e) => e.type === 'message_delta').map((e) => (e as { text: string }).text).join('') };
   };
   return { env, send };
@@ -53,7 +53,7 @@ test('the empty-design shortcut starts a run: the brief card comes up and the ch
     expect(await activeRun(env.rt.store, env.projectId)).toMatchObject({ status: 'interrupted', interrupt: { kind: 'approve_brief' } });
     // another message while the brief waits is refused with a hint
     const again = await send('make it blue');
-    expect(again.reply).toBe('Approve the brief or pick a concept first, or cancel the run.');
+    expect(again.reply).toBe('Approve the words (or the brief) or pick a design first, or cancel the run.');
     expect(env.fake.calls).toHaveLength(2);
   } finally { await env.cleanup(); }
 });

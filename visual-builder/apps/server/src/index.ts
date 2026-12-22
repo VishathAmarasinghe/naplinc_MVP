@@ -1,7 +1,8 @@
 import { serve } from '@hono/node-server';
 import { access } from 'node:fs/promises';
-import { join } from 'node:path';
-import { bagOfWordsEmbed, checkLangfuse, createRuntime, fakeChatFactoryFromFile, generateTool, recoverRuns, registerAgentTool, restyleTool, startLangfuse, stopLangfuse } from '@vb/agent';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { bagOfWordsEmbed, checkLangfuse, createRuntime, fakeChatFactoryFromFile, generateTool, type FakeRouteModule, recoverRuns, registerAgentTool, restyleTool, startLangfuse, stopLangfuse } from '@vb/agent';
 import { createApp } from './app.ts';
 import { loadEnv } from './env.ts';
 import { ensureWorkspace, readBrand } from './workspace.ts';
@@ -23,13 +24,15 @@ if (fakeModel) console.warn(`[server] using the scripted fake model from ${fakeM
 const langfuse = fakeModel ? { on: false as const, reason: 'scripted fake model' } : startLangfuse();
 console.log(`[server] Langfuse tracing ${langfuse.on ? `on (${langfuse.baseUrl})` : `off (${langfuse.reason})`}`);
 if (langfuse.on) void checkLangfuse().then((problem) => { if (problem) console.warn(`[server] Langfuse: traces will not arrive, ${problem}`); });
+// VB_FAKE_ROUTES=<module> adds scripted answers in code before the JSON file's (e2e: the two agents' drafts).
+const fakeRoutes = fakeModel && process.env.VB_FAKE_ROUTES ? (await import(pathToFileURL(resolve(process.env.VB_FAKE_ROUTES)).href)) as FakeRouteModule : undefined;
 const runtime = await createRuntime({
   workspace: env.workspace,
-  ...(fakeModel ? { chatFactory: await fakeChatFactoryFromFile(fakeModel), embedImpl: bagOfWordsEmbed } : { apiKey: process.env.OPENAI_API_KEY }),
+  ...(fakeModel ? { chatFactory: await fakeChatFactoryFromFile(fakeModel, fakeRoutes), embedImpl: bagOfWordsEmbed } : { apiKey: process.env.OPENAI_API_KEY }),
 });
 // Runs the last server left mid-step become failed; ones waiting on the user come back as interrupted.
 const recovered = await recoverRuns(runtime);
-if (recovered.interrupted || recovered.failed) console.warn(`[server] runs after restart: ${recovered.interrupted} waiting on the user, ${recovered.failed} stopped mid-step (failed)`);
+if (recovered.interrupted || recovered.failed || recovered.stopped) console.warn(`[server] runs after restart: ${recovered.interrupted} waiting on the user, ${recovered.failed} stopped mid-step (failed), ${recovered.stopped} two-agent runs stopped (they can continue)`);
 registerAgentTool(generateTool);
 registerAgentTool(restyleTool);
 const app = createApp({ store: runtime.store, brand, icons: runtime.icons, runtime });

@@ -129,6 +129,26 @@ describe('fill', () => {
     for (const archetype of ['big-statement', 'big-number', 'hero-number', 'type-poster']) expect(checkFill(m, 'generation', { archetype, pageBg: PAGE_BG })).toEqual([]);
     expect(checkFill(m, 'generation', { archetype: 'grid', pageBg: PAGE_BG })).toHaveLength(1);
   });
+
+  test('the design agent\'s pages (owner, 2026-12-22): at most 48px above the footer zone', () => {
+    const strict = { pageBg: PAGE_BG, fillMaxGap: 48 };
+    expect(checkFill(pg([txt('Note', 64, 1094)]), 'generation', strict)).toEqual([]); // ends at 1158: 48px
+    expect(checkFill(pg([txt('Note', 64, 1092)]), 'generation', strict)).toHaveLength(1); // ends at 1156: 50px
+    expect(checkFill(pg([txt('Note', 64, 1076)]), 'generation', strict)).toEqual([expect.objectContaining({ check: 'fill', measured: { px: 66 } })]);
+    expect(checkFill(pg([txt('Note', 64, 1076)]), 'generation', strict)[0]!.message).toBe('Content ends at y 1140; 66px of the usable area is empty above the footer (at most 48px)');
+  });
+
+  test('with balancedFill a centred page stays centred: the space below may be at most a quarter more than above', () => {
+    const opts = { archetype: 'type-poster', pageBg: PAGE_BG, fillMaxGap: 48, balancedFill: true };
+    // Centred: 371 above, 371 below.
+    expect(checkFill(pg([txt('Statement', 435, 400, { role: 'headline' })]), 'generation', opts)).toEqual([]);
+    // Pushed up (T3 c1 in p4-T): 200 above, 642 below.
+    const high = checkFill(pg([txt('Statement', 264, 300, { role: 'headline' })]), 'generation', opts);
+    expect(high).toEqual([expect.objectContaining({ check: 'fill', severity: 'error', measured: { px: 642 } })]);
+    expect(high[0]!.message).toBe('Content ends at y 564; 642px is empty below it and 200px above it: on a centred page the space below may be at most 25% more than above');
+    // Without balancedFill the classic rule stands: the balance check judges it.
+    expect(checkFill(pg([txt('Statement', 264, 300, { role: 'headline' })]), 'generation', { ...opts, balancedFill: false })).toEqual([]);
+  });
 });
 
 describe('largest gap', () => {
@@ -332,6 +352,17 @@ describe('must include', () => {
 
   test('case and spacing do not matter, the characters do', () => {
     expect(checkMustInclude(sample(), ['FIVE  real users'])).toEqual([]);
+  });
+
+  test('a term in a source line or in the footer is on the page: the reader sees it (p4-T: T1 and T2 failed with their source shown)', () => {
+    const d = sample();
+    const root = d.pages[0]!.root as unknown as { children: unknown[] };
+    root.children.push({ id: 'src', tag: 'p', role: 'source', name: 'Source', runs: [{ text: 'Source: Search Engine Roundtable, 16 Dec 2026' }] });
+    root.children.push({ id: 'ft', tag: 'div', role: 'group', name: 'Footer', children: [{ id: 'fs', tag: 'p', role: 'source', name: 'Source', runs: [{ text: 'Sources: Google, OpenAI' }] }] });
+    expect(checkMustInclude(d, ['Search Engine Roundtable', '16 Dec 2026', 'OpenAI'])).toEqual([]);
+    expect(checkMustInclude(d, ['Accertify'])).toHaveLength(1);
+    // Other checks still leave source lines and the footer out: they are code's.
+    expect(designWords(d.pages[0]!)).not.toContain('Roundtable');
   });
 });
 

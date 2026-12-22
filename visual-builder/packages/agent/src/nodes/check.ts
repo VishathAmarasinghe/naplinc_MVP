@@ -24,9 +24,13 @@ export async function pictureShots(rt: Runtime, html: string): Promise<PictureSh
  * (SYSTEM-CHANGES §4: fill, gaps, group overlap, type ratio, word budget), role consistency across every page,
  * repeated carousel pages, must-include terms and the round trip. passed = no errors. `mode` is generation unless an edit re-checks.
  * `pixels` reads every text's contrast from the drawn page instead of estimating it (two-agent plan A11.4): only the
- * design agent's pages, so that the comparison with this system stays fair.
+ * design agent's pages, so that the comparison with this system stays fair. `fill` holds those pages to a stricter fill
+ * (TEAM_FILL_MAX_GAP, centred pages too).
  */
-export async function checkNodeV1(rt: Runtime, b: BranchState, s: GraphState, mode: CheckMode = 'generation', { pixels = false }: { pixels?: boolean } = {}): Promise<CheckReport> {
+export async function checkNodeV1(
+  rt: Runtime, b: BranchState, s: GraphState, mode: CheckMode = 'generation',
+  { pixels = false, fill }: { pixels?: boolean; fill?: { maxGap: number; balanced: boolean } } = {},
+): Promise<CheckReport> {
   const design = b.design!;
   const first = design.pages[0]!.id;
   // Page-wide problems point at the page's root part, so every item has an id the agent and the fix step can target.
@@ -52,6 +56,7 @@ export async function checkNodeV1(rt: Runtime, b: BranchState, s: GraphState, mo
   const opts = {
     mode, archetype: familyOf(b.concept), maxWords: platform.maxWords, strictWords: platform.strictWords, minBody: platform.minBody,
     ...(s.brief?.coreMessage ? { coreMessage: s.brief.coreMessage } : {}),
+    ...(fill ? { fillMaxGap: fill.maxGap, balancedFill: fill.balanced } : {}),
   };
   for (const p of design.pages) {
     const m = measured[p.id]?.m;

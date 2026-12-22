@@ -2,11 +2,12 @@ import { Annotation, END, interrupt, isGraphBubbleUp, START, StateGraph, type La
 import type { z } from 'zod';
 import { AGENT_KEEP_IMAGES, type CostEntry, type RunEvent } from '@vb/schema';
 import type { InterruptValue } from '../graph/interrupts.ts';
-import { stopIfAsked } from '../graph/stop.ts';
+import { stopIfAsked, wrapUpAsked } from '../graph/stop.ts';
 import { BudgetExceededError, type RunBudget } from '../models/budget.ts';
 import type { Runtime } from '../runtime.ts';
 import { observe } from '../trace/langfuse.ts';
 import { lastReceived, loadTalk, type ImageRef, type TalkMessage } from './history.ts';
+import { cut, shortArgs, shortResult, sideOf } from './visible.ts';
 
 /**
  * One agent's turn (docs/two-agent-plan.md B3): a small graph that thinks (one paid call) and acts (one tool) until a tool
@@ -50,8 +51,11 @@ export type AgentTurn<W extends object> = {
   time?: { ms: number; steps: number; text: string };
   /** What it sent, for the trace. */
   sent(work: W): unknown;
+  /** The user may end this turn with "Stop and keep this" (the polish): it then ends before its next AI call. */
+  userCanEnd?: boolean;
 };
-export type TurnStop = 'done' | 'steps' | 'time' | 'cost';
+/** `user`: the user ended it (see userCanEnd). */
+export type TurnStop = 'done' | 'steps' | 'time' | 'cost' | 'user';
 /** `steps`: tool calls of this turn, also those before a pause or a crash. */
 export type TurnResult<W> = { talk: TalkMessage[]; work: W; stopped: TurnStop; costs: CostEntry[]; steps: number };
 
@@ -71,16 +75,25 @@ function loopGraph<W extends object>(t: AgentTurn<W>) {
   type State = typeof LoopState.State;
   const began = Date.now();
   const byName = new Map(t.tools.map((x) => [x.name, x]));
+  const side = sideOf(t.agent);
+  const where = t.branch ? { branch: t.branch } : {};
 
   const think = async (s: State): Promise<Partial<State>> => {
     // Before the call: a stopped run pays for nothing more (see graph/stop.ts).
     stopIfAsked(t.runId);
+    if (t.userCanEnd && wrapUpAsked(t.runId)) return { stopped: 'user' };
     const budget = t.budget.scope();
     try {
       const { message } = await t.rt.models.step(
         { runId: t.runId, projectId: t.projectId, node: t.node, ...(t.branch ? { branch: t.branch } : {}), promptVersion: t.promptVersion, budget },
         { system: t.system, messages: await loadTalk(t.rt.store, t.projectId, s.talk, AGENT_KEEP_IMAGES), tools: t.tools.map(({ name, description, schema }) => ({ name, description, schema })), keepThought: true },
       );
+      // What people follow in the app: the thinking and the choice, before the tool runs.
+      const call = message.toolCalls[0];
+      t.emit({
+        type: 'agent_step', agent: side, ...where, callId: call?.id ?? `none-${s.talk.length}`, thinking: message.thought?.summary ?? '', tool: call?.name ?? null,
+        ...(call ? { args: shortArgs(call.args) } : {}), ...(message.text.trim() ? { text: cut(message.text.trim()) } : {}),
+      });
       return { talk: [{ role: 'assistant', ...message }], costs: budget.entries };
     } catch (err) {
       if (err instanceof BudgetExceededError) return { stopped: 'cost', costs: budget.entries };
@@ -93,6 +106,7 @@ function loopGraph<W extends object>(t: AgentTurn<W>) {
     const tool = byName.get(call.name);
     const refuse = async (problem: string): Promise<ToolAnswer<W>> => {
       await observe(call.name || 'unknown-tool', 'tool', () => ({ input: call.args, output: problem, level: 'WARNING', statusMessage: problem, metadata: { toolCallId: call.id } }), async () => {});
+      t.emit({ type: 'agent_tool_result', agent: side, ...where, callId: call.id, tool: call.name || 'unknown-tool', text: shortResult(problem), ok: false });
       return { text: problem };
     };
     if (!tool) return refuse(`There is no tool "${call.name}". Your tools: ${[...byName.keys()].join(', ')}.`);
@@ -108,12 +122,15 @@ function loopGraph<W extends object>(t: AgentTurn<W>) {
       return await observe(tool.name, 'tool', () => ({ input: args, metadata: { toolCallId: call.id, ...(t.branch ? { concept: t.branch } : {}) } }), async (o) => {
         const answer = await tool.run(args, work, { callId: call.id, budget, resume, left });
         o.update(() => ({ output: answer.text }));
+        t.emit({ type: 'agent_tool_result', agent: side, ...where, callId: call.id, tool: tool.name, text: shortResult(answer.text), ok: true });
         return answer;
       });
     } catch (err) {
       if (isGraphBubbleUp(err) || err instanceof BudgetExceededError) throw err;
       console.error(`[${t.agent}] ${tool.name}`, err);
-      return { text: `${tool.name} failed: ${err instanceof Error ? err.message : String(err)}` };
+      const failed = `${tool.name} failed: ${err instanceof Error ? err.message : String(err)}`;
+      t.emit({ type: 'agent_tool_result', agent: side, ...where, callId: call.id, tool: tool.name, text: shortResult(failed), ok: false });
+      return { text: failed };
     } finally {
       t.emit({ type: 'step_done', node: tool.name, ...(t.branch ? { branch: t.branch } : {}), ms: Date.now() - started });
     }

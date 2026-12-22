@@ -45,9 +45,16 @@ export function fakeScriptFromJson(data: unknown): { queue: FakeResponse[]; rout
   };
 }
 
-/** One FakeChatModel shared by every tier, scripted from a JSON file (VB_FAKE_MODEL, for e2e tests). */
-export async function fakeChatFactoryFromFile(path: string): Promise<() => FakeChatModel> {
+/**
+ * A script in code (VB_FAKE_ROUTES, e2e): a module whose `route` answers before the JSON file, and whose optional
+ * `delay` slows some answers. For flows a list of fixed answers cannot follow, such as the two agents' drafts.
+ */
+export type FakeRouteModule = { route: FakeRoute; delay?: (messages: BaseMessage[]) => number };
+
+/** One FakeChatModel shared by every tier, scripted from a JSON file (VB_FAKE_MODEL, for e2e tests) and an optional route module. */
+export async function fakeChatFactoryFromFile(path: string, extra?: FakeRouteModule): Promise<() => FakeChatModel> {
   const script = fakeScriptFromJson(JSON.parse(await readFile(path, 'utf8')));
-  const model = new FakeChatModel(script.queue, { usage: { input: 1000, cachedInput: 0, output: 100 }, route: script.route });
+  const route: FakeRoute = extra ? (m) => extra.route(m) ?? script.route(m) : script.route;
+  const model = new FakeChatModel(script.queue, { usage: { input: 1000, cachedInput: 0, output: 100 }, route, ...(extra?.delay ? { delay: extra.delay } : {}) });
   return () => model;
 }

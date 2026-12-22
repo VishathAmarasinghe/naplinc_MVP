@@ -1,6 +1,6 @@
 import { createIdGen, ensureFooter, sourceLabel } from '@vb/converter';
 import { cropPng } from '@vb/measure/node';
-import { DesignSchema, TEAM_LIMITS, themeTokens, walkNodes, type CheckReport, type Design, type DesignDraft, type DrawPageArgs, type LostItem, type PageMeasurement } from '@vb/schema';
+import { DesignSchema, TEAM_FILL_MAX_GAP, TEAM_LIMITS, themeTokens, walkNodes, type CheckReport, type CopySheet, type Design, type DesignDraft, type DrawPageArgs, type LostItem, type PageMeasurement } from '@vb/schema';
 import type { BranchState } from '../../graph/types.ts';
 import { designHash } from '../../graph/designHash.ts';
 import { checkNodeV1 } from '../../nodes/check.ts';
@@ -42,12 +42,15 @@ const branchOf = (w: DesignWork, over: Partial<BranchState>): BranchState => ({
   conceptId: w.conceptId!, concept: conceptOf(w), lost: [], reports: [], rounds: 0, status: 'running', roundTrip: [], ...over,
 });
 
+/** The approved source lines, said in the footer beside the brand when the page itself does not show them. */
+export const approvedSourceLine = (copy: CopySheet): string | null => copy.texts.filter((t) => t.kind === 'source').map((t) => t.text).join(' · ') || null;
+
 /** The facts behind the words on the page, and the source line they need in the footer. */
 function withSources(ctx: DesignCtx, drawn: Design): Design {
   const design = markSources(drawn, ctx.s.copy!);
   const { claims, showsSource } = claimsOf(design, ctx.s.copy!);
   const used = [...new Set(claims.flatMap((c) => c.factIds))];
-  const label = showsSource ? null : sourceLabel(ctx.s.sources, used, ctx.s.facts);
+  const label = showsSource ? null : approvedSourceLine(ctx.s.copy!) ?? sourceLabel(ctx.s.sources, used, ctx.s.facts);
   const ids = createIdGen(design.nextId);
   const pages = design.pages.map((p) => ({ ...p, root: ensureFooter(p.root, { brand: ctx.rt.brand, sourceLabel: label, footerNote: p.footerNote ?? null, ids }) }));
   const next: Design = { ...design, pages, claims, nextId: Math.max(design.nextId, ids.peek()) };
@@ -98,7 +101,9 @@ async function saveVersion(ctx: DesignCtx, w: DesignWork, made: {
   const dir = versionDir(conceptId, n);
   const design = withSources(ctx, made.design);
   const pageId = design.pages[0]!.id;
-  const report = await checkNodeV1(rt, branchOf(w, { design, lost: made.lost, roundTrip: made.roundTrip ?? [], ...(made.overLimit ? { overLimit: true } : {}) }), s, 'generation', { pixels: true });
+  const report = await checkNodeV1(rt, branchOf(w, { design, lost: made.lost, roundTrip: made.roundTrip ?? [], ...(made.overLimit ? { overLimit: true } : {}) }), s, 'generation', {
+    pixels: true, fill: { maxGap: TEAM_FILL_MAX_GAP, balanced: true },
+  });
   const j = judgePage(design, report, s.copy!);
   const { html, m } = (await measureDesign(rt, s.projectId, design, [pageId]))[pageId]!;
   const png = await rt.measurer.screenshot(html);

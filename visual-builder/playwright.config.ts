@@ -17,7 +17,7 @@ export default defineConfig({
     // Through the web proxy: answers 502 until the API server (which starts Chromium first) is listening.
     url: `http://127.0.0.1:${ports.web}/api/projects`,
     // The model is scripted (no OpenAI calls): the queue answers chat.spec.ts, routes answer the generation graph (generate.spec.ts).
-    env: { VB_WORKSPACE: workspace, VB_PORT: ports.server, VB_WEB_PORT: ports.web, VB_FAKE_MODEL: 'apps/web/e2e/fixtures/fake-edit.json' },
+    env: { VB_WORKSPACE: workspace, VB_PORT: ports.server, VB_WEB_PORT: ports.web, VB_FAKE_MODEL: 'apps/web/e2e/fixtures/fake-edit.json', VB_FAKE_ROUTES: 'apps/web/e2e/fixtures/fake-team.ts' },
     reuseExistingServer: false,
     timeout: 60_000,
   },

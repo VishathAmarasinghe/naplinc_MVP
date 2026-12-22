@@ -128,3 +128,16 @@
     @apply font-sans;
     }
 }
+/* AI Elements Shimmer (components/ai-elements/shimmer.tsx): the light sweeps from right to left, then starts again. */
+@keyframes vb-shimmer {
+  from { background-position: 100% center; }
+  to { background-position: 0% center; }
+}
+.vb-shimmer {
+  animation-name: vb-shimmer;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vb-shimmer { animation: none; color: var(--color-muted-foreground); background: none; }
+}

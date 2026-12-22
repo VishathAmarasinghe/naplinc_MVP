@@ -10,11 +10,22 @@ test('every scenario file parses with Scenario and AutoCriterion', () => {
   const files = readdirSync(DIR).filter((f) => f.endsWith('.json')).sort();
   const regression = ['S1.json', 'S20.json', 'S21.json', 'S23.json', 'S6.json', 'S8.json', 'S9.json'];
   const realistic = Array.from({ length: 12 }, (_, i) => `R${i + 1}.json`).sort();
-  expect(files).toEqual([...realistic, ...regression].sort());
+  // The owner's published posts (design-samples/T1–T7) as notes, for the two-agent test (phase 4).
+  const published = Array.from({ length: 7 }, (_, i) => `T${i + 1}.json`);
+  expect(files).toEqual([...realistic, ...regression, ...published].sort());
   for (const f of files) {
     const s = ScenarioSchema.parse(JSON.parse(readFileSync(`${DIR}/${f}`, 'utf8')));
     expect(s.id).toBe(f.replace('.json', ''));
     expect(s.checks?.length, f).toBeGreaterThan(0);
+  }
+});
+
+test('the published posts T1–T7: only notes, one single post each, checked for invented numbers, cost and the time of the three designs', () => {
+  for (let i = 1; i <= 7; i++) {
+    const s = ScenarioSchema.parse(JSON.parse(readFileSync(`${DIR}/T${i}.json`, 'utf8')));
+    expect(s.input, s.id).toMatchObject({ kind: 'notes', format: 'single' });
+    const kinds = s.checks!.map((c) => c.kind);
+    for (const k of ['conceptCount', 'itemsPresent', 'claimCheck', 'numbersSubsetOf', 'costMax', 'timeMax']) expect(kinds, `${s.id} ${k}`).toContain(k);
   }
 });
 

@@ -12,6 +12,8 @@ async function toPicker(page: Page, request: APIRequestContext, name: string) {
   await open(page, name);
   const format = page.getByRole('radiogroup', { name: 'Format' });
   await expect(format.getByRole('radio', { name: 'Single' })).toHaveAttribute('aria-checked', 'true');
+  // The two agents are the default for a single post (team.spec.ts); this file follows the classic steps.
+  await page.getByRole('radiogroup', { name: 'Engine' }).getByRole('radio', { name: 'Classic' }).click();
   await page.getByLabel('Message').fill(MESSAGE);
   await page.getByRole('button', { name: 'Send' }).click();
 

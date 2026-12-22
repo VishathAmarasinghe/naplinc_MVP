@@ -15,6 +15,7 @@ export function CanvasPanel() {
   const pageId = useProject((s) => s.currentPageId);
   const preview = useGeneration((s) => s.preview);
   const closePreview = useGeneration((s) => s.closePreview);
+  const engine = useGeneration((s) => s.engine);
   const { running, resume } = useChat();
 
   return (
@@ -26,7 +27,7 @@ export function CanvasPanel() {
             <div className="flex min-w-0 flex-1 flex-col gap-3 p-6 pt-3">
               {preview ? (
                 <>
-                  <ConceptPreviewBanner conceptId={preview.conceptId} busy={running} onBack={closePreview}
+                  <ConceptPreviewBanner conceptId={preview.conceptId} busy={running} onBack={closePreview} team={engine === 'team'}
                     onUse={() => void resume({ kind: 'pick_concept', action: 'pick', conceptId: preview.conceptId, ...(preview.designHash ? { designHash: preview.designHash } : {}) })} />
                   <div className="min-h-0 flex-1">
                     <CanvasView pageId={preview.design.pages[0]!.id} design={preview.design} />

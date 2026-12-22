@@ -1,4 +1,4 @@
-import type { Asset, BrandKit, ClaimReport, Design, OpBatch, OpResult, OpsLogEntry, ProjectMeta, RunEvent } from '@vb/schema';
+import type { Asset, BrandKit, ClaimReport, CopyChange, CopySheet, Design, Engine, Fact, OpBatch, OpResult, OpsLogEntry, ProjectMeta, RunEvent } from '@vb/schema';
 
 export class ApiError extends Error {
   constructor(readonly status: number, readonly body: unknown) {
@@ -52,16 +52,31 @@ export type ApproveBriefData = {
 /** status: ready, ready_after_fix, fallback, needs_fix, failed or running; rounds: fix rounds it took. */
 export type ConceptCard = { id: string; idea: string; strategy: string; /** family · theme · bold move (vb4 P2.1). */ direction?: string; status: string; rounds?: number; thumbnail: string; reason?: string };
 export type PickConceptData = { concepts: ConceptCard[] };
+/**
+ * The words card of the two agents (@vb/agent approveCopyPayload): the words, the facts behind them, what is still wrong
+ * (`open`), what changed since the user's last look, and the content agent's letter to the designer.
+ */
+export type ApproveCopyData = {
+  copy: CopySheet; facts: Fact[]; conflicts: { factIds: string[]; note: string; preferredFactId: string }[]; dropped: { claim: string; reason: string }[];
+  open: string[]; changes: CopyChange[]; message: string | null;
+  sources: { id: string; label: string; publisher: string | null; url: string | null }[];
+};
 export type RunInterrupt =
   | { kind: 'question'; data: QuestionData }
   | { kind: 'approve_brief'; data: ApproveBriefData }
+  | { kind: 'approve_copy'; data: ApproveCopyData }
   | { kind: 'pick_concept'; data: PickConceptData };
-export type RunRecord = { runId: string; projectId: string; status: string; interrupt?: RunInterrupt; mode: string };
+/** `engine` is 'team' for the two agents; `polishing`: the draft the designer polishes after the pick. */
+export type RunRecord = { runId: string; projectId: string; status: string; interrupt?: RunInterrupt; mode: string; engine?: 'team'; polishing?: string; restarts?: number; updatedAt?: string };
+export type CopyEdit = { id: string; text: string };
 export type ResumeValue =
   | { kind: 'question'; answer: string | null }
   | { kind: 'approve_brief'; brief: { audience: string; coreMessage: string }; facts: { id: string; approved: boolean; claim: string }[] }
+  | { kind: 'approve_copy'; action: 'approve'; version: number; edits: CopyEdit[] }
+  | { kind: 'approve_copy'; action: 'change'; version: number; edits: CopyEdit[]; comment: string }
   | { kind: 'pick_concept'; action: 'pick'; conceptId: string; designHash?: string }
   | { kind: 'pick_concept'; action: 'more' };
+export type { Engine };
 export type ConceptPreview = { concept: { id: string; idea: string }; design: Design | null; designHash: string | null; checks: unknown };
 
 const p = (id: string) => `/api/projects/${encodeURIComponent(id)}`;
@@ -93,9 +108,12 @@ export const api = {
   runTrace: (id: string, runId: string) => request<TraceRow[]>('GET', `${run(id, runId)}/trace`),
   runShots: (id: string, runId: string) => request<ShotInfo[]>('GET', `${run(id, runId)}/shots`),
   shotUrl: (id: string, runId: string, name: string) => `${run(id, runId)}/shots/${encodeURIComponent(name)}`,
-  activeRun: (id: string) => request<{ run: RunRecord | null }>('GET', `${p(id)}/runs/active`),
+  /** `stopped`: a two-agent run a server stop broke off; it can continue (POST /api/runs/:id/continue, streamed). */
+  activeRun: (id: string) => request<{ run: RunRecord | null; stopped?: RunRecord | null }>('GET', `${p(id)}/runs/active`),
   conceptPreview: (id: string, conceptId: string) => request<ConceptPreview>('GET', `${p(id)}/concepts/${encodeURIComponent(conceptId)}`),
   cancelRun: (runId: string) => request<RunRecord>('POST', `/api/runs/${encodeURIComponent(runId)}/cancel`),
+  /** "Stop and keep this": the designer stops polishing and the run saves the best version it has. */
+  finishPolish: (runId: string) => request<{ ok: true }>('POST', `/api/runs/${encodeURIComponent(runId)}/finish-polish`),
   /** Checks the words of the saved design against the facts; only texts that changed since the last check are asked about. */
   checkClaims: (id: string) => request<ClaimReport>('POST', `${p(id)}/claims`),
   acceptClaim: (id: string, partId: string, accept: boolean) => request<ClaimReport>('POST', `${p(id)}/claims/accept`, { partId, accept }),

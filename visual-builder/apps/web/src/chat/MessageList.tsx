@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Message, MessageContent } from '@/components/ui/message';
+import { AgentWorkView } from './AgentWorkView.tsx';
 import { ChangeCard } from './ChangeCard.tsx';
 import type { ChatItem } from './chatStore.ts';
 import { StepList } from './StepList.tsx';
@@ -33,10 +34,11 @@ export function MessageList({ items }: { items: ChatItem[] }) {
           <Message key={it.id} align="start">
             <MessageContent>
               <StepList turn={it.turn} />
+              <AgentWorkView work={it.turn.work} running={it.turn.running} />
               {it.turn.changes.map((c, i) => <ChangeCard key={i} change={c} reviews={it.turn.reviews} />)}
               {it.turn.text && <p className="whitespace-pre-wrap">{it.turn.text}</p>}
               {it.turn.error && <p role="alert" className="text-destructive">{it.turn.error}</p>}
-              {it.turn.running && !it.turn.text && !it.turn.steps.length && (
+              {it.turn.running && !it.turn.text && !it.turn.steps.length && !it.turn.work.lanes.length && (
                 <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Loader2 className="size-3.5 animate-spin" aria-hidden /> Thinking</span>
               )}
               {it.turn.costUsd !== null && it.turn.costUsd > 0 && <p className="text-xs text-muted-foreground">{usd(it.turn.costUsd)}</p>}

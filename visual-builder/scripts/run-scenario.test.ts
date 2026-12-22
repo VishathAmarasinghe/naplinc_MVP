@@ -227,7 +227,8 @@ test('--engine team runs from the words to one finished design, and prints the h
     expect(out).toContain('  | [h1] headline: "61% of engineers lose an hour a day" (f1)');
     // The two agents' own criteria, then R5's checks that apply to them.
     for (const kind of ['drafted', 'polished', 'saved', 'claimCheck', 'sourceLabelIncludes']) expect(out).toContain(`  PASS ${kind}:`);
-    expect(out).toContain('14/14 criteria passed');
+    expect(out).toContain('PASS bottomUsed: c1 used to the bottom | c2 used to the bottom | c3 used to the bottom');
+    expect(out).toContain('15/15 criteria passed');
     for (const id of ['c1', 'c2', 'c3']) expect(out).toContain(`  ${id} v1 drawn`);
     expect(out).toContain(`  c1 submitted: ${seen}`);
     expect(out).toContain('  Conversations:\n  c1: no conversation');

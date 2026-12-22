@@ -1,3 +1,4 @@
+import type { Engine } from '@vb/schema';
 import { findNode } from '@vb/ops';
 import type { Design } from '@vb/schema';
 
@@ -8,6 +9,8 @@ export type ChatInput = {
   platform?: string;
   /** Check ids of the problems the user clicked "Fix in chat" on. */
   problems?: string[];
+  /** Which system makes a new design; default: the two agents for a single post, the classic steps for a carousel. */
+  engine?: Engine;
 };
 export type Shortcut = { kind: 'undo' } | { kind: 'stale_selection' } | { kind: 'generate' } | null;
 

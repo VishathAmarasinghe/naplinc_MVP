@@ -87,7 +87,7 @@ test('required words hidden in a background drawing do not count, and a sample n
 });
 
 test('a large empty area is questioned once, then accepted with a reason', async () => {
-  const html = tapPage().replace(/<svg.*<\/svg>\n/, '').replace('top:490px', 'top:990px').replace('top:730px', 'top:1060px').replace('top:950px', 'top:860px').replace('font-size:72px', 'font-size:34px');
+  const html = tapPage().replace(/<svg.*<\/svg>\n/, '').replace('top:490px', 'top:1000px').replace('top:730px', 'top:1130px').replace('top:1000px;width:952px', 'top:860px;width:952px').replace('font-size:72px', 'font-size:34px');
   await designed([plan(), draw({ html }), submit(), submit(`${REVIEW} The space above the proof is deliberate: it is the silence of the closed tap.`)], ({ s, read }) => {
     expect(read(3)).toMatch(/Not yet: one hard look first\.[\s\S]*Also: .*px empty between/);
     expect(s.branches.c1!.status).toBe('ready');
@@ -206,12 +206,15 @@ test('edits may give plain values; a flat background is named; the hard look sho
   });
 });
 
-test('three directions with one kind of background are refused; an unused lower page is asked about once', async () => {
+test('three directions with one kind of background are refused; an unused lower page blocks the submit and says how to use it', async () => {
   const glow = { backgroundKind: 'light' } as const;
-  const low = tapPage().replace(/top:950px;width:952px;font-size:72px/, 'top:700px;width:952px;font-size:34px').replace(/<svg.*<\/svg>\n/, '').replace('top:490px', 'top:420px').replace('top:730px', 'top:560px');
-  await designed([plan([glow, glow, glow]), plan(), draw({ html: low }), submit(), submit()], ({ read }) => {
+  const low = tapPage().replace(/top:1000px;width:952px;font-size:72px/, 'top:700px;width:952px;font-size:34px').replace(/<svg.*<\/svg>\n/, '').replace('top:490px', 'top:420px').replace('top:730px', 'top:560px');
+  await designed([plan([glow, glow, glow]), plan(), draw({ html: low }), submit(), draw({ review: REVIEW }), submit(), submit()], ({ s, read }) => {
     expect(read(1)).toContain('each direction needs another kind of background (now light, light, light)');
-    expect(read(4)).toMatch(/Also: .*px of the usable area is empty above the footer/);
+    expect(read(4)).toMatch(/Refused: version 1 still has these problems\.[\s\S]*px of the usable area is empty above the footer \(at most 48px\) Use the height: make the main visual or the words larger/);
+    expect(read(6)).toContain('Not yet: one hard look first.');
+    expect(s.drafts.c1).toMatchObject({ submitted: true, draws: 2 });
+    expect(s.drafts.c1!.versions.map((v) => v.blocked.length > 0)).toEqual([true, false]);
   }, { real: true });
 });
 

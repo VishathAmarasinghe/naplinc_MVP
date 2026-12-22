@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { activeRun, cancelRun, checkResume, readTrace, resumeRun, type ResumeValue, type RunRegistry, type Runtime } from '@vb/agent';
+import { activeRun, cancelRun, checkResume, continueRun, finishPolish, projectOfRun, readTrace, resumeRun, stoppedRun, type ResumeValue, type RunRegistry, type Runtime } from '@vb/agent';
 import { assertProjectId, PathError, type Storage } from '@vb/store';
 import { streamRun } from './sse.ts';
 
@@ -24,7 +24,9 @@ export function runRoutes(store: Storage): Hono {
     .get('/:id/runs/active', async (c) => {
       const id = c.req.param('id');
       assertProjectId(id);
-      return c.json({ run: await activeRun(store, id) });
+      // `stopped`: a two-agent run a server stop broke off, which the user can continue.
+      const run = await activeRun(store, id);
+      return c.json({ run, stopped: run ? null : await stoppedRun(store, id) });
     })
     .get('/:id/runs/:runId/trace', async (c) => {
       const id = c.req.param('id');
@@ -65,6 +67,7 @@ export function runRoutes(store: Storage): Hono {
     });
 }
 
+const CopyEditBody = z.object({ id: z.string().min(1).max(40), text: z.string().max(400) }).strict();
 const FactEdit = z.object({ id: z.string().min(1), approved: z.boolean(), claim: z.string().min(1).max(300) }).strict();
 const ResumeBody: z.ZodType<ResumeValue> = z.union([
   z.object({ kind: z.literal('question'), answer: z.string().max(2000).nullable() }).strict(),
@@ -75,6 +78,8 @@ const ResumeBody: z.ZodType<ResumeValue> = z.union([
   }).strict(),
   z.object({ kind: z.literal('pick_concept'), action: z.literal('pick'), conceptId: z.string().regex(/^c\d{1,3}$/), designHash: z.string().regex(/^[0-9a-f]{64}$/).optional() }).strict(),
   z.object({ kind: z.literal('pick_concept'), action: z.literal('more') }).strict(),
+  z.object({ kind: z.literal('approve_copy'), action: z.literal('approve'), version: z.number().int().min(1), edits: z.array(CopyEditBody).max(40) }).strict(),
+  z.object({ kind: z.literal('approve_copy'), action: z.literal('change'), version: z.number().int().min(1), edits: z.array(CopyEditBody).max(40), comment: z.string().max(2000) }).strict(),
 ]);
 
 /** POST /runs/:runId/resume answers an interrupt and streams events like /chat; POST /runs/:runId/cancel ends a run. */
@@ -89,6 +94,23 @@ export function runActionRoutes(rt: Runtime, registry: RunRegistry): Hono {
       if (busy) return c.json({ error: 'busy', runId: busy }, 409);
       registry.begin(projectId, runId, 'generate');
       return streamRun(c, rt, projectId, runId, async (sink) => { await resumeRun(rt, runId, value, sink); }, () => registry.end(projectId, runId));
+    })
+    .post('/runs/:runId/continue', async (c) => {
+      // A two-agent run a server stop broke off goes on from its last saved step. Only the user starts this: it spends money.
+      const runId = c.req.param('runId');
+      assertRunId(runId);
+      const projectId = await projectOfRun(rt, runId);
+      // Checked before the stream starts, so a refusal is an answer and not an empty stream.
+      if ((await stoppedRun(rt.store, projectId))?.runId !== runId) return c.json({ error: 'not_stopped', runId }, 409);
+      const busy = registry.active(projectId);
+      if (busy) return c.json({ error: 'busy', runId: busy }, 409);
+      registry.begin(projectId, runId, 'generate');
+      return streamRun(c, rt, projectId, runId, async (sink) => { await continueRun(rt, runId, sink); }, () => registry.end(projectId, runId));
+    })
+    .post('/runs/:runId/finish-polish', async (c) => {
+      const runId = c.req.param('runId');
+      assertRunId(runId);
+      return c.json(await finishPolish(rt, runId));
     })
     .post('/runs/:runId/cancel', async (c) => {
       const runId = c.req.param('runId');
