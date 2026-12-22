@@ -168,7 +168,7 @@ One extra rule: if a gap is larger than 343px (today's `LARGEST_GAP_ERROR_PX`), 
 | Each draft | 10 steps, at most 3 full draws |
 | Polish | 8 steps |
 | Conversations per design | 3 |
-| Time per draft | 4 minutes, then "finish now" |
+| Time per draft | 2 minutes, then "finish now" (4 minutes until phase 4; see Part D, section 5) |
 | Cost per run | $1.00 (unchanged) |
 
 At a limit, code takes the last version with nothing blocked. If there is none, it takes the version with the fewest blocked problems and marks it `needs_fix`, as today. A draft that fails never stops the other two.
@@ -562,7 +562,7 @@ design-post                                  one trace per run
 - The new system is built **beside** the old one, behind a switch (`engine: classic | team`). Nothing is removed until the test is won.
 - Single-page posts only. Carousels stay on the old system until phase 6.
 - Every phase ends with all unit tests and the typecheck passing.
-- No paid run without your yes. Models: luna, or terra where the test says so. Never sol.
+- No paid run without your yes. Models: luna only. Never sol, and never terra (owner, 2026-12-22).
 - No commit unless you ask.
 
 | Phase | Result | Paid runs |
@@ -583,7 +583,7 @@ The web app is changed only in phase 5. If the test fails, no app work is wasted
 1. Fix the `palette` bug: the block fallback fails when the AI returns `palette` as an object instead of a string (`nodes/design.ts`, `normaliseBlockJson`).
 2. Fix the missing cost: a call that fails validation is charged to the budget but not to the run's total (`models/client.ts`, `ModelOutputError`, `graph/branch.ts`). Without this the cost comparison is wrong.
 3. Add `--engine classic|team` and `--models <file>` to `scripts/run-scenario.ts`; record both in `report.json`.
-4. Add `workspace/models.terra-design.json`: `strong` is `gpt-6.1-terra` for the drawing steps; the other `strong` steps move to `cheap` at medium effort, which is luna as today.
+4. Add `workspace/models.terra-design.json`: `strong` is `gpt-6.1-terra` for the drawing steps; the other `strong` steps move to `cheap` at medium effort, which is luna as today. **Not to be used (owner, 2026-12-22): nothing runs on terra.**
 
 **Tests:** the saved failing `palette` answer now converts; a failed call appears in the total; the two switches.
 
@@ -743,7 +743,7 @@ What is left for phase 3: draw all three directions so the light and accent back
 
 **Different from the plan above, on purpose:**
 - The parts the designer points to are attached as their text and role, not as HTML (`attachParts`, at most 3): the content agent judges words, not code.
-- The polish is a craft pass, not a new draft: at most one new drawing (`polishDraws: 1`), 8 steps and 4 minutes.
+- The polish is a craft pass, not a new draft: at most one new drawing (`polishDraws: 1`), 8 steps and 4 minutes (75 seconds since the phase 4 prep).
 - A question during a draft is noted, not asked, because three drafts at once would ask three times. It is asked once after the pick, and the content agent opens the polish with the answer. In batch mode nobody answers, and the designer is told that the question was not asked. If nothing was asked after the pick, the content agent may ask one question during the polish.
 - At most 3 conversations per design, counted over the draft and its polish together.
 - The server has no route to continue a stopped run until phase 5. The web app treats `stopped` as finished.
@@ -762,7 +762,7 @@ Found in round 2, and fixed after it (fake model only, no paid run):
 
 **Still open (needs the owner):** following the post in one Langfuse trace (run `rmxy5ianx-xggt`).
 
-## Phase 5: into the app (only if the test is won)
+## Phase 5: into the app (open: the owner chose the two-agent flow on 2026-12-22)
 
 - `CopyReview.tsx`: the words card, with edit fields, facts behind each text and a "change this" box.
 - A **Continue** button for a run that a server stop interrupted.
@@ -788,23 +788,22 @@ This plan replaces phases P4 (drafts first) and P5 (reviewer) of the vb4 plan fo
 | | System | Model for drawing |
 |---|---|---|
 | **A** | Today's | luna |
-| **B** | Today's | terra |
 | **C** | Two agents | luna |
 | **D** | Today's, with the new art direction text | luna |
 
-B is there because if B wins and C does not, the problem is the model and not the structure.
+**No terra arm (owner, 2026-12-22): nothing runs on terra, also not in a test.** The arm B of the first plan (today's system on terra) is dropped, and so is the letter, so that old reports keep their meaning. When luna falls short, the answer is better prompts, checks and references, not a bigger model.
 
 **D is there because C changes two things at once**, the structure and the prompts. Without D we could not tell which one helped. If D does as well as C, the simpler system is enough. D uses the same art direction skill as the designer, through a switch in `run-scenario.ts` (phase 2). The switch **replaces** today's skill and its "Avoid" list; with both, the prompt would contradict itself.
 
-**Posts:** R2 (idea with a result), R5 (statistic, today's weakest), R7 (news, weak), R12 (framework, today's best, to notice if we make something worse). Three concepts each: **48 pages to score**.
+**Posts:** R2 (idea with a result), R5 (statistic, today's weakest), R7 (news, weak), R12 (framework, today's best, to notice if we make something worse). Three concepts each: **36 pages to score**.
 
-All four are run fresh, because the prompts changed after the last scored batch.
+All three are run fresh, because the prompts changed after the last scored batch.
 
 ## 2. How we score
 
-- One blind sheet with all 48 pages mixed (`scripts/score-sheet.ts` already does this).
+- One blind sheet with all 36 pages mixed (`scripts/score-sheet.ts` already does this).
 - **Please score them yourself.** An AI's opinion followed your scores only weakly (0.35), so it cannot replace yours.
-- **Before the test, you score 6 samples from `design-samples/` once**, on a separate sheet. This shows what a 4 and a 5 mean to you, and whether 4.0 is the right target. It costs nothing.
+- **No calibration sheet (owner, 2026-12-22):** `design-samples/T1` to `T7` are posts that were really published, so they already show what "would post" means; they stay the target look, not something to score.
 - I also report how many pages have a designed background and a main visual, the post type and the word count, as information only.
 - I also report cost, time, how often the agents talked and whether it helped, and I read all messages.
 
@@ -814,10 +813,8 @@ Your scores for single posts vary by about 0.7 points. With 12 pages per system,
 
 | Result | Next step |
 |---|---|
-| C beats A by 0.5 or more, and has at least as many postable pages | Confirm on all 10 single posts (A and C, 60 pages, about $2), then phase 5 |
-| B clearly better, C not | The model is the limit. Try two agents with a terra designer on the same 4 posts before deciding (about $4 to $5, and the $1.00 cap per run must go up for that test, because all three drafts are polished) |
+| C beats A by 0.5 or more, and has at least as many postable pages | Confirm on all 10 single posts (A and C, 60 pages, about $1.50), then phase 5 |
 | D about as good as C | Keep today's system with the new art direction text. No app work for two agents |
-| C and B both better | Same: try them together |
 | Neither better | Stop. Keep today's system, no app work done. Work on the prompts and example designs instead |
 
 **Final goal, unchanged:** average 4.0, and at least 7 of 10 posts with a concept you would post.
@@ -827,19 +824,68 @@ Your scores for single posts vary by about 0.7 points. With 12 pages per system,
 | | Estimate |
 |---|---|
 | A: 4 posts at about $0.03 | $0.13 |
-| B: drawing steps cost 10 times more on terra | $1.10 to $1.50 |
-| C: 4 posts at $0.12 to $0.20 (all three polished) | $0.50 to $0.80 |
+| C: 4 posts at $0.10 to $0.14 (all three polished; measured in phase 3) | $0.40 to $0.56 |
 | D: 4 posts, like A | $0.13 |
-| **Test** | **about $2 to $2.60, stopped at $3** |
+| **Test** | **about $0.70 to $0.85, stopped at $1.20** |
 | Smoke runs in phases 1 to 3 | about $0.50 |
 
-- A is measured. C is calculated from today's token counts and is the least certain number; the smoke runs in phase 3 will correct it before the test.
-- For normal use, where only the picked draft is polished, I expect $0.06 to $0.12 per post on luna, against about $0.035 today. A terra designer would be roughly $0.60 to $1.00, close to the $1.00 cap.
-- Terra's price ($1 in, $0.05 cached, $5 out per million tokens) is confirmed on OpenAI's own page (2026-12-21). That page also lists a price for *writing* to the cache, 25% above the input price, for terra and luna. It does not say whether every request pays it, and our cost counting leaves it out. Compare one run with OpenAI's bill before the test.
+- A is measured. C was measured in phase 3 (S1 $0.096, R5 $0.104 to $0.140).
+- For normal use, where only the picked draft is polished, I expect $0.06 to $0.12 per post on luna, against about $0.035 today.
+- OpenAI's price page lists a price for *writing* to the cache, 25% above the input price. It does not say whether every request pays it, and our cost counting leaves it out. Compare one run with OpenAI's bill before the test.
 
 ## 5. Time per post
 
 Today all three concepts take about 165 seconds. One draw takes about 30 seconds on luna. I expect a draft to take 90 to 150 seconds, and since the drafts run together, about the same as today in total. If it is slower than 200 seconds, I lower the limits before the test.
+
+**Measured in phase 3 (luna), seconds:**
+| Stage | S1 | R5, round 1 | R5, round 2 |
+|---|---|---|---|
+| Words | 24 | 51 | 61 |
+| Three directions | 10 | 11 | 11 |
+| Three drafts (the slowest) | 142 | 259 | 132 |
+| Polish (the slowest) | 49 | 50 | 51 |
+
+The drafts were the slow part: with 4 minutes a draft could take 259 seconds. **Lowered in the phase 4 prep:** a draft has 2 minutes and a polish 75 seconds, each then "finish now" with 2 more steps. So the three concepts after the approval take about 160 seconds at most, as today. A first submit after the time is up is taken without the hard look when fewer than 2 steps are left to act on it.
+
+## 6. The test as the owner set it (2026-12-22)
+
+This replaces the A/C/D comparison above. **No comparison between systems and no blind scores.** The owner's words: get what the published posts are about, run our agents on it, and see how creative the new designs are, not the same as the originals.
+
+- **Scenarios `T1` to `T7`** (`workspace/scenarios/`): the content of each post in `design-samples/`, written as a person's notes. Only the words and facts, nothing about the original's look. The authors' bylines and newsletter plugs are left out, so the pages carry our brand.
+- **The agents never see the originals.** The designer's only references are `workspace/references` (the owner's loopwix posts), so any likeness can only come from the content.
+- **What the owner looks at:** each original beside our three concepts. Is each concept its own idea? Is it creative? Would it be posted? The automatic checks still run: words, numbers, sources, items on the page, cost, and the 200 s time.
+- **Run** (only after the owner's yes; luna only, never terra), from `visual-builder/`: `npx tsx --env-file=.env scripts/run-scenario.ts T1,T3,T4,T2,T6,T5,T7 --live --engine team --label p4-T --max-usd 1.0`. The dense posts go last, so the cap skips those first.
+
+### Result of the run `p4-T` (2026-12-22, luna, $1.09)
+
+All 7 posts ran; 21 designs, 3 per post, all ready. Review page: `workspace/reports/2026-12-22-p4-T/review/index.html` (each original beside our three, with notes kept in the browser).
+
+| Post | Cost | Three designs in | Failed checks |
+|---|---|---|---|
+| T1 | $0.120 | 199 s | page checks; source missing on c1 |
+| T2 | $0.204 | 220 s | page checks; sources not linked; cost; time |
+| T3 | $0.141 | 190 s | page checks |
+| T4 | $0.167 | 163 s | page checks; cost |
+| T5 | $0.133 | 179 s | page checks; claim "has five stages" overstated |
+| T6 | $0.139 | 213 s | page checks; time |
+| T7 | $0.188 | 187 s | page checks |
+
+First look (before the owner's review):
+- **No copies.** Every design is its own idea; none looks like its original. The three per post differ in layout (chart, split, object, photo, timeline, type poster).
+- **The dense posts lose their content.** T5 shows 5 stages, not 20 workflows; T6 drops the code; T7 shows 4 workstreams and role/rules/trigger, not the 12 skills and 6 steps. The content agent's rule "one idea, not a summary" turns an infographic people save into a simple post. The originals of T5 to T7 are dense and were posted, so this rule needs the owner's decision.
+- **The same three backgrounds in every post:** c1 dark, c2 cream, c3 yellow, from the brand palette. Across 21 pages they read as one family.
+- Small: T3 says "ABC is hiring" (the name taken from the email address); T4 highlights the word "often" in all three designs (the claim check's hedge shown as emphasis); T1 c1 labels both bars the same; many pages leave 100 to 240 px empty at the bottom.
+- Time: with the new limits the three designs took 163 to 220 s, median 189 s (phase 3: 132 to 259 s for the drafts alone).
+
+## 7. Prep and how to run it (2026-12-22)
+
+- **Calibration:** not needed (see section 2). `score-sheet.ts --samples <pictures or folder>` can still make a blind sheet of plain pictures.
+- **The test** (only after your yes; luna only), from `visual-builder/`:
+  - A: `npx tsx --env-file=.env scripts/run-scenario.ts R2,R5,R7,R12 --live --label p4-A --max-usd 0.2`
+  - C: the same with `--engine team --label p4-C --max-usd 0.8`
+  - D: the same with `--skill art-direction --label p4-D --max-usd 0.2`
+  - Together at most $1.20, the stop in section 4.
+  - The sheet: `npx tsx scripts/score-sheet.ts workspace/reports/<date>-p4-A workspace/reports/<date>-p4-C workspace/reports/<date>-p4-D`, 36 pages mixed.
 
 ---
 
@@ -847,7 +893,7 @@ Today all three concepts take about 165 seconds. One draw takes about 30 seconds
 
 | Risk | What we do |
 |---|---|
-| Luna does not see its own mistakes | Written review after every look, the measurements as a second pair of eyes, and test B to show whether a stronger model helps |
+| Luna does not see its own mistakes | Written review after every look, the measurements as a second pair of eyes. A stronger model is ruled out (owner, 2026-12-22) |
 | The designer is happy too early | It must answer the checklist, and a big gap is questioned once |
 | Endless discussion | 3 conversations, step, time and cost limits |
 | Better prompts hide whether two agents help | Test D |
@@ -856,7 +902,7 @@ Today all three concepts take about 165 seconds. One draw takes about 30 seconds
 | Lifting the bans brings the "AI look" back (glows and cards everywhere) | Each one has a condition (A12). You compare the first pages at the end of phase 2 |
 | Example words look like real facts | They are labelled, approved by you, and may not contain results or statistics |
 | All posts start to look like the samples | Five types, three themes, and the agents never see other people's files |
-| Luna cannot draw well enough in SVG | You see pages at the end of phase 2; test B shows what terra does |
+| Luna cannot draw well enough in SVG | You saw pages in phases 2 and 3. Terra is ruled out (owner, 2026-12-22), so the answer is better prompts, checks and references |
 | Messages are still too thin | Five-point rule, examples, short messages sent back, and I read them in the test |
 | Words drift away from what you approved | Code compares every text with the approved words |
 | A source tries to give the agents orders | Sources stay marked as data. No message between agents can switch off a code rule |
@@ -878,6 +924,12 @@ Today all three concepts take about 165 seconds. One draw takes about 30 seconds
 - Test D is added.
 - The final goal is clear, good looking, professional posts. The designer must be strong in backgrounds, SVG illustration, pictures, alignment, space and text design (A11).
 - The posts in `design-samples/` show the level the results must reach (A12).
+
+**Decided by the owner on 2026-12-22**
+- **The two-agent system is the way forward.** After the run `p4-T` the owner judged that it works; from here on all new work goes into this flow. This is the phase 4 decision: phase 5 (into the app) is open, and the old steps stay only until carousels move over (phase 6).
+- Never terra, never sol: luna only.
+- No calibration sheet; the test is the published posts T1 to T7 redesigned (Part D, section 6).
+- To fix in this flow, found in `p4-T`: the empty lower part of the page, the same three backgrounds in every post, and dense posts (T2, T5 to T7) that lose their content.
 
 **Still open**
 1. **Phase 2 is built, not yet run on the real model.** Next: you read `prompts/design_agent.md` and `skills/art-direction/SKILL.md`, then the smoke runs of S1 and R5.

@@ -135,9 +135,12 @@ function loopGraph<W extends object>(t: AgentTurn<W>) {
     };
     if (!calls.length) { const { over, hint } = ending(); return { talk: [{ role: 'user', text: t.noTool + hint }], steps, ...over }; }
     const budget = t.budget.scope();
+    // The steps the agent really has: after the time is up, only the late ones. A tool plans with them (a hard look needs two).
+    const late = t.time && Date.now() - began >= t.time.ms ? s.late + 1 : 0;
+    const usable = Math.min(left, late ? t.time!.steps - (late - 1) : Infinity); // counted as in ending(): the steps after this one
     let answer: ToolAnswer<W>;
     try {
-      answer = await useTool(calls[0]!, s.work as W, budget, left);
+      answer = await useTool(calls[0]!, s.work as W, budget, usable);
     } catch (err) {
       if (!(err instanceof BudgetExceededError)) throw err;
       return { talk: calls.map((c) => ({ role: 'tool', toolCallId: c.id, text: 'Stopped: this run reached its cost cap.' })), steps, stopped: 'cost', costs: budget.entries };

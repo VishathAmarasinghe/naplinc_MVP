@@ -28,17 +28,17 @@ export const TEAM_LIMITS = {
   /** Tool calls of the design agent for one draft, and how many of them may draw the whole page. */
   draftSteps: 10,
   fullDraws: 3,
-  /** Time for one draft; after it the agent is told to finish and has this many steps left. */
-  draftMs: 4 * 60_000,
+  /** Time for one draft; after it the agent is told to finish and has this many steps left. Measured in phase 3: a draft took 93 to 259 s with 4 minutes, so 2 keep a post near today's 165 s. */
+  draftMs: 2 * 60_000,
   lateSteps: 2,
   /** A review below this many words says nothing about the picture it looks at. */
   reviewMinWords: 12,
   /** Conversations of the designer with the content agent per design, the draft and its polish together. */
   exchanges: 3,
-  /** Tool calls of the design agent when it polishes the picked draft, how many may draw the page anew, and its time. */
+  /** Tool calls of the design agent when it polishes the picked draft, how many may draw the page anew, and its time (phase 3: 19 to 51 s). */
   polishSteps: 8,
   polishDraws: 1,
-  polishMs: 4 * 60_000,
+  polishMs: 75_000,
   /** Questions to the user after the pick: one the content agent noted during the draft, or one during the polish. */
   questionsAfterPick: 1,
   /** Parts of the page the designer can show the content agent with a message. */

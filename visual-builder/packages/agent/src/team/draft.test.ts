@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { COST_CAP_USD, walkNodes, type Node, type RunEvent } from '@vb/schema';
+import { COST_CAP_USD, TEAM_LIMITS, walkNodes, type Node, type RunEvent } from '@vb/schema';
 import { fakeMeasurer } from '../../test/fakeMeasurer.ts';
 import {
   agentCalls, callsIn, draw, LETTER, REVIEW, said, saveCopy, saveFacts, scriptRoute, submit, TAP_INPUT, tapPage, teamEnv, text, turn, words, write, type TeamEnv,
@@ -358,4 +358,28 @@ test('a number split from its sentence keeps the sentence\'s fact in the claim c
     const withoutRest = { ...design, pages: [{ ...page, root: { ...root, children: root.children.filter((n) => n.name !== 'Proof') } as typeof page.root }] };
     expect(claimsOf(withoutRest, (await stateOf(t, runId)).copy!).claims.find((c) => c.nodeId === named('Litres').id)).toBeUndefined();
   } finally { await t.cleanup(); }
+});
+
+test('when the time is up the designer hears it; a first submit with one step left is taken without the hard look', async () => {
+  const ripple = '<svg data-role="decoration" data-name="Ripple" viewBox="0 0 10 10" style="position:absolute;left:0;top:0;width:10px;height:10px"><circle cx="5" cy="5" r="4" fill="var(--accent)"/></svg>';
+  const scripts = scriptRoute({ 'draft:c1': [draw(), draw({ review: REVIEW, html: tapPage({ body: ripple }) }), submit()] });
+  const t = await teamEnv(WORDS, { scripts });
+  const real = Date.now.bind(Date);
+  let ahead = 0;
+  const now = vi.spyOn(Date, 'now').mockImplementation(() => real() + ahead);
+  try {
+    let n = 0;
+    const step = t.rt.models.step.bind(t.rt.models);
+    // Draft c1's time runs out while it draws its second page (its second AI call).
+    t.rt.models.step = async (ctx, args) => { if (ctx.node === 'design_agent' && ctx.branch === 'c1' && callsIn(t, 'draft', 'c1').length && ++n === 1) ahead = TEAM_LIMITS.draftMs + 1; return step(ctx, args); };
+    const { runId, status } = await start(t);
+    expect(status).toBe('done');
+    expect(scripts.left()).toEqual({});
+    const read = callsIn(t, 'draft', 'c1').map((m) => said(m.slice(-2)));
+    expect(read[2]).toContain('Your time is up: finish now. 2 steps left.');
+    // The submit after it has one step left after it: too few to act on a hard look, so the page is taken.
+    expect(read).toHaveLength(3);
+    const s = await stateOf(t, runId);
+    expect(s.drafts.c1).toMatchObject({ submitted: true, stopped: 'done', used: 2 });
+  } finally { now.mockRestore(); await t.cleanup(); }
 });

@@ -89,6 +89,47 @@ export function buildSheet(reports: { dir: string; report: BatchReport }[], opts
   return { sheetId, createdAt: opts.createdAt, items, key, copies };
 }
 
+/** The picture types a sample may be, as browsers show them. */
+export const SAMPLE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.gif'] as const;
+/** Where a sample's score is kept in the key: the label, and its file name in place of a scenario. */
+export const SAMPLES_LABEL = 'samples';
+
+/**
+ * A calibration sheet from plain pictures (plan D2: the owner's chosen posts, scored before the test): the same page, key
+ * and scores as a run's sheet, so score-report works unchanged. Each sample stands as its own "scenario" under its file
+ * name without the extension (T1, T2…), so the report lists every sample's score.
+ */
+export function buildSampleSheet(files: string[], opts: { seed: number; createdAt: string; dir: string }): Sheet {
+  const sheetId = createHash('sha256').update(`${opts.seed}|${opts.createdAt}|samples|${files.join('|')}`).digest('hex').slice(0, 12);
+  const used = new Set<string>();
+  const idFor = (s: string) => {
+    for (let n = 0; ; n++) {
+      const id = createHash('sha256').update(`${sheetId}|${s}|${n}`).digest('hex').slice(0, 5);
+      if (!used.has(id)) { used.add(id); return id; }
+    }
+  };
+  const key: ScoreKey = { version: 1, sheetId, seed: opts.seed, createdAt: opts.createdAt, reports: [{ label: SAMPLES_LABEL, dir: opts.dir }], items: {} };
+  const items: SheetItem[] = [];
+  const copies: Sheet['copies'] = [];
+  for (const file of files) {
+    const name = file.split(/[\\/]/).at(-1)!;
+    const dot = name.lastIndexOf('.');
+    const stem = dot > 0 ? name.slice(0, dot) : name;
+    const id = idFor(name);
+    // The extension stays: a GIF or a WebP is shown as what it is.
+    const to = `sheet-renders/${id}-p1${dot > 0 ? name.slice(dot).toLowerCase() : ''}`;
+    copies.push({ from: file, to });
+    items.push({ id, platform: 'sample', format: 'single post', input: '', pages: [to] });
+    key.items[id] = { label: SAMPLES_LABEL, key: name, scenarioId: stem, runId: 'sample', projectId: '', conceptId: stem };
+  }
+  const rand = rng(opts.seed);
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [items[i], items[j]] = [items[j]!, items[i]!];
+  }
+  return { sheetId, createdAt: opts.createdAt, items, key, copies };
+}
+
 /** JSON safe inside a <script> element. */
 const scriptJson = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
@@ -162,7 +203,7 @@ main{max-width:1640px;margin:0 auto;padding:16px 24px 80px;display:flex;flex-dir
 .card.complete{border-left:4px solid var(--ok)}
 body.only-unscored .card.complete{display:none}
 .pages{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
-.pages img{height:520px;aspect-ratio:1080/1350;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;flex:none;background:#eee}
+.pages img{height:520px;aspect-ratio:1080/1350;object-fit:contain;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;flex:none;background:#eee}
 .form{display:flex;flex-direction:column;gap:12px}
 .meta{display:flex;align-items:center;gap:8px;color:var(--muted)}
 .num{font-weight:700;color:var(--ink)}
@@ -255,7 +296,7 @@ const SHEET_JS = `
     var note = el('textarea', { 'data-n': '1', placeholder: 'Note (optional): what would you change?', 'aria-label': 'Note' });
     var form = el('div', { class: 'form' }, [
       el('div', { class: 'meta' }, [el('span', { class: 'num', text: '#' + n }), el('span', { class: 'chip', text: item.platform + ' · ' + item.format }), el('span', { class: 'done', text: 'Scored' })]),
-      el('details', {}, [el('summary', { text: 'Input' }), el('p', { class: 'input', text: item.input })]),
+      item.input ? el('details', {}, [el('summary', { text: 'Input' }), el('p', { class: 'input', text: item.input })]) : null,
       el('div', {}, [el('div', { class: 'field-label', text: 'Quality' }), quality, el('div', { class: 'qlabel' })]),
       el('div', {}, [el('div', { class: 'field-label', text: 'Would post as is' }), post]),
       el('div', {}, [el('div', { class: 'field-label', text: 'Composition family' }), family, el('div', { class: 'family-note' })]),

@@ -54,4 +54,4 @@ export type { TeamState } from './team/state.ts';
 export { compareWithPage, type CopyEdit, type PageWords } from './team/copy.ts';
 export { batchStats, failedEntry, formatBatchReport, percentile, scenarioEntry, type BatchReport, type ClaimCounts, type ConceptEntry, type ScenarioEntry } from './scenarios/report.ts';
 export type { CriterionResult } from './scenarios/runScenario.ts';
-export { buildSheet, formatScoreReport, scoreSummary, sheetHtml, QUALITY_LABELS, ScoreKeySchema, ScoresFileSchema, TARGETS, type LabelScores, type ScoreKey, type ScoresFile, type Sheet, type SheetItem } from './scenarios/scoring.ts';
+export { buildSampleSheet, buildSheet, formatScoreReport, SAMPLE_EXTENSIONS, SAMPLES_LABEL, scoreSummary, sheetHtml, QUALITY_LABELS, ScoreKeySchema, ScoresFileSchema, TARGETS, type LabelScores, type ScoreKey, type ScoresFile, type Sheet, type SheetItem } from './scenarios/scoring.ts';

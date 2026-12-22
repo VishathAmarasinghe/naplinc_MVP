@@ -130,3 +130,44 @@ test('the page: buttons and keys score the selected card, scores autosave and co
   expect(back.scores[id]).toEqual({ quality: 4, postable: true, family: 'split', note: '' });
   expect(again.document.getElementById('progress')!.textContent).toBe('1 of 6 scored · 1 need a family or answer');
 });
+
+test('--samples: plain pictures make a blind calibration sheet; the score report lists every sample by its name', async () => {
+  const { writeFile, mkdir } = await import('node:fs/promises');
+  const { scoreReportCli } = await import('./score-report.ts');
+  const root = await temp();
+  const pics = join(root, 'design-samples');
+  await mkdir(pics);
+  for (const f of ['T1.jpeg', 'T2.webp', 'T10.gif', 'notes.pdf']) await writeFile(join(pics, f), `bytes of ${f}`);
+  const out = join(root, 'sheet');
+  const lines: string[] = [];
+  // A folder gives its pictures (not the PDF); a file can be named too.
+  expect(await scoreSheetCli(['--samples', pics, '--out', out, '--seed', '3'], { print: (l) => lines.push(l), now: NOW })).toBe(0);
+  expect(lines[0]).toBe(`Sheet: ${join(out, 'sheet.html')} (3 samples, seed 3)`);
+  const html = await readFile(join(out, 'sheet.html'), 'utf8');
+  const data = dataOf(html);
+  const key = JSON.parse(await readFile(join(out, 'key.json'), 'utf8'));
+  // Blind: the file names stay in the key; a picture keeps its type.
+  for (const leak of ['T1', 'T2', 'T10', 'design-samples']) expect(html, leak).not.toContain(leak);
+  expect(data.items.map((i: { pages: string[] }) => i.pages[0]!.split('.').at(-1)).sort()).toEqual(['gif', 'jpeg', 'webp']);
+  expect(Object.values(key.items).map((k) => (k as { scenarioId: string }).scenarioId).sort()).toEqual(['T1', 'T10', 'T2']);
+  for (const i of data.items as { id: string; pages: string[] }[]) {
+    expect(await readFile(join(out, i.pages[0]!), 'utf8')).toBe(`bytes of ${key.items[i.id].key}`);
+  }
+  // The sample's card has no empty input box, and odd-sized pictures keep their shape.
+  const page = new JSDOM(html, { runScripts: 'dangerously' });
+  expect(page.window.document.querySelectorAll('.card')).toHaveLength(3);
+  expect(page.window.document.querySelector('.card details')).toBeNull();
+  expect(html).toContain('object-fit:contain');
+
+  const scores = Object.fromEntries(Object.entries(key.items).map(([id, k]) => [id, { quality: (k as { scenarioId: string }).scenarioId === 'T2' ? 5 : 4, postable: true, family: null, note: '' }]));
+  await writeFile(join(out, 'scores.json'), JSON.stringify({ version: 1, sheetId: key.sheetId, savedAt: 'now', scores }));
+  const report: string[] = [];
+  expect(await scoreReportCli([out], { print: (l) => report.push(l) })).toBe(0);
+  const md = report.join('\n');
+  expect(md).toContain('| Average quality (1–5) | 4.33 ✓ | ≥ 4.0 |');
+  for (const row of ['| T1 | 4.0 · 1/1 · – |', '| T2 | 5.0 · 1/1 · – |', '| T10 | 4.0 · 1/1 · – |']) expect(md).toContain(row);
+  expect(md).not.toContain('Note: no report.json');
+
+  expect(await scoreSheetCli(['--samples', join(pics, 'notes.pdf'), '--out', out], { print: () => {}, now: NOW })).toBe(2);
+  expect(await scoreSheetCli(['--samples', join(pics, 'T1.jpeg'), join(pics, 'T1.jpeg'), '--out', out], { print: () => {}, now: NOW })).toBe(2);
+});

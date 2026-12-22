@@ -7,7 +7,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { formatScoreReport, ScoreKeySchema, ScoresFileSchema, scoreSummary, type BatchReport } from '@vb/agent';
+import { formatScoreReport, SAMPLES_LABEL, ScoreKeySchema, ScoresFileSchema, scoreSummary, type BatchReport } from '@vb/agent';
 
 const USAGE = 'Usage: npx tsx scripts/score-report.ts <sheetDir> [--scores <scores.json>]';
 
@@ -33,7 +33,7 @@ export async function scoreReportCli(argv: string[], opts: { print?: (line: stri
   for (const r of key.data.reports) {
     const report = await json(join(r.dir, 'report.json')) as BatchReport | null;
     if (report?.version === 1) reports[r.label] = report;
-    else print(`Note: no report.json in ${r.dir}; ${r.label} has no times or costs.`);
+    else if (r.label !== SAMPLES_LABEL) print(`Note: no report.json in ${r.dir}; ${r.label} has no times or costs.`);
   }
   const rows = scoreSummary(key.data, scores.data, reports);
   const md = formatScoreReport(rows);

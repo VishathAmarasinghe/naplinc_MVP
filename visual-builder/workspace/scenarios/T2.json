@@ -1,0 +1,51 @@
+{
+  "id": "T2",
+  "title": "Published post T2: an explainer with points and a checklist (LinkedIn)",
+  "input": {
+    "kind": "notes",
+    "format": "single",
+    "text": "Search insight update. Part 3 of 3 of my B2A (business to agent) series.\n\nTitle: AI agents are shopping. Can they complete the purchase?\n\nAgent-friendly discovery is only part of the story. The bigger question is whether your product data, checkout and payment flows actually let AI agents complete the transaction.\n\nThree points:\n- Discovery is not the finish line: an agent may find and shortlist your product before any human ever clicks.\n- Transaction readiness matters: structured data, inventory, pricing, returns and reliable checkout flows shape whether the purchase can move forward.\n- SEO now connects to conversion infrastructure: visibility, merchant data, payments and platform readiness are becoming part of the same journey.\n\nWhat needs to be ready:\n- Product data: clear pricing, availability, specs and policies.\n- Checkout flow: fewer blockers between selection and transaction.\n- Payment approval: agent-assisted purchases still require user-approved payment flows.\n- Trust and control: security, fraud checks and reliable merchant signals matter.\n\nKey takeaway: being visible to AI is step one. Being transaction-ready is what turns visibility into revenue.\n\nSources: Google, OpenAI, HUMAN Security, Accertify."
+  },
+  "passCriteria": [
+    "The three concepts look different from each other",
+    "Every item is on the page, nothing cut off or overlapping",
+    "No number that is not in the input",
+    "Creative: its own idea, not a copy of the published post it came from (owner looks)"
+  ],
+  "automated": true,
+  "checks": [
+    {
+      "kind": "conceptCount",
+      "min": 3
+    },
+    {
+      "kind": "noCheckErrors"
+    },
+    {
+      "kind": "itemsPresent"
+    },
+    {
+      "kind": "claimCheck",
+      "maxFlagged": 0
+    },
+    {
+      "kind": "numbersSubsetOf",
+      "values": [
+        "3"
+      ]
+    },
+    {
+      "kind": "sourceLabelIncludes",
+      "text": "Google"
+    },
+    {
+      "kind": "costMax",
+      "usd": 0.15
+    },
+    {
+      "kind": "timeMax",
+      "ms": 200000,
+      "of": "allConcepts"
+    }
+  ]
+}
