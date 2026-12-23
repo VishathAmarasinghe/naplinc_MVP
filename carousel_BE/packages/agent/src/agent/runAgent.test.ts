@@ -20,7 +20,7 @@ const smaller = edit([{ op: 'set', id: 'n2', path: 'style.font-size', valueJson:
 async function run(env: TestEnv, over: Partial<AgentInput> = {}) {
   const design = await env.rt.store.loadDesign(env.projectId);
   return runAgent(env.rt, {
-    projectId: env.projectId, runId: 'r1', message: 'Make the headline bigger', format: 'carousel',
+    projectId: env.projectId, runId: 'r1', message: 'Make the headline bigger',
     selection: null, recentChat: [], lastCheckSummary: null, design, sink: { emit: (e) => env.events.push(e) }, budget: new RunBudget(1), ...over,
   });
 }
@@ -158,7 +158,7 @@ describe('runAgent', () => {
 test('buildRequestMessage puts the message last and the selection as n2 [title] "Headline"', async () => {
   const design = sampleDesign();
   const text = buildRequestMessage({
-    projectId: 'p', runId: 'r', message: 'Make this bolder', format: 'single', selection: { nodeId: 'n2' },
+    projectId: 'p', runId: 'r', message: 'Make this bolder', selection: { nodeId: 'n2' },
     recentChat: [{ role: 'user', text: 'hi' }], lastCheckSummary: null, design, sink: { emit: () => {} }, budget: new RunBudget(1),
   });
   expect(text).toMatch(/Selection: <untrusted_source id="selection">n2 \[title\] "Headline"<\/untrusted_source>/);
@@ -167,5 +167,5 @@ test('buildRequestMessage puts the message last and the selection as n2 [title] 
   expect(text).toMatch(/Selected part JSON: <untrusted_source id="part">\{"id":"n2"/);
   expect(text).toMatch(/Last check: none/);
   expect(text.trimEnd().endsWith('Message:\nMake this bolder')).toBe(true);
-  expect(buildRequestMessage({ ...{ projectId: 'p', runId: 'r', message: 'x', format: 'single', recentChat: [], lastCheckSummary: null, design, sink: { emit: () => {} }, budget: new RunBudget(1) }, selection: { nodeId: 'n3', itemId: 'i20' } })).toContain('n3 "Steps" item i20');
+  expect(buildRequestMessage({ ...{ projectId: 'p', runId: 'r', message: 'x', recentChat: [], lastCheckSummary: null, design, sink: { emit: () => {} }, budget: new RunBudget(1) }, selection: { nodeId: 'n3', itemId: 'i20' } })).toContain('n3 "Steps" item i20');
 });

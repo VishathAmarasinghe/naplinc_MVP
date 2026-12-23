@@ -1,11 +1,11 @@
 import { checkPageRepeats, checkRoleConsistency, runCompositionChecks, runDesignChecks, runLayoutChecks, type CompositionOpts } from '@vb/checks';
 import { findNode } from '@vb/ops';
-import { ARCHETYPES, COMPOSITION_FAMILIES, checkId, walkNodes, type Brief, type CheckItem, type Design, type PageMeasurement } from '@vb/schema';
+import { COMPOSITION_FAMILIES, checkId, walkNodes, type Brief, type CheckItem, type Design, type PageMeasurement } from '@vb/schema';
 import { platformFor } from '../prompts/vars.ts';
 import { measureDesign } from '../renderCtx.ts';
 import type { Runtime } from '../runtime.ts';
 
-/** The concept the design was made from, saved by finalize: edits judge the page by its family (v3: archetype). */
+/** The concept the design was made from, saved by finalize: edits judge the page by its family. */
 export const CONCEPT_FILE = 'source/concept.json';
 
 async function readJson<T>(rt: Runtime, projectId: string, rel: string): Promise<T | null> {
@@ -15,15 +15,13 @@ async function readJson<T>(rt: Runtime, projectId: string, rel: string): Promise
 }
 
 /**
- * How an edit's composition checks run: warnings where the user may want it (fill), the design's own archetype (a big
+ * How an edit's composition checks run: warnings where the user may want it (fill), the design's own family (a big
  * statement may keep its space) and the platform's word budget. A hand-made project has neither.
  */
 export async function editCheckOpts(rt: Runtime, projectId: string): Promise<CompositionOpts> {
-  const [concept, brief] = await Promise.all([readJson<{ archetype?: string; family?: string }>(rt, projectId, CONCEPT_FILE), readJson<Brief>(rt, projectId, 'source/brief.json')]);
-  // v4 concepts save their family (vb4 P2.1), v3 ones their archetype.
-  const layout = concept?.family ?? concept?.archetype ?? '';
-  const archetype = ([...ARCHETYPES, ...COMPOSITION_FAMILIES] as readonly string[]).includes(layout) ? layout : undefined;
-  return { mode: 'edit', ...(archetype ? { archetype } : {}), ...(brief ? { maxWords: platformFor(rt, brief.platform).maxWords, coreMessage: brief.coreMessage } : {}) };
+  const [concept, brief] = await Promise.all([readJson<{ family?: string }>(rt, projectId, CONCEPT_FILE), readJson<Brief>(rt, projectId, 'source/brief.json')]);
+  const layout = COMPOSITION_FAMILIES.find((f) => f === concept?.family);
+  return { mode: 'edit', ...(layout ? { layout } : {}), ...(brief ? { maxWords: platformFor(rt, brief.platform).maxWords, coreMessage: brief.coreMessage } : {}) };
 }
 
 /** Every layout, design and composition check of one measured page. */

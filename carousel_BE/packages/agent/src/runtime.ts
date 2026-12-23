@@ -6,6 +6,7 @@ import { createMeasurer, type Measurer } from '@vb/measure/node';
 import { DEFAULT_PLATFORMS, loadBrand, ModelsConfigSchema, PlatformsSchema, type BrandKit, type ModelsConfig, type Platforms } from '@vb/schema';
 import { FileStore, type Storage } from '@vb/store';
 import type { ImageImpl } from './models/image.ts';
+import type { SearchImpl } from './models/search.ts';
 import { createModelClient, type ChatFactory, type ModelClient } from './models/client.ts';
 import { createPromptLoader, type PromptLoader } from './prompts/loader.ts';
 import { createSkillLoader, type SkillLoader } from './skills/loader.ts';
@@ -24,11 +25,13 @@ export type Runtime = {
   icons: IconIndex;
   measurer: Measurer;
   models: ModelClient;
-  /** workspace/models.json as parsed (per-node settings such as designExamples). */
+  /** workspace/models.json as parsed. */
   modelsConfig: ModelsConfig;
   prompts: PromptLoader;
   skills: SkillLoader;
   workspace: string;
+  /** See RuntimeOptions. */
+  designStage: boolean;
 };
 
 export type RuntimeOptions = {
@@ -40,14 +43,19 @@ export type RuntimeOptions = {
   chatFactory?: ChatFactory;
   promptsDir?: string;
   skillsDir?: string;
-  /** Another skill's text in place of a skill, by name (test D of the two-agent plan). */
-  skillInstead?: Record<string, string>;
   /** Reuse a running measurer (tests); otherwise one is launched. */
   measurer?: Measurer;
   /** Tests and fake runs replace OpenAI embeddings. */
   embedImpl?: (texts: string[]) => Promise<number[][]>;
   /** Tests make pictures without OpenAI. */
   imageImpl?: ImageImpl;
+  /** Tests search the web without OpenAI. */
+  searchImpl?: SearchImpl;
+  /**
+   * Goes on from the approved storyline to directions, drafts, the pick and the polish, for one slide. Off until phase 2 of
+   * docs/carousel-plan.md draws whole carousels.
+   */
+  designStage?: boolean;
 };
 
 /** Everything the agent needs, created once by the server. */
@@ -62,9 +70,9 @@ export async function createRuntime(opts: RuntimeOptions): Promise<Runtime> {
   const modelsBuf = opts.modelsFile ? await readFile(opts.modelsFile) : await store.readWorkspaceFile('models.json');
   if (!modelsBuf) throw new Error(`Missing models.json in ${opts.workspace}`);
   const config = ModelsConfigSchema.parse(JSON.parse(modelsBuf.toString('utf8')));
-  const models = createModelClient({ config, trace: fileTraceSink(store), apiKey: opts.apiKey, chatFactory: opts.chatFactory, embedImpl: opts.embedImpl, imageImpl: opts.imageImpl });
+  const models = createModelClient({ config, trace: fileTraceSink(store), apiKey: opts.apiKey, chatFactory: opts.chatFactory, embedImpl: opts.embedImpl, imageImpl: opts.imageImpl, searchImpl: opts.searchImpl });
   const prompts = createPromptLoader(opts.promptsDir ?? DEFAULT_PROMPTS_DIR);
-  const skills = createSkillLoader(opts.skillsDir ?? DEFAULT_SKILLS_DIR, opts.skillInstead);
+  const skills = createSkillLoader(opts.skillsDir ?? DEFAULT_SKILLS_DIR);
   const measurer = opts.measurer ?? (await createMeasurer({ filesRoot: opts.workspace }));
-  return { store, brand, platforms, icons, measurer, models, modelsConfig: config, prompts, skills, workspace: opts.workspace };
+  return { store, brand, platforms, icons, measurer, models, modelsConfig: config, prompts, skills, workspace: opts.workspace, designStage: opts.designStage ?? false };
 }

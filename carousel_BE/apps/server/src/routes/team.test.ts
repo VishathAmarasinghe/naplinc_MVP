@@ -3,7 +3,7 @@ import brandJson from '../../../../workspace/brand.json' with { type: 'json' };
 import { generateTool, readRunRecord, registerAgentTool, unregisterAgentTool } from '@vb/agent';
 import { loadBrand, type RunEvent } from '@vb/schema';
 import { sampleDesign } from '../../../../packages/agent/test/helpers.ts';
-import { LETTER, saveCopy, saveFacts, TAP_NOTES, teamEnv, write, type TeamEnv } from '../../../../packages/agent/test/team.ts';
+import { LETTER, saveStory, saveFacts, TAP_NOTES, teamEnv, write, type TeamEnv } from '../../../../packages/agent/test/team.ts';
 import { createApp } from '../app.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
@@ -20,15 +20,15 @@ const appOf = (env: TeamEnv) => createApp({ store: env.rt.store, brand: loadBran
 type Active = { run: { runId: string; status: string; engine?: string; interrupt?: { kind: string; data: { copy: { version: number; headline: { id: string } } } } } | null; stopped: { runId: string } | null };
 
 test('a chat message starts the two agents; the words card takes edits; a stopped run continues; finish-polish refuses a run that is not polishing', async () => {
-  const env = await teamEnv([saveFacts(), saveCopy(), write(LETTER), saveCopy({ headline: { id: 'h1', text: 'One tap, three places', kind: 'headline', required: true, factIds: [], note: '' } }), write(LETTER)], { design: empty });
+  const env = await teamEnv([saveFacts(), saveStory(), write(LETTER), saveStory({ slide: { title: { id: 'h1', text: 'One tap, three places', factIds: ['f1'], note: '' } } }), write(LETTER)], { design: empty });
   try {
     const app = appOf(env);
-    const events = parseSse(await (await app.request('/api/chat', { method: 'POST', headers: json, body: JSON.stringify({ projectId: env.projectId, message: TAP_NOTES, selection: null, format: 'single' }) })).text());
+    const events = parseSse(await (await app.request('/api/chat', { method: 'POST', headers: json, body: JSON.stringify({ projectId: env.projectId, message: TAP_NOTES, selection: null, format: 'carousel' }) })).text());
     expect(events.find((e) => e.type === 'interrupt')).toMatchObject({ kind: 'approve_copy' });
-    expect(events.filter((e) => e.type === 'agent_step').map((e) => (e as { tool: string }).tool)).toEqual(['save_facts', 'save_copy', 'message_designer']);
+    expect(events.filter((e) => e.type === 'agent_step').map((e) => (e as { tool: string }).tool)).toEqual(['save_facts', 'save_storyline', 'message_designer']);
 
     const active = await (await app.request(`/api/projects/${env.projectId}/runs/active`)).json() as Active;
-    expect(active.run).toMatchObject({ status: 'interrupted', engine: 'team', interrupt: { kind: 'approve_copy', data: { copy: { version: 1 } } } });
+    expect(active.run).toMatchObject({ status: 'interrupted', interrupt: { kind: 'approve_copy', data: { copy: { version: 1 } } } });
     const runId = active.run!.runId;
 
     // Not polishing, and not stopped: both are refused with a reason.

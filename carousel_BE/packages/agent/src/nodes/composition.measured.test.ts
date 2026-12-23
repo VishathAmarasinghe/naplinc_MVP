@@ -3,38 +3,35 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { runCompositionChecks, type CheckMode } from '@vb/checks';
-import { DesignSchema, themeTokens, type CheckItem, type Design, type DesignDraft } from '@vb/schema';
+import { DesignSchema, themeTokens, type CheckItem, type CompositionFamily, type Design, type DesignDraft } from '@vb/schema';
 import { closeSharedMeasurer, testEnv, type TestEnv } from '../../test/helpers.ts';
-import { baseState, branchOf, sampleBrief, sampleConcept } from '../../test/graphState.ts';
+import { baseState, branchOf, sampleBrief, sampleConcept, sampleDirection } from '../../test/graphState.ts';
 import { measureDesign } from '../renderCtx.ts';
 import { checkNodeV1 } from './check.ts';
 import { convertNode } from './convert.ts';
 
 const SPACE = new Set(['fill', 'largestGap', 'hollowPanel']);
 const fixture = (name: string): Design => DesignSchema.parse(JSON.parse(readFileSync(new URL(`../../fixtures/composition/${name}`, import.meta.url), 'utf8')));
-const example = (name: string) => readFileSync(new URL(`../../../../prompts/examples/${name}`, import.meta.url), 'utf8').replace(/^<!--[\s\S]*?-->\s*/, '');
 
 let env: TestEnv;
 beforeAll(async () => { env = await testEnv(); }, 60_000);
 afterAll(async () => { await env?.cleanup(); await closeSharedMeasurer(); });
 
 /** The space checks of a saved design's first page, measured now. */
-async function savedChecks(design: Design, mode: CheckMode, archetype?: string): Promise<CheckItem[]> {
+async function savedChecks(design: Design, mode: CheckMode, layout?: string): Promise<CheckItem[]> {
   const page = design.pages[0]!;
   const measured = await measureDesign(env.rt, env.projectId, design, [page.id]);
-  return runCompositionChecks(design, page.id, measured[page.id]!.m, { mode, ...(archetype ? { archetype } : {}) }).filter((i) => SPACE.has(i.check));
+  return runCompositionChecks(design, page.id, measured[page.id]!.m, { mode, ...(layout ? { layout } : {}) }).filter((i) => SPACE.has(i.check));
 }
 
 /** The space checks of one page of model HTML, converted and checked the way generation does. */
-async function htmlChecks(html: string, archetype: string, mode: CheckMode = 'generation'): Promise<CheckItem[]> {
+async function htmlChecks(html: string, family: CompositionFamily, mode: CheckMode = 'generation'): Promise<CheckItem[]> {
   const s = baseState(env.projectId, { brief: sampleBrief() });
   const draft: DesignDraft = {
     conceptId: 'c1', approach: 'free', tokens: themeTokens(env.rt.brand, env.rt.brand.defaultTheme), usedFactIds: [], round: 0,
     pages: [{ id: 'p1', html, background: [{ type: 'solid', color: '$bg' }] }],
   };
-  // A v3-style concept (archetype, no direction), so the archetype given here decides the layout rule.
-  const { direction: _d, ...v3 } = sampleConcept({ archetype: archetype as never });
-  const b = { ...branchOf(v3), draft };
+  const b = { ...branchOf(sampleConcept({ direction: sampleDirection({ family }) })), draft };
   const converted = { ...b, ...(await convertNode(env.rt, s, b)) };
   return (await checkNodeV1(env.rt, converted, s, mode)).items.filter((i) => SPACE.has(i.check));
 }
@@ -51,23 +48,19 @@ describe('content bands on real renders (P1.1)', () => {
     expect(brief(await savedChecks(design, 'edit'))).toEqual(['warning largestGap Takeaway bar']);
   }, 60_000);
 
-  test('the v3 timeline example passes for the right reason: its stops spread over the page', async () => {
-    expect(await htmlChecks(example('list-timeline.html'), 'timeline')).toEqual([]);
-  }, 60_000);
-
   test('a big statement in the optical middle passes; the same statement high on the page does not', async () => {
     const statement = (top: number) => `<div data-name="Page" style="position:relative;width:1080px;height:1350px">
       <h1 data-name="Statement" data-role="headline" style="position:absolute;left:64px;top:${top}px;width:952px;margin:0;font-size:120px;line-height:1.05;font-weight:800">Ship the seams before the services.</h1>
     </div>`;
-    expect(await htmlChecks(statement(420), 'big-statement')).toEqual([]);
-    expect(brief(await htmlChecks(statement(120), 'big-statement'))).toEqual(['error largestGap Statement']);
+    expect(await htmlChecks(statement(420), 'type-poster')).toEqual([]);
+    expect(brief(await htmlChecks(statement(120), 'type-poster'))).toEqual(['error largestGap Statement']);
   }, 60_000);
 
   test('two small cards in the middle of an empty page fail fill', async () => {
     const card = (name: string) => `<div data-name="${name}" style="background:var(--panel);border-radius:24px;padding:32px;height:150px;box-sizing:border-box">
       <p data-name="${name} text" data-role="body" style="margin:0;font-size:34px">Add tracing before the split.</p></div>`;
     const html = `<div data-name="Page" style="width:1080px;height:1350px;padding:500px 64px 0;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">${card('Card 1')}${card('Card 2')}</div>`;
-    expect(brief(await htmlChecks(html, 'stacked-list'))).toEqual(['error fill Card 2']);
+    expect(brief(await htmlChecks(html, 'stacked-rows'))).toEqual(['error fill Card 2']);
   }, 60_000);
 });
 
@@ -92,10 +85,10 @@ describe('hollow panels on real renders (P1.2)', () => {
         <h2 data-name="Card title" data-role="title" style="margin:0;font-size:56px;line-height:1.1">Start with the seams</h2>
         <p data-name="Card text" data-role="body" style="margin:0;font-size:34px;line-height:1.35">Map which modules change together before you draw a single service boundary.</p>
       </div></div>`;
-    expect((await htmlChecks(page(290), 'stacked-list')).filter((i) => i.check === 'hollowPanel')).toEqual([]);
+    expect((await htmlChecks(page(290), 'stacked-rows')).filter((i) => i.check === 'hollowPanel')).toEqual([]);
     const hollow = `<div data-name="Page" style="width:1080px;height:1350px;padding:64px 64px 144px;box-sizing:border-box;display:flex;flex-direction:column;gap:40px">
       <h1 data-name="Headline" data-role="headline" style="margin:0;font-size:96px;line-height:1.02">Three lessons</h1>
       <div data-name="Card" style="background:var(--panel);border-radius:24px;padding:48px;flex:1"><p data-name="Card text" data-role="body" style="margin:0;font-size:34px">Start with the seams.</p></div></div>`;
-    expect(brief((await htmlChecks(hollow, 'stacked-list', 'edit')).filter((i) => i.check === 'hollowPanel'))).toEqual(['warning hollowPanel Card']);
+    expect(brief((await htmlChecks(hollow, 'stacked-rows', 'edit')).filter((i) => i.check === 'hollowPanel'))).toEqual(['warning hollowPanel Card']);
   }, 60_000);
 });

@@ -6,56 +6,21 @@ import { ScenarioSchema } from './scenario.ts';
 
 const DIR = fileURLToPath(new URL('../../../workspace/scenarios', import.meta.url));
 
-test('every scenario file parses with Scenario and AutoCriterion', () => {
+test('every scenario file parses, is named by its id, and has checks and a cost limit', () => {
   const files = readdirSync(DIR).filter((f) => f.endsWith('.json')).sort();
-  const regression = ['S1.json', 'S20.json', 'S21.json', 'S23.json', 'S6.json', 'S8.json', 'S9.json'];
-  const realistic = Array.from({ length: 12 }, (_, i) => `R${i + 1}.json`).sort();
-  // The owner's published posts (design-samples/T1–T7) as notes, for the two-agent test (phase 4).
-  const published = Array.from({ length: 7 }, (_, i) => `T${i + 1}.json`);
-  expect(files).toEqual([...realistic, ...regression, ...published].sort());
+  expect(files).toEqual(Array.from({ length: 7 }, (_, i) => `C${i + 1}.json`));
   for (const f of files) {
     const s = ScenarioSchema.parse(JSON.parse(readFileSync(`${DIR}/${f}`, 'utf8')));
     expect(s.id).toBe(f.replace('.json', ''));
-    expect(s.checks?.length, f).toBeGreaterThan(0);
+    expect(s.checks!.map((c) => c.kind), f).toContain('costMax');
+    if (s.input.kind === 'notes') expect(s.input.text!.split(/\s+/).length, `${f} is real material`).toBeGreaterThanOrEqual(40);
   }
 });
 
-test('the published posts T1–T7: only notes, one single post each, checked for invented numbers, cost and the time of the three designs', () => {
-  for (let i = 1; i <= 7; i++) {
-    const s = ScenarioSchema.parse(JSON.parse(readFileSync(`${DIR}/T${i}.json`, 'utf8')));
-    expect(s.input, s.id).toMatchObject({ kind: 'notes', format: 'single' });
-    const kinds = s.checks!.map((c) => c.kind);
-    for (const k of ['conceptCount', 'itemsPresent', 'claimCheck', 'numbersSubsetOf', 'costMax', 'timeMax']) expect(kinds, `${s.id} ${k}`).toContain(k);
-  }
-});
-
-test('AutoCriterion rejects unknown kinds and bad fields', () => {
-  expect(AutoCriterionSchema.safeParse({ kind: 'conceptCount', min: 3 }).success).toBe(true);
-  expect(AutoCriterionSchema.safeParse({ kind: 'blockUsed', block: 'bigStat' }).success).toBe(true);
-  expect(AutoCriterionSchema.safeParse({ kind: 'blockUsed', block: 'pie' }).success).toBe(false);
-  expect(AutoCriterionSchema.safeParse({ kind: 'timeMax', ms: 1000, of: 'firstConcept' }).success).toBe(true);
-  expect(AutoCriterionSchema.safeParse({ kind: 'nope' }).success).toBe(false);
-  expect(ScenarioSchema.safeParse({ id: 'X', title: 'x', input: { kind: 'idea', text: 'x', format: 'single' }, passCriteria: [], automated: true, checks: [{ kind: 'nope' }] }).success).toBe(false);
-});
-
-test('the realistic set R1–R12 (PLAN P0.1): full inputs, mixed platform and format, quality criteria', () => {
-  const sc = Array.from({ length: 12 }, (_, i) => ScenarioSchema.parse(JSON.parse(readFileSync(`${DIR}/R${i + 1}.json`, 'utf8'))));
-  for (const s of sc) {
-    expect(s.input.kind, s.id).not.toBe('link');
-    expect(s.input.text!.split(/\s+/).length, `${s.id} input is real material`).toBeGreaterThanOrEqual(40);
-    const kinds = s.checks!.map((c) => c.kind);
-    for (const k of ['conceptCount', 'noCheckErrors', 'itemsPresent', 'claimCheck', 'costMax']) expect(kinds, `${s.id} ${k}`).toContain(k);
-  }
-  expect(sc.filter((s) => s.input.platform === 'instagram').map((s) => s.id)).toEqual(['R2', 'R11']);
-  expect(sc.filter((s) => s.input.format === 'carousel').map((s) => [s.id, s.input.pages])).toEqual([['R10', 5], ['R11', 4]]);
-  expect(sc.find((s) => s.id === 'R10')!.checks).toContainEqual({ kind: 'pageCount', n: 5 });
-});
-
-test('scenario platform, itemsPresent and claimCheck validate', () => {
-  const base = { id: 'X', title: 'x', passCriteria: [], automated: true };
-  expect(ScenarioSchema.safeParse({ ...base, input: { kind: 'notes', text: 'x', format: 'single', platform: 'instagram' } }).success).toBe(true);
-  expect(ScenarioSchema.safeParse({ ...base, input: { kind: 'notes', text: 'x', format: 'single', platform: 'Insta Gram' } }).success).toBe(false);
-  expect(AutoCriterionSchema.safeParse({ kind: 'itemsPresent' }).success).toBe(true);
-  expect(AutoCriterionSchema.safeParse({ kind: 'claimCheck', maxFlagged: 0 }).success).toBe(true);
-  expect(AutoCriterionSchema.safeParse({ kind: 'claimCheck', maxFlagged: -1 }).success).toBe(false);
+test('criteria and inputs with unknown kinds or bad fields are refused', () => {
+  const ok = (c: unknown) => AutoCriterionSchema.safeParse(c).success;
+  expect([ok({ kind: 'slideCount', min: 4, max: 10 }), ok({ kind: 'sourcesOf', source: 'web', min: 1 }), ok({ kind: 'conflictFlagged' })]).toEqual([true, true, true]);
+  expect([ok({ kind: 'nope' }), ok({ kind: 'slideCount', min: 0, max: 3 }), ok({ kind: 'sourcesOf', source: 'blog' })]).toEqual([false, false, false]);
+  const scenario = (input: object) => ScenarioSchema.safeParse({ id: 'X', title: 'x', passCriteria: [], input: { kind: 'notes', text: 'x', ...input } }).success;
+  expect([scenario({ platform: 'instagram', slides: 6 }), scenario({ platform: 'Insta Gram' }), scenario({ slides: 11 }), scenario({ format: 'single' })]).toEqual([true, false, false, false]);
 });

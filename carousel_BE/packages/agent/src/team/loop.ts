@@ -10,7 +10,7 @@ import { lastReceived, loadTalk, type ImageRef, type TalkMessage } from './histo
 import { cut, shortArgs, shortResult, sideOf } from './visible.ts';
 
 /**
- * One agent's turn (docs/two-agent-plan.md B3): a small graph that thinks (one paid call) and acts (one tool) until a tool
+ * One agent's turn (visual-builder/docs/two-agent-plan.md B3): a small graph that thinks (one paid call) and acts (one tool) until a tool
  * ends the turn, or the steps or the money run out. The two are separate steps because a saved step is never repeated: a
  * pause or a crash in a tool does not pay for the same thought twice.
  */
@@ -36,7 +36,7 @@ export type TeamTool<A, W> = {
    */
   pause?(args: A, work: W): InterruptValue | null;
   /** `resume`: the user's answer, when `pause` asked. `budget`: what the tool pays for is written there. */
-  run(args: A, work: W, at: { callId: string; budget: RunBudget; resume?: unknown; /** Steps after this one. */ left: number }): Promise<ToolAnswer<W>>;
+  run(args: A, work: W, at: { callId: string; budget: RunBudget; resume?: unknown; /** Steps after this one; below 0 in the `final` step. */ left: number }): Promise<ToolAnswer<W>>;
 };
 
 export type AgentTurn<W extends object> = {
@@ -51,6 +51,8 @@ export type AgentTurn<W extends object> = {
   lastSteps: string; noTool: string;
   /** After `ms` the agent reads `text` and has `steps` left. Counted from the start of this process's part of the turn. */
   time?: { ms: number; steps: number; text: string };
+  /** The step that must not be missing: when the steps are used up and it is `needed`, the agent gets one more, with this tool only. */
+  final?: { tool: string; needed(work: W): boolean; text: string };
   /** What it sent, for the trace. */
   sent(work: W): unknown;
   /** The user may end this turn with "Stop and keep this" (the polish): it then ends before its next AI call. */
@@ -88,7 +90,7 @@ function loopGraph<W extends object>(t: AgentTurn<W>) {
     try {
       const { message } = await t.rt.models.step(
         { runId: t.runId, projectId: t.projectId, node: t.node, ...(t.branch ? { branch: t.branch } : {}), promptVersion: t.promptVersion, budget },
-        { system: t.system, messages: await loadTalk(t.rt.store, t.projectId, s.talk, AGENT_KEEP_IMAGES), tools: t.tools.map(({ name, description, schema }) => ({ name, description, schema })), keepThought: true },
+        { system: t.system, messages: await loadTalk(t.rt.store, t.projectId, s.talk, AGENT_KEEP_IMAGES), tools: t.tools.filter((x) => s.steps < t.maxSteps || x.name === t.final?.tool).map(({ name, description, schema }) => ({ name, description, schema })), keepThought: true },
       );
       // What people follow in the app: the thinking and the choice, before the tool runs.
       const call = message.toolCalls[0];
@@ -145,15 +147,16 @@ function loopGraph<W extends object>(t: AgentTurn<W>) {
     const steps = s.steps + 1;
     const left = t.maxSteps - steps;
     // Read after the tool has run: drawing and checking a page takes seconds.
-    const ending = (): { over: Partial<State>; hint: string } => {
+    const ending = (work: W): { over: Partial<State>; hint: string } => {
       const late = t.time && Date.now() - began >= t.time.ms ? s.late + 1 : 0;
       const lateLeft = late ? t.time!.steps - (late - 1) : Infinity;
       const rest = Math.min(left, lateLeft);
+      if (left === 0 && t.final?.needed(work)) return { over: { late }, hint: `\n\n${t.final.text}` };
       if (rest <= 0) return { over: { stopped: left <= 0 ? 'steps' : 'time', late }, hint: '' };
       const count = `${rest} step${rest === 1 ? '' : 's'} left.`;
       return { over: { late }, hint: late ? `\n\n${t.time!.text} ${count}` : rest <= 2 ? `\n\n${count} ${t.lastSteps}` : '' };
     };
-    if (!calls.length) { const { over, hint } = ending(); return { talk: [{ role: 'user', text: t.noTool + hint }], steps, ...over }; }
+    if (!calls.length) { const { over, hint } = ending(s.work as W); return { talk: [{ role: 'user', text: t.noTool + hint }], steps, ...over }; }
     const budget = t.budget.scope();
     // The steps the agent really has: after the time is up, only the late ones. A tool plans with them (a hard look needs two).
     const late = t.time && Date.now() - began >= t.time.ms ? s.late + 1 : 0;
@@ -165,7 +168,7 @@ function loopGraph<W extends object>(t: AgentTurn<W>) {
       if (!(err instanceof BudgetExceededError)) throw err;
       return { talk: calls.map((c) => ({ role: 'tool', toolCallId: c.id, text: 'Stopped: this run reached its cost cap.' })), steps, stopped: 'cost', costs: budget.entries };
     }
-    const { over, hint } = ending();
+    const { over, hint } = ending({ ...s.work, ...answer.patch } as W);
     const talk: TalkMessage[] = [
       { role: 'tool', toolCallId: calls[0]!.id, text: answer.text + (answer.end ? '' : hint) },
       // Every call needs an answer in the history, also one that did not run.
@@ -188,7 +191,7 @@ function loopGraph<W extends object>(t: AgentTurn<W>) {
 /** Runs one turn on a conversation that ends with what the agent received. Call it before anything else in a graph node. */
 export async function agentTurn<W extends object>(t: AgentTurn<W>, start: { talk: TalkMessage[]; work: W }, config: LangGraphRunnableConfig): Promise<TurnResult<W>> {
   return observe(t.agent, 'agent', () => ({ input: lastReceived(start.talk), ...(t.branch ? { metadata: { concept: t.branch } } : {}) }), async (o) => {
-    const out = await loopGraph(t).invoke({ talk: start.talk, work: start.work, steps: 0, late: 0, stopped: null, costs: [] }, { ...config, recursionLimit: 2 * t.maxSteps + 5 });
+    const out = await loopGraph(t).invoke({ talk: start.talk, work: start.work, steps: 0, late: 0, stopped: null, costs: [] }, { ...config, recursionLimit: 2 * t.maxSteps + 7 });
     const work = out.work as W;
     const stopped = out.stopped ?? 'steps';
     o.update(() => ({ output: t.sent(work) ?? `(no message: stopped at the ${stopped === 'cost' ? 'cost cap' : `${stopped === 'time' ? 'time' : 'step'} limit`})`, metadata: { stopped, steps: out.steps } }));

@@ -1,27 +1,13 @@
 import { processUpload } from '@vb/assets';
-import { ImageBriefLlmSchema, IMAGE_PROMPT_MAX_CHARS, MAX_GENERATED_IMAGES, themeTokens, untrusted, type Concept, type CostEntry } from '@vb/schema';
+import { ImageBriefLlmSchema, IMAGE_PROMPT_MAX_CHARS, themeTokens, untrusted, type Concept, type CostEntry } from '@vb/schema';
 import type { BranchPicture, GraphState, NodeCtx } from '../graph/types.ts';
 import { BudgetExceededError } from '../models/budget.ts';
 import { assertFilled } from '../prompts/vars.ts';
 import type { Runtime } from '../runtime.ts';
-import { conceptTheme } from './design.ts';
+import { conceptTheme } from '../team/design/draftPage.ts';
 
 /** Said to the image model whatever the brief call wrote. */
 export const IMAGE_RULES = 'No text, letters, numbers, signs or logos anywhere in the picture. No real or recognisable people.';
-
-/** The concept's direction asks for a generated picture (vb4 P3.3). */
-export const wantsPicture = (c: Concept): boolean => c.direction?.material === 'image' && !!c.direction.imageBrief;
-
-/** Pictures this run may still make: 0 when image generation is off; "three more" shares the run's limit. */
-export function picturesLeft(rt: Runtime, s: Pick<GraphState, 'branches'>): number {
-  if (!rt.models.canMakeImages) return 0;
-  return Math.max(0, MAX_GENERATED_IMAGES - Object.values(s.branches).filter((b) => b.picture?.assetId).length);
-}
-
-/** The concepts still to draw that get a picture: the first ones in order, within what the run may still make. */
-export function pictureConcepts(rt: Runtime, s: Pick<GraphState, 'branches' | 'concepts'>): string[] {
-  return s.concepts.filter((c) => wantsPicture(c) && !s.branches[c.id]).slice(0, picturesLeft(rt, s)).map((c) => c.id);
-}
 
 /**
  * One picture for one concept, before its design call: a cheap call writes the image prompt from the concept's

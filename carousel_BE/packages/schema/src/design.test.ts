@@ -34,22 +34,22 @@ describe('DesignSchema', () => {
     expect(withColor('#00AA88')).toBe(true);
   });
 
-  test('carousel allows 1–8 pages, single exactly 1', () => {
+  test('carousel allows 1–10 pages, single exactly 1', () => {
     const d = clone();
     expect(DesignSchema.safeParse(d).success).toBe(true);
     const single = { ...clone(), format: { kind: 'single', w: 1080, h: 1350 } };
     expect(message(single)).toMatch(/exactly 1 page/);
     const many = clone();
     const base = many.pages[1]!;
-    for (let k = 0; k < 7; k++) {
+    for (let k = 0; k < 9; k++) {
       const copy = structuredClone(base);
       copy.id = `p${100 + k}`;
       copy.root = { id: `n${200 + k}`, tag: 'div', children: [] };
       many.pages.push(copy);
     }
     many.nextId = 300;
-    expect(many.pages).toHaveLength(9);
-    expect(message(many)).toMatch(/at most 8 pages/);
+    expect(many.pages).toHaveLength(11);
+    expect(message(many)).toMatch(/at most 10 pages/);
     many.pages.pop();
     expect(DesignSchema.safeParse(many).success).toBe(true);
     expect(message({ ...clone(), pages: [] })).toMatch(/page/);

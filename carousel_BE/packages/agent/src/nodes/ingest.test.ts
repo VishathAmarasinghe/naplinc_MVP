@@ -15,7 +15,7 @@ test('ingest writes source.json with s1 and s2 for an extra source', async () =>
   const env = await testEnv();
   try {
     const sources = await ingest(env.rt, {
-      kind: 'notes', text: 'We cut support tickets by 38%.\n\n- One inbox\n- Faster replies', format: 'single',
+      kind: 'notes', text: 'We cut support tickets by 38%.\n\n- One inbox\n- Faster replies',
       extraSources: [{ kind: 'notes', text: 'Survey: 62% reuse passwords.', label: 'Survey notes' }],
     }, { projectId: env.projectId, runId: 'r1' });
     expect(sources.map((s) => [s.id, s.kind, s.role])).toEqual([['s1', 'notes', 'unknown'], ['s2', 'notes', 'unknown']]);
@@ -33,11 +33,11 @@ test('ingest of a link writes the raw page to fetched.html; an idea is one sourc
   const env = await testEnv();
   try {
     const ids = { projectId: env.projectId, runId: 'r1' };
-    const [s] = await ingest(env.rt, { kind: 'link', url: 'https://news.example.com/reuse', format: 'single' }, ids, { fetchImpl: serve(article) });
+    const [s] = await ingest(env.rt, { kind: 'link', url: 'https://news.example.com/reuse' }, ids, { fetchImpl: serve(article) });
     expect(s!.id).toBe('s1');
     expect(s!.publisher).toBe('Sonar Weekly');
     expect((await env.rt.store.readProjectFile(env.projectId, 'source/fetched.html'))!.toString('utf8')).toBe(article);
-    const idea = await ingest(env.rt, { kind: 'idea', text: "Don't reuse passwords", format: 'single' }, ids);
+    const idea = await ingest(env.rt, { kind: 'idea', text: "Don't reuse passwords" }, ids);
     expect(idea).toEqual([{ id: 's1', kind: 'idea', role: 'unknown', paragraphs: [{ id: 'p1', text: "Don't reuse passwords" }] }]);
   } finally { await env.cleanup(); }
 });
@@ -45,7 +45,7 @@ test('ingest of a link writes the raw page to fetched.html; an idea is one sourc
 test('a link failure throws FetchError and writes no source.json', async () => {
   const env = await testEnv();
   try {
-    const p = ingest(env.rt, { kind: 'link', url: 'https://x.example.com/gone', format: 'single' }, { projectId: env.projectId, runId: 'r1' }, { fetchImpl: serve('nope', 404) });
+    const p = ingest(env.rt, { kind: 'link', url: 'https://x.example.com/gone' }, { projectId: env.projectId, runId: 'r1' }, { fetchImpl: serve('nope', 404) });
     await expect(p).rejects.toBeInstanceOf(FetchError);
     await expect(p).rejects.toMatchObject({ reason: 'http_404' });
     expect(await env.rt.store.readProjectFile(env.projectId, 'source/source.json')).toBeNull();

@@ -14,7 +14,7 @@ let id: string;
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), 'vb-assets-'));
   app = createApp({ store: new FileStore(root), brand: loadBrand(brandJson) });
-  const res = await app.request('/api/projects', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Up', format: 'single' }) });
+  const res = await app.request('/api/projects', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Up' }) });
   id = ((await res.json()) as ProjectMeta).id;
 });
 afterEach(() => rm(root, { recursive: true, force: true }));

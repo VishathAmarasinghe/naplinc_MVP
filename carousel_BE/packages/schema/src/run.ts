@@ -25,7 +25,7 @@ export const RunEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('step_done'), node: z.string(), branch: z.string().optional(), label: z.string().optional(), ms: z.number().optional(), usd: z.number().optional() }).strict(),
   z.object({ type: z.literal('agent_note'), text: z.string() }).strict(),
   z.object({ type: z.literal('message_delta'), text: z.string() }).strict(),
-  z.object({ type: z.literal('interrupt'), kind: z.enum(['question', 'approve_brief', 'approve_copy', 'pick_concept']), data: z.unknown() }).strict(),
+  z.object({ type: z.literal('interrupt'), kind: z.enum(['question', 'approve_copy', 'pick_concept']), data: z.unknown() }).strict(),
   /** Two agents: the words are ready or changed, and who wrote what to whom. */
   z.object({ type: z.literal('copy_saved'), version: z.number().int().min(1), headline: z.string(), texts: z.number().int().min(0), branch: z.string().optional() }).strict(),
   z.object({ type: z.literal('agent_message'), message: TeamMessageSchema, branch: z.string().optional() }).strict(),
@@ -52,15 +52,11 @@ export const RunEventSchema = z.discriminatedUnion('type', [
     changes: z.array(z.object({ id: z.string(), before: z.string().nullable(), after: z.string().nullable(), byUser: z.literal(true).optional() }).strict()),
     newFacts: z.array(z.string()), labels: z.array(z.string()),
   }).strict(),
-  /** Generation branch (SYSTEM-CHANGES §6): a concept's visual review finished, and a fix round started. */
-  z.object({ type: z.literal('review_done'), branch: z.string(), round: z.number().int().min(0), passed: z.boolean(), scores: z.record(z.number()).optional() }).strict(),
-  z.object({ type: z.literal('fix_started'), branch: z.string(), round: z.number().int().min(1), fallback: z.boolean().optional() }).strict(),
   z.object({ type: z.literal('ops_applied'), result: OpResultLoose, author: z.enum(['user', 'agent']), polishFrom: z.number().int().min(0).optional() }).strict(),
   z.object({ type: z.literal('check_report'), report: CheckReportSchema }).strict(),
   z.object({ type: z.literal('cost_update'), totalUsd: z.number().min(0) }).strict(),
   z.object({ type: z.literal('error'), error: RunErrorSchema }).strict(),
   z.object({ type: z.literal('done') }).strict(),
-  z.object({ type: z.literal('proposal'), kind: z.literal('split'), data: z.unknown() }).strict(),
   z.object({ type: z.literal('run_status'), runId: z.string(), status: z.enum(RUN_STATUSES) }).strict(),
   z.object({
     type: z.literal('design_review'), round: z.number().int().min(1), passed: z.boolean(), scores: z.record(z.number()),

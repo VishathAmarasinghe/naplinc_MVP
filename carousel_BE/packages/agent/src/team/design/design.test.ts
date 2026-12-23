@@ -6,7 +6,7 @@ import { afterAll, expect, test, vi } from 'vitest';
 import { DesignSchema, TEAM_LIMITS, type Design } from '@vb/schema';
 import { closeSharedMeasurer, sharedMeasurer } from '../../../test/helpers.ts';
 import {
-  callsIn, designerCalls, draw, edit, goBack, LETTER, plan, queuedDesignerCalls, said, REVIEW, saveCopy, saveFacts, submit, TAP_INPUT, tapPage, teamEnv, text, turn, words, write, type TeamEnv,
+  callsIn, designerCalls, draw, edit, goBack, LETTER, plan, queuedDesignerCalls, said, REVIEW, saveStory, saveFacts, submit, TAP_INPUT, tapPage, tapSlide, teamEnv, text, turn, words, write, type TeamEnv,
 } from '../../../test/team.ts';
 import { resumeRun, startRun } from '../../graph/runs.ts';
 import type { FakeResponse } from '../../models/fake.ts';
@@ -18,12 +18,12 @@ import type { PageVersion } from './state.ts';
 vi.setConfig({ testTimeout: 30_000 });
 afterAll(closeSharedMeasurer);
 
-type Opts = Parameters<typeof teamEnv>[1] & { copy?: Parameters<typeof saveCopy>[0]; real?: boolean; /** The user's changes on the words card. */ edits?: { id: string; text: string }[] };
+type Opts = Parameters<typeof teamEnv>[1] & { copy?: Parameters<typeof saveStory>[0]; real?: boolean; /** The user's changes on the words card. */ edits?: { id: string; text: string }[] };
 /** A run from the notes to the finished draft, with the design agent's turns as given. */
 async function designed(turns: FakeResponse[], look: (r: { t: TeamEnv; s: TeamState; read(n: number): string }) => Promise<void> | void, { copy, real, edits, ...opts }: Opts = {}): Promise<void> {
-  const t = await teamEnv([saveFacts(), saveCopy(copy), write(LETTER), ...turns], { designer: 'queue', ...(real ? { measurer: await sharedMeasurer() } : {}), ...opts });
+  const t = await teamEnv([saveFacts(), saveStory(copy), write(LETTER), ...turns], { designer: 'queue', ...(real ? { measurer: await sharedMeasurer() } : {}), ...opts });
   try {
-    const started = await startRun(t.rt, { projectId: t.projectId, input: TAP_INPUT, mode: edits ? 'interactive' : 'batch', engine: 'team', sink: t.sink });
+    const started = await startRun(t.rt, { projectId: t.projectId, input: TAP_INPUT, mode: edits ? 'interactive' : 'batch', sink: t.sink });
     const { runId } = started;
     let { status } = edits ? await resumeRun(t.rt, runId, { kind: 'approve_copy', action: 'approve', version: 1, edits }, t.sink) : started;
     if (edits && status === 'interrupted') ({ status } = await resumeRun(t.rt, runId, { kind: 'pick_concept', action: 'pick', conceptId: 'c1' }, t.sink));
@@ -57,7 +57,7 @@ test('three directions, one drawn page, a look, a finished design: measured in a
     expect(b.reason).toBeUndefined();
     expect(s.drafts.c1).toMatchObject({ used: 1, submitted: true, stopped: 'done', draws: 1, lastReview: REVIEW });
     // The facts behind the words are the page's claims, and its source stands in the footer.
-    expect(b.design!.claims).toMatchObject([{ factIds: ['f2'], sentence: 'Closed for a day, it saved 40 litres' }]);
+    expect(b.design!.claims).toMatchObject([{ factIds: ['f1'], sentence: 'One tap feeds three places' }, { factIds: ['f2'], sentence: 'Closed for a day, it saved 40 litres' }]);
     expect(DesignSchema.safeParse(await json(t, 'concepts/c1/design.json')).success).toBe(true);
     expect(await t.rt.store.readProjectFile(t.projectId, 'concepts/c1/render.png')).toBeTruthy();
     expect(t.events.filter((e) => (e.type === 'draft_updated' && e.branch === 'c1') || (e.type === 'concept_ready' && e.conceptId === 'c1')).map((e) => e.type)).toEqual(['draft_updated', 'concept_ready']);
@@ -82,7 +82,7 @@ test('changed words and a missing required text block the page; an edit with the
 
 test('required words hidden in a background drawing do not count, and a sample needs its label', async () => {
   const sample = (label: string) => tapPage({ line: '<span>Closed for a day, it saved 40 litres</span>', body: `<div data-role="decoration" data-name="Back"><p data-name="Hidden" style="font-size:28px">Did you close it?</p></div>${label}` });
-  const copy = { texts: [...words().texts, text('e1', 'Did you close it?', { kind: 'example' })] };
+  const copy = { slide: { texts: [...tapSlide().texts, text('e1', 'Did you close it?', { kind: 'example' })] } };
   await designed([plan(), draw({ html: sample('') }), draw({ review: REVIEW, html: sample('<p data-name="Shown" style="font-size:28px">Did you close it?</p>') }), draw({ review: REVIEW, html: sample('<p data-name="Shown" style="font-size:28px">Did you close it?</p><p data-name="Tag" data-role="label" style="font-size:22px">Example</p>') }), submit(), submit()], ({ s, read }) => {
     expect(read(2)).toContain('[e1] "Did you close it?" must be on the page in full, in these words (part of it is missing or changed, or stands inside a decoration)');
     expect(read(3)).toContain('"Did you close it?" is made-up sample content');

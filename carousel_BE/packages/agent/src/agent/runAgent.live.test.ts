@@ -13,7 +13,7 @@ async function live(message: string, selection: { nodeId: string } | null) {
   const events: RunEvent[] = [];
   const started = Date.now();
   const r = await runAgent(env.rt, {
-    projectId: env.projectId, runId: 'live', message, format: 'carousel', selection, recentChat: [], lastCheckSummary: null,
+    projectId: env.projectId, runId: 'live', message, selection, recentChat: [], lastCheckSummary: null,
     design: await env.rt.store.loadDesign(env.projectId), sink: { emit: (e) => events.push(e) }, budget,
   });
   const trace = await readTrace(env.rt.store, env.projectId, 'live');

@@ -1,9 +1,0 @@
-{
-  "id": "S23",
-  "title": "Resume after a pause",
-  "input": { "kind": "idea", "text": "Don't reuse passwords", "format": "single" },
-  "steps": [{ "action": "restart-at: approve_brief", "expect": "The run continues from the approval step" }],
-  "passCriteria": ["Stop the server while waiting for brief approval, restart, approve: the run continues from the approval step"],
-  "automated": true,
-  "checks": [{ "kind": "resumedAfterRestart" }]
-}

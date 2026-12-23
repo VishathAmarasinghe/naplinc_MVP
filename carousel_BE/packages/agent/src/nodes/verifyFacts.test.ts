@@ -1,6 +1,6 @@
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import type { Source } from '@vb/schema';
-import { verifyFacts } from './verifyFacts.ts';
+import { settleConflicts, verifyFacts } from './verifyFacts.ts';
 
 const src = (id: string, paragraphs: string[], over: Partial<Source> = {}): Source =>
   ({ id, kind: 'notes', role: 'unknown', paragraphs: paragraphs.map((text, i) => ({ id: `p${i + 1}`, text })), ...over });
@@ -129,4 +129,41 @@ test('facts added later keep the earlier ids, go on counting, and are compared w
   expect(first[0]!.approved).toBe(true); // the caller's list is not changed
   // A gap in the ids is not filled: an id always means the same fact.
   expect(verifyFacts({ ...none, facts: [again] }, sources, [{ ...first[0]!, id: 'f7' }]).facts.map((f) => f.id)).toEqual(['f7', 'f8']);
+});
+
+describe('settling a conflict', () => {
+  const src = (id: string, kind: Source['kind']): Source => ({ id, kind, role: 'unknown', paragraphs: [{ id: 'p1', text: id === 's1' ? 'Builds cost us 45 minutes a day.' : 'Builds cost teams 61 minutes a day.' }] });
+  const raw = (id: string, q: string) => ({ claim: q, quote: q, sourceId: id, paragraphId: 'p1' });
+  const at = (a: Source['kind'], b: Source['kind']) => {
+    const sources = [src('s1', a), src('s2', b)];
+    const v = verifyFacts({ facts: [raw('s1', 'Builds cost us 45 minutes a day.'), raw('s2', 'Builds cost teams 61 minutes a day.')], conflicts: [{ factIndexes: [0, 1], note: 'two times', preferredIndex: 0 }], sourceRoles: [] }, sources);
+    return { sources, ...v, settle: (keep: string | null, reason = 'newer') => settleConflicts(v.facts, v.conflicts, sources, [{ factIds: ['f1', 'f2'], keep, reason }]) };
+  };
+
+  test('the user\'s own words come before a link, and a link before the web', () => {
+    expect(at('web', 'notes').conflicts[0]!.preferredFactId).toBe('f2');
+    expect(at('web', 'link').conflicts[0]!.preferredFactId).toBe('f2');
+  });
+  test('the agent may choose the other one, or keep both, with a reason', () => {
+    const web = at('web', 'web');
+    expect(web.settle('f2').facts.map((f) => f.approved)).toEqual([false, true]);
+    expect(web.settle('f2').conflicts[0]).toMatchObject({ preferredFactId: 'f2', note: 'f2 is used. newer' });
+    expect(web.settle(null, 'different teams').facts.map((f) => [f.approved, f.conflictsWith])).toEqual([[true, undefined], [true, undefined]]);
+    expect(web.settle('f2', ' ').refused).toEqual(['f1 and f2: say why.']);
+    expect(web.settle('f9').refused[0]).toContain('"f9" is not one of them');
+  });
+  test('never a page over the user\'s own words', () => {
+    const mine = at('notes', 'web').settle('f2');
+    expect(mine.refused[0]).toContain('a page does not overrule them');
+    expect(mine.facts.map((f) => f.approved)).toEqual([true, false]);
+  });
+});
+
+test('a year in the claim may stand in the title, the date or another paragraph of the source; other numbers and other years may not', () => {
+  const page = src('s1', ['Six in 10 (62%) find different passwords difficult to remember.'], { kind: 'web', title: 'Password survey 2026', publishedAt: '2025-11-02' });
+  const at = (claim: string) => verifyFacts({ ...none, facts: [{ claim, quote: 'Six in 10 (62%) find different passwords difficult to remember.', sourceId: 's1', paragraphId: 'p1' }] }, [page]).dropped.map((d) => d.reason);
+  expect(at('In 2026, 62% found passwords difficult to remember')).toEqual([]);
+  expect(at('In 2025, 62% found passwords difficult to remember')).toEqual([]);
+  expect(at('In 2019, 62% found passwords difficult to remember')).toEqual(['number not in the quote']);
+  expect(at('In 2026, 62% of 536 people found passwords difficult')).toEqual(['number not in the quote']);
 });

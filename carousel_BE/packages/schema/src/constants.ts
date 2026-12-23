@@ -1,9 +1,12 @@
-/** Fixed values from docs/architecture.md. Import these; never retype them. */
+/** Fixed values from visual-builder/docs/architecture.md. Import these; never retype them. */
 export const CANVAS = { w: 1080, h: 1350 } as const;
 export const MARGIN = 64;
 export const MIN_BODY_PX = 22;
 export const MIN_CONTRAST = 4.5;
-export const MAX_PAGES = 8;
+/** Slides of a carousel. */
+export const MIN_SLIDES = 4;
+export const DEFAULT_SLIDES = 7;
+export const MAX_PAGES = 10;
 export const MAX_ELEMENTS_PER_PAGE = 400;
 export const MAX_HTML_BYTES = 61440;
 export const MAX_NAME = 40;
@@ -11,14 +14,20 @@ export const UPLOAD_MAX_BYTES = 15 * 1024 * 1024;
 export const PREVIEW_MAX_PX = 2160;
 export const ZOOM_RANGE = [1, 4] as const;
 export const FILTER_RANGE = [0, 200] as const;
-export const MAX_FIX_ROUNDS = 2;
 export const MODEL_RETRIES = 2;
 export const MODEL_TIMEOUT_MS = 60000;
 /** A step with its own, longer timeout (models.json `timeoutMs`) retries a timeout this many times: a second long wait rarely helps (vb4 P1.3). */
 export const LONG_STEP_TIMEOUT_RETRIES = 1;
 export const FETCH_TIMEOUT_MS = 10000;
 export const FETCH_MAX_BYTES = 2 * 1024 * 1024;
-export const COST_CAP_USD = { single: 1.0, carousel: 2.5 } as const;
+/** The text kept of one page or file; what comes after it is cut, and the source says so. */
+export const SOURCE_MAX_CHARS = 60_000;
+/** Documents the user uploads as a source: PDF, plain text or Markdown. */
+export const FILE_MAX_BYTES = 10 * 1024 * 1024;
+export const FILE_MAX_PAGES = 100;
+export const FILES_PER_RUN = 5;
+/** The hard stop of one run, and of one chat message. */
+export const COST_CAP_USD = 1.0;
 export const PIXEL_DIFF_MAX_PERCENT = 0.1;
 export const REVIEW_MIN_SCORE = 3;
 export const REVIEW_MIN_AVG = 3.5;
@@ -46,8 +55,6 @@ export const AGENT_POLISH_STEPS = 4;
 /** Generation prompts v3 (vb-prompts-v3/SYSTEM-CHANGES.md). */
 export const STRATEGIES = ['sequence', 'grouping', 'ranking', 'mapping', 'data', 'contrast', 'example', 'story', 'metaphor'] as const;
 export const CONTENT_SHAPES = ['list', 'steps', 'single-number', 'comparison', 'opinion', 'story', 'news', 'framework', 'other'] as const;
-export const ARCHETYPES = ['timeline', 'grid', 'stacked-list', 'split', 'big-statement', 'big-number', 'map', 'chart', 'photo-led'] as const;
-export type Archetype = (typeof ARCHETYPES)[number];
 /** The text roles the design prompt asks for (`data-role`); same role, same size and weight. */
 export const TEXT_ROLES = ['headline', 'title', 'body', 'label'] as const;
 export const PLATFORM_DEFAULT = 'linkedin';
@@ -74,7 +81,7 @@ export const BIG_STATEMENT_BALANCE = 0.25;
 export const LARGEST_GAP_ERROR_SHARE = 0.3;
 export const LARGEST_GAP_ERROR_PX = Math.round(LARGEST_GAP_ERROR_SHARE * (USABLE_AREA.bottom - USABLE_AREA.top));
 /** Layouts with one focal element: the space around it is balanced, not capped, and fill does not apply. */
-export const BALANCED_LAYOUTS = ['big-statement', 'big-number', 'hero-number', 'type-poster'] as const;
+export const BALANCED_LAYOUTS = ['hero-number', 'type-poster'] as const;
 /** A drawn box this thin (a rule, rail or connector) is a line, not content. */
 export const THIN_LINE_PX = 12;
 /** A panel (own background or border) taller than this counts as content only where its content is, and is checked for hollowness. */
@@ -96,7 +103,6 @@ export const COMPOSITION_FAMILIES = [
   'type-poster', 'hero-number', 'split', 'timeline-path', 'grid', 'stacked-rows', 'diagram', 'image-led', 'annotated-object', 'editorial', 'other',
 ] as const;
 export type CompositionFamily = (typeof COMPOSITION_FAMILIES)[number];
-/** What carries a v4 concept's visual (vb4 P2.1): `image` only when image generation is available in the run (P3.3). */
 /** What kind of post a direction makes (two-agent plan A12). */
 export const POST_TYPES = ['statement', 'explainer', 'comparison', 'proof', 'guide'] as const;
 export type PostType = (typeof POST_TYPES)[number];
@@ -116,7 +122,7 @@ export type ImageAspect = (typeof IMAGE_ASPECTS)[number];
 /** Pixels asked of the image model per aspect. */
 export const IMAGE_SIZES: Record<ImageAspect, `${number}x${number}`> = { square: '1024x1024', portrait: '1024x1536', landscape: '1536x1024' };
 export const IMAGE_PROMPT_MAX_CHARS = 1200;
-/** Concepts per make_concepts call (P4.1 raises it to six sketches). */
+/** Concepts per make_concepts call . */
 export const CONCEPT_COUNT = 3;
 /** A concept's ASCII wireframe: at most this many lines of at most WIREFRAME_MAX_COLS characters (longer is clipped). */
 export const WIREFRAME_MAX_LINES = 14;

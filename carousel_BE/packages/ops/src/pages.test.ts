@@ -7,13 +7,13 @@ const user = { author: 'user' } as const;
 const emptyPage = (k: number): Page => ({ id: `p${100 + k}`, background: [], root: { id: `n${200 + k}`, tag: 'div', children: [] } });
 
 describe('pages', () => {
-  test('addPage beyond 8 pages is invalid; on a single design is invalid', () => {
+  test('addPage beyond 10 pages is invalid; on a single design is invalid', () => {
     const d = sample();
-    let r = apply(d, Array.from({ length: 6 }, (_, k) => ({ op: 'addPage' as const, afterId: 'p1', page: emptyPage(k) })), user);
+    let r = apply(d, Array.from({ length: 8 }, (_, k) => ({ op: 'addPage' as const, afterId: 'p1', page: emptyPage(k) })), user);
     expect(r.skipped).toEqual([]);
-    expect(r.design.pages).toHaveLength(8);
-    expect(r.design.pages.map((p) => p.id).slice(0, 2)).toEqual(['p1', 'p105']);
-    r = apply(r.design, [{ op: 'addPage', afterId: null, page: emptyPage(9) }], user);
+    expect(r.design.pages).toHaveLength(10);
+    expect(r.design.pages.map((p) => p.id).slice(0, 2)).toEqual(['p1', 'p107']);
+    r = apply(r.design, [{ op: 'addPage', afterId: null, page: emptyPage(11) }], user);
     expect(r.skipped[0]!.reason).toBe('invalid');
 
     const single: Design = { ...sample(), format: { kind: 'single', w: 1080, h: 1350 } };

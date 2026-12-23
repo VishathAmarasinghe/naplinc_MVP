@@ -1,12 +1,13 @@
 import { z } from 'zod';
 import {
-  ARCHETYPES, BLOCK_NAMES, COMPOSITION_FAMILIES, CONCEPT_MATERIALS, CONTENT_SHAPES, FOOTER_NOTE_MAX_CHARS, HEADLINE_MAX_CHARS, HOOK_MAX_CHARS, LAYOUT_PLAN_MAX_CHARS, POST_TYPES, BACKGROUND_KINDS, STRATEGIES,
+  BLOCK_NAMES, COMPOSITION_FAMILIES, CONCEPT_MATERIALS, CONTENT_SHAPES, FOOTER_NOTE_MAX_CHARS, HEADLINE_MAX_CHARS, HOOK_MAX_CHARS, LAYOUT_PLAN_MAX_CHARS, MAX_PAGES, POST_TYPES, BACKGROUND_KINDS, STRATEGIES,
 } from './constants.ts';
 import { BackgroundLayerSchema, BlockNodeSchema, ClaimSchema, HexSchema } from './design.ts';
 
 export const SourceSchema = z.object({
   id: z.string().min(1),
-  kind: z.enum(['notes', 'link', 'idea']),
+  /** `file`: a document the user uploaded; `web`: a page the research found (only the passages it used). */
+  kind: z.enum(['notes', 'link', 'idea', 'file', 'web']),
   url: z.string().url().optional(),
   title: z.string().optional(),
   publisher: z.string().optional(),
@@ -14,6 +15,8 @@ export const SourceSchema = z.object({
   fetchedAt: z.string().optional(),
   role: z.enum(['original', 'secondary', 'unknown']),
   label: z.string().optional(),
+  /** Only the first part was kept: the page or file is longer. */
+  truncated: z.literal(true).optional(),
   paragraphs: z.array(z.object({ id: z.string().min(1), text: z.string() }).strict()),
 }).strict();
 export type Source = z.infer<typeof SourceSchema>;
@@ -29,7 +32,7 @@ export const BriefSchema = z.object({
   angle: z.string(),
   tone: z.string(),
   format: z.enum(['single', 'carousel']),
-  pages: z.number().int().min(1).max(8).optional(),
+  pages: z.number().int().min(1).max(MAX_PAGES).optional(),
   contentShape: z.enum(CONTENT_SHAPES),
   /** Every item of a list, steps, comparison or framework, word for word; null otherwise. */
   items: z.array(z.string().min(1)).nullable(),
@@ -57,8 +60,6 @@ export type Fact = z.infer<typeof FactSchema>;
 export { STRATEGIES } from './constants.ts';
 const PagePlanSchema = z.array(z.object({ role: z.enum(['cover', 'content', 'closing']), message: z.string().min(1) }).strict());
 
-export const StructureZoneSchema = z.object({ zone: z.string().min(1), share: z.number().min(0).max(1), holds: z.string() }).strict();
-export type StructureZone = z.infer<typeof StructureZoneSchema>;
 
 /**
  * A v4 concept's art direction (vb4 P2.1): the creative director's brief to the designer. `theme` is one of the brand's
@@ -76,20 +77,13 @@ export const ConceptDirectionSchema = z.object({
 }).strict();
 export type ConceptDirection = z.infer<typeof ConceptDirectionSchema>;
 
-/**
- * Concept v4: idea, headline and an art direction. The v3 layout fields (archetype, structure, item treatment, visual)
- * are optional so concept files written before v4 still parse; new concepts carry `direction` instead.
- */
+/** One direction for a design: its idea, its headline and its art direction. */
 export const ConceptSchema = z.object({
   id: z.string().min(1),
   strategy: z.enum(STRATEGIES),
   idea: z.string().min(1).max(120),
   headline: z.string().min(1).max(HEADLINE_MAX_CHARS),
   direction: ConceptDirectionSchema.optional(),
-  archetype: z.enum(ARCHETYPES).optional(),
-  structure: z.array(StructureZoneSchema).optional(),
-  itemTreatment: z.string().nullable().optional(),
-  visual: z.string().min(1).max(400).optional(),
   approach: z.enum(['free', 'block']),
   block: z.enum(BLOCK_NAMES).optional(),
   borrows: z.array(z.object({ itemId: z.string().min(1), what: z.string() }).strict()),

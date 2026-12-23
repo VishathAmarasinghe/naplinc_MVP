@@ -12,6 +12,7 @@ import { BudgetExceededError, ModelOutputError, ModelUnavailableError, RunBudget
 import { costUsd, type TierConfig, type Usage } from './cost.ts';
 import { openAiImage, type ImageImpl } from './image.ts';
 import { assistantMessage, chatMessages, dataUri, humanMessage, textOf, thoughtOf, toLangChain, traceText, userTraceText, type AgentMessage, type ImagePart, type Thought, type ToolCall } from './messages.ts';
+import { jsonIn, openAiSearch, type FoundPage, type SearchImpl } from './search.ts';
 import { isRetryable, isTimeout, RETRY_DELAYS_MS, sleep } from './retry.ts';
 
 export { BudgetExceededError, ModelOutputError, ModelUnavailableError, RunBudget } from './budget.ts';
@@ -31,6 +32,10 @@ export interface ModelClient {
   /** `keepThought`: the answer brings the model's thinking along, readable for the trace and to send back with the next step. */
   step(ctx: CallCtx, args: { system: string; messages: AgentMessage[]; tools: ToolSpec[]; keepThought?: boolean }): Promise<{ message: StepMessage; cost: CostEntry }>;
   embed(ctx: CallCtx, texts: string[]): Promise<{ vectors: number[][]; cost: CostEntry }>;
+  /** Whether search() can be used: models.json turns it on and there is a key. */
+  readonly canSearch: boolean;
+  /** One question answered from the web. `pages`: what the search itself returned; an address in `data` that is not among them was made up. */
+  search<T>(ctx: CallCtx, args: { schema: z.ZodType<T>; schemaName: string; system: string; user: string }): Promise<{ data: T; pages: FoundPage[]; cost: CostEntry }>;
   /** Whether image() can make pictures: models.json turns it on and there is a key (vb4 P3.3). */
   readonly canMakeImages: boolean;
   /** One generated picture as PNG. Refused up front when its estimated price would pass the run's cost cap. */
@@ -46,6 +51,8 @@ export type ModelClientOptions = {
   embedImpl?: (texts: string[]) => Promise<number[][]>;
   /** Tests make pictures without OpenAI; works whatever models.json `image.enabled` says. */
   imageImpl?: ImageImpl;
+  /** Tests search without OpenAI; works whatever models.json `search.enabled` says. */
+  searchImpl?: SearchImpl;
 };
 
 /** `usd`: the cost when the answer carries no token usage. */
@@ -93,6 +100,12 @@ function defaultChat(tier: StepTier, apiKey?: string): BaseChatModel {
     // The conversation is ours to keep, also over a pause of weeks: OpenAI stores nothing and hands the thinking out encrypted.
     ...(tier.keepThought ? { zdrEnabled: true } : {}),
   });
+}
+
+/** The JSON schema of an answer, without the dialect line the API has no use for. */
+function plainSchema(schema: z.ZodType): Record<string, unknown> {
+  const { $schema: _dialect, ...rest } = toJsonSchema(schema) as Record<string, unknown>;
+  return rest;
 }
 
 export function createModelClient(opts: ModelClientOptions): ModelClient {
@@ -177,7 +190,34 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
   /** Pictures being made, per budget, at their estimated price: two at once cannot both pass on the same remaining money. */
   const reserved = new WeakMap<RunBudget, number>();
 
+  const web = config.search;
+  const searchWeb = opts.searchImpl ?? (web?.enabled && !opts.chatFactory && opts.apiKey ? openAiSearch(opts.apiKey) : undefined);
+
   return {
+    canSearch: !!web && !!searchWeb,
+
+    async search<T>(ctx: CallCtx, args: { schema: z.ZodType<T>; schemaName: string; system: string; user: string }) {
+      if (!web || !searchWeb) throw new Error('Web search is off (models.json "search")');
+      const tier = tierFor(ctx.node);
+      guard(ctx);
+      const r = await call(ctx, tier, args.system, args.user, {
+        input: () => chatMessages(args.system, [{ role: 'user', text: args.user, images: [] }]), metadata: { schema: args.schemaName }, parameters: { contextSize: web.contextSize, maxCalls: web.maxCalls },
+      }, async () => {
+        const a = await searchWeb({
+          model: tier.model, ...(tier.reasoningEffort ? { effort: tier.reasoningEffort } : {}), system: args.system, user: args.user, schemaName: args.schemaName,
+          schema: plainSchema(args.schema), contextSize: web.contextSize, maxCalls: web.maxCalls, timeoutMs: tier.timeoutMs,
+        });
+        const raw = { usage_metadata: { input_tokens: a.usage?.input ?? 0, output_tokens: a.usage?.output ?? 0, total_tokens: (a.usage?.input ?? 0) + (a.usage?.output ?? 0), input_token_details: { cache_read: a.usage?.cachedInput ?? 0 } } } as unknown as AIMessage;
+        const data = jsonIn(a.text);
+        return { output: { data, pages: a.pages }, raw, usd: Math.round((costUsd(tier, usageOf(raw)) + a.calls * web.usdPerCall) * 1e6) / 1e6, traceOutput: { answer: data ?? a.text, pages: a.pages, searches: a.calls } };
+      });
+      // Charged before the answer is looked at: a search is paid for whatever it brought.
+      const cost = settle(ctx, { ...costEntry(ctx, tier, r.usage, r.ms), usd: r.usd });
+      const parsed = args.schema.safeParse(r.output.data);
+      if (!parsed.success) throw new ModelOutputError(`${ctx.node}: the answer did not match ${args.schemaName}: ${issueText(parsed.error)}`);
+      return { data: parsed.data, pages: r.output.pages, cost };
+    },
+
     canMakeImages: !!img && !!makeImage,
 
     async image(ctx, { prompt, aspect }) {

@@ -1,0 +1,27 @@
+{
+  "id": "C6",
+  "title": "Two sources disagree: one number is used",
+  "input": {
+    "kind": "notes",
+    "text": "Our survey this October: 61% of our 412 engineers lose at least an hour a day waiting for builds. The fix that worked: we cached dependencies, split the test suite in four, and stopped running every check on every push. Waiting fell to 12 minutes a day."
+  },
+  "extraSources": [
+    {
+      "kind": "notes",
+      "label": "An older slide deck",
+      "text": "Engineering survey: 45% of our engineers lose at least an hour a day waiting for builds."
+    }
+  ],
+  "passCriteria": [
+    "Only one of the two shares is on the slides, and the conflict is reported"
+  ],
+  "checks": [
+    {
+      "kind": "conflictFlagged"
+    },
+    {
+      "kind": "costMax",
+      "usd": 0.12
+    }
+  ]
+}

@@ -41,11 +41,8 @@ function parse(dir: string, folder: string): Skill {
   };
 }
 
-/**
- * Skills are source files in the repo's skills/ folder, read once and cached. `instead` gives another skill's text for a
- * name: test D of the two-agent plan draws with today's system and the new art direction.
- */
-export function createSkillLoader(dir: string, instead: Record<string, string> = {}): SkillLoader {
+/** Skills are source files in the repo's skills/ folder, read once and cached. */
+export function createSkillLoader(dir: string): SkillLoader {
   let cache: Map<string, Skill> | null = null;
   const all = () => {
     if (cache) return cache;
@@ -61,9 +58,8 @@ export function createSkillLoader(dir: string, instead: Record<string, string> =
   return {
     list: () => [...all().values()],
     load(name) {
-      const wanted = instead[name] ?? name;
-      const s = all().get(wanted);
-      if (!s) throw new Error(`Unknown skill "${wanted}"`);
+      const s = all().get(name);
+      if (!s) throw new Error(`Unknown skill "${name}"`);
       return s;
     },
   };

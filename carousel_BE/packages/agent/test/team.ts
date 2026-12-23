@@ -1,47 +1,66 @@
 import type { BaseMessage } from '@langchain/core/messages';
-import type { CopyText, Design, DrawPageArgs, EditPageArgs, FactsLlm, PlanDirectionsArgs, RunEvent, SaveCopyArgs } from '@vb/schema';
+import type { Design, DrawPageArgs, EditPageArgs, PlanDirectionsArgs, RunEvent, SaveFactsArgs, SaveStorylineArgs } from '@vb/schema';
 import type { Measurer } from '@vb/measure/node';
 import type { ImageImpl } from '../src/models/image.ts';
+import type { SearchImpl } from '../src/models/search.ts';
 import { FakeToolTurn, type FakeResponse, type FakeRoute } from '../src/models/fake.ts';
 import { fakeMeasurer } from './fakeMeasurer.ts';
 import { testEnv, type TestEnv } from './helpers.ts';
 
-/** The two-agent system in tests: scripted turns of the content agent on one small input. */
+/** The two agents in tests: scripted turns on one small input. The design stage is on unless a test switches it off. */
 
 export const TAP_NOTES = 'One tap feeds the kitchen, the bath and the garden.\n\nWe closed it for a day and saved 40 litres.';
-export const TAP_INPUT = { kind: 'notes' as const, text: TAP_NOTES, format: 'single' as const };
+export const TAP_INPUT = { kind: 'notes' as const, text: TAP_NOTES };
 
-export const text = (id: string, words: string, over: Partial<CopyText> = {}): SaveCopyArgs['headline'] => ({ id, text: words, kind: 'item', required: true, factIds: [], note: '', ...over });
+type SlideArgs = SaveStorylineArgs['slides'][number];
+type SlideText = SlideArgs['texts'][number];
+export const text = (id: string, words: string, over: Partial<SlideText> = {}): SlideText => ({ id, text: words, kind: 'item', required: true, factIds: [], note: '', ...over });
+export const title = (id: string, words: string, over: Partial<SlideArgs['title']> = {}): SlideArgs['title'] => ({ id, text: words, factIds: [], note: '', ...over });
 
-export const words = (over: Partial<SaveCopyArgs> = {}): SaveCopyArgs => ({
-  audience: 'People who own a garden', coreMessage: 'One closed tap saves water in three places.', angle: 'one tap, three places', tone: 'plain, calm',
-  contentShape: 'opinion', topicTags: ['Water'], headline: text('h1', 'One tap feeds three places', { kind: 'headline' }), headlineOptions: [],
+/** Slide 2, the one the design stage draws: its title is h1, its texts t1, l1 and l2. */
+export const tapSlide = (over: Partial<SlideArgs> = {}): SlideArgs => ({
+  id: 'p2', job: 'point', message: 'One closed tap saves water in three places.', note: '', title: title('h1', 'One tap feeds three places', { factIds: ['f1'] }),
   texts: [text('t1', 'Closed for a day, it saved 40 litres', { factIds: ['f2'] }), text('l1', 'Kitchen', { kind: 'label' }), text('l2', 'Garden', { kind: 'label' })],
   groups: [{ name: 'places', textIds: ['l1', 'l2'], note: 'what the tap feeds' }],
-  showable: [{ what: 'One tap with a pipe to each place', labelIds: ['l1', 'l2'], factIds: ['f1'], note: 'shows the reach of one tap' }],
+  showable: [{ what: 'One tap with a pipe to each place', labelIds: ['l1', 'l2'], factIds: ['f1'], note: 'shows the reach of one tap' }], ...over,
+});
+
+/** A storyline every check accepts: cover, the tap, what happened, closing. `slide` changes slide 2. */
+export const words = ({ slide, ...over }: Partial<SaveStorylineArgs> & { slide?: Partial<SlideArgs> } = {}): SaveStorylineArgs => ({
+  audience: 'People who own a garden', coreMessage: 'One closed tap saves water in three places.', angle: 'one tap, three places', tone: 'plain, calm',
+  contentShape: 'opinion', topicTags: ['Water'], promise: 'What the main tap decides', payoff: 'The reader looks for their own tap', coverOptions: [],
+  slides: [
+    { id: 'p1', job: 'cover', message: 'Hardly anybody thinks about the valve at the wall.', note: '', title: title('c1', 'Do you know your main tap?'), texts: [], groups: [], showable: [] },
+    tapSlide(slide),
+    { id: 'p3', job: 'story', message: 'We tried it ourselves and wrote down the result.', note: 'the proof', title: title('st', 'We shut the valve for a day', { factIds: ['f2'] }), texts: [], groups: [],
+      showable: [{ what: 'A bucket filling up over the day', labelIds: [], factIds: ['f2'], note: '' }] },
+    { id: 'p4', job: 'closing', message: 'Go and look for yours tonight.', note: '', title: title('cl', 'Find yours before the next holiday'), texts: [], groups: [], showable: [] },
+  ],
   callToAction: null, mustInclude: ['40 litres'], priorities: 'The one tap first. The litres may be small.', ...over,
 });
 
-export const facts = (over: Partial<FactsLlm> = {}): FactsLlm => ({
+export const facts = (over: Partial<SaveFactsArgs> = {}): SaveFactsArgs => ({
   facts: [
     { claim: 'One tap feeds three places', quote: 'One tap feeds the kitchen, the bath and the garden.', sourceId: 's1', paragraphId: 'p1' },
     { claim: 'A closed day saved 40 litres', quote: 'We closed it for a day and saved 40 litres.', sourceId: 's1', paragraphId: 'p2' },
   ],
-  conflicts: [], sourceRoles: [{ sourceId: 's1', role: 'original' }], ...over,
+  conflicts: [], sourceRoles: [{ sourceId: 's1', role: 'original' }], settle: [], ...over,
 });
 
 export const LETTER = 'This is for people with a garden who never think about their main tap. The surprise is that one tap feeds everything, so I would show the tap in the middle with a pipe to each place. The litres are proof, not the point, and may be small.';
 
 export const turn = (name: string, args: unknown, thinking = '') => new FakeToolTurn([{ name, args }], '', thinking);
-export const saveFacts = (over?: Partial<FactsLlm>) => turn('save_facts', facts(over));
-export const saveCopy = (over?: Partial<SaveCopyArgs>) => turn('save_copy', words(over));
+/** The words of slide 2 with these texts, for tests about the slide the design stage draws. */
+export const saveTexts = (texts: SlideText[], over: Parameters<typeof words>[0] = {}) => saveStory({ ...over, slide: { ...over.slide, texts } });
+export const saveFacts = (over?: Partial<SaveFactsArgs>) => turn('save_facts', facts(over));
+export const saveStory = (over?: Parameters<typeof words>[0]) => turn('save_storyline', words(over));
 export const write = (message = LETTER) => turn('message_designer', { message });
 
 export const said = (m: BaseMessage[]) => m.map((x) => (typeof x.content === 'string' ? x.content : JSON.stringify(x.content))).join('\n');
 /** The claim check: `flag` names the text ids it refuses; everything else claims nothing. */
 export const claimRoute = (flag: Record<string, string> = {}): FakeRoute => (m) => {
   const all = said(m);
-  if (!all.includes('You check the words of one social post design')) return undefined;
+  if (!all.includes('You check the words of one carousel')) return undefined;
   const ids = /for these parts only \(code has judged the others\): ([^\n]*)\./.exec(all)![1]!.split(', ');
   return { texts: ids.map((partId) => ({ partId, reason: flag[partId] ?? 'makes no claim', verdict: flag[partId] ? 'unsupported' : 'framing', suggestion: null })), missingItems: [], mustIncludeMissing: [] };
 };
@@ -58,7 +77,7 @@ export const directions = (over: Partial<PlanDirectionsArgs['directions'][number
   })),
 });
 
-/** A page with every required word of `words()`; `body` adds to it. */
+/** A page with every required word of slide 2 of `words()`; `body` adds to it. */
 export const tapPage = (over: { headline?: string; line?: string; body?: string } = {}): string => `<div data-name="Page" style="position:relative;width:1080px;height:1350px">
 <h1 data-name="Headline" data-role="headline" style="position:absolute;left:64px;top:80px;width:952px;font-size:120px;font-weight:800;line-height:1.05;color:var(--ink)">${over.headline ?? 'One tap feeds <span data-mark="accent">three places</span>'}</h1>
 <svg data-name="Pipes" viewBox="0 0 952 480" style="position:absolute;left:64px;top:400px;width:952px;height:480px"><circle cx="160" cy="240" r="120" fill="var(--accent)"/><path d="M280 240 L600 120 M280 240 L600 360" stroke="var(--accent)" stroke-width="8" fill="none"/></svg>
@@ -140,8 +159,9 @@ export async function teamEnv(queue: FakeResponse[], opts: {
   designer?: 'queue'; measurer?: Measurer; image?: ImageImpl; ownFiles?: boolean;
   /** Scripted turns inside drafts, before the default design agent (see scriptRoute). */
   scripts?: FakeRoute;
+  designStage?: boolean; searchImpl?: SearchImpl;
 } = {}): Promise<TeamEnv> {
-  const e = await testEnv({ responses: queue, ...(opts.ownFiles ? { ownFiles: true } : { measurer: opts.measurer ?? fakeMeasurer() }), ...(opts.image ? { image: opts.image } : {}), route: both(opts.route ?? claimRoute(), ...(opts.scripts ? [opts.scripts] : []), designerRoute(opts.designer === 'queue')), ...(opts.workspace ? { workspace: opts.workspace } : {}), ...(opts.design ? { design: opts.design } : {}) });
+  const e = await testEnv({ responses: queue, designStage: opts.designStage ?? true, ...(opts.searchImpl ? { searchImpl: opts.searchImpl } : {}), ...(opts.ownFiles ? { ownFiles: true } : { measurer: opts.measurer ?? fakeMeasurer() }), ...(opts.image ? { image: opts.image } : {}), route: both(opts.route ?? claimRoute(), ...(opts.scripts ? [opts.scripts] : []), designerRoute(opts.designer === 'queue')), ...(opts.workspace ? { workspace: opts.workspace } : {}), ...(opts.design ? { design: opts.design } : {}) });
   return { ...e, sink: { emit: (ev) => { e.events.push(ev); } } };
 }
 /** The model calls of the content agent, without the claim check's. */

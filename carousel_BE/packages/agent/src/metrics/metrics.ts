@@ -7,7 +7,7 @@ import { readTrace, type TraceEntry } from '../trace/trace.ts';
 /**
  * Run metrics (vb4 PLAN P0.3). The run's events are logged with their time to runs/<runId>/timeline.jsonl as they stream
  * (they survive interrupts and server restarts); at every stop of the run, metrics.json is computed from that log, the
- * model trace, the graph state and the saved rounds.
+ * model trace and the graph state.
  */
 
 /** One logged event: its time (epoch ms) and the event, trimmed to what the metrics read. */
@@ -18,24 +18,20 @@ export type MetricsInput = {
   events: RunLogLine[];
   trace: TraceEntry[];
   state: Partial<GraphState> | null;
-  /** By concept id: the check report of each saved round (concepts/<id>/rounds/<R>/checks.json). */
-  rounds: Record<string, { round: number; report: CheckReport }[]>;
 };
 
 export const TIMELINE_FILE = (runId: string) => `runs/${runId}/timeline.jsonl`;
 export const METRICS_FILE = (runId: string) => `runs/${runId}/metrics.json`;
-/** Rounds looked for under concepts/<id>/rounds/ (first draft, 2 fixes, fallback, then a carousel's own rounds). */
-const MAX_ROUNDS_ON_DISK = 12;
 const REPAIR = 'Your previous output was invalid';
 const TIMEOUT = /timed out|timeout/i;
-const AFTER_PICK = new Set(['build_carousel', 'polish', 'finalize']);
-/** Where the designs start after the user approved: the classic run picks its references, the two agents plan directions. */
-const CONTINUE = new Set(['pick_library', 'directions']);
+const AFTER_PICK = new Set(['polish', 'finalize']);
+/** Where the designs start after the user approved the words. */
+const CONTINUE = new Set(['directions']);
 
 /** What is kept of an event in the log: the metrics need no thumbnails, interrupt payloads or message text. */
 function trim(e: RunEvent): RunLogLine['e'] | null {
   switch (e.type) {
-    case 'step_started': case 'step_done': case 'review_done': case 'fix_started': case 'run_status':
+    case 'step_started': case 'step_done': case 'run_status':
       return e;
     case 'interrupt':
       return { type: e.type, kind: e.kind };
@@ -136,21 +132,10 @@ export function computeRunMetrics(input: MetricsInput): RunMetrics {
     const b = state?.branches?.[c.id];
     const firstStep = events.find((x) => x.e.type === 'step_started' && x.e.branch === c.id)?.t;
     const ready = readyAt.get(c.id);
-    const saved = [...(input.rounds[c.id] ?? [])].sort((a, z) => a.round - z.round);
     return {
-      conceptId: c.id, status: b?.status ?? 'missing', rounds: b?.rounds ?? 0, attempts: saved.length, fellBack: !!b?.fellBack,
+      conceptId: c.id, status: b?.status ?? 'missing',
       readyMs: sinceContinue(ready),
       draftMs: ready !== undefined && firstStep !== undefined ? activeAt(ready) - activeAt(firstStep) : null,
-      checkErrors: saved.map(({ round, report }) => {
-        const byCheck: Record<string, number> = {};
-        for (const i of report.items) if (i.severity === 'error') byCheck[i.check] = (byCheck[i.check] ?? 0) + 1;
-        return { round, errors: report.items.filter((i) => i.severity === 'error').length, warnings: report.items.filter((i) => i.severity === 'warning').length, byCheck };
-      }),
-      reviews: events.filter((x) => x.e.type === 'review_done' && x.e.branch === c.id).map(({ e }) => {
-        const scores = (e.scores && typeof e.scores === 'object' ? e.scores : {}) as Record<string, number>;
-        const values = Object.values(scores);
-        return { round: Number(e.round ?? 0), passed: !!e.passed, scores, average: values.length ? round6(values.reduce((a, v) => a + v, 0) / values.length) : null };
-      }),
     };
   });
 
@@ -176,7 +161,7 @@ export function computeRunMetrics(input: MetricsInput): RunMetrics {
 
   return {
     version: 1, runId: record.runId, projectId: record.projectId, mode: record.mode, status: record.status,
-    format: state?.input?.format ?? 'single', platform: state ? state.brief?.platform ?? state.input?.platform ?? PLATFORM_DEFAULT : null,
+    platform: state ? state.brief?.platform ?? state.input?.platform ?? PLATFORM_DEFAULT : null,
     startedAt: record.startedAt, updatedAt: record.updatedAt || new Date(tEnd).toISOString(),
     wallMs: tEnd - t0, activeMs: activeAt(tEnd),
     waits: closed.map((w) => ({ kind: w.kind, ms: w.to - w.from })),
@@ -214,7 +199,7 @@ type TeamParts = {
   talks?: Record<string, { messages: TeamMessage[] }>;
   messages?: TeamMessage[];
 };
-/** Two agents: how each draft went (plan phase 3). Undefined for a classic run. */
+/** Two agents: how each draft went (plan phase 3). Undefined before the drafts. */
 function teamMetrics(state: (Partial<GraphState> & TeamParts) | null): RunMetrics['team'] {
   if (!state?.drafts || !Object.keys(state.drafts).length) return undefined;
   const handover = state.messages?.length ?? 0;
@@ -234,27 +219,13 @@ export async function readRunLog(store: Storage, projectId: string, runId: strin
   });
 }
 
-async function readRounds(store: Storage, projectId: string, conceptIds: string[]): Promise<MetricsInput['rounds']> {
-  const out: MetricsInput['rounds'] = {};
-  await Promise.all(conceptIds.map(async (id) => {
-    const found = await Promise.all(Array.from({ length: MAX_ROUNDS_ON_DISK }, async (_, round) => {
-      const buf = await store.readProjectFile(projectId, `concepts/${id}/rounds/${round}/checks.json`).catch(() => null);
-      if (!buf) return null;
-      try { return { round, report: JSON.parse(buf.toString('utf8')) as CheckReport }; } catch { return null; }
-    }));
-    out[id] = found.filter((x): x is { round: number; report: CheckReport } => !!x);
-  }));
-  return out;
-}
-
 /** Computes and writes runs/<runId>/metrics.json from what the run left on disk and its graph state. */
 export async function writeRunMetrics(store: Storage, record: RunMetricsRecord, state: Partial<GraphState> | null): Promise<RunMetrics> {
-  const [events, trace, rounds] = await Promise.all([
+  const [events, trace] = await Promise.all([
     readRunLog(store, record.projectId, record.runId),
     readTrace(store, record.projectId, record.runId),
-    readRounds(store, record.projectId, (state?.concepts ?? []).map((c) => c.id)),
   ]);
-  const metrics = RunMetricsSchema.parse(computeRunMetrics({ record, events, trace, state, rounds }));
+  const metrics = RunMetricsSchema.parse(computeRunMetrics({ record, events, trace, state }));
   await store.writeProjectFile(record.projectId, METRICS_FILE(record.runId), JSON.stringify(metrics, null, 2));
   return metrics;
 }

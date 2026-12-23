@@ -6,7 +6,7 @@ import { BadRequest, type AppDeps } from '../app.ts';
 
 const CreateBody = z.object({
   name: z.string().trim().min(1).max(80),
-  format: z.enum(['single', 'carousel']),
+  format: z.literal('carousel').default('carousel'),
   design: z.unknown().optional(),
 }).strict();
 

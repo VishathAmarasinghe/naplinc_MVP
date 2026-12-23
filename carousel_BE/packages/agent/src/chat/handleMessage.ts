@@ -72,7 +72,7 @@ const chunks = (text: string) => text.match(/[\s\S]{1,80}(\s|$)|[\s\S]{1,80}/g) 
 
 /** One chat message: shortcuts or the agent loop, then the reply, cost and done. Errors become a friendly error event. */
 export async function handleChatMessage(rt: Runtime, input: ChatInput, sink: EventSink): Promise<void> {
-  const scope = { projectId: input.projectId, runId: input.runId, tags: ['chat', input.format] };
+  const scope = { projectId: input.projectId, runId: input.runId, tags: ['chat'] };
   await observeRun('answer-message', 'span', scope, () => ({ input: input.message, metadata: { selection: input.selection, platform: input.platform } }), async (o) => {
     const { reply, error } = await answerMessage(rt, input, sink);
     o.update(() => (error ? { level: 'ERROR', statusMessage: error } : { output: reply }));
@@ -86,7 +86,7 @@ async function answerMessage(rt: Runtime, input: ChatInput, sink: EventSink): Pr
   out.mark({ type: 'run_status', status: 'running' });
   let failed = false;
   const answer: { reply?: string; error?: string } = {};
-  const budget = new RunBudget(COST_CAP_USD[input.format === 'carousel' ? 'carousel' : 'single']);
+  const budget = new RunBudget(COST_CAP_USD);
   try {
     const recentChat = (await readChat(rt.store, input.projectId)).slice(-6).map((m) => ({ role: m.role, text: m.text }));
     await appendChat(rt.store, input.projectId, { role: 'user', text: input.message, runId: input.runId });
@@ -111,7 +111,7 @@ async function answerMessage(rt: Runtime, input: ChatInput, sink: EventSink): Pr
       if (!tool) reply = NOT_YET;
       else {
         const state: LoopState = {
-          rt, projectId: input.projectId, runId: input.runId, message: input.message, format: input.format, platform: input.platform, ...(input.engine ? { engine: input.engine } : {}),
+          rt, projectId: input.projectId, runId: input.runId, message: input.message, platform: input.platform, files: input.files, slides: input.slides, research: input.research,
           draft: new Draft(rt, input.projectId, design), sink: out, budget, screenshots: 0, skipped: [], polishing: false,
         };
         reply = (await tool.run(tool.schema.parse({}), state)).text;
@@ -119,7 +119,7 @@ async function answerMessage(rt: Runtime, input: ChatInput, sink: EventSink): Pr
     } else {
       const { problems, summary } = await problemsFor(rt, input, design);
       const r = await runAgent(rt, {
-        projectId: input.projectId, runId: input.runId, message: input.message, format: input.format, platform: input.platform, ...(input.engine ? { engine: input.engine } : {}), selection: input.selection,
+        projectId: input.projectId, runId: input.runId, message: input.message, platform: input.platform, selection: input.selection,
         recentChat, lastCheckSummary: summary, problems, design, sink: out, budget,
       });
       // The edit is saved by now: a check that breaks must not read as a failed edit. The export checks again.
@@ -142,7 +142,7 @@ async function answerMessage(rt: Runtime, input: ChatInput, sink: EventSink): Pr
   await out.flush();
   await writeRunMetrics(rt.store, {
     runId: input.runId, projectId: input.projectId, mode: 'interactive', status: failed ? 'failed' : 'done', startedAt, updatedAt: new Date().toISOString(),
-  }, { input: { kind: 'notes', format: input.format === 'carousel' ? 'carousel' : 'single', ...(input.platform ? { platform: input.platform } : {}) } })
+  }, { input: { kind: 'notes', ...(input.platform ? { platform: input.platform } : {}) } })
     .catch((e: unknown) => console.error('[metrics]', e instanceof Error ? e.message : e));
   return answer;
 }

@@ -11,8 +11,8 @@ import type { LoopState } from './types.ts';
 const BG: DesignLlm['pages'][number]['background'] = [{ type: 'solid', color: '#101820', angle: null, from: null, to: null, gap: null, opacity: null, asset: null, focus: null }];
 const restyled = (headline = 'One key opens all your doors', bodyName = 'Body text'): DesignLlm => ({
   pages: [
-    { role: 'cover', layoutPlan: 'plan', footerNote: null, blockJson: null, background: BG, html: `<div data-name="Page" style="position:relative;width:1080px;height:1350px;padding:64px 64px 144px;display:grid;place-items:center"><h1 data-name="Headline" data-role="title" style="font-size:120px">${headline}</h1><p data-name="Key label" data-role="label">Your key</p></div>` },
-    { role: 'closing', layoutPlan: 'plan', footerNote: null, blockJson: null, background: BG, html: `<div data-name="Page" style="position:relative;width:1080px;height:1350px;padding:64px 64px 144px"><h2 data-name="Closing title" data-role="title">Start with one door</h2><p data-name="${bodyName}" data-role="body">Pick the task you repeat most.<br>Automate that first.</p><span data-name="Badge text" data-role="label">38% faster</span></div>` },
+    { role: 'cover', layoutPlan: 'plan', footerNote: null, background: BG, html: `<div data-name="Page" style="position:relative;width:1080px;height:1350px;padding:64px 64px 144px;display:grid;place-items:center"><h1 data-name="Headline" data-role="title" style="font-size:120px">${headline}</h1><p data-name="Key label" data-role="label">Your key</p></div>` },
+    { role: 'closing', layoutPlan: 'plan', footerNote: null, background: BG, html: `<div data-name="Page" style="position:relative;width:1080px;height:1350px;padding:64px 64px 144px"><h2 data-name="Closing title" data-role="title">Start with one door</h2><p data-name="${bodyName}" data-role="body">Pick the task you repeat most.<br>Automate that first.</p><span data-name="Badge text" data-role="label">38% faster</span></div>` },
   ],
   usedFactIds: [],
 });
@@ -30,8 +30,8 @@ const locked = sampleDesign((d) => {
 
 function loop(env: TestEnv, events: RunEvent[]): LoopState {
   return {
-    rt: env.rt, projectId: env.projectId, runId: 'r1', message: 'restyle it', format: 'carousel', draft: new Draft(env.rt, env.projectId, locked),
-    sink: { emit: (e) => events.push(e) }, budget: new RunBudget(COST_CAP_USD.carousel), screenshots: 0, skipped: [], polishing: false,
+    rt: env.rt, projectId: env.projectId, runId: 'r1', message: 'restyle it', draft: new Draft(env.rt, env.projectId, locked),
+    sink: { emit: (e) => events.push(e) }, budget: new RunBudget(COST_CAP_USD), screenshots: 0, skipped: [], polishing: false,
   };
 }
 
@@ -60,7 +60,7 @@ test('restyle saves a new version with identical inventory (S20)', async () => {
     expect(user).toMatch(/"Headline"( \[data-role="\w+"\])?: One key opens all your doors/);
     // the design's texts are data (review): inside untrusted_source
     expect(user).toMatch(/<untrusted_source id="design_texts">[^]*"Headline"( \[data-role="\w+"\])?: One key opens all your doors[^]*<\/untrusted_source>/);
-    expect(String(env.fake.calls[0]![0]!.content)).toContain('restyle');
+    expect(String(env.fake.calls[0]![0]!.content)).toContain('You redesign the look of');
   } finally { await env.cleanup(); }
 });
 

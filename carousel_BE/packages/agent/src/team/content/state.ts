@@ -1,4 +1,4 @@
-import type { CopySheet, Fact, RunEvent, Source } from '@vb/schema';
+import type { Fact, RunEvent, Source, Storyline } from '@vb/schema';
 import type { DroppedFact, FactConflict } from '../../graph/types.ts';
 import type { FetchOptions } from '../../sources/fetchSource.ts';
 import type { RunInput } from '../../nodes/ingest.ts';
@@ -8,10 +8,13 @@ import type { Runtime } from '../../runtime.ts';
 /** What the content agent works on during a turn; saved with its conversation after every step. */
 export type ContentWork = {
   sources: Source[]; facts: Fact[]; conflicts: FactConflict[]; dropped: DroppedFact[];
-  /** The saved words: every check passed. */
-  copy: CopySheet | null;
-  /** The refused words with the fewest problems, shown to the user when the steps run out before a save. */
-  attempt: { copy: CopySheet; problems: string[] } | null;
+  /** The saved storyline: every check passed. */
+  storyline: Storyline | null;
+  /** Questions the research has searched so far, and the pages it found: read_source may open those. */
+  searched: number;
+  found: string[];
+  /** The refused storyline with the fewest problems, shown to the user when the steps run out before a save. */
+  attempt: { storyline: Storyline; problems: string[] } | null;
   /** Texts of the saved words the claim check gave no answer for. */
   unchecked: string[];
   /** The claim check's verdicts so far: words that did not change are not asked about again. */
@@ -26,7 +29,7 @@ export type ContentWork = {
 };
 
 /** What the content agent keeps from turn to turn: everything of its work but what belongs to one turn. */
-export type ContentData = Pick<ContentWork, 'sources' | 'facts' | 'conflicts' | 'dropped' | 'copy' | 'judged' | 'questions' | 'pendingQuestion'>;
+export type ContentData = Pick<ContentWork, 'sources' | 'facts' | 'conflicts' | 'dropped' | 'storyline' | 'searched' | 'found' | 'judged' | 'questions' | 'pendingQuestion'>;
 
 /**
  * `words`: from the input to the approved words. `draft`: answering the designer while three drafts are made at once, when

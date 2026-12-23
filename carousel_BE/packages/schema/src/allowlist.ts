@@ -1,5 +1,5 @@
 /**
- * The one allow-list (docs/architecture.md, "HTML rules and allow-list").
+ * The one allow-list (visual-builder/docs/architecture.md, "HTML rules and allow-list").
  * Used by Zod on node styles, by the design prompt, the sanitiser and the converter.
  */
 

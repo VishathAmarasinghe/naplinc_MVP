@@ -1,0 +1,48 @@
+{
+  "id": "C2",
+  "title": "Notes with everything in them: blameless postmortems, no search needed",
+  "input": {
+    "kind": "notes",
+    "text": "Notes: how to run a blameless postmortem in five steps.\n\n1. Write the timeline first, with times, before anyone discusses causes.\n2. Ask \"what made this possible\" instead of \"who did this\".\n3. Find the contributing factors: usually several, never just one person.\n4. Turn each factor into an action item with one owner and a date.\n5. Share the write-up with the whole company, and follow up on the actions in 30 days.\n\nThe goal is learning, not blame: people who fear blame hide the details you need."
+  },
+  "passCriteria": [
+    "The five steps are there in their order",
+    "The closing keeps what the cover promised"
+  ],
+  "checks": [
+    {
+      "kind": "slideCount",
+      "min": 5,
+      "max": 8
+    },
+    {
+      "kind": "sourcesOf",
+      "source": "web",
+      "max": 0
+    },
+    {
+      "kind": "wordsPresent",
+      "texts": [
+        "timeline",
+        "30 days",
+        "owner"
+      ]
+    },
+    {
+      "kind": "numbersSubsetOf",
+      "values": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "30 days",
+        "30"
+      ]
+    },
+    {
+      "kind": "costMax",
+      "usd": 0.1
+    }
+  ]
+}

@@ -23,7 +23,7 @@ const fail = { scores: scores(2), findings: [{ priority: 'P1', pageId: 'p1', par
 async function run(env: TestEnv, over: Partial<AgentInput> = {}) {
   const design = await env.rt.store.loadDesign(env.projectId);
   return runAgent(env.rt, {
-    projectId: env.projectId, runId: 'r1', message: 'Make the title stand out more', format: 'carousel',
+    projectId: env.projectId, runId: 'r1', message: 'Make the title stand out more',
     selection: null, recentChat: [], lastCheckSummary: null, design, sink: { emit: (e) => env.events.push(e) }, budget: new RunBudget(1), ...over,
   });
 }

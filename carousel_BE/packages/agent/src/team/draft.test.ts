@@ -1,10 +1,10 @@
 import { expect, test, vi } from 'vitest';
-import { COST_CAP_USD, TEAM_LIMITS, walkNodes, type Design, type Node, type RunEvent } from '@vb/schema';
+import { COST_CAP_USD, TEAM_LIMITS, walkNodes, type Design, type Node, type RunEvent, type Storyline } from '@vb/schema';
 import { fakeMeasurer } from '../../test/fakeMeasurer.ts';
 import {
-  agentCalls, callsIn, draw, LETTER, REVIEW, said, saveCopy, saveFacts, scriptRoute, submit, TAP_INPUT, tapPage, teamEnv, text, turn, words, write, type TeamEnv,
+  agentCalls, callsIn, draw, LETTER, REVIEW, said, saveStory, saveTexts, saveFacts, scriptRoute, submit, TAP_INPUT, tapPage, tapSlide, teamEnv, text, turn, words, write, type TeamEnv,
 } from '../../test/team.ts';
-import { forgetBudget } from '../graph/graph.ts';
+import { forgetBudget } from '../graph/steps.ts';
 import { activeRun, cancelRun, continueRun, readRunRecord, recoverRuns, ResumeError, resumeRun, startRun, type ResumeValue } from '../graph/runs.ts';
 import { readRunMetrics } from '../metrics/metrics.ts';
 import { CONCEPT_FILE } from '../review/problems.ts';
@@ -15,10 +15,10 @@ import type { TeamState } from './state.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
 
-/** The phase 3 flow (docs/two-agent-plan.md): three drafts at once, the conversation, the pick and the polish. */
+/** The phase 3 flow (visual-builder/docs/two-agent-plan.md): three drafts at once, the conversation, the pick and the polish. */
 
-const WORDS = [saveFacts(), saveCopy(), write(LETTER)];
-const start = (t: TeamEnv, mode: 'batch' | 'interactive' = 'batch') => startRun(t.rt, { projectId: t.projectId, input: TAP_INPUT, mode, engine: 'team', sink: t.sink });
+const WORDS = [saveFacts(), saveStory(), write(LETTER)];
+const start = (t: TeamEnv, mode: 'batch' | 'interactive' = 'batch') => startRun(t.rt, { projectId: t.projectId, input: TAP_INPUT, mode, sink: t.sink });
 const stateOf = async (t: TeamEnv, runId: string) => (await teamGraph(t.rt).getState({ configurable: { thread_id: runId } })).values as TeamState;
 const json = async <T>(t: TeamEnv, file: string) => JSON.parse((await t.rt.store.readProjectFile(t.projectId, file))!.toString('utf8')) as T;
 const kinds = (events: RunEvent[]) => events.filter((e) => e.type === 'interrupt').map((e) => (e as Extract<RunEvent, { type: 'interrupt' }>).kind);
@@ -34,7 +34,7 @@ const lastCard = (events: RunEvent[]) => events.filter((e) => e.type === 'interr
 const message = (m: string, attachParts: string[] = []) => turn('message_content', { message: m, attachParts });
 const ASK = 'The page reads well, but the proof line runs over two lines at 72px and pushes the places together. I tried a smaller size and it looked weak. Could the proof be shorter, about six words, with the same meaning?';
 const ANSWER = 'Yes: a shorter proof keeps the meaning and the fact behind it. I saved it as the new t1, so the litres stay exact. Keep the tap first, as before; the proof can stay small.';
-const shorterProof = (line: string) => saveCopy({ texts: [text('t1', line, { factIds: ['f2'] }), ...words().texts.slice(1)] });
+const shorterProof = (line: string) => saveTexts([text('t1', line, { factIds: ['f2'] }), ...tapSlide().texts.slice(1)]);
 
 test('three drafts at once, a conversation in two of them that changes their words differently, all polished, the first saved', async () => {
   const [mine, theirs] = ['A closed day saved 40 litres', 'In one closed day it saved 40 litres'];
@@ -50,11 +50,11 @@ test('three drafts at once, a conversation in two of them that changes their wor
     expect(status, JSON.stringify(t.events.filter((e) => e.type === 'error'))).toBe('done');
     expect(scripts.left()).toEqual({});
     const s = await stateOf(t, runId);
-    const proof = (id: string) => s.talks[id]!.words.copy.texts.find((x) => x.id === 't1')!.text;
+    const proof = (id: string) => s.talks[id]!.words.storyline.slides[1]!.texts.find((x) => x.id === 't1')!.text;
     // Each draft keeps its own words: what one content agent saved never reached another draft.
     expect([proof('c1'), proof('c2'), proof('c3')]).toEqual([mine, theirs, 'Closed for a day, it saved 40 litres']);
-    expect(s.talks.c3!.words.copy.version).toBe(1);
-    expect((await json<{ texts: { text: string }[] }>(t, 'concepts/c2/words/copy.json')).texts[0]!.text).toBe(theirs);
+    expect(s.talks.c3!.words.storyline.version).toBe(1);
+    expect((await json<Storyline>(t, 'concepts/c2/words/storyline.json')).slides[1]!.texts[0]!.text).toBe(theirs);
     for (const id of ['c1', 'c2', 'c3']) expect(s.branches[id], id).toMatchObject({ status: 'ready' });
     expect(s.drafts.c1).toMatchObject({ submitted: true, draws: 2, exchanges: 1, wordsChanged: [{ id: 't1', before: 'Closed for a day, it saved 40 litres', after: mine }], polish: { stopped: 'done', submitted: true } });
 
@@ -76,7 +76,7 @@ test('three drafts at once, a conversation in two of them that changes their wor
     expect(s.chosenConceptId).toBe('c1');
     expect(await json(t, CONCEPT_FILE)).toMatchObject({ id: 'c1' });
     expect(s.copy!.texts[0]!.text).toBe(mine);
-    expect((await json<{ texts: { text: string }[] }>(t, 'source/copy.json')).texts[0]!.text).toBe(mine);
+    expect((await json<Storyline>(t, 'source/storyline.json')).slides[1]!.texts[0]!.text).toBe(mine);
     expect(await json(t, 'source/brief.json')).toMatchObject({ mustInclude: ['40 litres'] });
     const note = t.events.filter((e) => e.type === 'message_delta').map((e) => (e as { text: string }).text).join('');
     expect(note).toContain(`Words changed during design (your approved words are in the hand-over):\n- [t1] "Closed for a day, it saved 40 litres" is now "${mine}"`);
@@ -125,7 +125,7 @@ test('the content agent refuses to invent a number: its refused words never reac
   const no = 'No: the notes only say one closed day saved 40 litres, and a weekly number would be a guess. I tried it and the check refused it. Keep the one day; the tap is the point, not the total.';
   const scripts = scriptRoute({
     'draft:c1': [draw(), message(ask), submit(), submit()],
-    'content:c1': [saveCopy({ texts: [...words().texts, text('t2', 'It saves 280 litres a week')] }), write(no)],
+    'content:c1': [saveTexts([...tapSlide().texts, text('t2', 'It saves 280 litres a week')]), write(no)],
   });
   const t = await teamEnv(WORDS, { scripts });
   try {
@@ -138,7 +138,7 @@ test('the content agent refuses to invent a number: its refused words never reac
     expect(back).toContain('Nothing: the words are as they were (version 1).');
     expect(back).toContain('## Proposed, but refused by the checks, so not in the words');
     const s = await stateOf(t, runId);
-    expect(s.talks.c1!.words.copy.version).toBe(1);
+    expect(s.talks.c1!.words.storyline.version).toBe(1);
     expect(s.copy!.texts.map((x) => x.id)).toEqual(['t1', 'l1', 'l2']);
   } finally { await t.cleanup(); }
 });
@@ -230,7 +230,7 @@ test('a server stop in the middle of a draft: the run is stopped, continues from
     forgetBudget(runId);
     const again = await teamEnv([], { workspace: t.root, scripts, measurer: fakeMeasurer() });
     try {
-      expect(await recoverRuns(again.rt)).toEqual({ interrupted: 0, failed: 0, stopped: 1 });
+      expect(await recoverRuns(again.rt)).toEqual({ interrupted: 0, stopped: 1 });
       expect(await readRunRecord(again.rt.store, t.projectId, runId)).toMatchObject({ status: 'stopped' });
       expect(again.fake.calls).toHaveLength(0);
       await expect(resumeRun(again.rt, runId, approve, again.sink)).rejects.toBeInstanceOf(ResumeError);
@@ -272,7 +272,7 @@ test('one failed draft leaves two; the cost cap ends every draft with its best v
     const step = capped.rt.models.step.bind(capped.rt.models);
     // After draft c1's first page, the run has spent everything it may.
     capped.rt.models.step = async (ctx, args) => {
-      if (ctx.node === 'design_agent' && ctx.branch === 'c1' && ++n === 2) ctx.budget!.add({ node: 'x', model: 'x', inputTokens: 0, outputTokens: 0, usd: COST_CAP_USD.single, ms: 0 });
+      if (ctx.node === 'design_agent' && ctx.branch === 'c1' && ++n === 2) ctx.budget!.add({ node: 'x', model: 'x', inputTokens: 0, outputTokens: 0, usd: COST_CAP_USD, ms: 0 });
       return step(ctx, args);
     };
     const { runId, status } = await start(capped);
@@ -339,7 +339,7 @@ test('a number split from its sentence keeps the sentence\'s fact in the claim c
       + '<p data-name="Notes" data-role="label" style="position:absolute;left:64px;top:1160px;width:952px;font-size:28px;color:var(--ink)">Source: our own tap notes</p>',
   });
   const scripts = scriptRoute({ 'draft:c1': [draw({ review: REVIEW, html: split }), submit(), submit()] });
-  const t = await teamEnv([saveFacts(), saveCopy({ texts: [...words().texts, source] }), write(LETTER)], { scripts });
+  const t = await teamEnv([saveFacts(), saveTexts([...tapSlide().texts, source]), write(LETTER)], { scripts });
   try {
     const { runId, status } = await start(t);
     expect(status).toBe('done');
@@ -391,7 +391,7 @@ test('code draws no footer: a page that leaves out the approved source line of i
   await t0.cleanup();
   const footer = `<div data-name="Footer" style="position:absolute;left:64px;top:1226px;width:952px;display:flex;justify-content:space-between"><p data-name="Brand" data-role="label" style="font-size:22px;color:var(--ink-muted)">${name}</p><p data-name="Source" data-role="label" style="font-size:22px;color:var(--ink-muted)">Source: our own tap notes</p></div>`;
   const scripts = scriptRoute({ 'draft:c1': [draw({ review: REVIEW }), draw({ review: REVIEW, html: tapPage({ body: footer }) }), submit(), submit()] });
-  const t = await teamEnv([saveFacts(), saveCopy({ texts: [...words().texts, source] }), write(LETTER)], { scripts });
+  const t = await teamEnv([saveFacts(), saveTexts([...tapSlide().texts, source]), write(LETTER)], { scripts });
   try {
     const { runId, status } = await start(t);
     expect(status).toBe('done');

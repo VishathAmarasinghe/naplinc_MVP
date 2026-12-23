@@ -5,7 +5,7 @@ import { measuredValue } from '../../review/problems.ts';
 import { approvedTextOf, compareWithPage, shownInFull, textsContaining } from '../copy.ts';
 
 /**
- * What keeps a page from being submitted, and what the designer is only told (docs/two-agent-plan.md A7). Code blocks
+ * What keeps a page from being submitted, and what the designer is only told (visual-builder/docs/two-agent-plan.md A7). Code blocks
  * what is broken or untrue; how good the page looks is the designer's own judgement.
  */
 const BLOCKING = new Set<CheckItem['check']>([

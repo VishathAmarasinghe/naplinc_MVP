@@ -57,7 +57,7 @@ test.each(['diagram-flow.html', 'diagram-cycle.html', 'diagram-matrix.html', 'ic
   expect(r.roundTrip[0]!.percent).toBeLessThan(PIXEL_DIFF_MAX_PERCENT);
   // A diagram drawn with the allowed shapes, arrows and text over it raises no layout or composition error.
   const m = await measurer.measure(renderPage(r.design, 'p1', ctx()), 'p1');
-  const items = [...runLayoutChecks(r.design, 'p1', m, brand), ...runDesignChecks(r.design, 'p1', m, brand), ...runCompositionChecks(r.design, 'p1', m, { mode: 'generation', archetype: 'diagram' })];
+  const items = [...runLayoutChecks(r.design, 'p1', m, brand), ...runDesignChecks(r.design, 'p1', m, brand), ...runCompositionChecks(r.design, 'p1', m, { mode: 'generation', layout: 'diagram' })];
   expect(items.filter((i) => i.severity === 'error').map((i) => i.message)).toEqual([]);
 }, 60_000);
 

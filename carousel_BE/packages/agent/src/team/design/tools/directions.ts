@@ -1,6 +1,5 @@
 import { CONCEPT_COUNT, HEADLINE_MAX_WORDS, PlanDirectionsArgsSchema, TEAM_LIMITS, type Concept, type CopySheet, type PlanDirectionsArgs } from '@vb/schema';
-import { clipWireframe, nextNumber } from '../../../nodes/concepts.ts';
-import { conceptsDiffer, settleConcepts, type ConceptRules } from '../../../nodes/conceptsDiffer.ts';
+import { clipWireframe, conceptsDiffer, nextNumber, settleConcepts, type ConceptRules } from '../directionRules.ts';
 import { headlinesOf, isPartOf } from '../../copy.ts';
 import type { TeamTool, ToolAnswer } from '../../loop.ts';
 import { picturesLeft } from '../pictures.ts';
@@ -51,7 +50,7 @@ function ownProblems(args: PlanDirectionsArgs, copy: CopySheet, first: number): 
 export async function directionRules(ctx: DesignCtx): Promise<ConceptRules> {
   const { rt, s } = ctx;
   return {
-    format: 'single', brief: { items: null, contentShape: s.copy!.contentShape }, themes: Object.keys(rt.brand.themes), defaultTheme: rt.brand.defaultTheme,
+    themes: Object.keys(rt.brand.themes), defaultTheme: rt.brand.defaultTheme,
     images: await picturesLeft(rt, s.projectId, s.runId),
   };
 }

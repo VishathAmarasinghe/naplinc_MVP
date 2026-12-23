@@ -2,8 +2,8 @@ import { lookup as dnsLookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import { Readability } from '@mozilla/readability';
 import { parseHTML } from 'linkedom';
-import { FETCH_MAX_BYTES, FETCH_TIMEOUT_MS, type Source } from '@vb/schema';
-import { splitParagraphs } from './paragraphs.ts';
+import { FETCH_MAX_BYTES, FETCH_TIMEOUT_MS, SOURCE_MAX_CHARS, type Source } from '@vb/schema';
+import { limitParagraphs, splitParagraphs } from './paragraphs.ts';
 
 export type FetchReason = 'bad_url' | 'blocked_host' | 'timeout' | 'too_large' | 'unsupported_type' | 'no_content' | 'network' | `http_${number}`;
 
@@ -127,6 +127,12 @@ export async function fetchSource(url: string, opts: FetchOptions = {}): Promise
 
 /** fetchSource plus the raw body (ingest writes it to source/fetched.html). */
 export async function fetchPage(url: string, opts: FetchOptions = {}): Promise<{ source: Source; raw: string }> {
+  const page = await readPage(url, opts);
+  const { paragraphs, truncated } = limitParagraphs(page.source.paragraphs, SOURCE_MAX_CHARS);
+  return { ...page, source: { ...page.source, paragraphs, ...(truncated ? { truncated: true as const } : {}) } };
+}
+
+async function readPage(url: string, opts: FetchOptions): Promise<{ source: Source; raw: string }> {
   let u: URL;
   try { u = new URL(url); } catch { throw new FetchError('bad_url'); }
   await checkUrl(u, opts);

@@ -1,6 +1,6 @@
 # Carousel maker: the plan in 4 phases
 
-*Written 2026-12-23 from a reading of the code in `carousel_BE/`. Status: waiting for the owner's approval. Nothing here is built yet.*
+*Written 2026-12-23 from a reading of the code in `carousel_BE/`. Status: approved 2026-12-23. Phase 1 is built on the branch `carousel/phase-1` and had two real runs of one idea ($0.17 together, 10 of 10 checks each).*
 
 ## 1. The goal
 

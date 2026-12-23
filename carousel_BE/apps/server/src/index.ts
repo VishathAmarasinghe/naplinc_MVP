@@ -32,9 +32,9 @@ const runtime = await createRuntime({
   workspace: env.workspace,
   ...(fakeModel ? { chatFactory: await fakeChatFactoryFromFile(fakeModel, fakeRoutes), embedImpl: bagOfWordsEmbed } : { apiKey: process.env.OPENAI_API_KEY }),
 });
-// Runs the last server left mid-step become failed; ones waiting on the user come back as interrupted.
+// Runs the last server left mid-step become stopped and can continue; ones waiting on the user come back as interrupted.
 const recovered = await recoverRuns(runtime);
-if (recovered.interrupted || recovered.failed || recovered.stopped) console.warn(`[server] runs after restart: ${recovered.interrupted} waiting on the user, ${recovered.failed} stopped mid-step (failed), ${recovered.stopped} two-agent runs stopped (they can continue)`);
+if (recovered.interrupted || recovered.stopped) console.warn(`[server] runs after restart: ${recovered.interrupted} waiting on the user, ${recovered.stopped} stopped (they can continue)`);
 registerAgentTool(generateTool);
 registerAgentTool(restyleTool);
 // The template search index follows templates/*/info.json (docs/template-index.md); the server runs without it too.

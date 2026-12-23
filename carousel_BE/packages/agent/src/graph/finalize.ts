@@ -16,9 +16,9 @@ export async function finalizeNode(rt: Runtime, s: GraphState, emit: (e: RunEven
   }
   const meta = await withProjectLock(rt.store, s.projectId, () =>
     rt.store.saveVersion(s.projectId, b.design!, { author: 'agent', label: `Concept ${id}: ${b.concept.idea}` }));
-  // Later edits judge the page by its family (a big statement may keep its space); a v3 concept has an archetype.
-  const { archetype, direction, idea, headline, strategy } = b.concept;
-  const saved = { id, ...(direction ? { family: direction.family, theme: direction.theme } : {}), ...(archetype ? { archetype } : {}), strategy, idea, headline };
+  // Later edits judge the page by its family (a big statement may keep its space).
+  const { direction, idea, headline, strategy } = b.concept;
+  const saved = { id, ...(direction ? { family: direction.family, theme: direction.theme } : {}), strategy, idea, headline };
   await rt.store.writeProjectFile(s.projectId, CONCEPT_FILE, JSON.stringify(saved, null, 2));
   emit({ type: 'ops_applied', result: { version: meta.head, applied: [], skipped: [], entryId: null }, author: 'agent' });
   // What the build could not do (pages left out, a carousel kept as its cover) is told, not left in the state.

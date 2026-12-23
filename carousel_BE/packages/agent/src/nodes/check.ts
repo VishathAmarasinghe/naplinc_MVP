@@ -5,7 +5,7 @@ import { PIXEL_DIFF_MAX_PERCENT, type CheckItem, type CheckReport, type Node } f
 import type { BranchState, GraphState } from '../graph/types.ts';
 import { measureDesign } from '../renderCtx.ts';
 import { platformFor } from '../prompts/vars.ts';
-import { familyOf } from './conceptsDiffer.ts';
+import { familyOf } from '../team/design/directionRules.ts';
 import type { Runtime } from '../runtime.ts';
 
 function* walk(n: Node): Generator<Node> {
@@ -54,7 +54,7 @@ export async function checkNodeV1(
   const measured = await measureDesign(rt, s.projectId, design);
   const platform = platformFor(rt, s.brief?.platform ?? s.input?.platform);
   const opts = {
-    mode, archetype: familyOf(b.concept), maxWords: platform.maxWords, strictWords: platform.strictWords, minBody: platform.minBody,
+    mode, layout: familyOf(b.concept), maxWords: platform.maxWords, strictWords: platform.strictWords, minBody: platform.minBody,
     ...(s.brief?.coreMessage ? { coreMessage: s.brief.coreMessage } : {}),
     ...(fill ? { fillMaxGap: fill.maxGap, balancedFill: fill.balanced } : {}),
   };

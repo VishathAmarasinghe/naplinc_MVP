@@ -40,26 +40,16 @@
     "outputPerMTok": 30,
     "timeoutMs": 150000
   },
+  "search": { "enabled": true, "usdPerCall": 0.01, "contextSize": "medium", "maxCalls": 2 },
   "nodes": {
     "content_agent": { "tier": "strong", "timeoutMs": 120000 },
     "design_agent": { "tier": "strong", "timeoutMs": 150000 },
-    "brief": "strong",
-    "facts": "strong",
-    "concepts": "strong",
-    "sketch": { "tier": "strong", "effort": "low", "timeoutMs": 60000 },
+    "research": { "tier": "cheap", "timeoutMs": 120000 },
     "image_brief": "cheap",
-    "design": { "tier": "strong", "timeoutMs": 150000 },
-    "design_page": { "tier": "strong", "timeoutMs": 150000 },
-    "revise": { "tier": "strong", "timeoutMs": 150000 },
-    "fix": { "tier": "strong", "timeoutMs": 150000 },
-    "fallback": { "tier": "strong", "timeoutMs": 150000 },
     "restyle": { "tier": "strong", "timeoutMs": 150000 },
-    "split": "strong",
     "chat_agent": { "tier": "cheap", "effort": "medium" },
     "claim_check": { "tier": "cheap", "timeoutMs": 90000 },
-    "visual_review": { "tier": "vision", "timeoutMs": 90000 },
-    "design_review": { "tier": "vision", "timeoutMs": 90000 },
-    "library_import": "vision"
+    "design_review": { "tier": "vision", "timeoutMs": 90000 }
   },
-  "checkedAt": "2026-12-19"
+  "checkedAt": "2026-12-23"
 }

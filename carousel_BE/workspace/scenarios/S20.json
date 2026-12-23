@@ -1,9 +1,0 @@
-{
-  "id": "S20",
-  "title": "Restyle",
-  "input": { "kind": "idea", "text": "Don't reuse passwords", "format": "single" },
-  "steps": [{ "action": "restyle: make it calmer", "expect": "New version with the same text and facts; the previous version can be restored" }],
-  "passCriteria": ["New version with the same text and facts", "The previous version can be restored"],
-  "automated": true,
-  "checks": [{ "kind": "inventoryUnchanged" }]
-}

@@ -58,13 +58,13 @@ test('heldByHand: a lock on the field behind the problem, not any lock', () => {
   expect(heldByHand(at(['style.height']), { ...key, check: 'hollowPanel' })).toBe(true);
 });
 
-test('edits judge gaps by the design\'s own archetype, saved with the project', async () => {
+test('edits judge gaps by the design\'s own family, saved with the project', async () => {
   const env = await testEnv();
   const spaced = cleanDesign((d) => { nodeById(d, 'n12').style!.gap = '200px'; });
   try {
     const gaps = async () => (await measuredProblems(env.rt, env.projectId, spaced, ['p11'])).filter((i) => i.message.includes('empty between'));
     expect(await gaps()).toHaveLength(1);
-    await env.rt.store.writeProjectFile(env.projectId, CONCEPT_FILE, JSON.stringify({ archetype: 'big-statement' }));
+    await env.rt.store.writeProjectFile(env.projectId, CONCEPT_FILE, JSON.stringify({ family: 'type-poster' }));
     expect(await gaps()).toEqual([]);
     // v4 concepts save their family (vb4 P2.1); a balanced family keeps its space too
     await env.rt.store.writeProjectFile(env.projectId, CONCEPT_FILE, JSON.stringify({ family: 'type-poster' }));

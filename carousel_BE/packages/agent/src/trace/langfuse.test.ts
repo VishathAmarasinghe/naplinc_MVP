@@ -1,13 +1,9 @@
-import type { BaseMessage } from '@langchain/core/messages';
 import { InMemorySpanExporter, type ReadableSpan } from '@opentelemetry/sdk-trace-base';
 import { afterAll, afterEach, describe, expect, test, vi } from 'vitest';
-import type { FactsLlm } from '@vb/schema';
-import { fakeMeasurer } from '../../test/fakeMeasurer.ts';
-import { briefLlm, conceptsLlm, designLlm } from '../../test/graphState.ts';
 import { closeSharedMeasurer, testEnv } from '../../test/helpers.ts';
-import { draw, LETTER, plan, saveCopy, saveFacts, scriptRoute, submit, TAP_INPUT, teamEnv, turn, write } from '../../test/team.ts';
+import { draw, LETTER, plan, saveStory, saveFacts, scriptRoute, submit, TAP_INPUT, teamEnv, turn, write } from '../../test/team.ts';
 import { handleChatMessage } from '../chat/handleMessage.ts';
-import { forgetBudget } from '../graph/graph.ts';
+import { forgetBudget } from '../graph/steps.ts';
 import { readRunRecord, resumeRun, startRun } from '../graph/runs.ts';
 import { readRunMetrics } from '../metrics/metrics.ts';
 import { FakeToolTurn } from '../models/fake.ts';
@@ -68,49 +64,6 @@ describe('startLangfuse', () => {
   });
 });
 
-const factsLlm: FactsLlm = {
-  facts: [{ claim: '62% reuse passwords', quote: '62% reuse the same password', sourceId: 's1', paragraphId: 'p1' }],
-  conflicts: [], sourceRoles: [{ sourceId: 's1', role: 'original' }],
-};
-const said = (m: BaseMessage[]) => m.map((x) => String(x.content)).join('\n');
-const pass = { scores: { hierarchy: 4, focus: 4, balance: 4, typography: 4, spacing: 4, polish: 4 }, findings: [], summary: 'Clean.' };
-const claims = { texts: Array.from({ length: 30 }, (_, i) => ({ partId: `n${i + 1}`, verdict: 'framing', reason: 'states no fact', suggestion: null })), missingItems: [], mustIncludeMissing: [] };
-
-test('a generation run: one trace per part of the run, steps nested, parallel concepts kept apart', async () => {
-  const env = await testEnv({
-    responses: [briefLlm(), factsLlm, conceptsLlm()], measurer: fakeMeasurer(),
-    route: (m) => (said(m).includes('## This task: look at your page and make it better') ? { critique: ['Fine.'], verdict: 'keep', pages: [], usedFactIds: [] }
-      : said(m).includes('Mode: generation') ? pass : said(m).includes('You check the words of one social post design') ? claims
-        : /Design this single post/.test(said(m)) ? designLlm() : undefined),
-  });
-  const sink = { emit() {} };
-  try {
-    const t = await traced(async () => {
-      const { runId } = await startRun(env.rt, { projectId: env.projectId, input: { kind: 'notes', text: 'A 2026 survey of office workers found 62% reuse the same password at work.', format: 'single' }, mode: 'interactive', sink });
-      await resumeRun(env.rt, runId, { kind: 'approve_brief', brief: { audience: 'Office workers', coreMessage: 'One leaked password unlocks every account you reuse it on.' }, facts: [{ id: 'f1', approved: true, claim: '62% reuse passwords' }] }, sink);
-      expect((await resumeRun(env.rt, runId, { kind: 'pick_concept', action: 'pick', conceptId: 'c2' }, sink)).status).toBe('done');
-    });
-    const roots = t.spans.filter((s) => !s.parentSpanContext);
-    expect(roots.map((s) => s.name).sort()).toEqual(['continue-post', 'continue-post', 'generate-post']);
-    expect(new Set(t.spans.map((s) => s.attributes['session.id']))).toEqual(new Set([env.projectId]));
-    expect(t.json(t.named('generate-post')[0]!, 'output')).toMatchObject({ status: 'interrupted', waitingFor: { kind: 'approve_brief' } });
-    for (const [child, parent] of [['write-brief', 'generate-post'], ['generate-brief', 'write-brief'], ['extract-facts', 'find-facts'], ['generate-concepts', 'make-concepts'], ['embed-concepts', 'make-concepts'],
-      ['design-concept', 'continue-post'], ['draw-design', 'design-concept'], ['generate-design', 'draw-design'], ['judge-design', 'review-design'], ['save-design', 'continue-post']] as const) {
-      expect(t.named(child).length, child).toBeGreaterThan(0);
-      for (const s of t.named(child)) expect(t.parentOf(s), child).toBe(parent);
-    }
-    // Three concepts at once: each has its own design call, under its own span.
-    expect(t.named('design-concept')).toHaveLength(3);
-    expect(new Set(t.named('draw-design').map((s) => s.parentSpanContext!.spanId)).size).toBe(3);
-    for (const s of t.spans) expect(s.attributes['langfuse.observation.output'] ?? s.attributes['langfuse.observation.status_message'], s.name).toBeDefined();
-    const g = t.named('generate-brief')[0]!;
-    expect(t.attr(g, 'type')).toBe('generation');
-    expect(t.json(g, 'input').map((m: { role: string }) => m.role)).toEqual(['system', 'user']);
-    expect(t.json(g, 'usage_details')).toMatchObject({ input: 100, output: 20, total: 120 });
-    expect(t.json(g, 'cost_details').total).toBeGreaterThan(0);
-  } finally { await env.cleanup(); }
-});
-
 test('a chat edit: the agent holds its model calls and tools side by side, with the screenshot it saw', async () => {
   const env = await testEnv({ responses: [
     new FakeToolTurn([{ name: 'read_part', args: { part: 'n2' } }]),
@@ -118,7 +71,7 @@ test('a chat edit: the agent holds its model calls and tools side by side, with 
     new FakeToolTurn([{ name: 'screenshot', args: { pageId: 'p1', detail: 'low', hideText: false } }]), 'Made it orange.',
   ] });
   try {
-    const t = await traced(() => handleChatMessage(env.rt, { projectId: env.projectId, message: 'make this orange', selection: { nodeId: 'n2' }, format: 'carousel', runId: 'r1' }, { emit() {} }));
+    const t = await traced(() => handleChatMessage(env.rt, { projectId: env.projectId, message: 'make this orange', selection: { nodeId: 'n2' }, runId: 'r1' }, { emit() {} }));
     const root = t.spans.filter((s) => !s.parentSpanContext);
     expect(root.map((s) => s.name)).toEqual(['answer-message']);
     expect([t.attr(root[0]!, 'input'), t.attr(root[0]!, 'output')]).toEqual(['make this orange', 'Made it orange.']);
@@ -135,14 +88,14 @@ test('two agents: one trace per post, also over pauses and a restart, with both 
   const sink = { emit() {} };
   const t = await teamEnv([turn('ask_user', { question: 'How much did you save?', reason: 'a number helps' }, 'The notes have no price.')]);
   let runId = '';
-  const before = await traced(async () => { ({ runId } = await startRun(t.rt, { projectId: t.projectId, input: TAP_INPUT, mode: 'interactive', engine: 'team', sink })); });
+  const before = await traced(async () => { ({ runId } = await startRun(t.rt, { projectId: t.projectId, input: TAP_INPUT, mode: 'interactive', sink })); });
   // A new process: tracing starts anew, and only the run's record knows where the trace is.
   forgetBudget(runId);
   // Draft c2 talks: the designer asks, the content agent answers, the designer goes on and finishes.
   const ask = 'The number stands alone at the top and the two places sit far below it, so the page reads as two posts. Could one short line tie the litres to the tap? About six words per line fit.';
   const answer = 'The litres are proof, not the point, so I would not add a line: keep the tap and its places together and let the number be small. Nothing in the words changed.';
   const scripts = scriptRoute({ 'draft:c2': [draw(), turn('message_content', { message: ask, attachParts: [] }), submit(), submit()], 'content:c2': [write(answer)] });
-  const again = await teamEnv([saveFacts(), saveCopy(), write(), saveCopy(), write()], { workspace: t.root, scripts });
+  const again = await teamEnv([saveFacts(), saveStory(), write(), saveStory(), write()], { workspace: t.root, scripts });
   try {
     const after = await traced(async () => {
       await resumeRun(again.rt, runId, { kind: 'question', answer: 'Forty litres.' }, sink);
@@ -157,8 +110,8 @@ test('two agents: one trace per post, also over pauses and a restart, with both 
     expect(new Set(spans.map((s) => s.spanContext().traceId)).size).toBe(1);
     expect((await readRunRecord(again.rt.store, t.projectId, runId))!.trace!.traceId).toBe(spans[0]!.spanContext().traceId);
     // One root; every other observation has its parent in the trace.
-    expect(spans.filter((s) => !name.has(s.parentSpanContext?.spanId ?? '')).map((s) => s.name)).toEqual(['design-post']);
-    for (const n of ['until-approval', 'user-answered', 'after-answer', 'user-asked-for-change', 'after-comment', 'user-approved-words', 'after-approval', 'user-picked', 'after-pick']) expect(under(n), n).toEqual(['design-post']);
+    expect(spans.filter((s) => !name.has(s.parentSpanContext?.spanId ?? '')).map((s) => s.name)).toEqual(['make-carousel']);
+    for (const n of ['until-approval', 'user-answered', 'after-answer', 'user-asked-for-change', 'after-comment', 'user-approved-words', 'after-approval', 'user-picked', 'after-pick']) expect(under(n), n).toEqual(['make-carousel']);
     expect(under('content-agent')).toEqual(['until-approval', 'after-answer', 'after-comment', 'draft']);
     // Three drafts side by side after the approval, the polish of the picked one after the pick; the designer only inside them.
     expect(under('draft')).toEqual(['after-approval', 'after-approval', 'after-approval']);
@@ -175,9 +128,9 @@ test('two agents: one trace per post, also over pauses and a restart, with both 
     const c2 = after.named('draft').find((x) => after.attr(x, 'input').startsWith('Direction c2'))!;
     expect(after.json(c2, 'output')).toMatchObject({ messages: 2 }); // its page still says "Garden", which the user changed to "Yard"
     expect(after.named('draft').filter((x) => x !== c2).map((x) => after.json(x, 'output').messages)).toEqual([0, 0]);
-    for (const n of ['content-think', 'ask_user', 'save_facts', 'save_copy', 'message_designer']) for (const p of under(n)) expect(p, n).toBe('content-agent');
+    for (const n of ['content-think', 'ask_user', 'save_facts', 'save_storyline', 'message_designer']) for (const p of under(n)) expect(p, n).toBe('content-agent');
     // The words are judged when they are saved, and the saved page once more at the end.
-    for (const p of under('judge-claims')) expect(['save_copy', 'check-claims']).toContain(p);
+    for (const p of under('judge-claims')) expect(['save_storyline', 'check-claims']).toContain(p);
     expect(under('check-claims')).toEqual(['after-pick']);
     for (const s of spans) {
       expect(s.attributes['session.id'], s.name).toBe(t.projectId);
@@ -200,9 +153,9 @@ test('two agents: one trace per post, also over pauses and a restart, with both 
 
 test('two agents: a moodboard read is its own tool step with fields to filter on, and every picture the designer sees is labelled', async () => {
   const load = (name: string) => turn('load_skill', { name });
-  const t = await teamEnv([saveFacts(), saveCopy(), write(), load('middle-types'), plan(), load('middle-types'), load('nope'), draw(), submit(), submit()], { designer: 'queue' });
+  const t = await teamEnv([saveFacts(), saveStory(), write(), load('middle-types'), plan(), load('middle-types'), load('nope'), draw(), submit(), submit()], { designer: 'queue' });
   try {
-    const out = await traced(async () => { expect((await startRun(t.rt, { projectId: t.projectId, input: TAP_INPUT, mode: 'batch', engine: 'team', sink: t.sink })).status).toBe('done'); });
+    const out = await traced(async () => { expect((await startRun(t.rt, { projectId: t.projectId, input: TAP_INPUT, mode: 'batch', sink: t.sink })).status).toBe('done'); });
     const reads = out.named('load_skill');
     expect(reads).toHaveLength(3);
     for (const r of reads) expect(out.parentOf(r)).toBe('design-agent');

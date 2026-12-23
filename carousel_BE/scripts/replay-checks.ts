@@ -16,7 +16,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const DEFAULT_CHECKS = ['fill', 'largestGap', 'hollowPanel'] as const;
 
 /** One saved design to replay: a concept's final (generation) or a version saved by a chat edit (edit). */
-export type ReplayTarget = { projectId: string; label: string; file: string; mode: CheckMode; archetype?: string };
+export type ReplayTarget = { projectId: string; label: string; file: string; mode: CheckMode; layout?: string };
 
 const readJson = async (file: string): Promise<unknown> => JSON.parse(await readFile(file, 'utf8'));
 const exists = async (dir: string) => readdir(dir).then(() => true, () => false);
@@ -32,10 +32,9 @@ export async function replayTargets(workspace: string, filters: string[] = []): 
     for (const c of (await exists(conceptsDir) ? await readdir(conceptsDir) : []).sort()) {
       const file = join(conceptsDir, c, 'design.json');
       if (!(await readFile(file).then(() => true, () => false))) continue;
-      const concept = await readJson(join(conceptsDir, c, 'concept.json')).catch(() => null) as { archetype?: string; direction?: { family?: string } } | null;
-      // v4 concepts carry a family (vb4 P2.1), v3 ones an archetype; both pick the balanced-layout rule.
-      const layout = concept?.direction?.family ?? concept?.archetype;
-      out.push({ projectId, label: `concept ${c}`, file, mode: 'generation', ...(layout ? { archetype: layout } : {}) });
+      const concept = await readJson(join(conceptsDir, c, 'concept.json')).catch(() => null) as { direction?: { family?: string } } | null;
+      const layout = concept?.direction?.family;
+      out.push({ projectId, label: `concept ${c}`, file, mode: 'generation', ...(layout ? { layout } : {}) });
     }
     // Versions an agent saved after the concept was picked are chat edits.
     const versionsDir = join(dir, 'versions');
@@ -54,7 +53,7 @@ export async function replayOne(rt: Runtime, t: ReplayTarget, checks: readonly s
   const measured = await measureDesign(rt, t.projectId, design);
   return design.pages.flatMap((p) => {
     const m = measured[p.id]?.m;
-    return m ? runCompositionChecks(design, p.id, m, { mode: t.mode, ...(t.archetype ? { archetype: t.archetype } : {}) }) : [];
+    return m ? runCompositionChecks(design, p.id, m, { mode: t.mode, ...(t.layout ? { layout: t.layout } : {}) }) : [];
   }).filter((i) => checks.includes(i.check));
 }
 
@@ -65,7 +64,7 @@ export function formatReplay(rows: ReplayRow[]): string {
   const lines: string[] = [];
   const tally = new Map<string, number>();
   for (const r of rows) {
-    const head = `${r.target.projectId} · ${r.target.label}${r.target.archetype ? ` · ${r.target.archetype}` : ''} · ${r.target.mode}`;
+    const head = `${r.target.projectId} · ${r.target.label}${r.target.layout ? ` · ${r.target.layout}` : ''} · ${r.target.mode}`;
     if (r.error) { lines.push(`${head}: could not replay (${r.error})`); continue; }
     lines.push(`${head}: ${r.items.length ? `${r.items.length} problem${r.items.length === 1 ? '' : 's'}` : 'clean'}`);
     for (const i of r.items) {

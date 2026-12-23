@@ -5,7 +5,7 @@ import { designHash } from '../../graph/designHash.ts';
 import { checkNodeV1 } from '../../nodes/check.ts';
 import { claimTexts } from '../../nodes/claimTexts.ts';
 import { convertNode } from '../../nodes/convert.ts';
-import { conceptTheme, draftHtml, layoutPlanText, toDraftPages } from '../../nodes/design.ts';
+import { conceptTheme, draftHtml, layoutPlanText, toDraftPages } from './draftPage.ts';
 import { measureDesign } from '../../renderCtx.ts';
 import { outlineDesign } from '../../tools/outline.ts';
 import type { ToolAnswer } from '../loop.ts';
@@ -17,7 +17,7 @@ import { partLabel } from '../../tools/outline.ts';
 import { conceptOf, versionOf, type DesignCtx, type DesignWork, type PageVersion } from './state.ts';
 
 /**
- * The one path of every change (docs/two-agent-plan.md, phase 2): a page becomes a design, is checked, compared with the
+ * The one path of every change (visual-builder/docs/two-agent-plan.md, phase 2): a page becomes a design, is checked, compared with the
  * approved words, photographed and saved as a version. A version is a folder of files; the state only keeps its number
  * and what is wrong with it.
  */
@@ -39,7 +39,7 @@ export const loadDesign = (ctx: DesignCtx, conceptId: string, n: number): Promis
 export const loadReport = (ctx: DesignCtx, conceptId: string, n: number): Promise<CheckReport> => readJson(ctx, `${versionDir(conceptId, n)}/checks.json`);
 
 const branchOf = (w: DesignWork, over: Partial<BranchState>): BranchState => ({
-  conceptId: w.conceptId!, concept: conceptOf(w), lost: [], reports: [], rounds: 0, status: 'running', roundTrip: [], ...over,
+  conceptId: w.conceptId!, concept: conceptOf(w), lost: [], reports: [], status: 'running', roundTrip: [], ...over,
 });
 
 /**
@@ -146,7 +146,7 @@ export async function drawVersion(ctx: DesignCtx, w: DesignWork, args: DrawPageA
   if (!args.html.trim()) return { text: 'Not drawn: html is empty. Send the whole page.' };
   const concept = conceptOf(w);
   const theme = conceptTheme(rt.brand, concept);
-  const pages = toDraftPages([{ role: 'cover', layoutPlan: args.layoutPlan, html: args.html, blockJson: null, background: args.background, footerNote: null }]);
+  const pages = toDraftPages([{ role: 'cover', layoutPlan: args.layoutPlan, html: args.html, background: args.background, footerNote: null }]);
   const draft: DesignDraft = { conceptId: concept.id, approach: 'free', theme, tokens: themeTokens(rt.brand, theme), pages, usedFactIds: [], round: 0 };
   const converted = { ...branchOf(w, { draft }), ...(await convertNode(rt, s, branchOf(w, { draft }), {}, { footer: false })) };
   // A page of which nothing is left would only cost a draw.

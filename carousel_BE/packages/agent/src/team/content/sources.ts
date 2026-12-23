@@ -21,20 +21,22 @@ export const userSource = (sources: Source[], label: string, text: string): Sour
 export function readSourceTool(ctx: ContentCtx): TeamTool<ReadSourceArgs, ContentWork> {
   return {
     name: 'read_source',
-    description: 'Read a page the user linked to, or read a saved source again. Your first message already holds the sources the user gave, so use this only for a link inside their text or for a source you need to see again. A new page is saved as a source you can quote.',
+    description: 'Read a page the user linked to or the research found, or read a saved source again. Your first message already holds the sources the user gave, so use this only for a link inside their text, for a found page you need more from, or for a source you need to see again. A new page is saved as a source you can quote.',
     schema: ReadSourceArgsSchema,
     label: (a) => (/^s\d+$/.test(a.target.trim()) ? 'Reading a source again' : 'Reading a linked page'),
     run: async ({ target }, w) => {
-      const saved = w.sources.find((s) => s.id === target.trim() || (s.url && s.url === hrefOf(target)));
+      // Of a found page only the used passages are saved: asked for by its address, the whole page is read.
+      const saved = w.sources.find((s) => s.id === target.trim() || (s.kind !== 'web' && s.url && s.url === hrefOf(target)));
       if (saved) return { text: sourcesForPrompt([saved]) };
       const href = hrefOf(target);
       if (!href) return { text: `There is no source "${target}". Saved sources: ${w.sources.map((s) => s.id).join(', ')}.` };
-      // Only the user decides which pages are opened: a page's own text could name an address to send something to.
-      const given = [...requestText(ctx.input, w.sources).matchAll(LINK)].map((m) => hrefOf(m[0]));
-      if (!given.includes(href)) return { text: 'Not read: the user did not give this link. Work with the sources you have, or ask the user.' };
+      // The user and the search decide which pages are opened, never a page: its text could name an address to send something to.
+      const given = [...w.found.map(hrefOf), ...[...requestText(ctx.input, w.sources).matchAll(LINK)].map((m) => hrefOf(m[0]))];
+      if (!given.includes(href)) return { text: 'Not read: neither the user nor the research gave this link. Work with the sources you have, or ask the user.' };
       try {
         const { source, raw } = await fetchPage(href, ctx.fetch);
-        const added: Source = { ...source, id: nextSourceId(w.sources) };
+        const byUser = !w.found.map(hrefOf).includes(href);
+        const added: Source = { ...source, ...(byUser ? {} : { kind: 'web' as const }), id: nextSourceId(w.sources) };
         const sources = [...w.sources, added];
         await ctx.rt.store.writeProjectFile(ctx.projectId, `${wordsDir(ctx)}/fetched-${added.id}.html`, raw);
         await saveSources(ctx, sources);
@@ -51,7 +53,7 @@ export function askUserTool(ctx: ContentCtx): TeamTool<AskUserArgs, ContentWork>
   const allowed = (w: ContentWork) => ctx.stage !== 'draft' && w.questions < ctx.askLimit;
   return {
     name: 'ask_user',
-    description: `Ask the user one short question and wait for the answer. Only for something that is missing, that only they know, and that would make the post clearly better: a number, an experience, an opinion, an example. At most ${TEAM_LIMITS.questionsBeforeDrafts} questions before the drafts and ${TEAM_LIMITS.questionsAfterPick} after the user picks one. While the three drafts are made the user is asked nothing: your question is noted, and asked only if the user picks that draft. The answer is saved as a source you can quote.`,
+    description: `Ask the user one short question and wait for the answer. Only for something that is missing, that only they know, and that would make the carousel clearly better: a number, an experience, an opinion, an example. At most ${TEAM_LIMITS.questionsBeforeDrafts} questions before the drafts and ${TEAM_LIMITS.questionsAfterPick} after the user picks one. While the three drafts are made the user is asked nothing: your question is noted, and asked only if the user picks that draft. The answer is saved as a source you can quote.`,
     schema: AskUserArgsSchema,
     label: () => (ctx.stage === 'draft' ? 'Noting a question for later' : 'Asking you a question'),
     pause: (a, w) => (ctx.mode === 'batch' || !allowed(w) || !a.question.trim() ? null : { kind: 'question', data: { question: a.question.trim(), reason: a.reason.trim() } }),
@@ -64,11 +66,11 @@ export function askUserTool(ctx: ContentCtx): TeamTool<AskUserArgs, ContentWork>
           patch: { pendingQuestion: { question: a.question.trim(), reason: a.reason.trim() } },
         };
       }
-      if (!allowed(w)) return { text: ctx.stage === 'polish' ? 'The user cannot be asked again for this post. Answer the designer with what you have, and claim nothing you do not know.' : `You already asked ${w.questions} questions. Write the post with what you have, and claim nothing you do not know.` };
+      if (!allowed(w)) return { text: ctx.stage === 'polish' ? 'The user cannot be asked again for this carousel. Answer the designer with what you have, and claim nothing you do not know.' : `You already asked ${w.questions} questions. Write the carousel with what you have, and claim nothing you do not know.` };
       const v = resume as Extract<ResumeValue, { kind: 'question' }> | undefined;
       const answer = (ctx.mode === 'batch' ? (w.questions === 0 ? ctx.scenarioAnswer : null) : v?.answer)?.trim();
       const questions = w.questions + 1;
-      if (!answer) return { text: 'The user skipped the question. Write the post without it, and claim nothing you do not know.', patch: { questions } };
+      if (!answer) return { text: 'The user skipped the question. Write the carousel without it, and claim nothing you do not know.', patch: { questions } };
       const added = userSource(w.sources, ANSWER_LABEL, answer);
       const sources = [...w.sources, added];
       await saveSources(ctx, sources);

@@ -9,6 +9,9 @@ const MAX_QUOTE = 300;
 export function normaliseText(t: string): string {
   return t.replace(/[\u2018\u2019\u201A\u2032]/g, "'").replace(/[\u201C\u201D\u201E\u2033]/g, '"').replace(/\s+/g, ' ').trim();
 }
+/** A plain year: when something was measured, which a page often says in its title or its date and not beside the number. */
+export const isYear = (n: NumberLike): boolean => !n.unit && /^(?:19|20)\d\d$/.test(n.raw);
+const yearOf = (n: NumberLike, s: Source): boolean => isYear(n) && [s.title, s.publishedAt, s.url, ...s.paragraphs.map((p) => p.text)].some((t) => new RegExp(`(?<!\\d)${n.raw}(?!\\d)`).test(t ?? ''));
 const stripOuterQuotes = (t: string) => t.replace(/^["']+|["']+$/g, '').trim();
 
 const STOPWORDS = new Set(('a an the of to in on at for from by with and or but is are was were be been it its this that these those as ' +
@@ -23,21 +26,26 @@ const unitKey = (n: NumberLike) => {
   return n.unit;
 };
 
+/** Whose word counts more when sources disagree: the user's own, then the links and files they gave, then the web. */
+export const trustOf = (s: Pick<Source, 'kind'> | undefined): number => (!s || s.kind === 'web' ? 2 : s.kind === 'link' || s.kind === 'file' ? 1 : 0);
+/** Research brings many facts about one topic, so sharing two words says little there: most of the shorter claim must match. */
+const WEB_SHARED_MIN = 0.6;
+
 /** Two facts state different numbers for the same thing: a shared unit with no matching value, and ≥2 shared words. */
-function numbersConflict(a: Fact, b: Fact): boolean {
+function numbersConflict(a: Fact, b: Fact, web: boolean): boolean {
   const pairs = a.numbers.flatMap((x) => b.numbers.filter((y) => unitKey(x) && unitKey(x) === unitKey(y)).map((y) => [x, y] as const));
   if (!pairs.length) return false;
   if (pairs.some(([x, y]) => sameNumber(x, y) || sameNumber(y, x))) return false;
   const wa = words(a.claim);
-  let shared = 0;
-  for (const w of words(b.claim)) if (wa.has(w)) shared++;
-  return shared >= 2;
+  const wb = words(b.claim);
+  const shared = [...wb].filter((w) => wa.has(w)).length;
+  return shared >= 2 && (!web || shared / Math.min(wa.size, wb.size) >= WEB_SHARED_MIN);
 }
 
 /**
- * Keep only facts whose quote is in its paragraph and whose numbers are in the quote; ids f1… in order.
- * Model conflicts are mapped to ids, code adds number conflicts between sources; the fact from the original source
- * (else the model's choice, else the first) is preferred and the others are not approved.
+ * Keep only facts whose quote is in its paragraph and whose numbers are in the quote (a year may stand elsewhere in the source); ids f1… in order.
+ * Model conflicts are mapped to ids, code adds number conflicts between sources; the fact from the most trusted
+ * source is preferred (then an original one, then the model's choice, then the first) and the others are not approved.
  *
  * `known`: facts saved earlier. They come back first with their ids, the new ones continue the numbering, and a new fact
  * that repeats a known one keeps that one's id. `conflicts` holds the new ones only.
@@ -50,15 +58,16 @@ export function verifyFacts(llm: FactsLlm, sources: Source[], known: Fact[] = []
   llm.facts.forEach((raw, index) => {
     // models sometimes copy the prompt's "[p2]" label
     const f = { ...raw, paragraphId: raw.paragraphId.replace(/[[\]\s]/g, ''), sourceId: raw.sourceId.replace(/[[\]\s]/g, '') };
-    const para = sources.find((s) => s.id === f.sourceId)?.paragraphs.find((p) => p.id === f.paragraphId);
+    const source = sources.find((s) => s.id === f.sourceId);
+    const para = source?.paragraphs.find((p) => p.id === f.paragraphId);
     const quote = stripOuterQuotes(normaliseText(f.quote));
     const claim = normaliseText(f.claim);
     if (!claim) return dropped.push({ claim: f.claim, reason: 'empty claim' });
-    if (!quote || !para || !normaliseText(para.text).includes(quote)) return dropped.push({ claim, reason: 'quote not found in the source' });
+    if (!quote || !source || !para || !normaliseText(para.text).includes(quote)) return dropped.push({ claim, reason: 'quote not found in the source' });
     if (claim.length > MAX_CLAIM) return dropped.push({ claim, reason: 'claim too long' });
     if (quote.length > MAX_QUOTE) return dropped.push({ claim, reason: 'quote too long' });
     const numbers = parseNumbers(quote);
-    if (!parseNumbers(claim).every((c) => numbers.some((q) => sameNumber(c, q)))) return dropped.push({ claim, reason: 'number not in the quote' });
+    if (!parseNumbers(claim).every((c) => numbers.some((q) => sameNumber(c, q)) || yearOf(c, source))) return dropped.push({ claim, reason: 'number not in the quote' });
     const same = known.find((k) => k.claim === claim && k.quote === quote && k.sourceId === f.sourceId);
     if (same) return idByIndex.set(index, same.id);
     const id = `f${lastId + facts.length - known.length + 1}`;
@@ -69,8 +78,12 @@ export function verifyFacts(llm: FactsLlm, sources: Source[], known: Fact[] = []
   const roleOf = (sourceId: string) => llm.sourceRoles.find((r) => r.sourceId === sourceId)?.role
     ?? sources.find((s) => s.id === sourceId)?.role ?? 'unknown';
   const byId = new Map(facts.map((f) => [f.id, f]));
-  const preferred = (ids: string[], modelChoice: string | undefined) =>
-    ids.find((id) => roleOf(byId.get(id)!.sourceId) === 'original') ?? (modelChoice && ids.includes(modelChoice) ? modelChoice : ids[0]!);
+  const kindOf = (factId: string) => sources.find((s) => s.id === byId.get(factId)!.sourceId);
+  const preferred = (all: string[], modelChoice: string | undefined) => {
+    const best = Math.min(...all.map((id) => trustOf(kindOf(id))));
+    const ids = all.filter((id) => trustOf(kindOf(id)) === best);
+    return ids.find((id) => roleOf(byId.get(id)!.sourceId) === 'original') ?? (modelChoice && ids.includes(modelChoice) ? modelChoice : ids[0]!);
+  };
 
   const conflicts: FactConflict[] = [];
   const seen = new Set<string>();
@@ -87,7 +100,7 @@ export function verifyFacts(llm: FactsLlm, sources: Source[], known: Fact[] = []
       const a = facts[i]!;
       const b = facts[j]!;
       if (j < known.length) continue; // both known: compared when they were saved
-      if (a.sourceId === b.sourceId || seen.has(key([a.id, b.id])) || !numbersConflict(a, b)) continue;
+      if (a.sourceId === b.sourceId || seen.has(key([a.id, b.id])) || !numbersConflict(a, b, [a, b].some((f) => kindOf(f.id)?.kind === 'web'))) continue;
       const note = `Different numbers for the same thing: "${a.claim}" (${a.sourceId}) vs "${b.claim}" (${b.sourceId})`;
       conflicts.push({ factIds: [a.id, b.id], note, preferredFactId: preferred([a.id, b.id], undefined) });
       seen.add(key([a.id, b.id]));
@@ -102,4 +115,35 @@ export function verifyFacts(llm: FactsLlm, sources: Source[], known: Fact[] = []
     }
   }
   return { facts, dropped, conflicts };
+}
+
+export type Settled = { factIds: string[]; keep: string | null; reason: string };
+
+/**
+ * The content agent's decision about facts that disagree: one of them is used, or they are about different things and all
+ * may be. It never puts a page above the user's own words. Returns what changed, and why a decision was refused.
+ */
+export function settleConflicts(facts: Fact[], conflicts: FactConflict[], sources: Source[], decisions: Settled[]): { facts: Fact[]; conflicts: FactConflict[]; refused: string[] } {
+  const next = new Map(facts.map((f) => [f.id, { ...f }]));
+  let open = conflicts;
+  const refused: string[] = [];
+  const trust = (id: string) => trustOf(sources.find((s) => s.id === next.get(id)!.sourceId));
+  for (const d of decisions) {
+    const ids = [...new Set(d.factIds.map((x) => x.replace(/[[\]\s]/g, '')))].filter((x) => next.has(x));
+    const keep = d.keep?.replace(/[[\]\s]/g, '') ?? null;
+    const about = open.filter((c) => c.factIds.every((x) => ids.includes(x)));
+    if (ids.length < 2 || !about.length) { refused.push(`${d.factIds.join(' and ') || 'No facts'}: no saved conflict is about these.`); continue; }
+    if (keep !== null && !ids.includes(keep)) { refused.push(`${ids.join(' and ')}: "${keep}" is not one of them.`); continue; }
+    if (!d.reason.trim()) { refused.push(`${ids.join(' and ')}: say why.`); continue; }
+    if (keep !== null && ids.some((x) => trust(x) === 0) && trust(keep) > 0) { refused.push(`${ids.join(' and ')}: the user said it themselves, and a page does not overrule them.`); continue; }
+    for (const id of ids) {
+      const f = next.get(id)!;
+      const against = keep === null ? (f.conflictsWith ?? []).filter((x) => !ids.includes(x)) : id === keep ? [] : [...new Set([...(f.conflictsWith ?? []), keep])];
+      f.approved = !against.length;
+      if (against.length) f.conflictsWith = against; else delete f.conflictsWith;
+    }
+    const note = `${keep === null ? 'All used: they are about different things.' : `${keep} is used.`} ${d.reason.trim()}`;
+    open = open.map((c) => (about.includes(c) ? { ...c, note, ...(keep && c.factIds.includes(keep) ? { preferredFactId: keep } : {}) } : c));
+  }
+  return { facts: [...next.values()], conflicts: open, refused };
 }

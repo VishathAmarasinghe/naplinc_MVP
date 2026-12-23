@@ -15,7 +15,7 @@ describe('load_skill', () => {
     try {
       const design = await env.rt.store.loadDesign(env.projectId);
       const s: LoopState = {
-        rt: env.rt, projectId: env.projectId, runId: 'r1', message: 'm', format: 'carousel', draft: new Draft(env.rt, env.projectId, design),
+        rt: env.rt, projectId: env.projectId, runId: 'r1', message: 'm', draft: new Draft(env.rt, env.projectId, design),
         sink: { emit: () => {} }, budget: new RunBudget(1), screenshots: 0, skipped: [], polishing: false,
       };
       expect(loadSkillTool.label({ name: 'carousel-design' }, s)).toBe('Reading the carousel-design skill');

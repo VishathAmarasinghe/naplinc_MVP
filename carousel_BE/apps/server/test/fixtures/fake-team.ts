@@ -1,9 +1,9 @@
 import type { AIMessage, BaseMessage } from '@langchain/core/messages';
 import type { FakeResponse } from '../../../../packages/agent/src/models/fake.ts';
-import { claimRoute, directions, facts, LETTER, REVIEW, said, stageOf, tapPage, text, turn, words } from '../../../../packages/agent/test/team.ts';
+import { claimRoute, directions, facts, LETTER, REVIEW, said, stageOf, tapPage, title, turn, words } from '../../../../packages/agent/test/team.ts';
 
 /**
- * The two agents for the e2e tests (VB_FAKE_ROUTES, plan phase 5): a content agent that saves the facts and the words and
+ * The two agents for the e2e tests (VB_FAKE_ROUTES, plan phase 5): a content agent that saves the facts and the storyline and
  * writes to the designer; a designer that plans three directions, draws each draft, asks the content agent once in
  * draft 1, and submits; a polish slow enough to stop by hand. Every step carries a thinking summary, as the real model's do.
  */
@@ -37,9 +37,9 @@ function content(m: BaseMessage[]): FakeResponse {
   if (!done.length || done.at(-1) === 'save_facts') {
     // After the user's comment the headline gets shorter.
     const comment = said(m).includes('Make the headline shorter');
-    return turn('save_copy', comment ? words({ headline: text('h1', SHORT_HEADLINE, { kind: 'headline' }) }) : words(), comment ? 'The user wants a shorter headline; the rest stays as approved.' : 'One idea leads: one tap feeds everything. The litres are proof, not the point.');
+    return turn('save_storyline', comment ? words({ slide: { title: title('h1', SHORT_HEADLINE, { factIds: ['f1'] }) } }) : words(), comment ? 'The user wants a shorter headline; the rest stays as approved.' : 'One idea leads: one tap feeds everything. The litres are proof, not the point.');
   }
-  return turn('message_designer', { message: LETTER }, 'The words are saved. Now the designer needs to know what matters most and why.');
+  return turn('message_designer', { message: LETTER }, 'The storyline is saved. Now the designer needs to know what matters most and why.');
 }
 
 function designer(m: BaseMessage[]): FakeResponse {

@@ -2,14 +2,15 @@ import { Annotation, END, isGraphBubbleUp, START, StateGraph, type LangGraphRunn
 import { TEAM_LIMITS, type Concept, type CostEntry, type RunEvent, type TeamMessage } from '@vb/schema';
 import { directionLine, thumbnailUrl } from '../graph/interrupts.ts';
 import { RunStoppedError } from '../graph/stop.ts';
-import type { GraphOptions } from '../graph/graph.ts';
+import type { GraphOptions } from '../graph/steps.ts';
 import type { BranchState } from '../graph/types.ts';
 import type { RunBudget } from '../models/budget.ts';
 import { platformFor } from '../prompts/vars.ts';
 import type { Runtime } from '../runtime.ts';
 import { observe } from '../trace/langfuse.ts';
 import { TEAM_DRAFT, TEAM_POLISH } from '../trace/names.ts';
-import { briefOf, diffCopy } from './copy.ts';
+import { briefOf } from './copy.ts';
+import { designSlide, diffStoryline } from './storyline.ts';
 import type { ContentCtx } from './content/state.ts';
 import { contentReply, type ContentReply } from './content/turn.ts';
 import { loadDesign, loadReport, pageForContent, versionDir } from './design/page.ts';
@@ -22,7 +23,7 @@ import { designerMessageText, lastFrom, nextMessageId, noReplyText, replyText } 
 import type { DraftTalk, DraftWords, TeamState, TeamUpdate } from './state.ts';
 
 /**
- * One draft (docs/two-agent-plan.md A3, B3): the designer works until it submits, runs out, or writes to the content agent;
+ * One draft (visual-builder/docs/two-agent-plan.md A3, B3): the designer works until it submits, runs out, or writes to the content agent;
  * then the content agent answers and the designer goes on. The same graph polishes the picked draft. Each draft works on
  * its own copy of both conversations and of the words, so three drafts at once cannot disturb each other.
  */
@@ -62,8 +63,9 @@ type Env = { rt: Runtime; s: TeamState; conceptId: string; stage: Stage; budget:
 /** The run as the designer's tools see it in this draft: with the draft's own words, and a brief made from them. */
 function viewOf(env: Env, words: DraftWords): TeamState {
   const { s, rt } = env;
-  const brief = words.copy.version === s.copy?.version && s.brief ? s.brief : briefOf(words.copy, s.input, platformFor(rt, s.input.platform).slug);
-  return { ...s, copy: words.copy, facts: words.facts, sources: words.sources, conflicts: words.conflicts, dropped: words.dropped, brief };
+  const copy = designSlide(words.storyline);
+  const brief = words.storyline.version === s.storyline?.version && s.brief ? s.brief : briefOf(copy, s.input, platformFor(rt, s.input.platform).slug);
+  return { ...s, storyline: words.storyline, copy, facts: words.facts, sources: words.sources, conflicts: words.conflicts, dropped: words.dropped, brief };
 }
 const designCtx = (env: Env, words: DraftWords): DesignCtx => ({ rt: env.rt, s: viewOf(env, words), emit: env.emit });
 
@@ -99,7 +101,7 @@ function draftGraph(env: Env) {
       emit({ type: 'agent_message', message, branch: conceptId });
       const page = await pageForContent(ctx, out.work, outbox.parts);
       const text = designerMessageText(message, {
-        copy: d.words.copy, facts: d.words.facts, sources: d.words.sources, input: s.input, concept: ctx.s.concepts.find((c) => c.id === conceptId)!,
+        storyline: d.words.storyline, facts: d.words.facts, sources: d.words.sources, input: s.input, concept: ctx.s.concepts.find((c) => c.id === conceptId)!,
         version: page.version, notOnPage: page.notOnPage, space: page.space, parts: page.parts, exchange: out.work.exchanges, stage: env.stage,
       });
       return { ...done, messages: [...d.messages, message], inbox: { role: 'user', text, ...(page.picture ? { images: [page.picture] } : {}) }, next: 'content' };
@@ -129,14 +131,14 @@ function draftGraph(env: Env) {
       emit({ type: 'error', error: { node: 'content_agent', branch: conceptId, message: why, retryable: false } });
       r = { talk, data: d.words, message: null, stopped: 'done', costs: spent.entries, open: [`the content agent broke off: ${why}`] };
     }
-    const words: DraftWords = { ...d.words, ...r.data, copy: r.data.copy ?? d.words.copy };
+    const words: DraftWords = { ...d.words, ...r.data, storyline: r.data.storyline ?? d.words.storyline };
     const asked = lastFrom(d.messages, 'design');
     const reply: TeamMessage = {
       id: nextMessageId(d.messages), from: 'content', to: 'design', replyTo: asked?.id ?? null,
       text: r.message ?? noReplyText(r.stopped === 'cost' ? 'the run reached its cost cap' : r.stopped === 'done' ? 'its turn broke off' : 'it ran out of steps'),
     };
     emit({ type: 'agent_message', message: reply, branch: conceptId });
-    const text = replyText(reply, { before: d.words.copy, copy: words.copy, facts: words.facts, sources: words.sources, input: s.input, open: r.open, exchangesLeft: TEAM_LIMITS.exchanges - d.work.exchanges });
+    const text = replyText(reply, { before: d.words.storyline, storyline: words.storyline, facts: words.facts, sources: words.sources, input: s.input, open: r.open, exchangesLeft: TEAM_LIMITS.exchanges - d.work.exchanges });
     const out: Partial<Draft> = { contentTalk: r.talk, words, messages: [...d.messages, reply], inbox: { role: 'user', text: d.preface ? `${d.preface}\n\n---\n\n${text}` : text }, preface: null, costs: r.costs };
     // A content agent stopped by the cost cap leaves nothing the designer could still pay for.
     return r.stopped === 'cost' ? { ...out, next: 'done', stopped: 'cost' } : { ...out, next: 'designer' };
@@ -168,13 +170,13 @@ async function settle(env: Env, concept: Concept, out: Draft, prior: DraftRecord
   const reason = w.submitted ? '' : [STOPPED[stopped as keyof typeof STOPPED], out.failure].filter(Boolean).join(': ');
   const known = new Set(s.facts.map((f) => f.id));
   const common = {
-    exchanges: w.exchanges, refusedSubmits: w.refusedSubmits, wordsChanged: s.copy ? diffCopy(s.copy, out.words.copy) : [],
+    exchanges: w.exchanges, refusedSubmits: w.refusedSubmits, wordsChanged: s.storyline ? diffStoryline(s.storyline, out.words.storyline) : [],
     newFacts: out.words.facts.filter((f) => !known.has(f.id)).map((f) => f.claim),
   };
   const record: DraftRecord = prior
     ? { ...prior, ...common, versions: w.versions, draws: w.draws, pictures: w.pictures, used: v?.n ?? prior.used, lastReview: w.submitted ? w.lastReview : prior.lastReview, polish: { stopped, submitted: w.submitted, from: w.versions.find((x) => x.n > (prior.versions.at(-1)?.n ?? 0))?.n ?? null } }
     : { conceptId, versions: w.versions, draws: w.draws, pictures: w.pictures, used: v?.n ?? null, submitted: w.submitted, lastReview: w.lastReview, stopped, ...common, polish: null };
-  const b: BranchState = { conceptId, concept, lost: v?.lost ?? [], reports: [], rounds: Math.max(0, w.versions.length - 1), status: 'failed', roundTrip: [] };
+  const b: BranchState = { conceptId, concept, lost: v?.lost ?? [], reports: [], status: 'failed', roundTrip: [] };
   if (!v) return { branch: { ...b, reason: `no page was made: ${reason}` }, record, version: null };
   const design = await loadDesign(ctx, conceptId, v.n);
   const copy = (from: string, to: string) => rt.store.readProjectFile(s.projectId, `${versionDir(conceptId, v.n)}/${from}`).then((buf) => buf && rt.store.writeProjectFile(s.projectId, `concepts/${conceptId}/${to}`, buf));
@@ -196,7 +198,7 @@ export async function draftNode(rt: Runtime, opts: GraphOptions, s: TeamState, c
   const concept = s.concepts.find((c) => c.id === conceptId)!;
   const env: Env = { rt, s, conceptId, stage: 'draft', budget, emit, opts };
   const words: DraftWords = {
-    sources: s.sources, facts: s.facts, conflicts: s.conflicts, dropped: s.dropped, copy: s.copy!, judged: s.judged ?? {}, questions: s.questions ?? 0, pendingQuestion: null,
+    sources: s.sources, facts: s.facts, conflicts: s.conflicts, dropped: s.dropped, storyline: s.storyline!, searched: s.searched ?? 0, found: s.found ?? [], judged: s.judged ?? {}, questions: s.questions ?? 0, pendingQuestion: null,
     askLimit: s.questions ?? 0,
   };
   const t0 = Date.now();

@@ -126,8 +126,8 @@ describe('fill', () => {
 
   test('a balanced layout (big statement, hero number, type poster) is held to its balance instead', () => {
     const m = pg([txt('Statement', 435, 400, { role: 'headline' })]);
-    for (const archetype of ['big-statement', 'big-number', 'hero-number', 'type-poster']) expect(checkFill(m, 'generation', { archetype, pageBg: PAGE_BG })).toEqual([]);
-    expect(checkFill(m, 'generation', { archetype: 'grid', pageBg: PAGE_BG })).toHaveLength(1);
+    for (const layout of ['hero-number', 'type-poster']) expect(checkFill(m, 'generation', { layout, pageBg: PAGE_BG })).toEqual([]);
+    expect(checkFill(m, 'generation', { layout: 'stacked-rows', pageBg: PAGE_BG })).toHaveLength(1);
   });
 
   test('the design agent\'s pages (owner, 2026-12-22): at most 48px above the footer zone', () => {
@@ -139,14 +139,14 @@ describe('fill', () => {
   });
 
   test('with balancedFill a centred page stays centred: the space below may be at most a quarter more than above', () => {
-    const opts = { archetype: 'type-poster', pageBg: PAGE_BG, fillMaxGap: 48, balancedFill: true };
+    const opts = { layout: 'type-poster', pageBg: PAGE_BG, fillMaxGap: 48, balancedFill: true };
     // Centred: 371 above, 371 below.
     expect(checkFill(pg([txt('Statement', 435, 400, { role: 'headline' })]), 'generation', opts)).toEqual([]);
     // Pushed up (T3 c1 in p4-T): 200 above, 642 below.
     const high = checkFill(pg([txt('Statement', 264, 300, { role: 'headline' })]), 'generation', opts);
     expect(high).toEqual([expect.objectContaining({ check: 'fill', severity: 'error', measured: { px: 642 } })]);
     expect(high[0]!.message).toBe('Content ends at y 564; 642px is empty below it and 200px above it: on a centred page the space below may be at most 25% more than above');
-    // Without balancedFill the classic rule stands: the balance check judges it.
+    // Without balancedFill the old rule stands: the balance check judges it.
     expect(checkFill(pg([txt('Statement', 264, 300, { role: 'headline' })]), 'generation', { ...opts, balancedFill: false })).toEqual([]);
   });
 });
@@ -187,29 +187,29 @@ describe('largest gap', () => {
   });
 
   test('big-statement: space above and below the statement may differ by at most 25%', () => {
-    const unbalanced = checkLargestGap(pg([txt('Statement', 300, 400, { role: 'headline' })]), 'generation', { archetype: 'big-statement', pageBg: PAGE_BG });
+    const unbalanced = checkLargestGap(pg([txt('Statement', 300, 400, { role: 'headline' })]), 'generation', { layout: 'type-poster', pageBg: PAGE_BG });
     // above: 300 - 64 = 236; below: 1206 - 700 = 506
     expect(unbalanced).toEqual([expect.objectContaining({ check: 'largestGap', severity: 'error', nodeId: 'Statement' })]);
     expect(unbalanced[0]!.message).toBe('Statement has 236px above and 506px below; on a big statement they may differ by at most 25%');
-    expect(checkLargestGap(pg([txt('Statement', 435, 400, { role: 'headline' })]), 'generation', { archetype: 'big-statement', pageBg: PAGE_BG })).toEqual([]);
+    expect(checkLargestGap(pg([txt('Statement', 435, 400, { role: 'headline' })]), 'generation', { layout: 'type-poster', pageBg: PAGE_BG })).toEqual([]);
   });
 
   test('balanced layouts: a kicker, a statement in the optical middle and a signature pass; the runs around the statement are not capped', () => {
     const m = pg([txt('Kicker', 64, 40, { role: 'label' }), txt('Statement', 400, 400, { role: 'headline' }), txt('Signature', 1120, 60)]);
-    for (const archetype of ['big-statement', 'hero-number', 'type-poster']) expect(checkLargestGap(m, 'generation', { archetype, pageBg: PAGE_BG })).toEqual([]);
+    for (const layout of ['hero-number', 'type-poster']) expect(checkLargestGap(m, 'generation', { layout, pageBg: PAGE_BG })).toEqual([]);
     expect(checkLargestGap(m, 'generation', { pageBg: PAGE_BG }).map((i) => i.nodeId)).toEqual(['Statement', 'Signature']);
   });
 
   test('hero number: the focal part is the largest number when there is no headline', () => {
     const m = pg([txt('Label', 64, 40, { role: 'label', fontSizePx: 22 }), txt('Number', 200, 240, { role: 'number', fontSizePx: 200 }), txt('Note', 1100, 60, { fontSizePx: 28 })]);
-    const items = checkLargestGap(m, 'generation', { archetype: 'hero-number', pageBg: PAGE_BG });
+    const items = checkLargestGap(m, 'generation', { layout: 'hero-number', pageBg: PAGE_BG });
     expect(items.map((i) => [i.nodeId, i.message])).toEqual([['Number', 'Number has 96px above and 660px below; on a big statement they may differ by at most 25%']]);
   });
 
   test('a statement at the top of a filled page, with ordinary gaps, is not unbalanced (live run 2026-12-20)', () => {
     const header = txt('Header', 64, 280, { role: 'headline' });
-    expect(checkLargestGap(pg([header, txt('Card', 392, 814)]), 'generation', { archetype: 'big-statement', pageBg: PAGE_BG })).toEqual([]);
-    expect(checkLargestGap(pg([header, txt('Card', 544, 662)]), 'generation', { archetype: 'big-statement', pageBg: PAGE_BG })).toHaveLength(1);
+    expect(checkLargestGap(pg([header, txt('Card', 392, 814)]), 'generation', { layout: 'type-poster', pageBg: PAGE_BG })).toEqual([]);
+    expect(checkLargestGap(pg([header, txt('Card', 544, 662)]), 'generation', { layout: 'type-poster', pageBg: PAGE_BG })).toHaveLength(1);
   });
 });
 

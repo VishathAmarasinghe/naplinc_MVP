@@ -1,5 +1,5 @@
 import { Annotation } from '@langchain/langgraph';
-import type { CopyChange, CopySheet, TeamMessage } from '@vb/schema';
+import type { CopyChange, CopySheet, Storyline, TeamMessage } from '@vb/schema';
 import type { ContentData } from './content/state.ts';
 import type { DesignWork, DraftRecord } from './design/state.ts';
 import type { Verdict } from '../nodes/claimCheck.ts';
@@ -8,7 +8,7 @@ import type { GraphState } from '../graph/types.ts';
 import type { TalkMessage } from './history.ts';
 
 /** A draft's own words: the approved ones, and what its content agent changed or added since. `askLimit`: see ContentCtx. */
-export type DraftWords = ContentData & { copy: CopySheet; askLimit: number };
+export type DraftWords = ContentData & { storyline: Storyline; askLimit: number };
 
 /**
  * What a draft needs to go on after the pick (plan A3): its own copy of both conversations, its words and the designer's
@@ -30,14 +30,18 @@ const last = <T>() => Annotation<T>();
 const listOf = <T>() => Annotation<T[]>({ reducer: (_a, b) => b, default: () => [] });
 
 /**
- * The saved state of a two-agent run: today's keys, so the picker, the reports and the score sheet keep working, and the
- * agents' own (docs/two-agent-plan.md B4). Plain data only, and pictures as file paths.
+ * The saved state of a run: the graph's keys, and the
+ * agents' own (visual-builder/docs/two-agent-plan.md B4). Plain data only, and pictures as file paths.
  */
 export const TeamAnnotation = Annotation.Root({
   ...GraphAnnotation.spec,
-  /** Tells a team run from a classic one when only its id is known. */
-  engine: last<'team'>(),
+  /** The words of the carousel, slide by slide. */
+  storyline: last<Storyline | undefined>(),
+  /** The words of the slide the design stage draws (see designSlide): set when the storyline is approved. */
   copy: last<CopySheet | undefined>(),
+  /** Questions searched on the web so far, and the pages found. */
+  searched: last<number | undefined>(),
+  found: last<string[] | undefined>(),
   /** What is still wrong with the words, when the agent's steps ran out before a clean save. */
   copyOpen: listOf<string>(),
   /** What the last turn changed in the words. */
@@ -55,7 +59,7 @@ export const TeamAnnotation = Annotation.Root({
 });
 
 export type TeamState = GraphState & {
-  engine: 'team'; copy?: CopySheet; copyOpen: string[]; copyChanges: CopyChange[]; copyAction?: 'approve' | 'change';
+  storyline?: Storyline; copy?: CopySheet; searched?: number; found?: string[]; copyOpen: string[]; copyChanges: CopyChange[]; copyAction?: 'approve' | 'change';
   judged?: Record<string, Verdict>; questions?: number; contentTalk: TalkMessage[]; designTalk: TalkMessage[]; messages: TeamMessage[]; drafts: Record<string, DraftRecord>;
   talks: Record<string, DraftTalk>;
 };

@@ -215,15 +215,15 @@ describe('timeouts per node (vb4 P1.3)', () => {
     const tiers: { model: string; reasoningEffort?: string; timeoutMs: number }[] = [];
     const fake = new FakeChatModel([{ ok: true }, { ok: true }, { ok: true }, { ok: true }]);
     const c = createModelClient({ config, trace: sink().s, chatFactory: (t) => { tiers.push(t); return fake; } });
-    for (const node of ['design', 'design_page', 'chat_agent', 'visual_review']) await c.structured(ctx({ node }), { schema: Ok, schemaName: 'ok', system: 's', user: 'u' });
-    expect(tiers.map((t) => [t.reasoningEffort, t.timeoutMs])).toEqual([['medium', 150000], ['medium', 60000], ['low', 90000]]);
+    for (const node of ['content_agent', 'restyle', 'design_agent', 'design_review']) await c.structured(ctx({ node }), { schema: Ok, schemaName: 'ok', system: 's', user: 'u' });
+    expect(tiers.map((t) => [t.reasoningEffort, t.timeoutMs])).toEqual([['medium', 120000], ['medium', 150000], ['low', 90000]]);
   });
 
   test('a timeout on a long node is retried once, not twice, and every attempt is traced as a timeout', async () => {
     vi.useFakeTimers();
     const { entries, s } = sink();
     const fake = new FakeChatModel([timedOut(), timedOut(), { ok: true }]);
-    const p = client(fake, s).structured(ctx({ node: 'design' }), { schema: Ok, schemaName: 'ok', system: 's', user: 'u' });
+    const p = client(fake, s).structured(ctx({ node: 'design_agent' }), { schema: Ok, schemaName: 'ok', system: 's', user: 'u' });
     const done = expect(p).rejects.toBeInstanceOf(ModelUnavailableError);
     await vi.advanceTimersByTimeAsync(5000);
     await done;
@@ -236,7 +236,7 @@ describe('timeouts per node (vb4 P1.3)', () => {
     const short = new FakeChatModel([timedOut(), timedOut(), { ok: true }]);
     const p1 = client(short).structured(ctx({ node: 'chat_agent' }), { schema: Ok, schemaName: 'ok', system: 's', user: 'u' });
     const long = new FakeChatModel([rate(), Object.assign(new Error('bad gateway'), { status: 502 }), { ok: true }]);
-    const p2 = client(long).structured(ctx({ node: 'design' }), { schema: Ok, schemaName: 'ok', system: 's', user: 'u' });
+    const p2 = client(long).structured(ctx({ node: 'design_agent' }), { schema: Ok, schemaName: 'ok', system: 's', user: 'u' });
     await vi.advanceTimersByTimeAsync(5000);
     await expect(p1).resolves.toMatchObject({ data: { ok: true } });
     await expect(p2).resolves.toMatchObject({ data: { ok: true } });

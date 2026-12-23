@@ -11,7 +11,7 @@ afterAll(closeSharedMeasurer);
 
 const send = async (env: TestEnv, message: string, selection: ChatInput['selection'] = null) => {
   const events: RunEvent[] = [];
-  await handleChatMessage(env.rt, { projectId: env.projectId, message, selection, format: 'carousel', runId: 'r1' }, { emit: (e) => events.push(e) });
+  await handleChatMessage(env.rt, { projectId: env.projectId, message, selection, runId: 'r1' }, { emit: (e) => events.push(e) });
   return events;
 };
 const withEnv = async (responses: FakeResponse[], fn: (env: TestEnv) => Promise<void>, design = sampleDesign()) => {
@@ -71,7 +71,7 @@ test('a problem picked in the app reaches the agent by id and name, with a fresh
   'Moved the key back.',
 ], async (env) => {
   const events: RunEvent[] = [];
-  await handleChatMessage(env.rt, { projectId: env.projectId, message: 'Fix this', problems: ['margin:p1:n5'], selection: null, format: 'carousel', runId: 'r1' }, { emit: (e) => events.push(e) });
+  await handleChatMessage(env.rt, { projectId: env.projectId, message: 'Fix this', problems: ['margin:p1:n5'], selection: null, runId: 'r1' }, { emit: (e) => events.push(e) });
   const asked = String(env.fake.calls[0]!.at(-1)!.content);
   expect(asked).toContain('p1: n5 · Key · margin error: Key is 40px past the left margin · 40px');
   expect(asked).toMatch(/Last check: <untrusted_source id="checks">\d+ errors, \d+ warnings\./);
@@ -99,7 +99,7 @@ test('a chat edit writes runs/<id>/metrics.json: its wall time and model calls (
 ], async (env) => {
   await send(env, 'make the headline yellow', { nodeId: 'n2' });
   const m = JSON.parse((await env.rt.store.readProjectFile(env.projectId, 'runs/r1/metrics.json'))!.toString('utf8'));
-  expect(m).toMatchObject({ runId: 'r1', mode: 'interactive', status: 'done', format: 'carousel', waits: [], timings: { conceptsShown: 0, continueAtMs: null } });
+  expect(m).toMatchObject({ runId: 'r1', mode: 'interactive', status: 'done', waits: [], timings: { conceptsShown: 0, continueAtMs: null } });
   expect(m.wallMs).toBeGreaterThan(0);
   expect(m.models.byNode.find((n: { node: string }) => n.node === 'chat_agent')).toMatchObject({ calls: 2 });
   expect(m.costUsd).toBeGreaterThan(0);

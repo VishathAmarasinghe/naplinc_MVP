@@ -34,7 +34,7 @@ test('convertNode with a design that fails to convert marks the branch failed wi
   const env = await testEnv();
   try {
     const page = (id: string) => ({ id, html: '<div data-name="Page"><p>x</p></div>', background: [] });
-    const draft: DesignDraft = { conceptId: 'c1', approach: 'free', tokens: {}, usedFactIds: [], round: 0, pages: [page('p1'), page('p2')] };
+    const draft: DesignDraft = { conceptId: 'c1', approach: 'free', tokens: {}, usedFactIds: [], round: 0, pages: [page('p1'), page('p1')] };
     const out = await convertNode(env.rt, baseState(env.projectId), { ...branchOf(sampleConcept()), draft });
     expect(out.status).toBe('failed');
     expect(out.reason).toMatch(/converted design is invalid/);

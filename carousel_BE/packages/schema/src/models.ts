@@ -1,8 +1,6 @@
 import { z } from 'zod';
 
 export const MODEL_TIERS = ['strong', 'cheap', 'vision'] as const;
-/** models.json `designExamples` (vb4 P2.2). */
-export const DESIGN_EXAMPLES = ['none', 'other-family'] as const;
 export type ModelTier = (typeof MODEL_TIERS)[number];
 
 const EffortSchema = z.enum(['low', 'medium', 'high']);
@@ -27,8 +25,6 @@ export const ModelsConfigSchema = z.object({
     z.enum(MODEL_TIERS),
     z.object({
       tier: z.enum(MODEL_TIERS), effort: EffortSchema.optional(), timeoutMs: z.number().int().min(1000).max(600000).optional(),
-      /** Design calls only (vb4 P2.2): no example (default), or one example of another family than the concept's, as a quality bar. */
-      designExamples: z.enum(DESIGN_EXAMPLES).optional(),
     }).strict(),
   ])),
   /**
@@ -42,8 +38,16 @@ export const ModelsConfigSchema = z.object({
     usdPerImage: z.number().positive(), inputPerMTok: z.number().min(0), outputPerMTok: z.number().min(0),
     timeoutMs: z.number().int().min(1000).max(600000),
   }).strict().optional(),
+  /**
+   * Web search for the research. `usdPerCall`: what one search costs besides its tokens; `maxCalls`: searches the model may
+   * make for one question.
+   */
+  search: z.object({
+    enabled: z.boolean(), usdPerCall: z.number().min(0), contextSize: z.enum(['low', 'medium', 'high']), maxCalls: z.number().int().min(1).max(10),
+  }).strict().optional(),
   /** Date the model list and prices were checked against OpenAI's pages. */
   checkedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 }).strict();
 export type ModelsConfig = z.infer<typeof ModelsConfigSchema>;
+export type SearchConfig = NonNullable<ModelsConfig['search']>;
 export type ImageModelConfig = NonNullable<ModelsConfig['image']>;

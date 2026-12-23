@@ -15,6 +15,7 @@ import { exportRoutes } from './routes/export.ts';
 import { fileRoutes } from './routes/files.ts';
 import { iconRoutes } from './routes/icons.ts';
 import { projectRoutes } from './routes/projects.ts';
+import { sourceRoutes } from './routes/sources.ts';
 import { conceptRoutes } from './routes/concepts.ts';
 import { runActionRoutes, runRoutes } from './routes/runs.ts';
 import { templateRoutes } from './routes/templates.ts';
@@ -30,6 +31,7 @@ export function createApp(input: AppDeps): Hono {
   const app = new Hono();
   app.route('/api/projects', projectRoutes(deps));
   app.route('/api/projects', assetRoutes(deps));
+  app.route('/api/projects', sourceRoutes(deps));
   app.route('/api/projects', runRoutes(deps.store));
   app.route('/api/projects', conceptRoutes(deps.store));
   if (deps.runtime) {

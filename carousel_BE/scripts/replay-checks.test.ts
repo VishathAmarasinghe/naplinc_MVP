@@ -5,13 +5,13 @@ import { expect, test } from 'vitest';
 import type { CheckItem } from '@vb/schema';
 import { formatReplay, replayTargets } from './replay-checks.ts';
 
-test('replayTargets: concept finals as generation (with their archetype), versions saved by chat edits as edits', async () => {
+test('replayTargets: concept finals as generation (with their family), versions saved by chat edits as edits', async () => {
   const ws = await mkdtemp(join(tmpdir(), 'vb-replay-'));
   try {
     const put = async (path: string, body: unknown) => { await mkdir(join(ws, path, '..'), { recursive: true }); await writeFile(join(ws, path), JSON.stringify(body)); };
     await put('projects/a-proj/concepts/c1/design.json', {});
-    await put('projects/a-proj/concepts/c1/concept.json', { archetype: 'timeline' });
-    await put('projects/a-proj/concepts/c2/concept.json', { archetype: 'grid' }); // no design: never built
+    await put('projects/a-proj/concepts/c1/concept.json', { direction: { family: 'timeline-path' } });
+    await put('projects/a-proj/concepts/c2/concept.json', { direction: { family: 'stacked-rows' } }); // no design: never built
     await put('projects/a-proj/versions/0001.json', {});
     await put('projects/a-proj/versions/0001.meta.json', { author: 'user', label: 'Created' });
     await put('projects/a-proj/versions/0002.json', {});
@@ -22,8 +22,8 @@ test('replayTargets: concept finals as generation (with their archetype), versio
     await put('projects/b-other/concepts/c2/design.json', {});
     await put('projects/b-other/concepts/c2/concept.json', { direction: { family: 'hero-number' } }); // v4 (vb4 P2.1)
     const all = await replayTargets(ws);
-    expect(all.map((t) => [t.projectId, t.label, t.mode, t.archetype])).toEqual([
-      ['a-proj', 'concept c1', 'generation', 'timeline'],
+    expect(all.map((t) => [t.projectId, t.label, t.mode, t.layout])).toEqual([
+      ['a-proj', 'concept c1', 'generation', 'timeline-path'],
       ['a-proj', 'version 0003 (Use the empty space)', 'edit', undefined],
       ['b-other', 'concept c1', 'generation', undefined],
       ['b-other', 'concept c2', 'generation', 'hero-number'],
@@ -34,7 +34,7 @@ test('replayTargets: concept finals as generation (with their archetype), versio
 
 test('formatReplay: a line per design, a line per problem, totals by check and severity', () => {
   const item = (check: CheckItem['check'], severity: CheckItem['severity'], message: string): CheckItem => ({ check, severity, pageId: 'p1', nodeId: 'n2', nodeName: 'Card', message });
-  const t = (label: string) => ({ projectId: 'proj', label, file: 'x', mode: 'generation' as const, archetype: 'grid' });
+  const t = (label: string) => ({ projectId: 'proj', label, file: 'x', mode: 'generation' as const, layout: 'grid' });
   const text = formatReplay([
     { target: t('concept c1'), items: [item('hollowPanel', 'error', 'Card is hollow'), item('largestGap', 'error', '150px empty')] },
     { target: t('concept c2'), items: [] },

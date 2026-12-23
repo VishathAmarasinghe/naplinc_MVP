@@ -3,7 +3,7 @@ import type { Design } from '@vb/schema';
 import { sampleDesign } from '../../test/helpers.ts';
 import { shortcut, type ChatInput } from './shortcuts.ts';
 
-const input = (message: string, selection: ChatInput['selection'] = null): ChatInput => ({ projectId: 'p', message, selection, format: 'single', runId: 'r' });
+const input = (message: string, selection: ChatInput['selection'] = null): ChatInput => ({ projectId: 'p', message, selection, runId: 'r' });
 const empty = (): Design => sampleDesign((d) => { for (const p of d.pages) { (p.root as { children?: unknown[] }).children = []; } d.claims = []; });
 
 test('shortcuts: undo phrases, stale selection, empty design with a long message, otherwise null', () => {

@@ -19,7 +19,7 @@ test('a carousel cover is held to its own must-include terms until the other pag
     const concept = sampleConcept();
     const design = cleanDesign((d) => { d.pages = [d.pages[0]!]; });
     const pagePlan = [{ role: 'cover' as const, message: 'Pick a manager with shared vaults' }, { role: 'closing' as const, message: 'Turn on two-factor sign-in' }];
-    const s = baseState(env.projectId, { input: { kind: 'idea', text: 'x', format: 'carousel' }, brief: sampleBrief({ mustInclude: ['shared vaults', 'two-factor sign-in'] }), facts: sampleFacts() });
+    const s = baseState(env.projectId, { input: { kind: 'idea', text: 'x' }, brief: sampleBrief({ mustInclude: ['shared vaults', 'two-factor sign-in'] }), facts: sampleFacts() });
     const b = { ...branchOf(concept), design, draft: { conceptId: 'c1', approach: 'free' as const, tokens: design.tokens, pages: [], usedFactIds: [], round: 0, pagePlan } };
     const missing = (await checkNodeV1(env.rt, b, s)).items.filter((i) => i.check === 'mustInclude').map((i) => i.message);
     expect(missing).toEqual(['Must-include "shared vaults" is not on the page']);

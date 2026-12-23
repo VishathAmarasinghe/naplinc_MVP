@@ -47,14 +47,15 @@ export function withoutListNumbers(texts: ClaimText[]): ClaimText[] {
  * The numbers a text states: without list numbers, page markers, the count of the brief's items ("4 habits") and, in a
  * source line or footer note, the numbers of the sources' own names and dates ("Sonar survey, 2026").
  */
-export function statedNumbers(t: ClaimText, ctx: { listed: boolean; items: number; pages: number; sources?: string }): NumberLike[] {
+export function statedNumbers(t: ClaimText, ctx: { listed: boolean; items: number; /** Other counts a number may stand for. */ counts?: number[]; pages: number; sources?: string }): NumberLike[] {
   if (ctx.listed && LIST_NUMBER.test(t.text)) return [];
   const credit = t.role === 'source' || t.partId === footerNoteId(t.pageId) ? parseNumbers(ctx.sources ?? '') : [];
   const last = Math.max(ctx.items, ctx.pages);
   const said = (ctx.listed ? t.text.replace(LEADING_NUMBER, '') : t.text)
     .replace(PAGE_MARKER, (m, n: string, of: string) => (Number(of) === ctx.pages && Number(n) >= 1 && Number(n) <= ctx.pages ? ' ' : m)).replace(POINTER, (m, n: string) => (Number(n) <= last ? ' ' : m));
+  const counts = new Set([ctx.items, ...(ctx.counts ?? [])].filter((n) => n >= 2));
   return parseNumbers(said)
-    .filter((n) => !(ctx.items >= 2 && !n.unit && n.value === ctx.items) && !credit.some((c) => !c.unit && !n.unit && c.value === n.value));
+    .filter((n) => !(!n.unit && counts.has(n.value)) && !credit.some((c) => !c.unit && !n.unit && c.value === n.value));
 }
 
 const WORD_NUMBERS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];

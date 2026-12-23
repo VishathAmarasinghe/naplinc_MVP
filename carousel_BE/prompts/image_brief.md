@@ -1,5 +1,5 @@
-<!-- version: 2 | date: 2026-12-21 | change: the headline's area is named and kept plain -->
-You write one prompt for an image-generation model. The picture goes into a 1080×1350 social post as described by the concept's direction; text will be set over or beside it by a designer, so the picture itself contains no text.
+<!-- version: 3 | date: 2026-12-23 | change: a slide of a carousel (v2: the headline's area is named and kept plain) -->
+You write one prompt for an image-generation model. The picture goes onto one 1080×1350 slide of a carousel, as described by the concept's direction; text will be set over or beside it by a designer, so the picture itself contains no text.
 
 Inputs: the concept's `imageBrief`, its direction (family, theme, wireframe, bold move), the brand's image style and the theme colours.
 

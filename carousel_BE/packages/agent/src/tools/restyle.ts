@@ -2,13 +2,15 @@ import { iconCandidates } from '@vb/assets';
 import { draftToDesign } from '@vb/converter';
 import { pixelDiff } from '@vb/measure/node';
 import { collectAssetIds } from '@vb/renderer';
-import { DesignLlmSchema, ICON_CANDIDATES, RestyleArgsSchema, type Brief, type CostEntry, type Design, type DesignDraft, type Fact, type Node, type RestyleArgs, type Source, untrusted } from '@vb/schema';
+import { allowlistShortForPrompt, DesignLlmSchema, ICON_CANDIDATES, RestyleArgsSchema, type Brief, type CostEntry, type Design, type DesignDraft, type DesignLlm, type Fact, type Node, type RestyleArgs, type Source, untrusted } from '@vb/schema';
 import { withProjectLock } from '@vb/store';
 import type { BranchState, GraphState } from '../graph/types.ts';
 import { checkNodeV1 } from '../nodes/check.ts';
-import { designProblems, designSystemPrompt, toDraftPages } from '../nodes/design.ts';
+import { assertFilled, platformVars } from '../prompts/vars.ts';
 import { serverRenderCtx } from '../renderCtx.ts';
 import type { Runtime } from '../runtime.ts';
+import { avoidList, brandVars, skillText } from '../skills/fill.ts';
+import { brandKitForPrompt, themeForPrompt, toDraftPages } from '../team/design/draftPage.ts';
 import { textInventory, textParts } from './textInventory.ts';
 import { textOutput, type AgentTool, type LoopState } from './types.ts';
 
@@ -52,6 +54,24 @@ function carryLocks(from: Design, to: Design): string[] {
   return lost;
 }
 
+/** restyle.md with the brand, the platform and the design skill, then the allowed markup, the brand kit and the colours. */
+export function restyleSystem(rt: Runtime, at: { platform?: string; theme?: string } = {}): { version: string; text: string } {
+  const prompt = rt.prompts.load('restyle');
+  const skill = skillText(rt, 'social-post-design', { withoutAvoidSection: true });
+  const text = [
+    rt.prompts.fill(prompt.text.trim(), { ...brandVars(rt.brand), ...platformVars(rt, at.platform), designSkill: skill.text, avoidList: avoidList(rt) }),
+    allowlistShortForPrompt(),
+    `## Brand kit\n${brandKitForPrompt(rt.brand)}`,
+    themeForPrompt(rt.brand, at.theme && rt.brand.themes[at.theme] ? at.theme : rt.brand.defaultTheme),
+  ].join('\n\n');
+  return { version: `${prompt.version}+${skill.tag}`, text: assertFilled(text, 'restyle prompt') };
+}
+
+const emptyPages = (d: DesignLlm): string | null => {
+  const none = d.pages.flatMap((p, i) => (p.html.trim() ? [] : [`pages.${i}: html is empty`]));
+  return none.length ? none.join('; ') : null;
+};
+
 async function restyle(s: LoopState, instruction: string): Promise<{ text: string; endTurn: boolean }> {
   const { rt, projectId } = s;
   const old = s.draft.design;
@@ -65,8 +85,7 @@ async function restyle(s: LoopState, instruction: string): Promise<{ text: strin
     const ids = claimsByNode.get(t.id) ?? [];
     return `- ${t.name ? `"${t.name}"` : '(no name)'}${t.role ? ` [data-role="${t.role}"]` : ''}: ${t.text}${ids.length ? ` [data-fact="${ids.join(',')}"]` : ''}`;
   });
-  const hasBlocks = old.pages.some((p) => [...walk(p.root)].some((n) => n.type === 'block'));
-  const system = designSystemPrompt(rt, 'restyle', { platform: brief?.platform, blocks: hasBlocks });
+  const system = restyleSystem(rt, { platform: brief?.platform, theme: old.theme });
   const stored = await rt.store.listAssets(projectId);
   const assetIds = new Set(Object.keys(stored));
   const pictures = collectAssetIds(old).filter((id) => assetIds.has(id));
@@ -84,7 +103,7 @@ async function restyle(s: LoopState, instruction: string): Promise<{ text: strin
   const attempt = async (user: string) => {
     const { data, cost } = await rt.models.structured(
       { runId: s.runId, projectId, node: 'restyle', promptVersion: system.version, budget: s.budget },
-      { schema: DesignLlmSchema, schemaName: 'restyle', system: system.text, user, check: designProblems },
+      { schema: DesignLlmSchema, schemaName: 'restyle', system: system.text, user, check: emptyPages },
     );
     costs.push(cost);
     // A page keeps its footer note unless the model gives a new one (restyle prompt: kept unless the instruction says otherwise).
@@ -93,7 +112,7 @@ async function restyle(s: LoopState, instruction: string): Promise<{ text: strin
       return p.footerNote || !keep ? p : { ...p, footerNote: keep };
     });
     const draft: DesignDraft = {
-      conceptId: 'restyle', approach: pages.some((p) => p.block) ? 'block' : 'free', tokens: old.tokens, pages,
+      conceptId: 'restyle', approach: 'free', tokens: old.tokens, pages,
       usedFactIds: data.usedFactIds.filter((id) => facts.some((f) => f.id === id)), round: 0,
       pagePlan: old.pages.map((p, i) => ({ role: p.role ?? (i === 0 ? 'cover' : 'content'), message: '' })) as DesignDraft['pagePlan'],
     };
@@ -118,10 +137,9 @@ async function restyle(s: LoopState, instruction: string): Promise<{ text: strin
   const branch: BranchState = {
     conceptId: 'restyle',
     concept: {
-      id: 'restyle', strategy: 'metaphor', archetype: 'stacked-list', idea: instruction.slice(0, 120) || 'restyle', headline: 'restyle', structure: [], itemTreatment: null,
-      visual: instruction.slice(0, 400) || 'restyle', approach: 'free', borrows: [], newIdea: '',
+      id: 'restyle', strategy: 'metaphor', idea: instruction.slice(0, 120) || 'restyle', headline: 'restyle', approach: 'free', borrows: [], newIdea: '',
     },
-    draft: r.draft, design, lost: r.conv.lost, reports: [], rounds: 0, status: 'running', roundTrip: r.conv.roundTrip, overLimit: r.conv.overLimit,
+    draft: r.draft, design, lost: r.conv.lost, reports: [], status: 'running', roundTrip: r.conv.roundTrip, overLimit: r.conv.overLimit,
   };
   const report = await checkNodeV1(rt, branch, { projectId } as GraphState, 'edit');
   const meta = await withProjectLock(rt.store, projectId, () => rt.store.saveVersion(projectId, design, { author: 'agent', label: `Restyle: ${instruction}` }));

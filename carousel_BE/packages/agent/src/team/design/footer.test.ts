@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { BrandKit, CopySheet, Design, Fact, Node, Source } from '@vb/schema';
-import { text, words } from '../../../test/team.ts';
-import { cleanCopy, nextCopy } from '../copy.ts';
+import { tapSlide, text, title, words } from '../../../test/team.ts';
+import { designSlide, nextStoryline } from '../storyline.ts';
 import { AGENT_FOOTER_NAME, FOOTER_WORD_IDS, footerWords, missingSource, pageCopy, releaseFooterName } from './footer.ts';
 import { judgePage } from './gate.ts';
 
@@ -9,7 +9,7 @@ const brand = (showSource = true) => ({ name: 'Naplinc', handle: '@naplinc', foo
 const fact = (id: string, sourceId: string): Fact => ({ id, claim: id, quote: id, sourceId, paragraphId: 'p1', numbers: [], approved: true });
 const link: Source = { id: 'web', kind: 'link', url: 'https://example.com/a', publisher: 'Water Board', publishedAt: '2026-03-02', role: 'original', paragraphs: [] };
 const notes: Source = { id: 'notes', kind: 'notes', role: 'original', paragraphs: [] };
-const sheet = (over: Parameters<typeof words>[0] = {}): CopySheet => nextCopy(cleanCopy(words(over)), null);
+const sheet = (over: Parameters<typeof words>[0] = {}): CopySheet => designSlide(nextStoryline(words(over), null));
 const ctx = (copy: CopySheet, opts: { sources?: Source[]; showSource?: boolean } = {}) => ({
   rt: { brand: brand(opts.showSource) }, s: { copy, sources: opts.sources ?? [link], facts: [fact('f1', 'web'), fact('f2', 'web')] },
 }) as never;
@@ -31,7 +31,7 @@ describe('the footer is the design agent\'s: code gives the words and holds the 
   });
 
   test('the content agent\'s source line wins: no second one is made; with sources hidden by the brand, there is no source rule', () => {
-    const copy = sheet({ texts: [...words().texts, text('s1', 'Source: our tap notes', { kind: 'source', required: false, factIds: ['f2'] })] });
+    const copy = sheet({ slide: { texts: [...tapSlide().texts, text('s1', 'Source: our tap notes', { kind: 'source', required: false, factIds: ['f2'] })] } });
     const w = footerWords(ctx(copy));
     expect(w.texts.map((t) => t.id)).toEqual([FOOTER_WORD_IDS.brand, FOOTER_WORD_IDS.handle]);
     expect(w.sourceLine).toBe('Source: our tap notes');
@@ -42,14 +42,15 @@ describe('the footer is the design agent\'s: code gives the words and holds the 
   });
 
   test('a page that shows facts from a source says where they come from, anywhere on it; a page without facts, or with facts from notes, need not', () => {
-    const c = ctx(sheet());
+    // A headline that names no fact shows none.
+    const c = ctx(sheet({ slide: { title: title('h1', 'One tap feeds three places') } }));
     const fact = p('Closed for a day, it saved 40 litres');
     expect(missingSource(c, page(fact))).toBe('The page shows facts from a source but not where they come from: put the source line "Source: Water Board, Mar 2026" on the page where it can be read (the footer is the usual place).');
     expect(missingSource(c, page(fact, p('Source: Water Board, Mar 2026')))).toBeNull();
     expect(missingSource(c, page(p('One tap feeds three places')))).toBeNull();
     expect(missingSource(ctx(sheet(), { sources: [notes] }), page(fact))).toBeNull();
     // A required approved source line that is missing is the word check's to say.
-    expect(missingSource(ctx(sheet({ texts: [...words().texts, text('s1', 'Source: our tap notes', { kind: 'source', factIds: ['f2'] })] })), page(fact))).toBeNull();
+    expect(missingSource(ctx(sheet({ slide: { texts: [...tapSlide().texts, text('s1', 'Source: our tap notes', { kind: 'source', factIds: ['f2'] })] } })), page(fact))).toBeNull();
   });
 
   test('the footer words pass the word check like approved words; a made-up footer word does not', () => {

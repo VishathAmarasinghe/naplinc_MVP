@@ -30,13 +30,14 @@ const strip = (d: Design) => ({ ...d, version: 0 });
 
 describe('projects API', () => {
   test('POST then GET project returns design version 1', async () => {
-    const meta = await create({ name: 'Fresh', format: 'single' });
+    const meta = await create({ name: 'Fresh' });
     const res = await app.request(`/api/projects/${meta.id}`);
     expect(res.status).toBe(200);
     const body = (await res.json()) as { meta: ProjectMeta; design: Design; assets: Record<string, unknown> };
     expect(body.meta.id).toBe(meta.id);
     expect(body.design.version).toBe(1);
-    expect(body.design.format.kind).toBe('single');
+    expect(body.design.format.kind).toBe('carousel');
+    expect((await json('POST', '/api/projects', { name: 'Post', format: 'single' })).status).toBe(400);
     expect(body.assets).toEqual({});
     const list = (await (await app.request('/api/projects')).json()) as ProjectMeta[];
     expect(list.map((p) => p.id)).toEqual([meta.id]);

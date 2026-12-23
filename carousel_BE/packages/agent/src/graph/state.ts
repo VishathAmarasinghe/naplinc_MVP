@@ -1,5 +1,5 @@
 import { Annotation } from '@langchain/langgraph';
-import type { Brief, Concept, CostEntry, Fact, LibraryPick, RunError, Source } from '@vb/schema';
+import type { Brief, Concept, CostEntry, Fact, RunError, Source } from '@vb/schema';
 import type { RunInput } from '../nodes/ingest.ts';
 import type { BranchState, DroppedFact, FactConflict, GraphState } from './types.ts';
 
@@ -16,14 +16,12 @@ export const GraphAnnotation = Annotation.Root({
   mode: last<GraphState['mode']>(),
   input: last<RunInput>(),
   scenarioAnswer: last<string | null | undefined>(),
-  references: last<'on' | 'off'>(),
   sources: listOf<Source>(),
   brief: last<Brief | undefined>(),
   answer: last<string | null | undefined>(),
   facts: listOf<Fact>(),
   conflicts: listOf<FactConflict>(),
   dropped: listOf<DroppedFact>(),
-  library: last<LibraryPick | undefined>(),
   concepts: listOf<Concept>(),
   excludeIdeas: listOf<string>(),
   branches: Annotation<Record<string, BranchState>>({ reducer: (a, b) => ({ ...a, ...b }), default: () => ({}) }),

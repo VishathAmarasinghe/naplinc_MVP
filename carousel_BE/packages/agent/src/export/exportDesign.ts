@@ -16,7 +16,7 @@ export type ExportResult =
 function checkClaims(rt: Runtime, projectId: string, design: Design): Promise<{ report: ClaimReport; costs: CostEntry[] }> {
   const runId = newRunId();
   return observeRun('check-claims', 'evaluator', { projectId, runId, tags: ['export', design.format.kind] }, () => ({ input: { version: design.version } }), async (o) => {
-    const r = await claimCheck(rt, { projectId, runId, design, budget: new RunBudget(COST_CAP_USD[design.format.kind]) });
+    const r = await claimCheck(rt, { projectId, runId, design, budget: new RunBudget(COST_CAP_USD) });
     o.update(() => ({ output: r.report }));
     return r;
   });

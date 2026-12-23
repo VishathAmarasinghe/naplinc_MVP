@@ -14,8 +14,8 @@ export type CheckMode = 'generation' | 'edit';
 export type CompositionOpts = {
   /** Fill is an error on generation and a warning on edits (the user may want the space). */
   mode: CheckMode;
-  /** The concept's archetype or family: a balanced layout (BALANCED_LAYOUTS) balances the space around its focal part instead of capping gaps. */
-  archetype?: string;
+  /** The composition family of the page: a balanced layout (BALANCED_LAYOUTS) balances the space around its focal part instead of capping gaps. */
+  layout?: string;
   /** Words per page allowed on the platform (platforms.json maxWords). */
   maxWords?: number;
   /** The brief's core message: a text that says it again is a warning (vb4 P2.4). */
@@ -132,12 +132,12 @@ export function contentBands(m: PageMeasurement, pageBg?: string | null): Conten
   return bandsOf(pageModel(m, pageBg).content);
 }
 
-const balanced = (archetype?: string) => archetype !== undefined && (BALANCED_LAYOUTS as readonly string[]).includes(archetype);
+const balanced = (layout?: string) => layout !== undefined && (BALANCED_LAYOUTS as readonly string[]).includes(layout);
 const lowestOf = (b: ContentBand) => b.nodes.reduce((a, c) => (bottom(c) > bottom(a) ? c : a));
 const topmostOf = (b: ContentBand) => b.nodes.reduce((a, c) => (c.box.y < a.box.y ? c : a));
 
 export type SpaceOpts = {
-  archetype?: string; pageBg?: string | null;
+  layout?: string; pageBg?: string | null;
   /** The most empty space allowed above the footer (default FILL_MAX_GAP). */
   fillMaxGap?: number;
   /** Hold a balanced layout to fill too: the space below its content may be at most the space above it, plus the balance share. */
@@ -150,7 +150,7 @@ export type SpaceOpts = {
  * the space below its content may be at most the space above it, plus the balance share, so a centred page stays centred.
  */
 export function checkFill(m: PageMeasurement, mode: CheckMode, opts: SpaceOpts = {}): CheckItem[] {
-  const centred = balanced(opts.archetype);
+  const centred = balanced(opts.layout);
   if (centred && !opts.balancedFill) return [];
   const bands = contentBands(m, opts.pageBg);
   if (!bands.length) return [];
@@ -187,7 +187,7 @@ export function checkLargestGap(m: PageMeasurement, mode: CheckMode, opts: Space
   const bands = bandsOf(model.content);
   if (!bands.length) return [];
   const items: CheckItem[] = [];
-  const focal = balanced(opts.archetype) ? focalBand(bands) : null;
+  const focal = balanced(opts.layout) ? focalBand(bands) : null;
   if (focal) {
     const i = bands.indexOf(focal);
     const above = focal.top - Math.max(USABLE_AREA.top, i > 0 ? bands[i - 1]!.bottom : -Infinity);
@@ -577,7 +577,7 @@ export function checkCoverItems(design: Design, items: string[], mode: CheckMode
 export function runCompositionChecks(design: Design, pageId: string, m: PageMeasurement, opts: CompositionOpts): CheckItem[] {
   const page = design.pages.find((p) => p.id === pageId);
   const space: SpaceOpts = {
-    archetype: opts.archetype, pageBg: page ? pageColor(design, page) : null,
+    layout: opts.layout, pageBg: page ? pageColor(design, page) : null,
     ...(opts.fillMaxGap !== undefined ? { fillMaxGap: opts.fillMaxGap } : {}), ...(opts.balancedFill ? { balancedFill: true } : {}),
   };
   return [

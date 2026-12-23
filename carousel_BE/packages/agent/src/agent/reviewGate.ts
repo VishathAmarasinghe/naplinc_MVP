@@ -106,7 +106,7 @@ export class ReviewGate {
         const r = await designReview(this.s.rt, {
           projectId: this.s.projectId, runId: this.s.runId, base: draft.base, design: draft.design, pageIds: toReview,
           request: this.s.message, budget: this.s.budget, round, stillOpen: this.stillOpen,
-          context: { mode: 'edit', request: this.s.message, problemIds: (this.s.problems ?? []).map((c) => `${c.nodeId} (${c.check})`) },
+          context: { request: this.s.message, problemIds: (this.s.problems ?? []).map((c) => `${c.nodeId} (${c.check})`) },
         });
         o.update(() => ({ output: { passed: r.passed, scores: r.scores, findings: r.findings, summary: r.summary, errors: r.errors.map((c) => c.message) } }));
         return r;

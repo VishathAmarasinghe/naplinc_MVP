@@ -11,7 +11,7 @@ export async function readBrand(root: string): Promise<BrandKit> {
   try {
     text = await readFile(file, 'utf8');
   } catch {
-    throw new Error(`Missing ${file}. Copy the brand kit from docs/architecture.md (Brand kit and type scale) into it.`);
+    throw new Error(`Missing ${file}. Copy the brand kit from visual-builder/docs/architecture.md (Brand kit and type scale) into it.`);
   }
   let json: unknown;
   try {

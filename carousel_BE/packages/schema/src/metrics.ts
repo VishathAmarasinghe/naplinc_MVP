@@ -19,20 +19,13 @@ export const ModelNodeStatsSchema = z.object({ node: z.string(), ...calls, ...to
 export const BranchMetricsSchema = z.object({
   conceptId: z.string(),
   status: z.string(),
-  /** Fix rounds done (0 … MAX_FIX_ROUNDS). */
-  rounds: count,
-  /** Rounds drawn and checked, the first draft included (rounds/<R>/ on disk; a carousel continues the numbering). */
-  attempts: count,
-  fellBack: z.boolean(),
   /** From Continue to the concept shown in the picker; null when it never was. */
   readyMs: msOrNull,
   /** From the branch's first step to the concept shown: the branch's own wall time. */
   draftMs: msOrNull,
-  checkErrors: z.array(z.object({ round: count, errors: count, warnings: count, byCheck: z.record(count) }).strict()),
-  reviews: z.array(z.object({ round: count, passed: z.boolean(), scores: z.record(z.number()), average: z.number().nullable() }).strict()),
 }).strict();
 
-/** Two agents: how one draft went, with its polish (docs/two-agent-plan.md, phase 3). */
+/** Two agents: how one draft went, with its polish (visual-builder/docs/two-agent-plan.md, phase 3). */
 export const DraftMetricsSchema = z.object({
   conceptId: z.string(),
   /** Pages drawn whole, and versions made by an edit, drafts and polish together. */
@@ -56,7 +49,6 @@ export const RunMetricsSchema = z.object({
   runId: z.string(), projectId: z.string(),
   mode: z.enum(['interactive', 'batch']),
   status: z.string(),
-  format: z.enum(['single', 'carousel']),
   platform: z.string().nullable(),
   startedAt: z.string(), updatedAt: z.string(),
   /** First event to last, waits on the user included. */

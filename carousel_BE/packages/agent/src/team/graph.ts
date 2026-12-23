@@ -3,16 +3,17 @@ import { END, interrupt, isGraphBubbleUp, Send, START, StateGraph, type LangGrap
 import { SqliteSaver } from '@langchain/langgraph-checkpoint-sqlite';
 import { TEAM_LIMITS, type RunEvent } from '@vb/schema';
 import { finalizeNode } from '../graph/finalize.ts';
-import { budgetFor, ingestStep, step, type GenerationGraph, type GraphOptions } from '../graph/graph.ts';
+import { budgetFor, emitter, ingestStep, step, type GraphOptions } from '../graph/steps.ts';
 import { pickConceptNode, sourceLabel, type InterruptValue, type ResumeValue } from '../graph/interrupts.ts';
 import { RunStoppedError } from '../graph/stop.ts';
 import { claimCheckNode } from '../nodes/claimCheck.ts';
 import { platformFor } from '../prompts/vars.ts';
 import type { Runtime } from '../runtime.ts';
-import { applyEdits, briefOf, diffCopy } from './copy.ts';
+import { briefOf } from './copy.ts';
+import { designSlide, diffStoryline, editStoryline, wholeWords } from './storyline.ts';
 import { saveSources, userSource } from './content/sources.ts';
 import { contentTurn } from './content/turn.ts';
-import { COPY_FILE } from './content/words.ts';
+import { saveStorylineFiles } from './content/words.ts';
 import { directionsTurn } from './design/turn.ts';
 import { draftNode, polishNode } from './draft.ts';
 import { afterPickText, ANSWER_LABEL, approvedMessage, changeText, COMMENT_LABEL, commentMessage, handoverText } from './messages.ts';
@@ -21,12 +22,12 @@ import { TeamAnnotation, type TeamState, type TeamUpdate } from './state.ts';
 /** The hand-over as the designer receives it, for people to read. */
 export const HANDOVER_FILE = 'source/handover.md';
 
-/** What the words card shows. */
+/** What the storyline card shows. `copy`: the same words as one list, for a card that knows nothing of slides. */
 export function approveCopyPayload(s: TeamState) {
   return {
-    copy: s.copy!, facts: s.facts, conflicts: s.conflicts, dropped: s.dropped, open: s.copyOpen, changes: s.copyChanges,
+    storyline: s.storyline!, copy: wholeWords(s.storyline!), facts: s.facts, conflicts: s.conflicts, dropped: s.dropped, open: s.copyOpen, changes: s.copyChanges,
     message: s.messages.at(-1)?.text ?? null,
-    sources: s.sources.map((src) => ({ id: src.id, label: sourceLabel(src), publisher: src.publisher ?? null, url: src.url ?? null })),
+    sources: s.sources.map((src) => ({ id: src.id, kind: src.kind, label: sourceLabel(src), publisher: src.publisher ?? null, url: src.url ?? null })),
   };
 }
 
@@ -37,27 +38,29 @@ export function approveCopyPayload(s: TeamState) {
 function approveCopyNode(rt: Runtime) {
   return async (s: TeamState): Promise<TeamUpdate> => {
     const v: ResumeValue = s.mode === 'batch'
-      ? { kind: 'approve_copy', action: 'approve', version: s.copy!.version, edits: [] }
+      ? { kind: 'approve_copy', action: 'approve', version: s.storyline!.version, edits: [] }
       : interrupt<InterruptValue, ResumeValue>({ kind: 'approve_copy', data: approveCopyPayload(s) });
     if (v.kind !== 'approve_copy') throw new Error(`The words card was answered with "${v.kind}"`);
-    const copy = applyEdits(s.copy!, v.edits);
-    const changes = diffCopy(s.copy!, copy);
+    const storyline = editStoryline(s.storyline!, v.edits);
+    const changes = diffStoryline(s.storyline!, storyline);
     const write = (file: string, text: string) => rt.store.writeProjectFile(s.projectId, file, text);
-    await write(COPY_FILE, JSON.stringify(copy, null, 2));
+    await saveStorylineFiles({ rt, projectId: s.projectId }, { storyline, facts: s.facts, sources: s.sources });
     if (v.action === 'change') {
       const comment = v.comment.trim();
       const said = userSource(s.sources, COMMENT_LABEL, comment);
       const sources = [...s.sources, said];
       await saveSources({ rt, projectId: s.projectId }, sources);
-      return { copyAction: 'change', copy, sources, contentTalk: [...s.contentTalk, { role: 'user', text: commentMessage(comment, said.id, changes) }] };
+      return { copyAction: 'change', storyline, sources, contentTalk: [...s.contentTalk, { role: 'user', text: commentMessage(comment, said.id, changes) }] };
     }
-    const brief = briefOf(copy, s.input, platformFor(rt, s.input.platform).slug);
-    const handover = handoverText(s.messages.at(-1)!, { copy, facts: s.facts, sources: s.sources, input: s.input, changes });
-    await write('source/brief.json', JSON.stringify(brief, null, 2));
+    const copy = designSlide(storyline);
+    const platform = platformFor(rt, s.input.platform).slug;
+    const handover = handoverText(s.messages.at(-1)!, { storyline, facts: s.facts, sources: s.sources, input: s.input, changes });
+    // The saved brief is about the whole carousel; the design stage works with the one of its slide.
+    await write('source/brief.json', JSON.stringify(briefOf(wholeWords(storyline), s.input, platform), null, 2));
     await write(HANDOVER_FILE, `${handover}\n`);
     return {
-      copyAction: 'approve', copy, copyChanges: changes, brief,
-      contentTalk: [...s.contentTalk, { role: 'user', text: approvedMessage(copy, changes) }],
+      copyAction: 'approve', storyline, copy, copyChanges: changes, brief: briefOf(copy, s.input, platform),
+      contentTalk: [...s.contentTalk, { role: 'user', text: approvedMessage(storyline, changes) }],
       designTalk: [{ role: 'user', text: handover }],
     };
   };
@@ -90,15 +93,15 @@ function adoptWordsNode(rt: Runtime) {
     const id = s.chosenConceptId;
     const w = id ? s.talks[id]?.words : undefined;
     if (!w) return {};
-    const brief = briefOf(w.copy, s.input, platformFor(rt, s.input.platform).slug);
+    const brief = briefOf(wholeWords(w.storyline), s.input, platformFor(rt, s.input.platform).slug);
     const write = (file: string, data: unknown) => rt.store.writeProjectFile(s.projectId, file, JSON.stringify(data, null, 2));
     await Promise.all([
-      write(COPY_FILE, w.copy), write('source/brief.json', brief), write('source/facts.json', { facts: w.facts, dropped: w.dropped, conflicts: w.conflicts }),
+      saveStorylineFiles({ rt, projectId: s.projectId }, w), write('source/brief.json', brief), write('source/facts.json', { facts: w.facts, dropped: w.dropped, conflicts: w.conflicts }),
       saveSources({ rt, projectId: s.projectId }, w.sources),
     ]);
     return {
-      copy: w.copy, facts: w.facts, sources: w.sources, conflicts: w.conflicts, dropped: w.dropped, judged: w.judged, questions: w.questions, brief,
-      copyChanges: s.copy ? diffCopy(s.copy, w.copy) : [],
+      storyline: w.storyline, copy: designSlide(w.storyline), searched: w.searched, found: w.found, facts: w.facts, sources: w.sources, conflicts: w.conflicts, dropped: w.dropped, judged: w.judged, questions: w.questions, brief,
+      copyChanges: s.storyline ? diffStoryline(s.storyline, w.storyline) : [],
     };
   };
 }
@@ -128,12 +131,11 @@ const toPolish = (s: TeamState) => (s.mode === 'batch' ? s.chosenConceptIds ?? [
 type Sent = TeamState & { sendConceptId: string };
 
 /**
- * The two-agent run (docs/two-agent-plan.md B3): words, approval, three directions, three drafts at once, the pick, the
- * polish, then today's saving and claim check. In batch mode every shown draft is polished, so finished pages are compared
+ * The run of a carousel: its storyline and the user's approval. With RuntimeOptions.designStage it goes on: three directions, three drafts at once, the pick, the
+ * polish, then saving and the claim check. In batch mode every shown draft is polished, so finished pages are compared
  * with finished pages; the first is saved.
  */
 export function buildTeamGraph(rt: Runtime, opts: GraphOptions = {}) {
-  const emitter = (config: LangGraphRunnableConfig) => (e: RunEvent) => { config.writer?.(e); };
   const content = async (s: TeamState, config: LangGraphRunnableConfig): Promise<TeamUpdate> =>
     contentTurn({
       rt, projectId: s.projectId, runId: s.runId, input: s.input, mode: s.mode, scenarioAnswer: s.scenarioAnswer, emit: emitter(config), fetch: opts.fetch,
@@ -182,7 +184,7 @@ export function buildTeamGraph(rt: Runtime, opts: GraphOptions = {}) {
     .addEdge(START, 'ingest')
     .addConditionalEdges('ingest', (s) => (s.halt ? END : 'content'), ['content', END])
     .addEdge('content', 'approve_copy')
-    .addConditionalEdges('approve_copy', (s) => (s.copyAction === 'change' ? 'content' : 'directions'), ['content', 'directions'])
+    .addConditionalEdges('approve_copy', (s) => (s.copyAction === 'change' ? 'content' : rt.designStage ? 'directions' : END), ['content', 'directions', END])
     .addConditionalEdges('directions', (s) => {
       const ids = draftsToMake(s);
       return ids.length ? ids.map((id) => new Send('draft', { ...s, sendConceptId: id })) : 'pick_concept';
@@ -199,12 +201,12 @@ export function buildTeamGraph(rt: Runtime, opts: GraphOptions = {}) {
     .addEdge('adopt_words', 'finalize')
     .addEdge('finalize', 'claim_check')
     .addEdge('claim_check', END);
-  // The run code only streams, reads and resumes a graph, which is the same for both.
-  return graph.compile({ checkpointer: SqliteSaver.fromConnString(join(rt.workspace, 'checkpoints.sqlite')) }) as unknown as GenerationGraph;
+  return graph.compile({ checkpointer: SqliteSaver.fromConnString(join(rt.workspace, 'checkpoints.sqlite')) });
 }
 
-const cache = new WeakMap<Runtime, GenerationGraph>();
-export function teamGraph(rt: Runtime): GenerationGraph {
+export type TeamGraph = ReturnType<typeof buildTeamGraph>;
+const cache = new WeakMap<Runtime, TeamGraph>();
+export function teamGraph(rt: Runtime): TeamGraph {
   let g = cache.get(rt);
   if (!g) { g = buildTeamGraph(rt); cache.set(rt, g); }
   return g;

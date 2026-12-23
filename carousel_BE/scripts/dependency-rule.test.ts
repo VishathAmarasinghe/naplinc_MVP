@@ -9,8 +9,8 @@ const ALLOWED: Record<string, string[]> = {
   schema: [], ops: ['schema'], blocks: ['schema'], store: ['schema', 'ops'],
   renderer: ['schema', 'blocks'], converter: ['schema', 'blocks', 'renderer'],
   measure: ['schema'], checks: ['schema', 'renderer', 'blocks', 'measure'],
-  assets: ['schema'], library: ['schema'], templates: ['schema', 'converter', 'renderer', 'checks'],
-  agent: ['schema', 'ops', 'store', 'blocks', 'renderer', 'converter', 'measure', 'checks', 'assets', 'library'],
+  assets: ['schema'], templates: ['schema', 'converter', 'renderer', 'checks'],
+  agent: ['schema', 'ops', 'store', 'blocks', 'renderer', 'converter', 'measure', 'checks', 'assets'],
 };
 
 function sourceFiles(dir: string): string[] {

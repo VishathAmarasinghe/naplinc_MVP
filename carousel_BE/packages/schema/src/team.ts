@@ -4,21 +4,17 @@ import { BackgroundLayerLlmSchema } from './llm/design.ts';
 import { LlmOpSchema } from './llm/edit.ts';
 
 /**
- * The two-agent system (docs/two-agent-plan.md): the words the content agent hands over, the messages between the agents,
+ * The two-agent system (visual-builder/docs/two-agent-plan.md): the words the content agent hands over, the messages between the agents,
  * and the arguments of its tools. Tool schemas are plain (strict: no optional fields, no refinements); code checks the rest
  * and tells the agent in words what to correct.
  */
 
-/** The system that makes the posts: today's chain of steps, or the two agents. */
-export const ENGINES = ['classic', 'team'] as const;
-export type Engine = (typeof ENGINES)[number];
-
 /** Limits of the two agents (plan A9): starting points, corrected by the test. */
 export const TEAM_LIMITS = {
-  /** Tool calls of the content agent from the input to the words. */
-  contentFirstSteps: 8,
+  /** Tool calls of the content agent from the input to the storyline: the research and a correction included. */
+  contentFirstSteps: 10,
   /** Tool calls of the content agent when it answers one message or one comment of the user. */
-  contentReplySteps: 4,
+  contentReplySteps: 5,
   /** Questions to the user before the drafts. */
   questionsBeforeDrafts: 2,
   /** A message between the agents below this many words is sent back once. */
@@ -46,64 +42,118 @@ export const TEAM_LIMITS = {
 } as const;
 
 /** Limits of the words. A page at 22px and more holds no longer texts; the designer asks for fewer when it needs to. */
-export const COPY_LIMITS = { headlineOptions: 2, texts: 16, textChars: 160, labelWords: 3 } as const;
+export const COPY_LIMITS = { textChars: 160, labelWords: 3 } as const;
+
+/** What a slide does in the story. The first is the cover, the last the closing; the ones between carry the content. */
+export const SLIDE_JOBS = ['cover', 'point', 'comparison', 'data', 'story', 'closing'] as const;
+export type SlideJob = (typeof SLIDE_JOBS)[number];
+export const INNER_JOBS = ['point', 'comparison', 'data', 'story'] as const satisfies readonly SlideJob[];
+
+/** Room on a slide by its job: words of the title and the required texts together, and texts besides the title. */
+export const SLIDE_LIMITS: Record<SlideJob, { words: number; texts: number }> = {
+  cover: { words: 20, texts: 3 }, point: { words: 45, texts: 8 }, comparison: { words: 50, texts: 10 },
+  data: { words: 40, texts: 8 }, story: { words: 55, texts: 6 }, closing: { words: 30, texts: 4 },
+};
+export const STORYLINE_LIMITS = { coverOptions: 2, lineChars: 140 } as const;
+
+/** The web research of a run (docs/carousel-plan.md 3.1). */
+export const RESEARCH_LIMITS = {
+  /** Questions searched at the same time, and in one run together. */
+  questionsPerCall: 4, questionsPerRun: 6,
+  /** Findings kept from one question, and pages opened to prove them. */
+  findings: 4, pagesPerQuestion: 3,
+  questionChars: 200,
+} as const;
 
 /**
  * `item`: one of the parallel points; `detail`: the sentence under an item; `label`: 1–3 words for a part of the picture;
  * `source`: where the facts come from; `example`: realistic sample words inside a drawn panel, labelled "Example" there.
  */
-export const COPY_KINDS = ['headline', 'subtitle', 'item', 'detail', 'label', 'small', 'source', 'example'] as const;
+export const TEXT_KINDS = ['subtitle', 'item', 'detail', 'label', 'small', 'source', 'example'] as const;
+/** `headline`: the cover's title (on a single page: its title); `title`: the title of another slide. Code sets both. */
+export const COPY_KINDS = ['headline', 'title', ...TEXT_KINDS] as const;
 export type CopyKind = (typeof COPY_KINDS)[number];
 
-/** Made anew for each place: a schema object used twice becomes a "$ref" into the first place, which OpenAI refuses in a tool. */
-const copyTextLlm = () => z.object({
-  id: z.string().describe('A short id of your own, unique in the words, e.g. "h1", "t3". Keep the id when you change a text.'),
-  text: z.string().describe('The words exactly as they appear on the page.'),
-  kind: z.enum(COPY_KINDS),
-  required: z.boolean().describe('true: the page is wrong without it. false: the designer may leave it out.'),
+const textFields = () => ({
+  id: z.string().describe('A short id of your own, unique in the whole carousel, e.g. "p3-t1". Keep the id when you change a text.'),
+  text: z.string().describe('The words exactly as they appear on the slide.'),
   factIds: z.array(z.string()).describe('Ids of the saved facts behind this text; [] when it claims nothing.'),
   note: z.string().describe('For the designer: why it is here or how to treat it. "" when there is nothing to say.'),
+});
+// Made anew for each place: a schema object used twice becomes a "$ref" into the first place, which OpenAI refuses in a tool.
+const titleLlm = () => z.object(textFields()).strict();
+const slideTextLlm = () => z.object({
+  ...textFields(), kind: z.enum(TEXT_KINDS),
+  required: z.boolean().describe('true: the slide is wrong without it. false: the designer may leave it out.'),
+}).strict();
+const groupLlm = () => z.object({ name: z.string(), textIds: z.array(z.string()), note: z.string().describe('Why these belong together.') }).strict();
+const showableLlm = () => z.object({
+  what: z.string().describe('What could be drawn: what connects to what, what changes, which parts it has.'),
+  labelIds: z.array(z.string()).describe('Ids of texts of this slide (kind "label" or "example") that name its parts.'),
+  factIds: z.array(z.string()).describe('The saved facts that say this relation is true.'),
+  note: z.string(),
 }).strict();
 
-/** Arguments of save_copy: the whole set of words, every time. */
-export const SaveCopyArgsSchema = z.object({
-  audience: z.string().describe('Who the post is for, specific.'),
-  coreMessage: z.string().describe('The one thing the reader should remember: one sentence, at most 140 characters.'),
+const storyFields = () => ({
+  audience: z.string().describe('Who the carousel is for, specific.'),
+  coreMessage: z.string().describe(`The one thing the reader should remember: one sentence, at most ${STORYLINE_LIMITS.lineChars} characters.`),
   angle: z.string().describe('The tension or pattern that makes it worth reading.'),
   tone: z.string().describe('Two or three words.'),
   contentShape: z.enum(CONTENT_SHAPES),
   topicTags: z.array(z.string()).describe('1 to 6 lowercase topic tags.'),
-  headline: copyTextLlm().describe('Your best headline, kind "headline".'),
-  headlineOptions: z.array(copyTextLlm()).describe('Up to 2 other headlines, each on a different pattern, kind "headline".'),
-  texts: z.array(copyTextLlm()).describe('Every other text, in reading order.'),
-  groups: z.array(z.object({
-    name: z.string(), textIds: z.array(z.string()), note: z.string().describe('Why these belong together.'),
-  }).strict()),
-  showable: z.array(z.object({
-    what: z.string().describe('What could be drawn: what connects to what, what changes, which parts it has.'),
-    labelIds: z.array(z.string()).describe('Ids of the texts (kind "label" or "example") that name its parts.'),
-    factIds: z.array(z.string()).describe('The saved facts that say this relation is true.'),
-    note: z.string(),
-  }).strict()),
-  callToAction: z.string().nullable(),
-  mustInclude: z.array(z.string()).describe('Numbers, times, names and short terms that must appear exactly as written. Each one stands in a required text, or in every headline you offer, because only one headline is used. Never a whole headline. [] when there are none.'),
-  priorities: z.string().describe('What matters most on the page and what may go first when space is short, in your own words.'),
-}).strict();
-export type SaveCopyArgs = z.infer<typeof SaveCopyArgsSchema>;
+  promise: z.string().describe('What the cover makes the reader expect from the slides.'),
+  payoff: z.string().describe('How the closing slide keeps that promise.'),
+  callToAction: z.string().nullable().describe('One line on the closing slide, or null.'),
+  mustInclude: z.array(z.string()).describe('Numbers, times, names and short terms that must appear exactly as written, each in a title or a required text. Never a whole title. [] when there are none.'),
+  priorities: z.string().describe('What matters most in the carousel and what may go first when space is short, in your own words.'),
+});
+const slideFields = () => ({
+  id: z.string().describe('"p1", "p2" and so on. A slide keeps its id when you change it.'),
+  job: z.enum(SLIDE_JOBS),
+  message: z.string().describe(`What this slide says, in one sentence of at most ${STORYLINE_LIMITS.lineChars} characters. No other slide says it.`),
+  note: z.string().describe('For the designer: how this slide follows from the one before it. "" when there is nothing to say.'),
+});
 
-export const CopyTextSchema = copyTextLlm().extend({
+/** Arguments of save_storyline: the whole carousel, every time. */
+export const SaveStorylineArgsSchema = z.object({
+  ...storyFields(),
+  coverOptions: z.array(titleLlm()).describe(`Up to ${STORYLINE_LIMITS.coverOptions} other cover titles, each on a different pattern.`),
+  slides: z.array(z.object({
+    ...slideFields(), title: titleLlm(),
+    texts: z.array(slideTextLlm()).describe('Every other text of the slide, in reading order; [] when the title says it all.'),
+    groups: z.array(groupLlm()),
+    showable: z.array(showableLlm()),
+  }).strict()).describe('In reading order: the cover first, the closing last.'),
+}).strict();
+export type SaveStorylineArgs = z.infer<typeof SaveStorylineArgsSchema>;
+
+export const CopyTextSchema = z.object({
+  ...textFields(), kind: z.enum(COPY_KINDS), required: z.boolean(),
   /** The user wrote these words: they are not checked against the facts, and the agents do not change them. */
   byUser: z.literal(true).optional(),
 }).strict();
 export type CopyText = z.infer<typeof CopyTextSchema>;
 
-/** The words of the post. `version` goes up with every accepted save and every edit of the user. */
-export const CopySheetSchema = SaveCopyArgsSchema.extend({
-  headline: CopyTextSchema, headlineOptions: z.array(CopyTextSchema), texts: z.array(CopyTextSchema),
+export const StorySlideSchema = z.object({
+  ...slideFields(), title: CopyTextSchema, texts: z.array(CopyTextSchema), groups: z.array(groupLlm()), showable: z.array(showableLlm()),
+}).strict();
+export type StorySlide = z.infer<typeof StorySlideSchema>;
+
+/** The words of a carousel, slide by slide. `version` goes up with every accepted save and every edit of the user. */
+export const StorylineSchema = z.object({
+  ...storyFields(), coverOptions: z.array(CopyTextSchema), slides: z.array(StorySlideSchema),
   /** The user wrote the call to action. */
   callToActionByUser: z.literal(true).optional(),
   version: z.number().int().min(1),
 }).strict();
+export type Storyline = z.infer<typeof StorylineSchema>;
+
+/** Words as one list: those of one slide for the designer's page, or of the whole carousel for a card, a comparison or a check. */
+export const CopySheetSchema = z.object({
+  ...storyFields(), headline: CopyTextSchema, headlineOptions: z.array(CopyTextSchema), texts: z.array(CopyTextSchema),
+  groups: z.array(groupLlm()), showable: z.array(showableLlm()),
+  callToActionByUser: z.literal(true).optional(), version: z.number().int().min(1),
+}).strict().omit({ promise: true, payoff: true });
 export type CopySheet = z.infer<typeof CopySheetSchema>;
 
 /** One text that differs between two versions of the words; null: it was not there. */
@@ -119,14 +169,23 @@ export const TeamMessageSchema = z.object({
 }).strict();
 export type TeamMessage = z.infer<typeof TeamMessageSchema>;
 
+/** Arguments of research: different questions, searched at the same time. */
+export const ResearchArgsSchema = z.object({
+  questions: z.array(z.object({
+    question: z.string().describe('One question a web page could answer, complete in itself. No private names or details from the user\'s notes.'),
+    why: z.string().describe('Which slide or claim needs the answer.'),
+  }).strict()).describe(`1 to ${RESEARCH_LIMITS.questionsPerCall} questions, each about something else.`),
+}).strict();
+export type ResearchArgs = z.infer<typeof ResearchArgsSchema>;
+
 export const ReadSourceArgsSchema = z.object({
-  target: z.string().describe('A saved source id, e.g. "s1", or a link the user gave you.'),
+  target: z.string().describe('A saved source id, e.g. "s1", a link the user gave you, or a page the research found.'),
 }).strict();
 export type ReadSourceArgs = z.infer<typeof ReadSourceArgsSchema>;
 
 export const AskUserArgsSchema = z.object({
   question: z.string().describe('One short question.'),
-  reason: z.string().describe('Why the post needs it, in a few words.'),
+  reason: z.string().describe('Why the carousel needs it, in a few words.'),
 }).strict();
 export type AskUserArgs = z.infer<typeof AskUserArgsSchema>;
 

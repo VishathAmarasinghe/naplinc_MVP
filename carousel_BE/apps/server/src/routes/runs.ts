@@ -24,7 +24,7 @@ export function runRoutes(store: Storage): Hono {
     .get('/:id/runs/active', async (c) => {
       const id = c.req.param('id');
       assertProjectId(id);
-      // `stopped`: a two-agent run a server stop broke off, which the user can continue.
+      // `stopped`: a run a server stop broke off, which the user can continue.
       const run = await activeRun(store, id);
       return c.json({ run, stopped: run ? null : await stoppedRun(store, id) });
     })
@@ -68,14 +68,8 @@ export function runRoutes(store: Storage): Hono {
 }
 
 const CopyEditBody = z.object({ id: z.string().min(1).max(40), text: z.string().max(400) }).strict();
-const FactEdit = z.object({ id: z.string().min(1), approved: z.boolean(), claim: z.string().min(1).max(300) }).strict();
 const ResumeBody: z.ZodType<ResumeValue> = z.union([
   z.object({ kind: z.literal('question'), answer: z.string().max(2000).nullable() }).strict(),
-  z.object({
-    kind: z.literal('approve_brief'),
-    brief: z.object({ audience: z.string().min(1).max(200), coreMessage: z.string().min(1).max(140) }).strict(),
-    facts: z.array(FactEdit).max(100),
-  }).strict(),
   z.object({ kind: z.literal('pick_concept'), action: z.literal('pick'), conceptId: z.string().regex(/^c\d{1,3}$/), designHash: z.string().regex(/^[0-9a-f]{64}$/).optional() }).strict(),
   z.object({ kind: z.literal('pick_concept'), action: z.literal('more') }).strict(),
   z.object({ kind: z.literal('approve_copy'), action: z.literal('approve'), version: z.number().int().min(1), edits: z.array(CopyEditBody).max(40) }).strict(),
@@ -96,7 +90,7 @@ export function runActionRoutes(rt: Runtime, registry: RunRegistry): Hono {
       return streamRun(c, rt, projectId, runId, async (sink) => { await resumeRun(rt, runId, value, sink); }, () => registry.end(projectId, runId));
     })
     .post('/runs/:runId/continue', async (c) => {
-      // A two-agent run a server stop broke off goes on from its last saved step. Only the user starts this: it spends money.
+      // A run a server stop broke off goes on from its last saved step. Only the user starts this: it spends money.
       const runId = c.req.param('runId');
       assertRunId(runId);
       const projectId = await projectOfRun(rt, runId);
