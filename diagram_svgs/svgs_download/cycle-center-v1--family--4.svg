@@ -1,0 +1,59 @@
+<svg width="744" height="612" viewBox="0 0 744 612" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="cycle-center-v1--family--4">
+<g id="lines">
+<g id="g-4">
+<rect id="cr-small-4" width="72" height="72" rx="36" transform="matrix(-1 -8.74228e-08 -8.74228e-08 1 264 312)" fill="#E8F9FF" stroke="#17AEE1" stroke-width="2"/>
+<g id="ar-4">
+<path id="line" d="M238.681 407.725C253.638 441.077 280.711 467.809 314.318 482.314" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="arrowhead" d="M252.261 413.211L238.681 407.725L234.195 421.658" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g id="g-3">
+<rect id="cr-small-3" width="72" height="72" rx="36" transform="matrix(-1 -8.74228e-08 -8.74228e-08 1 408 456)" fill="#E7FBF2" stroke="#3CC583" stroke-width="2"/>
+<g id="ar-3">
+<path id="line_2" d="M431.524 481.717C465.314 466.711 492.364 439.272 506.869 405.214" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="arrowhead_2" d="M437.059 468.162L431.524 481.717L445.445 486.251" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g id="g-2">
+<rect id="cr-small-2" width="72" height="72" rx="36" transform="matrix(-1 -8.74228e-08 -8.74228e-08 1 551.585 312)" fill="#F2FAE1" stroke="#93C332" stroke-width="2"/>
+<g id="ar-2">
+<path id="line_3" d="M505.563 287.741C490.399 254.219 462.972 227.438 428.999 213.115" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="arrowhead_3" d="M491.971 282.292L505.562 287.741L509.999 273.784" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g id="g-1">
+<rect id="cr-small-1" x="408" y="168" width="72" height="72" rx="36" transform="rotate(90 408 168)" fill="#FEFBDB" stroke="#D1BD08" stroke-width="2"/>
+<g id="ar-1">
+<path id="line_4" d="M312.015 214.615C278.676 229.693 252.005 256.901 237.621 290.605" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="arrowhead_4" d="M306.566 228.206L312.015 214.615L298.058 210.178" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+</g>
+<path id="ic-cc-4" d="M204 324L252 324L252 372L204 372L204 324Z" fill="#33DE7B" fill-opacity="0.1"/>
+<path id="ic-cc-3" d="M348 468L396 468L396 516L348 516L348 468Z" fill="#33DE7B" fill-opacity="0.1"/>
+<path id="ic-cc-2" d="M492 324L540 324L540 372L492 372L492 324Z" fill="#33DE7B" fill-opacity="0.1"/>
+<path id="ic-cc-1" d="M348 180L396 180L396 228L348 228L348 180Z" fill="#33DE7B" fill-opacity="0.1"/>
+<path id="tx-rc-4" d="M36 312H180V384H36L36 312Z" fill="#FF0000" fill-opacity="0.1"/>
+<path id="tx-ct-3" d="M300 540H444V612H300V540Z" fill="#FF0000" fill-opacity="0.1"/>
+<path id="tx-lc-2" d="M564 312H708V384H564V312Z" fill="#FF0000" fill-opacity="0.1"/>
+<path id="tx-cb-1" d="M300 84H444V156H300V84Z" fill="#FF0000" fill-opacity="0.1"/>
+<rect id="bt-cc-add-1" x="258" y="234" width="24" height="24" fill="#1AC6FF" fill-opacity="0.2"/>
+<rect id="bt-cc-add-4" x="258" y="438" width="24" height="24" fill="#1AC6FF" fill-opacity="0.2"/>
+<rect id="bt-cc-add-3" x="463" y="438" width="24" height="24" fill="#1AC6FF" fill-opacity="0.2"/>
+<rect id="bt-cc-add-2" x="463" y="234" width="24" height="24" fill="#1AC6FF" fill-opacity="0.2"/>
+<rect id="bt-cc-remove-4" x="252" y="336" width="24" height="24" fill="#1AC6FF" fill-opacity="0.2"/>
+<rect id="bt-cc-remove-3" x="360" y="444" width="24" height="24" fill="#1AC6FF" fill-opacity="0.2"/>
+<rect id="bt-cc-remove-2" x="468" y="336" width="24" height="24" fill="#1AC6FF" fill-opacity="0.2"/>
+<rect id="bt-cc-remove-1" x="360" y="228" width="24" height="24" fill="#1AC6FF" fill-opacity="0.2"/>
+<g id="tx-cb-title">
+<path id="rect" d="M72 0H672V48H72V0Z" fill="#FF0000" fill-opacity="0.1"/>
+<text id="Label" fill="#484848" xml:space="preserve" style="white-space: pre" font-family="Roboto" font-size="20" font-weight="bold" letter-spacing="0em"><tspan x="343.103" y="30.8359">Label</tspan></text>
+</g>
+<g id="g-0">
+<circle id="cr-big" cx="372" cy="348" r="84" fill="#F6F6F6" stroke="#BCBCBC" stroke-width="2"/>
+</g>
+<path id="tx-cc-0" d="M312.002 360.01H432V408.01H312.002V360.01Z" fill="#FF0000" fill-opacity="0.1"/>
+<path id="ic-cc-0" d="M342 288H402V348H342V288Z" fill="#33DE7B" fill-opacity="0.1"/>
+</g>
+</svg>

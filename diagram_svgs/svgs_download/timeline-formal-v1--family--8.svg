@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1128" height="432">    <g id="timeline-formal-v1--family--8">        <g id="lines" transform="translate(180, 240)">            <g id="g-8">                <g id="cu" >                    <path id="vector" transform="translate(672, -0.5)" fill="#e8f9ff" d="M0 6.5 L78 6.5 L78 0 L96 12.5 L78 25 L78 18.5 L0 18.5 L0 6.5 Z"></path>
+                    <path id="vector_1" transform="translate(672, -0.5)" fill="none" stroke="#17aee1" stroke-width="1" stroke-linejoin="miter" stroke-linecap="none" stroke-miterlimit="4"  d="M 0 6.5 L 78 6.5 L 78 0 L 96 12.5 L 78 25 L 78 18.5 L 0 18.5 L 0 6.5 Z"></path></g></g>
+            <g id="g-7">                <rect id="vector_2" stroke="#d1bd08" fill="#fefbdb" stroke-width="1" stroke-linejoin="miter"  transform="translate(576, 6)" width="96" height="12" rx="0" ry="0"></rect></g>
+            <g id="g-6">                <rect id="vector_3" stroke="#3cc583" fill="#e7fbf2" stroke-width="1" stroke-linejoin="miter"  transform="translate(480, 6)" width="96" height="12" rx="0" ry="0"></rect></g>
+            <g id="g-5">                <rect id="vector_4" stroke="#df5e59" fill="#ffedeb" stroke-width="1" stroke-linejoin="miter"  transform="translate(384, 6)" width="96" height="12" rx="0" ry="0"></rect></g>
+            <g id="g-4">                <rect id="vector_5" stroke="#db8333" fill="#fef2e6" stroke-width="1" stroke-linejoin="miter"  transform="translate(288, 6)" width="96" height="12" rx="0" ry="0"></rect></g>
+            <g id="g-3">                <rect id="vector_6" stroke="#93c332" fill="#f2fae1" stroke-width="1" stroke-linejoin="miter"  transform="translate(192, 6)" width="96" height="12" rx="0" ry="0"></rect></g>
+            <g id="g-2">                <rect id="vector_7" stroke="#4987ec" fill="#edf4ff" stroke-width="1" stroke-linejoin="miter"  transform="translate(96, 6)" width="96" height="12" rx="0" ry="0"></rect></g>
+            <g id="g-1">                <g id="cu_1" >                    <path id="vector_8" transform="translate(0, 6)" fill="#faf0ff" d="M0 0 L96 0 L96 12 L0 12 L0 0 Z"></path>
+                    <path id="vector_9" transform="translate(0, 6)" fill="none" stroke="#b960e2" stroke-width="1" stroke-linejoin="miter" stroke-linecap="none" stroke-miterlimit="4"  d="M 0 0 L 96 0 L 96 12 L 0 12 L 0 0 Z"></path></g></g></g>
+        <rect id="tx-lc-end" fill="#ff00001a" transform="translate(984, 192)" width="144" height="120" rx="0" ry="0"></rect>
+        <rect id="tx-rc-start" fill="#ff00001a" transform="translate(0, 192)" width="144" height="120" rx="0" ry="0"></rect>
+        <rect id="bt-rc-add-1" fill="#1ac6ff33" transform="translate(168, 240)" width="24" height="24" rx="0" ry="0"></rect>
+        <path id="tx-cb-8b" transform="translate(828, 276)" fill="#ff00001a" d="M0 0 L144 0 L144 24 L0 24 L0 0 Z"></path>
+        <path id="tx-ct-7b" transform="translate(732, 204)" fill="#ff00001a" d="M0 0 L144 0 L144 24 L0 24 L0 0 Z"></path>
+        <path id="tx-cb-6b" transform="translate(636, 276)" fill="#ff00001a" d="M0 0 L144 0 L144 24 L0 24 L0 0 Z"></path>
+        <rect id="tx-ct-5b" fill="#ff00001a" transform="matrix(1, -1.224648970167536e-16, 1.224648970167536e-16, 1, 540, 204)" width="144" height="24" rx="0" ry="0"></rect>
+        <rect id="tx-cb-4b" fill="#ff00001a" transform="matrix(1, -1.224648970167536e-16, 1.224648970167536e-16, 1, 444, 276)" width="144" height="24" rx="0" ry="0"></rect>
+        <rect id="tx-ct-3b" fill="#ff00001a" transform="matrix(1, -1.224648970167536e-16, 1.224648970167536e-16, 1, 348, 204)" width="144" height="24" rx="0" ry="0"></rect>
+        <rect id="tx-cb-2b" fill="#ff00001a" transform="matrix(1, -1.224648970167536e-16, 1.224648970167536e-16, 1, 252, 276)" width="144" height="24" rx="0" ry="0"></rect>
+        <rect id="tx-ct-1b" fill="#ff00001a" transform="matrix(1, -1.224648970167536e-16, 1.224648970167536e-16, 1, 156, 204)" width="144" height="24" rx="0" ry="0"></rect>
+        <path id="tx-ct-8" transform="translate(828, 312)" fill="#ff00001a" d="M0 0 L144 0 L144 108 L0 108 L0 0 Z"></path>
+        <path id="tx-cb-7" transform="translate(732, 84)" fill="#ff00001a" d="M0 0 L144 0 L144 108 L0 108 L0 0 Z"></path>
+        <path id="tx-ct-6" transform="translate(636, 312)" fill="#ff00001a" d="M0 0 L144 0 L144 108 L0 108 L0 0 Z"></path>
+        <rect id="tx-cb-5" fill="#ff00001a" transform="translate(540, 84)" width="144" height="108" rx="0" ry="0"></rect>
+        <rect id="tx-ct-4" fill="#ff00001a" transform="translate(444, 312)" width="144" height="108" rx="0" ry="0"></rect>
+        <rect id="tx-cb-3" fill="#ff00001a" transform="translate(348, 84)" width="144" height="108" rx="0" ry="0"></rect>
+        <rect id="tx-ct-2" fill="#ff00001a" transform="translate(252, 312)" width="144" height="108" rx="0" ry="0"></rect>
+        <rect id="tx-cb-1" fill="#ff00001a" transform="translate(156, 84)" width="144" height="108" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-8" fill="#1ac6ff33" transform="translate(888, 240)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-7" fill="#1ac6ff33" transform="translate(792, 240)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-6" fill="#1ac6ff33" transform="translate(696, 240)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-5" fill="#1ac6ff33" transform="translate(600, 240)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-4" fill="#1ac6ff33" transform="translate(504, 240)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-3" fill="#1ac6ff33" transform="translate(408, 240)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-2" fill="#1ac6ff33" transform="translate(312, 240)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-1" fill="#1ac6ff33" transform="translate(216, 240)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-lc-add-9" fill="#1ac6ff33" transform="translate(936, 240)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-lc-add-8" fill="#1ac6ff33" transform="translate(840, 240)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-7" fill="#1ac6ff33" transform="translate(744, 240)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-6" fill="#1ac6ff33" transform="translate(648, 240)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-5" fill="#1ac6ff33" transform="translate(552, 240)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-4" fill="#1ac6ff33" transform="translate(456, 240)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-3" fill="#1ac6ff33" transform="translate(360, 240)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-2" fill="#1ac6ff33" transform="translate(264, 240)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="tx-cb-title" fill="#ff00001a" transform="translate(264, 0)" width="600" height="48" rx="0" ry="0"></rect></g></svg>

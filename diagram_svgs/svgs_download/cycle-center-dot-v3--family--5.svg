@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="564" height="468">
+    <g id="main_body">
+        <g id="tx-cb-title" data-entity-classes="Title">
+            <path id="rect_title" fill="#ff00001a" d="M0 0 L564 0 L564 24 L0 24 L0 0"/>
+            <text id="text_title" fill="#484848" transform="translate(282, 16)" font-size="20" font-family="Roboto" font-weight="700"/>
+        </g>
+        <g id="cycle-center-dot-v3--family--5" transform="translate(0, 72)">
+            <g id="lines">
+                <g id="g-5">
+                    <path id="ar-5" data-entity-classes="Arrow" transform="translate(186, 186.5)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 39.5 107.1211 C 15.5581 89.664 0 61.3989 0 29.5 C 0 19.2081 1.6196 9.2944 4.6177 0"/>
+                    <ellipse id="cr-5" stroke="#666666" fill="#666666" stroke-width="2" stroke-linejoin="round" transform="translate(187.6982421875, 183.33203125)" cx="3" cy="3" rx="3" ry="3"/>
+                </g>
+                <g id="g-4">
+                    <path id="ar-4" data-entity-classes="Arrow" transform="translate(225.5, 293.62109375)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 113 0 C 97.1479 11.5585 77.6204 18.3789 56.5 18.3789 C 35.3795 18.3789 15.8521 11.5585 0 0"/>
+                    <ellipse id="cr-4" stroke="#666666" fill="#666666" stroke-width="2" stroke-linejoin="round" transform="translate(222.5716552734375, 290.6642761230469)" cx="3" cy="3" rx="3" ry="3"/>
+                </g>
+                <g id="g-3">
+                    <path id="ar-3" data-entity-classes="Arrow" transform="translate(338.5, 186.5)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 34.8823 0 C 37.8804 9.2944 39.5 19.2081 39.5 29.5 C 39.5 61.3989 23.9419 89.664 0 107.1211"/>
+                    <ellipse id="cr-3" stroke="#666666" fill="#666666" stroke-width="2" stroke-linejoin="round" transform="translate(335.4267578125, 290.6640625)" cx="3" cy="3" rx="3" ry="3"/>
+                </g>
+                <g id="g-2">
+                    <path id="ar-2" data-entity-classes="Arrow" transform="translate(282, 120)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 C 42.7274 0 78.9352 27.9137 91.3823 66.5"/>
+                    <ellipse id="cr-2" stroke="#666666" fill="#666666" stroke-width="2" stroke-linejoin="round" transform="translate(370.301513671875, 183.3359375)" cx="3" cy="3" rx="3" ry="3"/>
+                </g>
+                <g id="g-1">
+                    <path id="ar-1" data-entity-classes="Arrow" transform="translate(190.6181640625, 120)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 91.3823 0 C 48.6549 0 12.447 27.9137 0 66.5"/>
+                    <ellipse id="cr-1" stroke="#666666" fill="#666666" stroke-width="2" stroke-linejoin="round" transform="translate(279, 117)" cx="3" cy="3" rx="3" ry="3"/>
+                </g>
+            </g>
+            <g id="tx-rc-5" transform="translate(24, 150)">
+                <rect id="bg-tx-rc-5" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="end" x="144" alignment-baseline="middle" y="36" data-align="horizontal:RIGHT;vertical:CENTER"/>
+            </g>
+            <g id="tx-rt-4" transform="translate(60, 300)">
+                <rect id="bg-tx-rt-4" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label_1" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="end" x="144" alignment-baseline="hanging" data-align="horizontal:RIGHT;vertical:TOP"/>
+            </g>
+            <g id="tx-lt-3" transform="translate(360, 300)">
+                <rect id="bg-tx-lt-3" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label_2" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="start" alignment-baseline="hanging" data-align="horizontal:LEFT;vertical:TOP"/>
+            </g>
+            <g id="tx-lc-2" transform="translate(396, 150)">
+                <rect id="bg-tx-lc-2" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label_3" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="start" alignment-baseline="middle" y="36" data-align="horizontal:LEFT;vertical:CENTER"/>
+            </g>
+            <g id="tx-cb-1" transform="translate(210, 24)">
+                <rect id="bg-tx-cb-1" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label_4" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="middle" x="72" alignment-baseline="baseline" y="72" data-align="horizontal:CENTER;vertical:BOTTOM"/>
+            </g>
+            <rect id="bt-cc-add-1" fill="#1ac6ff33" transform="translate(211, 128)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-5" fill="#1ac6ff33" transform="translate(179, 235)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-4" fill="#1ac6ff33" transform="translate(270, 300)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-3" fill="#1ac6ff33" transform="translate(361, 235)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-2" fill="#1ac6ff33" transform="translate(329, 128)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-5" fill="#1ac6ff33" transform="translate(179, 174)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-4" fill="#1ac6ff33" transform="translate(214, 282)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-3" fill="#1ac6ff33" transform="translate(326, 282)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-2" fill="#1ac6ff33" transform="translate(361, 174)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-1" fill="#1ac6ff33" transform="translate(270, 108)" width="24" height="24" rx="0" ry="0"/>
+            <path id="ic-cc-0" transform="translate(246, 180)" fill="#33de7b1a" d="M 0 0 L 72 0 L 72 72 L 0 72 L 0 0 Z"/>
+        </g>
+    </g>
+</svg>

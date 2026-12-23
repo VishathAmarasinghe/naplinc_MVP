@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="744" height="540">
+    <g id="main_body">
+        <g id="tx-cb-title" data-entity-classes="Title">
+            <path id="rect_title" fill="#ff00001a" d="M0 0 L744 0 L744 24 L0 24 L0 0"/>
+        </g>
+        <g id="timeline-vertical-alternate-icons-vflip-v10--family--4" transform="translate(0, 72)">
+            <g id="lines" data-entity-classes="Curve Stroke">
+                <path id="Vector" transform="translate(372, 120)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 24 M 0 96 L 0 120 M 0 192 L 0 216"/>
+                <g id="ar-with-terminator">
+                    <path id="cu" marker-start="url(#arrow)" transform="translate(372, 12)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 36"/>
+                </g>
+                <g id="g-4" data-entity-classes="Curve Fill Stroke">
+                    <rect id="cr-big" stroke="#d95da7" fill="#feecf7" stroke-width="2" stroke-linejoin="round" transform="translate(336, 48)" width="72" height="72" rx="36" ry="36"/>
+                </g>
+                <g id="g-3" data-entity-classes="Curve Fill Stroke">
+                    <rect id="cr-big_1" stroke="#df5e59" fill="#ffedeb" stroke-width="2" stroke-linejoin="round" transform="translate(336, 144)" width="72" height="72" rx="36" ry="36"/>
+                </g>
+                <g id="g-2" data-entity-classes="Curve Fill Stroke">
+                    <rect id="cr-big_2" stroke="#db8333" fill="#fef2e6" stroke-width="2" stroke-linejoin="round" transform="translate(336, 240)" width="72" height="72" rx="36" ry="36"/>
+                </g>
+                <g id="g-1" data-entity-classes="Curve Fill Stroke">
+                    <rect id="cr-big_3" stroke="#d1bd08" fill="#fefbdb" stroke-width="2" stroke-linejoin="round" transform="translate(336, 336)" width="72" height="72" rx="36" ry="36"/>
+                </g>
+            </g>
+            <rect id="bt-cc-remove-4" fill="#1ac6ff33" transform="translate(408, 72)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-3" fill="#1ac6ff33" transform="translate(312, 168)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-2" fill="#1ac6ff33" transform="translate(408, 264)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-1" fill="#1ac6ff33" transform="translate(312, 360)" width="24" height="24" rx="0" ry="0"/>
+            <path id="tx-lt-4-desc" transform="translate(432, 108)" fill="#ff00001a" d="M 0 0 L 300 0 L 300 72 L 0 72 L 0 0 Z"/>
+            <path id="tx-rt-3-desc" transform="translate(12, 204)" fill="#ff00001a" d="M 0 0 L 300 0 L 300 72 L 0 72 L 0 0 Z"/>
+            <path id="tx-lt-2-desc" transform="translate(432, 300)" fill="#ff00001a" d="M 0 0 L 300 0 L 300 72 L 0 72 L 0 0 Z"/>
+            <path id="tx-rt-1-desc" transform="translate(12, 396)" fill="#ff00001a" d="M 0 0 L 300 0 L 300 72 L 0 72 L 0 0 Z"/>
+            <g id="tx-lc-4" data-entity-classes="DescTitle" transform="translate(432, 72)">
+                <rect id="bg-tx-lc-4" x="0" y="0" width="300" height="24" fill="#ff00001a" data-background="true"/>
+                <text id="Label" fill="#d95da7" font-size="20" font-family="Roboto" font-weight="700" text-anchor="start" alignment-baseline="middle" y="12" data-align="horizontal:LEFT;vertical:CENTER"/>
+            </g>
+            <g id="tx-rc-3" data-entity-classes="DescTitle" transform="translate(12, 168)">
+                <rect id="bg-tx-rc-3" x="0" y="0" width="300" height="24" fill="#ff00001a" data-background="true"/>
+                <text id="Label_1" fill="#df5e59" font-size="20" font-family="Roboto" font-weight="700" text-anchor="end" x="300" alignment-baseline="middle" y="12" data-align="horizontal:RIGHT;vertical:CENTER"/>
+            </g>
+            <g id="tx-lc-2" data-entity-classes="DescTitle" transform="translate(432, 264)">
+                <rect id="bg-tx-lc-2" x="0" y="0" width="300" height="24" fill="#ff00001a" data-background="true"/>
+                <text id="Label_2" fill="#db8333" font-size="20" font-family="Roboto" font-weight="700" text-anchor="start" alignment-baseline="middle" y="12" data-align="horizontal:LEFT;vertical:CENTER"/>
+            </g>
+            <g id="tx-rc-1" data-entity-classes="DescTitle" transform="translate(12, 360)">
+                <rect id="bg-tx-rc-1" x="0" y="0" width="300" height="24" fill="#ff00001a" data-background="true"/>
+                <text id="Label_3" fill="#d1bd08" font-size="20" font-family="Roboto" font-weight="700" text-anchor="end" x="300" alignment-baseline="middle" y="12" data-align="horizontal:RIGHT;vertical:CENTER"/>
+            </g>
+            <rect id="ic-cc-4" fill="#33de7b1a" transform="translate(348, 60)" width="48" height="48" rx="0" ry="0"/>
+            <rect id="ic-cc-3" fill="#33de7b1a" transform="translate(348, 156)" width="48" height="48" rx="0" ry="0"/>
+            <rect id="ic-cc-2" fill="#33de7b1a" transform="translate(348, 252)" width="48" height="48" rx="0" ry="0"/>
+            <rect id="ic-cc-1" fill="#33de7b1a" transform="translate(348, 348)" width="48" height="48" rx="0" ry="0"/>
+            <rect id="bt-cc-add-5" fill="#1ac6ff33" transform="translate(360, 24)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-4" fill="#1ac6ff33" transform="translate(360, 120)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-3" fill="#1ac6ff33" transform="translate(360, 216)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-2" fill="#1ac6ff33" transform="translate(360, 312)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-1" fill="#1ac6ff33" transform="translate(360, 408)" width="24" height="24" rx="0" ry="0"/>
+        </g>
+    </g>
+    <defs >
+        <marker id="arrow" viewBox="-13 -13 26 26" refX="0" refY="0" markerWidth="13" markerHeight="13" markerUnits="strokeWidth" orient="auto-start-reverse">
+            <path d="M -8 -6.5 L -1.5 0 L -8 6.5" stroke="#666666" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        </marker>
+    </defs>
+</svg>

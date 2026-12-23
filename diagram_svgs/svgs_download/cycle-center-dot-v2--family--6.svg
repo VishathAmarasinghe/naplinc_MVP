@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="744" height="468">    <g id="cycle-center-dot-v2--family--6">        <g id="lines">            <g id="g-6">                <path id="ar-6" data-entity-classes="Arrow" transform="translate(276, 228.00000047683716)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="miter" stroke-linecap="none" stroke-miterlimit="4"  d="M 12.8431 0 C 4.6749 14.1203 0 30.5142 0 48 C 0 65.4858 4.6749 81.8797 12.8431 96"></path>
+                <ellipse id="cr-6" stroke="#666666" fill="#666666" stroke-width="2" stroke-linejoin="miter"  transform="matrix(-0.5000000596046448, 0.8660253882408142, -0.8660253882408142, -0.5000000596046448, 292.958984375, 226.90136766433716)" cx="3" cy="3" rx="3" ry="3"></ellipse></g>
+            <g id="g-5">                <path id="ar-5" data-entity-classes="Arrow" transform="translate(288.8427734375, 324)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="miter" stroke-linecap="none" stroke-miterlimit="4"  d="M 83.1569 48 C 47.6234 48 16.5989 28.6945 0 0"></path>
+                <ellipse id="cr-5" stroke="#666666" fill="#666666" stroke-width="2" stroke-linejoin="miter"  transform="matrix(0.4999999701976776, 0.866025447845459, -0.866025447845459, 0.4999999701976776, 289.958984375, 319.9013671875)" cx="3" cy="3" rx="3" ry="3"></ellipse></g>
+            <g id="g-4">                <path id="ar-4" data-entity-classes="Arrow" transform="translate(372, 324)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="miter" stroke-linecap="none" stroke-miterlimit="4"  d="M 0 48 C 35.5336 48 66.5581 28.6945 83.1569 0"></path>
+                <ellipse id="cr-4" stroke="#666666" fill="#666666" stroke-width="2" stroke-linejoin="miter"  transform="translate(368.9990234375, 369)" cx="3" cy="3" rx="3" ry="3"></ellipse></g>
+            <g id="g-3">                <path id="ar-3" data-entity-classes="Arrow" transform="translate(455.1572275161743, 228)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="miter" stroke-linecap="none" stroke-miterlimit="4"  d="M 0 0 C 8.1682 14.1203 12.8431 30.5142 12.8431 48 C 12.8431 65.4858 8.1682 81.8797 0 96"></path>
+                <ellipse id="cr-3" stroke="#666666" fill="#666666" stroke-width="2" stroke-linejoin="miter"  transform="matrix(-0.5000000596046448, 0.8660253882408142, -0.8660253882408142, -0.5000000596046448, 459.2353525161743, 322.90234375)" cx="3" cy="3" rx="3" ry="3"></ellipse></g>
+            <g id="g-2">                <path id="ar-2" data-entity-classes="Arrow" transform="translate(372, 180)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="miter" stroke-linecap="none" stroke-miterlimit="4"  d="M 0 0 C 35.5336 0 66.5581 19.3055 83.1569 48"></path>
+                <ellipse id="cr-2" stroke="#666666" fill="#666666" stroke-width="2" stroke-linejoin="miter"  transform="matrix(0.4999999701976776, 0.866025447845459, -0.866025447845459, 0.4999999701976776, 456.236328125, 223.90234375)" cx="3" cy="3" rx="3" ry="3"></ellipse></g>
+            <g id="g-1">                <path id="ar-1" data-entity-classes="Arrow" transform="translate(288.8427734375, 180)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="miter" stroke-linecap="none" stroke-miterlimit="4"  d="M 83.1569 0 C 47.6234 0 16.5989 19.3055 0 48"></path>
+                <ellipse id="cr-1" stroke="#666666" fill="#666666" stroke-width="2" stroke-linejoin="miter"  transform="translate(369, 177)" cx="3" cy="3" rx="3" ry="3"></ellipse></g></g>
+        <path id="ic-cc-0" transform="translate(336, 240)" fill="#33de7b1a" d="M0 0 L72 0 L72 72 L0 72 L0 0 Z"></path>
+        <path id="tx-rb-6" transform="matrix(1, -5.551115123125783e-17, 5.551115123125783e-17, 1, 120, 168)" fill="#ff00001a" d="M0 0 L144 0 L144 72 L0 72 L0 0 Z"></path>
+        <path id="tx-rt-5" transform="matrix(1, -5.551115123125783e-17, 5.551115123125783e-17, 1, 120, 312)" fill="#ff00001a" d="M0 0 L144 0 L144 72 L0 72 L0 0 Z"></path>
+        <path id="tx-ct-4" transform="translate(300, 396)" fill="#ff00001a" d="M0 0 L144 0 L144 72 L0 72 L0 0 Z"></path>
+        <path id="tx-lt-3" transform="matrix(1, -5.551115123125783e-17, 5.551115123125783e-17, 1, 480, 312)" fill="#ff00001a" d="M0 0 L144 0 L144 72 L0 72 L0 0 Z"></path>
+        <path id="tx-lb-2" transform="matrix(1, -5.551115123125783e-17, 5.551115123125783e-17, 1, 480, 168)" fill="#ff00001a" d="M0 0 L144 0 L144 72 L0 72 L0 0 Z"></path>
+        <path id="tx-cb-1" transform="translate(300, 84)" fill="#ff00001a" d="M0 0 L144 0 L144 72 L0 72 L0 0 Z"></path>
+        <rect id="bt-cc-add-1" fill="#1ac6ff33" transform="translate(313, 181)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-6" fill="#1ac6ff33" transform="translate(264, 264)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-5" fill="#1ac6ff33" transform="translate(313, 347)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-4" fill="#1ac6ff33" transform="translate(407, 347)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-3" fill="#1ac6ff33" transform="translate(456, 264)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-2" fill="#1ac6ff33" transform="translate(407, 181)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-6" fill="#1ac6ff33" transform="translate(277, 216)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-5" fill="#1ac6ff33" transform="translate(277, 312)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-4" fill="#1ac6ff33" transform="translate(360, 360)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-3" fill="#1ac6ff33" transform="translate(443, 312)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-2" fill="#1ac6ff33" transform="translate(443, 216)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-1" fill="#1ac6ff33" transform="translate(360, 168)" width="24" height="24" rx="0" ry="0"></rect>
+        <g id="tx-cb-title">            <path id="rect" transform="translate(72, 0)" fill="#ff00001a" d="M0 0 L600 0 L600 48 L0 48 L0 0 Z"></path>
+            <text id="Label" fill="#484848" transform="translate(323.7861328125, 16)" font-size="20" font-family="Roboto" font-weight="700" data-align="horizontal:CENTER;vertical:CENTER"></text></g></g></svg>

@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="419">
+    <g id="main_body">
+        <g id="tx-cb-title" data-entity-classes="Title">
+            <path id="rect_title" fill="#ff00001a" d="M0 0 L660 0 L660 24 L0 24 L0 0"/>
+            <text id="text_title" fill="#484848" transform="translate(330, 16)" font-size="20" font-family="Roboto" font-weight="700"/>
+        </g>
+        <g id="funnel-pyramidal-v2--family--3" transform="translate(0, 72)">
+            <g id="lines">
+                <g id="g-1">
+                    <g id="cu">
+                        <g id="cu_Vector">
+                            <path id="Vector" transform="translate(205.67578125, 35)" fill="#fefbdb" d="M 0 0 L 27.9072 72 L 195.3504 72 L 223.2576 0 L 0 0 Z"/>
+                            <path id="Vector_1" transform="translate(205.67578125, 35)" fill="none" stroke="#d1bd08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 27.9072 72 L 195.3504 72 L 223.2576 0 L 0 0 Z"/>
+                        </g>
+                        <g id="cu_Vector_1">
+                            <path id="Vector_2" transform="translate(401.02734375, 35)" fill="#fefbdb" d="M 27.9072 0 L 0 72 L 9.8271 100.8714 L 41.009 38.497 L 27.9072 0 Z"/>
+                            <path id="Vector_3" transform="translate(401.02734375, 35)" fill="none" stroke="#d1bd08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 27.9072 0 L 0 72 L 9.8271 100.8714 L 41.009 38.497 L 27.9072 0 Z"/>
+                        </g>
+                        <g id="cu_Vector_2">
+                            <path id="Vector_4" transform="translate(233.58203125, 107)" fill="#fefbdb" d="M 167.4432 0 L 0 0 L 20.3029 12 L 162.7924 12 L 168.5343 28.8714 L 177.2703 28.8714 L 167.4432 0 Z"/>
+                            <path id="Vector_5" transform="translate(233.58203125, 107)" fill="none" stroke="#d1bd08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 167.4432 0 L 0 0 L 20.3029 12 L 162.7924 12 L 168.5343 28.8714 L 177.2703 28.8714 L 167.4432 0 Z"/>
+                        </g>
+                    </g>
+                </g>
+                <g id="g-2">
+                    <g id="cu_1">
+                        <g id="cu_Vector_3">
+                            <path id="Vector_6" transform="translate(238.234375, 119)" fill="#fef2e6" d="M 0 0 L 27.9072 72 L 130.2336 72 L 158.1408 0 L 0 0 Z"/>
+                            <path id="Vector_7" transform="translate(238.234375, 119)" fill="none" stroke="#db8333" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 27.9072 72 L 130.2336 72 L 158.1408 0 L 0 0 Z"/>
+                        </g>
+                        <g id="cu_Vector_4">
+                            <path id="Vector_8" transform="translate(368.46875, 119)" fill="#fef2e6" d="M 27.9072 0 L 0 72 L 6.0048 89.6442 L 37.1875 27.2683 L 27.9072 0 Z"/>
+                            <path id="Vector_9" transform="translate(368.46875, 119)" fill="none" stroke="#db8333" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 27.9072 0 L 0 72 L 6.0048 89.6442 L 37.1875 27.2683 L 27.9072 0 Z"/>
+                        </g>
+                        <g id="cu_Vector_5">
+                            <path id="Vector_10" transform="translate(266.140625, 191)" fill="#fef2e6" d="M 102.3264 0 L 0 0 L 20.3008 12 L 97.675 12 L 99.5959 17.6442 L 108.3312 17.6442 L 102.3264 0 Z"/>
+                            <path id="Vector_11" transform="translate(266.140625, 191)" fill="none" stroke="#db8333" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 102.3264 0 L 0 0 L 20.3008 12 L 97.675 12 L 99.5959 17.6442 L 108.3312 17.6442 L 102.3264 0 Z"/>
+                        </g>
+                    </g>
+                </g>
+                <g id="g-3">
+                    <g id="cu_2">
+                        <g id="cu_Vector_6">
+                            <path id="Vector_12" transform="translate(270.79296875, 203)" fill="#ffedeb" d="M 0 0 L 46.512 120 L 93.024 0 L 0 0 Z"/>
+                            <path id="Vector_13" transform="translate(270.79296875, 203)" fill="none" stroke="#df5e59" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 46.512 120 L 93.024 0 L 0 0 Z"/>
+                        </g>
+                        <g id="cu_Vector_7">
+                            <path id="Vector_14" transform="translate(317.3046875, 203)" fill="#ffedeb" d="M 46.512 0 L 0 120 L 51.9711 16.0403 L 46.512 0 Z"/>
+                            <path id="Vector_15" transform="translate(317.3046875, 203)" fill="none" stroke="#df5e59" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 46.512 0 L 0 120 L 51.9711 16.0403 L 46.512 0 Z"/>
+                        </g>
+                    </g>
+                </g>
+            </g>
+            <path id="ic-cc-1" transform="translate(300.0078125, 53)" fill="#33de7b1a" d="M 0 36 L 36 36 L 36 0 L 1.9984e-15 0 L 0 36 Z"/>
+            <path id="ic-cc-2" transform="translate(300.0078125, 137)" fill="#33de7b1a" d="M 0 36 L 36 36 L 36 0 L 1.9984e-15 0 L 0 36 Z"/>
+            <path id="ic-cc-3" transform="translate(300.0078125, 221)" fill="#33de7b1a" d="M 0 36 L 36 36 L 36 0 L 1.9984e-15 0 L 0 36 Z"/>
+            <rect id="bt-cc-remove-1" fill="#1ac6ff33" transform="translate(192, 59)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-2" fill="#1ac6ff33" transform="translate(444, 143)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-3" fill="#1ac6ff33" transform="translate(192, 227)" width="24" height="24" rx="0" ry="0"/>
+            <g id="tx-lt-2-desc" data-entity-classes="Description" transform="translate(468, 179)">
+                <rect id="bg-tx-lt-2-desc" x="0" y="0" width="192" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label" fill="#484848" font-size="15" font-family="Roboto" font-weight="400" text-anchor="start" alignment-baseline="hanging" data-align="horizontal:LEFT;vertical:TOP">Label</text>
+            </g>
+            <g id="tx-rt-1-desc" data-entity-classes="Description" transform="translate(0, 95)">
+                <rect id="bg-tx-rt-1-desc" x="0" y="0" width="192" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label_1" fill="#484848" font-size="15" font-family="Roboto" font-weight="400" text-anchor="end" x="192" alignment-baseline="hanging" data-align="horizontal:RIGHT;vertical:TOP"/>
+            </g>
+            <g id="tx-rt-3-desc" data-entity-classes="Description" transform="translate(0, 263)">
+                <rect id="bg-tx-rt-3-desc" x="0" y="0" width="192" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label_2" fill="#484848" font-size="15" font-family="Roboto" font-weight="400" text-anchor="end" x="192" alignment-baseline="hanging" data-align="horizontal:RIGHT;vertical:TOP"/>
+            </g>
+            <g id="tx-lb-2" data-entity-classes="DescTitle" transform="translate(468, 119)">
+                <rect id="bg-tx-lb-2" x="0" y="0" width="192" height="48" fill="#ff00001a" data-background="true"/>
+                <text id="Label_3" fill="#db8333" font-size="20" font-family="Roboto" font-weight="700" text-anchor="start" alignment-baseline="baseline" y="48" data-align="horizontal:LEFT;vertical:BOTTOM"/>
+            </g>
+            <g id="tx-rb-1" data-entity-classes="DescTitle" transform="translate(0, 35)">
+                <rect id="bg-tx-rb-1" x="0" y="0" width="192" height="48" fill="#ff00001a" data-background="true"/>
+                <text id="Label_4" fill="#d1bd08" font-size="20" font-family="Roboto" font-weight="700" text-anchor="end" x="192" alignment-baseline="baseline" y="48" data-align="horizontal:RIGHT;vertical:BOTTOM"/>
+            </g>
+            <g id="tx-rb-3" data-entity-classes="DescTitle" transform="translate(0, 203)">
+                <rect id="bg-tx-rb-3" x="0" y="0" width="192" height="48" fill="#ff00001a" data-background="true"/>
+                <text id="Label_5" fill="#df5e59" font-size="20" font-family="Roboto" font-weight="700" text-anchor="end" x="192" alignment-baseline="baseline" y="48" data-align="horizontal:RIGHT;vertical:BOTTOM"/>
+            </g>
+            <rect id="bt-cc-add-1" fill="#1ac6ff33" transform="translate(306, 24)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-2" fill="#1ac6ff33" transform="translate(306, 108)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-3" fill="#1ac6ff33" transform="translate(306, 192)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-4" fill="#1ac6ff33" transform="translate(306, 311)" width="24" height="24" rx="0" ry="0"/>
+            <g id="line-with-terminator">
+                <path id="line" marker-end="url(#arrow)" transform="translate(204, 71.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="10" d="M 0 0 L 33.0068 0"/>
+            </g>
+            <g id="line-with-terminator_1">
+                <path id="line_1" marker-end="url(#arrow)" transform="translate(204, 239.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="10" d="M 0 0 L 93.0068 0"/>
+            </g>
+            <g id="line-with-terminator_2">
+                <path id="line_2" marker-end="url(#arrow)" transform="translate(363, 155.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="10" d="M 92.9999 0 L 0 0"/>
+            </g>
+        </g>
+    </g>
+    <defs >
+        <marker id="arrow" viewBox="-13 -13 26 26" refX="0" refY="0" markerWidth="13" markerHeight="13" markerUnits="strokeWidth" orient="auto-start-reverse">
+            <path d="M -8 -6.5 L -1.5 0 L -8 6.5" stroke="#666666" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        </marker>
+    </defs>
+</svg>

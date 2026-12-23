@@ -1,0 +1,186 @@
+{
+  "id": "cycle-center-dot2-v2--family--2",
+  "diagram_type": "cycle",
+  "steps": 2,
+  "has_icons": true,
+  "has_text": true,
+  "text_elements": [
+    {
+      "id": "Label",
+      "content": "",
+      "font_size": "20",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#484848",
+      "x": "",
+      "y": "",
+      "transform": "translate(323.7861328125, 16)"
+    }
+  ],
+  "shapes": {
+    "rect": [
+      {
+        "id": "bt-cc-add-3",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(264, 264)"
+      },
+      {
+        "id": "bt-cc-add-2",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(456, 264)"
+      }
+    ],
+    "circle": [],
+    "path": [
+      {
+        "id": "tx-ct-2",
+        "d": "M0 0 L144 0 L144 72 L0 72 L0 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(300, 396)",
+        "marker_start": ""
+      },
+      {
+        "id": "tx-cb-1",
+        "d": "M0 0 L144 0 L144 72 L0 72 L0 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(299.9990234375, 84)",
+        "marker_start": ""
+      },
+      {
+        "id": "rect",
+        "d": "M0 0 L600 0 L600 48 L0 48 L0 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(72, 0)",
+        "marker_start": ""
+      },
+      {
+        "id": "ic-cc-0",
+        "d": "M0 0 L72 0 L72 72 L0 72 L0 0 Z",
+        "fill": "#33de7b1a",
+        "stroke": "",
+        "transform": "translate(336, 240)",
+        "marker_start": ""
+      },
+      {
+        "id": "head",
+        "d": "M 5.5341 0 L 0 13.555 L 13.9207 18.0896",
+        "fill": "none",
+        "stroke": "#666666",
+        "transform": "matrix(0.9627339243888855, 0.2704503834247589, -0.2704503834247589, 0.9627339243888855, 387.5703125, 358.07031059265137)",
+        "marker_start": ""
+      },
+      {
+        "id": "cu",
+        "d": "M 84 0 C 36.6443 5.9052 0 46.3019 0 95.2573 C 0 144.2127 36.6443 184.6094 84 190.5146",
+        "fill": "none",
+        "stroke": "#666666",
+        "transform": "translate(276, 180.74267387390137)",
+        "marker_start": ""
+      },
+      {
+        "id": "head_1",
+        "d": "M 5.5341 0 L 0 13.555 L 13.9207 18.0896",
+        "fill": "none",
+        "stroke": "#666666",
+        "transform": "matrix(-0.9659258127212524, -0.2588190734386444, 0.2588190734386444, -0.9659258127212524, 357.0214080810547, 193.53810119628906)",
+        "marker_start": ""
+      },
+      {
+        "id": "cu_1",
+        "d": "M 0 190.5146 C 47.3557 184.6094 84 144.2127 84 95.2573 C 84 46.3019 47.3557 5.9052 0 0",
+        "fill": "none",
+        "stroke": "#666666",
+        "transform": "translate(383.9999237060547, 180.74269104003906)",
+        "marker_start": ""
+      }
+    ]
+  },
+  "named_groups": [
+    {
+      "id": "cycle-center-dot2-v2--family--2",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-cb-title",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "lines",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "g-2",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "ar-2",
+      "transform": "",
+      "data_entity_classes": "Arrow"
+    },
+    {
+      "id": "g-1",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "ar-1",
+      "transform": "",
+      "data_entity_classes": "Arrow"
+    }
+  ],
+  "icons": [
+    {
+      "id": "ic-cc-0",
+      "type": "path",
+      "transform": "translate(336, 240)",
+      "x": "",
+      "y": "",
+      "width": "",
+      "height": ""
+    }
+  ],
+  "placeholders": {
+    "text_1": "#Label",
+    "icon_1": "#ic-cc-0"
+  },
+  "layout_structure": {
+    "orientation": "unknown",
+    "has_title": true,
+    "has_buttons": true,
+    "button_count": 2,
+    "main_groups": [
+      "cycle-center-dot2-v2--family--2",
+      "tx-cb-title",
+      "lines",
+      "g-2",
+      "ar-2",
+      "g-1",
+      "ar-1"
+    ]
+  },
+  "dimensions": {
+    "width": 744,
+    "height": 468
+  }
+}

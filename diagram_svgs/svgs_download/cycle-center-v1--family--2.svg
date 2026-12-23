@@ -1,0 +1,35 @@
+<svg width="744" height="612" viewBox="0 0 744 612" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="cycle-center-v1--family--2">
+<g id="lines">
+<g id="g-2">
+<rect id="cr-small-2" width="72" height="72" rx="36" transform="matrix(-1 -8.74228e-08 -8.74228e-08 1 407.999 456)" fill="#F2FAE1" stroke="#93C332" stroke-width="2"/>
+<g id="ar-2">
+<path id="line" d="M432.98 213.106C484.298 236.342 520 288.002 520 348C520 408.015 484.278 459.688 432.936 482.913" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="arrowhead" d="M437.533 469.85L431.999 483.405L445.92 487.94" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g id="g-1">
+<rect id="cr-small-1" x="407.999" y="168" width="72" height="72" rx="36" transform="rotate(90 407.999 168)" fill="#FEFBDB" stroke="#D1BD08" stroke-width="2"/>
+<g id="ar-1">
+<path id="line_2" d="M311.02 213.106C259.702 236.342 224 288.002 224 348C224 408.015 259.722 459.688 311.064 482.913" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="arrowhead_2" d="M306.55 226.217L311.999 212.626L298.042 208.189" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g id="g-0">
+<circle id="cr-big" cx="372" cy="348" r="84" fill="#F6F6F6" stroke="#BCBCBC" stroke-width="2"/>
+</g>
+</g>
+<path id="ic-cc-2" d="M348 468L396 468L396 516L348 516L348 468Z" fill="#33DE7B" fill-opacity="0.1"/>
+<path id="ic-cc-1" d="M348 180L396 180L396 228L348 228L348 180Z" fill="#33DE7B" fill-opacity="0.1"/>
+<path id="tx-ct-2" d="M300 540H444V612H300V540Z" fill="#FF0000" fill-opacity="0.1"/>
+<path id="tx-cc-0" d="M312.002 360.01H432V408.01H312.002V360.01Z" fill="#FF0000" fill-opacity="0.1"/>
+<path id="tx-cb-1" d="M300 84H444V156H300V84Z" fill="#FF0000" fill-opacity="0.1"/>
+<rect id="bt-cc-add-3" x="212" y="336" width="24" height="24" fill="#1AC6FF" fill-opacity="0.2"/>
+<rect id="bt-cc-add-2" x="508" y="336" width="24" height="24" fill="#1AC6FF" fill-opacity="0.2"/>
+<g id="tx-cb-title">
+<path id="rect" d="M72 0H672V48H72V0Z" fill="#FF0000" fill-opacity="0.1"/>
+<text id="Label" fill="#484848" xml:space="preserve" style="white-space: pre" font-family="Roboto" font-size="20" font-weight="bold" letter-spacing="0em"><tspan x="343.103" y="30.8359">Label</tspan></text>
+</g>
+<path id="ic-cc-0" d="M342 288H402V348H342V288Z" fill="#33DE7B" fill-opacity="0.1"/>
+</g>
+</svg>

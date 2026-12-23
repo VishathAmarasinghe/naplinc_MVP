@@ -1,0 +1,243 @@
+{
+  "id": "sequence-journey-bold-v2--family--2",
+  "diagram_type": "sequence",
+  "steps": 2,
+  "has_icons": true,
+  "has_text": false,
+  "text_elements": [],
+  "shapes": {
+    "rect": [
+      {
+        "id": "ic-cc-2",
+        "x": "",
+        "y": "",
+        "width": "48",
+        "height": "48",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#33de7b1a",
+        "stroke": "",
+        "transform": "matrix(1, 0, 0, -1, 264, 372.404296875)"
+      },
+      {
+        "id": "ic-cc-1",
+        "x": "",
+        "y": "",
+        "width": "48",
+        "height": "48",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#33de7b1a",
+        "stroke": "",
+        "transform": "matrix(1, 0, 0, -1, 144, 312.404296875)"
+      },
+      {
+        "id": "tx-ct-2",
+        "x": "",
+        "y": "",
+        "width": "192",
+        "height": "72",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(192, 432.404296875)"
+      },
+      {
+        "id": "tx-cb-1",
+        "x": "",
+        "y": "",
+        "width": "192",
+        "height": "72",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(72, 132.404296875)"
+      },
+      {
+        "id": "tx-cb-title",
+        "x": "",
+        "y": "",
+        "width": "456",
+        "height": "48",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": ""
+      },
+      {
+        "id": "bt-cc-remove-2",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(276, 408.404296875)"
+      },
+      {
+        "id": "bt-cc-remove-1",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(155.998046875, 204.404296875)"
+      },
+      {
+        "id": "bt-cc-add-3",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(336, 216)"
+      },
+      {
+        "id": "bt-cc-add-2",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(216, 276)"
+      },
+      {
+        "id": "bt-cc-add-1",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(96, 396)"
+      }
+    ],
+    "circle": [],
+    "path": [
+      {
+        "id": "Vector",
+        "d": "M24 132 C24 158.51 45.4903 180 72 180 C98.5097 180 120 158.51 120 132 L120 72 L120 36 L108 36 L132 0 L156 36 L144 36 L144 72 L144 132 C144 171.764 111.764 204 72 204 C32.2355 204 0 171.764 0 132 L0 72 L24 72 L24 132 Z",
+        "fill": "#f2fae1",
+        "stroke": "",
+        "transform": "translate(216, 216)",
+        "marker_start": ""
+      },
+      {
+        "id": "Vector_1",
+        "d": "M 24 132 C 24 158.5097 45.4903 180 72 180 C 98.5097 180 120 158.5097 120 132 L 120 36 L 108 36 L 132 0 L 156 36 L 144 36 L 144 132 C 144 171.7645 111.7645 204 72 204 C 32.2355 204 0 171.7645 0 132 L 0 72 L 24 72 L 24 132 Z",
+        "fill": "none",
+        "stroke": "#93c332",
+        "transform": "translate(216, 216)",
+        "marker_start": ""
+      },
+      {
+        "id": "Vector_2",
+        "d": "M72 24 C45.4903 24 24 45.4903 24 72 L24 132 L24 192 L0 192 L0 132 L0 72 C0 32.2355 32.2355 0 72 0 C111.765 0 144 32.2355 144 72 L120 72 C120 45.4903 98.5097 24 72 24 Z",
+        "fill": "#ffedeb",
+        "stroke": "",
+        "transform": "translate(96, 216)",
+        "marker_start": ""
+      },
+      {
+        "id": "Vector_3",
+        "d": "M 72 24 C 45.4903 24 24 45.4903 24 72 L 24 192 L 0 192 L 0 72 C 0 32.2355 32.2355 0 72 0 C 111.7645 0 144 32.2355 144 72 L 120 72 C 120 45.4903 98.5097 24 72 24 Z",
+        "fill": "none",
+        "stroke": "#df5e59",
+        "transform": "translate(96, 216)",
+        "marker_start": ""
+      }
+    ]
+  },
+  "named_groups": [
+    {
+      "id": "sequence-journey-bold-v2--family--2",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "lines",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "g-2",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "cu",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "g-1",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "cu_1",
+      "transform": "",
+      "data_entity_classes": ""
+    }
+  ],
+  "icons": [
+    {
+      "id": "ic-cc-2",
+      "type": "rect",
+      "transform": "matrix(1, 0, 0, -1, 264, 372.404296875)",
+      "x": "",
+      "y": "",
+      "width": "48",
+      "height": "48"
+    },
+    {
+      "id": "ic-cc-1",
+      "type": "rect",
+      "transform": "matrix(1, 0, 0, -1, 144, 312.404296875)",
+      "x": "",
+      "y": "",
+      "width": "48",
+      "height": "48"
+    }
+  ],
+  "placeholders": {
+    "icon_1": "#ic-cc-2",
+    "icon_2": "#ic-cc-1",
+    "step_text_2": "#tx-ct-2",
+    "step_text_1": "#tx-cb-1"
+  },
+  "layout_structure": {
+    "orientation": "unknown",
+    "has_title": true,
+    "has_buttons": true,
+    "button_count": 5,
+    "main_groups": [
+      "sequence-journey-bold-v2--family--2",
+      "lines",
+      "g-2",
+      "cu",
+      "g-1",
+      "cu_1"
+    ]
+  },
+  "dimensions": {
+    "width": 456,
+    "height": 564
+  }
+}

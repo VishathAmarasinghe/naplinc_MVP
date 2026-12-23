@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="384">
+    <g id="main_body">
+        <g id="tx-cb-title" data-entity-classes="Title">
+            <path id="rect_title" fill="#ff00001a" d="M0 0 L600 0 L600 24 L0 24 L0 0"/>
+            <text id="text_title" fill="#484848" transform="translate(300, 16)" font-size="20" font-family="Roboto" font-weight="700"/>
+        </g>
+        <g id="cycle3-title-v2--family--2" transform="translate(0, 72)">
+            <g id="lines">
+                <g id="g-2">
+                    <g id="cu_arrow-2">
+                        <path id="arrow-2" transform="translate(167.978515625, 20.92578125)" fill="#e7fbf2" d="M 100.8451 153.1 C 90.904 135.8814 96.8035 113.8642 114.022 103.923 L 126.022 124.7077 L 147.9836 42.7461 L 54.022 0 L 66.022 20.7846 C 2.8874 57.2354 -18.7441 137.9653 17.7067 201.1 C 51.1023 258.9429 121.6655 281.9484 181.8125 257.3665 L 116.0605 227.4538 L 131.1618 171.0949 C 119.0371 170.7936 107.3533 164.3724 100.8451 153.1 Z"/>
+                        <path id="arrow-2_1" transform="translate(167.978515625, 20.92578125)" fill="none" stroke="#3cc583" stroke-width="1" stroke-linejoin="miter" stroke-linecap="none" stroke-miterlimit="4" d="M 100.8451 153.1 C 90.904 135.8814 96.8035 113.8642 114.022 103.923 L 126.022 124.7077 L 147.9836 42.7461 L 54.022 0 L 66.022 20.7846 C 2.8874 57.2354 -18.7441 137.9653 17.7067 201.1 C 51.1023 258.9429 121.6655 281.9484 181.8125 257.3665 L 116.0605 227.4538 L 131.1618 171.0949 C 119.0371 170.7936 107.3533 164.3724 100.8451 153.1 Z"/>
+                    </g>
+                </g>
+                <g id="g-1">
+                    <g id="cu_arrow-1">
+                        <path id="arrow-1" transform="translate(250.2099609375, 24.00390625)" fill="#f2fae1" d="M 80.9673 114.022 C 90.9085 131.2406 85.009 153.2578 67.7904 163.1989 L 55.7904 142.4143 L 33.8289 224.3759 L 127.7904 267.122 L 115.7904 246.3374 C 178.925 209.8866 200.5566 129.1567 164.1058 66.022 C 130.7102 8.1791 60.147 -14.8264 0 9.7555 L 65.752 39.6682 L 50.6506 96.0271 C 62.7754 96.3284 74.4592 102.7496 80.9673 114.022 Z"/>
+                        <path id="arrow-1_1" transform="translate(250.2099609375, 24.00390625)" fill="none" stroke="#93c332" stroke-width="1" stroke-linejoin="miter" stroke-linecap="none" stroke-miterlimit="4" d="M 80.9673 114.022 C 90.9085 131.2406 85.009 153.2578 67.7904 163.1989 L 55.7904 142.4143 L 33.8289 224.3759 L 127.7904 267.122 L 115.7904 246.3374 C 178.925 209.8866 200.5566 129.1567 164.1058 66.022 C 130.7102 8.1791 60.147 -14.8264 0 9.7555 L 65.752 39.6682 L 50.6506 96.0271 C 62.7754 96.3284 74.4592 102.7496 80.9673 114.022 Z"/>
+                    </g>
+                </g>
+            </g>
+            <path id="ic-cc-2" transform="translate(192, 132.2578125)" fill="#33de7b1a" d="M 48 0 L 48 48 L 0 48 L 0 0 L 48 0 Z"/>
+            <path id="ic-cc-1" transform="translate(360, 132.2578125)" fill="#33de7b1a" d="M 48 0 L 48 48 L 0 48 L 0 0 L 48 0 Z"/>
+            <g id="tx-rc-2" transform="translate(0, 120)">
+                <rect id="bg-tx-rc-2" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="end" x="144" alignment-baseline="middle" y="36" data-align="horizontal:RIGHT;vertical:CENTER"/>
+            </g>
+            <g id="tx-lc-1" transform="translate(456, 120)">
+                <rect id="bg-tx-lc-1" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label_1" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="start" alignment-baseline="middle" y="36" data-align="horizontal:LEFT;vertical:CENTER"/>
+            </g>
+            <rect id="bt-cc-add-2" fill="#1ac6ff33" transform="translate(270, 234)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-1" fill="#1ac6ff33" transform="translate(306, 54)" width="24" height="24" rx="0" ry="0"/>
+        </g>
+    </g>
+</svg>

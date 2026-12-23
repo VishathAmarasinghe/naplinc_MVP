@@ -1,0 +1,671 @@
+{
+  "id": "cycle-infinite-v1--family--5",
+  "diagram_type": "cycle",
+  "steps": 5,
+  "has_icons": false,
+  "has_text": true,
+  "text_elements": [
+    {
+      "id": "1",
+      "content": "1",
+      "font_size": "30",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#d1bd08",
+      "x": "",
+      "y": "",
+      "transform": ""
+    },
+    {
+      "id": "4",
+      "content": "4",
+      "font_size": "30",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#d95da7",
+      "x": "",
+      "y": "",
+      "transform": ""
+    },
+    {
+      "id": "2",
+      "content": "2",
+      "font_size": "30",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#db8333",
+      "x": "",
+      "y": "",
+      "transform": ""
+    },
+    {
+      "id": "5",
+      "content": "5",
+      "font_size": "30",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#b960e2",
+      "x": "",
+      "y": "",
+      "transform": ""
+    },
+    {
+      "id": "3",
+      "content": "3",
+      "font_size": "30",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#df5e59",
+      "x": "",
+      "y": "",
+      "transform": ""
+    },
+    {
+      "id": "Label",
+      "content": "",
+      "font_size": "20",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#d1bd08",
+      "x": "",
+      "y": "",
+      "transform": ""
+    },
+    {
+      "id": "Label_1",
+      "content": "",
+      "font_size": "15",
+      "font_family": "Roboto",
+      "font_weight": "400",
+      "fill": "#484848",
+      "x": "",
+      "y": "",
+      "transform": ""
+    },
+    {
+      "id": "Label_2",
+      "content": "",
+      "font_size": "20",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#db8333",
+      "x": "",
+      "y": "",
+      "transform": ""
+    },
+    {
+      "id": "Label_3",
+      "content": "",
+      "font_size": "15",
+      "font_family": "Roboto",
+      "font_weight": "400",
+      "fill": "#484848",
+      "x": "",
+      "y": "",
+      "transform": ""
+    },
+    {
+      "id": "Label_4",
+      "content": "",
+      "font_size": "20",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#df5e59",
+      "x": "",
+      "y": "",
+      "transform": ""
+    },
+    {
+      "id": "Label_5",
+      "content": "",
+      "font_size": "15",
+      "font_family": "Roboto",
+      "font_weight": "400",
+      "fill": "#484848",
+      "x": "",
+      "y": "",
+      "transform": ""
+    },
+    {
+      "id": "Label_6",
+      "content": "",
+      "font_size": "20",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#d95da7",
+      "x": "",
+      "y": "",
+      "transform": ""
+    },
+    {
+      "id": "Label_7",
+      "content": "",
+      "font_size": "15",
+      "font_family": "Roboto",
+      "font_weight": "400",
+      "fill": "#484848",
+      "x": "",
+      "y": "",
+      "transform": ""
+    },
+    {
+      "id": "Label_8",
+      "content": "",
+      "font_size": "20",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#b960e2",
+      "x": "",
+      "y": "",
+      "transform": ""
+    },
+    {
+      "id": "Label_9",
+      "content": "",
+      "font_size": "15",
+      "font_family": "Roboto",
+      "font_weight": "400",
+      "fill": "#484848",
+      "x": "",
+      "y": "",
+      "transform": ""
+    }
+  ],
+  "shapes": {
+    "rect": [
+      {
+        "id": "bt-cc-remove-1",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "matrix(0.9999999403953552, 0, 0, 0.9999999403953552, 168, 18)"
+      },
+      {
+        "id": "bt-cc-remove-2",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "matrix(0.9999999403953552, 0, 0, 0.9999999403953552, 84, -24)"
+      },
+      {
+        "id": "bt-cc-remove-3",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "matrix(0.9999999403953552, 0, 0, 0.9999999403953552, -24, 18)"
+      },
+      {
+        "id": "bt-cc-remove-4",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "matrix(0.9999999403953552, 0, 0, 0.9999999403953552, -24, 18)"
+      },
+      {
+        "id": "bt-cc-remove-5",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "matrix(0.9999999403953552, 0, 0, 0.9999999403953552, 168, 18)"
+      },
+      {
+        "id": "bt-cc-add-1",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "matrix(0.9999999403953552, 0, 0, 0.9999999403953552, 216, 143)"
+      },
+      {
+        "id": "bt-cc-add-2",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "matrix(0.9999999403953552, 0, 0, 0.9999999403953552, 379, 60)"
+      },
+      {
+        "id": "bt-cc-add-3",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "matrix(0.9999999403953552, 0, 0, 0.9999999403953552, 487, 247)"
+      },
+      {
+        "id": "bt-cc-add-4",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "matrix(0.9999999403953552, 0, 0, 0.9999999403953552, 648, 156)"
+      },
+      {
+        "id": "bt-cc-add-5",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "matrix(0.9999999403953552, 0, 0, 0.9999999403953552, 465, 81)"
+      },
+      {
+        "id": "bt-cc-add-6",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "matrix(0.9999999403953552, 0, 0, 0.9999999403953552, 216, 169)"
+      }
+    ],
+    "circle": [],
+    "path": [
+      {
+        "id": "tx-cb-title",
+        "d": "M0 0 L888 0 L888 24 L0 24 L0 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "",
+        "marker_start": ""
+      },
+      {
+        "id": "arrow-left-stroke",
+        "d": "M 0 151.059 C 0 116.4658 11.4983 82.8538 32.6867 55.5089 C 53.8751 28.164 83.5516 8.6374 117.0491 0",
+        "fill": "none",
+        "stroke": "#bcbcbc",
+        "transform": "",
+        "marker_start": ""
+      },
+      {
+        "id": "arrow-right-stroke",
+        "d": "M 117.0491 0 C 117.0491 34.5932 105.5508 68.2052 84.3624 95.5501 C 63.174 122.895 33.4976 142.4216 0 151.059",
+        "fill": "none",
+        "stroke": "#bcbcbc",
+        "transform": "",
+        "marker_start": "url(#arrow)"
+      },
+      {
+        "id": "vect",
+        "d": "M 215.9738 0 C 215.9738 25.2747 209.3215 50.1042 196.6853 71.9935 C 184.0491 93.8827 165.8741 112.0604 143.9869 124.7001 C 122.0997 137.3398 97.2712 143.996 71.9965 144 C 46.7218 144.004 21.8912 137.3555 0 124.7228 L 35.9869 62.3614 C 46.9325 68.6778 59.3478 72.002 71.9852 72 C 84.6225 71.998 97.0368 68.6699 107.9804 62.3501 C 118.924 56.0302 128.0115 46.9413 134.3296 35.9967 C 140.6477 25.0521 143.9738 12.6374 143.9738 0 L 215.9738 0 Z",
+        "fill": "#ffedeb",
+        "stroke": "",
+        "transform": "",
+        "marker_start": ""
+      },
+      {
+        "id": "vect_1",
+        "d": "M 215.9738 0 C 215.9738 25.2747 209.3215 50.1042 196.6853 71.9935 C 184.0491 93.8827 165.8741 112.0604 143.9869 124.7001 C 122.0997 137.3398 97.2712 143.996 71.9965 144 C 46.7218 144.004 21.8912 137.3555 0 124.7228 L 35.9869 62.3614 C 46.9325 68.6778 59.3478 72.002 71.9852 72 C 84.6225 71.998 97.0368 68.6699 107.9804 62.3501 C 118.924 56.0302 128.0115 46.9413 134.3296 35.9967 C 140.6477 25.0521 143.9738 12.6374 143.9738 0 L 215.9738 0 Z",
+        "fill": "none",
+        "stroke": "#df5e59",
+        "transform": "",
+        "marker_start": ""
+      },
+      {
+        "id": "vect_2",
+        "d": "M 0 144 C 0 118.7253 6.6524 93.8957 19.2886 72.0065 C 31.9248 50.1173 50.0997 31.9396 71.9869 19.2999 C 93.8741 6.6602 118.7026 0.004 143.9773 0 C 169.2521 -0.004 194.0826 6.6445 215.9738 19.2772 L 179.9869 81.6386 C 169.0413 75.3222 156.626 71.998 143.9887 72 C 131.3513 72.002 118.9371 75.3301 107.9935 81.6499 C 97.0499 87.9698 87.9624 97.0587 81.6443 108.0033 C 75.3262 118.9479 72 131.3626 72 144 L 0 144 Z",
+        "fill": "#fefbdb",
+        "stroke": "",
+        "transform": "",
+        "marker_start": ""
+      },
+      {
+        "id": "vect_3",
+        "d": "M 0 144 C 0 118.7253 6.6524 93.8957 19.2886 72.0065 C 31.9248 50.1173 50.0997 31.9396 71.9869 19.2999 C 93.8741 6.6602 118.7026 0.004 143.9773 0 C 169.2521 -0.004 194.0826 6.6445 215.9738 19.2772 L 179.9869 81.6386 C 169.0413 75.3222 156.626 71.998 143.9887 72 C 131.3513 72.002 118.9371 75.3301 107.9935 81.6499 C 97.0499 87.9698 87.9624 97.0587 81.6443 108.0033 C 75.3262 118.9479 72 131.3626 72 144 L 0 144 Z",
+        "fill": "none",
+        "stroke": "#d1bd08",
+        "transform": "",
+        "marker_start": ""
+      },
+      {
+        "id": "Vector",
+        "d": "M 36.1285 124.5918 C 36.0905 149.8665 42.7055 174.706 55.3088 196.6142 C 67.9121 218.5224 86.0597 236.7274 107.9279 249.4 L 144.0694 187.0328 C 133.1478 180.7038 124.0844 171.6117 117.79 160.6701 C 111.4955 149.7286 108.1918 137.323 108.2108 124.7001 L 108.1281 124.5918 C 108.0902 99.3171 101.4005 74.4976 88.7314 52.6274 C 76.0623 30.7572 57.8601 12.6067 35.9539 0 L 0 62.4755 C 10.9406 68.7717 20.0313 77.8365 26.3586 88.7591 C 32.6859 99.6817 36.0269 112.0772 36.0458 124.7001 L 36.1285 124.5918 Z",
+        "fill": "#fef2e6",
+        "stroke": "",
+        "transform": "",
+        "marker_start": ""
+      },
+      {
+        "id": "Vector_1",
+        "d": "M 36.1285 124.5918 C 36.0905 149.8665 42.7055 174.706 55.3088 196.6142 C 67.9121 218.5224 86.0597 236.7274 107.9279 249.4 L 144.0694 187.0328 C 133.1478 180.7038 124.0844 171.6117 117.79 160.6701 C 111.4955 149.7286 108.1918 137.323 108.2108 124.7001 L 108.1281 124.5918 C 108.0902 99.3171 101.4005 74.4976 88.7314 52.6274 C 76.0623 30.7572 57.8601 12.6067 35.9539 0 L 0 62.4755 C 10.9406 68.7717 20.0313 77.8365 26.3586 88.7591 C 32.6859 99.6817 36.0269 112.0772 36.0458 124.7001 L 36.1285 124.5918 Z",
+        "fill": "none",
+        "stroke": "#db8333",
+        "transform": "",
+        "marker_start": ""
+      },
+      {
+        "id": "vect_4",
+        "d": "M 215.9996 0.3523 C 215.9755 7.5251 214.8797 14.6689 212.7359 21.544 C 209.8272 30.8721 205.0503 39.5105 198.6961 46.9332 C 192.3419 54.3559 184.5434 60.4076 175.7754 64.7198 C 167.0074 69.032 157.4535 71.5144 147.6953 72.0159 C 137.9372 72.5174 128.1791 71.0275 119.0153 67.6368 C 109.8514 64.2462 101.4736 59.0258 94.3919 52.2936 C 87.3103 45.5613 81.673 37.4582 77.8234 28.4774 C 73.9739 19.4967 71.9925 9.8264 72 0.0554 L 0 0 C -0.015 19.542 3.9477 38.8826 11.6469 56.844 C 19.3461 74.8055 30.6206 91.0119 44.7839 104.4763 C 58.9472 117.9408 75.7028 128.3816 94.0305 135.1629 C 112.3582 141.9441 131.8744 144.924 151.3907 143.921 C 170.9069 142.9181 190.0148 137.9532 207.5508 129.3288 C 224.4516 121.0169 239.5513 109.4733 251.9999 95.358 C 245.6481 88.156 240.0073 80.3078 235.1799 71.9164 C 222.6528 50.1406 216.0418 25.4689 215.9996 0.3523 Z",
+        "fill": "#faf0ff",
+        "stroke": "",
+        "transform": "",
+        "marker_start": ""
+      },
+      {
+        "id": "vect_5",
+        "d": "M 215.9996 0.3523 C 215.9755 7.5251 214.8797 14.6689 212.7359 21.544 C 209.8272 30.8721 205.0503 39.5105 198.6961 46.9332 C 192.3419 54.3559 184.5434 60.4076 175.7754 64.7198 C 167.0074 69.032 157.4535 71.5144 147.6953 72.0159 C 137.9372 72.5174 128.1791 71.0275 119.0153 67.6368 C 109.8514 64.2462 101.4736 59.0258 94.3919 52.2936 C 87.3103 45.5613 81.673 37.4582 77.8234 28.4774 C 73.9739 19.4967 71.9925 9.8264 72 0.0554 L 0 0 C -0.015 19.542 3.9477 38.8826 11.6469 56.844 C 19.3461 74.8055 30.6206 91.0119 44.7839 104.4763 C 58.9472 117.9408 75.7028 128.3816 94.0305 135.1629 C 112.3582 141.9441 131.8744 144.924 151.3907 143.921 C 170.9069 142.9181 190.0148 137.9532 207.5508 129.3288 C 224.4516 121.0169 239.5513 109.4733 251.9999 95.358 C 245.6481 88.156 240.0073 80.3078 235.1799 71.9164 C 222.6528 50.1406 216.0418 25.4689 215.9996 0.3523 Z",
+        "fill": "none",
+        "stroke": "#b960e2",
+        "transform": "",
+        "marker_start": ""
+      },
+      {
+        "id": "vect_6",
+        "d": "M 0 48.7531 C 6.2562 55.847 11.8231 63.5682 16.6026 71.8188 C 29.2717 93.689 35.9614 118.5085 35.9994 143.7832 L 36.0004 143.7846 C 36.0285 134.4027 37.8899 125.1159 41.4808 116.4468 C 45.0991 107.7113 50.4026 99.7741 57.0884 93.0883 C 63.7743 86.4025 71.7115 81.099 80.4469 77.4807 C 89.1824 73.8623 98.545 72 108.0001 72 C 117.4553 72 126.8179 73.8623 135.5533 77.4807 C 144.2888 81.099 152.226 86.4025 158.9118 93.0883 C 165.5976 99.7741 170.9011 107.7114 174.5195 116.4468 C 178.1378 125.1822 180.0001 134.5448 180.0001 144 L 252.0001 144 C 252.0001 125.0897 248.2755 106.3645 241.0388 88.8936 C 233.8021 71.4227 223.1951 55.5483 209.8235 42.1766 C 196.4519 28.805 180.5774 18.198 163.1066 10.9614 C 145.6357 3.7247 126.9105 0 108.0001 3.638e-12 C 89.0898 -0 70.3646 3.7247 52.8937 10.9613 C 35.4228 18.198 19.5484 28.805 6.1768 42.1766 C 4.0469 44.3065 1.9871 46.4999 0 48.7531 Z",
+        "fill": "#feecf7",
+        "stroke": "",
+        "transform": "",
+        "marker_start": ""
+      },
+      {
+        "id": "vect_7",
+        "d": "M 0 48.7531 C 6.2562 55.847 11.8231 63.5682 16.6026 71.8188 C 29.2717 93.689 35.9614 118.5085 35.9994 143.7832 L 36.0004 143.7846 C 36.0285 134.4027 37.8899 125.1159 41.4808 116.4468 C 45.0991 107.7113 50.4026 99.7741 57.0884 93.0883 C 63.7743 86.4025 71.7115 81.099 80.4469 77.4807 C 89.1824 73.8623 98.545 72 108.0001 72 C 117.4553 72 126.8179 73.8623 135.5533 77.4807 C 144.2888 81.099 152.226 86.4025 158.9118 93.0883 C 165.5976 99.7741 170.9011 107.7114 174.5195 116.4468 C 178.1378 125.1822 180.0001 134.5448 180.0001 144 L 252.0001 144 C 252.0001 125.0897 248.2755 106.3645 241.0388 88.8936 C 233.8021 71.4227 223.1951 55.5483 209.8235 42.1766 C 196.4519 28.805 180.5774 18.198 163.1066 10.9614 C 145.6357 3.7247 126.9105 0 108.0001 3.638e-12 C 89.0898 -0 70.3646 3.7247 52.8937 10.9613 C 35.4228 18.198 19.5484 28.805 6.1768 42.1766 C 4.0469 44.3065 1.9871 46.4999 0 48.7531 Z",
+        "fill": "none",
+        "stroke": "#d95da7",
+        "transform": "",
+        "marker_start": ""
+      }
+    ]
+  },
+  "named_groups": [
+    {
+      "id": "cycle-infinite-v1--family--5",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "content-group",
+      "transform": "translate(0, 48)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "body",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "lines",
+      "transform": "translate(180, 17.94140625)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "g-0",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "arrow-left-stroke-with-terminator",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "arrow-right-stroke-with-terminator",
+      "transform": "translate(410.951171875, 151.05859375)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "g-3",
+      "transform": "translate(300.025390625, 150.05859375)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "cu_vect",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "g-1",
+      "transform": "translate(12, 6.05859375)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "cu_vect_1",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "g-2",
+      "transform": "translate(191.87109375, 25.25)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "cu_Vector",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "g-5",
+      "transform": "translate(12, 149.947265625)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "cu_vect_2",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "g-4",
+      "transform": "translate(264, 6.05859375)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "cu_vect_3",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-cc-1-number",
+      "transform": "translate(264, 48)",
+      "data_entity_classes": "DescTitle"
+    },
+    {
+      "id": "tx-cc-4-number",
+      "transform": "translate(576, 48)",
+      "data_entity_classes": "DescTitle"
+    },
+    {
+      "id": "tx-cc-2-number",
+      "transform": "translate(420, 144)",
+      "data_entity_classes": "DescTitle"
+    },
+    {
+      "id": "tx-cc-5-number",
+      "transform": "translate(264, 240)",
+      "data_entity_classes": "DescTitle"
+    },
+    {
+      "id": "tx-cc-3-number",
+      "transform": "translate(576, 240)",
+      "data_entity_classes": "DescTitle"
+    },
+    {
+      "id": "text-1",
+      "transform": "translate(12, 36)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-rt-1",
+      "transform": "",
+      "data_entity_classes": "DescTitle"
+    },
+    {
+      "id": "tx-rt-1-desc",
+      "transform": "translate(0, 36)",
+      "data_entity_classes": "Description"
+    },
+    {
+      "id": "text-2",
+      "transform": "translate(348, 324)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-ct-2",
+      "transform": "",
+      "data_entity_classes": "DescTitle"
+    },
+    {
+      "id": "tx-ct-2-desc",
+      "transform": "translate(0, 36)",
+      "data_entity_classes": "Description"
+    },
+    {
+      "id": "text-3",
+      "transform": "translate(708, 216)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-lt-3",
+      "transform": "",
+      "data_entity_classes": "DescTitle"
+    },
+    {
+      "id": "tx-lt-3-desc",
+      "transform": "translate(0, 36)",
+      "data_entity_classes": "Description"
+    },
+    {
+      "id": "text-4",
+      "transform": "translate(708, 36)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-lt-4",
+      "transform": "",
+      "data_entity_classes": "DescTitle"
+    },
+    {
+      "id": "tx-lt-4-desc",
+      "transform": "translate(0, 36)",
+      "data_entity_classes": "Description"
+    },
+    {
+      "id": "text-5",
+      "transform": "translate(12, 216)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-rt-5",
+      "transform": "",
+      "data_entity_classes": "DescTitle"
+    },
+    {
+      "id": "tx-rt-5-desc",
+      "transform": "translate(0, 36)",
+      "data_entity_classes": "Description"
+    }
+  ],
+  "icons": [],
+  "placeholders": {
+    "text_1": "#1",
+    "text_2": "#4",
+    "text_3": "#2",
+    "text_4": "#5",
+    "text_5": "#3",
+    "text_6": "#Label",
+    "text_7": "#Label_1",
+    "text_8": "#Label_2",
+    "text_9": "#Label_3",
+    "text_10": "#Label_4",
+    "text_11": "#Label_5",
+    "text_12": "#Label_6",
+    "text_13": "#Label_7",
+    "text_14": "#Label_8",
+    "text_15": "#Label_9"
+  },
+  "layout_structure": {
+    "orientation": "unknown",
+    "has_title": true,
+    "has_buttons": true,
+    "button_count": 11,
+    "main_groups": [
+      "cycle-infinite-v1--family--5",
+      "content-group",
+      "body",
+      "lines",
+      "g-0",
+      "arrow-left-stroke-with-terminator",
+      "arrow-right-stroke-with-terminator",
+      "g-3",
+      "cu_vect",
+      "g-1",
+      "cu_vect_1",
+      "g-2",
+      "cu_Vector",
+      "g-5",
+      "cu_vect_2",
+      "g-4",
+      "cu_vect_3",
+      "tx-cc-1-number",
+      "tx-cc-4-number",
+      "tx-cc-2-number",
+      "tx-cc-5-number",
+      "tx-cc-3-number",
+      "text-1",
+      "tx-rt-1",
+      "tx-rt-1-desc",
+      "text-2",
+      "tx-ct-2",
+      "tx-ct-2-desc",
+      "text-3",
+      "tx-lt-3",
+      "tx-lt-3-desc",
+      "text-4",
+      "tx-lt-4",
+      "tx-lt-4-desc",
+      "text-5",
+      "tx-rt-5",
+      "tx-rt-5-desc"
+    ]
+  },
+  "dimensions": {
+    "width": 888,
+    "height": 456
+  }
+}
