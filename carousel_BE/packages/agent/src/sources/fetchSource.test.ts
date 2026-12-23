@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, expect, test, vi } from 'vitest';
-import { fetchSource, FetchError } from './fetchSource.ts';
+import { pdfOf } from '../../test/pdf.ts';
+import { fetchPage, fetchSource, FetchError } from './fetchSource.ts';
 
 const fixture = (name: string) => readFileSync(new URL(`../../fixtures/${name}`, import.meta.url), 'utf8');
 
@@ -75,8 +76,8 @@ test('timeout after 10 s (fake timers) -> FetchError timeout', async () => {
   expect(await p).toBe('timeout');
 });
 
-test('application/pdf -> unsupported_type; 404 -> http_404; paywall fixture -> no_content', async () => {
-  expect(await reason(fetchSource('https://x.example.com/a.pdf', { fetchImpl: html('%PDF-1.7', 200, 'application/pdf') }))).toBe('unsupported_type');
+test('a picture -> unsupported_type; 404 -> http_404; paywall fixture -> no_content', async () => {
+  expect(await reason(fetchSource('https://x.example.com/a.png', { fetchImpl: html('x', 200, 'image/png') }))).toBe('unsupported_type');
   expect(await reason(fetchSource('https://x.example.com/gone', { fetchImpl: html('not found', 404) }))).toBe('http_404');
   expect(await reason(fetchSource('https://x.example.com/wall', { fetchImpl: html(fixture('paywall.html')) }))).toBe('no_content');
 });
@@ -133,4 +134,16 @@ test('a name that resolves to a private address is refused (review)', async () =
   expect(await reason(fetchSource('https://intranet.example.com/', { fetchImpl: html('x'), lookup }))).toBe('blocked_host');
   const s = await fetchSource('https://news.example.com/reuse', { fetchImpl: html(fixture('article.html')), lookup });
   expect(s.publisher).toBe('Sonar Weekly');
+});
+
+test('a PDF is read like a page, whole or up to a length; a broken one gives no text', async () => {
+  const pdf = (body: Buffer): typeof fetch => (async () => new Response(new Uint8Array(body), { headers: { 'content-type': 'application/pdf' } })) as typeof fetch;
+  const long = pdfOf([...Array.from({ length: 60 }, (_, i) => `Page ${i + 1} says something about water.`), 'A dripping tap wastes 15 litres a day.']);
+  const url = 'https://water.example.com/report.pdf';
+  const { source, raw } = await fetchPage(url, { fetchImpl: pdf(long), maxChars: Infinity });
+  expect(source).toMatchObject({ kind: 'link', url, publisher: 'water.example.com' });
+  expect(source.paragraphs.at(-1)!.text).toBe('A dripping tap wastes 15 litres a day.');
+  expect(raw).toContain('A dripping tap wastes 15 litres a day.');
+  expect(await fetchSource(url, { fetchImpl: pdf(long), maxChars: 500 })).toMatchObject({ truncated: true });
+  expect(await reason(fetchSource(url, { fetchImpl: pdf(Buffer.from('%PDF-1.7 and nothing')) }))).toBe('no_content');
 });

@@ -42,7 +42,7 @@ export const TEAM_LIMITS = {
 } as const;
 
 /** Limits of the words. A page at 22px and more holds no longer texts; the designer asks for fewer when it needs to. */
-export const COPY_LIMITS = { textChars: 160, labelWords: 3 } as const;
+export const COPY_LIMITS = { textChars: 160, labelWords: 3, sourceWords: 10 } as const;
 
 /** What a slide does in the story. The first is the cover, the last the closing; the ones between carry the content. */
 export const SLIDE_JOBS = ['cover', 'point', 'comparison', 'data', 'story', 'closing'] as const;

@@ -38,7 +38,7 @@ test('the content agent\'s prompt is filled, and the claim check of the words ad
     expect(text).not.toMatch(LEFT);
     expect(text).toContain('one Instagram carousel');
     expect(text).toContain(env.rt.brand.voice);
-    expect(version).toBe('7');
+    expect(version).toBe('8');
     // Its numbers are the ones code checks.
     for (const part of [`has ${MIN_SLIDES} to ${MAX_PAGES}, usually about ${DEFAULT_SLIDES}`, `at most ${HEADLINE_MAX_WORDS} words`, `at most ${SLIDE_LIMITS.cover.words} words on the cover`, `point ${SLIDE_LIMITS.point.words}`, `1 to ${COPY_LIMITS.labelWords} words`, `up to ${RESEARCH_LIMITS.questionsPerCall} questions at once`]) expect(text).toContain(part);
     // What code relies on: sources come in these tags, refused words name these fields, and only this tool ends the turn.

@@ -2,8 +2,9 @@ import { lookup as dnsLookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import { Readability } from '@mozilla/readability';
 import { parseHTML } from 'linkedom';
-import { FETCH_MAX_BYTES, FETCH_TIMEOUT_MS, SOURCE_MAX_CHARS, type Source } from '@vb/schema';
+import { FETCH_MAX_BYTES, FETCH_PDF_MAX_BYTES, FETCH_PDF_MAX_PAGES, FETCH_PDF_TIMEOUT_MS, FETCH_TIMEOUT_MS, SOURCE_MAX_CHARS, type Source } from '@vb/schema';
 import { limitParagraphs, splitParagraphs } from './paragraphs.ts';
+import { FileError, readFile } from './readFile.ts';
 
 export type FetchReason = 'bad_url' | 'blocked_host' | 'timeout' | 'too_large' | 'unsupported_type' | 'no_content' | 'network' | `http_${number}`;
 
@@ -16,6 +17,8 @@ export type FetchOptions = {
   fetchImpl?: typeof fetch; allowHosts?: string[];
   /** Resolves a host name to its addresses. Default: the system resolver, except with a custom fetchImpl (tests), which skips it. */
   lookup?: (host: string) => Promise<string[]>;
+  /** Text kept of the page. More when only passages of it are used, as in the research. */
+  maxChars?: number;
 };
 
 const MAX_REDIRECTS = 5;
@@ -78,8 +81,8 @@ async function checkUrl(u: URL, opts: FetchOptions): Promise<void> {
   if (addresses.some(blockedHost)) throw new FetchError('blocked_host');
 }
 
-async function readCapped(res: Response, controller: AbortController): Promise<string> {
-  if (!res.body) return '';
+async function readCapped(res: Response, controller: AbortController, maxBytes: number): Promise<Buffer> {
+  if (!res.body) return Buffer.alloc(0);
   const reader = res.body.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -87,14 +90,14 @@ async function readCapped(res: Response, controller: AbortController): Promise<s
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > FETCH_MAX_BYTES) {
+    if (size > maxBytes) {
       controller.abort();
       await reader.cancel().catch(() => undefined);
       throw new FetchError('too_large');
     }
     chunks.push(value);
   }
-  return new TextDecoder().decode(Buffer.concat(chunks));
+  return Buffer.concat(chunks);
 }
 
 const clean = (t: string | null | undefined) => (t ?? '').replace(/\s+/g, ' ').trim();
@@ -128,7 +131,7 @@ export async function fetchSource(url: string, opts: FetchOptions = {}): Promise
 /** fetchSource plus the raw body (ingest writes it to source/fetched.html). */
 export async function fetchPage(url: string, opts: FetchOptions = {}): Promise<{ source: Source; raw: string }> {
   const page = await readPage(url, opts);
-  const { paragraphs, truncated } = limitParagraphs(page.source.paragraphs, SOURCE_MAX_CHARS);
+  const { paragraphs, truncated } = limitParagraphs(page.source.paragraphs, opts.maxChars ?? SOURCE_MAX_CHARS);
   return { ...page, source: { ...page.source, paragraphs, ...(truncated ? { truncated: true as const } : {}) } };
 }
 
@@ -139,13 +142,14 @@ async function readPage(url: string, opts: FetchOptions): Promise<{ source: Sour
 
   const controller = new AbortController();
   let timedOut = false;
-  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, FETCH_TIMEOUT_MS);
+  const stopAfter = (ms: number) => setTimeout(() => { timedOut = true; controller.abort(); }, ms);
+  let timer = stopAfter(FETCH_TIMEOUT_MS);
   try {
     let res: Response;
     // Redirects are followed by hand so every hop is checked like the first URL.
     for (let hops = 0; ; hops++) {
       try {
-        res = await (opts.fetchImpl ?? fetch)(u.href, { signal: controller.signal, redirect: 'manual', headers: { accept: 'text/html,text/plain' } });
+        res = await (opts.fetchImpl ?? fetch)(u.href, { signal: controller.signal, redirect: 'manual', headers: { accept: 'text/html,text/plain,application/pdf' } });
       } catch (e) {
         throw timedOut ? new FetchError('timeout') : new FetchError('network', (e as Error).message);
       }
@@ -157,13 +161,25 @@ async function readPage(url: string, opts: FetchOptions): Promise<{ source: Sour
     }
     if (!res.ok) throw new FetchError(`http_${res.status}`);
     const type = (res.headers.get('content-type') ?? '').split(';')[0]!.trim().toLowerCase();
-    if (type !== 'text/html' && type !== 'text/plain') throw new FetchError('unsupported_type');
-    let raw: string;
-    try { raw = await readCapped(res, controller); } catch (e) {
+    if (type !== 'text/html' && type !== 'text/plain' && type !== 'application/pdf') throw new FetchError('unsupported_type');
+    if (type === 'application/pdf') { clearTimeout(timer); timer = stopAfter(FETCH_PDF_TIMEOUT_MS); }
+    let body: Buffer;
+    try { body = await readCapped(res, controller, type === 'application/pdf' ? FETCH_PDF_MAX_BYTES : FETCH_MAX_BYTES); } catch (e) {
       if (e instanceof FetchError) throw e;
       throw timedOut ? new FetchError('timeout') : new FetchError('network', (e as Error).message);
     }
     const base = { id: 's1', kind: 'link' as const, url: u.href, fetchedAt: new Date().toISOString(), role: 'unknown' as const };
+    if (type === 'application/pdf') {
+      try {
+        const { title, paragraphs } = await readFile(body, { pages: FETCH_PDF_MAX_PAGES, chars: Infinity });
+        // Kept on disk is the text: that is what quotes are looked up in.
+        return { source: { ...base, ...(title ? { title } : {}), publisher: u.hostname, paragraphs }, raw: paragraphs.map((p) => p.text).join('\n\n') };
+      } catch (err) {
+        if (!(err instanceof FileError)) throw err;
+        throw new FetchError(err.reason === 'too_large' || err.reason === 'too_many_pages' ? 'too_large' : 'no_content', err.message);
+      }
+    }
+    const raw = new TextDecoder().decode(body);
     if (type === 'text/plain') {
       if (clean(raw).length < MIN_TEXT) throw new FetchError('no_content');
       return { source: { ...base, publisher: u.hostname, paragraphs: splitParagraphs(raw) }, raw };

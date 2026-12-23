@@ -49,6 +49,12 @@ describe('the checks of the story', () => {
     expect(problems({ slide: { texts: [...tapSlide().texts, ...[1, 2, 3].map((n) => text(`o${n}`, `${'word '.repeat(20)}${n}`, { required: false }))] } })).toEqual([]);
   });
 
+  test('a source line says who and when, not how the survey was made', () => {
+    const at = (line: string) => problems({ slide: { texts: [...tapSlide().texts, text('q1', line, { kind: 'source', factIds: ['f2'] })] } }).join();
+    expect(at('Source: Water Board survey of 1,000 homes, May 2026')).toBe('');
+    expect(at('Source: Water Board, May 2026; 1,000 homes; voluntary sample, no error estimate')).toContain('Source q1 has 12 words; the limit is 10');
+  });
+
   test('a platform with a hard, smaller limit wins', () => {
     const long = { slide: { texts: [...tapSlide().texts, text('t9', 'word '.repeat(27).trim())] } };
     const small = { ...ctx, platform: { ...DEFAULT_PLATFORMS.instagram!, maxWords: 30, strictWords: true } };

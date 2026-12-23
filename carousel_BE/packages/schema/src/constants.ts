@@ -20,6 +20,10 @@ export const MODEL_TIMEOUT_MS = 60000;
 export const LONG_STEP_TIMEOUT_RETRIES = 1;
 export const FETCH_TIMEOUT_MS = 10000;
 export const FETCH_MAX_BYTES = 2 * 1024 * 1024;
+/** Reports and studies on the web are often long PDFs. At most FILE_MAX_BYTES, which holds for every document. */
+export const FETCH_PDF_MAX_BYTES = 10 * 1024 * 1024;
+export const FETCH_PDF_MAX_PAGES = 300;
+export const FETCH_PDF_TIMEOUT_MS = 30000;
 /** The text kept of one page or file; what comes after it is cut, and the source says so. */
 export const SOURCE_MAX_CHARS = 60_000;
 /** Documents the user uploads as a source: PDF, plain text or Markdown. */

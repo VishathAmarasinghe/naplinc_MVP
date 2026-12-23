@@ -80,7 +80,7 @@ export function researchTool(ctx: ContentCtx): TeamTool<ResearchArgs, ContentWor
         return own.slice(0, RESEARCH_LIMITS.pagesPerQuestion);
       }));
       const pages = new Map((await Promise.all([...wanted].map(async (key): Promise<[string, Page | null]> => {
-        try { return [key, await fetchPage(known.get(key)!.url, ctx.fetch)]; } catch (err) {
+        try { return [key, await fetchPage(known.get(key)!.url, { ...ctx.fetch, maxChars: Infinity })]; } catch (err) {
           if (!(err instanceof FetchError)) throw err;
           return [key, null];
         }

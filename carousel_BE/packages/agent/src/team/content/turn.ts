@@ -21,7 +21,7 @@ export const contentTools = (ctx: ContentCtx) => [
 
 /** The numbers in the prompt are the ones code checks. */
 const LIMITS = {
-  minSlides: MIN_SLIDES, maxSlides: MAX_PAGES, defaultSlides: DEFAULT_SLIDES, titleWords: HEADLINE_MAX_WORDS, labelWords: COPY_LIMITS.labelWords, coverOptions: STORYLINE_LIMITS.coverOptions,
+  minSlides: MIN_SLIDES, maxSlides: MAX_PAGES, defaultSlides: DEFAULT_SLIDES, titleWords: HEADLINE_MAX_WORDS, labelWords: COPY_LIMITS.labelWords, sourceWords: COPY_LIMITS.sourceWords, coverOptions: STORYLINE_LIMITS.coverOptions,
   coverWords: SLIDE_LIMITS.cover.words, closingWords: SLIDE_LIMITS.closing.words, innerWords: INNER_JOBS.map((j) => `${j} ${SLIDE_LIMITS[j].words}`).join(', '),
   questionsPerCall: RESEARCH_LIMITS.questionsPerCall, userQuestions: TEAM_LIMITS.questionsBeforeDrafts,
 };
@@ -34,10 +34,10 @@ export function contentSystem(rt: ContentCtx['rt'], platform: string | undefined
 
 const NO_TOOL = 'That reached nobody: you work through your tools. To hand over, save the storyline and write to the designer with message_designer.';
 
-/** One turn of the content agent on a conversation that ends with what it must answer. The same prompt and tools in every stage. */
 /** How a letter starts that code had to write. */
 export const NO_LETTER = '(The content agent ran out of steps before it could write.';
 
+/** One turn of the content agent on a conversation that ends with what it must answer. The same prompt and tools in every stage. */
 function contentLoop(ctx: ContentCtx, data: ContentData, talk: TalkMessage[], at: Pick<AgentTurn<ContentWork>, 'maxSteps' | 'lastSteps' | 'budget' | 'final'>, config: LangGraphRunnableConfig): Promise<TurnResult<ContentWork>> {
   const system = contentSystem(ctx.rt, ctx.input.platform);
   const work: ContentWork = { ...data, attempt: null, unchecked: [], sentBack: false, message: null };

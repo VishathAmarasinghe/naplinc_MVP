@@ -384,3 +384,14 @@ test('a quote with a small slip is saved in the source\'s own words; one that pr
     expect(saved[1]).toMatchObject({ quote: 'We closed it for a day and saved 40 litres.', paragraphId: 'p2' });
   } finally { await t.cleanup(); }
 });
+
+test('the first save gives the titles back once as one list; a second save goes straight to the letter', async () => {
+  const t = await teamEnv([saveFacts(), saveStory(), saveStory({ slide: { title: title('h1', 'Your garden hangs on one tap', { factIds: ['f1'] }) } }), write()]);
+  try {
+    await start(t);
+    expect(read(t, 2)).toContain('1. Do you know your main tap?\n2. One tap feeds three places\n3. We shut the valve for a day\n4. Find yours before the next holiday\nThe cover promises: What the main tap decides');
+    expect(read(t, 3)).toContain('Write to the designer with message_designer now.');
+    expect(read(t, 3)).not.toContain('Now read only the titles');
+    expect(card(t)).toMatchObject({ storyline: { version: 2 } });
+  } finally { await t.cleanup(); }
+});

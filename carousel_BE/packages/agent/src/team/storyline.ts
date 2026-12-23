@@ -181,6 +181,7 @@ export function storyProblems(s: Storyline, ctx: { facts: Fact[]; platform: Plat
     for (const t of x.texts) {
       if (t.text.length > COPY_LIMITS.textChars) out.push(`${t.id} has ${t.text.length} characters; the limit is ${COPY_LIMITS.textChars}. Shorten it, or split it into an item and a detail.`);
       if (t.kind === 'label' && wordCount(t.text) > COPY_LIMITS.labelWords) out.push(`Label ${t.id} has ${wordCount(t.text)} words; a label has 1 to ${COPY_LIMITS.labelWords}.`);
+      if (t.kind === 'source' && wordCount(t.text) > COPY_LIMITS.sourceWords) out.push(`Source ${t.id} has ${wordCount(t.text)} words; the limit is ${COPY_LIMITS.sourceWords}. Name who published it and when. What else matters about it goes in the note.`);
       const twice = t.kind === 'source' ? [] : [...keyNumbers(t.text)].filter((n) => inTitle.has(n));
       if (twice.length) out.push(`${t.id} says ${twice.join(', ')} again, which the title of ${at.toLowerCase()} already says. Say what the title leaves out, without the number.`);
     }

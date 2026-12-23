@@ -56,7 +56,7 @@ export function saveStorylineTool(ctx: ContentCtx): TeamTool<SaveStorylineArgs, 
     description: 'Save the storyline: every slide with its job, its one message and its words. Send the complete storyline every time, also when only one text changes, and keep the ids. Save your facts first, because texts and drawings point to them. It is checked against the facts, the limits and the rules of a story. When something is wrong, nothing is saved and you get every problem at once.',
     schema: SaveStorylineArgsSchema,
     label: () => 'Writing the storyline',
-    run: async (args, w, { budget }) => {
+    run: async (args, w, { budget, left }) => {
       const story = nextStoryline(args, w.storyline);
       const broken = structureProblems(story, ctx.input.slides);
       if (broken.length) return { text: `Not saved. The storyline does not fit together:\n${broken.map((x) => `- ${x}`).join('\n')}` };
@@ -75,7 +75,10 @@ export function saveStorylineTool(ctx: ContentCtx): TeamTool<SaveStorylineArgs, 
         `Saved as version ${story.version}: ${story.slides.length} slides. Required words per slide, and what it holds: ${story.slides.map((x, i) => `${i + 1}: ${slideWords(story, x)} of ${wordLimit(x.job, platform)}`).join(', ')}.`,
         ...(changes.length ? [`Changed:\n${changeText(changes)}`] : []),
         ctx.stage === 'words'
-          ? 'This storyline can go to the designer: write to them with message_designer now. Save again only when something is clearly wrong: the cover needs a second reading, a number can be misread, or a slide adds nothing. Do not polish; a reworded title is often worse.'
+          // Read as one list, titles show what they hide inside the slides. Once, and only while a correction still fits.
+          ? !w.storyline && left >= 3
+            ? `Now read only the titles, as a person who swipes:\n${story.slides.map((x, i) => `${i + 1}. ${x.title.text}`).join('\n')}\nThe cover promises: ${story.promise}\nIs there a title you would not say aloud to a friend, or a part of the promise that no slide keeps? Then correct exactly that and save once more. If not, write to the designer with message_designer now.`
+            : 'Write to the designer with message_designer now.'
           : 'Now answer the designer with message_designer, and say what you changed and why.',
       ].join('\n\n');
       return { text, patch: { storyline: story, judged, unchecked, attempt: null } };
