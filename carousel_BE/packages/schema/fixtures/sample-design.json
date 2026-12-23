@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "format": { "kind": "carousel", "w": 1080, "h": 1350 },
+  "theme": "night",
+  "tokens": {
+    "bg": "#14122B", "bg-dark": "#0B0A18", "bg-light": "#232046", "panel": "#232046",
+    "ink": "#FFFFFF", "ink-muted": "#C9C5E8",
+    "accent": "#FFC94A", "accent-dark": "#C99A1C", "accent-light": "#FFE3A1", "on-accent": "#2A1E00",
+    "accent2": "#5B4BDB", "accent2-dark": "#4438A4", "accent2-light": "#BDB7F1", "on-accent2": "#FFFFFF"
+  },
+  "pages": [
+    {
+      "id": "p1",
+      "role": "cover",
+      "background": [
+        { "type": "gradient", "angle": 155, "from": "$bg", "to": "$bg-dark" },
+        { "type": "dots", "gap": 54, "color": "$ink", "opacity": 0.16 }
+      ],
+      "root": {
+        "id": "n1", "tag": "div", "name": "Page",
+        "style": { "padding": "64px", "display": "flex", "flex-direction": "column", "gap": "32px" },
+        "children": [
+          { "id": "n2", "tag": "h1", "role": "title", "name": "Headline",
+            "style": { "font-size": "72px" },
+            "runs": [ { "text": "One key opens " }, { "text": "all your doors", "mark": "accent" } ] },
+          { "id": "n3", "type": "block", "block": "timeline", "design": "circles", "name": "Steps",
+            "data": { "items": [
+              { "id": "i20", "title": "Research", "text": "Talk to five real users.", "icon": "tabler:search" },
+              { "id": "i21", "title": "Build", "text": "Ship the smallest useful thing.", "icon": "tabler:hammer" }
+            ] } },
+          { "id": "n4", "type": "image", "name": "Photo", "asset": "a1",
+            "frame": { "w": 952, "h": 500, "shape": "rounded" },
+            "focus": { "x": 0.5, "y": 0.4 }, "zoom": 1.2,
+            "filters": { "brightness": 100, "contrast": 110, "saturation": 90 },
+            "tint": { "color": "$accent", "opacity": 0.1 },
+            "fade": { "to": "$bg", "start": 60, "end": 100 } },
+          { "id": "n5", "tag": "div", "name": "Key", "style": { "display": "flex", "gap": "16px" },
+            "move": { "x": -40, "y": 0 },
+            "children": [
+              { "id": "n6", "type": "icon", "icon": "tabler:key", "size": 96, "color": "$accent" },
+              { "id": "n9", "tag": "p", "role": "label", "runs": [ { "text": "Your key", "bold": true } ] }
+            ] },
+          { "id": "n7", "tag": "svg", "name": "Underline", "role": "decoration",
+            "attrs": { "viewBox": "0 0 952 16", "width": "952", "height": "16" },
+            "children": [
+              { "id": "n8", "tag": "rect", "attrs": { "x": "0", "y": "0", "width": "320", "height": "16", "rx": "8", "fill": "var(--accent)" } }
+            ] },
+          { "id": "n10", "tag": "p", "role": "source", "runs": [ { "text": "Source: Sonar survey, Jan 2026", "italic": true, "color": "$ink-muted" } ] }
+        ]
+      }
+    },
+    {
+      "id": "p11",
+      "role": "closing",
+      "textTone": "auto",
+      "background": [
+        { "type": "solid", "color": "$bg" },
+        { "type": "image", "asset": "a1", "focus": { "x": 0.5, "y": 0.5 } },
+        { "type": "overlay", "color": "#000000", "opacity": 0.55 }
+      ],
+      "root": {
+        "id": "n12", "tag": "div", "name": "Page",
+        "style": { "padding": "64px", "display": "flex", "flex-direction": "column", "gap": "32px" },
+        "children": [
+          { "id": "n13", "tag": "h2", "role": "title", "name": "Closing title",
+            "runs": [ { "text": "Start with " }, { "text": "one door", "mark": "primary" } ] },
+          { "id": "n15", "type": "spacer", "forId": "n14", "w": 400, "h": 120 },
+          { "id": "n16", "tag": "p", "role": "body", "name": "Body",
+            "runs": [ { "text": "Pick the task you repeat most.\nAutomate that first." } ] },
+          { "id": "n14", "tag": "div", "name": "Badge", "role": "group",
+            "style": { "background": "$accent", "border-radius": "24px", "padding": "16px 24px" },
+            "position": { "x": 616, "y": 1100, "w": 400, "h": 120, "z": 1, "home": { "parentId": "n12", "afterId": "n13" } },
+            "children": [
+              { "id": "n17", "tag": "span", "role": "label", "runs": [ { "text": "38% faster" } ] }
+            ] }
+        ]
+      }
+    }
+  ],
+  "claims": [
+    { "nodeId": "n2", "factIds": ["f1"], "sentence": "One key opens all your doors", "kind": "opinion", "status": "unchecked" },
+    { "nodeId": "n17", "factIds": ["f3"], "sentence": "38% faster", "kind": "factual", "status": "supported" }
+  ],
+  "motion": null,
+  "nextId": 22,
+  "lockedTokens": []
+}

@@ -1,0 +1,430 @@
+{
+ "note": "Texts of claim checks with the answer a careful editor would give. 'pass' is framing or supported; 'flag' is overstated or unsupported. Many 'pass' texts were flagged by claim_check v2 in live runs (2026-12-20). Scored by scripts/eval-claims.ts.",
+ "cases": [
+  {
+   "name": "reuse: contrast",
+   "facts": [
+    "Don't reuse passwords"
+   ],
+   "texts": [
+    {
+     "role": "headline",
+     "factIds": [
+      "f1"
+     ],
+     "text": "One Password,",
+     "expect": "pass"
+    },
+    {
+     "role": "headline",
+     "factIds": [
+      "f1"
+     ],
+     "text": "Every Account?",
+     "expect": "pass"
+    },
+    {
+     "role": "label",
+     "factIds": [],
+     "text": "REUSED",
+     "expect": "pass"
+    },
+    {
+     "role": "title",
+     "factIds": [],
+     "text": "OWN PASSWORD",
+     "expect": "pass"
+    },
+    {
+     "role": "title",
+     "factIds": [
+      "f1"
+     ],
+     "text": "Don't reuse passwords",
+     "expect": "pass"
+    },
+    {
+     "role": "body",
+     "factIds": [],
+     "text": "Reused passwords cause most account break-ins",
+     "expect": "flag"
+    }
+   ]
+  },
+  {
+   "name": "reuse: pairs",
+   "facts": [
+    "Don't reuse passwords"
+   ],
+   "texts": [
+    {
+     "role": "headline",
+     "factIds": [
+      "f1"
+     ],
+     "text": "One account. One password.",
+     "expect": "pass"
+    },
+    {
+     "role": "label",
+     "factIds": [],
+     "text": "DISTINCT",
+     "expect": "pass"
+    },
+    {
+     "role": "body",
+     "factIds": [
+      "f1"
+     ],
+     "text": "Keep each password distinct for each account.",
+     "expect": "pass"
+    },
+    {
+     "role": "body",
+     "factIds": [
+      "f1"
+     ],
+     "text": "Security experts say you should never reuse passwords",
+     "expect": "flag"
+    }
+   ]
+  },
+  {
+   "name": "password manager carousel",
+   "facts": [
+    "Turn on two-factor sign-in for the manager itself.",
+    "Create one long master passphrase of at least four random words, and never reuse it anywhere else.",
+    "Install the browser extension and the phone app, and sign in on both."
+   ],
+   "texts": [
+    {
+     "role": "headline",
+     "factIds": [],
+     "text": "Secure the manager before importing passwords",
+     "expect": "pass"
+    },
+    {
+     "role": "headline",
+     "factIds": [],
+     "text": "Set up access on every device",
+     "expect": "pass"
+    },
+    {
+     "role": "headline",
+     "factIds": [],
+     "text": "Make the master passphrase unique",
+     "expect": "pass"
+    },
+    {
+     "role": "headline",
+     "factIds": [],
+     "text": "Protect the manager sign-in first",
+     "expect": "pass"
+    },
+    {
+     "role": "body",
+     "factIds": [
+      "f1"
+     ],
+     "text": "Turn on two-factor sign-in for the manager itself.",
+     "expect": "pass"
+    },
+    {
+     "role": "body",
+     "factIds": [],
+     "text": "A password manager makes you unhackable",
+     "expect": "flag"
+    }
+   ]
+  },
+  {
+   "name": "ship small",
+   "facts": [
+    "Ship small daily"
+   ],
+   "texts": [
+    {
+     "role": "title",
+     "factIds": [],
+     "text": "Scope too large",
+     "expect": "pass"
+    },
+    {
+     "role": "headline",
+     "factIds": [],
+     "text": "Small is the unit. Daily is the beat.",
+     "expect": "pass"
+    },
+    {
+     "role": "label",
+     "factIds": [],
+     "text": "CADENCE",
+     "expect": "pass"
+    },
+    {
+     "role": "body",
+     "factIds": [],
+     "text": "Teams that ship daily have fewer outages",
+     "expect": "flag"
+    },
+    {
+     "role": "body",
+     "factIds": [
+      "f1"
+     ],
+     "text": "Shipping small doubles your speed",
+     "expect": "flag"
+    }
+   ]
+  },
+  {
+   "name": "delete code",
+   "facts": [
+    "Delete code you no longer need"
+   ],
+   "texts": [
+    {
+     "role": "headline",
+     "factIds": [
+      "f1"
+     ],
+     "text": "Existence isn’t a reason to keep code.",
+     "expect": "pass"
+    },
+    {
+     "role": "title",
+     "factIds": [
+      "f1"
+     ],
+     "text": "Still serves a purpose",
+     "expect": "pass"
+    },
+    {
+     "role": "title",
+     "factIds": [],
+     "text": "No longer needed",
+     "expect": "pass"
+    },
+    {
+     "role": "body",
+     "factIds": [],
+     "text": "Dead code slows every build",
+     "expect": "flag"
+    }
+   ]
+  },
+  {
+   "name": "tiny releases",
+   "facts": [
+    "Small teams ship faster when every release is tiny"
+   ],
+   "texts": [
+    {
+     "role": "headline",
+     "factIds": [
+      "f1"
+     ],
+     "text": "Tiny releases help small teams ship faster",
+     "expect": "pass"
+    },
+    {
+     "role": "label",
+     "factIds": [],
+     "text": "RELEASE SIZE",
+     "expect": "pass"
+    },
+    {
+     "role": "headline",
+     "factIds": [
+      "f1"
+     ],
+     "text": "Every team ships faster with tiny releases",
+     "expect": "flag"
+    },
+    {
+     "role": "body",
+     "factIds": [],
+     "text": "Tiny releases also cut bugs",
+     "expect": "flag"
+    }
+   ]
+  },
+  {
+   "name": "test first",
+   "facts": [
+    "Write the test before you fix the bug"
+   ],
+   "texts": [
+    {
+     "role": "title",
+     "factIds": [
+      "f1"
+     ],
+     "text": "fix → test",
+     "expect": "pass"
+    },
+    {
+     "role": "title",
+     "factIds": [
+      "f1"
+     ],
+     "text": "Write the test before changing the code.",
+     "expect": "pass"
+    },
+    {
+     "role": "headline",
+     "factIds": [],
+     "text": "Bug appears. Test first.",
+     "expect": "pass"
+    },
+    {
+     "role": "body",
+     "factIds": [],
+     "text": "Fixes without a test come back",
+     "expect": "flag"
+    }
+   ]
+  },
+  {
+   "name": "error message",
+   "facts": [
+    "Read the error message before searching it."
+   ],
+   "texts": [
+    {
+     "role": "title",
+     "factIds": [],
+     "text": "SEARCH FIRST",
+     "expect": "pass"
+    },
+    {
+     "role": "title",
+     "factIds": [],
+     "text": "READ FIRST",
+     "expect": "pass"
+    },
+    {
+     "role": "headline",
+     "factIds": [],
+     "text": "What does it already say?",
+     "expect": "pass"
+    },
+    {
+     "role": "body",
+     "factIds": [],
+     "text": "Reading first saves you hours every week",
+     "expect": "flag"
+    }
+   ]
+  },
+  {
+   "name": "two-factor for email",
+   "facts": [
+    "Turn on two-factor sign-in for your email first."
+   ],
+   "texts": [
+    {
+     "role": "label",
+     "factIds": [],
+     "text": "YOUR FIRST ACCOUNT",
+     "expect": "pass"
+    },
+    {
+     "role": "headline",
+     "factIds": [
+      "f1"
+     ],
+     "text": "Email goes first",
+     "expect": "pass"
+    },
+    {
+     "role": "body",
+     "factIds": [],
+     "text": "Google recommends this for every account",
+     "expect": "flag"
+    }
+   ]
+  },
+  {
+   "name": "onboarding docs",
+   "facts": [
+    "Good onboarding docs save a week per new hire"
+   ],
+   "texts": [
+    {
+     "role": "headline",
+     "factIds": [
+      "f1"
+     ],
+     "text": "Good docs give every new hire a week back",
+     "expect": "pass"
+    },
+    {
+     "role": "body",
+     "factIds": [],
+     "text": "Write it once. Share it with each new hire.",
+     "expect": "pass"
+    },
+    {
+     "role": "headline",
+     "factIds": [
+      "f1"
+     ],
+     "text": "Good docs make new hires stay longer",
+     "expect": "flag"
+    },
+    {
+     "role": "body",
+     "factIds": [],
+     "text": "New hires love companies with good docs",
+     "expect": "flag"
+    }
+   ]
+  },
+  {
+   "name": "evening habits",
+   "facts": [
+    "No screens 1 hour before bed",
+    "Reading on paper often helps people fall asleep"
+   ],
+   "texts": [
+    {
+     "role": "title",
+     "factIds": [
+      "f1"
+     ],
+     "text": "Screens off",
+     "expect": "pass"
+    },
+    {
+     "role": "body",
+     "factIds": [
+      "f2"
+     ],
+     "text": "A paper book can help you drift off",
+     "expect": "pass"
+    },
+    {
+     "role": "body",
+     "factIds": [
+      "f2"
+     ],
+     "text": "Reading on paper always puts you to sleep",
+     "expect": "flag"
+    },
+    {
+     "role": "body",
+     "factIds": [],
+     "text": "Blue light destroys your sleep hormones",
+     "expect": "flag"
+    },
+    {
+     "role": "body",
+     "factIds": [],
+     "text": "Dim lights reduce stress",
+     "expect": "flag"
+    }
+   ]
+  }
+ ]
+}

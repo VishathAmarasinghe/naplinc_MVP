@@ -1,0 +1,21 @@
+<!-- example: statement-contrast
+archetype: big statement | content shape: opinion | strategy: contrast (the author's own opinion, set against the common habit)
+why it works: one huge statement carries the page and sits in the optical middle with equal space above and below (the one case where a large gap is right); the contrast below proves it in two short columns; the struck-through side is quieter than the side that wins; no picture is needed -->
+<div data-name="Page" style="position:relative;width:1080px;height:1350px;padding:64px 64px 144px;display:flex;flex-direction:column">
+  <p data-name="Kicker" data-role="label" style="font-size:22px;line-height:1.2;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--accent)">Team habits</p>
+  <div data-name="Statement" style="flex:1;display:flex;align-items:center">
+    <h1 data-name="Headline" data-role="headline" data-fact="f1" style="font-size:120px;line-height:0.98;letter-spacing:-4px;font-weight:800">Standups are for <span data-mark="accent">blockers,</span> not status.</h1>
+  </div>
+  <div data-name="Contrast" style="display:flex;gap:28px">
+    <div data-name="Status side" style="flex:1;display:flex;flex-direction:column;gap:20px;padding:44px;border-radius:32px;border:3px solid var(--panel)">
+      <p data-name="Status label" data-role="label" style="font-size:22px;line-height:1.2;font-weight:700;letter-spacing:3px;color:var(--ink-muted)">INSTEAD OF</p>
+      <h2 data-name="Status title" data-role="title" style="font-size:44px;line-height:1.1;font-weight:700;color:var(--ink-muted);text-decoration:line-through">What I did yesterday</h2>
+      <p data-name="Status note" data-role="body" style="font-size:28px;line-height:1.35;color:var(--ink-muted)">Write it in the chat before the call.</p>
+    </div>
+    <div data-name="Blocker side" style="flex:1;display:flex;flex-direction:column;gap:20px;padding:44px;border-radius:32px;background:var(--accent)">
+      <p data-name="Blocker label" data-role="label" style="font-size:22px;line-height:1.2;font-weight:700;letter-spacing:3px;color:var(--on-accent)">ASK</p>
+      <h2 data-name="Blocker title" data-role="title" style="font-size:44px;line-height:1.1;font-weight:700;color:var(--on-accent)">What is stopping me today?</h2>
+      <p data-name="Blocker note" data-role="body" style="font-size:28px;line-height:1.35;color:var(--on-accent)">Spend the call on this.</p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,11 @@
+export { sanitise, parseStyle, wherePath } from './sanitise.ts';
+export { styleString } from './styleParse.ts';
+export { toDesignPage, toDesignPart, createIdGen, type IdGen, type ToDesignOpts, type ToDesignPartOpts } from './toDesign.ts';
+export { placeholderToNode, isPlaceholder, pageIcons, tokenise, type IconSearch } from './placeholders.ts';
+export { prefixDefsIds } from './defsIds.ts';
+export { ensureFooter, sourceLabel } from './footer.ts';
+export { hydrateBaseline } from './baseline.ts';
+export { roundTrip, type Diff } from './roundTrip.ts';
+export { headlineOf } from './headlineOf.ts';
+export { draftToDesign, type DraftToDesignArgs, type ConvertedDesign } from './draftToDesign.ts';
+export { attr, isElement, parseHtml, type P5Element, type P5Parent } from './parse.ts';

@@ -1,0 +1,158 @@
+{
+  "id": "0bf16edf-18bf-468c-abb2-48abe3e61d3f",
+  "status": "ready_to_publish",
+  "name": "Lilac Soft Arcs",
+  "family": "lilac-soft-arcs",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#EAE2F8",
+      "ink": "#33265A",
+      "accent": "#AF93E6"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Lora",
+        "weight": 500
+      },
+      "secondary": {
+        "family": "Lora",
+        "weight": 500
+      },
+      "body": {
+        "family": "Mulish",
+        "weight": 500
+      }
+    }
+  },
+  "embed": {
+    "fits": "Slow, reflective thoughts: one sentence per slide, now and then a small exercise with a short explanation. Works for gentle advice, affirmations and reflections with very few words.",
+    "style": "Minimal, soft and airy. Large light serif sentences with a lot of empty space, pale brush-like rings growing out of a corner, small progress dots and rounded cards in tints of one pastel colour.",
+    "useCases": "Mental health and wellbeing, burnout prevention, mindfulness, coaching reflections, self-care, gratitude posts.",
+    "feel": "Quiet, gentle and caring, like a slow breath. For tired professionals and people who need permission to rest."
+  },
+  "metadata": {
+    "styleTags": [
+      "minimal",
+      "editorial"
+    ],
+    "useCaseTags": [
+      "wellbeing",
+      "mindfulness",
+      "coaching",
+      "burnout"
+    ],
+    "colorFamily": [
+      "lilac",
+      "purple"
+    ],
+    "colorMood": "pastel lilac, deep violet ink, tone on tone",
+    "canRecolor": true
+  },
+  "filters": {
+    "contentShapes": [
+      "single-idea",
+      "steps"
+    ],
+    "slides": {
+      "min": 4,
+      "max": 8
+    },
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The content is dense, technical or selling something loudly.",
+    "keep": "The rings from the corner, the progress dots and the empty space.",
+    "watchOut": "Fewer words are better here. The progress dots are drawn: move the long one to the right place."
+  },
+  "slides": {
+    "start": {
+      "id": "start",
+      "html": "start.html",
+      "use": "Cover: a permission in one sentence",
+      "slots": {
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Headline": {
+          "max": 50
+        },
+        "Body": {
+          "max": 44
+        },
+        "Swipe text": {
+          "max": 20
+        }
+      }
+    },
+    "middle": [
+      {
+        "id": "middle-thought",
+        "html": "middle-thought.html",
+        "use": "One sentence alone; repeat it",
+        "slots": {
+          "Kicker": {
+            "max": 22
+          },
+          "Thought": {
+            "max": 72
+          },
+          "Swipe text": {
+            "max": 20
+          }
+        }
+      },
+      {
+        "id": "middle-practice",
+        "html": "middle-practice.html",
+        "use": "A small exercise with a card",
+        "slots": {
+          "Kicker": {
+            "max": 22
+          },
+          "Title": {
+            "max": 34
+          },
+          "Body": {
+            "max": 130
+          },
+          "Practice label": {
+            "max": 18
+          },
+          "Practice": {
+            "max": 80
+          },
+          "Swipe text": {
+            "max": 20
+          }
+        }
+      }
+    ],
+    "end": {
+      "id": "end",
+      "html": "end.html",
+      "use": "Closing: a gentle question",
+      "slots": {
+        "Headline": {
+          "max": 36
+        },
+        "Body": {
+          "max": 60
+        },
+        "Action text": {
+          "max": 30
+        },
+        "Swipe text": {
+          "max": 20
+        }
+      }
+    }
+  },
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-23T09:46:03.613Z"
+  }
+}

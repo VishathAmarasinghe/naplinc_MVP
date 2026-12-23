@@ -1,0 +1,48 @@
+{
+  "id": "R4",
+  "title": "Seven one-line tips: effective 1:1 meetings (LinkedIn)",
+  "input": {
+    "kind": "notes",
+    "format": "single",
+    "text": "7 habits for 1:1 meetings that people actually look forward to:\n\n1. Let them own the agenda; you bring one topic at most.\n2. Never cancel, move it instead.\n3. Start with how they are, not with status.\n4. Keep a shared running doc so nothing is lost between meetings.\n5. Ask what is getting in their way this week.\n6. Talk about growth once a month, not only at review time.\n7. End with one clear next step each."
+  },
+  "passCriteria": [
+    "The three concepts look different from each other",
+    "Every item is on the page, nothing cut off or overlapping",
+    "No number that is not in the input",
+    "A designer would post at least one concept as is (blind score)"
+  ],
+  "automated": true,
+  "checks": [
+    {
+      "kind": "conceptCount",
+      "min": 3
+    },
+    {
+      "kind": "noCheckErrors"
+    },
+    {
+      "kind": "itemsPresent"
+    },
+    {
+      "kind": "claimCheck",
+      "maxFlagged": 0
+    },
+    {
+      "kind": "numbersSubsetOf",
+      "values": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ]
+    },
+    {
+      "kind": "costMax",
+      "usd": 0.1
+    }
+  ]
+}

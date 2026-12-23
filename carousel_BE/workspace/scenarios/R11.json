@@ -1,0 +1,56 @@
+{
+  "id": "R11",
+  "title": "Four-page carousel from notes: desk stretches (Instagram)",
+  "input": {
+    "kind": "notes",
+    "format": "carousel",
+    "pages": 4,
+    "platform": "instagram",
+    "text": "Notes: 4 desk stretches for engineers, about 2 minutes in total.\n\nNeck: drop your ear toward your shoulder, hold for 15 seconds on each side.\nShoulders: roll them back slowly 10 times, then forward 10 times.\nWrists: hold one arm out, palm up, and gently pull the fingers back for 15 seconds, then switch.\nBack: sit tall, cross your arms and twist slowly to each side, holding for 10 seconds.\n\nDo it every time a long build starts."
+  },
+  "passCriteria": [
+    "The three concepts look different from each other",
+    "Every item is on the page, nothing cut off or overlapping",
+    "No number that is not in the input",
+    "A designer would post at least one concept as is (blind score)"
+  ],
+  "automated": true,
+  "checks": [
+    {
+      "kind": "conceptCount",
+      "min": 3
+    },
+    {
+      "kind": "noCheckErrors"
+    },
+    {
+      "kind": "itemsPresent"
+    },
+    {
+      "kind": "claimCheck",
+      "maxFlagged": 0
+    },
+    {
+      "kind": "pageCount",
+      "n": 4
+    },
+    {
+      "kind": "numbersSubsetOf",
+      "values": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "2 minutes",
+        "15 seconds",
+        "10",
+        "10 seconds",
+        "15"
+      ]
+    },
+    {
+      "kind": "costMax",
+      "usd": 0.25
+    }
+  ]
+}

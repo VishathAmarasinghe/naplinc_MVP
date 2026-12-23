@@ -1,0 +1,199 @@
+{
+  "id": "1704c9ac-52a5-495d-8a57-70b75f7653b1",
+  "status": "ready_to_publish",
+  "name": "Bold Giant Number",
+  "family": "bold-giant-number",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFFFFF",
+      "ink": "#16161A",
+      "accent": "#FF5A4F"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Archivo Black",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Archivo",
+        "weight": 700
+      },
+      "body": {
+        "family": "Archivo",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "A numbered countdown of mistakes, reasons or rules, where the number itself is the hook. One point per slide with a short title and two sentences, plus a slide that lists four quick rules. Ends with a direct question.",
+    "style": "Bold, loud and graphic. Gigantic heavy black numerals, flat blocks of one strong colour, thick rules and tight sans-serif headlines on white. No pictures, no decoration, hard edges.",
+    "useCases": "Pricing and sales advice, freelancing tips, marketing mistakes, business rules, listicles for founders and creators.",
+    "feel": "Direct, confident and a little provocative, like a friend who tells you the truth. For busy readers who scroll fast."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "sales",
+      "freelancing",
+      "marketing",
+      "founders"
+    ],
+    "colorFamily": [
+      "white",
+      "red",
+      "black"
+    ],
+    "colorMood": "white background, one hot accent, black type",
+    "canRecolor": true
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "steps"
+    ],
+    "slides": {
+      "min": 4,
+      "max": 8
+    },
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The content is calm, personal or a long story, or there is no clear count.",
+    "keep": "The giant numeral, the flat accent block and the thick rules.",
+    "watchOut": "The cover numeral holds one digit. Two-digit numbers fit only on the point slides."
+  },
+  "slides": {
+    "start": {
+      "id": "start",
+      "html": "start.html",
+      "use": "Cover: the count as a giant number, with the headline",
+      "slots": {
+        "Number": {
+          "max": 1
+        },
+        "Kicker": {
+          "max": 24
+        },
+        "Headline": {
+          "max": 46
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 36,
+          "author": "handle"
+        },
+        "Swipe text": {
+          "max": 12
+        }
+      }
+    },
+    "middle": [
+      {
+        "id": "middle-point",
+        "html": "middle-point.html",
+        "use": "One numbered point with a title and two sentences; repeat it",
+        "slots": {
+          "Number": {
+            "max": 2
+          },
+          "Title": {
+            "max": 34
+          },
+          "Body": {
+            "max": 150
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 36,
+            "author": "handle"
+          }
+        }
+      },
+      {
+        "id": "middle-rules",
+        "html": "middle-rules.html",
+        "use": "Four short rules in a row",
+        "slots": {
+          "Title": {
+            "max": 34
+          },
+          "Item 1 number": {
+            "max": 1
+          },
+          "Item 1 text": {
+            "max": 56
+          },
+          "Item 2 number": {
+            "max": 1
+          },
+          "Item 2 text": {
+            "max": 56
+          },
+          "Item 3 number": {
+            "max": 1
+          },
+          "Item 3 text": {
+            "max": 56
+          },
+          "Item 4 number": {
+            "max": 1
+          },
+          "Item 4 text": {
+            "max": 56
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 36,
+            "author": "handle"
+          }
+        }
+      }
+    ],
+    "end": {
+      "id": "end",
+      "html": "end.html",
+      "use": "Closing question on a full colour page",
+      "slots": {
+        "Kicker": {
+          "max": 24
+        },
+        "Headline": {
+          "max": 38
+        },
+        "Body": {
+          "max": 110
+        },
+        "Action text": {
+          "max": 30
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 36,
+          "author": "handle"
+        }
+      }
+    }
+  },
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-23T09:46:03.613Z"
+  }
+}

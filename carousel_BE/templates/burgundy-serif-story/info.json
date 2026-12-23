@@ -1,0 +1,175 @@
+{
+  "id": "f1edc2dc-b69e-47ae-9d04-9143f93fb748",
+  "status": "ready_to_publish",
+  "name": "Burgundy Serif Story",
+  "family": "burgundy-serif-story",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#561521",
+      "ink": "#F8EBDC",
+      "accent": "#E0B04A"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Playfair Display",
+        "weight": 600
+      },
+      "secondary": {
+        "family": "Playfair Display",
+        "weight": 600
+      },
+      "body": {
+        "family": "Lora",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "Tells one personal story in chapters: a scene, what went wrong, the turning point as a quotation and the lesson. Two short paragraphs per slide, few titles, no lists.",
+    "style": "Classic, editorial and elegant. Everything centred like an old book page, with a thin double frame, a small diamond ornament, large high-contrast serif titles and long serif text on a deep, rich background.",
+    "useCases": "Founder and career stories, lessons from failure, company history, tributes and memoirs, long-form personal posts.",
+    "feel": "Honest, intimate and thoughtful, a little dramatic. For readers who take their time."
+  },
+  "metadata": {
+    "styleTags": [
+      "editorial",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "storytelling",
+      "founders",
+      "career",
+      "lessons-learned"
+    ],
+    "colorFamily": [
+      "burgundy",
+      "gold",
+      "cream"
+    ],
+    "colorMood": "deep burgundy, cream type, thin gold lines",
+    "canRecolor": true
+  },
+  "filters": {
+    "contentShapes": [
+      "story",
+      "single-idea"
+    ],
+    "slides": {
+      "min": 4,
+      "max": 8
+    },
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The content is a list, a how-to or numbers.",
+    "keep": "The double frame, the centred titles and the diamond ornament.",
+    "watchOut": "Write in full sentences. Do not turn paragraphs into bullet points."
+  },
+  "slides": {
+    "start": {
+      "id": "start",
+      "html": "start.html",
+      "use": "Cover: the title of the story",
+      "slots": {
+        "Kicker": {
+          "max": 32
+        },
+        "Headline": {
+          "max": 42
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 36,
+          "author": "handle"
+        }
+      }
+    },
+    "middle": [
+      {
+        "id": "middle-chapter",
+        "html": "middle-chapter.html",
+        "use": "One scene in two short paragraphs; repeat it",
+        "slots": {
+          "Chapter": {
+            "max": 22
+          },
+          "Title": {
+            "max": 36
+          },
+          "Body": {
+            "max": 120
+          },
+          "Body 2": {
+            "max": 84
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 36,
+            "author": "handle"
+          }
+        }
+      },
+      {
+        "id": "middle-quote",
+        "html": "middle-quote.html",
+        "use": "The turning point as a quotation",
+        "slots": {
+          "Quote": {
+            "max": 72
+          },
+          "Kicker": {
+            "max": 32
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 36,
+            "author": "handle"
+          }
+        }
+      }
+    ],
+    "end": {
+      "id": "end",
+      "html": "end.html",
+      "use": "The question the story leaves",
+      "slots": {
+        "Chapter": {
+          "max": 22
+        },
+        "Headline": {
+          "max": 38
+        },
+        "Body": {
+          "max": 70
+        },
+        "Action text": {
+          "max": 28
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 36,
+          "author": "handle"
+        }
+      }
+    }
+  },
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-23T09:46:03.613Z"
+  }
+}

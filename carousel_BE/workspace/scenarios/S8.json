@@ -1,0 +1,8 @@
+{
+  "id": "S8",
+  "title": "Very short content",
+  "input": { "kind": "idea", "text": "Ship small daily", "format": "single" },
+  "passCriteria": ["No large empty areas", "Visual review passes (spec 06)"],
+  "automated": true,
+  "checks": [{ "kind": "noCheckErrors" }]
+}

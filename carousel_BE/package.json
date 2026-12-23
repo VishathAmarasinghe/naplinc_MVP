@@ -1,0 +1,38 @@
+{
+  "name": "carousel-be",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch apps/server/src/index.ts",
+    "test": "vitest run",
+    "test:live": "vitest run --config vitest.live.config.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "scenarios": "tsx scripts/run-scenario.ts",
+    "score-sheet": "tsx scripts/score-sheet.ts",
+    "score-report": "tsx scripts/score-report.ts",
+    "import-library": "tsx scripts/import-library.ts",
+    "templates": "tsx scripts/build-templates.ts",
+    "templates:sync": "tsx scripts/sync-templates.ts",
+    "qdrant": "docker compose up -d --wait",
+    "sync-assets": "tsx scripts/sync-assets.ts"
+  },
+  "devDependencies": {
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "@fontsource/outfit": "5.3.1",
+    "@playwright/test": "1.66.1",
+    "@tabler/icons": "3.59.0",
+    "@types/jsdom": "21.1.7",
+    "@types/node": "22.20.8",
+    "jsdom": "26.1.0",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

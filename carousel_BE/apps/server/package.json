@@ -1,0 +1,19 @@
+{
+  "name": "@vb/app-server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@hono/node-server": "2.1.13",
+    "hono": "4.13.27",
+    "zod": "3.25.76",
+    "@vb/schema": "0.0.0",
+    "@vb/store": "0.0.0",
+    "@vb/ops": "0.0.0",
+    "@vb/blocks": "0.0.0",
+    "@vb/assets": "0.0.0",
+    "@vb/agent": "0.0.0",
+    "@vb/measure": "0.0.0",
+    "@vb/templates": "0.0.0"
+  }
+}

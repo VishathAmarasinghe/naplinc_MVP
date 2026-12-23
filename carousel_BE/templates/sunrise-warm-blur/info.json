@@ -1,0 +1,178 @@
+{
+  "id": "9b567bc8-6a06-4772-809f-96fd0e40b751",
+  "status": "ready_to_publish",
+  "name": "Sunrise Warm Blur",
+  "family": "sunrise-warm-blur",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFF5E4",
+      "ink": "#21150F",
+      "accent": "#FF9540",
+      "accent2": "#FFD84F"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Syne",
+        "weight": 800
+      },
+      "secondary": {
+        "family": "Syne",
+        "weight": 700
+      },
+      "body": {
+        "family": "Inter",
+        "weight": 500
+      }
+    }
+  },
+  "embed": {
+    "fits": "A few quick moves or improvements, each with a big title and a short explanation, plus a slide that rewrites a weak example into a strong one.",
+    "style": "Gradient and modern. Warm blurred light that melts from one bright colour into another across a pale page, extra-wide heavy headlines in near-black, thin rings, outlined cards and a rule above the footer.",
+    "useCases": "Copywriting and storytelling tips, creative advice, launches and announcements, motivation, public speaking.",
+    "feel": "Sunny, optimistic and creative, with energy but no shouting. For writers, creatives and small brands."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "copywriting",
+      "creativity",
+      "announcements",
+      "motivation"
+    ],
+    "colorFamily": [
+      "orange",
+      "yellow",
+      "cream"
+    ],
+    "colorMood": "warm sunrise: cream, orange and yellow light, dark brown type",
+    "canRecolor": true
+  },
+  "filters": {
+    "contentShapes": [
+      "steps",
+      "comparison"
+    ],
+    "slides": {
+      "min": 4,
+      "max": 8
+    },
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The subject is strict, technical or full of numbers.",
+    "keep": "The warm blurred light, the wide headlines and the rule above the footer.",
+    "watchOut": "Move the light around from slide to slide, but keep words dark. With a dark background and a bright accent, make the light weaker behind words."
+  },
+  "slides": {
+    "start": {
+      "id": "start",
+      "html": "start.html",
+      "use": "Cover: the promise in one line",
+      "slots": {
+        "Kicker": {
+          "max": 28
+        },
+        "Headline": {
+          "max": 42
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Swipe text": {
+          "max": 14
+        }
+      }
+    },
+    "middle": [
+      {
+        "id": "middle-move",
+        "html": "middle-move.html",
+        "use": "One move with a short explanation; repeat it",
+        "slots": {
+          "Number": {
+            "max": 2
+          },
+          "Kicker": {
+            "max": 22
+          },
+          "Title": {
+            "max": 30
+          },
+          "Body": {
+            "max": 120
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Swipe text": {
+            "max": 14
+          }
+        }
+      },
+      {
+        "id": "middle-rewrite",
+        "html": "middle-rewrite.html",
+        "use": "A weak example rewritten",
+        "slots": {
+          "Title": {
+            "max": 30
+          },
+          "Weak label": {
+            "max": 18
+          },
+          "Weak text": {
+            "max": 60
+          },
+          "Strong label": {
+            "max": 18
+          },
+          "Strong text": {
+            "max": 60
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Swipe text": {
+            "max": 14
+          }
+        }
+      }
+    ],
+    "end": {
+      "id": "end",
+      "html": "end.html",
+      "use": "Closing: ask for the reader's own example",
+      "slots": {
+        "Headline": {
+          "max": 34
+        },
+        "Body": {
+          "max": 70
+        },
+        "Action text": {
+          "max": 26
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Swipe text": {
+          "max": 14
+        }
+      }
+    }
+  },
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-23T09:46:03.613Z"
+  }
+}

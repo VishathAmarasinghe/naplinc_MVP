@@ -1,0 +1,51 @@
+{
+  "id": "R2",
+  "title": "One result and three changes: code review wait time (Instagram)",
+  "input": {
+    "kind": "idea",
+    "format": "single",
+    "platform": "instagram",
+    "text": "We cut code review wait time from 2 days to 6 hours in one quarter. Three changes did it: a 4-hour rule for the first review, pull requests under 300 lines, and one required reviewer instead of two. Nobody worked longer hours; the queue just stopped piling up."
+  },
+  "passCriteria": [
+    "The three concepts look different from each other",
+    "Every item is on the page, nothing cut off or overlapping",
+    "No number that is not in the input",
+    "A designer would post at least one concept as is (blind score)"
+  ],
+  "automated": true,
+  "checks": [
+    {
+      "kind": "conceptCount",
+      "min": 3
+    },
+    {
+      "kind": "noCheckErrors"
+    },
+    {
+      "kind": "itemsPresent"
+    },
+    {
+      "kind": "claimCheck",
+      "maxFlagged": 0
+    },
+    {
+      "kind": "numbersSubsetOf",
+      "values": [
+        "1",
+        "2",
+        "3",
+        "2 days",
+        "6 hours",
+        "4 hours",
+        "300",
+        "6",
+        "4"
+      ]
+    },
+    {
+      "kind": "costMax",
+      "usd": 0.1
+    }
+  ]
+}

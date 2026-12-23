@@ -1,0 +1,637 @@
+{
+ "schemaVersion": 1,
+ "version": 1,
+ "format": {
+  "kind": "carousel",
+  "w": 1080,
+  "h": 1350
+ },
+ "theme": "night",
+ "tokens": {
+  "bg": "#14122B",
+  "bg-dark": "#0B0A18",
+  "bg-light": "#232046",
+  "panel": "#232046",
+  "ink": "#FFFFFF",
+  "ink-muted": "#C9C5E8",
+  "accent": "#FFC94A",
+  "accent-dark": "#C99A1C",
+  "accent-light": "#FFE3A1",
+  "on-accent": "#2A1E00",
+  "accent2": "#5B4BDB",
+  "on-accent2": "#FFFFFF",
+  "panel-dark": "#1A1835",
+  "panel-light": "#A7A6B5",
+  "ink-dark": "#BFBFBF",
+  "ink-light": "#FFFFFF",
+  "accent2-dark": "#4438A4",
+  "accent2-light": "#BDB7F1"
+ },
+ "pages": [
+  {
+   "id": "p1",
+   "role": "cover",
+   "footerNote": "Save the sequence",
+   "background": [
+    {
+     "type": "gradient",
+     "angle": 135,
+     "from": "$bg",
+     "to": "$bg-dark"
+    }
+   ],
+   "root": {
+    "id": "n1",
+    "tag": "div",
+    "name": "Page",
+    "style": {
+     "position": "relative",
+     "width": "1080px",
+     "height": "1350px",
+     "padding": "64px 64px 144px",
+     "display": "flex",
+     "flex-direction": "column",
+     "gap": "56px"
+    },
+    "children": [
+     {
+      "id": "n2",
+      "tag": "div",
+      "name": "Header",
+      "style": {
+       "display": "flex",
+       "flex-direction": "column",
+       "gap": "24px"
+      },
+      "children": [
+       {
+        "id": "n3",
+        "tag": "p",
+        "name": "Kicker",
+        "role": "label",
+        "style": {
+         "font-size": "22px",
+         "line-height": "1.2",
+         "font-weight": "700",
+         "letter-spacing": "3px",
+         "text-transform": "uppercase",
+         "color": "$accent"
+        },
+        "runs": [
+         {
+          "text": "TEAM PASSWORD SETUP"
+         }
+        ]
+       },
+       {
+        "id": "n4",
+        "tag": "h1",
+        "name": "Headline",
+        "role": "headline",
+        "style": {
+         "font-size": "96px",
+         "line-height": "1.02",
+         "letter-spacing": "-3px",
+         "font-weight": "800",
+         "color": "$ink"
+        },
+        "runs": [
+         {
+          "text": "Secure the vault.\nMove passwords next."
+         }
+        ]
+       },
+       {
+        "id": "n5",
+        "tag": "p",
+        "name": "Subtitle",
+        "role": "body",
+        "style": {
+         "font-size": "34px",
+         "line-height": "1.35",
+         "font-weight": "400",
+         "color": "$ink-muted"
+        },
+        "runs": [
+         {
+          "text": "A six-step sequence for team setup."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "n6",
+      "tag": "div",
+      "name": "Current step and progress",
+      "style": {
+       "flex": "1",
+       "min-height": "0",
+       "display": "flex",
+       "gap": "32px"
+      },
+      "children": [
+       {
+        "id": "n7",
+        "tag": "div",
+        "name": "Progress rail",
+        "style": {
+         "position": "relative",
+         "flex": "0 0 112px",
+         "display": "flex",
+         "flex-direction": "column",
+         "justify-content": "space-between",
+         "align-items": "center"
+        },
+        "children": [
+         {
+          "id": "n8",
+          "tag": "div",
+          "name": "Progress line",
+          "style": {
+           "position": "absolute",
+           "left": "54px",
+           "top": "32px",
+           "bottom": "32px",
+           "width": "4px",
+           "background": "$ink-muted",
+           "opacity": "0.32"
+          }
+         },
+         {
+          "id": "n9",
+          "tag": "div",
+          "name": "Progress stop 1",
+          "style": {
+           "position": "relative",
+           "z-index": "1",
+           "width": "64px",
+           "height": "64px",
+           "border-radius": "32px",
+           "background": "$accent",
+           "display": "flex",
+           "align-items": "center",
+           "justify-content": "center"
+          },
+          "children": [
+           {
+            "id": "n10",
+            "tag": "span",
+            "name": "Progress number 1",
+            "role": "label",
+            "style": {
+             "font-size": "22px",
+             "line-height": "1.2",
+             "font-weight": "700",
+             "letter-spacing": "2px",
+             "color": "$on-accent"
+            },
+            "runs": [
+             {
+              "text": "1"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "n11",
+          "tag": "div",
+          "name": "Progress stop 2",
+          "style": {
+           "position": "relative",
+           "z-index": "1",
+           "width": "64px",
+           "height": "64px",
+           "border-radius": "32px",
+           "background": "$panel",
+           "border": "2px solid $ink-muted",
+           "display": "flex",
+           "align-items": "center",
+           "justify-content": "center"
+          },
+          "children": [
+           {
+            "id": "n12",
+            "tag": "span",
+            "name": "Progress number 2",
+            "role": "label",
+            "style": {
+             "font-size": "22px",
+             "line-height": "1.2",
+             "font-weight": "700",
+             "letter-spacing": "2px",
+             "color": "$ink-muted"
+            },
+            "runs": [
+             {
+              "text": "2"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "n13",
+          "tag": "div",
+          "name": "Progress stop 3",
+          "style": {
+           "position": "relative",
+           "z-index": "1",
+           "width": "64px",
+           "height": "64px",
+           "border-radius": "32px",
+           "background": "$panel",
+           "border": "2px solid $ink-muted",
+           "display": "flex",
+           "align-items": "center",
+           "justify-content": "center"
+          },
+          "children": [
+           {
+            "id": "n14",
+            "tag": "span",
+            "name": "Progress number 3",
+            "role": "label",
+            "style": {
+             "font-size": "22px",
+             "line-height": "1.2",
+             "font-weight": "700",
+             "letter-spacing": "2px",
+             "color": "$ink-muted"
+            },
+            "runs": [
+             {
+              "text": "3"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "n15",
+          "tag": "div",
+          "name": "Progress stop 4",
+          "style": {
+           "position": "relative",
+           "z-index": "1",
+           "width": "64px",
+           "height": "64px",
+           "border-radius": "32px",
+           "background": "$panel",
+           "border": "2px solid $ink-muted",
+           "display": "flex",
+           "align-items": "center",
+           "justify-content": "center"
+          },
+          "children": [
+           {
+            "id": "n16",
+            "tag": "span",
+            "name": "Progress number 4",
+            "role": "label",
+            "style": {
+             "font-size": "22px",
+             "line-height": "1.2",
+             "font-weight": "700",
+             "letter-spacing": "2px",
+             "color": "$ink-muted"
+            },
+            "runs": [
+             {
+              "text": "4"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "n17",
+          "tag": "div",
+          "name": "Progress stop 5",
+          "style": {
+           "position": "relative",
+           "z-index": "1",
+           "width": "64px",
+           "height": "64px",
+           "border-radius": "32px",
+           "background": "$panel",
+           "border": "2px solid $ink-muted",
+           "display": "flex",
+           "align-items": "center",
+           "justify-content": "center"
+          },
+          "children": [
+           {
+            "id": "n18",
+            "tag": "span",
+            "name": "Progress number 5",
+            "role": "label",
+            "style": {
+             "font-size": "22px",
+             "line-height": "1.2",
+             "font-weight": "700",
+             "letter-spacing": "2px",
+             "color": "$ink-muted"
+            },
+            "runs": [
+             {
+              "text": "5"
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "id": "n19",
+          "tag": "div",
+          "name": "Progress stop 6",
+          "style": {
+           "position": "relative",
+           "z-index": "1",
+           "width": "64px",
+           "height": "64px",
+           "border-radius": "32px",
+           "background": "$panel",
+           "border": "2px solid $ink-muted",
+           "display": "flex",
+           "align-items": "center",
+           "justify-content": "center"
+          },
+          "children": [
+           {
+            "id": "n20",
+            "tag": "span",
+            "name": "Progress number 6",
+            "role": "label",
+            "style": {
+             "font-size": "22px",
+             "line-height": "1.2",
+             "font-weight": "700",
+             "letter-spacing": "2px",
+             "color": "$ink-muted"
+            },
+            "runs": [
+             {
+              "text": "6"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "n21",
+        "tag": "div",
+        "name": "Step 1 card",
+        "style": {
+         "flex": "1",
+         "min-width": "0",
+         "background": "$panel",
+         "border-radius": "28px",
+         "padding": "40px",
+         "display": "flex",
+         "flex-direction": "column",
+         "justify-content": "center"
+        },
+        "children": [
+         {
+          "id": "n22",
+          "tag": "div",
+          "name": "Step 1 heading",
+          "style": {
+           "display": "flex",
+           "flex-direction": "column",
+           "gap": "48px"
+          },
+          "children": [
+           {
+            "id": "n23",
+            "tag": "div",
+            "name": "Step 1 number and label",
+            "style": {
+             "display": "flex",
+             "align-items": "center",
+             "gap": "24px"
+            },
+            "children": [
+             {
+              "id": "n24",
+              "tag": "p",
+              "name": "Step number",
+              "role": "title",
+              "style": {
+               "font-size": "56px",
+               "line-height": "1.08",
+               "font-weight": "700",
+               "color": "$accent"
+              },
+              "runs": [
+               {
+                "text": "01"
+               }
+              ]
+             },
+             {
+              "id": "n25",
+              "tag": "h2",
+              "name": "Step label",
+              "role": "title",
+              "style": {
+               "font-size": "56px",
+               "line-height": "1.08",
+               "font-weight": "700",
+               "letter-spacing": "-1px",
+               "color": "$ink"
+              },
+              "runs": [
+               {
+                "text": "Choose a manager"
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "id": "n26",
+            "tag": "p",
+            "name": "Step 1 instruction",
+            "role": "body",
+            "style": {
+             "font-size": "34px",
+             "line-height": "1.35",
+             "font-weight": "400",
+             "color": "$ink-muted"
+            },
+            "runs": [
+             {
+              "text": "Step 1: Pick a manager your whole team can use, such as one with shared vaults."
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "n29",
+      "tag": "div",
+      "name": "Footer",
+      "role": "group",
+      "style": {
+       "position": "absolute",
+       "left": "64px",
+       "right": "64px",
+       "bottom": "64px",
+       "display": "flex",
+       "flex-wrap": "wrap",
+       "align-items": "center",
+       "column-gap": "24px",
+       "row-gap": "8px"
+      },
+      "children": [
+       {
+        "id": "n27",
+        "tag": "p",
+        "role": "brand",
+        "name": "Brand",
+        "style": {
+         "font-size": "22px",
+         "font-weight": "700",
+         "color": "$ink",
+         "line-height": "1.3"
+        },
+        "runs": [
+         {
+          "text": "Your brand"
+         }
+        ]
+       },
+       {
+        "id": "n28",
+        "tag": "p",
+        "role": "caption",
+        "name": "Footer note",
+        "style": {
+         "font-size": "22px",
+         "line-height": "1.3",
+         "color": "$ink-muted",
+         "margin-left": "auto",
+         "text-align": "right"
+        },
+        "runs": [
+         {
+          "text": "Save the sequence"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "claims": [
+  {
+   "nodeId": "n5",
+   "factIds": [
+    "f1",
+    "f2",
+    "f3",
+    "f4",
+    "f5",
+    "f6"
+   ],
+   "sentence": "A six-step sequence for team setup.",
+   "kind": "factual",
+   "status": "unchecked"
+  },
+  {
+   "nodeId": "n10",
+   "factIds": [
+    "f1"
+   ],
+   "sentence": "1",
+   "kind": "factual",
+   "status": "unchecked"
+  },
+  {
+   "nodeId": "n12",
+   "factIds": [
+    "f2"
+   ],
+   "sentence": "2",
+   "kind": "factual",
+   "status": "unchecked"
+  },
+  {
+   "nodeId": "n14",
+   "factIds": [
+    "f3"
+   ],
+   "sentence": "3",
+   "kind": "factual",
+   "status": "unchecked"
+  },
+  {
+   "nodeId": "n16",
+   "factIds": [
+    "f4"
+   ],
+   "sentence": "4",
+   "kind": "factual",
+   "status": "unchecked"
+  },
+  {
+   "nodeId": "n18",
+   "factIds": [
+    "f5"
+   ],
+   "sentence": "5",
+   "kind": "factual",
+   "status": "unchecked"
+  },
+  {
+   "nodeId": "n20",
+   "factIds": [
+    "f6"
+   ],
+   "sentence": "6",
+   "kind": "factual",
+   "status": "unchecked"
+  },
+  {
+   "nodeId": "n24",
+   "factIds": [
+    "f1"
+   ],
+   "sentence": "01",
+   "kind": "factual",
+   "status": "unchecked"
+  },
+  {
+   "nodeId": "n25",
+   "factIds": [
+    "f1"
+   ],
+   "sentence": "Choose a manager",
+   "kind": "factual",
+   "status": "unchecked"
+  },
+  {
+   "nodeId": "n26",
+   "factIds": [
+    "f1"
+   ],
+   "sentence": "Step 1: Pick a manager your whole team can use, such as one with shared vaults.",
+   "kind": "factual",
+   "status": "unchecked"
+  }
+ ],
+ "motion": null,
+ "nextId": 175,
+ "lockedTokens": []
+}

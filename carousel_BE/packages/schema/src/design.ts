@@ -1,0 +1,294 @@
+import { z } from 'zod';
+import { ALLOW, isAllowedStyle } from './allowlist.ts';
+import type { BrandKit } from './brand.ts';
+import { themeTokens } from './brand.ts';
+import { DesignFontsSchema } from './fonts.ts';
+import { type Hex, isHex } from './color.ts';
+import { BLOCK_NAMES, CANVAS, FILTER_RANGE, FOOTER_NOTE_MAX_CHARS, MAX_NAME, MAX_PAGES, NODE_ROLES, ZOOM_RANGE } from './constants.ts';
+
+export type TokenRef = `$${string}`;
+export type Color = Hex | TokenRef;
+export type BlockName = (typeof BLOCK_NAMES)[number];
+export type NodeRole = (typeof NODE_ROLES)[number];
+
+export const HexSchema = z.custom<Hex>((v) => isHex(v), { message: 'expected a 6-digit hex colour like #FFC94A' });
+export const TokenRefSchema = z.custom<TokenRef>(
+  (v) => typeof v === 'string' && /^\$[a-z][a-z0-9-]*$/.test(v),
+  { message: 'expected a token reference like $accent' },
+);
+export const ColorSchema = z.custom<Color>(
+  (v) => isHex(v) || (typeof v === 'string' && /^\$[a-z][a-z0-9-]*$/.test(v)),
+  { message: 'colour must be a 6-digit hex (#RRGGBB) or a $token' },
+);
+
+export const RunSchema = z.object({
+  text: z.string(),
+  mark: z.enum(['primary', 'accent']).optional(),
+  bold: z.boolean().optional(),
+  italic: z.boolean().optional(),
+  color: ColorSchema.optional(),
+}).strict();
+export type Run = z.infer<typeof RunSchema>;
+
+const PointSchema = z.object({ x: z.number(), y: z.number() }).strict();
+const Unit = z.number().min(0).max(1);
+const FocusSchema = z.object({ x: Unit, y: Unit }).strict();
+
+export const PositionSchema = z.object({
+  x: z.number(), y: z.number(), w: z.number().positive(), h: z.number().positive().optional(), z: z.number().int(),
+  home: z.object({ parentId: z.string().min(1), afterId: z.string().min(1).nullable() }).strict(),
+}).strict();
+
+const baseShape = {
+  id: z.string().min(1),
+  name: z.string().min(1).max(MAX_NAME).optional(),
+  role: z.enum(NODE_ROLES).optional(),
+  locked: z.array(z.string().min(1)).optional(),
+  move: PointSchema.optional(),
+  position: PositionSchema.optional(),
+};
+
+type BaseNode = {
+  id: string;
+  name?: string;
+  role?: NodeRole;
+  locked?: string[];
+  move?: { x: number; y: number };
+  position?: z.infer<typeof PositionSchema>;
+};
+
+export type ElementNode = BaseNode & {
+  type?: 'element';
+  tag: string;
+  attrs?: Record<string, string>;
+  style?: Record<string, string>;
+  runs?: Run[];
+  children?: Node[];
+};
+
+export const ImageNodeSchema = z.object({
+  ...baseShape,
+  type: z.literal('image'),
+  asset: z.string().min(1),
+  frame: z.object({ w: z.number().positive(), h: z.number().positive(), shape: z.enum(['rect', 'rounded', 'oval', 'arch']) }).strict(),
+  focus: FocusSchema,
+  zoom: z.number().min(ZOOM_RANGE[0]).max(ZOOM_RANGE[1]),
+  flip: z.boolean().optional(),
+  filters: z.object({
+    brightness: z.number().min(FILTER_RANGE[0]).max(FILTER_RANGE[1]),
+    contrast: z.number().min(FILTER_RANGE[0]).max(FILTER_RANGE[1]),
+    saturation: z.number().min(FILTER_RANGE[0]).max(FILTER_RANGE[1]),
+  }).strict().optional(),
+  tint: z.object({ color: ColorSchema, opacity: Unit }).strict().optional(),
+  fade: z.object({ to: ColorSchema, start: z.number().min(0).max(100), end: z.number().min(0).max(100) }).strict().optional(),
+}).strict();
+export type ImageNode = z.infer<typeof ImageNodeSchema>;
+
+export const IconNodeSchema = z.object({
+  ...baseShape,
+  type: z.literal('icon'),
+  icon: z.string().regex(/^[a-z0-9-]+:[a-z0-9-]+$/, 'icon must look like "set:name"') as unknown as z.ZodType<`${string}:${string}`>,
+  size: z.number().positive(),
+  color: ColorSchema,
+}).strict();
+export type IconNode = z.infer<typeof IconNodeSchema>;
+
+export const BlockNodeSchema = z.object({
+  ...baseShape,
+  type: z.literal('block'),
+  block: z.enum(BLOCK_NAMES),
+  design: z.string().min(1),
+  palette: z.string().min(1).optional(),
+  /** Stretched to the height left on its page (the fallback page puts a headline above it). */
+  fill: z.literal(true).optional(),
+  data: z.unknown(),
+}).strict();
+export type BlockNode = z.infer<typeof BlockNodeSchema> & { data: unknown };
+
+export const SpacerNodeSchema = z.object({
+  ...baseShape,
+  type: z.literal('spacer'),
+  forId: z.string().min(1),
+  w: z.number().min(0),
+  h: z.number().min(0),
+}).strict();
+export type SpacerNode = z.infer<typeof SpacerNodeSchema>;
+
+export type Node = ElementNode | ImageNode | IconNode | BlockNode | SpacerNode;
+
+const SVG_TAGS = new Set<string>(ALLOW.svgTags);
+const ALL_TAGS = new Set<string>([...ALLOW.htmlTags, ...ALLOW.svgTags]);
+const SVG_ATTRS = new Set<string>([...ALLOW.svgPresentationAttrs, ...ALLOW.svgGeometryAttrs]);
+
+export const ElementNodeSchema: z.ZodType<ElementNode, z.ZodTypeDef, unknown> = z.lazy(() =>
+  z.object({
+    ...baseShape,
+    type: z.literal('element').optional(),
+    tag: z.string().refine((t) => ALL_TAGS.has(t), (t) => ({ message: `tag "${t}" is not allowed` })),
+    attrs: z.record(z.string()).optional(),
+    style: z.record(z.string()).optional(),
+    runs: z.array(RunSchema).optional(),
+    children: z.array(NodeSchema).optional(),
+  }).strict().superRefine((n, ctx) => {
+    if (n.runs !== undefined && n.children !== undefined) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['runs'], message: `node ${n.id} has both runs and children` });
+    }
+    for (const [prop, value] of Object.entries(n.style ?? {})) {
+      const r = isAllowedStyle(prop, value);
+      if (!r.ok) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['style', prop], message: `style.${prop}: ${r.reason}` });
+    }
+    for (const [name, value] of Object.entries(n.attrs ?? {})) {
+      if (!SVG_TAGS.has(n.tag)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['attrs', name], message: `attrs.${name}: attributes are allowed on SVG tags only` });
+      } else if (!SVG_ATTRS.has(name)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['attrs', name], message: `attrs.${name}: attribute is not allowed` });
+      } else if (/javascript:|expression\(/i.test(value) || /url\((?!#)/i.test(value)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['attrs', name], message: `attrs.${name}: value is not allowed` });
+      }
+    }
+  }),
+);
+
+export const NodeSchema: z.ZodType<Node, z.ZodTypeDef, unknown> = z.lazy(() =>
+  z.union([ImageNodeSchema, IconNodeSchema, BlockNodeSchema, SpacerNodeSchema, ElementNodeSchema]),
+) as z.ZodType<Node, z.ZodTypeDef, unknown>;
+
+export const BackgroundLayerSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('solid'), color: ColorSchema }).strict(),
+  z.object({ type: z.literal('gradient'), angle: z.number(), from: ColorSchema, to: ColorSchema }).strict(),
+  z.object({ type: z.literal('dots'), gap: z.number().positive(), color: ColorSchema, opacity: Unit }).strict(),
+  z.object({ type: z.literal('image'), asset: z.string().min(1), focus: FocusSchema }).strict(),
+  z.object({ type: z.literal('overlay'), color: ColorSchema, opacity: Unit }).strict(),
+]);
+export type BackgroundLayer = z.infer<typeof BackgroundLayerSchema>;
+
+export const PageSchema = z.object({
+  id: z.string().min(1),
+  role: z.enum(['cover', 'content', 'closing']).optional(),
+  textTone: z.enum(['auto', 'light', 'dark']).optional(),
+  /** Call to action or swipe cue on the right of the code-drawn footer. */
+  footerNote: z.string().min(1).max(FOOTER_NOTE_MAX_CHARS).optional(),
+  background: z.array(BackgroundLayerSchema),
+  root: ElementNodeSchema,
+}).strict();
+export type Page = z.infer<typeof PageSchema>;
+
+export const ClaimSchema = z.object({
+  nodeId: z.string().min(1),
+  factIds: z.array(z.string().min(1)),
+  sentence: z.string(),
+  kind: z.enum(['factual', 'opinion']),
+  status: z.enum(['supported', 'unsupported', 'unchecked']),
+  reason: z.string().optional(),
+}).strict();
+export type Claim = z.infer<typeof ClaimSchema>;
+
+/** Yields every node in a subtree, depth first, parents before children. */
+export function* walkNodes(node: Node): Generator<Node> {
+  yield node;
+  if (!('type' in node) || node.type === undefined || node.type === 'element') {
+    for (const child of (node as ElementNode).children ?? []) yield* walkNodes(child);
+  }
+}
+
+/** Ids of objects found anywhere inside block data (block items). */
+export function blockItemIds(data: unknown): string[] {
+  const out: string[] = [];
+  const visit = (v: unknown) => {
+    if (Array.isArray(v)) v.forEach(visit);
+    else if (v && typeof v === 'object') {
+      const id = (v as { id?: unknown }).id;
+      if (typeof id === 'string') out.push(id);
+      for (const value of Object.values(v)) visit(value);
+    }
+  };
+  visit(data);
+  return out;
+}
+
+/** Every id used in a design: pages, nodes and block items. */
+export function allIds(pages: Page[]): string[] {
+  const ids: string[] = [];
+  for (const page of pages) {
+    ids.push(page.id);
+    for (const node of walkNodes(page.root)) {
+      ids.push(node.id);
+      if ('type' in node && node.type === 'block') ids.push(...blockItemIds(node.data));
+    }
+  }
+  return ids;
+}
+
+/** Numeric suffix of ids shaped like `n12`, `p3`, `i7`. */
+export function idNumber(id: string): number | null {
+  const m = /^[a-z](\d+)$/.exec(id);
+  return m ? Number(m[1]) : null;
+}
+
+export const DesignSchema = z.object({
+  schemaVersion: z.literal(1),
+  version: z.number().int().min(0),
+  format: z.object({
+    kind: z.enum(['single', 'carousel']),
+    w: z.literal(CANVAS.w),
+    h: z.literal(CANVAS.h),
+  }).strict(),
+  theme: z.string().min(1),
+  tokens: z.record(HexSchema),
+  /** The font of each job (fonts.ts); a job left out falls back to the brand's font. */
+  fonts: DesignFontsSchema.optional(),
+  pages: z.array(PageSchema).min(1, 'a design needs at least 1 page'),
+  claims: z.array(ClaimSchema),
+  origin: z.object({
+    libraryItemId: z.string().min(1), version: z.number().int(), closeness: z.enum(['loose', 'close']),
+  }).strict().optional(),
+  motion: z.null({ message: 'motion must be null (reserved)' }),
+  nextId: z.number().int().min(1),
+  lockedTokens: z.array(z.string().min(1)),
+}).strict().superRefine((d, ctx) => {
+  if (d.format.kind === 'single' && d.pages.length !== 1) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['pages'], message: `a single design has exactly 1 page, found ${d.pages.length}` });
+  }
+  if (d.format.kind === 'carousel' && d.pages.length > MAX_PAGES) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['pages'], message: `a carousel has at most ${MAX_PAGES} pages, found ${d.pages.length}` });
+  }
+  const seen = new Set<string>();
+  let maxNum = 0;
+  for (const id of allIds(d.pages)) {
+    if (seen.has(id)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['pages'], message: `duplicate id "${id}"` });
+    seen.add(id);
+    const n = idNumber(id);
+    if (n !== null && n > maxNum) maxNum = n;
+  }
+  if (d.nextId <= maxNum) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['nextId'], message: `nextId ${d.nextId} must be greater than ${maxNum}, the highest id number in use` });
+  }
+  d.claims.forEach((c, i) => {
+    if (!seen.has(c.nodeId)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['claims', i, 'nodeId'], message: `claim points at missing node "${c.nodeId}"` });
+  });
+});
+export type Design = z.infer<typeof DesignSchema>;
+
+/** A fresh one-page design in the brand's default theme. */
+export function newDesign(brand: BrandKit, format: 'single' | 'carousel'): Design {
+  return {
+    schemaVersion: 1,
+    version: 1,
+    format: { kind: format, w: CANVAS.w, h: CANVAS.h },
+    theme: brand.defaultTheme,
+    tokens: { ...themeTokens(brand, brand.defaultTheme) },
+    pages: [{
+      id: 'p1',
+      background: [{ type: 'solid', color: '$bg' }],
+      root: {
+        id: 'n1', tag: 'div', name: 'Page',
+        style: { padding: '64px', display: 'flex', 'flex-direction': 'column', gap: '32px' },
+        children: [],
+      },
+    }],
+    claims: [],
+    motion: null,
+    nextId: 2,
+    lockedTokens: [],
+  };
+}

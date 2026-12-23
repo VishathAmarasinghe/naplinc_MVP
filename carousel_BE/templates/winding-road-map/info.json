@@ -1,0 +1,189 @@
+{
+  "id": "e71b6a6e-a038-4c25-9c0c-4e0a0bcf0b9a",
+  "status": "ready_to_publish",
+  "name": "Winding Road Map",
+  "family": "winding-road-map",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#F4F1F8",
+      "ink": "#2A1A3E",
+      "accent": "#7B3FB0",
+      "accent2": "#F28C4A"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Poppins",
+        "weight": 700
+      },
+      "secondary": {
+        "family": "Poppins",
+        "weight": 600
+      },
+      "body": {
+        "family": "Poppins",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "A roadmap or timeline: stages in time order with a name, a period, what to do and when to move on, plus an overview slide with four stops. Works for plans, processes and journeys from start to goal.",
+    "style": "Modern and illustrative. A dark winding road with a dashed centre line runs through every slide, with map pins and round stops marking the stages, on a very pale page with friendly geometric sans-serif type.",
+    "useCases": "Project and product roadmaps, business plans, career paths, learning plans, company history, onboarding journeys.",
+    "feel": "Organised, hopeful and motivating, like a guide who knows the way. For founders, project leads and learners."
+  },
+  "metadata": {
+    "styleTags": [
+      "illustrative",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "roadmap",
+      "startup",
+      "career",
+      "project-management"
+    ],
+    "colorFamily": [
+      "lilac",
+      "purple",
+      "orange"
+    ],
+    "colorMood": "very pale lilac, dark plum road, purple and orange pins",
+    "canRecolor": true
+  },
+  "filters": {
+    "contentShapes": [
+      "steps",
+      "story"
+    ],
+    "slides": {
+      "min": 4,
+      "max": 8
+    },
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The points have no order in time.",
+    "keep": "The road that enters at the top and leaves at the bottom at the same place, and the pins.",
+    "watchOut": "Keep all words to the right of the road."
+  },
+  "slides": {
+    "start": {
+      "id": "start",
+      "html": "start.html",
+      "use": "Cover: from where to where",
+      "slots": {
+        "Kicker": {
+          "max": 28
+        },
+        "Headline": {
+          "max": 46
+        },
+        "Author": {
+          "max": 18,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 20,
+          "author": "handle"
+        }
+      }
+    },
+    "middle": [
+      {
+        "id": "middle-stage",
+        "html": "middle-stage.html",
+        "use": "One stage and when to move on; repeat it",
+        "slots": {
+          "Stage": {
+            "max": 24
+          },
+          "Title": {
+            "max": 36
+          },
+          "Body": {
+            "max": 96
+          },
+          "Goal label": {
+            "max": 28
+          },
+          "Goal": {
+            "max": 56
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 36,
+            "author": "handle"
+          }
+        }
+      },
+      {
+        "id": "middle-overview",
+        "html": "middle-overview.html",
+        "use": "Four stops on one road",
+        "slots": {
+          "Title": {
+            "max": 14
+          },
+          "Stop 1 time": {
+            "max": 24
+          },
+          "Stop 1 text": {
+            "max": 40
+          },
+          "Stop 2 time": {
+            "max": 24
+          },
+          "Stop 2 text": {
+            "max": 40
+          },
+          "Stop 3 time": {
+            "max": 24
+          },
+          "Stop 3 text": {
+            "max": 40
+          },
+          "Stop 4 time": {
+            "max": 24
+          },
+          "Stop 4 text": {
+            "max": 40
+          }
+        }
+      }
+    ],
+    "end": {
+      "id": "end",
+      "html": "end.html",
+      "use": "Arrival: ask where the reader is",
+      "slots": {
+        "Headline": {
+          "max": 32
+        },
+        "Body": {
+          "max": 80
+        },
+        "Action text": {
+          "max": 26
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 36,
+          "author": "handle"
+        }
+      }
+    }
+  },
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-23T09:46:03.613Z"
+  }
+}

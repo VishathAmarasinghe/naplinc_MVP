@@ -1,0 +1,8 @@
+{
+  "id": "S1",
+  "title": "Idea only",
+  "input": { "kind": "idea", "text": "Don't reuse passwords", "format": "single" },
+  "passCriteria": ["3 concepts with clearly different strategies", "At least 1 postable unchanged (human score)"],
+  "automated": true,
+  "checks": [{ "kind": "conceptCount", "min": 3 }, { "kind": "distinctStrategies" }]
+}

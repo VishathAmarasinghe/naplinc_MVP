@@ -1,0 +1,16 @@
+node_modules/
+.env
+test-results/
+playwright-report/
+.tmp-*/
+workspace/*
+!workspace/brand.json
+!workspace/models.json
+!workspace/models.terra-design.json
+!workspace/cliches.json
+!workspace/platforms.json
+!workspace/library/
+!workspace/scenarios/
+!workspace/icons/
+workspace/icons/*
+!workspace/icons/synonyms.json

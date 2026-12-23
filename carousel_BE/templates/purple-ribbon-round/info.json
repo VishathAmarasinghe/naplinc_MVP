@@ -1,0 +1,191 @@
+{
+  "id": "f32a48fe-1613-46a9-a62c-be6333ecdd9f",
+  "status": "ready_to_publish",
+  "name": "Purple Ribbon Round",
+  "family": "purple-ribbon-round",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#4F22A8",
+      "ink": "#FFFFFF",
+      "accent": "#FF6A3D",
+      "accent2": "#2ED3B0"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Fredoka",
+        "weight": 600
+      },
+      "secondary": {
+        "family": "Fredoka",
+        "weight": 500
+      },
+      "body": {
+        "family": "Nunito",
+        "weight": 500
+      }
+    }
+  },
+  "embed": {
+    "fits": "Preparation checklist: a few numbered things to get ready, each with a short explanation, and one slide with four items to tick off. Works for before-you-start guides and packing or launch lists.",
+    "style": "Playful, rounded and colourful. A fat looping ribbon runs along the top from slide to slide, with soft rounded letters, tilted sticker chips, circles and a white checklist card on a saturated background.",
+    "useCases": "Interview and exam preparation, event and travel checklists, student advice, onboarding for new starters, community programmes.",
+    "feel": "Cheerful, friendly and reassuring, like a coach before a match. For students, first-time job seekers and young teams."
+  },
+  "metadata": {
+    "styleTags": [
+      "playful",
+      "bold"
+    ],
+    "useCaseTags": [
+      "interview",
+      "students",
+      "onboarding",
+      "events"
+    ],
+    "colorFamily": [
+      "purple",
+      "orange",
+      "mint"
+    ],
+    "colorMood": "saturated purple, white type, orange and mint accents",
+    "canRecolor": true
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "steps"
+    ],
+    "slides": {
+      "min": 4,
+      "max": 8
+    },
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The subject is serious, financial or legal.",
+    "keep": "The ribbon that crosses the slide edges at the same height, the round letters and the chips.",
+    "watchOut": "Keep all words below the ribbon."
+  },
+  "slides": {
+    "start": {
+      "id": "start",
+      "html": "start.html",
+      "use": "Cover: a promise with a chip above it",
+      "slots": {
+        "Kicker": {
+          "max": 26
+        },
+        "Headline": {
+          "max": 42
+        },
+        "Body": {
+          "max": 60
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 36,
+          "author": "handle"
+        },
+        "Swipe text": {
+          "max": 12
+        }
+      }
+    },
+    "middle": [
+      {
+        "id": "middle-step",
+        "html": "middle-step.html",
+        "use": "One numbered thing to prepare; repeat it",
+        "slots": {
+          "Number": {
+            "max": 2
+          },
+          "Kicker": {
+            "max": 26
+          },
+          "Title": {
+            "max": 34
+          },
+          "Body": {
+            "max": 110
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 36,
+            "author": "handle"
+          }
+        }
+      },
+      {
+        "id": "middle-checklist",
+        "html": "middle-checklist.html",
+        "use": "Four things to tick off",
+        "slots": {
+          "Title": {
+            "max": 26
+          },
+          "Item 1 text": {
+            "max": 46
+          },
+          "Item 2 text": {
+            "max": 46
+          },
+          "Item 3 text": {
+            "max": 46
+          },
+          "Item 4 text": {
+            "max": 46
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 36,
+            "author": "handle"
+          }
+        }
+      }
+    ],
+    "end": {
+      "id": "end",
+      "html": "end.html",
+      "use": "Closing: encouragement and a save prompt",
+      "slots": {
+        "Kicker": {
+          "max": 24
+        },
+        "Headline": {
+          "max": 32
+        },
+        "Body": {
+          "max": 80
+        },
+        "Action text": {
+          "max": 26
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 36,
+          "author": "handle"
+        }
+      }
+    }
+  },
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-23T09:46:03.613Z"
+  }
+}

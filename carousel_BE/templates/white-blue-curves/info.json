@@ -1,0 +1,192 @@
+{
+  "id": "14892b61-ab7e-4057-83ec-4318918b5bf8",
+  "status": "ready_to_publish",
+  "name": "White Blue Curves",
+  "family": "white-blue-curves",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFFFFF",
+      "ink": "#0B2545",
+      "accent": "#1C64E0",
+      "accent2": "#A9D0FF"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Montserrat",
+        "weight": 800
+      },
+      "secondary": {
+        "family": "Montserrat",
+        "weight": 600
+      },
+      "body": {
+        "family": "Work Sans",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "Tells a client case study in chapters: the problem, what was changed, a quote and the measured results, then an invitation to get in touch. Each chapter has a label, a headline, a paragraph and a highlighted fact.",
+    "style": "Corporate and clean. White page with layered smooth curves in two tones of one colour in a corner, pill-shaped chapter labels, rounded result tiles and heavy geometric sans-serif headlines.",
+    "useCases": "Client success stories, consulting and agency case studies, B2B services, software results, company pages.",
+    "feel": "Trustworthy, optimistic and professional, like a well-run company. For buyers, managers and business owners."
+  },
+  "metadata": {
+    "styleTags": [
+      "minimal"
+    ],
+    "useCaseTags": [
+      "case-study",
+      "consulting",
+      "b2b",
+      "software"
+    ],
+    "colorFamily": [
+      "white",
+      "blue"
+    ],
+    "colorMood": "white page, blue in two tones",
+    "canRecolor": true
+  },
+  "filters": {
+    "contentShapes": [
+      "case-study",
+      "story"
+    ],
+    "slides": {
+      "min": 4,
+      "max": 8
+    },
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There is no client, project or result to tell about.",
+    "keep": "The curves in the corner, the chapter pills and one highlighted tile.",
+    "watchOut": "Use only real results. Name the client only with permission."
+  },
+  "slides": {
+    "start": {
+      "id": "start",
+      "html": "start.html",
+      "use": "Cover: the result in one line",
+      "slots": {
+        "Kicker": {
+          "max": 28
+        },
+        "Headline": {
+          "max": 54
+        },
+        "Body": {
+          "max": 70
+        },
+        "Author": {
+          "max": 20,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 24,
+          "author": "handle"
+        }
+      }
+    },
+    "middle": [
+      {
+        "id": "middle-chapter",
+        "html": "middle-chapter.html",
+        "use": "One chapter: problem, change or lesson; repeat it",
+        "slots": {
+          "Label": {
+            "max": 20
+          },
+          "Title": {
+            "max": 48
+          },
+          "Body": {
+            "max": 116
+          },
+          "Key fact": {
+            "max": 70
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 36,
+            "author": "handle"
+          }
+        }
+      },
+      {
+        "id": "middle-results",
+        "html": "middle-results.html",
+        "use": "Three measured results",
+        "slots": {
+          "Label": {
+            "max": 20
+          },
+          "Title": {
+            "max": 28
+          },
+          "Result 1 value": {
+            "max": 5
+          },
+          "Result 1 text": {
+            "max": 40
+          },
+          "Result 2 value": {
+            "max": 5
+          },
+          "Result 2 text": {
+            "max": 40
+          },
+          "Result 3 value": {
+            "max": 5
+          },
+          "Result 3 text": {
+            "max": 40
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 36,
+            "author": "handle"
+          }
+        }
+      }
+    ],
+    "end": {
+      "id": "end",
+      "html": "end.html",
+      "use": "Closing: invitation to get in touch",
+      "slots": {
+        "Headline": {
+          "max": 36
+        },
+        "Body": {
+          "max": 100
+        },
+        "Action text": {
+          "max": 28
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 36,
+          "author": "handle"
+        }
+      }
+    }
+  },
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-23T09:46:03.613Z"
+  }
+}

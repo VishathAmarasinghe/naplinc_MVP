@@ -1,0 +1,211 @@
+{
+  "id": "5ff96f5b-dd49-49f5-9e98-bd703d895ff5",
+  "status": "ready_to_publish",
+  "name": "Pink Retro Windows",
+  "family": "pink-retro-windows",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFF3F7",
+      "ink": "#2B1D45",
+      "accent": "#FF9CC4",
+      "accent2": "#FFE066"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Space Grotesk",
+        "weight": 700
+      },
+      "secondary": {
+        "family": "Space Grotesk",
+        "weight": 600
+      },
+      "body": {
+        "family": "Space Grotesk",
+        "weight": 500
+      },
+      "accent": {
+        "family": "JetBrains Mono",
+        "weight": 600
+      }
+    }
+  },
+  "embed": {
+    "fits": "Recommends tools, apps, tricks or habits, one per slide with a name, a reason and a quick tip, plus a slide with three small warnings as pop-ups. Ends with a joking dialog box that asks to save.",
+    "style": "Retro and playful, like a 1990s computer desktop. Overlapping windows with title bars and round buttons, a big mouse cursor, a starburst badge, thick outlines, hard shadows and monospace file names on a candy-coloured background.",
+    "useCases": "Tool and app recommendations, tech and design tips, productivity tricks, digital marketing, creator resources.",
+    "feel": "Fun, nostalgic and light-hearted. For designers, developers, creators and anyone who grew up online."
+  },
+  "metadata": {
+    "styleTags": [
+      "retro",
+      "playful",
+      "illustrative"
+    ],
+    "useCaseTags": [
+      "tools",
+      "productivity",
+      "design",
+      "technology"
+    ],
+    "colorFamily": [
+      "pink",
+      "yellow",
+      "purple"
+    ],
+    "colorMood": "candy pink, sunny yellow, dark violet outlines",
+    "canRecolor": true
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "single-idea"
+    ],
+    "slides": {
+      "min": 4,
+      "max": 8
+    },
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The subject is formal, medical or legal.",
+    "keep": "The windows with title bars, the cursor and the hard shadows.",
+    "watchOut": "File names stay short, in lowercase with underscores."
+  },
+  "slides": {
+    "start": {
+      "id": "start",
+      "html": "start.html",
+      "use": "Cover: a window with the headline",
+      "slots": {
+        "Headline": {
+          "max": 44
+        },
+        "Body": {
+          "max": 54
+        },
+        "Window title": {
+          "max": 24
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 36,
+          "author": "handle"
+        },
+        "Swipe text": {
+          "max": 12
+        }
+      }
+    },
+    "middle": [
+      {
+        "id": "middle-tool",
+        "html": "middle-tool.html",
+        "use": "One tool or trick with a tip; repeat it",
+        "slots": {
+          "Number": {
+            "max": 2
+          },
+          "Kicker": {
+            "max": 26
+          },
+          "Title": {
+            "max": 32
+          },
+          "Body": {
+            "max": 110
+          },
+          "Tip": {
+            "max": 50
+          },
+          "Window title": {
+            "max": 24
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 36,
+            "author": "handle"
+          }
+        }
+      },
+      {
+        "id": "middle-popups",
+        "html": "middle-popups.html",
+        "use": "Three short warnings as pop-ups",
+        "slots": {
+          "Title": {
+            "max": 36
+          },
+          "Pop-up 1 text": {
+            "max": 56
+          },
+          "Pop-up 1 title": {
+            "max": 20
+          },
+          "Pop-up 2 text": {
+            "max": 56
+          },
+          "Pop-up 2 title": {
+            "max": 20
+          },
+          "Pop-up 3 text": {
+            "max": 56
+          },
+          "Pop-up 3 title": {
+            "max": 20
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 36,
+            "author": "handle"
+          }
+        }
+      }
+    ],
+    "end": {
+      "id": "end",
+      "html": "end.html",
+      "use": "Closing: a joking dialog with two buttons",
+      "slots": {
+        "Headline": {
+          "max": 38
+        },
+        "Body": {
+          "max": 60
+        },
+        "Action text": {
+          "max": 14
+        },
+        "Second action": {
+          "max": 14
+        },
+        "Window title": {
+          "max": 24
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 36,
+          "author": "handle"
+        }
+      }
+    }
+  },
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-23T09:46:03.613Z"
+  }
+}

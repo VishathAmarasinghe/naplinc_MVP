@@ -1,0 +1,193 @@
+{
+  "id": "7e62db6f-78d7-433b-b0f0-d18f908acbba",
+  "status": "ready_to_publish",
+  "name": "Lime Boxed Words",
+  "family": "lime-boxed-words",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#D3E23A",
+      "ink": "#14150F",
+      "accent": "#FFFFFF"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Bricolage Grotesque",
+        "weight": 800
+      },
+      "secondary": {
+        "family": "Bricolage Grotesque",
+        "weight": 700
+      },
+      "body": {
+        "family": "DM Sans",
+        "weight": 500
+      }
+    }
+  },
+  "embed": {
+    "fits": "Short, punchy insights about one subject, each slide holding one claim and one explanation in a note, with a quick check at the bottom. Also a slide with five short words or phrases as tags.",
+    "style": "Bold and playful. A loud flat neon background, oversized tight grotesque type, one key word inside a tilted outlined box, sticker-like pills and cards with hard black shadows.",
+    "useCases": "Content writing and social media tips, audience research, marketing advice, creator education, personal branding.",
+    "feel": "Energetic, witty and self-assured, like a smart creator talking fast. For marketers, creators and younger professionals."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold",
+      "playful"
+    ],
+    "useCaseTags": [
+      "content-creation",
+      "social-media",
+      "marketing",
+      "personal-branding"
+    ],
+    "colorFamily": [
+      "lime",
+      "black",
+      "white"
+    ],
+    "colorMood": "loud neon background, black ink, white cards",
+    "canRecolor": true
+  },
+  "filters": {
+    "contentShapes": [
+      "single-idea",
+      "list"
+    ],
+    "slides": {
+      "min": 4,
+      "max": 8
+    },
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The subject is formal, sad or needs charts.",
+    "keep": "The tilted word box on the cover, the outlined pills and the hard shadows.",
+    "watchOut": "The boxed word must be one short word."
+  },
+  "slides": {
+    "start": {
+      "id": "start",
+      "html": "start.html",
+      "use": "Cover: a headline with one key word in a box",
+      "slots": {
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Topic": {
+          "max": 28
+        },
+        "Headline": {
+          "max": 14
+        },
+        "Boxed word": {
+          "max": 12
+        },
+        "Headline end": {
+          "max": 30
+        },
+        "Swipe text": {
+          "max": 24
+        }
+      }
+    },
+    "middle": [
+      {
+        "id": "middle-claim",
+        "html": "middle-claim.html",
+        "use": "One claim with the reason in a note; repeat it",
+        "slots": {
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Topic": {
+            "max": 28
+          },
+          "Title": {
+            "max": 32
+          },
+          "Body": {
+            "max": 140
+          },
+          "Takeaway": {
+            "max": 50
+          },
+          "Swipe text": {
+            "max": 24
+          }
+        }
+      },
+      {
+        "id": "middle-tags",
+        "html": "middle-tags.html",
+        "use": "Five short phrases as tilted tags",
+        "slots": {
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Topic": {
+            "max": 28
+          },
+          "Title": {
+            "max": 34
+          },
+          "Tag 1": {
+            "max": 24
+          },
+          "Tag 2": {
+            "max": 24
+          },
+          "Tag 3": {
+            "max": 24
+          },
+          "Tag 4": {
+            "max": 24
+          },
+          "Tag 5": {
+            "max": 24
+          },
+          "Swipe text": {
+            "max": 24
+          }
+        }
+      }
+    ],
+    "end": {
+      "id": "end",
+      "html": "end.html",
+      "use": "Closing: one action to take now",
+      "slots": {
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Topic": {
+          "max": 28
+        },
+        "Headline": {
+          "max": 34
+        },
+        "Body": {
+          "max": 120
+        },
+        "Action text": {
+          "max": 28
+        },
+        "Handle": {
+          "max": 36,
+          "author": "handle"
+        }
+      }
+    }
+  },
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-23T09:46:03.613Z"
+  }
+}

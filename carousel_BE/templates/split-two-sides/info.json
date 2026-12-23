@@ -1,0 +1,205 @@
+{
+  "id": "d1658f77-84ef-46f0-ad01-f435ad01d415",
+  "status": "ready_to_publish",
+  "name": "Split Two Sides",
+  "family": "split-two-sides",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#F6F4EE",
+      "ink": "#15202B",
+      "accent": "#2457E6",
+      "accent2": "#FFC53D"
+    },
+    "fonts": {
+      "heading": {
+        "family": "League Spartan",
+        "weight": 700
+      },
+      "secondary": {
+        "family": "League Spartan",
+        "weight": 600
+      },
+      "body": {
+        "family": "Work Sans",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "Compares two things side by side: before and after, right and wrong, old way and new way, option A and option B. Three matching points per side, and a slide that puts two sentences against each other.",
+    "style": "Modern, geometric and bold. The page is split into two flat colour halves that stand for the two sides, with a round 'vs' badge, rounded columns and compact geometric sans-serif type on a pale page.",
+    "useCases": "Leadership and management lessons, tool or product comparisons, do and don't guides, old versus new ways of working.",
+    "feel": "Clear, fair and sharp, like a good teacher at a whiteboard. For managers, teams and people who must choose."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "leadership",
+      "management",
+      "product-comparison",
+      "education"
+    ],
+    "colorFamily": [
+      "blue",
+      "yellow",
+      "cream"
+    ],
+    "colorMood": "pale page, strong blue against warm yellow",
+    "canRecolor": true
+  },
+  "filters": {
+    "contentShapes": [
+      "comparison"
+    ],
+    "slides": {
+      "min": 4,
+      "max": 8
+    },
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There are more than two things to compare, or nothing to compare.",
+    "keep": "One colour per side on every slide: the left thing is always the first colour.",
+    "watchOut": "Give both sides the same number of points of about the same length."
+  },
+  "slides": {
+    "start": {
+      "id": "start",
+      "html": "start.html",
+      "use": "Cover: the two sides and the headline",
+      "slots": {
+        "Kicker": {
+          "max": 28
+        },
+        "Headline": {
+          "max": 46
+        },
+        "Side A": {
+          "max": 12
+        },
+        "Side B": {
+          "max": 12
+        },
+        "Versus": {
+          "max": 3
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 36,
+          "author": "handle"
+        },
+        "Swipe text": {
+          "max": 12
+        }
+      }
+    },
+    "middle": [
+      {
+        "id": "middle-columns",
+        "html": "middle-columns.html",
+        "use": "Three matching points per side; repeat it",
+        "slots": {
+          "Title": {
+            "max": 38
+          },
+          "A title": {
+            "max": 12
+          },
+          "A point 1": {
+            "max": 38
+          },
+          "A point 2": {
+            "max": 38
+          },
+          "A point 3": {
+            "max": 38
+          },
+          "B title": {
+            "max": 12
+          },
+          "B point 1": {
+            "max": 38
+          },
+          "B point 2": {
+            "max": 38
+          },
+          "B point 3": {
+            "max": 38
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 36,
+            "author": "handle"
+          }
+        }
+      },
+      {
+        "id": "middle-sentences",
+        "html": "middle-sentences.html",
+        "use": "Two sentences against each other",
+        "slots": {
+          "A label": {
+            "max": 26
+          },
+          "A text": {
+            "max": 64
+          },
+          "B label": {
+            "max": 26
+          },
+          "B text": {
+            "max": 64
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 36,
+            "author": "handle"
+          }
+        }
+      }
+    ],
+    "end": {
+      "id": "end",
+      "html": "end.html",
+      "use": "Closing: ask the reader to pick a side",
+      "slots": {
+        "Headline": {
+          "max": 38
+        },
+        "Body": {
+          "max": 120
+        },
+        "Action text": {
+          "max": 30
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 36,
+          "author": "handle"
+        }
+      }
+    }
+  },
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-23T09:46:03.613Z"
+  }
+}

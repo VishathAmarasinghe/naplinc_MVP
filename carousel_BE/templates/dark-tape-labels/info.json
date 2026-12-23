@@ -1,0 +1,191 @@
+{
+  "id": "f2601c77-ba6b-4335-b3fc-cba240c9a7d3",
+  "status": "ready_to_publish",
+  "name": "Dark Tape Labels",
+  "family": "dark-tape-labels",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#17181C",
+      "ink": "#FFFFFF",
+      "accent": "#FF5B2E",
+      "accent2": "#F6D64A"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Anton",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Oswald",
+        "weight": 500
+      },
+      "body": {
+        "family": "Inter",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "Myth against fact: each slide states a common belief and then corrects it, with room for a source. Also a slide with three things to do instead. Works for busting misconceptions and unpopular truths.",
+    "style": "Bold, loud, poster-like. Tall condensed capitals in white on near-black, crooked strips of coloured tape as labels, warning stripes along the top edge and a dashed cut line between the two halves.",
+    "useCases": "Workplace myths, industry misconceptions, hot takes, health and money myths, HR and management education.",
+    "feel": "Provocative, urgent and sure of itself, like a street poster. For readers who enjoy being corrected."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold",
+      "playful"
+    ],
+    "useCaseTags": [
+      "workplace",
+      "management",
+      "education",
+      "hot-takes"
+    ],
+    "colorFamily": [
+      "black",
+      "orange",
+      "yellow"
+    ],
+    "colorMood": "near-black background, white type, hot orange and yellow",
+    "canRecolor": true
+  },
+  "filters": {
+    "contentShapes": [
+      "myth-vs-fact",
+      "list"
+    ],
+    "slides": {
+      "min": 4,
+      "max": 8
+    },
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The tone must be gentle or formal, or there is no belief to correct.",
+    "keep": "The crooked tape labels, the stripes on the top edge and the capitals.",
+    "watchOut": "Never invent the source line: leave it out when there is none. Needs a tall, narrow heading font: wide ones make the capitals run over."
+  },
+  "slides": {
+    "start": {
+      "id": "start",
+      "html": "start.html",
+      "use": "Cover: a provocative headline and a tape label",
+      "slots": {
+        "Kicker": {
+          "max": 32
+        },
+        "Headline": {
+          "max": 44
+        },
+        "Tape text": {
+          "max": 20
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 36,
+          "author": "handle"
+        },
+        "Swipe text": {
+          "max": 12
+        }
+      }
+    },
+    "middle": [
+      {
+        "id": "middle-myth",
+        "html": "middle-myth.html",
+        "use": "One myth and its correction; repeat it",
+        "slots": {
+          "Myth label": {
+            "max": 10
+          },
+          "Myth": {
+            "max": 54
+          },
+          "Fact label": {
+            "max": 10
+          },
+          "Fact": {
+            "max": 120
+          },
+          "Source": {
+            "max": 50
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 36,
+            "author": "handle"
+          }
+        }
+      },
+      {
+        "id": "middle-instead",
+        "html": "middle-instead.html",
+        "use": "Three things to do instead",
+        "slots": {
+          "Kicker": {
+            "max": 28
+          },
+          "Title": {
+            "max": 28
+          },
+          "Item 1 text": {
+            "max": 60
+          },
+          "Item 2 text": {
+            "max": 60
+          },
+          "Item 3 text": {
+            "max": 60
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 36,
+            "author": "handle"
+          }
+        }
+      }
+    ],
+    "end": {
+      "id": "end",
+      "html": "end.html",
+      "use": "Closing question and a share prompt",
+      "slots": {
+        "Headline": {
+          "max": 36
+        },
+        "Body": {
+          "max": 100
+        },
+        "Action text": {
+          "max": 28
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 36,
+          "author": "handle"
+        }
+      }
+    }
+  },
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-23T09:46:03.613Z"
+  }
+}

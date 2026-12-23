@@ -1,0 +1,8 @@
+{
+  "general": ["lightbulb for an idea", "rocket for growth", "handshake", "puzzle pieces fitting together", "upward arrow on a chart", "target with an arrow", "gears turning", "magnifying glass", "people high-fiving", "mountain summit with a flag"],
+  "security": ["padlock", "hooded hacker", "binary rain", "shield with a check mark", "skull and crossbones", "glowing green code", "fingerprint scan", "keyhole", "red warning triangle", "masked burglar"],
+  "productivity": ["clock with wings", "to-do list with ticks", "calendar pages flying", "hourglass", "person juggling tasks", "coffee cup on a desk", "stopwatch", "inbox zero badge", "running figure", "battery icon"],
+  "ai": ["glowing robot face", "brain made of circuits", "blue neural network glow", "robot hand touching a human hand", "floating holograms", "matrix code", "chatbot speech bubble", "sci-fi eye", "digital brain with sparks", "android in a suit"],
+  "data": ["generic bar chart going up", "pie chart", "dashboard full of widgets", "spreadsheet grid", "data streams of ones and zeros", "cloud with arrows", "database cylinder", "magnifying glass over a chart", "world map with dots", "funnel"],
+  "career": ["ladder to success", "suit and tie", "briefcase", "climbing stairs", "door labelled opportunity", "graduation cap", "chess king", "crossroads sign", "jumping over a gap", "trophy"]
+}

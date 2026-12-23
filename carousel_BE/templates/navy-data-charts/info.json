@@ -1,0 +1,256 @@
+{
+  "id": "8f15c7c5-30bc-4bb2-a811-a417b9a5bb03",
+  "status": "ready_to_publish",
+  "name": "Navy Data Charts",
+  "family": "navy-data-charts",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#0C2742",
+      "ink": "#FFFFFF",
+      "accent": "#FFB224",
+      "accent2": "#4C9FDF"
+    },
+    "fonts": {
+      "heading": {
+        "family": "IBM Plex Sans",
+        "weight": 700
+      },
+      "secondary": {
+        "family": "IBM Plex Sans",
+        "weight": 600
+      },
+      "body": {
+        "family": "IBM Plex Sans",
+        "weight": 400
+      },
+      "accent": {
+        "family": "IBM Plex Sans Condensed",
+        "weight": 600
+      }
+    }
+  },
+  "embed": {
+    "fits": "Presents numbers and results: one big percentage per slide, a ranked bar chart, a line chart of growth over time and a closing recommendation, always with room for a source.",
+    "style": "Data-led, corporate and clean. Flat bar and line charts, one very large figure, thin rules under a report header, condensed labels and precise sans-serif type on a dark solid background with one bright highlight colour.",
+    "useCases": "Annual and quarterly results, market research, survey findings, finance and sales reports, analytics insights.",
+    "feel": "Serious, factual and trustworthy, like a good analyst's briefing. For executives, clients and investors."
+  },
+  "metadata": {
+    "styleTags": [
+      "data-led",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "reports",
+      "market-research",
+      "finance",
+      "sales"
+    ],
+    "colorFamily": [
+      "navy",
+      "blue",
+      "amber"
+    ],
+    "colorMood": "dark navy, white type, amber for the one number that matters",
+    "canRecolor": true
+  },
+  "filters": {
+    "contentShapes": [
+      "data",
+      "case-study"
+    ],
+    "slides": {
+      "min": 4,
+      "max": 8
+    },
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There are no real numbers.",
+    "keep": "The report header, the source line and one highlighted value per chart.",
+    "watchOut": "Redraw every bar, line and share from the real values: the sample shapes mean nothing. Never invent numbers or a source."
+  },
+  "slides": {
+    "start": {
+      "id": "start",
+      "html": "start.html",
+      "use": "Cover: the question the numbers answer",
+      "slots": {
+        "Report name": {
+          "max": 36
+        },
+        "Period": {
+          "max": 24
+        },
+        "Headline": {
+          "max": 44
+        },
+        "Body": {
+          "max": 48
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Source": {
+          "max": 50
+        }
+      }
+    },
+    "middle": [
+      {
+        "id": "middle-number",
+        "html": "middle-number.html",
+        "use": "One big figure with its meaning",
+        "slots": {
+          "Report name": {
+            "max": 36
+          },
+          "Period": {
+            "max": 24
+          },
+          "Big number": {
+            "max": 5
+          },
+          "Title": {
+            "max": 42
+          },
+          "Body": {
+            "max": 100
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Source": {
+            "max": 50
+          }
+        }
+      },
+      {
+        "id": "middle-bars",
+        "html": "middle-bars.html",
+        "use": "Four values ranked as bars",
+        "slots": {
+          "Report name": {
+            "max": 36
+          },
+          "Period": {
+            "max": 24
+          },
+          "Title": {
+            "max": 40
+          },
+          "Row 1 label": {
+            "max": 24
+          },
+          "Row 1 value": {
+            "max": 6
+          },
+          "Row 2 label": {
+            "max": 24
+          },
+          "Row 2 value": {
+            "max": 6
+          },
+          "Row 3 label": {
+            "max": 24
+          },
+          "Row 3 value": {
+            "max": 6
+          },
+          "Row 4 label": {
+            "max": 24
+          },
+          "Row 4 value": {
+            "max": 6
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Source": {
+            "max": 50
+          }
+        }
+      },
+      {
+        "id": "middle-trend",
+        "html": "middle-trend.html",
+        "use": "One line over time with five points",
+        "slots": {
+          "Report name": {
+            "max": 36
+          },
+          "Period": {
+            "max": 24
+          },
+          "Title": {
+            "max": 46
+          },
+          "Point 1": {
+            "max": 6
+          },
+          "Point 2": {
+            "max": 6
+          },
+          "Point 3": {
+            "max": 6
+          },
+          "Point 4": {
+            "max": 6
+          },
+          "Point 5": {
+            "max": 6
+          },
+          "Body": {
+            "max": 90
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Source": {
+            "max": 50
+          }
+        }
+      }
+    ],
+    "end": {
+      "id": "end",
+      "html": "end.html",
+      "use": "What to do with these numbers",
+      "slots": {
+        "Report name": {
+          "max": 36
+        },
+        "Period": {
+          "max": 24
+        },
+        "Headline": {
+          "max": 42
+        },
+        "Body": {
+          "max": 100
+        },
+        "Action text": {
+          "max": 32
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Source": {
+          "max": 50
+        }
+      }
+    }
+  },
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-23T09:46:03.613Z"
+  }
+}

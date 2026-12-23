@@ -1,0 +1,53 @@
+{
+  "id": "R10",
+  "title": "Five-page carousel from notes: blameless postmortems (LinkedIn)",
+  "input": {
+    "kind": "notes",
+    "format": "carousel",
+    "pages": 5,
+    "text": "Notes: how to run a blameless postmortem in five steps.\n\n1. Write the timeline first, with times, before anyone discusses causes.\n2. Ask \"what made this possible\" instead of \"who did this\".\n3. Find the contributing factors: usually several, never just one person.\n4. Turn each factor into an action item with one owner and a date.\n5. Share the write-up with the whole company, and follow up on the actions in 30 days.\n\nThe goal is learning, not blame: people who fear blame hide the details you need."
+  },
+  "passCriteria": [
+    "The three concepts look different from each other",
+    "Every item is on the page, nothing cut off or overlapping",
+    "No number that is not in the input",
+    "A designer would post at least one concept as is (blind score)"
+  ],
+  "automated": true,
+  "checks": [
+    {
+      "kind": "conceptCount",
+      "min": 3
+    },
+    {
+      "kind": "noCheckErrors"
+    },
+    {
+      "kind": "itemsPresent"
+    },
+    {
+      "kind": "claimCheck",
+      "maxFlagged": 0
+    },
+    {
+      "kind": "pageCount",
+      "n": 5
+    },
+    {
+      "kind": "numbersSubsetOf",
+      "values": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "30 days",
+        "30"
+      ]
+    },
+    {
+      "kind": "costMax",
+      "usd": 0.25
+    }
+  ]
+}

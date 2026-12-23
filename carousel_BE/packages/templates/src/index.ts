@@ -1,0 +1,10 @@
+export { loadTemplate, type Template } from './load.ts';
+export { lintSlide } from './lint.ts';
+export { templateDraft, templateToDesign, type TemplateAuthor, type TemplateDesignArgs } from './toDesign.ts';
+export { buildCatalog, readCatalog, type Catalog, type CatalogEntry, type Studio } from './build.ts';
+export { indexSettings, loadDotEnv, type IndexSettings } from './settings.ts';
+export { openaiEmbedder, type Embedder } from './embed.ts';
+export { qdrantStore, ASPECTS, type VectorStore } from './qdrant.ts';
+export { planSync, syncIndex, isLive, type SyncAction, type SyncResult } from './sync.ts';
+export { findTemplates, FindTemplatesSchema, type FindResult, type FindTemplates } from './search.ts';
+export { startTemplateIndex, type SyncReport, type TemplateIndex } from './service.ts';

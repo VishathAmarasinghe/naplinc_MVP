@@ -1,0 +1,53 @@
+{
+  "id": "T6",
+  "title": "Published post T6: a technical explainer with code (LinkedIn)",
+  "input": {
+    "kind": "notes",
+    "format": "single",
+    "text": "Every .NET microservices project hits the same 5 problems. Most teams pull in 5 different libraries to solve them (MassTransit, Polly, Refit + HttpClient, a Vault client, a Redis SDK). Dapr gives you one runtime, one client, one consistent API: 5 SDKs become 1 runtime (DaprClient + components).\n\n1. Service-to-service calls: reference services by app ID instead of URLs.\n   await daprClient.InvokeMethodAsync(\"hotels-api\", \"rooms/available\");\n   Dapr handles service discovery, retries and tracing. No hardcoded URLs.\n2. Async events: publish events with one line.\n   await daprClient.PublishEventAsync(\"pubsub\", \"booking-created\", evt);\n   Subscribers use the [Topic] attribute. No more BackgroundService boilerplate.\n3. State and caching: key/value storage with pluggable backends (TTL, ETags; Redis, PostgreSQL or Cosmos DB).\n   await daprClient.SaveStateAsync(\"statestore\", key, value);\n   Same API, different backends.\n4. Secrets management: no more credentials in appsettings.\n   var secrets = await daprClient.GetSecretAsync(\"secretstore\", \"payment-gateway\");\n   Works with Azure Key Vault, AWS Secrets Manager or HashiCorp Vault. Application code stays identical across environments.\n5. Distributed locks: mutual exclusion across service instances.\n   var lockResponse = await daprClient.Lock(\"statestore\", \"room-101\", \"owner\", 30);\n   Safely reserve a room when multiple instances race for it. Protect shared resources without custom lock plumbing.\n\nThe killer feature: names like pubsub, statestore and secretstore map to YAML components. Switch RabbitMQ to Kafka by editing one file. Application code never changes."
+  },
+  "passCriteria": [
+    "The three concepts look different from each other",
+    "Every item is on the page, nothing cut off or overlapping",
+    "No number that is not in the input",
+    "Creative: its own idea, not a copy of the published post it came from (owner looks)"
+  ],
+  "automated": true,
+  "checks": [
+    {
+      "kind": "conceptCount",
+      "min": 3
+    },
+    {
+      "kind": "noCheckErrors"
+    },
+    {
+      "kind": "itemsPresent"
+    },
+    {
+      "kind": "claimCheck",
+      "maxFlagged": 0
+    },
+    {
+      "kind": "numbersSubsetOf",
+      "values": [
+        "5",
+        "1",
+        "2",
+        "3",
+        "4",
+        "101",
+        "30"
+      ]
+    },
+    {
+      "kind": "costMax",
+      "usd": 0.25
+    },
+    {
+      "kind": "timeMax",
+      "ms": 200000,
+      "of": "allConcepts"
+    }
+  ]
+}

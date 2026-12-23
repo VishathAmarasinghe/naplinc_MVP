@@ -1,0 +1,3297 @@
+{
+  "note": "Built from each info.json. Do not edit by hand: change info.json instead.",
+  "templates": [
+    {
+      "id": "2788fe98-4d58-43a7-98bf-71fa9da14ae3",
+      "slug": "beige-line-art",
+      "name": "Beige Line Art",
+      "status": "ready_to_publish",
+      "check": {
+        "ok": true,
+        "hash": "4e599d84e3285a53",
+        "problems": []
+      },
+      "family": "beige-line-art",
+      "version": 1,
+      "rights": "own",
+      "theme": {
+        "colors": {
+          "bg": "#F4EEE1",
+          "ink": "#1C1A17",
+          "accent": "#E08A5B"
+        },
+        "fonts": {
+          "heading": {
+            "family": "DM Serif Display",
+            "weight": 400
+          },
+          "body": {
+            "family": "DM Sans",
+            "weight": 400
+          },
+          "secondary": {
+            "family": "DM Sans",
+            "weight": 600
+          },
+          "accent": {
+            "family": "Caveat",
+            "weight": 700
+          }
+        }
+      },
+      "embed": {
+        "fits": "Shares a short set of tips or habits, one per slide, each with a big number, a short title and one or two sentences of advice. Can add a checklist of small actions and one memorable line. Ends by asking the reader to choose and reply.",
+        "style": "Minimal, illustrative, hand-drawn, editorial. Large left-aligned serif titles, simple line drawings of objects, numbers inside a loose pencil ring and short handwritten notes. A wide faded thread runs from slide to slide across the edges. Plenty of empty space, one accent colour.",
+        "useCases": "Career tips and career goals, leadership and coaching advice, personal development, onboarding new employees, study and work habits.",
+        "feel": "Warm, calm and encouraging, like a mentor writing notes for you. Suits professionals and early-career readers who want small steps they can take now."
+      },
+      "metadata": {
+        "styleTags": [
+          "minimal",
+          "illustrative",
+          "hand-drawn",
+          "editorial"
+        ],
+        "useCaseTags": [
+          "career",
+          "leadership",
+          "coaching",
+          "personal-development",
+          "onboarding"
+        ],
+        "colorFamily": [
+          "beige",
+          "black",
+          "terracotta"
+        ],
+        "colorMood": "warm, light background, dark ink, one soft accent",
+        "canRecolor": true
+      },
+      "filters": {
+        "contentShapes": [
+          "steps",
+          "list",
+          "single-idea"
+        ],
+        "slides": {
+          "min": 4,
+          "max": 8
+        },
+        "needsPhoto": false,
+        "needsIllustration": true
+      },
+      "agentNotes": {
+        "avoidWhen": "The content depends on charts, a side-by-side comparison or long explanations.",
+        "keep": "The thread across the slide edges, the pencil ring around the number, the serif titles and the handwritten notes.",
+        "watchOut": "Repeated tip slides need a new drawing each. Draw simple objects in the same 6px line, never people."
+      },
+      "preview": "beige-line-art/previews/all.png",
+      "slides": [
+        {
+          "id": "start",
+          "html": "beige-line-art/start.html",
+          "use": "Cover: a promise in one line, with a drawing",
+          "slots": {
+            "Kicker": {
+              "max": 32
+            },
+            "Headline": {
+              "max": 52
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            },
+            "Swipe text": {
+              "max": 12
+            }
+          },
+          "kind": "start",
+          "preview": "beige-line-art/previews/start.png"
+        },
+        {
+          "id": "middle-step",
+          "html": "beige-line-art/middle-step.html",
+          "use": "One numbered tip with a drawing; repeat it for each tip",
+          "slots": {
+            "Number": {
+              "max": 2
+            },
+            "Kicker": {
+              "max": 24
+            },
+            "Title": {
+              "max": 40
+            },
+            "Body": {
+              "max": 130
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "beige-line-art/previews/middle-step.png"
+        },
+        {
+          "id": "middle-list",
+          "html": "beige-line-art/middle-list.html",
+          "use": "A checklist of 3 to 5 short actions",
+          "slots": {
+            "Kicker": {
+              "max": 32
+            },
+            "Title": {
+              "max": 48
+            },
+            "Item 1 text": {
+              "max": 60
+            },
+            "Item 2 text": {
+              "max": 60
+            },
+            "Item 3 text": {
+              "max": 60
+            },
+            "Item 4 text": {
+              "max": 60
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "beige-line-art/previews/middle-list.png"
+        },
+        {
+          "id": "middle-quote",
+          "html": "beige-line-art/middle-quote.html",
+          "use": "One line worth remembering, as a pause between tips",
+          "slots": {
+            "Quote": {
+              "max": 90
+            },
+            "Kicker": {
+              "max": 32
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "beige-line-art/previews/middle-quote.png"
+        },
+        {
+          "id": "end",
+          "html": "beige-line-art/end.html",
+          "use": "Closing: a question and one action",
+          "slots": {
+            "Kicker": {
+              "max": 32
+            },
+            "Headline": {
+              "max": 42
+            },
+            "Body": {
+              "max": 110
+            },
+            "Action text": {
+              "max": 32
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "end",
+          "preview": "beige-line-art/previews/end.png"
+        }
+      ]
+    },
+    {
+      "id": "8c3820db-2729-48aa-b665-816855358c8f",
+      "slug": "black-mono-terminal",
+      "name": "Black Mono Terminal",
+      "status": "ready_to_publish",
+      "check": {
+        "ok": true,
+        "hash": "692117f462908f82",
+        "problems": []
+      },
+      "family": "black-mono-terminal",
+      "version": 1,
+      "rights": "own",
+      "theme": {
+        "colors": {
+          "bg": "#0A0A0B",
+          "ink": "#F4F4F2",
+          "accent": "#F4F4F2"
+        },
+        "fonts": {
+          "heading": {
+            "family": "JetBrains Mono",
+            "weight": 700
+          },
+          "body": {
+            "family": "JetBrains Mono",
+            "weight": 400
+          },
+          "secondary": {
+            "family": "JetBrains Mono",
+            "weight": 500
+          }
+        }
+      },
+      "embed": {
+        "fits": "A numbered list of lessons or tips counted as 01 of 07, each with a title and an output box, plus a slide that shows a process as typed commands and their answers.",
+        "style": "Black and white, minimal and technical, like a computer terminal. Monospace type only, square outlined boxes, a block cursor, prompt signs and a row of small progress squares on black, with no colour at all.",
+        "useCases": "Programming and developer tips, freelancing lessons, AI and automation workflows, security, technical how-tos, startup notes.",
+        "feel": "Dry, clever and matter-of-fact, with a wink. For developers, technical founders and people who love plain text."
+      },
+      "metadata": {
+        "styleTags": [
+          "minimal",
+          "retro"
+        ],
+        "useCaseTags": [
+          "programming",
+          "technology",
+          "freelancing",
+          "automation"
+        ],
+        "colorFamily": [
+          "black",
+          "white"
+        ],
+        "colorMood": "pure black and off-white, no colour",
+        "canRecolor": true
+      },
+      "filters": {
+        "contentShapes": [
+          "list",
+          "steps"
+        ],
+        "slides": {
+          "min": 4,
+          "max": 8
+        },
+        "needsPhoto": false,
+        "needsIllustration": false
+      },
+      "agentNotes": {
+        "avoidWhen": "The audience is not technical and would find it cold.",
+        "keep": "Monospace type, square outlines, prompt signs and the progress squares.",
+        "watchOut": "Lines in the terminal stay short: at most 30 characters. The progress squares are drawn: fill as many as the slide's number."
+      },
+      "preview": "black-mono-terminal/previews/all.png",
+      "slides": [
+        {
+          "id": "start",
+          "html": "black-mono-terminal/start.html",
+          "use": "Cover: a command and the headline",
+          "slots": {
+            "Path": {
+              "max": 28
+            },
+            "Handle": {
+              "max": 28,
+              "author": "handle"
+            },
+            "Command": {
+              "max": 32
+            },
+            "Headline": {
+              "max": 50
+            },
+            "Swipe text": {
+              "max": 10
+            }
+          },
+          "kind": "start",
+          "preview": "black-mono-terminal/previews/start.png"
+        },
+        {
+          "id": "middle-lesson",
+          "html": "black-mono-terminal/middle-lesson.html",
+          "use": "One numbered lesson with an output box; repeat it",
+          "slots": {
+            "Path": {
+              "max": 28
+            },
+            "Handle": {
+              "max": 28,
+              "author": "handle"
+            },
+            "Number": {
+              "max": 2
+            },
+            "Of total": {
+              "max": 5
+            },
+            "Title": {
+              "max": 36
+            },
+            "Body": {
+              "max": 120
+            },
+            "Swipe text": {
+              "max": 10
+            }
+          },
+          "kind": "middle",
+          "preview": "black-mono-terminal/previews/middle-lesson.png"
+        },
+        {
+          "id": "middle-terminal",
+          "html": "black-mono-terminal/middle-terminal.html",
+          "use": "Five lines in a terminal window",
+          "slots": {
+            "Path": {
+              "max": 28
+            },
+            "Handle": {
+              "max": 28,
+              "author": "handle"
+            },
+            "Title": {
+              "max": 30
+            },
+            "Mark 1": {
+              "max": 1
+            },
+            "Line 1": {
+              "max": 30
+            },
+            "Mark 2": {
+              "max": 1
+            },
+            "Line 2": {
+              "max": 30
+            },
+            "Mark 3": {
+              "max": 1
+            },
+            "Line 3": {
+              "max": 30
+            },
+            "Mark 4": {
+              "max": 1
+            },
+            "Line 4": {
+              "max": 30
+            },
+            "Mark 5": {
+              "max": 1
+            },
+            "Line 5": {
+              "max": 30
+            },
+            "Swipe text": {
+              "max": 10
+            }
+          },
+          "kind": "middle",
+          "preview": "black-mono-terminal/previews/middle-terminal.png"
+        },
+        {
+          "id": "end",
+          "html": "black-mono-terminal/end.html",
+          "use": "Closing: ask what is missing",
+          "slots": {
+            "Path": {
+              "max": 28
+            },
+            "Handle": {
+              "max": 28,
+              "author": "handle"
+            },
+            "Command": {
+              "max": 32
+            },
+            "Headline": {
+              "max": 30
+            },
+            "Body": {
+              "max": 90
+            },
+            "Action text": {
+              "max": 28
+            },
+            "Swipe text": {
+              "max": 10
+            }
+          },
+          "kind": "end",
+          "preview": "black-mono-terminal/previews/end.png"
+        }
+      ]
+    },
+    {
+      "id": "1704c9ac-52a5-495d-8a57-70b75f7653b1",
+      "slug": "bold-giant-number",
+      "name": "Bold Giant Number",
+      "status": "ready_to_publish",
+      "check": {
+        "ok": true,
+        "hash": "746ad3e13ebb8ce1",
+        "problems": []
+      },
+      "family": "bold-giant-number",
+      "version": 1,
+      "rights": "own",
+      "theme": {
+        "colors": {
+          "bg": "#FFFFFF",
+          "ink": "#16161A",
+          "accent": "#FF5A4F"
+        },
+        "fonts": {
+          "heading": {
+            "family": "Archivo Black",
+            "weight": 400
+          },
+          "body": {
+            "family": "Archivo",
+            "weight": 400
+          },
+          "secondary": {
+            "family": "Archivo",
+            "weight": 700
+          }
+        }
+      },
+      "embed": {
+        "fits": "A numbered countdown of mistakes, reasons or rules, where the number itself is the hook. One point per slide with a short title and two sentences, plus a slide that lists four quick rules. Ends with a direct question.",
+        "style": "Bold, loud and graphic. Gigantic heavy black numerals, flat blocks of one strong colour, thick rules and tight sans-serif headlines on white. No pictures, no decoration, hard edges.",
+        "useCases": "Pricing and sales advice, freelancing tips, marketing mistakes, business rules, listicles for founders and creators.",
+        "feel": "Direct, confident and a little provocative, like a friend who tells you the truth. For busy readers who scroll fast."
+      },
+      "metadata": {
+        "styleTags": [
+          "bold",
+          "minimal"
+        ],
+        "useCaseTags": [
+          "sales",
+          "freelancing",
+          "marketing",
+          "founders"
+        ],
+        "colorFamily": [
+          "white",
+          "red",
+          "black"
+        ],
+        "colorMood": "white background, one hot accent, black type",
+        "canRecolor": true
+      },
+      "filters": {
+        "contentShapes": [
+          "list",
+          "steps"
+        ],
+        "slides": {
+          "min": 4,
+          "max": 8
+        },
+        "needsPhoto": false,
+        "needsIllustration": false
+      },
+      "agentNotes": {
+        "avoidWhen": "The content is calm, personal or a long story, or there is no clear count.",
+        "keep": "The giant numeral, the flat accent block and the thick rules.",
+        "watchOut": "The cover numeral holds one digit. Two-digit numbers fit only on the point slides."
+      },
+      "preview": "bold-giant-number/previews/all.png",
+      "slides": [
+        {
+          "id": "start",
+          "html": "bold-giant-number/start.html",
+          "use": "Cover: the count as a giant number, with the headline",
+          "slots": {
+            "Number": {
+              "max": 1
+            },
+            "Kicker": {
+              "max": 24
+            },
+            "Headline": {
+              "max": 46
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            },
+            "Swipe text": {
+              "max": 12
+            }
+          },
+          "kind": "start",
+          "preview": "bold-giant-number/previews/start.png"
+        },
+        {
+          "id": "middle-point",
+          "html": "bold-giant-number/middle-point.html",
+          "use": "One numbered point with a title and two sentences; repeat it",
+          "slots": {
+            "Number": {
+              "max": 2
+            },
+            "Title": {
+              "max": 34
+            },
+            "Body": {
+              "max": 150
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "bold-giant-number/previews/middle-point.png"
+        },
+        {
+          "id": "middle-rules",
+          "html": "bold-giant-number/middle-rules.html",
+          "use": "Four short rules in a row",
+          "slots": {
+            "Title": {
+              "max": 34
+            },
+            "Item 1 number": {
+              "max": 1
+            },
+            "Item 1 text": {
+              "max": 56
+            },
+            "Item 2 number": {
+              "max": 1
+            },
+            "Item 2 text": {
+              "max": 56
+            },
+            "Item 3 number": {
+              "max": 1
+            },
+            "Item 3 text": {
+              "max": 56
+            },
+            "Item 4 number": {
+              "max": 1
+            },
+            "Item 4 text": {
+              "max": 56
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "bold-giant-number/previews/middle-rules.png"
+        },
+        {
+          "id": "end",
+          "html": "bold-giant-number/end.html",
+          "use": "Closing question on a full colour page",
+          "slots": {
+            "Kicker": {
+              "max": 24
+            },
+            "Headline": {
+              "max": 38
+            },
+            "Body": {
+              "max": 110
+            },
+            "Action text": {
+              "max": 30
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "end",
+          "preview": "bold-giant-number/previews/end.png"
+        }
+      ]
+    },
+    {
+      "id": "f1edc2dc-b69e-47ae-9d04-9143f93fb748",
+      "slug": "burgundy-serif-story",
+      "name": "Burgundy Serif Story",
+      "status": "ready_to_publish",
+      "check": {
+        "ok": true,
+        "hash": "44d9b7ce714c76e9",
+        "problems": []
+      },
+      "family": "burgundy-serif-story",
+      "version": 1,
+      "rights": "own",
+      "theme": {
+        "colors": {
+          "bg": "#561521",
+          "ink": "#F8EBDC",
+          "accent": "#E0B04A"
+        },
+        "fonts": {
+          "heading": {
+            "family": "Playfair Display",
+            "weight": 600
+          },
+          "body": {
+            "family": "Lora",
+            "weight": 400
+          },
+          "secondary": {
+            "family": "Playfair Display",
+            "weight": 600
+          }
+        }
+      },
+      "embed": {
+        "fits": "Tells one personal story in chapters: a scene, what went wrong, the turning point as a quotation and the lesson. Two short paragraphs per slide, few titles, no lists.",
+        "style": "Classic, editorial and elegant. Everything centred like an old book page, with a thin double frame, a small diamond ornament, large high-contrast serif titles and long serif text on a deep, rich background.",
+        "useCases": "Founder and career stories, lessons from failure, company history, tributes and memoirs, long-form personal posts.",
+        "feel": "Honest, intimate and thoughtful, a little dramatic. For readers who take their time."
+      },
+      "metadata": {
+        "styleTags": [
+          "editorial",
+          "minimal"
+        ],
+        "useCaseTags": [
+          "storytelling",
+          "founders",
+          "career",
+          "lessons-learned"
+        ],
+        "colorFamily": [
+          "burgundy",
+          "gold",
+          "cream"
+        ],
+        "colorMood": "deep burgundy, cream type, thin gold lines",
+        "canRecolor": true
+      },
+      "filters": {
+        "contentShapes": [
+          "story",
+          "single-idea"
+        ],
+        "slides": {
+          "min": 4,
+          "max": 8
+        },
+        "needsPhoto": false,
+        "needsIllustration": false
+      },
+      "agentNotes": {
+        "avoidWhen": "The content is a list, a how-to or numbers.",
+        "keep": "The double frame, the centred titles and the diamond ornament.",
+        "watchOut": "Write in full sentences. Do not turn paragraphs into bullet points."
+      },
+      "preview": "burgundy-serif-story/previews/all.png",
+      "slides": [
+        {
+          "id": "start",
+          "html": "burgundy-serif-story/start.html",
+          "use": "Cover: the title of the story",
+          "slots": {
+            "Kicker": {
+              "max": 32
+            },
+            "Headline": {
+              "max": 42
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "start",
+          "preview": "burgundy-serif-story/previews/start.png"
+        },
+        {
+          "id": "middle-chapter",
+          "html": "burgundy-serif-story/middle-chapter.html",
+          "use": "One scene in two short paragraphs; repeat it",
+          "slots": {
+            "Chapter": {
+              "max": 22
+            },
+            "Title": {
+              "max": 36
+            },
+            "Body": {
+              "max": 120
+            },
+            "Body 2": {
+              "max": 84
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "burgundy-serif-story/previews/middle-chapter.png"
+        },
+        {
+          "id": "middle-quote",
+          "html": "burgundy-serif-story/middle-quote.html",
+          "use": "The turning point as a quotation",
+          "slots": {
+            "Quote": {
+              "max": 72
+            },
+            "Kicker": {
+              "max": 32
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "burgundy-serif-story/previews/middle-quote.png"
+        },
+        {
+          "id": "end",
+          "html": "burgundy-serif-story/end.html",
+          "use": "The question the story leaves",
+          "slots": {
+            "Chapter": {
+              "max": 22
+            },
+            "Headline": {
+              "max": 38
+            },
+            "Body": {
+              "max": 70
+            },
+            "Action text": {
+              "max": 28
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "end",
+          "preview": "burgundy-serif-story/previews/end.png"
+        }
+      ]
+    },
+    {
+      "id": "d6cd04c3-2ad0-49c3-a79b-de29e7a76ae3",
+      "slug": "dark-neon-glow",
+      "name": "Dark Neon Glow",
+      "status": "ready_to_publish",
+      "check": {
+        "ok": true,
+        "hash": "677a04c90252cffb",
+        "problems": []
+      },
+      "family": "dark-neon-glow",
+      "version": 1,
+      "rights": "own",
+      "theme": {
+        "colors": {
+          "bg": "#0A0913",
+          "ink": "#FFFFFF",
+          "accent": "#7A4DFF",
+          "accent2": "#18CFC0"
+        },
+        "fonts": {
+          "heading": {
+            "family": "Outfit",
+            "weight": 600
+          },
+          "body": {
+            "family": "Outfit",
+            "weight": 400
+          },
+          "secondary": {
+            "family": "Outfit",
+            "weight": 500
+          }
+        }
+      },
+      "embed": {
+        "fits": "Shares prompts, features or ideas to copy: a title, a card with the exact words to use and a short tip, plus a slide with three cards for before, during and after.",
+        "style": "Modern gradient look. Soft glowing light in two neon colours on near-black, rounded cards with thin borders, a shining sphere with a ring, pill labels and smooth geometric sans-serif type.",
+        "useCases": "Artificial intelligence tips and prompts, software and app launches, innovation and future trends, digital products.",
+        "feel": "Futuristic, sleek and curious. For technology enthusiasts, product teams and early adopters."
+      },
+      "metadata": {
+        "styleTags": [
+          "minimal",
+          "bold"
+        ],
+        "useCaseTags": [
+          "artificial-intelligence",
+          "software",
+          "innovation",
+          "product-launch"
+        ],
+        "colorFamily": [
+          "black",
+          "purple",
+          "teal"
+        ],
+        "colorMood": "near-black with violet and teal light",
+        "canRecolor": true
+      },
+      "filters": {
+        "contentShapes": [
+          "list",
+          "single-idea",
+          "steps"
+        ],
+        "slides": {
+          "min": 4,
+          "max": 8
+        },
+        "needsPhoto": false,
+        "needsIllustration": false
+      },
+      "agentNotes": {
+        "avoidWhen": "The subject is traditional, handmade or historical.",
+        "keep": "The glow behind the words, the rounded cards and the sphere on the cover.",
+        "watchOut": "The glow is decoration: keep long text on a card. With a very bright accent, make the glow weaker behind words."
+      },
+      "preview": "dark-neon-glow/previews/all.png",
+      "slides": [
+        {
+          "id": "start",
+          "html": "dark-neon-glow/start.html",
+          "use": "Cover: headline with a glowing sphere",
+          "slots": {
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Topic": {
+              "max": 18
+            },
+            "Headline": {
+              "max": 40
+            },
+            "Swipe text": {
+              "max": 24
+            }
+          },
+          "kind": "start",
+          "preview": "dark-neon-glow/previews/start.png"
+        },
+        {
+          "id": "middle-prompt",
+          "html": "dark-neon-glow/middle-prompt.html",
+          "use": "One thing to copy, in a card; repeat it",
+          "slots": {
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Topic": {
+              "max": 18
+            },
+            "Title": {
+              "max": 40
+            },
+            "Card label": {
+              "max": 18
+            },
+            "Card text": {
+              "max": 110
+            },
+            "Body": {
+              "max": 44
+            },
+            "Swipe text": {
+              "max": 24
+            }
+          },
+          "kind": "middle",
+          "preview": "dark-neon-glow/previews/middle-prompt.png"
+        },
+        {
+          "id": "middle-cards",
+          "html": "dark-neon-glow/middle-cards.html",
+          "use": "Three short cards in order",
+          "slots": {
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Topic": {
+              "max": 18
+            },
+            "Title": {
+              "max": 34
+            },
+            "Card 1 label": {
+              "max": 18
+            },
+            "Card 1 text": {
+              "max": 38
+            },
+            "Card 2 label": {
+              "max": 18
+            },
+            "Card 2 text": {
+              "max": 38
+            },
+            "Card 3 label": {
+              "max": 18
+            },
+            "Card 3 text": {
+              "max": 38
+            },
+            "Swipe text": {
+              "max": 24
+            }
+          },
+          "kind": "middle",
+          "preview": "dark-neon-glow/previews/middle-cards.png"
+        },
+        {
+          "id": "end",
+          "html": "dark-neon-glow/end.html",
+          "use": "Closing question",
+          "slots": {
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Topic": {
+              "max": 18
+            },
+            "Headline": {
+              "max": 40
+            },
+            "Body": {
+              "max": 56
+            },
+            "Action text": {
+              "max": 28
+            },
+            "Swipe text": {
+              "max": 24
+            }
+          },
+          "kind": "end",
+          "preview": "dark-neon-glow/previews/end.png"
+        }
+      ]
+    },
+    {
+      "id": "f2601c77-ba6b-4335-b3fc-cba240c9a7d3",
+      "slug": "dark-tape-labels",
+      "name": "Dark Tape Labels",
+      "status": "ready_to_publish",
+      "check": {
+        "ok": true,
+        "hash": "53fbdd8b26097c85",
+        "problems": []
+      },
+      "family": "dark-tape-labels",
+      "version": 1,
+      "rights": "own",
+      "theme": {
+        "colors": {
+          "bg": "#17181C",
+          "ink": "#FFFFFF",
+          "accent": "#FF5B2E",
+          "accent2": "#F6D64A"
+        },
+        "fonts": {
+          "heading": {
+            "family": "Anton",
+            "weight": 400
+          },
+          "body": {
+            "family": "Inter",
+            "weight": 400
+          },
+          "secondary": {
+            "family": "Oswald",
+            "weight": 500
+          }
+        }
+      },
+      "embed": {
+        "fits": "Myth against fact: each slide states a common belief and then corrects it, with room for a source. Also a slide with three things to do instead. Works for busting misconceptions and unpopular truths.",
+        "style": "Bold, loud, poster-like. Tall condensed capitals in white on near-black, crooked strips of coloured tape as labels, warning stripes along the top edge and a dashed cut line between the two halves.",
+        "useCases": "Workplace myths, industry misconceptions, hot takes, health and money myths, HR and management education.",
+        "feel": "Provocative, urgent and sure of itself, like a street poster. For readers who enjoy being corrected."
+      },
+      "metadata": {
+        "styleTags": [
+          "bold",
+          "playful"
+        ],
+        "useCaseTags": [
+          "workplace",
+          "management",
+          "education",
+          "hot-takes"
+        ],
+        "colorFamily": [
+          "black",
+          "orange",
+          "yellow"
+        ],
+        "colorMood": "near-black background, white type, hot orange and yellow",
+        "canRecolor": true
+      },
+      "filters": {
+        "contentShapes": [
+          "myth-vs-fact",
+          "list"
+        ],
+        "slides": {
+          "min": 4,
+          "max": 8
+        },
+        "needsPhoto": false,
+        "needsIllustration": false
+      },
+      "agentNotes": {
+        "avoidWhen": "The tone must be gentle or formal, or there is no belief to correct.",
+        "keep": "The crooked tape labels, the stripes on the top edge and the capitals.",
+        "watchOut": "Never invent the source line: leave it out when there is none. Needs a tall, narrow heading font: wide ones make the capitals run over."
+      },
+      "preview": "dark-tape-labels/previews/all.png",
+      "slides": [
+        {
+          "id": "start",
+          "html": "dark-tape-labels/start.html",
+          "use": "Cover: a provocative headline and a tape label",
+          "slots": {
+            "Kicker": {
+              "max": 32
+            },
+            "Headline": {
+              "max": 44
+            },
+            "Tape text": {
+              "max": 20
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            },
+            "Swipe text": {
+              "max": 12
+            }
+          },
+          "kind": "start",
+          "preview": "dark-tape-labels/previews/start.png"
+        },
+        {
+          "id": "middle-myth",
+          "html": "dark-tape-labels/middle-myth.html",
+          "use": "One myth and its correction; repeat it",
+          "slots": {
+            "Myth label": {
+              "max": 10
+            },
+            "Myth": {
+              "max": 54
+            },
+            "Fact label": {
+              "max": 10
+            },
+            "Fact": {
+              "max": 120
+            },
+            "Source": {
+              "max": 50
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "dark-tape-labels/previews/middle-myth.png"
+        },
+        {
+          "id": "middle-instead",
+          "html": "dark-tape-labels/middle-instead.html",
+          "use": "Three things to do instead",
+          "slots": {
+            "Kicker": {
+              "max": 28
+            },
+            "Title": {
+              "max": 28
+            },
+            "Item 1 text": {
+              "max": 60
+            },
+            "Item 2 text": {
+              "max": 60
+            },
+            "Item 3 text": {
+              "max": 60
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "dark-tape-labels/previews/middle-instead.png"
+        },
+        {
+          "id": "end",
+          "html": "dark-tape-labels/end.html",
+          "use": "Closing question and a share prompt",
+          "slots": {
+            "Headline": {
+              "max": 36
+            },
+            "Body": {
+              "max": 100
+            },
+            "Action text": {
+              "max": 28
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "end",
+          "preview": "dark-tape-labels/previews/end.png"
+        }
+      ]
+    },
+    {
+      "id": "d23504b9-b052-478c-90d9-7b4f4d81e065",
+      "slug": "grid-paper-tall-caps",
+      "name": "Grid Paper Tall Caps",
+      "status": "ready_to_publish",
+      "check": {
+        "ok": true,
+        "hash": "605b5cd36cc90a9a",
+        "problems": []
+      },
+      "family": "grid-paper-tall-caps",
+      "version": 1,
+      "rights": "own",
+      "theme": {
+        "colors": {
+          "bg": "#FFFFFF",
+          "ink": "#0F4C48",
+          "accent": "#25A79A"
+        },
+        "fonts": {
+          "heading": {
+            "family": "Oswald",
+            "weight": 600
+          },
+          "body": {
+            "family": "Karla",
+            "weight": 500
+          },
+          "secondary": {
+            "family": "Oswald",
+            "weight": 500
+          }
+        }
+      },
+      "embed": {
+        "fits": "A practical how-to with steps and a printable checklist of five things. Each step has a short title, a boxed explanation and a note on how long it takes.",
+        "style": "Clean, minimal and orderly. Fine squared paper over the whole page, corner marks like a technical drawing, everything centred, tall narrow capitals, outlined boxes and pill labels in a single colour.",
+        "useCases": "Planning and productivity guides, study methods, templates and worksheets, workshops, operations and quality checklists.",
+        "feel": "Neat, precise and practical, like a page from an engineer's notebook. For organised people and those who want to be."
+      },
+      "metadata": {
+        "styleTags": [
+          "minimal",
+          "illustrative"
+        ],
+        "useCaseTags": [
+          "productivity",
+          "planning",
+          "study",
+          "operations"
+        ],
+        "colorFamily": [
+          "white",
+          "teal"
+        ],
+        "colorMood": "white squared paper, one deep teal",
+        "canRecolor": true
+      },
+      "filters": {
+        "contentShapes": [
+          "steps",
+          "list"
+        ],
+        "slides": {
+          "min": 4,
+          "max": 8
+        },
+        "needsPhoto": false,
+        "needsIllustration": false
+      },
+      "agentNotes": {
+        "avoidWhen": "The content is emotional or a story.",
+        "keep": "The squared paper, the corner marks and the centred capitals.",
+        "watchOut": "Keep the squares pale: they are paper, not a pattern."
+      },
+      "preview": "grid-paper-tall-caps/previews/all.png",
+      "slides": [
+        {
+          "id": "start",
+          "html": "grid-paper-tall-caps/start.html",
+          "use": "Cover: the promise, with drawing tools",
+          "slots": {
+            "Kicker": {
+              "max": 22
+            },
+            "Headline": {
+              "max": 30
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "start",
+          "preview": "grid-paper-tall-caps/previews/start.png"
+        },
+        {
+          "id": "middle-step",
+          "html": "grid-paper-tall-caps/middle-step.html",
+          "use": "One step in a box, with the time it takes; repeat it",
+          "slots": {
+            "Kicker": {
+              "max": 18
+            },
+            "Title": {
+              "max": 30
+            },
+            "Body": {
+              "max": 116
+            },
+            "Note": {
+              "max": 40
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "grid-paper-tall-caps/previews/middle-step.png"
+        },
+        {
+          "id": "middle-checklist",
+          "html": "grid-paper-tall-caps/middle-checklist.html",
+          "use": "Five things to tick off",
+          "slots": {
+            "Title": {
+              "max": 22
+            },
+            "Item 1 text": {
+              "max": 42
+            },
+            "Item 2 text": {
+              "max": 42
+            },
+            "Item 3 text": {
+              "max": 42
+            },
+            "Item 4 text": {
+              "max": 42
+            },
+            "Item 5 text": {
+              "max": 42
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "grid-paper-tall-caps/previews/middle-checklist.png"
+        },
+        {
+          "id": "end",
+          "html": "grid-paper-tall-caps/end.html",
+          "use": "Closing: save prompt",
+          "slots": {
+            "Headline": {
+              "max": 30
+            },
+            "Body": {
+              "max": 70
+            },
+            "Action text": {
+              "max": 26
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "end",
+          "preview": "grid-paper-tall-caps/previews/end.png"
+        }
+      ]
+    },
+    {
+      "id": "0bf16edf-18bf-468c-abb2-48abe3e61d3f",
+      "slug": "lilac-soft-arcs",
+      "name": "Lilac Soft Arcs",
+      "status": "ready_to_publish",
+      "check": {
+        "ok": true,
+        "hash": "906c0545f89fa88c",
+        "problems": []
+      },
+      "family": "lilac-soft-arcs",
+      "version": 1,
+      "rights": "own",
+      "theme": {
+        "colors": {
+          "bg": "#EAE2F8",
+          "ink": "#33265A",
+          "accent": "#AF93E6"
+        },
+        "fonts": {
+          "heading": {
+            "family": "Lora",
+            "weight": 500
+          },
+          "body": {
+            "family": "Mulish",
+            "weight": 500
+          },
+          "secondary": {
+            "family": "Lora",
+            "weight": 500
+          }
+        }
+      },
+      "embed": {
+        "fits": "Slow, reflective thoughts: one sentence per slide, now and then a small exercise with a short explanation. Works for gentle advice, affirmations and reflections with very few words.",
+        "style": "Minimal, soft and airy. Large light serif sentences with a lot of empty space, pale brush-like rings growing out of a corner, small progress dots and rounded cards in tints of one pastel colour.",
+        "useCases": "Mental health and wellbeing, burnout prevention, mindfulness, coaching reflections, self-care, gratitude posts.",
+        "feel": "Quiet, gentle and caring, like a slow breath. For tired professionals and people who need permission to rest."
+      },
+      "metadata": {
+        "styleTags": [
+          "minimal",
+          "editorial"
+        ],
+        "useCaseTags": [
+          "wellbeing",
+          "mindfulness",
+          "coaching",
+          "burnout"
+        ],
+        "colorFamily": [
+          "lilac",
+          "purple"
+        ],
+        "colorMood": "pastel lilac, deep violet ink, tone on tone",
+        "canRecolor": true
+      },
+      "filters": {
+        "contentShapes": [
+          "single-idea",
+          "steps"
+        ],
+        "slides": {
+          "min": 4,
+          "max": 8
+        },
+        "needsPhoto": false,
+        "needsIllustration": false
+      },
+      "agentNotes": {
+        "avoidWhen": "The content is dense, technical or selling something loudly.",
+        "keep": "The rings from the corner, the progress dots and the empty space.",
+        "watchOut": "Fewer words are better here. The progress dots are drawn: move the long one to the right place."
+      },
+      "preview": "lilac-soft-arcs/previews/all.png",
+      "slides": [
+        {
+          "id": "start",
+          "html": "lilac-soft-arcs/start.html",
+          "use": "Cover: a permission in one sentence",
+          "slots": {
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Headline": {
+              "max": 50
+            },
+            "Body": {
+              "max": 44
+            },
+            "Swipe text": {
+              "max": 20
+            }
+          },
+          "kind": "start",
+          "preview": "lilac-soft-arcs/previews/start.png"
+        },
+        {
+          "id": "middle-thought",
+          "html": "lilac-soft-arcs/middle-thought.html",
+          "use": "One sentence alone; repeat it",
+          "slots": {
+            "Kicker": {
+              "max": 22
+            },
+            "Thought": {
+              "max": 72
+            },
+            "Swipe text": {
+              "max": 20
+            }
+          },
+          "kind": "middle",
+          "preview": "lilac-soft-arcs/previews/middle-thought.png"
+        },
+        {
+          "id": "middle-practice",
+          "html": "lilac-soft-arcs/middle-practice.html",
+          "use": "A small exercise with a card",
+          "slots": {
+            "Kicker": {
+              "max": 22
+            },
+            "Title": {
+              "max": 34
+            },
+            "Body": {
+              "max": 130
+            },
+            "Practice label": {
+              "max": 18
+            },
+            "Practice": {
+              "max": 80
+            },
+            "Swipe text": {
+              "max": 20
+            }
+          },
+          "kind": "middle",
+          "preview": "lilac-soft-arcs/previews/middle-practice.png"
+        },
+        {
+          "id": "end",
+          "html": "lilac-soft-arcs/end.html",
+          "use": "Closing: a gentle question",
+          "slots": {
+            "Headline": {
+              "max": 36
+            },
+            "Body": {
+              "max": 60
+            },
+            "Action text": {
+              "max": 30
+            },
+            "Swipe text": {
+              "max": 20
+            }
+          },
+          "kind": "end",
+          "preview": "lilac-soft-arcs/previews/end.png"
+        }
+      ]
+    },
+    {
+      "id": "7e62db6f-78d7-433b-b0f0-d18f908acbba",
+      "slug": "lime-boxed-words",
+      "name": "Lime Boxed Words",
+      "status": "ready_to_publish",
+      "check": {
+        "ok": true,
+        "hash": "81d3fe1e4690d213",
+        "problems": []
+      },
+      "family": "lime-boxed-words",
+      "version": 1,
+      "rights": "own",
+      "theme": {
+        "colors": {
+          "bg": "#D3E23A",
+          "ink": "#14150F",
+          "accent": "#FFFFFF"
+        },
+        "fonts": {
+          "heading": {
+            "family": "Bricolage Grotesque",
+            "weight": 800
+          },
+          "body": {
+            "family": "DM Sans",
+            "weight": 500
+          },
+          "secondary": {
+            "family": "Bricolage Grotesque",
+            "weight": 700
+          }
+        }
+      },
+      "embed": {
+        "fits": "Short, punchy insights about one subject, each slide holding one claim and one explanation in a note, with a quick check at the bottom. Also a slide with five short words or phrases as tags.",
+        "style": "Bold and playful. A loud flat neon background, oversized tight grotesque type, one key word inside a tilted outlined box, sticker-like pills and cards with hard black shadows.",
+        "useCases": "Content writing and social media tips, audience research, marketing advice, creator education, personal branding.",
+        "feel": "Energetic, witty and self-assured, like a smart creator talking fast. For marketers, creators and younger professionals."
+      },
+      "metadata": {
+        "styleTags": [
+          "bold",
+          "playful"
+        ],
+        "useCaseTags": [
+          "content-creation",
+          "social-media",
+          "marketing",
+          "personal-branding"
+        ],
+        "colorFamily": [
+          "lime",
+          "black",
+          "white"
+        ],
+        "colorMood": "loud neon background, black ink, white cards",
+        "canRecolor": true
+      },
+      "filters": {
+        "contentShapes": [
+          "single-idea",
+          "list"
+        ],
+        "slides": {
+          "min": 4,
+          "max": 8
+        },
+        "needsPhoto": false,
+        "needsIllustration": false
+      },
+      "agentNotes": {
+        "avoidWhen": "The subject is formal, sad or needs charts.",
+        "keep": "The tilted word box on the cover, the outlined pills and the hard shadows.",
+        "watchOut": "The boxed word must be one short word."
+      },
+      "preview": "lime-boxed-words/previews/all.png",
+      "slides": [
+        {
+          "id": "start",
+          "html": "lime-boxed-words/start.html",
+          "use": "Cover: a headline with one key word in a box",
+          "slots": {
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Topic": {
+              "max": 28
+            },
+            "Headline": {
+              "max": 14
+            },
+            "Boxed word": {
+              "max": 12
+            },
+            "Headline end": {
+              "max": 30
+            },
+            "Swipe text": {
+              "max": 24
+            }
+          },
+          "kind": "start",
+          "preview": "lime-boxed-words/previews/start.png"
+        },
+        {
+          "id": "middle-claim",
+          "html": "lime-boxed-words/middle-claim.html",
+          "use": "One claim with the reason in a note; repeat it",
+          "slots": {
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Topic": {
+              "max": 28
+            },
+            "Title": {
+              "max": 32
+            },
+            "Body": {
+              "max": 140
+            },
+            "Takeaway": {
+              "max": 50
+            },
+            "Swipe text": {
+              "max": 24
+            }
+          },
+          "kind": "middle",
+          "preview": "lime-boxed-words/previews/middle-claim.png"
+        },
+        {
+          "id": "middle-tags",
+          "html": "lime-boxed-words/middle-tags.html",
+          "use": "Five short phrases as tilted tags",
+          "slots": {
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Topic": {
+              "max": 28
+            },
+            "Title": {
+              "max": 34
+            },
+            "Tag 1": {
+              "max": 24
+            },
+            "Tag 2": {
+              "max": 24
+            },
+            "Tag 3": {
+              "max": 24
+            },
+            "Tag 4": {
+              "max": 24
+            },
+            "Tag 5": {
+              "max": 24
+            },
+            "Swipe text": {
+              "max": 24
+            }
+          },
+          "kind": "middle",
+          "preview": "lime-boxed-words/previews/middle-tags.png"
+        },
+        {
+          "id": "end",
+          "html": "lime-boxed-words/end.html",
+          "use": "Closing: one action to take now",
+          "slots": {
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Topic": {
+              "max": 28
+            },
+            "Headline": {
+              "max": 34
+            },
+            "Body": {
+              "max": 120
+            },
+            "Action text": {
+              "max": 28
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "end",
+          "preview": "lime-boxed-words/previews/end.png"
+        }
+      ]
+    },
+    {
+      "id": "8f15c7c5-30bc-4bb2-a811-a417b9a5bb03",
+      "slug": "navy-data-charts",
+      "name": "Navy Data Charts",
+      "status": "ready_to_publish",
+      "check": {
+        "ok": true,
+        "hash": "bda6bc8ebe077f35",
+        "problems": []
+      },
+      "family": "navy-data-charts",
+      "version": 1,
+      "rights": "own",
+      "theme": {
+        "colors": {
+          "bg": "#0C2742",
+          "ink": "#FFFFFF",
+          "accent": "#FFB224",
+          "accent2": "#4C9FDF"
+        },
+        "fonts": {
+          "heading": {
+            "family": "IBM Plex Sans",
+            "weight": 700
+          },
+          "body": {
+            "family": "IBM Plex Sans",
+            "weight": 400
+          },
+          "secondary": {
+            "family": "IBM Plex Sans",
+            "weight": 600
+          },
+          "accent": {
+            "family": "IBM Plex Sans Condensed",
+            "weight": 600
+          }
+        }
+      },
+      "embed": {
+        "fits": "Presents numbers and results: one big percentage per slide, a ranked bar chart, a line chart of growth over time and a closing recommendation, always with room for a source.",
+        "style": "Data-led, corporate and clean. Flat bar and line charts, one very large figure, thin rules under a report header, condensed labels and precise sans-serif type on a dark solid background with one bright highlight colour.",
+        "useCases": "Annual and quarterly results, market research, survey findings, finance and sales reports, analytics insights.",
+        "feel": "Serious, factual and trustworthy, like a good analyst's briefing. For executives, clients and investors."
+      },
+      "metadata": {
+        "styleTags": [
+          "data-led",
+          "minimal"
+        ],
+        "useCaseTags": [
+          "reports",
+          "market-research",
+          "finance",
+          "sales"
+        ],
+        "colorFamily": [
+          "navy",
+          "blue",
+          "amber"
+        ],
+        "colorMood": "dark navy, white type, amber for the one number that matters",
+        "canRecolor": true
+      },
+      "filters": {
+        "contentShapes": [
+          "data",
+          "case-study"
+        ],
+        "slides": {
+          "min": 4,
+          "max": 8
+        },
+        "needsPhoto": false,
+        "needsIllustration": false
+      },
+      "agentNotes": {
+        "avoidWhen": "There are no real numbers.",
+        "keep": "The report header, the source line and one highlighted value per chart.",
+        "watchOut": "Redraw every bar, line and share from the real values: the sample shapes mean nothing. Never invent numbers or a source."
+      },
+      "preview": "navy-data-charts/previews/all.png",
+      "slides": [
+        {
+          "id": "start",
+          "html": "navy-data-charts/start.html",
+          "use": "Cover: the question the numbers answer",
+          "slots": {
+            "Report name": {
+              "max": 36
+            },
+            "Period": {
+              "max": 24
+            },
+            "Headline": {
+              "max": 44
+            },
+            "Body": {
+              "max": 48
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Source": {
+              "max": 50
+            }
+          },
+          "kind": "start",
+          "preview": "navy-data-charts/previews/start.png"
+        },
+        {
+          "id": "middle-number",
+          "html": "navy-data-charts/middle-number.html",
+          "use": "One big figure with its meaning",
+          "slots": {
+            "Report name": {
+              "max": 36
+            },
+            "Period": {
+              "max": 24
+            },
+            "Big number": {
+              "max": 5
+            },
+            "Title": {
+              "max": 42
+            },
+            "Body": {
+              "max": 100
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Source": {
+              "max": 50
+            }
+          },
+          "kind": "middle",
+          "preview": "navy-data-charts/previews/middle-number.png"
+        },
+        {
+          "id": "middle-bars",
+          "html": "navy-data-charts/middle-bars.html",
+          "use": "Four values ranked as bars",
+          "slots": {
+            "Report name": {
+              "max": 36
+            },
+            "Period": {
+              "max": 24
+            },
+            "Title": {
+              "max": 40
+            },
+            "Row 1 label": {
+              "max": 24
+            },
+            "Row 1 value": {
+              "max": 6
+            },
+            "Row 2 label": {
+              "max": 24
+            },
+            "Row 2 value": {
+              "max": 6
+            },
+            "Row 3 label": {
+              "max": 24
+            },
+            "Row 3 value": {
+              "max": 6
+            },
+            "Row 4 label": {
+              "max": 24
+            },
+            "Row 4 value": {
+              "max": 6
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Source": {
+              "max": 50
+            }
+          },
+          "kind": "middle",
+          "preview": "navy-data-charts/previews/middle-bars.png"
+        },
+        {
+          "id": "middle-trend",
+          "html": "navy-data-charts/middle-trend.html",
+          "use": "One line over time with five points",
+          "slots": {
+            "Report name": {
+              "max": 36
+            },
+            "Period": {
+              "max": 24
+            },
+            "Title": {
+              "max": 46
+            },
+            "Point 1": {
+              "max": 6
+            },
+            "Point 2": {
+              "max": 6
+            },
+            "Point 3": {
+              "max": 6
+            },
+            "Point 4": {
+              "max": 6
+            },
+            "Point 5": {
+              "max": 6
+            },
+            "Body": {
+              "max": 90
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Source": {
+              "max": 50
+            }
+          },
+          "kind": "middle",
+          "preview": "navy-data-charts/previews/middle-trend.png"
+        },
+        {
+          "id": "end",
+          "html": "navy-data-charts/end.html",
+          "use": "What to do with these numbers",
+          "slots": {
+            "Report name": {
+              "max": 36
+            },
+            "Period": {
+              "max": 24
+            },
+            "Headline": {
+              "max": 42
+            },
+            "Body": {
+              "max": 100
+            },
+            "Action text": {
+              "max": 32
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Source": {
+              "max": 50
+            }
+          },
+          "kind": "end",
+          "preview": "navy-data-charts/previews/end.png"
+        }
+      ]
+    },
+    {
+      "id": "5ff96f5b-dd49-49f5-9e98-bd703d895ff5",
+      "slug": "pink-retro-windows",
+      "name": "Pink Retro Windows",
+      "status": "ready_to_publish",
+      "check": {
+        "ok": true,
+        "hash": "616cc1d0948f5f69",
+        "problems": []
+      },
+      "family": "pink-retro-windows",
+      "version": 1,
+      "rights": "own",
+      "theme": {
+        "colors": {
+          "bg": "#FFF3F7",
+          "ink": "#2B1D45",
+          "accent": "#FF9CC4",
+          "accent2": "#FFE066"
+        },
+        "fonts": {
+          "heading": {
+            "family": "Space Grotesk",
+            "weight": 700
+          },
+          "body": {
+            "family": "Space Grotesk",
+            "weight": 500
+          },
+          "secondary": {
+            "family": "Space Grotesk",
+            "weight": 600
+          },
+          "accent": {
+            "family": "JetBrains Mono",
+            "weight": 600
+          }
+        }
+      },
+      "embed": {
+        "fits": "Recommends tools, apps, tricks or habits, one per slide with a name, a reason and a quick tip, plus a slide with three small warnings as pop-ups. Ends with a joking dialog box that asks to save.",
+        "style": "Retro and playful, like a 1990s computer desktop. Overlapping windows with title bars and round buttons, a big mouse cursor, a starburst badge, thick outlines, hard shadows and monospace file names on a candy-coloured background.",
+        "useCases": "Tool and app recommendations, tech and design tips, productivity tricks, digital marketing, creator resources.",
+        "feel": "Fun, nostalgic and light-hearted. For designers, developers, creators and anyone who grew up online."
+      },
+      "metadata": {
+        "styleTags": [
+          "retro",
+          "playful",
+          "illustrative"
+        ],
+        "useCaseTags": [
+          "tools",
+          "productivity",
+          "design",
+          "technology"
+        ],
+        "colorFamily": [
+          "pink",
+          "yellow",
+          "purple"
+        ],
+        "colorMood": "candy pink, sunny yellow, dark violet outlines",
+        "canRecolor": true
+      },
+      "filters": {
+        "contentShapes": [
+          "list",
+          "single-idea"
+        ],
+        "slides": {
+          "min": 4,
+          "max": 8
+        },
+        "needsPhoto": false,
+        "needsIllustration": false
+      },
+      "agentNotes": {
+        "avoidWhen": "The subject is formal, medical or legal.",
+        "keep": "The windows with title bars, the cursor and the hard shadows.",
+        "watchOut": "File names stay short, in lowercase with underscores."
+      },
+      "preview": "pink-retro-windows/previews/all.png",
+      "slides": [
+        {
+          "id": "start",
+          "html": "pink-retro-windows/start.html",
+          "use": "Cover: a window with the headline",
+          "slots": {
+            "Headline": {
+              "max": 44
+            },
+            "Body": {
+              "max": 54
+            },
+            "Window title": {
+              "max": 24
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            },
+            "Swipe text": {
+              "max": 12
+            }
+          },
+          "kind": "start",
+          "preview": "pink-retro-windows/previews/start.png"
+        },
+        {
+          "id": "middle-tool",
+          "html": "pink-retro-windows/middle-tool.html",
+          "use": "One tool or trick with a tip; repeat it",
+          "slots": {
+            "Number": {
+              "max": 2
+            },
+            "Kicker": {
+              "max": 26
+            },
+            "Title": {
+              "max": 32
+            },
+            "Body": {
+              "max": 110
+            },
+            "Tip": {
+              "max": 50
+            },
+            "Window title": {
+              "max": 24
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "pink-retro-windows/previews/middle-tool.png"
+        },
+        {
+          "id": "middle-popups",
+          "html": "pink-retro-windows/middle-popups.html",
+          "use": "Three short warnings as pop-ups",
+          "slots": {
+            "Title": {
+              "max": 36
+            },
+            "Pop-up 1 text": {
+              "max": 56
+            },
+            "Pop-up 1 title": {
+              "max": 20
+            },
+            "Pop-up 2 text": {
+              "max": 56
+            },
+            "Pop-up 2 title": {
+              "max": 20
+            },
+            "Pop-up 3 text": {
+              "max": 56
+            },
+            "Pop-up 3 title": {
+              "max": 20
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "pink-retro-windows/previews/middle-popups.png"
+        },
+        {
+          "id": "end",
+          "html": "pink-retro-windows/end.html",
+          "use": "Closing: a joking dialog with two buttons",
+          "slots": {
+            "Headline": {
+              "max": 38
+            },
+            "Body": {
+              "max": 60
+            },
+            "Action text": {
+              "max": 14
+            },
+            "Second action": {
+              "max": 14
+            },
+            "Window title": {
+              "max": 24
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "end",
+          "preview": "pink-retro-windows/previews/end.png"
+        }
+      ]
+    },
+    {
+      "id": "f32a48fe-1613-46a9-a62c-be6333ecdd9f",
+      "slug": "purple-ribbon-round",
+      "name": "Purple Ribbon Round",
+      "status": "ready_to_publish",
+      "check": {
+        "ok": true,
+        "hash": "5ec65942a96776fa",
+        "problems": []
+      },
+      "family": "purple-ribbon-round",
+      "version": 1,
+      "rights": "own",
+      "theme": {
+        "colors": {
+          "bg": "#4F22A8",
+          "ink": "#FFFFFF",
+          "accent": "#FF6A3D",
+          "accent2": "#2ED3B0"
+        },
+        "fonts": {
+          "heading": {
+            "family": "Fredoka",
+            "weight": 600
+          },
+          "body": {
+            "family": "Nunito",
+            "weight": 500
+          },
+          "secondary": {
+            "family": "Fredoka",
+            "weight": 500
+          }
+        }
+      },
+      "embed": {
+        "fits": "Preparation checklist: a few numbered things to get ready, each with a short explanation, and one slide with four items to tick off. Works for before-you-start guides and packing or launch lists.",
+        "style": "Playful, rounded and colourful. A fat looping ribbon runs along the top from slide to slide, with soft rounded letters, tilted sticker chips, circles and a white checklist card on a saturated background.",
+        "useCases": "Interview and exam preparation, event and travel checklists, student advice, onboarding for new starters, community programmes.",
+        "feel": "Cheerful, friendly and reassuring, like a coach before a match. For students, first-time job seekers and young teams."
+      },
+      "metadata": {
+        "styleTags": [
+          "playful",
+          "bold"
+        ],
+        "useCaseTags": [
+          "interview",
+          "students",
+          "onboarding",
+          "events"
+        ],
+        "colorFamily": [
+          "purple",
+          "orange",
+          "mint"
+        ],
+        "colorMood": "saturated purple, white type, orange and mint accents",
+        "canRecolor": true
+      },
+      "filters": {
+        "contentShapes": [
+          "list",
+          "steps"
+        ],
+        "slides": {
+          "min": 4,
+          "max": 8
+        },
+        "needsPhoto": false,
+        "needsIllustration": false
+      },
+      "agentNotes": {
+        "avoidWhen": "The subject is serious, financial or legal.",
+        "keep": "The ribbon that crosses the slide edges at the same height, the round letters and the chips.",
+        "watchOut": "Keep all words below the ribbon."
+      },
+      "preview": "purple-ribbon-round/previews/all.png",
+      "slides": [
+        {
+          "id": "start",
+          "html": "purple-ribbon-round/start.html",
+          "use": "Cover: a promise with a chip above it",
+          "slots": {
+            "Kicker": {
+              "max": 26
+            },
+            "Headline": {
+              "max": 42
+            },
+            "Body": {
+              "max": 60
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            },
+            "Swipe text": {
+              "max": 12
+            }
+          },
+          "kind": "start",
+          "preview": "purple-ribbon-round/previews/start.png"
+        },
+        {
+          "id": "middle-step",
+          "html": "purple-ribbon-round/middle-step.html",
+          "use": "One numbered thing to prepare; repeat it",
+          "slots": {
+            "Number": {
+              "max": 2
+            },
+            "Kicker": {
+              "max": 26
+            },
+            "Title": {
+              "max": 34
+            },
+            "Body": {
+              "max": 110
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "purple-ribbon-round/previews/middle-step.png"
+        },
+        {
+          "id": "middle-checklist",
+          "html": "purple-ribbon-round/middle-checklist.html",
+          "use": "Four things to tick off",
+          "slots": {
+            "Title": {
+              "max": 26
+            },
+            "Item 1 text": {
+              "max": 46
+            },
+            "Item 2 text": {
+              "max": 46
+            },
+            "Item 3 text": {
+              "max": 46
+            },
+            "Item 4 text": {
+              "max": 46
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "purple-ribbon-round/previews/middle-checklist.png"
+        },
+        {
+          "id": "end",
+          "html": "purple-ribbon-round/end.html",
+          "use": "Closing: encouragement and a save prompt",
+          "slots": {
+            "Kicker": {
+              "max": 24
+            },
+            "Headline": {
+              "max": 32
+            },
+            "Body": {
+              "max": 80
+            },
+            "Action text": {
+              "max": 26
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "end",
+          "preview": "purple-ribbon-round/previews/end.png"
+        }
+      ]
+    },
+    {
+      "id": "d1658f77-84ef-46f0-ad01-f435ad01d415",
+      "slug": "split-two-sides",
+      "name": "Split Two Sides",
+      "status": "ready_to_publish",
+      "check": {
+        "ok": true,
+        "hash": "31bef30301701365",
+        "problems": []
+      },
+      "family": "split-two-sides",
+      "version": 1,
+      "rights": "own",
+      "theme": {
+        "colors": {
+          "bg": "#F6F4EE",
+          "ink": "#15202B",
+          "accent": "#2457E6",
+          "accent2": "#FFC53D"
+        },
+        "fonts": {
+          "heading": {
+            "family": "League Spartan",
+            "weight": 700
+          },
+          "body": {
+            "family": "Work Sans",
+            "weight": 400
+          },
+          "secondary": {
+            "family": "League Spartan",
+            "weight": 600
+          }
+        }
+      },
+      "embed": {
+        "fits": "Compares two things side by side: before and after, right and wrong, old way and new way, option A and option B. Three matching points per side, and a slide that puts two sentences against each other.",
+        "style": "Modern, geometric and bold. The page is split into two flat colour halves that stand for the two sides, with a round 'vs' badge, rounded columns and compact geometric sans-serif type on a pale page.",
+        "useCases": "Leadership and management lessons, tool or product comparisons, do and don't guides, old versus new ways of working.",
+        "feel": "Clear, fair and sharp, like a good teacher at a whiteboard. For managers, teams and people who must choose."
+      },
+      "metadata": {
+        "styleTags": [
+          "bold",
+          "minimal"
+        ],
+        "useCaseTags": [
+          "leadership",
+          "management",
+          "product-comparison",
+          "education"
+        ],
+        "colorFamily": [
+          "blue",
+          "yellow",
+          "cream"
+        ],
+        "colorMood": "pale page, strong blue against warm yellow",
+        "canRecolor": true
+      },
+      "filters": {
+        "contentShapes": [
+          "comparison"
+        ],
+        "slides": {
+          "min": 4,
+          "max": 8
+        },
+        "needsPhoto": false,
+        "needsIllustration": false
+      },
+      "agentNotes": {
+        "avoidWhen": "There are more than two things to compare, or nothing to compare.",
+        "keep": "One colour per side on every slide: the left thing is always the first colour.",
+        "watchOut": "Give both sides the same number of points of about the same length."
+      },
+      "preview": "split-two-sides/previews/all.png",
+      "slides": [
+        {
+          "id": "start",
+          "html": "split-two-sides/start.html",
+          "use": "Cover: the two sides and the headline",
+          "slots": {
+            "Kicker": {
+              "max": 28
+            },
+            "Headline": {
+              "max": 46
+            },
+            "Side A": {
+              "max": 12
+            },
+            "Side B": {
+              "max": 12
+            },
+            "Versus": {
+              "max": 3
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            },
+            "Swipe text": {
+              "max": 12
+            }
+          },
+          "kind": "start",
+          "preview": "split-two-sides/previews/start.png"
+        },
+        {
+          "id": "middle-columns",
+          "html": "split-two-sides/middle-columns.html",
+          "use": "Three matching points per side; repeat it",
+          "slots": {
+            "Title": {
+              "max": 38
+            },
+            "A title": {
+              "max": 12
+            },
+            "A point 1": {
+              "max": 38
+            },
+            "A point 2": {
+              "max": 38
+            },
+            "A point 3": {
+              "max": 38
+            },
+            "B title": {
+              "max": 12
+            },
+            "B point 1": {
+              "max": 38
+            },
+            "B point 2": {
+              "max": 38
+            },
+            "B point 3": {
+              "max": 38
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "split-two-sides/previews/middle-columns.png"
+        },
+        {
+          "id": "middle-sentences",
+          "html": "split-two-sides/middle-sentences.html",
+          "use": "Two sentences against each other",
+          "slots": {
+            "A label": {
+              "max": 26
+            },
+            "A text": {
+              "max": 64
+            },
+            "B label": {
+              "max": 26
+            },
+            "B text": {
+              "max": 64
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "split-two-sides/previews/middle-sentences.png"
+        },
+        {
+          "id": "end",
+          "html": "split-two-sides/end.html",
+          "use": "Closing: ask the reader to pick a side",
+          "slots": {
+            "Headline": {
+              "max": 38
+            },
+            "Body": {
+              "max": 120
+            },
+            "Action text": {
+              "max": 30
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "end",
+          "preview": "split-two-sides/previews/end.png"
+        }
+      ]
+    },
+    {
+      "id": "9b567bc8-6a06-4772-809f-96fd0e40b751",
+      "slug": "sunrise-warm-blur",
+      "name": "Sunrise Warm Blur",
+      "status": "ready_to_publish",
+      "check": {
+        "ok": true,
+        "hash": "bb5df385aa573452",
+        "problems": []
+      },
+      "family": "sunrise-warm-blur",
+      "version": 1,
+      "rights": "own",
+      "theme": {
+        "colors": {
+          "bg": "#FFF5E4",
+          "ink": "#21150F",
+          "accent": "#FF9540",
+          "accent2": "#FFD84F"
+        },
+        "fonts": {
+          "heading": {
+            "family": "Syne",
+            "weight": 800
+          },
+          "body": {
+            "family": "Inter",
+            "weight": 500
+          },
+          "secondary": {
+            "family": "Syne",
+            "weight": 700
+          }
+        }
+      },
+      "embed": {
+        "fits": "A few quick moves or improvements, each with a big title and a short explanation, plus a slide that rewrites a weak example into a strong one.",
+        "style": "Gradient and modern. Warm blurred light that melts from one bright colour into another across a pale page, extra-wide heavy headlines in near-black, thin rings, outlined cards and a rule above the footer.",
+        "useCases": "Copywriting and storytelling tips, creative advice, launches and announcements, motivation, public speaking.",
+        "feel": "Sunny, optimistic and creative, with energy but no shouting. For writers, creatives and small brands."
+      },
+      "metadata": {
+        "styleTags": [
+          "bold",
+          "minimal"
+        ],
+        "useCaseTags": [
+          "copywriting",
+          "creativity",
+          "announcements",
+          "motivation"
+        ],
+        "colorFamily": [
+          "orange",
+          "yellow",
+          "cream"
+        ],
+        "colorMood": "warm sunrise: cream, orange and yellow light, dark brown type",
+        "canRecolor": true
+      },
+      "filters": {
+        "contentShapes": [
+          "steps",
+          "comparison"
+        ],
+        "slides": {
+          "min": 4,
+          "max": 8
+        },
+        "needsPhoto": false,
+        "needsIllustration": false
+      },
+      "agentNotes": {
+        "avoidWhen": "The subject is strict, technical or full of numbers.",
+        "keep": "The warm blurred light, the wide headlines and the rule above the footer.",
+        "watchOut": "Move the light around from slide to slide, but keep words dark. With a dark background and a bright accent, make the light weaker behind words."
+      },
+      "preview": "sunrise-warm-blur/previews/all.png",
+      "slides": [
+        {
+          "id": "start",
+          "html": "sunrise-warm-blur/start.html",
+          "use": "Cover: the promise in one line",
+          "slots": {
+            "Kicker": {
+              "max": 28
+            },
+            "Headline": {
+              "max": 42
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Swipe text": {
+              "max": 14
+            }
+          },
+          "kind": "start",
+          "preview": "sunrise-warm-blur/previews/start.png"
+        },
+        {
+          "id": "middle-move",
+          "html": "sunrise-warm-blur/middle-move.html",
+          "use": "One move with a short explanation; repeat it",
+          "slots": {
+            "Number": {
+              "max": 2
+            },
+            "Kicker": {
+              "max": 22
+            },
+            "Title": {
+              "max": 30
+            },
+            "Body": {
+              "max": 120
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Swipe text": {
+              "max": 14
+            }
+          },
+          "kind": "middle",
+          "preview": "sunrise-warm-blur/previews/middle-move.png"
+        },
+        {
+          "id": "middle-rewrite",
+          "html": "sunrise-warm-blur/middle-rewrite.html",
+          "use": "A weak example rewritten",
+          "slots": {
+            "Title": {
+              "max": 30
+            },
+            "Weak label": {
+              "max": 18
+            },
+            "Weak text": {
+              "max": 60
+            },
+            "Strong label": {
+              "max": 18
+            },
+            "Strong text": {
+              "max": 60
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Swipe text": {
+              "max": 14
+            }
+          },
+          "kind": "middle",
+          "preview": "sunrise-warm-blur/previews/middle-rewrite.png"
+        },
+        {
+          "id": "end",
+          "html": "sunrise-warm-blur/end.html",
+          "use": "Closing: ask for the reader's own example",
+          "slots": {
+            "Headline": {
+              "max": 34
+            },
+            "Body": {
+              "max": 70
+            },
+            "Action text": {
+              "max": 26
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Swipe text": {
+              "max": 14
+            }
+          },
+          "kind": "end",
+          "preview": "sunrise-warm-blur/previews/end.png"
+        }
+      ]
+    },
+    {
+      "id": "14892b61-ab7e-4057-83ec-4318918b5bf8",
+      "slug": "white-blue-curves",
+      "name": "White Blue Curves",
+      "status": "ready_to_publish",
+      "check": {
+        "ok": true,
+        "hash": "0bb1525b04349901",
+        "problems": []
+      },
+      "family": "white-blue-curves",
+      "version": 1,
+      "rights": "own",
+      "theme": {
+        "colors": {
+          "bg": "#FFFFFF",
+          "ink": "#0B2545",
+          "accent": "#1C64E0",
+          "accent2": "#A9D0FF"
+        },
+        "fonts": {
+          "heading": {
+            "family": "Montserrat",
+            "weight": 800
+          },
+          "body": {
+            "family": "Work Sans",
+            "weight": 400
+          },
+          "secondary": {
+            "family": "Montserrat",
+            "weight": 600
+          }
+        }
+      },
+      "embed": {
+        "fits": "Tells a client case study in chapters: the problem, what was changed, a quote and the measured results, then an invitation to get in touch. Each chapter has a label, a headline, a paragraph and a highlighted fact.",
+        "style": "Corporate and clean. White page with layered smooth curves in two tones of one colour in a corner, pill-shaped chapter labels, rounded result tiles and heavy geometric sans-serif headlines.",
+        "useCases": "Client success stories, consulting and agency case studies, B2B services, software results, company pages.",
+        "feel": "Trustworthy, optimistic and professional, like a well-run company. For buyers, managers and business owners."
+      },
+      "metadata": {
+        "styleTags": [
+          "minimal"
+        ],
+        "useCaseTags": [
+          "case-study",
+          "consulting",
+          "b2b",
+          "software"
+        ],
+        "colorFamily": [
+          "white",
+          "blue"
+        ],
+        "colorMood": "white page, blue in two tones",
+        "canRecolor": true
+      },
+      "filters": {
+        "contentShapes": [
+          "case-study",
+          "story"
+        ],
+        "slides": {
+          "min": 4,
+          "max": 8
+        },
+        "needsPhoto": false,
+        "needsIllustration": false
+      },
+      "agentNotes": {
+        "avoidWhen": "There is no client, project or result to tell about.",
+        "keep": "The curves in the corner, the chapter pills and one highlighted tile.",
+        "watchOut": "Use only real results. Name the client only with permission."
+      },
+      "preview": "white-blue-curves/previews/all.png",
+      "slides": [
+        {
+          "id": "start",
+          "html": "white-blue-curves/start.html",
+          "use": "Cover: the result in one line",
+          "slots": {
+            "Kicker": {
+              "max": 28
+            },
+            "Headline": {
+              "max": 54
+            },
+            "Body": {
+              "max": 70
+            },
+            "Author": {
+              "max": 20,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 24,
+              "author": "handle"
+            }
+          },
+          "kind": "start",
+          "preview": "white-blue-curves/previews/start.png"
+        },
+        {
+          "id": "middle-chapter",
+          "html": "white-blue-curves/middle-chapter.html",
+          "use": "One chapter: problem, change or lesson; repeat it",
+          "slots": {
+            "Label": {
+              "max": 20
+            },
+            "Title": {
+              "max": 48
+            },
+            "Body": {
+              "max": 116
+            },
+            "Key fact": {
+              "max": 70
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "white-blue-curves/previews/middle-chapter.png"
+        },
+        {
+          "id": "middle-results",
+          "html": "white-blue-curves/middle-results.html",
+          "use": "Three measured results",
+          "slots": {
+            "Label": {
+              "max": 20
+            },
+            "Title": {
+              "max": 28
+            },
+            "Result 1 value": {
+              "max": 5
+            },
+            "Result 1 text": {
+              "max": 40
+            },
+            "Result 2 value": {
+              "max": 5
+            },
+            "Result 2 text": {
+              "max": 40
+            },
+            "Result 3 value": {
+              "max": 5
+            },
+            "Result 3 text": {
+              "max": 40
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "white-blue-curves/previews/middle-results.png"
+        },
+        {
+          "id": "end",
+          "html": "white-blue-curves/end.html",
+          "use": "Closing: invitation to get in touch",
+          "slots": {
+            "Headline": {
+              "max": 36
+            },
+            "Body": {
+              "max": 100
+            },
+            "Action text": {
+              "max": 28
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "end",
+          "preview": "white-blue-curves/previews/end.png"
+        }
+      ]
+    },
+    {
+      "id": "e71b6a6e-a038-4c25-9c0c-4e0a0bcf0b9a",
+      "slug": "winding-road-map",
+      "name": "Winding Road Map",
+      "status": "ready_to_publish",
+      "check": {
+        "ok": true,
+        "hash": "db8180390c99b767",
+        "problems": []
+      },
+      "family": "winding-road-map",
+      "version": 1,
+      "rights": "own",
+      "theme": {
+        "colors": {
+          "bg": "#F4F1F8",
+          "ink": "#2A1A3E",
+          "accent": "#7B3FB0",
+          "accent2": "#F28C4A"
+        },
+        "fonts": {
+          "heading": {
+            "family": "Poppins",
+            "weight": 700
+          },
+          "body": {
+            "family": "Poppins",
+            "weight": 400
+          },
+          "secondary": {
+            "family": "Poppins",
+            "weight": 600
+          }
+        }
+      },
+      "embed": {
+        "fits": "A roadmap or timeline: stages in time order with a name, a period, what to do and when to move on, plus an overview slide with four stops. Works for plans, processes and journeys from start to goal.",
+        "style": "Modern and illustrative. A dark winding road with a dashed centre line runs through every slide, with map pins and round stops marking the stages, on a very pale page with friendly geometric sans-serif type.",
+        "useCases": "Project and product roadmaps, business plans, career paths, learning plans, company history, onboarding journeys.",
+        "feel": "Organised, hopeful and motivating, like a guide who knows the way. For founders, project leads and learners."
+      },
+      "metadata": {
+        "styleTags": [
+          "illustrative",
+          "minimal"
+        ],
+        "useCaseTags": [
+          "roadmap",
+          "startup",
+          "career",
+          "project-management"
+        ],
+        "colorFamily": [
+          "lilac",
+          "purple",
+          "orange"
+        ],
+        "colorMood": "very pale lilac, dark plum road, purple and orange pins",
+        "canRecolor": true
+      },
+      "filters": {
+        "contentShapes": [
+          "steps",
+          "story"
+        ],
+        "slides": {
+          "min": 4,
+          "max": 8
+        },
+        "needsPhoto": false,
+        "needsIllustration": false
+      },
+      "agentNotes": {
+        "avoidWhen": "The points have no order in time.",
+        "keep": "The road that enters at the top and leaves at the bottom at the same place, and the pins.",
+        "watchOut": "Keep all words to the right of the road."
+      },
+      "preview": "winding-road-map/previews/all.png",
+      "slides": [
+        {
+          "id": "start",
+          "html": "winding-road-map/start.html",
+          "use": "Cover: from where to where",
+          "slots": {
+            "Kicker": {
+              "max": 28
+            },
+            "Headline": {
+              "max": 46
+            },
+            "Author": {
+              "max": 18,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 20,
+              "author": "handle"
+            }
+          },
+          "kind": "start",
+          "preview": "winding-road-map/previews/start.png"
+        },
+        {
+          "id": "middle-stage",
+          "html": "winding-road-map/middle-stage.html",
+          "use": "One stage and when to move on; repeat it",
+          "slots": {
+            "Stage": {
+              "max": 24
+            },
+            "Title": {
+              "max": 36
+            },
+            "Body": {
+              "max": 96
+            },
+            "Goal label": {
+              "max": 28
+            },
+            "Goal": {
+              "max": 56
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "winding-road-map/previews/middle-stage.png"
+        },
+        {
+          "id": "middle-overview",
+          "html": "winding-road-map/middle-overview.html",
+          "use": "Four stops on one road",
+          "slots": {
+            "Title": {
+              "max": 14
+            },
+            "Stop 1 time": {
+              "max": 24
+            },
+            "Stop 1 text": {
+              "max": 40
+            },
+            "Stop 2 time": {
+              "max": 24
+            },
+            "Stop 2 text": {
+              "max": 40
+            },
+            "Stop 3 time": {
+              "max": 24
+            },
+            "Stop 3 text": {
+              "max": 40
+            },
+            "Stop 4 time": {
+              "max": 24
+            },
+            "Stop 4 text": {
+              "max": 40
+            }
+          },
+          "kind": "middle",
+          "preview": "winding-road-map/previews/middle-overview.png"
+        },
+        {
+          "id": "end",
+          "html": "winding-road-map/end.html",
+          "use": "Arrival: ask where the reader is",
+          "slots": {
+            "Headline": {
+              "max": 32
+            },
+            "Body": {
+              "max": 80
+            },
+            "Action text": {
+              "max": 26
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 36,
+              "author": "handle"
+            }
+          },
+          "kind": "end",
+          "preview": "winding-road-map/previews/end.png"
+        }
+      ]
+    }
+  ],
+  "broken": []
+}

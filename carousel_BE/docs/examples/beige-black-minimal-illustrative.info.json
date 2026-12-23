@@ -1,0 +1,44 @@
+{
+  "id": "b84f2d6e-91c3-4a7b-8e05-2d6f7a13c9e4",
+  "status": "draft",
+  "name": "Beige Black Minimal Illustrative",
+  "embed": {
+    "fits": "Shares a numbered set of tips or strategies, one per slide. Each slide has a short numbered title and one sentence of advice, two lines at most. Works for quick advice lists where every point is equally important and easy to remember.",
+    "style": "Minimal, illustrative, hand-drawn, editorial. A black line drawing of people at work sits at the top of each slide, above a large centred serif title and light sans-serif text. Flat plain background with big faded brush squiggles running off the edges, and generous empty space.",
+    "useCases": "Career tips and career goals, leadership and teamwork advice, personal development, coaching and mentoring, onboarding new employees, study and learning habits.",
+    "feel": "Friendly, calm and encouraging, like a mentor giving simple advice. Suits professionals and early-career readers who want something warm and quick to read."
+  },
+  "metadata": {
+    "styleTags": ["minimal", "illustrative", "hand-drawn", "editorial"],
+    "useCaseTags": ["career", "leadership", "personal-development", "coaching", "onboarding", "education"],
+    "colors": {
+      "family": ["beige", "black"],
+      "mood": "warm, light background, single dark ink, no accent colour",
+      "palette": { "bg": "#F0EFE0", "bgShape": "#E4E4D3", "ink": "#000000" },
+      "canRecolor": true
+    }
+  },
+  "filters": {
+    "contentShapes": ["list", "steps"],
+    "slides": { "min": 4, "max": 9 },
+    "needsPhoto": false,
+    "needsIllustration": true,
+    "layouts": {
+      "start": { "labelMax": 30, "headlineMax": 45, "authorMax": 25, "roleMax": 25 },
+      "middle-step": { "headlineMax": 30, "bodyMax": 90 }
+    }
+  },
+  "agentNotes": {
+    "avoidWhen": "A point needs more than one sentence, or the content depends on numbers, charts or a side-by-side comparison.",
+    "keep": "One line drawing per slide in the same black ink style, the faded background squiggles, and the serif title with light body text.",
+    "watchOut": "Every middle slide has the same layout, so each needs a different drawing. The original has no ending slide; one must be designed."
+  },
+  "source": {
+    "site": "Canva",
+    "title": "Beige Black Minimal Illustrative Career Tips Linkedin Carousel",
+    "creator": "Kreason",
+    "size": "1200 x 1500 px",
+    "slidesInOriginal": 6,
+    "use": "Reference for writing this description only. Paid template: do not copy its artwork or layout files."
+  }
+}

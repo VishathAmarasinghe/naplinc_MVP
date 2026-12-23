@@ -1,0 +1,677 @@
+{
+ "queue": [
+  {
+   "toolCalls": [
+    {
+     "name": "read_design",
+     "args": {}
+    }
+   ],
+   "text": "Checking the headline first."
+  },
+  {
+   "toolCalls": [
+    {
+     "name": "apply_edit",
+     "args": {
+      "summary": "Yellow headline",
+      "ops": [
+       {
+        "op": "set",
+        "id": "n2",
+        "path": "style.color",
+        "valueJson": "\"$accent\""
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "toolCalls": [
+    {
+     "name": "screenshot",
+     "args": {
+      "pageId": "p1",
+      "detail": "low",
+      "hideText": false
+     }
+    }
+   ]
+  },
+  "Made the headline yellow.",
+  {
+   "toolCalls": [
+    {
+     "name": "apply_edit",
+     "args": {
+      "summary": "Calmer title",
+      "ops": [
+       {
+        "op": "set",
+        "id": "n2",
+        "path": "style.font-size",
+        "valueJson": "\"56px\""
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Made the title calmer.",
+  {
+   "json": {
+    "scores": {
+     "hierarchy": 2,
+     "focus": 2,
+     "balance": 2,
+     "typography": 2,
+     "spacing": 2,
+     "polish": 2
+    },
+    "findings": [
+     {
+      "priority": "P1",
+      "pageId": "p1",
+      "partId": "n2",
+      "problem": "The title sits off-centre over the centred image.",
+      "fix": "Centre the title.",
+      "needsUser": false
+     }
+    ],
+    "summary": "The title and the image do not line up."
+   }
+  },
+  {
+   "toolCalls": [
+    {
+     "name": "apply_edit",
+     "args": {
+      "summary": "Centre the title",
+      "ops": [
+       {
+        "op": "set",
+        "id": "n2",
+        "path": "style.text-align",
+        "valueJson": "\"center\""
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "Made the title calmer and centred it to line up with the image.",
+  {
+   "json": {
+    "scores": {
+     "hierarchy": 4,
+     "focus": 4,
+     "balance": 4,
+     "typography": 4,
+     "spacing": 4,
+     "polish": 4
+    },
+    "findings": [],
+    "summary": "Balanced and clear."
+   }
+  }
+ ],
+ "routes": [
+  {
+   "when": "## This task: look at your page and make it better",
+   "json": {
+    "critique": [
+     "Nothing a designer would change."
+    ],
+    "verdict": "keep",
+    "pages": [],
+    "usedFactIds": []
+   }
+  },
+  {
+   "when": "You check the words of one social post design",
+   "json": {
+    "texts": [
+     {
+      "partId": "n1",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n2",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n3",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n4",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n5",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n6",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n7",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n8",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n9",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n10",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n11",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n12",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n13",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n14",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n15",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n16",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n17",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n18",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n19",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n20",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n21",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n22",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n23",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n24",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n25",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n26",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n27",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n28",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n29",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n30",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n31",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n32",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n33",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n34",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n35",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n36",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n37",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n38",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n39",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n40",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n41",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n42",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n43",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n44",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n45",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n46",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n47",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n48",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n49",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n50",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n51",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n52",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n53",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n54",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n55",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n56",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n57",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n58",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n59",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     },
+     {
+      "partId": "n60",
+      "verdict": "framing",
+      "reason": "states no fact",
+      "suggestion": null
+     }
+    ],
+    "missingItems": [],
+    "mustIncludeMissing": []
+   }
+  },
+  {
+   "when": "Mode: generation",
+   "json": {
+    "scores": {
+     "hierarchy": 4,
+     "focus": 4,
+     "balance": 4,
+     "typography": 4,
+     "spacing": 4,
+     "polish": 4
+    },
+    "findings": [],
+    "summary": "Clean first draft."
+   }
+  },
+  {
+   "when": "You are the strategist",
+   "json": {
+    "platform": "LinkedIn",
+    "audience": "Office workers",
+    "contentShape": "opinion",
+    "items": null,
+    "coreMessage": "One leaked password unlocks every account you reuse it on.",
+    "angle": "skeleton key",
+    "hookOptions": [
+     {
+      "text": "One key, every door",
+      "basis": "reuse"
+     },
+     {
+      "text": "62% reuse logins at work",
+      "basis": "the survey"
+     },
+     {
+      "text": "Stop handing out spare keys",
+      "basis": "the advice"
+     }
+    ],
+    "tone": "direct",
+    "format": "single",
+    "pages": null,
+    "mustInclude": [],
+    "strategyHints": [
+     "metaphor",
+     "data"
+    ],
+    "missing": null,
+    "topicTags": [
+     "security"
+    ]
+   }
+  },
+  {
+   "when": "You extract the facts",
+   "json": {
+    "facts": [
+     {
+      "claim": "62% reuse passwords at work",
+      "quote": "62% reuse the same password at work",
+      "sourceId": "s1",
+      "paragraphId": "p1"
+     },
+     {
+      "claim": "45% never change their password",
+      "quote": "45% never change it",
+      "sourceId": "s1",
+      "paragraphId": "p1"
+     }
+    ],
+    "conflicts": [],
+    "sourceRoles": [
+     {
+      "sourceId": "s1",
+      "role": "original"
+     }
+    ]
+   }
+  },
+  {
+   "when": "You are the creative director",
+   "json": {
+    "picture": { "needed": false, "reason": "Type carries it" },
+    "concepts": [
+     {
+      "strategy": "metaphor",
+      "direction": {
+       "family": "type-poster",
+       "theme": "night",
+       "type": "one statement at hero size, everything else at body size",
+       "wireframe": "  HEADLINE\n\n  [ statement ]",
+       "boldMove": "A brass key and a row of open doors",
+       "material": "type",
+       "imageBrief": null,
+       "avoid": "no cards, no accent word"
+      },
+      "idea": "One key opens every door you own",
+      "headline": "One key opens every door you own",
+      "approach": "free",
+      "block": null,
+      "borrows": [],
+      "newIdea": "Doors as outlines",
+      "pages": null
+     },
+     {
+      "strategy": "data",
+      "direction": {
+       "family": "hero-number",
+       "theme": "light",
+       "type": "one jumbo number, everything else at body size",
+       "wireframe": "  HEADLINE\n\n  [ big number ]",
+       "boldMove": "A giant number with a short label",
+       "material": "number",
+       "imageBrief": null,
+       "avoid": "no cards, no accent word"
+      },
+      "idea": "Sixty two percent reuse logins at work",
+      "headline": "Sixty two percent reuse logins at work",
+      "approach": "free",
+      "block": null,
+      "borrows": [],
+      "newIdea": "Number as a lock dial",
+      "pages": null
+     },
+     {
+      "strategy": "contrast",
+      "direction": {
+       "family": "split",
+       "theme": "night",
+       "type": "one statement at hero size, everything else at body size",
+       "wireframe": "  HEADLINE\n\n  [ statement ]",
+       "boldMove": "Two columns: tidy vaults and a tangled cable",
+       "material": "icons",
+       "imageBrief": null,
+       "avoid": "no cards, no accent word"
+      },
+      "idea": "Unique logins versus shared ones",
+      "headline": "Unique logins versus shared ones",
+      "approach": "free",
+      "block": null,
+      "borrows": [],
+      "newIdea": "Cable knot",
+      "pages": null
+     }
+    ]
+   }
+  },
+  {
+   "when": "Design this single post",
+   "json": {
+    "pages": [
+     {
+      "role": "cover",
+      "layoutPlan": "Header y 64-500; Body y 556-1206.",
+      "html": "<div data-name=\"Page\" style=\"position:relative;width:1080px;height:1350px;padding:64px 64px 144px;display:flex;flex-direction:column;justify-content:center;gap:32px\"><p data-name=\"Kicker\" data-role=\"label\" style=\"font-size:28px;color:var(--accent)\">PASSWORD REUSE</p><h1 data-name=\"Headline\" data-role=\"title\" data-fact=\"f1\" style=\"font-size:96px\">62% reuse <span data-mark=\"accent\">one key</span> for every door</h1></div>",
+      "blockJson": null,
+      "background": [
+       {
+        "type": "gradient",
+        "color": null,
+        "angle": 160,
+        "from": "var(--bg)",
+        "to": "var(--bg-dark)",
+        "gap": null,
+        "opacity": null,
+        "asset": null,
+        "focus": null
+       }
+      ],
+      "footerNote": null
+     }
+    ],
+    "usedFactIds": [
+     "f1"
+    ]
+   }
+  }
+ ]
+}

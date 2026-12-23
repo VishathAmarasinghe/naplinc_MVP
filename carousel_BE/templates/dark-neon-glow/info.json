@@ -1,0 +1,194 @@
+{
+  "id": "d6cd04c3-2ad0-49c3-a79b-de29e7a76ae3",
+  "status": "ready_to_publish",
+  "name": "Dark Neon Glow",
+  "family": "dark-neon-glow",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#0A0913",
+      "ink": "#FFFFFF",
+      "accent": "#7A4DFF",
+      "accent2": "#18CFC0"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Outfit",
+        "weight": 600
+      },
+      "secondary": {
+        "family": "Outfit",
+        "weight": 500
+      },
+      "body": {
+        "family": "Outfit",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "Shares prompts, features or ideas to copy: a title, a card with the exact words to use and a short tip, plus a slide with three cards for before, during and after.",
+    "style": "Modern gradient look. Soft glowing light in two neon colours on near-black, rounded cards with thin borders, a shining sphere with a ring, pill labels and smooth geometric sans-serif type.",
+    "useCases": "Artificial intelligence tips and prompts, software and app launches, innovation and future trends, digital products.",
+    "feel": "Futuristic, sleek and curious. For technology enthusiasts, product teams and early adopters."
+  },
+  "metadata": {
+    "styleTags": [
+      "minimal",
+      "bold"
+    ],
+    "useCaseTags": [
+      "artificial-intelligence",
+      "software",
+      "innovation",
+      "product-launch"
+    ],
+    "colorFamily": [
+      "black",
+      "purple",
+      "teal"
+    ],
+    "colorMood": "near-black with violet and teal light",
+    "canRecolor": true
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "single-idea",
+      "steps"
+    ],
+    "slides": {
+      "min": 4,
+      "max": 8
+    },
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The subject is traditional, handmade or historical.",
+    "keep": "The glow behind the words, the rounded cards and the sphere on the cover.",
+    "watchOut": "The glow is decoration: keep long text on a card. With a very bright accent, make the glow weaker behind words."
+  },
+  "slides": {
+    "start": {
+      "id": "start",
+      "html": "start.html",
+      "use": "Cover: headline with a glowing sphere",
+      "slots": {
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Topic": {
+          "max": 18
+        },
+        "Headline": {
+          "max": 40
+        },
+        "Swipe text": {
+          "max": 24
+        }
+      }
+    },
+    "middle": [
+      {
+        "id": "middle-prompt",
+        "html": "middle-prompt.html",
+        "use": "One thing to copy, in a card; repeat it",
+        "slots": {
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Topic": {
+            "max": 18
+          },
+          "Title": {
+            "max": 40
+          },
+          "Card label": {
+            "max": 18
+          },
+          "Card text": {
+            "max": 110
+          },
+          "Body": {
+            "max": 44
+          },
+          "Swipe text": {
+            "max": 24
+          }
+        }
+      },
+      {
+        "id": "middle-cards",
+        "html": "middle-cards.html",
+        "use": "Three short cards in order",
+        "slots": {
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Topic": {
+            "max": 18
+          },
+          "Title": {
+            "max": 34
+          },
+          "Card 1 label": {
+            "max": 18
+          },
+          "Card 1 text": {
+            "max": 38
+          },
+          "Card 2 label": {
+            "max": 18
+          },
+          "Card 2 text": {
+            "max": 38
+          },
+          "Card 3 label": {
+            "max": 18
+          },
+          "Card 3 text": {
+            "max": 38
+          },
+          "Swipe text": {
+            "max": 24
+          }
+        }
+      }
+    ],
+    "end": {
+      "id": "end",
+      "html": "end.html",
+      "use": "Closing question",
+      "slots": {
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Topic": {
+          "max": 18
+        },
+        "Headline": {
+          "max": 40
+        },
+        "Body": {
+          "max": 56
+        },
+        "Action text": {
+          "max": 28
+        },
+        "Swipe text": {
+          "max": 24
+        }
+      }
+    }
+  },
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-23T09:46:03.613Z"
+  }
+}

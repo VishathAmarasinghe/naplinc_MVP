@@ -1,0 +1,11 @@
+{
+  "name": "@vb/renderer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@vb/blocks": "0.0.0",
+    "@vb/schema": "0.0.0"
+  }
+}

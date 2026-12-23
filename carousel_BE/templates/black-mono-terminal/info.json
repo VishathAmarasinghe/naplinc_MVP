@@ -1,0 +1,209 @@
+{
+  "id": "8c3820db-2729-48aa-b665-816855358c8f",
+  "status": "ready_to_publish",
+  "name": "Black Mono Terminal",
+  "family": "black-mono-terminal",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#0A0A0B",
+      "ink": "#F4F4F2",
+      "accent": "#F4F4F2"
+    },
+    "fonts": {
+      "heading": {
+        "family": "JetBrains Mono",
+        "weight": 700
+      },
+      "secondary": {
+        "family": "JetBrains Mono",
+        "weight": 500
+      },
+      "body": {
+        "family": "JetBrains Mono",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "A numbered list of lessons or tips counted as 01 of 07, each with a title and an output box, plus a slide that shows a process as typed commands and their answers.",
+    "style": "Black and white, minimal and technical, like a computer terminal. Monospace type only, square outlined boxes, a block cursor, prompt signs and a row of small progress squares on black, with no colour at all.",
+    "useCases": "Programming and developer tips, freelancing lessons, AI and automation workflows, security, technical how-tos, startup notes.",
+    "feel": "Dry, clever and matter-of-fact, with a wink. For developers, technical founders and people who love plain text."
+  },
+  "metadata": {
+    "styleTags": [
+      "minimal",
+      "retro"
+    ],
+    "useCaseTags": [
+      "programming",
+      "technology",
+      "freelancing",
+      "automation"
+    ],
+    "colorFamily": [
+      "black",
+      "white"
+    ],
+    "colorMood": "pure black and off-white, no colour",
+    "canRecolor": true
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "steps"
+    ],
+    "slides": {
+      "min": 4,
+      "max": 8
+    },
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The audience is not technical and would find it cold.",
+    "keep": "Monospace type, square outlines, prompt signs and the progress squares.",
+    "watchOut": "Lines in the terminal stay short: at most 30 characters. The progress squares are drawn: fill as many as the slide's number."
+  },
+  "slides": {
+    "start": {
+      "id": "start",
+      "html": "start.html",
+      "use": "Cover: a command and the headline",
+      "slots": {
+        "Path": {
+          "max": 28
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Command": {
+          "max": 32
+        },
+        "Headline": {
+          "max": 50
+        },
+        "Swipe text": {
+          "max": 10
+        }
+      }
+    },
+    "middle": [
+      {
+        "id": "middle-lesson",
+        "html": "middle-lesson.html",
+        "use": "One numbered lesson with an output box; repeat it",
+        "slots": {
+          "Path": {
+            "max": 28
+          },
+          "Handle": {
+            "max": 28,
+            "author": "handle"
+          },
+          "Number": {
+            "max": 2
+          },
+          "Of total": {
+            "max": 5
+          },
+          "Title": {
+            "max": 36
+          },
+          "Body": {
+            "max": 120
+          },
+          "Swipe text": {
+            "max": 10
+          }
+        }
+      },
+      {
+        "id": "middle-terminal",
+        "html": "middle-terminal.html",
+        "use": "Five lines in a terminal window",
+        "slots": {
+          "Path": {
+            "max": 28
+          },
+          "Handle": {
+            "max": 28,
+            "author": "handle"
+          },
+          "Title": {
+            "max": 30
+          },
+          "Mark 1": {
+            "max": 1
+          },
+          "Line 1": {
+            "max": 30
+          },
+          "Mark 2": {
+            "max": 1
+          },
+          "Line 2": {
+            "max": 30
+          },
+          "Mark 3": {
+            "max": 1
+          },
+          "Line 3": {
+            "max": 30
+          },
+          "Mark 4": {
+            "max": 1
+          },
+          "Line 4": {
+            "max": 30
+          },
+          "Mark 5": {
+            "max": 1
+          },
+          "Line 5": {
+            "max": 30
+          },
+          "Swipe text": {
+            "max": 10
+          }
+        }
+      }
+    ],
+    "end": {
+      "id": "end",
+      "html": "end.html",
+      "use": "Closing: ask what is missing",
+      "slots": {
+        "Path": {
+          "max": 28
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Command": {
+          "max": 32
+        },
+        "Headline": {
+          "max": 30
+        },
+        "Body": {
+          "max": 90
+        },
+        "Action text": {
+          "max": 28
+        },
+        "Swipe text": {
+          "max": 10
+        }
+      }
+    }
+  },
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-23T09:46:03.613Z"
+  }
+}

@@ -1,0 +1,21 @@
+# The template index (docs/template-index.md). Dashboard: http://localhost:6333/dashboard
+name: naplinc-carousel
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.2
+    container_name: naplinc-carousel-qdrant
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6333:6333"
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+    volumes:
+      - naplinc_carousel_qdrant:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  naplinc_carousel_qdrant:

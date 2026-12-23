@@ -1,0 +1,219 @@
+{
+  "id": "2788fe98-4d58-43a7-98bf-71fa9da14ae3",
+  "status": "ready_to_publish",
+  "name": "Beige Line Art",
+  "family": "beige-line-art",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#F4EEE1",
+      "ink": "#1C1A17",
+      "accent": "#E08A5B"
+    },
+    "fonts": {
+      "heading": {
+        "family": "DM Serif Display",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "DM Sans",
+        "weight": 600
+      },
+      "body": {
+        "family": "DM Sans",
+        "weight": 400
+      },
+      "accent": {
+        "family": "Caveat",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Shares a short set of tips or habits, one per slide, each with a big number, a short title and one or two sentences of advice. Can add a checklist of small actions and one memorable line. Ends by asking the reader to choose and reply.",
+    "style": "Minimal, illustrative, hand-drawn, editorial. Large left-aligned serif titles, simple line drawings of objects, numbers inside a loose pencil ring and short handwritten notes. A wide faded thread runs from slide to slide across the edges. Plenty of empty space, one accent colour.",
+    "useCases": "Career tips and career goals, leadership and coaching advice, personal development, onboarding new employees, study and work habits.",
+    "feel": "Warm, calm and encouraging, like a mentor writing notes for you. Suits professionals and early-career readers who want small steps they can take now."
+  },
+  "metadata": {
+    "styleTags": [
+      "minimal",
+      "illustrative",
+      "hand-drawn",
+      "editorial"
+    ],
+    "useCaseTags": [
+      "career",
+      "leadership",
+      "coaching",
+      "personal-development",
+      "onboarding"
+    ],
+    "colorFamily": [
+      "beige",
+      "black",
+      "terracotta"
+    ],
+    "colorMood": "warm, light background, dark ink, one soft accent",
+    "canRecolor": true
+  },
+  "filters": {
+    "contentShapes": [
+      "steps",
+      "list",
+      "single-idea"
+    ],
+    "slides": {
+      "min": 4,
+      "max": 8
+    },
+    "needsPhoto": false,
+    "needsIllustration": true
+  },
+  "agentNotes": {
+    "avoidWhen": "The content depends on charts, a side-by-side comparison or long explanations.",
+    "keep": "The thread across the slide edges, the pencil ring around the number, the serif titles and the handwritten notes.",
+    "watchOut": "Repeated tip slides need a new drawing each. Draw simple objects in the same 6px line, never people."
+  },
+  "slides": {
+    "start": {
+      "id": "start",
+      "html": "start.html",
+      "use": "Cover: a promise in one line, with a drawing",
+      "slots": {
+        "Kicker": {
+          "max": 32
+        },
+        "Headline": {
+          "max": 52
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 36,
+          "author": "handle"
+        },
+        "Swipe text": {
+          "max": 12
+        }
+      }
+    },
+    "middle": [
+      {
+        "id": "middle-step",
+        "html": "middle-step.html",
+        "use": "One numbered tip with a drawing; repeat it for each tip",
+        "slots": {
+          "Number": {
+            "max": 2
+          },
+          "Kicker": {
+            "max": 24
+          },
+          "Title": {
+            "max": 40
+          },
+          "Body": {
+            "max": 130
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 36,
+            "author": "handle"
+          }
+        }
+      },
+      {
+        "id": "middle-list",
+        "html": "middle-list.html",
+        "use": "A checklist of 3 to 5 short actions",
+        "slots": {
+          "Kicker": {
+            "max": 32
+          },
+          "Title": {
+            "max": 48
+          },
+          "Item 1 text": {
+            "max": 60
+          },
+          "Item 2 text": {
+            "max": 60
+          },
+          "Item 3 text": {
+            "max": 60
+          },
+          "Item 4 text": {
+            "max": 60
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 36,
+            "author": "handle"
+          }
+        }
+      },
+      {
+        "id": "middle-quote",
+        "html": "middle-quote.html",
+        "use": "One line worth remembering, as a pause between tips",
+        "slots": {
+          "Quote": {
+            "max": 90
+          },
+          "Kicker": {
+            "max": 32
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 36,
+            "author": "handle"
+          }
+        }
+      }
+    ],
+    "end": {
+      "id": "end",
+      "html": "end.html",
+      "use": "Closing: a question and one action",
+      "slots": {
+        "Kicker": {
+          "max": 32
+        },
+        "Headline": {
+          "max": 42
+        },
+        "Body": {
+          "max": 110
+        },
+        "Action text": {
+          "max": 32
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 36,
+          "author": "handle"
+        }
+      }
+    }
+  },
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-23T09:13:47.771Z"
+  }
+}

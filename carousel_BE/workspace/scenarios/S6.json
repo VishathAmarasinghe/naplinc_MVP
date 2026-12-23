@@ -1,0 +1,13 @@
+{
+  "id": "S6",
+  "title": "Six-page carousel",
+  "input": {
+    "kind": "notes",
+    "format": "carousel",
+    "pages": 6,
+    "text": "How to set up a password manager in six steps.\n\nStep 1: Pick a manager your whole team can use, such as one with shared vaults.\n\nStep 2: Install the browser extension and the phone app, and sign in on both.\n\nStep 3: Create one long master passphrase of at least four random words, and never reuse it anywhere else.\n\nStep 4: Turn on two-factor sign-in for the manager itself.\n\nStep 5: Import the passwords saved in your browser, then delete them from the browser.\n\nStep 6: Replace your three most important passwords (email, bank, work) with generated ones first, then one more every day."
+  },
+  "passCriteria": ["Same type scale and colours on all pages", "No page fails a check", "Pages can be reordered (manual)"],
+  "automated": true,
+  "checks": [{ "kind": "pageCount", "n": 6 }, { "kind": "noCheckErrors" }]
+}

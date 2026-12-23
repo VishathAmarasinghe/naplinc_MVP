@@ -1,0 +1,183 @@
+{
+  "id": "d23504b9-b052-478c-90d9-7b4f4d81e065",
+  "status": "ready_to_publish",
+  "name": "Grid Paper Tall Caps",
+  "family": "grid-paper-tall-caps",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFFFFF",
+      "ink": "#0F4C48",
+      "accent": "#25A79A"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Oswald",
+        "weight": 600
+      },
+      "secondary": {
+        "family": "Oswald",
+        "weight": 500
+      },
+      "body": {
+        "family": "Karla",
+        "weight": 500
+      }
+    }
+  },
+  "embed": {
+    "fits": "A practical how-to with steps and a printable checklist of five things. Each step has a short title, a boxed explanation and a note on how long it takes.",
+    "style": "Clean, minimal and orderly. Fine squared paper over the whole page, corner marks like a technical drawing, everything centred, tall narrow capitals, outlined boxes and pill labels in a single colour.",
+    "useCases": "Planning and productivity guides, study methods, templates and worksheets, workshops, operations and quality checklists.",
+    "feel": "Neat, precise and practical, like a page from an engineer's notebook. For organised people and those who want to be."
+  },
+  "metadata": {
+    "styleTags": [
+      "minimal",
+      "illustrative"
+    ],
+    "useCaseTags": [
+      "productivity",
+      "planning",
+      "study",
+      "operations"
+    ],
+    "colorFamily": [
+      "white",
+      "teal"
+    ],
+    "colorMood": "white squared paper, one deep teal",
+    "canRecolor": true
+  },
+  "filters": {
+    "contentShapes": [
+      "steps",
+      "list"
+    ],
+    "slides": {
+      "min": 4,
+      "max": 8
+    },
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The content is emotional or a story.",
+    "keep": "The squared paper, the corner marks and the centred capitals.",
+    "watchOut": "Keep the squares pale: they are paper, not a pattern."
+  },
+  "slides": {
+    "start": {
+      "id": "start",
+      "html": "start.html",
+      "use": "Cover: the promise, with drawing tools",
+      "slots": {
+        "Kicker": {
+          "max": 22
+        },
+        "Headline": {
+          "max": 30
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 36,
+          "author": "handle"
+        }
+      }
+    },
+    "middle": [
+      {
+        "id": "middle-step",
+        "html": "middle-step.html",
+        "use": "One step in a box, with the time it takes; repeat it",
+        "slots": {
+          "Kicker": {
+            "max": 18
+          },
+          "Title": {
+            "max": 30
+          },
+          "Body": {
+            "max": 116
+          },
+          "Note": {
+            "max": 40
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 36,
+            "author": "handle"
+          }
+        }
+      },
+      {
+        "id": "middle-checklist",
+        "html": "middle-checklist.html",
+        "use": "Five things to tick off",
+        "slots": {
+          "Title": {
+            "max": 22
+          },
+          "Item 1 text": {
+            "max": 42
+          },
+          "Item 2 text": {
+            "max": 42
+          },
+          "Item 3 text": {
+            "max": 42
+          },
+          "Item 4 text": {
+            "max": 42
+          },
+          "Item 5 text": {
+            "max": 42
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 36,
+            "author": "handle"
+          }
+        }
+      }
+    ],
+    "end": {
+      "id": "end",
+      "html": "end.html",
+      "use": "Closing: save prompt",
+      "slots": {
+        "Headline": {
+          "max": 30
+        },
+        "Body": {
+          "max": 70
+        },
+        "Action text": {
+          "max": 26
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 36,
+          "author": "handle"
+        }
+      }
+    }
+  },
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-23T09:46:03.613Z"
+  }
+}
