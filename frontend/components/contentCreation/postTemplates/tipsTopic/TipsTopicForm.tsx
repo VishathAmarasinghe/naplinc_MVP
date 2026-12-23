@@ -61,9 +61,9 @@ export function TipsTopicForm({
         </p>
       </div>
 
-      <div className="w-full max-w-6xl mx-0 lg:mx-auto">
-        <div className="flex flex-col md:flex-row gap-6 md:gap-8 md:items-start w-full">
-          <div className="flex flex-col gap-6 flex-1 min-w-0">
+      <div className="w-full">
+        <div className="flex flex-col @4xl/page:flex-row gap-6 @6xl/page:gap-8 @4xl/page:items-start w-full">
+          <div className="grid min-w-0 flex-1 grid-cols-1 gap-6 @min-[100rem]/page:grid-cols-2">
             <div className="rounded-xl border bg-card text-card-foreground p-4 sm:p-5 shadow-none">
               <p className="text-xs mb-3 font-semibold uppercase text-left">Topic</p>
               <PostTemplateSettingLabel>What are your tips about?</PostTemplateSettingLabel>
@@ -124,12 +124,12 @@ export function TipsTopicForm({
               </div>
             </div>
 
-            <div className="border text-card-foreground p-5 sm:p-6 rounded-xl bg-card block md:hidden">
+            <div className="border text-card-foreground p-5 sm:p-6 rounded-xl bg-card block @4xl/page:hidden">
               <h6 className="text-base font-medium mb-5 text-left">Generation Settings</h6>
               {settingsPanel}
             </div>
 
-            <div>
+            <div className="col-span-full">
               <Button
                 size="lg"
                 className="min-w-50 mb-4"
@@ -141,10 +141,10 @@ export function TipsTopicForm({
               </Button>
             </div>
 
-            {historyPanel ? <div className="block md:hidden">{historyPanel}</div> : null}
+            {historyPanel ? <div className="block @4xl/page:hidden">{historyPanel}</div> : null}
           </div>
 
-          <div className="flex-col gap-6 w-full md:w-87 xl:w-95 shrink-0 hidden md:flex sticky top-4 self-start md:max-h-[calc(100vh_-_112px)] xl:max-h-[calc(100vh_-_104px)] overflow-auto">
+          <div className="flex-col gap-6 w-full @4xl/page:w-80 @6xl/page:w-95 @min-[100rem]/page:w-110 shrink-0 hidden @4xl/page:flex sticky top-4 self-start max-h-[calc(100svh-6rem)] overflow-auto">
             <div className="border text-card-foreground p-5 sm:p-6 rounded-xl bg-card">
               <h6 className="text-base font-medium mb-5 text-left">Generation Settings</h6>
               {settingsPanel}

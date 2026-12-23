@@ -147,8 +147,8 @@ export function GhostwriterProgressSidebar({ state }: GhostwriterProgressSidebar
   const completedCount = stepStatuses.filter((s) => s.status === 'complete').length;
 
   return (
-    <aside className="w-full md:w-62 lg:w-68 shrink-0 md:pr-6 pb-4 md:pb-0">
-      <div className="mb-6">
+    <aside className="w-full pb-4 @3xl/page:pb-0">
+      <div className="@3xl/page:mb-6">
         <h6 className="text-sm font-semibold text-foreground mb-1">Create your post</h6>
         <span className="text-xs text-muted-foreground block mb-3">
           {completedCount} of {GHOSTWRITER_PROGRESS_STEPS.length} steps complete
@@ -156,7 +156,8 @@ export function GhostwriterProgressSidebar({ state }: GhostwriterProgressSidebar
         <Progress value={progressValue} />
       </div>
 
-      <ol className="m-0 p-0 list-none flex flex-col gap-2">
+      {/* Narrow screens keep only the progress bar so the question stays in view. */}
+      <ol className="m-0 hidden list-none flex-col gap-2 p-0 @3xl/page:flex">
         {stepStatuses.map((step, index) => {
           const isLast = index === stepStatuses.length - 1;
           const nextStatus = !isLast ? stepStatuses[index + 1]?.status : null;

@@ -51,7 +51,7 @@ function ContentRepurposeSourcePageBody() {
       className={cn(
         'flex-1 min-h-0 w-full self-stretch flex flex-col overflow-auto',
         immersiveLayout && immersiveFullBleed && 'max-w-full',
-        immersiveLayout && immersiveFullBleed ? 'p-0' : 'px-4 pt-3 pb-4 lg:px-6 lg:pb-6',
+        immersiveLayout && immersiveFullBleed ? 'p-0' : 'page-gutter pt-3 pb-4 lg:pb-6',
       )}
     >
       {!immersiveLayout || !immersiveFullBleed ? (

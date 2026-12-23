@@ -385,8 +385,14 @@ export function TextPostEditorPreviewView({
     </Dialog>
   );
 
+  // On phones the two panes stack at their natural height and the page scrolls.
   const editorPane = (
-    <div className="flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden bg-card">
+    <div
+      className={cn(
+        'flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden bg-card',
+        layoutSplit && 'max-md:flex-none',
+      )}
+    >
       <div className="flex gap-2 items-center flex-wrap shrink-0 px-4 py-2.5 border-b">
         <h6 className="text-base font-semibold">Write Post</h6>
         <Badge variant="outline">Draft</Badge>
@@ -644,8 +650,8 @@ export function TextPostEditorPreviewView({
         ) : null}
       </div>
 
-      <div className="flex gap-4 items-center justify-between shrink-0 px-4 py-4 min-h-18 border-t bg-card">
-        <p className="text-sm text-muted-foreground flex-1 min-w-0 font-medium">
+      <div className="flex flex-wrap gap-x-4 gap-y-2 items-center justify-between shrink-0 px-4 py-3 border-t bg-card">
+        <p className="text-sm text-muted-foreground flex-1 basis-56 font-medium">
           {!workspaceId.trim() || !runId.trim()
             ? 'Open A Saved Run To Autosave Draft Text To Your Workspace.'
             : autosaveStatus === 'saving'
@@ -716,7 +722,7 @@ export function TextPostEditorPreviewView({
   );
 
   const previewPane = (
-    <div className="flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden bg-card">
+    <div className="flex-1 max-md:flex-none min-h-0 min-w-0 flex flex-col overflow-hidden bg-card">
       <div className="flex flex-col gap-2 shrink-0 px-4 py-2.5 border-b">
         <div className="flex gap-2 items-center flex-wrap">
           <h6 className="text-base font-semibold">Preview</h6>
@@ -868,7 +874,7 @@ export function TextPostEditorPreviewView({
         </div>
 
         {layoutSplit ? (
-          <div className="flex flex-col md:flex-row flex-1 min-h-0 w-full overflow-hidden items-stretch">
+          <div className="flex flex-col md:flex-row flex-1 min-h-0 w-full overflow-auto md:overflow-hidden items-stretch">
             {editorPane}
             <Separator className="hidden md:block" orientation="vertical" />
             <Separator className="block md:hidden" />

@@ -37,12 +37,12 @@ function IdeaInputSection({
   const showHint = !value.trim();
 
   return (
-    <div className="rounded-xl border bg-card text-card-foreground p-4 sm:p-5 shadow-none">
+    <div className="flex flex-col rounded-xl border bg-card p-4 text-card-foreground shadow-none sm:p-5">
       <p className="text-xs mb-3 font-semibold uppercase text-left">Your Idea</p>
 
-      <div className="relative rounded-lg min-h-55 border border-primary/10 bg-primary/5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
+      <div className="grid flex-1 rounded-lg min-h-55 border border-primary/10 bg-primary/5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
         {showHint ? (
-          <div className="absolute inset-0 px-4.5 py-4 pointer-events-none z-0">
+          <div className="col-start-1 row-start-1 px-4.5 py-4 pointer-events-none">
             <p className="text-muted-foreground text-base text-left">{IDEA_INPUT_PROMPT}</p>
             <p className="mt-5 text-muted-foreground/75 text-sm text-left">
               <span className="font-medium text-muted-foreground">Example:</span>{' '}
@@ -52,7 +52,7 @@ function IdeaInputSection({
         ) : null}
 
         <textarea
-          className="relative z-1 block w-full min-h-55 p-4.5 border-0 outline-none resize-y bg-transparent text-foreground text-base leading-relaxed"
+          className="z-1 col-start-1 row-start-1 block size-full min-h-55 p-4.5 border-0 outline-none resize-y bg-transparent text-foreground text-base leading-relaxed"
           value={value}
           onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => onChange(e.target.value)}
           aria-label="Your idea"
@@ -221,20 +221,16 @@ export function TextPostGenerationView() {
 
   return (
     <div className="w-full">
-      {/*
-        lg+: hero title/subtitle flush left across the content pane; form + history centered as one band below.
-        md and down: hero + columns share one left-aligned capped width so edges line up.
-      */}
-      <div className="flex flex-col gap-2 mb-5 items-start text-left w-full max-w-full md:max-w-[min(1180px,calc(100vw_-_160px))] lg:max-w-none mx-0 md:mx-0 lg:mx-0">
+      <div className="flex flex-col gap-2 mb-5 items-start text-left w-full">
         <h1 className="text-xl tracking-tight font-medium text-left">Generate Post From Scratch</h1>
         <p className="text-sm text-muted-foreground leading-relaxed text-left">
           Describe your idea and fine-tune how the post should read.
         </p>
       </div>
 
-      <div className="w-full max-w-full md:max-w-[min(1180px,calc(100vw_-_160px))] lg:max-w-[min(1240px,calc(100vw_-_168px))] xl:max-w-[min(1380px,calc(100vw_-_176px))] mx-0 md:mx-0 lg:mx-auto">
-        <div className="flex flex-col md:flex-row gap-6 md:gap-8 md:items-start w-full">
-          <div className="flex flex-col gap-6 flex-1 min-w-0">
+      <div className="w-full">
+        <div className="flex flex-col @4xl/page:flex-row gap-6 @6xl/page:gap-8 @4xl/page:items-start w-full">
+          <div className="grid min-w-0 flex-1 grid-cols-1 gap-6 @min-[100rem]/page:grid-cols-2">
             <IdeaInputSection value={idea} onChange={setIdea} />
 
             <div className="border text-card-foreground p-5 sm:p-6 rounded-xl bg-card">
@@ -247,7 +243,7 @@ export function TextPostGenerationView() {
               </div>
             </div>
 
-            <div>
+            <div className="col-span-full">
               <Button
                 size="lg"
                 className="min-w-50"
@@ -260,10 +256,10 @@ export function TextPostGenerationView() {
             </div>
 
             {/* History below form on small screens */}
-            <div className="block md:hidden mt-2">{historySection}</div>
+            <div className="block @4xl/page:hidden mt-2">{historySection}</div>
           </div>
 
-          <div className="w-full md:w-87 xl:w-95 shrink-0 hidden md:block sticky top-4 self-start md:max-h-[calc(100vh_-_112px)] xl:max-h-[calc(100vh_-_104px)]">
+          <div className="w-full @4xl/page:w-80 @6xl/page:w-95 @min-[100rem]/page:w-110 shrink-0 hidden @4xl/page:block sticky top-4 self-start max-h-[calc(100svh-6rem)]">
             {historySection}
           </div>
         </div>

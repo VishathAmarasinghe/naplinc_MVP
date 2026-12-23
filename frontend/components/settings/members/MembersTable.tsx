@@ -54,24 +54,35 @@ export function MembersTable({ members, onDeactivateRequest, onRoleChange }: Mem
   }
 
   return (
-    <Table className="min-w-180">
+    <Table>
       <TableHeader>
         <TableRow>
           <TableHead>Name</TableHead>
-          <TableHead>Email</TableHead>
-          <TableHead>Joined</TableHead>
-          <TableHead>Role</TableHead>
+          <TableHead className="hidden @3xl/section:table-cell">Email</TableHead>
+          <TableHead className="hidden @4xl/section:table-cell">Joined</TableHead>
+          <TableHead className="hidden @xl/section:table-cell">Role</TableHead>
           <TableHead>State</TableHead>
-          <TableHead className="w-28 text-right">Actions</TableHead>
+          <TableHead className="text-right">Actions</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {members.map((member) => (
           <TableRow key={member.id}>
-            <TableCell className="font-medium">{member.name}</TableCell>
-            <TableCell className="text-muted-foreground">{member.email}</TableCell>
-            <TableCell>{member.joinedAtLabel}</TableCell>
-            <TableCell>{member.role}</TableCell>
+            <TableCell className="font-medium whitespace-normal">
+              {member.name}
+              {/* Columns that do not fit move under the name. */}
+              <span className="block text-xs font-normal break-all text-muted-foreground @3xl/section:hidden">
+                {member.email}
+              </span>
+              <span className="block text-xs font-normal text-muted-foreground @xl/section:hidden">
+                {member.role}
+              </span>
+            </TableCell>
+            <TableCell className="hidden text-muted-foreground @3xl/section:table-cell">
+              {member.email}
+            </TableCell>
+            <TableCell className="hidden @4xl/section:table-cell">{member.joinedAtLabel}</TableCell>
+            <TableCell className="hidden @xl/section:table-cell">{member.role}</TableCell>
             <TableCell>
               <Badge
                 variant={member.state === 'inactive' ? 'outline' : 'secondary'}

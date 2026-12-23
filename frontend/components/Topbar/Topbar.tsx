@@ -109,8 +109,8 @@ export function Topbar({
           onClick={onSearchClick}
         >
           <SearchIcon data-icon="inline-start" />
-          <span className="hidden md:inline">{searchPlaceholder}</span>
-          <kbd className="hidden rounded border bg-muted px-1 font-sans text-[0.625rem] md:inline">
+          <span className="hidden lg:inline">{searchPlaceholder}</span>
+          <kbd className="hidden rounded border bg-muted px-1 font-sans text-[0.625rem] lg:inline">
             {searchShortcut}
           </kbd>
         </Button>

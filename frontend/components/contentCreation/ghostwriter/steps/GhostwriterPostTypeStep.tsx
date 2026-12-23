@@ -20,7 +20,7 @@ export function GhostwriterPostTypeStep({ selected, onSelect }: GhostwriterPostT
         This helps the AI ask the right follow-up questions — one at a time, focused on your story.
       </p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 @lg/page:grid-cols-2 @7xl/page:grid-cols-3 @min-[100rem]/page:grid-cols-4 gap-3">
         {GHOSTWRITER_POST_TYPES.map((type) => {
           const isSelected = selected === type.id;
           return (

@@ -47,7 +47,7 @@ const PHASE_COPY: Record<
     startOverButton: 'Upload different',
     backAria: 'Upload different documents',
     orientation:
-      'Review themes and insights below, add items to your live post brief on the right, then generate your LinkedIn post.',
+      'Review themes and insights below, add items to your live post brief, then generate your LinkedIn post.',
   },
   web: {
     title: 'Web content intelligence',
@@ -57,7 +57,7 @@ const PHASE_COPY: Record<
     startOverButton: 'Change URLs',
     backAria: 'Analyze different URLs',
     orientation:
-      'Review themes and insights below, add items to your live post brief on the right, then generate your LinkedIn post.',
+      'Review themes and insights below, add items to your live post brief, then generate your LinkedIn post.',
   },
   notes: {
     title: 'Notes intelligence',
@@ -67,7 +67,7 @@ const PHASE_COPY: Record<
     startOverButton: 'Change notes',
     backAria: 'Add different notes',
     orientation:
-      'Review themes and insights below, add items to your live post brief on the right, then generate your LinkedIn post.',
+      'Review themes and insights below, add items to your live post brief, then generate your LinkedIn post.',
   },
 };
 
@@ -179,7 +179,7 @@ export function RepurposeIntelligencePhase({
       />
 
       <div
-        className={cn('flex flex-col', fullscreen && 'min-h-105 sm:min-h-120 lg:min-h-140')}
+        className={cn('flex flex-col', fullscreen && 'min-h-105 sm:min-h-120 @4xl/page:min-h-140')}
         ref={chatRef}
       >
         <DocumentsChatPanel
@@ -202,13 +202,14 @@ export function RepurposeIntelligencePhase({
   );
 
   const mainColumns = (
-    <div className="flex flex-col lg:flex-row gap-6 lg:items-start">
+    <div className="flex flex-col @4xl/page:flex-row gap-6 @4xl/page:items-start">
       {leftColumn}
 
       <div
         className={cn(
-          'w-full lg:w-90 xl:w-100 shrink-0 flex flex-col',
-          fullscreen && 'lg:sticky lg:top-0 lg:self-start lg:max-h-[calc(100vh_-_48px)]',
+          'w-full @4xl/page:w-80 @6xl/page:w-100 @min-[100rem]/page:w-120 shrink-0 flex flex-col',
+          fullscreen &&
+            '@4xl/page:sticky @4xl/page:top-0 @4xl/page:self-start @4xl/page:max-h-[calc(100vh_-_48px)]',
         )}
         ref={briefRef}
       >
@@ -250,7 +251,7 @@ export function RepurposeIntelligencePhase({
   }
 
   return (
-    <div className="w-full min-h-full flex flex-col p-4 sm:p-6 pb-8 sm:pb-10">
+    <div className="page-gutter w-full min-h-full flex flex-col py-4 sm:py-6 pb-8 sm:pb-10">
       <div className="flex gap-2 items-center justify-between mb-4">
         <div className="flex gap-2 items-center min-w-0">
           <Button

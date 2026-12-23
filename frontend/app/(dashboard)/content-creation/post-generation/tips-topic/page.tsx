@@ -30,7 +30,7 @@ function TipsTopicPageBody() {
       className={cn(
         'flex-1 min-h-0 w-full self-stretch flex flex-col',
         immersiveLayout && 'max-w-full',
-        immersiveLayout ? 'p-0' : 'px-4 pt-3 pb-4 lg:px-6 lg:pb-6',
+        immersiveLayout ? 'p-0' : 'page-gutter pt-3 pb-4 lg:pb-6',
         immersiveLayout ? 'overflow-hidden' : 'overflow-auto',
       )}
     >

@@ -83,14 +83,14 @@ export function DocumentsGeneratePanel({
   }
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6 lg:items-start w-full">
+    <div className="flex flex-col @4xl/page:flex-row gap-6 @4xl/page:items-start w-full">
       <div className="flex-1 min-w-0 flex flex-col gap-6">
         {brief ? <RepurposeGenerateBriefSummary brief={brief} /> : null}
         {instructionBlock}
         {generateButton}
       </div>
 
-      <div className="w-full lg:w-90 xl:w-100 shrink-0 lg:sticky lg:top-6 lg:self-start">
+      <div className="w-full @4xl/page:w-80 @6xl/page:w-100 @min-[100rem]/page:w-120 shrink-0 @4xl/page:sticky @4xl/page:top-6 @4xl/page:self-start">
         {settingsBlock}
       </div>
     </div>

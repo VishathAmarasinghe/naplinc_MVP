@@ -29,18 +29,18 @@ export function TemplateGradientTextarea({
   const showHint = !value.trim();
 
   return (
-    <div className="rounded-xl border bg-card text-card-foreground p-4 sm:p-5 shadow-none">
+    <div className="flex flex-col rounded-xl border bg-card p-4 text-card-foreground shadow-none sm:p-5 @min-[100rem]/page:row-span-2">
       <p className="text-xs mb-3 font-semibold uppercase text-left">{sectionTitle}</p>
 
       <div
         className={cn(
-          'relative rounded-lg border bg-primary/5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50',
+          'grid flex-1 rounded-lg border bg-primary/5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50',
           error ? 'border-destructive' : 'border-primary/10',
         )}
         style={{ minHeight }}
       >
         {showHint ? (
-          <div className="absolute inset-0 px-4.5 py-4 pointer-events-none z-0">
+          <div className="col-start-1 row-start-1 px-4.5 py-4 pointer-events-none">
             <p className="text-muted-foreground text-base text-left">{prompt}</p>
             {example ? (
               <p className="mt-5 text-muted-foreground/75 text-sm text-left whitespace-pre-line">
@@ -53,7 +53,7 @@ export function TemplateGradientTextarea({
         ) : null}
 
         <textarea
-          className="relative z-1 block w-full p-4.5 border-0 outline-none resize-y bg-transparent text-foreground text-base leading-relaxed"
+          className="z-1 col-start-1 row-start-1 block size-full p-4.5 border-0 outline-none resize-y bg-transparent text-foreground text-base leading-relaxed"
           style={{ minHeight }}
           aria-invalid={error}
           value={value}

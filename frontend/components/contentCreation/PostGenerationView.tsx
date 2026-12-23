@@ -95,7 +95,7 @@ export const PostGenerationView = () => {
 
   const renderStartMethodsSection = () => (
     <div className="mb-10">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 @xl/page:grid-cols-2 @min-[100rem]/page:grid-cols-4 gap-4">
         {startMethodItems.map((item) => (
           <Card
             className="h-full gap-0 py-0 transition-shadow hover:shadow-md hover:ring-(--card-accent)"
@@ -137,7 +137,7 @@ export const PostGenerationView = () => {
         </h5>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 @md/page:grid-cols-2 @3xl/page:grid-cols-3 @5xl/page:grid-cols-5 gap-4">
         {templateItems.map((item) => (
           <PostGenerationTemplateCard
             key={item.id}
@@ -152,7 +152,7 @@ export const PostGenerationView = () => {
   );
 
   return (
-    <div className="max-w-320 mx-auto">
+    <div>
       {renderStartMethodsSection()}
       {renderTemplateSection()}
     </div>

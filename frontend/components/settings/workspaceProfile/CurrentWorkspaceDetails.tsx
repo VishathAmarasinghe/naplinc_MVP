@@ -88,14 +88,14 @@ export function CurrentWorkspaceDetails({
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-start">
-        <Avatar className="after:rounded-lg w-28 h-28 rounded-xl shrink-0">
+      <div className="flex flex-col @xl/section:flex-row gap-6 items-start">
+        <Avatar className="after:rounded-lg size-20 @xl/section:size-28 rounded-xl shrink-0">
           <AvatarImage src={workspace.imageUrl ?? undefined} alt="" className="rounded-lg" />
           <AvatarFallback className="rounded-lg">
             {workspace.name.charAt(0).toUpperCase()}
           </AvatarFallback>
         </Avatar>
-        <div className="flex flex-col gap-5 flex-1 min-w-0 w-full">
+        <div className="grid w-full min-w-0 flex-1 grid-cols-1 gap-5 @md/section:grid-cols-2 @3xl/section:grid-cols-3 @7xl/section:grid-cols-5">
           <DetailBlock label="Workspace Name" value={workspace.name} />
           <DetailBlock label="Workspace Id" value={workspace.id} monospace />
           <DetailBlock label="Owner" value={workspace.ownerDisplayName} />

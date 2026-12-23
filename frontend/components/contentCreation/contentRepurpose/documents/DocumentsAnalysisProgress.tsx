@@ -35,7 +35,7 @@ export function DocumentsAnalysisProgress({
   fileProgressLabel,
 }: DocumentsAnalysisProgressProps) {
   return (
-    <div className={cn('max-w-160')}>
+    <div className={cn('w-full')}>
       <div className="border bg-card text-card-foreground p-5 sm:p-6 rounded-xl">
         <div className="flex items-start gap-4 mb-6">
           <Loader size={32} />

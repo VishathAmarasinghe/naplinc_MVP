@@ -32,9 +32,9 @@ export function DocumentsOrientationBanner({ onDismiss }: DocumentsOrientationBa
         <div>
           <h6 className="text-sm font-medium mb-1">Document intelligence ready</h6>
           <p className="text-sm text-muted-foreground leading-relaxed mb-3">
-            We analyzed your files and found themes, insights, and angles. Explore on the left, then
-            add what matters into your <strong>post brief</strong> on the right. When you are ready,
-            generate your LinkedIn post.
+            We analyzed your files and found themes, insights, and angles. Explore them, then add
+            what matters into your <strong>post brief</strong>. When you are ready, generate your
+            LinkedIn post.
           </p>
           <div className="flex flex-col gap-1.5">
             {STEPS.map((step) => (

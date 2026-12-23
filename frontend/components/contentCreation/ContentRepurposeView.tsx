@@ -19,8 +19,8 @@ export function ContentRepurposeView() {
   };
 
   return (
-    <div className="max-w-320 mx-auto">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div>
+      <div className="grid grid-cols-1 @xl/page:grid-cols-2 @min-[100rem]/page:grid-cols-3 gap-4">
         {CONTENT_REPURPOSE_HUB_ORDER.map((id) => {
           const source = CONTENT_REPURPOSE_SOURCES[id];
           return (

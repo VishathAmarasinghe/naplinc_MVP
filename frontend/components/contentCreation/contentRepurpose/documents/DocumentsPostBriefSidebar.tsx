@@ -48,11 +48,11 @@ export function DocumentsPostBriefSidebar({
     <div
       className={cn(
         'border bg-card text-card-foreground rounded-xl flex flex-col overflow-hidden',
-        stretch ? 'lg:h-[calc(100vh_-_48px)]' : 'md:h-[calc(100vh_-_200px)]',
-        stretch ? 'min-h-90 lg:min-h-120' : 'min-h-auto md:min-h-130',
-        stretch ? 'lg:max-h-[calc(100vh_-_48px)]' : 'md:max-h-[calc(100vh_-_200px)]',
-        stretch ? 'lg:sticky' : 'md:sticky',
-        stretch ? 'lg:top-0' : 'md:top-4',
+        stretch ? '@4xl/page:h-[calc(100vh_-_48px)]' : '@4xl/page:h-[calc(100vh_-_200px)]',
+        stretch ? 'min-h-90 @4xl/page:min-h-120' : 'min-h-auto @4xl/page:min-h-130',
+        stretch ? '@4xl/page:max-h-[calc(100vh_-_48px)]' : '@4xl/page:max-h-[calc(100vh_-_200px)]',
+        stretch ? '@4xl/page:sticky' : '@4xl/page:sticky',
+        stretch ? '@4xl/page:top-0' : '@4xl/page:top-4',
       )}
     >
       <div className="px-4 py-3.5 border-b">

@@ -143,6 +143,11 @@
   --font-heading: var(--font-sans);
 }
 
+/** Side padding for a page. Content fills the full width; the padding grows gently with it. */
+@utility page-gutter {
+  padding-inline: clamp(1rem, 2.2cqi, 2.5rem);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

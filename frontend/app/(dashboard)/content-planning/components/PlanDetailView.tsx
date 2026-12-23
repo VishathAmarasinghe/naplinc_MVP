@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { useAppSelector } from '@/store/hooks';
 import {
   getContentPlan,
@@ -127,7 +128,7 @@ const STATUS_OPTIONS: Array<{ value: ContentPlanStatusUpdateValue; label: string
 
 /** Fixed to the right edge of the content panel, under the top bar. */
 const NAPPY_PANEL_CLASS =
-  'fixed top-12 right-0 bottom-0 z-20 w-90 max-w-[90vw] overflow-hidden border-l bg-card md:top-14 md:right-2 md:bottom-2 md:rounded-br-xl';
+  'fixed inset-x-0 top-12 bottom-0 z-20 overflow-hidden border-l bg-card sm:left-auto sm:w-90 md:top-14 md:right-2 md:bottom-2 md:rounded-br-xl';
 
 type NappyAiEditorPanelProps = {
   docked: boolean;
@@ -515,7 +516,10 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
   return (
     <div className="w-full h-full min-h-0 min-w-0">
       <div
-        className={cn('flex min-w-0 flex-1 flex-col gap-6', nappyOpen && nappyDocked && 'lg:pr-90')}
+        className={cn(
+          '@container/plan flex min-w-0 flex-1 flex-col gap-6',
+          nappyOpen && nappyDocked && 'lg:pr-90',
+        )}
       >
         {loadError ? (
           <Alert variant="warning">
@@ -528,28 +532,27 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
         ) : null}
 
         <div className="flex flex-col gap-4">
-          <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
-            <div className="flex gap-3 items-center min-w-0">
+          <div
+            className={cn(
+              'flex flex-col justify-between gap-4 @4xl/plan:flex-row',
+              manualEditMode ? '@4xl/plan:items-end' : '@4xl/plan:items-center',
+            )}
+          >
+            <div className={cn('flex min-w-0 items-center gap-3', manualEditMode && 'flex-1')}>
               {loading ? <Spinner className="size-5.5" /> : null}
               {manualEditMode ? (
-                <Field className="min-w-65 md:min-w-105">
-                  <FieldLabel htmlFor="plan-topic">Plan topic</FieldLabel>
-                  <Input
-                    id="plan-topic"
-                    value={manualDraft?.topic ?? ''}
-                    onChange={(e) =>
-                      setManualDraft((prev) => (prev ? { ...prev, topic: e.target.value } : prev))
-                    }
-                  />
-                </Field>
-              ) : (
-                <h5 className="text-xl tracking-tight font-semibold">{plan.topic}</h5>
-              )}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {manualEditMode ? (
-                <>
-                  <Field className="w-60">
+                <div className="grid w-full gap-4 @xl/plan:grid-cols-2">
+                  <Field>
+                    <FieldLabel htmlFor="plan-topic">Plan topic</FieldLabel>
+                    <Input
+                      id="plan-topic"
+                      value={manualDraft?.topic ?? ''}
+                      onChange={(e) =>
+                        setManualDraft((prev) => (prev ? { ...prev, topic: e.target.value } : prev))
+                      }
+                    />
+                  </Field>
+                  <Field>
                     <FieldLabel htmlFor="goal">Goal</FieldLabel>
                     <Input
                       id="goal"
@@ -559,6 +562,14 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
                       }
                     />
                   </Field>
+                </div>
+              ) : (
+                <h5 className="text-xl tracking-tight font-semibold">{plan.topic}</h5>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {manualEditMode ? (
+                <>
                   <Button
                     size="sm"
                     onClick={() => void onSaveManual()}
@@ -637,13 +648,21 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
         >
           <div className="overflow-x-auto border-b px-2 py-1">
             <TabsList variant="line">
-              <TabsTrigger value={0}>Information</TabsTrigger>
-              <TabsTrigger value={1}>Knowledge documents</TabsTrigger>
-              <TabsTrigger value={2}>{`Posts & workflow (${plan.items.length})`}</TabsTrigger>
+              <TabsTrigger value={0}>
+                <span className="@lg/plan:hidden">Info</span>
+                <span className="hidden @lg/plan:inline">Information</span>
+              </TabsTrigger>
+              <TabsTrigger value={1}>
+                Knowledge<span className="hidden @lg/plan:inline">documents</span>
+              </TabsTrigger>
+              <TabsTrigger value={2}>
+                Posts<span className="hidden @lg/plan:inline">& workflow</span>
+                {` (${plan.items.length})`}
+              </TabsTrigger>
             </TabsList>
           </div>
 
-          <div className="flex flex-col lg:flex-row lg:items-stretch min-w-0">
+          <div className="flex flex-col @4xl/plan:flex-row @4xl/plan:items-stretch min-w-0">
             <div className="flex-1 min-w-0">
               <TabsContent value={0} className="p-4 sm:p-5">
                 {plan.agent2 || manualEditMode ? (
@@ -967,10 +986,10 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
               </TabsContent>
             </div>
 
-            <Separator className="block lg:hidden" />
-            <Separator className="hidden lg:block" orientation="vertical" />
+            <Separator className="block @4xl/plan:hidden" />
+            <Separator className="hidden @4xl/plan:block" orientation="vertical" />
 
-            <div className="shrink-0 w-full lg:w-[42%] lg:min-w-80 lg:max-w-130 px-4 sm:px-5 py-4 lg:py-5">
+            <div className="shrink-0 w-full @4xl/plan:w-[42%] @4xl/plan:min-w-80 @4xl/plan:max-w-130 @min-[100rem]/plan:max-w-3xl px-4 sm:px-5 py-4 @4xl/plan:py-5">
               <PlanAgent2StrategyPanel
                 strategy={
                   (manualEditMode ? manualDraft?.strategy : plan.agent2?.strategy) as
@@ -1001,36 +1020,42 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
           </div>
         </Tabs>
 
-        {nappyOpen && !nappyDocked ? (
-          <div className={cn(NAPPY_PANEL_CLASS, 'shadow-lg')}>
-            <NappyAiEditorPanel
-              docked={false}
-              topic={plan.topic}
-              goal={plan.goal}
-              workspaceId={workspaceId}
-              planId={plan.id}
-              onToggleDock={() => setNappyDocked(true)}
-              onClose={() => setNappyOpen(false)}
-              onPlanApplied={reloadPlan}
-            />
-          </div>
-        ) : null}
+        {nappyOpen && !nappyDocked
+          ? createPortal(
+              <div className={cn(NAPPY_PANEL_CLASS, 'shadow-lg')}>
+                <NappyAiEditorPanel
+                  docked={false}
+                  topic={plan.topic}
+                  goal={plan.goal}
+                  workspaceId={workspaceId}
+                  planId={plan.id}
+                  onToggleDock={() => setNappyDocked(true)}
+                  onClose={() => setNappyOpen(false)}
+                  onPlanApplied={reloadPlan}
+                />
+              </div>,
+              document.body,
+            )
+          : null}
       </div>
 
-      {nappyOpen && nappyDocked ? (
-        <div className={NAPPY_PANEL_CLASS}>
-          <NappyAiEditorPanel
-            docked
-            topic={plan.topic}
-            goal={plan.goal}
-            workspaceId={workspaceId}
-            planId={plan.id}
-            onToggleDock={() => setNappyDocked(false)}
-            onClose={() => setNappyOpen(false)}
-            onPlanApplied={reloadPlan}
-          />
-        </div>
-      ) : null}
+      {nappyOpen && nappyDocked
+        ? createPortal(
+            <div className={NAPPY_PANEL_CLASS}>
+              <NappyAiEditorPanel
+                docked
+                topic={plan.topic}
+                goal={plan.goal}
+                workspaceId={workspaceId}
+                planId={plan.id}
+                onToggleDock={() => setNappyDocked(false)}
+                onClose={() => setNappyOpen(false)}
+                onPlanApplied={reloadPlan}
+              />
+            </div>,
+            document.body,
+          )
+        : null}
 
       <NewPostDialog
         open={newPostOpen}

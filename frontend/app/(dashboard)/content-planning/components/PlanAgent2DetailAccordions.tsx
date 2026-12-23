@@ -254,7 +254,7 @@ export function PlanAgent2StrategyPanel({
     );
     if (embedded) {
       return (
-        <div className="lg:sticky lg:top-4 self-start lg:max-h-[calc(100vh_-_120px)] lg:overflow-y-auto w-full">
+        <div className="@4xl/plan:sticky @4xl/plan:top-4 self-start @4xl/plan:max-h-[calc(100svh-7.5rem)] @4xl/plan:overflow-y-auto w-full">
           <span className="text-xs tracking-wide uppercase text-muted-foreground font-semibold block mb-2">
             Strategy
           </span>
@@ -263,7 +263,7 @@ export function PlanAgent2StrategyPanel({
       );
     }
     return (
-      <div className="bg-card text-card-foreground p-4 rounded-xl border lg:sticky lg:top-4 self-start lg:max-h-[calc(100vh_-_120px)] lg:overflow-y-auto shadow-sm">
+      <div className="bg-card text-card-foreground p-4 rounded-xl border @4xl/plan:sticky @4xl/plan:top-4 self-start @4xl/plan:max-h-[calc(100svh-7.5rem)] @4xl/plan:overflow-y-auto shadow-sm">
         {emptyBody}
       </div>
     );
@@ -296,7 +296,7 @@ export function PlanAgent2StrategyPanel({
 
   if (embedded) {
     return (
-      <div className="lg:sticky lg:top-4 self-start lg:max-h-[calc(100vh_-_120px)] lg:overflow-y-auto w-full min-w-0">
+      <div className="@4xl/plan:sticky @4xl/plan:top-4 self-start @4xl/plan:max-h-[calc(100svh-7.5rem)] @4xl/plan:overflow-y-auto w-full min-w-0">
         {header}
         {body}
       </div>
@@ -304,7 +304,7 @@ export function PlanAgent2StrategyPanel({
   }
 
   return (
-    <div className="bg-card text-card-foreground rounded-xl border overflow-hidden lg:sticky lg:top-4 self-start lg:max-h-[calc(100vh_-_120px)] lg:overflow-y-auto shadow-sm">
+    <div className="bg-card text-card-foreground rounded-xl border overflow-hidden @4xl/plan:sticky @4xl/plan:top-4 self-start @4xl/plan:max-h-[calc(100svh-7.5rem)] @4xl/plan:overflow-y-auto shadow-sm">
       {header}
       {body}
     </div>

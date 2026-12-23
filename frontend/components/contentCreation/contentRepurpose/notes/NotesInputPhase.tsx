@@ -53,7 +53,7 @@ export function NotesInputPhase({
   };
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-full md:max-w-[min(880px,calc(100vw_-_160px))] lg:max-w-[min(960px,calc(100vw_-_200px))] xl:max-w-[min(1080px,calc(100vw_-_220px))]">
+    <div className="flex flex-col gap-6 w-full">
       {latestSessionSlot}
 
       <form className="rounded-xl shadow-none" noValidate>

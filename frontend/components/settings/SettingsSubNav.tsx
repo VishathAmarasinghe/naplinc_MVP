@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   getSettingsHref,
   SETTINGS_NAV_SECTIONS,
@@ -29,6 +29,15 @@ import {
   UsersIcon,
 } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 
 function navIconForItem(id: string) {
@@ -74,7 +83,12 @@ function navIconForItem(id: string) {
   }
 }
 
+const NAV_OPTIONS = SETTINGS_NAV_SECTIONS.flatMap((section) =>
+  section.items.map((item) => ({ value: getSettingsHref(item.segmentPath), label: item.label })),
+);
+
 export function SettingsSubNav() {
+  const router = useRouter();
   const normalizedPath = usePathname().replace(/\/$/, '');
 
   const renderItem = (item: SettingsNavItemConfig) => {
@@ -88,7 +102,7 @@ export function SettingsSubNav() {
           aria-current={selected ? 'page' : undefined}
           className={cn(
             buttonVariants({ variant: selected ? 'secondary' : 'ghost' }),
-            'justify-start md:w-full',
+            'w-full justify-start',
             !selected && 'font-normal text-muted-foreground',
           )}
         >
@@ -99,19 +113,47 @@ export function SettingsSubNav() {
     );
   };
 
+  const currentHref =
+    NAV_OPTIONS.find((option) => option.value.replace(/\/$/, '') === normalizedPath)?.value ?? null;
+
   return (
-    <nav
-      className="flex shrink-0 gap-1 overflow-x-auto border-b bg-card p-2 md:w-60 md:flex-col md:gap-4 md:overflow-x-hidden md:overflow-y-auto md:border-r md:border-b-0 md:p-3"
-      aria-label="Settings sections"
-    >
-      {SETTINGS_NAV_SECTIONS.map((section) => (
-        <div key={section.id}>
-          <p className="hidden px-2.5 pb-1 text-xs font-medium text-muted-foreground md:block">
-            {section.title}
-          </p>
-          <ul className="flex gap-1 md:flex-col md:gap-0.5">{section.items.map(renderItem)}</ul>
-        </div>
-      ))}
+    <nav className="shrink-0 bg-card" aria-label="Settings sections">
+      {/* Narrow: one picker instead of a long strip of tabs. */}
+      <div className="border-b p-3 @4xl/page:hidden">
+        <Select
+          items={NAV_OPTIONS}
+          value={currentHref}
+          onValueChange={(href) => {
+            if (href) router.push(href);
+          }}
+        >
+          <SelectTrigger className="w-full" aria-label="Settings section">
+            <SelectValue placeholder="Choose a section" />
+          </SelectTrigger>
+          <SelectContent>
+            {SETTINGS_NAV_SECTIONS.map((section) => (
+              <SelectGroup key={section.id}>
+                <SelectLabel>{section.title}</SelectLabel>
+                {section.items.map((item) => (
+                  <SelectItem key={item.id} value={getSettingsHref(item.segmentPath)}>
+                    {navIconForItem(item.id)}
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="hidden h-full w-56 flex-col gap-4 overflow-y-auto border-r p-3 @4xl/page:flex @6xl/page:w-60">
+        {SETTINGS_NAV_SECTIONS.map((section) => (
+          <div key={section.id}>
+            <p className="px-2.5 pb-1 text-xs font-medium text-muted-foreground">{section.title}</p>
+            <ul className="flex flex-col gap-0.5">{section.items.map(renderItem)}</ul>
+          </div>
+        ))}
+      </div>
     </nav>
   );
 }

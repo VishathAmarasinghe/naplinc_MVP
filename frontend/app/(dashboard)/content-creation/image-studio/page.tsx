@@ -21,6 +21,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { Slider } from '@/components/ui/slider';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
 
 type LinkedInImageMode = 'landscape' | 'square' | 'portrait' | 'carousel';
@@ -37,13 +38,50 @@ const IMAGE_SPECS: Record<
 
 type ChatMessage = { id: string; role: 'agent' | 'user'; text: string; ts: string };
 
+const MIN_ZOOM = 10;
+const CANVAS_PADDING = 32;
+
+/** Fits the canvas to the space available until the user picks a zoom level. */
+function useCanvasZoom(spec: { w: number; h: number }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [area, setArea] = React.useState<{ width: number; height: number } | null>(null);
+  const [choice, setChoice] = React.useState<number | null>(null);
+  // Below `xl` the panels stack and the area grows with the canvas, so only its width counts.
+  const fixedHeight = useMediaQuery('(min-width: 80rem)', true);
+
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() =>
+      setArea({ width: el.offsetWidth, height: el.offsetHeight }),
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const fit = React.useMemo(() => {
+    if (!area) return 50;
+    const byWidth = (area.width - CANVAS_PADDING) / spec.w;
+    const byHeight = fixedHeight ? (area.height - CANVAS_PADDING) / spec.h : 1;
+    return Math.max(MIN_ZOOM, Math.floor(Math.min(byWidth, byHeight, 1) * 100));
+  }, [area, fixedHeight, spec.w, spec.h]);
+
+  return {
+    ref,
+    zoom: choice ?? fit,
+    setZoom: setChoice,
+    isFit: choice === null,
+    fitZoom: () => setChoice(null),
+  };
+}
+
 export default function ImageStudioPage() {
   const router = useRouter();
 
   const [mode, setMode] = React.useState<LinkedInImageMode>('square');
   const spec = IMAGE_SPECS[mode];
 
-  const [zoom, setZoom] = React.useState(72);
+  const { ref: canvasAreaRef, zoom, setZoom, isFit, fitZoom } = useCanvasZoom(spec);
   const [bg, setBg] = React.useState<'light' | 'dark'>('light');
   const [accent, setAccent] = React.useState<'primary' | 'secondary'>('primary');
 
@@ -93,9 +131,9 @@ export default function ImageStudioPage() {
         </Button>
       </header>
 
-      <div className="flex-1 grid grid-cols-1 gap-4 overflow-auto p-4 min-h-0 xl:grid-cols-[300px_minmax(0,1fr)_340px]">
+      <div className="flex-1 grid grid-cols-1 gap-4 overflow-auto p-4 min-h-0 xl:grid-cols-[17rem_minmax(0,1fr)_18.5rem] xl:grid-rows-[minmax(0,1fr)] 2xl:grid-cols-[19rem_minmax(0,1fr)_21rem]">
         {/* Left: Customization Panel */}
-        <div className="border bg-card text-card-foreground rounded-xl p-4 flex min-w-0 flex-col xl:min-h-0">
+        <div className="border bg-card text-card-foreground rounded-xl p-4 flex min-w-0 flex-col xl:min-h-0 xl:overflow-y-auto">
           <div className="flex gap-2 items-center mb-2">
             <SlidersHorizontalIcon className="size-5 text-primary" />
             <h6 className="text-base font-semibold">Customization</h6>
@@ -111,7 +149,11 @@ export default function ImageStudioPage() {
             aria-label="LinkedIn size"
             className="mt-2 mb-4 flex-wrap"
             value={[mode]}
-            onValueChange={(v) => v[0] && setMode(v[0] as LinkedInImageMode)}
+            onValueChange={(v) => {
+              if (!v[0]) return;
+              setMode(v[0] as LinkedInImageMode);
+              fitZoom();
+            }}
           >
             <ToggleGroupItem value="landscape">Landscape</ToggleGroupItem>
             <ToggleGroupItem value="square">Square</ToggleGroupItem>
@@ -126,12 +168,15 @@ export default function ImageStudioPage() {
             <Slider
               value={zoom}
               onValueChange={(v) => setZoom(v as number)}
-              min={25}
+              min={MIN_ZOOM}
               max={120}
               step={1}
               aria-label="Zoom"
             />
-            <Badge variant="outline" className="min-w-16.5 tabular-nums">{`${zoom}%`}</Badge>
+            <Badge variant="outline" className="min-w-12 tabular-nums">{`${zoom}%`}</Badge>
+            <Button variant="outline" size="xs" aria-pressed={isFit} onClick={fitZoom}>
+              Fit
+            </Button>
           </div>
 
           <span className="text-xs font-medium tracking-wide uppercase text-muted-foreground">
@@ -172,7 +217,7 @@ export default function ImageStudioPage() {
         </div>
 
         {/* Middle: Canvas */}
-        <div className="border text-card-foreground rounded-xl p-4 flex min-w-0 flex-col xl:min-h-0 bg-card/95">
+        <div className="border text-card-foreground rounded-xl p-4 flex min-w-0 flex-col xl:min-h-0 xl:overflow-y-auto bg-card/95">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <h6 className="text-base font-semibold">Canvas</h6>
             <div className="flex gap-2 items-center flex-wrap">
@@ -182,7 +227,10 @@ export default function ImageStudioPage() {
           </div>
           <Separator className="my-4" />
 
-          <div className="flex min-h-100 flex-1 overflow-auto rounded-xl bg-muted p-4">
+          <div
+            ref={canvasAreaRef}
+            className="flex min-h-80 flex-1 overflow-auto rounded-xl bg-muted p-4"
+          >
             {/* Sized to the zoomed canvas so scrolling matches what is visible. */}
             <div
               className="relative m-auto shrink-0"
@@ -225,11 +273,14 @@ export default function ImageStudioPage() {
         </div>
 
         {/* Right: Agentic Workflow + Chat */}
-        <div className="border text-card-foreground rounded-xl p-4 flex min-w-0 flex-col xl:min-h-0 border-primary/35 bg-primary/5">
+        <div className="border text-card-foreground rounded-xl p-4 flex min-w-0 flex-col xl:min-h-0 xl:overflow-y-auto border-primary/35 bg-primary/5">
           <div className="flex gap-2 items-center mb-2">
             <MessageSquareIcon className="size-5 text-primary" />
             <h6 className="text-base font-semibold flex-1">Agentic Workflow</h6>
-            <Badge variant="outline" className="border-primary/40 text-primary">
+            <Badge
+              variant="outline"
+              className="border-primary/40 text-primary xl:hidden 2xl:inline-flex"
+            >
               Streaming UI
             </Badge>
           </div>

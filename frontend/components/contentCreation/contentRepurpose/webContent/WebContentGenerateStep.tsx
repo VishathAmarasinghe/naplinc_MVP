@@ -34,11 +34,7 @@ export function WebContentGenerateStep({
 }: WebContentGenerateStepProps) {
   return (
     <div
-      className={cn(
-        fullscreen
-          ? 'w-full max-w-full block p-4 sm:p-6 pb-8 sm:pb-10'
-          : 'w-full max-w-full md:max-w-[min(1180px,calc(100vw_-_160px))] mx-0 lg:mx-auto',
-      )}
+      className={cn(fullscreen ? 'page-gutter w-full block py-4 sm:py-6 pb-8 sm:pb-10' : 'w-full')}
     >
       <div className="flex gap-2 items-center mb-4 shrink-0">
         {fullscreen ? (
@@ -62,8 +58,7 @@ export function WebContentGenerateStep({
         Generate LinkedIn post
       </h1>
       <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
-        Your brief and instruction are on the left. Use Generate there after adjusting settings on
-        the right.
+        Check your brief and instruction, adjust the settings, then generate.
       </p>
 
       <DocumentsGeneratePanel

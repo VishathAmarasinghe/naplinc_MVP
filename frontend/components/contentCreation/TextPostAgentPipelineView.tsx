@@ -298,11 +298,12 @@ export function TextPostAgentPipelineView({
   }, [postBody]);
 
   const rootClassName = cn(
-    fullscreen && 'flex h-full min-h-0 flex-1 flex-col overflow-hidden',
+    // On phones the panels stack and the page scrolls; from `md` they share the window height.
+    fullscreen && 'flex h-full min-h-0 flex-1 flex-col overflow-auto md:overflow-hidden',
     // The editor preview is edge to edge; the pipeline run keeps its padding.
-    fullscreen && !done && 'p-4 sm:p-6',
+    fullscreen && !done && 'page-gutter py-4 sm:py-6',
   );
-  const panelMaxHeight = fullscreen ? 'max-h-full' : 'md:max-h-[min(70vh,720px)]';
+  const panelMaxHeight = fullscreen ? 'md:max-h-full' : 'md:max-h-[min(70vh,720px)]';
 
   if (done) {
     return (
@@ -375,14 +376,12 @@ export function TextPostAgentPipelineView({
       <div
         className={cn(
           'flex flex-col md:flex-row gap-6 items-stretch',
-          fullscreen && 'flex-1',
-          fullscreen ? 'min-h-0' : 'min-h-90',
-          fullscreen && 'overflow-hidden',
+          fullscreen ? 'md:min-h-0 md:flex-1 md:overflow-hidden' : 'min-h-90',
         )}
       >
         <div
           className={cn(
-            'flex-1 min-w-0 min-h-0 rounded-xl border p-4 flex flex-col',
+            'min-w-0 min-h-0 rounded-xl border p-4 flex flex-col md:flex-1',
             panelMaxHeight,
           )}
         >
@@ -432,7 +431,7 @@ export function TextPostAgentPipelineView({
 
         <div
           className={cn(
-            'w-full md:w-80 shrink-0 rounded-xl p-4 border border-primary/45 bg-primary/6 min-h-0 flex flex-col overflow-hidden',
+            'w-full md:w-72 lg:w-80 2xl:w-100 shrink-0 rounded-xl p-4 border border-primary/45 bg-primary/6 min-h-0 flex flex-col overflow-hidden',
             panelMaxHeight,
           )}
         >

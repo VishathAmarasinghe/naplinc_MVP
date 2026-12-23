@@ -89,7 +89,7 @@ export function DocumentsUploadPhase({
   const canAnalyze = files.length > 0 && !analyzing;
 
   return (
-    <div className="flex flex-col gap-6 max-w-180">
+    <div className="flex flex-col gap-6 max-w-none">
       {latestSessionSlot}
 
       <div

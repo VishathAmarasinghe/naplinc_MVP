@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { PostTemplateSharedSettingsPanel } from '../PostTemplateSharedSettings';
+import { TemplateGradientTextarea } from '../TemplateGradientTextarea';
 import { PostTemplateSettingLabel } from '../PostTemplateSettingLabel';
 import type { PostTemplateSharedSettings } from '../types';
 import type { BookLearningsFormState } from './bookLearningsTypes';
@@ -11,68 +12,11 @@ import { Button } from '@/components/ui/button';
 import { Field, FieldError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { cn } from '@/lib/utils';
 
 const TAKEAWAYS_PROMPT = 'List 2–5 lessons from the book (one per line).';
 const TAKEAWAYS_EXAMPLE = `• Small habits compound — 1% better each day adds up
 • Focus on identity ("become a reader") not outcomes alone
 • Environment design beats relying on willpower`;
-
-function TakeawaysInputSection({
-  value,
-  onChange,
-  error,
-  helperText,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  error?: boolean;
-  helperText?: string;
-}) {
-  const showHint = !value.trim();
-
-  return (
-    <div className="rounded-xl border bg-card text-card-foreground p-4 sm:p-5 shadow-none">
-      <p className="text-xs mb-3 font-semibold uppercase text-left">Key Takeaways</p>
-
-      <div
-        className={cn(
-          'relative min-h-50 rounded-lg border bg-primary/5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50',
-          error ? 'border-destructive' : 'border-primary/10',
-        )}
-      >
-        {showHint ? (
-          <div className="absolute inset-0 px-4.5 py-4 pointer-events-none z-0">
-            <p className="text-muted-foreground text-base text-left">{TAKEAWAYS_PROMPT}</p>
-            <p className="mt-5 text-muted-foreground/75 text-sm text-left whitespace-pre-line">
-              <span className="font-medium text-muted-foreground">Example:</span>
-              {'\n'}
-              {TAKEAWAYS_EXAMPLE}
-            </p>
-          </div>
-        ) : null}
-
-        <textarea
-          className="relative z-1 block w-full min-h-50 p-4.5 border-0 outline-none resize-y bg-transparent text-foreground text-base leading-relaxed"
-          value={value}
-          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => onChange(e.target.value)}
-          aria-label="Key takeaways"
-          placeholder={showHint ? undefined : TAKEAWAYS_PROMPT}
-        />
-      </div>
-      {helperText ? (
-        <span
-          className={cn(
-            'text-xs mt-2 block text-left',
-            error ? 'text-destructive' : 'text-muted-foreground',
-          )}
-        >
-          {helperText}
-        </span>
-      ) : null}
-    </div>
-  );
-}
 
 export type BookLearningsFormProps = {
   form: BookLearningsFormState;
@@ -108,9 +52,9 @@ export function BookLearningsForm({
         </p>
       </div>
 
-      <div className="w-full max-w-6xl mx-0 lg:mx-auto">
-        <div className="flex flex-col md:flex-row gap-6 md:gap-8 md:items-start w-full">
-          <div className="flex flex-col gap-6 flex-1 min-w-0">
+      <div className="w-full">
+        <div className="flex flex-col @4xl/page:flex-row gap-6 @6xl/page:gap-8 @4xl/page:items-start w-full">
+          <div className="grid min-w-0 flex-1 grid-cols-1 gap-6 @min-[100rem]/page:grid-cols-2">
             <div className="rounded-xl border bg-card text-card-foreground p-4 sm:p-5 shadow-none">
               <p className="text-xs mb-3 font-semibold uppercase text-left">Book Details</p>
               <div className="flex flex-col gap-4">
@@ -141,7 +85,11 @@ export function BookLearningsForm({
               </div>
             </div>
 
-            <TakeawaysInputSection
+            <TemplateGradientTextarea
+              sectionTitle="Key Takeaways"
+              prompt={TAKEAWAYS_PROMPT}
+              example={TAKEAWAYS_EXAMPLE}
+              ariaLabel="Key takeaways"
               value={form.keyTakeaways}
               onChange={(v) => patch({ keyTakeaways: v })}
               error={Boolean(validation.errors.keyTakeaways)}
@@ -190,12 +138,12 @@ export function BookLearningsForm({
               </div>
             </div>
 
-            <div className="border text-card-foreground p-5 sm:p-6 rounded-xl bg-card block md:hidden">
+            <div className="border text-card-foreground p-5 sm:p-6 rounded-xl bg-card block @4xl/page:hidden">
               <h6 className="text-base font-medium mb-5 text-left">Generation Settings</h6>
               <PostTemplateSharedSettingsPanel value={settings} onChange={onSettingsChange} />
             </div>
 
-            <div>
+            <div className="col-span-full">
               <Button
                 size="lg"
                 className="min-w-50 mb-4"
@@ -207,10 +155,10 @@ export function BookLearningsForm({
               </Button>
             </div>
 
-            {historyPanel ? <div className="block md:hidden">{historyPanel}</div> : null}
+            {historyPanel ? <div className="block @4xl/page:hidden">{historyPanel}</div> : null}
           </div>
 
-          <div className="flex-col gap-6 w-full md:w-87 xl:w-95 shrink-0 hidden md:flex sticky top-4 self-start md:max-h-[calc(100vh_-_112px)] xl:max-h-[calc(100vh_-_104px)] overflow-auto">
+          <div className="flex-col gap-6 w-full @4xl/page:w-80 @6xl/page:w-95 @min-[100rem]/page:w-110 shrink-0 hidden @4xl/page:flex sticky top-4 self-start max-h-[calc(100svh-6rem)] overflow-auto">
             <div className="border text-card-foreground p-5 sm:p-6 rounded-xl bg-card">
               <h6 className="text-base font-medium mb-5 text-left">Generation Settings</h6>
               <PostTemplateSharedSettingsPanel value={settings} onChange={onSettingsChange} />

@@ -151,7 +151,7 @@ export function ConnectedAccounts() {
       </p>
 
       <div className="flex flex-col gap-4 mb-6">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="flex flex-col @md/section:flex-row items-stretch @md/section:items-center justify-between gap-3">
           <h6 className="text-base font-semibold">LinkedIn Personal Profiles</h6>
           <Button className="shrink-0" onClick={goPersonalOAuth}>
             <PlusIcon data-icon="inline-start" />
@@ -183,7 +183,7 @@ export function ConnectedAccounts() {
       <Separator className="my-6" />
 
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="flex flex-col @md/section:flex-row items-stretch @md/section:items-center justify-between gap-3">
           <h6 className="text-base font-semibold">LinkedIn Company Pages</h6>
           <Button className="shrink-0" onClick={handleConnectPage}>
             <PlusIcon data-icon="inline-start" />

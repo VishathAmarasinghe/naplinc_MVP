@@ -16,18 +16,14 @@ export type NotesGenerateStepProps = {
   fullscreen?: boolean;
 };
 
-export function NotesGenerateStep({
-  onBack,
-  fullscreen,
-  ...rest
-}: NotesGenerateStepProps) {
+export function NotesGenerateStep({ onBack, fullscreen, ...rest }: NotesGenerateStepProps) {
   return (
     <DocumentsGenerateStep
       {...rest}
       fullscreen={fullscreen}
       onBack={onBack}
       backLabel="Back to notes intelligence"
-      pageSubtitle="Your brief and instruction are on the left. Adjust settings on the right, then generate."
+      pageSubtitle="Check your brief and instruction, adjust the settings, then generate."
     />
   );
 }

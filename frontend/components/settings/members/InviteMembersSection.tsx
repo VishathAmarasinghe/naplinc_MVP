@@ -46,8 +46,8 @@ export function InviteMembersSection({
       <p className="mb-5 text-sm text-muted-foreground">
         Send an email invitation with a role. Invited people have 14 days to accept the invitation.
       </p>
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end">
-        <Field data-disabled={isSubmitting} className="lg:flex-2">
+      <div className="grid gap-4 @md/section:grid-cols-2 @2xl/section:flex @2xl/section:items-end">
+        <Field data-disabled={isSubmitting} className="@md/section:col-span-2 @2xl/section:flex-2">
           <FieldLabel htmlFor="email-address">Email address</FieldLabel>
           <Input
             id="email-address"
@@ -58,7 +58,7 @@ export function InviteMembersSection({
             disabled={isSubmitting}
           />
         </Field>
-        <Field data-disabled={isSubmitting} className="lg:flex-1">
+        <Field data-disabled={isSubmitting} className="@2xl/section:flex-1">
           <FieldLabel htmlFor="invite-role">Role</FieldLabel>
           <Select
             value={role}
@@ -79,7 +79,7 @@ export function InviteMembersSection({
             </SelectContent>
           </Select>
         </Field>
-        <Field data-disabled={isSubmitting} className="lg:flex-1">
+        <Field data-disabled={isSubmitting} className="@2xl/section:flex-1">
           <FieldLabel htmlFor="invite-workspace">Workspace</FieldLabel>
           <Select
             items={workspaces.map((ws) => ({ value: ws.id, label: ws.name }))}
@@ -101,7 +101,11 @@ export function InviteMembersSection({
             </SelectContent>
           </Select>
         </Field>
-        <Button onClick={onSendInvite} disabled={isSubmitting || workspaces.length === 0}>
+        <Button
+          className="@md/section:col-span-2"
+          onClick={onSendInvite}
+          disabled={isSubmitting || workspaces.length === 0}
+        >
           {isSubmitting ? (
             <Spinner data-icon="inline-start" />
           ) : (

@@ -3,7 +3,7 @@
 import { AppSidebar } from '../components/Sidebar';
 import { Topbar } from '../components/Topbar';
 import { sampleMenuData } from '../components/Sidebar/sampleData';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { getActiveIdsFromPath, navigateToMenuItem } from '../utils/routing';
 
@@ -12,6 +12,7 @@ import { getMe, logout, selectAuth, switchWorkspace } from '../store/slices/auth
 import type { NotificationItem, TeamOption } from '../components/Topbar/types';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Spinner } from '@/components/ui/spinner';
+import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
 import { emitToast } from '@/utils/toastEvents';
 import { LayoutChromeProvider, useLayoutChrome } from '@/contexts/LayoutChromeContext';
@@ -34,8 +35,17 @@ const NOTIFICATIONS: NotificationItem[] = [
 
 const STUDIO_URL = (process.env.NEXT_PUBLIC_STUDIO_URL || '').trim();
 
+/** Full sidebar on wide screens, icon rail below. A manual toggle holds until the screen changes. */
+function useResponsiveSidebar() {
+  const isWide = useMediaQuery('(min-width: 72rem)', true);
+  const [choice, setChoice] = useState<{ isWide: boolean; open: boolean } | null>(null);
+  const open = choice?.isWide === isWide ? choice.open : isWide;
+  return [open, (next: boolean) => setChoice({ isWide, open: next })] as const;
+}
+
 function LayoutShell({ children }: LayoutWrapperProps) {
   const { hideChrome } = useLayoutChrome();
+  const [sidebarOpen, setSidebarOpen] = useResponsiveSidebar();
   const pathname = usePathname();
   const router = useRouter();
   const dispatch = useAppDispatch();
@@ -137,6 +147,8 @@ function LayoutShell({ children }: LayoutWrapperProps) {
   // tree either way: moving it would remount the page and drop a running generation.
   return (
     <SidebarProvider
+      open={sidebarOpen}
+      onOpenChange={setSidebarOpen}
       className="h-svh min-h-0 overflow-hidden"
       style={{ '--sidebar-width': '14rem' } as React.CSSProperties}
     >
@@ -168,7 +180,7 @@ function LayoutShell({ children }: LayoutWrapperProps) {
         ) : null}
         <div
           className={cn(
-            'flex min-h-0 min-w-0 flex-1 flex-col',
+            '@container/page flex min-h-0 min-w-0 flex-1 flex-col',
             hideChrome ? 'overflow-auto' : 'overflow-hidden',
           )}
         >

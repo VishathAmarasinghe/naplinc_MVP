@@ -201,14 +201,14 @@ export function ContentPlanningListView() {
       ) : null}
       {listLoading ? <Progress value={null} /> : null}
 
-      <div className="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
+      <div className="flex flex-col @3xl/page:flex-row gap-4 justify-between items-stretch @3xl/page:items-center">
         <div className="flex flex-col gap-1">
           <h1 className="text-xl font-semibold tracking-tight">Content Planning</h1>
           <p className="text-sm text-muted-foreground">
             Build structured content series and move from ideas to production faster.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 md:justify-end">
+        <div className="flex flex-wrap items-center gap-2 @3xl/page:justify-end">
           <InputGroup className="w-full sm:w-65">
             <InputGroupAddon>
               <SearchIcon />
@@ -296,7 +296,7 @@ export function ContentPlanningListView() {
                 <CalendarDaysIcon className="size-4" />
                 <h6 className="text-base font-medium">{group}</h6>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 @xl/page:grid-cols-2 @4xl/page:grid-cols-3 @min-[90rem]/page:grid-cols-4 @min-[125rem]/page:grid-cols-6 gap-4">
                 {groupItems.map((plan) => (
                   <Card
                     key={plan.id}

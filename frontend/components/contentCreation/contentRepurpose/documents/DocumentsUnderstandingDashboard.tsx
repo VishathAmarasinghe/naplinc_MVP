@@ -74,7 +74,7 @@ export function DocumentsUnderstandingDashboard({
   onAddToBrief,
 }: DocumentsUnderstandingDashboardProps) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 @3xl/page:grid-cols-3 gap-4">
       <InsightSection
         title="Key themes"
         items={understanding.themes}

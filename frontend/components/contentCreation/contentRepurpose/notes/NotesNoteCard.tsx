@@ -56,14 +56,14 @@ export function NotesNoteCard({
         />
       </Field>
 
-      <div className="relative rounded-lg border border-primary/10 bg-primary/5 min-h-40">
+      <div className="grid rounded-lg border border-primary/10 bg-primary/5 min-h-40">
         {showPlaceholder ? (
-          <p className="text-muted-foreground absolute left-4 right-4 top-3.5 pointer-events-none text-base text-left">
+          <p className="text-muted-foreground pointer-events-none col-start-1 row-start-1 px-4 py-3.5 text-base text-left">
             {NOTES_BODY_PLACEHOLDER}
           </p>
         ) : null}
         <textarea
-          className="relative z-1 block w-full min-h-40 max-h-90 p-4 border-0 outline-none resize-y bg-transparent text-foreground text-base leading-relaxed"
+          className="z-1 col-start-1 row-start-1 block size-full min-h-40 max-h-90 p-4 border-0 outline-none resize-y bg-transparent text-foreground text-base leading-relaxed"
           value={note.body}
           onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
             onChange({ body: e.target.value.slice(0, NOTES_MAX_CHARS) })

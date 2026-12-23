@@ -168,7 +168,7 @@ export function WorkspaceProfilePage() {
 
   return (
     <div>
-      <div className="flex items-start justify-between gap-4 mb-6">
+      <div className="flex flex-col items-start justify-between gap-4 mb-6 @xl/section:flex-row">
         <div className="min-w-0">
           <h6 className="text-lg tracking-tight font-semibold mb-1">Workspace Profile</h6>
           <p className="text-sm text-muted-foreground">
@@ -194,7 +194,7 @@ export function WorkspaceProfilePage() {
             <Separator />
             <div>
               <h6 className="text-base font-semibold mb-4">Other Workspaces</h6>
-              <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-4 grid-cols-1 @2xl/section:grid-cols-2 @5xl/section:grid-cols-3 @min-[100rem]/section:grid-cols-4">
                 {otherWorkspaces.map((ws) => (
                   <WorkspaceCard
                     key={ws.id}

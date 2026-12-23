@@ -71,7 +71,7 @@ export function WebContentUrlPhase({
   const atUrlLimit = urls.length >= WEB_CONTENT_MAX_URLS;
 
   return (
-    <div className="flex flex-col gap-6 max-w-180">
+    <div className="flex flex-col gap-6 max-w-none">
       {latestSessionSlot}
 
       <WebContentUrlInputSection
