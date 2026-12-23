@@ -23,10 +23,10 @@ export function ConceptPicker({ cards, ready, waiting, busy, onPreview, onMore, 
   const slots: (ConceptCard | ReadyConcept | InProgress | null)[] = cards ?? [...ready, ...working];
   if (!cards) while (slots.length % 3 !== 0 || slots.length === 0) slots.push(null);
   return (
-    <section aria-label={team ? 'Drafts' : 'Concepts'} className="flex flex-col gap-2 rounded-lg border bg-card p-3">
-      <h3 className="font-medium">{waiting ? `Pick a ${noun}` : `Making three ${noun}s…`}</h3>
-      {team && !waiting && <p className="text-xs text-muted-foreground">The designer draws each one, looks at it and improves it; open “Agents at work” in the chat to follow along.</p>}
-      <div className="grid grid-cols-3 gap-2">
+    <section aria-label={team ? 'Drafts' : 'Concepts'} className="flex flex-col gap-2">
+      <h3 className="text-sm font-medium">{waiting ? `Pick a ${noun}` : `Making three ${noun}s…`}</h3>
+      {team && !waiting && <p className="text-xs text-muted-foreground">The designer draws each one, looks at it and improves it; open a draft above to follow along.</p>}
+      <div className="grid max-w-xl grid-cols-3 gap-2">
         {slots.map((c, i) => {
           if (!c) return <div key={`empty-${i}`} className="flex aspect-[4/5] items-center justify-center rounded-md border border-dashed"><Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden /></div>;
           if ('page' in c) {
@@ -59,7 +59,7 @@ export function ConceptPicker({ cards, ready, waiting, busy, onPreview, onMore, 
           );
         })}
       </div>
-      <Button type="button" variant="outline" disabled={!waiting || busy} onClick={onMore}>Three more</Button>
+      <Button type="button" size="sm" variant="outline" className="self-start" disabled={!waiting || busy} onClick={onMore}>Three more</Button>
     </section>
   );
 }

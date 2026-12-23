@@ -35,12 +35,11 @@ test('two agents: words card, a comment back to the content agent, the drafts wi
   await expect(words.getByLabel('Headline (h1)')).toHaveValue('One tap feeds three places');
   await expect(words.getByText('“We closed it for a day and saved 40 litres.”')).toBeVisible();
 
-  // The content agent's work is in the chat, folded: its thinking and its tools open on a click.
+  // The content agent works in the conversation itself: its steps are short lines, its thinking opens on a click.
   const lane = page.getByTestId('lane-words');
   await expect(lane).toContainText('Content agent · writing the words');
-  await lane.getByRole('button', { name: /Content agent · writing the words/ }).click();
   await expect(lane.getByText('Checking the facts').first()).toBeVisible();
-  await lane.getByRole('button', { name: 'What it thought' }).first().click();
+  await lane.getByRole('button', { name: /^Thought briefly/ }).first().click();
   await expect(lane.getByText('The notes give two facts with exact quotes')).toBeVisible();
   await expect(lane.getByTestId('agent-message')).toContainText('This is for people with a garden');
 

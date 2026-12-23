@@ -1,5 +1,5 @@
-import { Play } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Play, TriangleAlert } from 'lucide-react';
+import { Confirmation, ConfirmationAction, ConfirmationActions, ConfirmationDescription, ConfirmationRequest, ConfirmationTitle } from '@/components/ai-elements/confirmation';
 import type { RunRecord } from '../api.ts';
 
 /**
@@ -9,16 +9,18 @@ import type { RunRecord } from '../api.ts';
 export function StoppedRunCard({ run, busy, onContinue, onDiscard }: { run: RunRecord; busy: boolean; onContinue: () => void; onDiscard: () => void }) {
   const when = run.updatedAt ? new Date(run.updatedAt).toLocaleString() : null;
   return (
-    <section aria-label="Stopped run" className="flex flex-col gap-2 rounded-lg border border-amber-500/40 bg-card p-3">
-      <h3 className="font-medium">The last design run was stopped</h3>
-      <p className="text-xs text-muted-foreground">
+    <Confirmation aria-label="Stopped run">
+      <ConfirmationTitle icon={<TriangleAlert />}>The last design run was stopped</ConfirmationTitle>
+      <ConfirmationDescription>
         The server stopped{when ? ` (${when})` : ''} while the agents were working. Their finished steps are saved: Continue goes on from
         the last one and pays only for what is left.
-      </p>
-      <div className="flex gap-2">
-        <Button type="button" size="sm" disabled={busy} onClick={onContinue}><Play aria-hidden /> Continue</Button>
-        <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={onDiscard}>Discard</Button>
-      </div>
-    </section>
+      </ConfirmationDescription>
+      <ConfirmationRequest>
+        <ConfirmationActions>
+          <ConfirmationAction disabled={busy} onClick={onContinue}><Play aria-hidden /> Continue</ConfirmationAction>
+          <ConfirmationAction variant="ghost" disabled={busy} onClick={onDiscard}>Discard</ConfirmationAction>
+        </ConfirmationActions>
+      </ConfirmationRequest>
+    </Confirmation>
   );
 }
