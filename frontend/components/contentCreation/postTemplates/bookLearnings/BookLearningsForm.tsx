@@ -8,6 +8,7 @@ import type { PostTemplateSharedSettings } from '../types';
 import type { BookLearningsFormState } from './bookLearningsTypes';
 import type { BookLearningsValidation } from './bookLearningsValidation';
 import { SparklesIcon } from 'lucide-react';
+import { PageTitle } from '@/components/layout/PageTitle';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -45,12 +46,11 @@ export function BookLearningsForm({
 
   return (
     <div className="w-full">
-      <div className="flex flex-col gap-2 mb-5 items-start text-left w-full">
-        <h1 className="text-xl tracking-tight font-medium">Share Your Learnings From A Book</h1>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          Turn book insights into a structured LinkedIn post — not a summary essay.
-        </p>
-      </div>
+      <PageTitle
+        className="mb-5"
+        title="Share Your Learnings From A Book"
+        description="Turn book insights into a structured LinkedIn post — not a summary essay."
+      />
 
       <div className="w-full">
         <div className="flex flex-col @4xl/page:flex-row gap-6 @6xl/page:gap-8 @4xl/page:items-start w-full">

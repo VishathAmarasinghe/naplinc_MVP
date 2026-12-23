@@ -8,6 +8,7 @@ import type { PostTemplateSharedSettings } from '../types';
 import type { ToolLoveFormState } from './toolLoveTypes';
 import type { ToolLoveValidation } from './toolLoveValidation';
 import { SparklesIcon } from 'lucide-react';
+import { PageTitle } from '@/components/layout/PageTitle';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -52,12 +53,11 @@ export function ToolLoveForm({
 
   return (
     <div className="w-full">
-      <div className="flex flex-col gap-2 mb-5 items-start text-left w-full">
-        <h1 className="text-xl tracking-tight font-medium">Share A Tool You Love</h1>
-        <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
-          Explain why a tool is useful and how you use it in a practical LinkedIn post.
-        </p>
-      </div>
+      <PageTitle
+        className="mb-5"
+        title="Share A Tool You Love"
+        description="Explain why a tool is useful and how you use it in a practical LinkedIn post."
+      />
 
       <div className="w-full">
         <div className="flex flex-col @4xl/page:flex-row gap-6 @6xl/page:gap-8 @4xl/page:items-start w-full">

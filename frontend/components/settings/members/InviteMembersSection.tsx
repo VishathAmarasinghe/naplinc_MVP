@@ -42,7 +42,7 @@ export function InviteMembersSection({
 }: InviteMembersSectionProps) {
   return (
     <section className="mb-6 rounded-xl border p-4">
-      <h2 className="mb-1 text-base font-semibold">Invite workspace members</h2>
+      <h2 className="text-base font-semibold">Invite workspace members</h2>
       <p className="mb-5 text-sm text-muted-foreground">
         Send an email invitation with a role. Invited people have 14 days to accept the invitation.
       </p>

@@ -23,9 +23,7 @@ export function ConversationHeader({ readinessScore, generationReady }: Conversa
           <h6 className="text-lg tracking-tight font-medium leading-tight">
             {IDEATION_CHAT_PRODUCT.title}
           </h6>
-          <p className="text-sm text-muted-foreground mt-0.5 leading-relaxed">
-            {IDEATION_CHAT_PRODUCT.tagline}
-          </p>
+          <p className="text-sm text-muted-foreground">{IDEATION_CHAT_PRODUCT.tagline}</p>
         </div>
         <Badge
           variant={generationReady ? 'secondary' : 'outline'}

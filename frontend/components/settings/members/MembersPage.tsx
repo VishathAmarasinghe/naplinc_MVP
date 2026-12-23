@@ -204,7 +204,7 @@ export function MembersPage() {
 
   return (
     <div>
-      <h6 className="text-lg tracking-tight font-semibold mb-1">Members</h6>
+      <h6 className="text-lg tracking-tight font-semibold">Members</h6>
       <p className="text-sm text-muted-foreground mb-6">
         Review who has access to each workspace, send invites, and adjust roles.
       </p>

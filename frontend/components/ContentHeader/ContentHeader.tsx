@@ -5,6 +5,7 @@ import { ContentHeaderProps } from './types';
 import { Breadcrumb } from './Breadcrumb';
 import { buildBreadcrumbs, getPageTitle } from './utils';
 import { useRouter } from 'next/navigation';
+import { PageTitle } from '@/components/layout/PageTitle';
 import { cn } from '@/lib/utils';
 
 export const ContentHeader: React.FC<ContentHeaderProps> = ({
@@ -79,15 +80,12 @@ export const ContentHeader: React.FC<ContentHeaderProps> = ({
   }
 
   return (
-    <header className={cn('flex flex-col gap-0.5', showTitle || description ? 'mb-2' : 'mb-1')}>
+    <header className={cn('flex flex-col gap-0.5', showTitle ? 'mb-2' : 'mb-1')}>
       {showBreadcrumb && finalBreadcrumbs.length > 0 && (
         <Breadcrumb items={finalBreadcrumbs} onItemClick={handleBreadcrumbClick} />
       )}
 
-      {showTitle && <h1 className="text-xl font-semibold tracking-tight">{pageTitle}</h1>}
-      {description ? (
-        <p className="text-muted-foreground text-sm max-w-180">{description}</p>
-      ) : null}
+      {showTitle ? <PageTitle title={pageTitle} description={description} /> : null}
     </header>
   );
 };

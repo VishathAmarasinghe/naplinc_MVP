@@ -18,6 +18,7 @@ import { DocumentsPostBriefSidebar } from '../documents/DocumentsPostBriefSideba
 import { ArrowLeftIcon, InfoIcon, TriangleAlertIcon, XIcon } from 'lucide-react';
 import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { PageTitle } from '@/components/layout/PageTitle';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -231,10 +232,7 @@ export function RepurposeIntelligencePhase({
     return (
       <div className="w-full max-w-full">
         <div className="flex gap-4 items-start justify-between mb-4">
-          <div>
-            <h1 className="text-xl tracking-tight font-medium">{copy.title}</h1>
-            <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{copy.subtitle}</p>
-          </div>
+          <PageTitle title={copy.title} description={copy.subtitle} />
           <Badge variant="outline" className="shrink-0 hidden sm:flex">
             {copy.sourceCountLabel(sourceCount)}
           </Badge>

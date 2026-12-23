@@ -119,7 +119,7 @@ export function ConnectedAccounts() {
   if (!workspaceId) {
     return (
       <div>
-        <h6 className="text-lg tracking-tight font-semibold mb-1">Connected Accounts</h6>
+        <h6 className="text-lg tracking-tight font-semibold">Connected Accounts</h6>
         <p className="text-sm text-muted-foreground">
           Select an active workspace from the top bar, then return here to manage LinkedIn
           connections.
@@ -143,7 +143,7 @@ export function ConnectedAccounts() {
         actionLoading ? 'pointer-events-none' : 'pointer-events-auto',
       )}
     >
-      <h6 className="text-lg tracking-tight font-semibold mb-1">Connected Accounts</h6>
+      <h6 className="text-lg tracking-tight font-semibold">Connected Accounts</h6>
       <p className="text-sm text-muted-foreground mb-6">
         Connect LinkedIn with OAuth (3-legged). Tokens are stored for this workspace so you can post
         on behalf of the member after you enable Share on LinkedIn and required scopes in the

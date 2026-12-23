@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { PageTitle } from '@/components/layout/PageTitle';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -202,12 +203,10 @@ export function ContentPlanningListView() {
       {listLoading ? <Progress value={null} /> : null}
 
       <div className="flex flex-col @3xl/page:flex-row gap-4 justify-between items-stretch @3xl/page:items-center">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-xl font-semibold tracking-tight">Content Planning</h1>
-          <p className="text-sm text-muted-foreground">
-            Build structured content series and move from ideas to production faster.
-          </p>
-        </div>
+        <PageTitle
+          title="Content Planning"
+          description="Build structured content series and move from ideas to production faster."
+        />
         <div className="flex flex-wrap items-center gap-2 @3xl/page:justify-end">
           <InputGroup className="w-full sm:w-65">
             <InputGroupAddon>

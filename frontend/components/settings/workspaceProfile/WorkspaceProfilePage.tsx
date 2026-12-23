@@ -157,7 +157,7 @@ export function WorkspaceProfilePage() {
   if (!currentWorkspace) {
     return (
       <div>
-        <h6 className="text-lg tracking-tight font-semibold mb-1">Workspace Profile</h6>
+        <h6 className="text-lg tracking-tight font-semibold">Workspace Profile</h6>
         <p className="text-sm text-muted-foreground">
           No workspaces are available for this account yet. Sign out and sign in again, or contact
           support if this persists.
@@ -170,7 +170,7 @@ export function WorkspaceProfilePage() {
     <div>
       <div className="flex flex-col items-start justify-between gap-4 mb-6 @xl/section:flex-row">
         <div className="min-w-0">
-          <h6 className="text-lg tracking-tight font-semibold mb-1">Workspace Profile</h6>
+          <h6 className="text-lg tracking-tight font-semibold">Workspace Profile</h6>
           <p className="text-sm text-muted-foreground">
             Manage your workspaces, branding, and ownership. Changes are saved to your account.
           </p>

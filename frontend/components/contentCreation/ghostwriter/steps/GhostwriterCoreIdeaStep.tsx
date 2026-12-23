@@ -13,7 +13,7 @@ export function GhostwriterCoreIdeaStep({ value, onChange }: GhostwriterCoreIdea
 
   return (
     <div>
-      <h2 className="text-xl tracking-tight font-medium mb-2">{GHOSTWRITER_CORE_IDEA_PROMPT}</h2>
+      <h2 className="text-xl tracking-tight font-medium">{GHOSTWRITER_CORE_IDEA_PROMPT}</h2>
       <p className="text-sm text-muted-foreground mb-6 leading-relaxed max-w-130">
         {GHOSTWRITER_CORE_IDEA_HINT}
       </p>

@@ -19,17 +19,14 @@ export function PostGenerationTemplateCard({
   onClick,
 }: PostGenerationTemplateCardProps) {
   return (
-    <Card className="h-full gap-0 py-0 transition-shadow hover:shadow-md hover:ring-primary/40">
+    <Card className="h-full gap-0 py-0 transition-shadow hover:shadow-md hover:ring-primary/40 group/template">
       <button
         type="button"
         className="w-full cursor-pointer text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 flex-1 flex flex-col items-stretch justify-start"
         onClick={onClick}
       >
-        <div className="relative w-full aspect-[2.2_/_1] min-h-24 max-h-30 overflow-hidden shrink-0">
-          <PostGenerationTemplateIllustration
-            templateId={templateId}
-            className="h-full w-full object-cover"
-          />
+        <div className="h-36 w-full shrink-0 overflow-hidden">
+          <PostGenerationTemplateIllustration templateId={templateId} className="h-full w-full" />
         </div>
 
         <div className="flex-1 flex flex-col items-start text-left p-3 gap-1">

@@ -23,6 +23,7 @@ import {
   isFromScratchImmersiveSearchParams,
 } from './postGenerationRoutes';
 import { SparklesIcon } from 'lucide-react';
+import { PageTitle } from '@/components/layout/PageTitle';
 import { Button } from '@/components/ui/button';
 
 type UiPhase = 'form' | 'agents' | 'preview';
@@ -221,12 +222,11 @@ export function TextPostGenerationView() {
 
   return (
     <div className="w-full">
-      <div className="flex flex-col gap-2 mb-5 items-start text-left w-full">
-        <h1 className="text-xl tracking-tight font-medium text-left">Generate Post From Scratch</h1>
-        <p className="text-sm text-muted-foreground leading-relaxed text-left">
-          Describe your idea and fine-tune how the post should read.
-        </p>
-      </div>
+      <PageTitle
+        className="mb-5"
+        title="Generate Post From Scratch"
+        description="Describe your idea and fine-tune how the post should read."
+      />
 
       <div className="w-full">
         <div className="flex flex-col @4xl/page:flex-row gap-6 @6xl/page:gap-8 @4xl/page:items-start w-full">

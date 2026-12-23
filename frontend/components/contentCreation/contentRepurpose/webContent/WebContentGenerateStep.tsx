@@ -54,10 +54,10 @@ export function WebContentGenerateStep({
         )}
       </div>
 
-      <h1 className={cn('mb-1 font-semibold tracking-tight', fullscreen ? 'text-base' : 'text-xl')}>
+      <h1 className={cn('font-semibold tracking-tight', fullscreen ? 'text-base' : 'text-xl')}>
         Generate LinkedIn post
       </h1>
-      <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
+      <p className="text-sm text-muted-foreground mb-6">
         Check your brief and instruction, adjust the settings, then generate.
       </p>
 

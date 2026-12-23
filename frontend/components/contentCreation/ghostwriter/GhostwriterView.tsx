@@ -27,6 +27,7 @@ import { GhostwriterSummaryStep } from './steps/GhostwriterSummaryStep';
 import { GhostwriterGeneratingStep } from './steps/GhostwriterGeneratingStep';
 import { GhostwriterCompleteStep } from './steps/GhostwriterCompleteStep';
 import { ArrowRightIcon } from 'lucide-react';
+import { PageTitle } from '@/components/layout/PageTitle';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -197,13 +198,11 @@ export function GhostwriterView() {
 
   return (
     <div className="w-full">
-      <div className="flex flex-col gap-2 mb-5 @3xl/page:mb-6">
-        <h1 className="text-xl tracking-tight font-medium">AI Ghostwriter</h1>
-        <p className="text-sm text-muted-foreground leading-relaxed max-w-140">
-          A guided interview — Our Nappy AI asks focused questions, one at a time, then analyses
-          your answers and writes your LinkedIn post.
-        </p>
-      </div>
+      <PageTitle
+        className="mb-5 @3xl/page:mb-6"
+        title="AI Ghostwriter"
+        description="A guided interview — Our Nappy AI asks focused questions, one at a time, then analyses your answers and writes your LinkedIn post."
+      />
 
       <div className="flex flex-col @3xl/page:flex-row gap-0 @3xl/page:gap-8 items-start rounded-xl @3xl/page:overflow-hidden @3xl/page:border @3xl/page:bg-card">
         <div className="w-full @3xl/page:w-68 @5xl/page:w-72 shrink-0 p-0 @3xl/page:p-6 @3xl/page:pt-6 pb-4 @3xl/page:border-r @3xl/page:pb-6">

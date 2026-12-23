@@ -13,9 +13,7 @@ export type GhostwriterPostTypeStepProps = {
 export function GhostwriterPostTypeStep({ selected, onSelect }: GhostwriterPostTypeStepProps) {
   return (
     <div>
-      <h2 className="text-xl tracking-tight font-medium mb-2">
-        What kind of post are you creating?
-      </h2>
+      <h2 className="text-xl tracking-tight font-medium">What kind of post are you creating?</h2>
       <p className="text-sm text-muted-foreground mb-6 leading-relaxed max-w-130">
         This helps the AI ask the right follow-up questions — one at a time, focused on your story.
       </p>
