@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, ChevronDown, MessageSquareText } from 'lucide-react';
+import { AlertTriangle, ChevronDown, MessageSquareText, PenLine } from 'lucide-react';
+import { Confirmation, ConfirmationAction, ConfirmationActions, ConfirmationDescription, ConfirmationRequest, ConfirmationTitle } from '@/components/ai-elements/confirmation';
 import { COPY_LIMITS, HEADLINE_MAX_CHARS, type CopyText, type Fact } from '@vb/schema';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -56,12 +57,11 @@ export function CopyReview({ data, busy, onAnswer }: { data: ApproveCopyData; bu
   const wrong = fields.find((f) => !values[f.id]!.trim() || values[f.id]!.trim().length > f.max);
 
   return (
-    <section aria-label="Words review" className="flex flex-col gap-3 rounded-lg border bg-card p-3">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="font-medium">Check the words</h3>
-        <Badge variant="secondary">version {copy.version}</Badge>
-      </div>
-      <p className="text-xs text-muted-foreground">The content agent wrote these from your input. Change any text; the designer then gets them with its note.</p>
+    <Confirmation aria-label="Words review" className="gap-3">
+      <ConfirmationTitle icon={<PenLine />}>
+        <span className="flex items-center justify-between gap-2">Check the words <Badge variant="secondary">version {copy.version}</Badge></span>
+      </ConfirmationTitle>
+      <ConfirmationDescription>The content agent wrote these from your input. Change any text; the designer then gets them with its note.</ConfirmationDescription>
 
       {data.message && (
         <Collapsible className="rounded-md border bg-muted/30 px-2 py-1.5">
@@ -111,7 +111,7 @@ export function CopyReview({ data, busy, onAnswer }: { data: ApproveCopyData; bu
                 {(f.byUser || changed) && <Badge variant="secondary" className="h-4 text-[10px]">your words</Badge>}
                 <span className={cn('ml-auto text-[10px]', over ? 'text-destructive' : 'text-muted-foreground')}>{v.trim().length}/{f.max}</span>
               </div>
-              <Input id={`copy-${f.id}`} aria-label={`${f.label} (${f.id})`} value={v} disabled={busy} aria-invalid={over || !v.trim()}
+              <Input id={`copy-${f.id}`} className="bg-background" aria-label={`${f.label} (${f.id})`} value={v} disabled={busy} aria-invalid={over || !v.trim()}
                 onChange={(e) => setValues({ ...values, [f.id]: e.target.value })} />
               <Facts facts={f.facts} label={sourceLabel} />
               {f.note && <p className="text-xs text-muted-foreground italic">For the designer: {f.note}</p>}
@@ -123,13 +123,17 @@ export function CopyReview({ data, busy, onAnswer }: { data: ApproveCopyData; bu
       <div className="flex flex-col gap-1.5 border-t pt-3">
         <Label htmlFor="copy-comment" className="text-xs">Ask the content agent for a change</Label>
         <Textarea id="copy-comment" value={comment} onChange={(e) => setComment(e.target.value)} rows={2} maxLength={2000} disabled={busy}
-          placeholder="For example: make the headline about saving time, not money." className="resize-none" />
-        <Button type="button" variant="outline" disabled={busy || !comment.trim() || Boolean(wrong)}
+          placeholder="For example: make the headline about saving time, not money." className="resize-none bg-background" />
+        <Button type="button" size="sm" variant="outline" className="self-start" disabled={busy || !comment.trim() || Boolean(wrong)}
           onClick={() => onAnswer({ kind: 'approve_copy', action: 'change', version: copy.version, edits, comment: comment.trim() })}>Ask for this change</Button>
       </div>
-      <Button type="button" disabled={busy || Boolean(wrong)} onClick={() => onAnswer({ kind: 'approve_copy', action: 'approve', version: copy.version, edits })}>
-        {edits.length ? `Approve with ${edits.length} change${edits.length === 1 ? '' : 's'}` : 'Approve the words'}
-      </Button>
-    </section>
+      <ConfirmationRequest>
+        <ConfirmationActions>
+          <ConfirmationAction size="default" disabled={busy || Boolean(wrong)} onClick={() => onAnswer({ kind: 'approve_copy', action: 'approve', version: copy.version, edits })}>
+            {edits.length ? `Approve with ${edits.length} change${edits.length === 1 ? '' : 's'}` : 'Approve the words'}
+          </ConfirmationAction>
+        </ConfirmationActions>
+      </ConfirmationRequest>
+    </Confirmation>
   );
 }

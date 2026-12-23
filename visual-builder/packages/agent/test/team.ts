@@ -54,7 +54,7 @@ export const directions = (over: Partial<PlanDirectionsArgs['directions'][number
     { idea: 'A garden bed before and after the closed day', postType: 'comparison', strategy: 'contrast', family: 'split', theme: 'accent', material: 'icons', mainVisual: 'Two halves, one wet and one dry, with one icon each' },
   ] as const).map((d, i) => ({
     ...d, headlineId: 'h1', whatItExplains: 'Everything hangs on one tap', background: 'one flat colour, because the pipes carry the page', backgroundKind: (['flat', 'light', 'colour-field'] as const)[i]!, textDesign: 'headline 96, broken after "feeds"',
-    markedWords: 'three places', imageBrief: null, wireframe: `+----+\n| ${i} |\n+----+`, ...over[i],
+    markedWords: 'three places', footer: (['brand and handle under a thin line', 'a solid bar in the accent colour', 'the brand where the dry half ends'] as const)[i]!, imageBrief: null, wireframe: `+----+\n| ${i} |\n+----+`, ...over[i],
   })),
 });
 
@@ -68,7 +68,7 @@ export const tapPage = (over: { headline?: string; line?: string; body?: string 
 
 export const REVIEW = 'The tap leads and the two places are easy to find. The proof line is clear at the bottom, and I would change nothing in the order.';
 export const plan = (over?: Parameters<typeof directions>[0]) => turn('plan_directions', directions(over));
-export const draw = (over: Partial<DrawPageArgs> = {}) => turn('draw_page', { review: '', layoutPlan: 'headline, tap, proof', html: tapPage(), background: [{ type: 'solid', color: '$bg', angle: null, from: null, to: null, gap: null, opacity: null, asset: null, focus: null }], footerNote: null, ...over });
+export const draw = (over: Partial<DrawPageArgs> = {}) => turn('draw_page', { review: '', layoutPlan: 'headline, tap, proof', html: tapPage(), background: [{ type: 'solid', color: '$bg', angle: null, from: null, to: null, gap: null, opacity: null, asset: null, focus: null }], ...over });
 export const edit = (ops: EditPageArgs['ops'], review = REVIEW) => turn('edit_page', { review, summary: 'Improve the page', ops });
 export const submit = (review = REVIEW) => turn('submit_design', { review });
 export const goBack = (version: number) => turn('go_back', { version, review: REVIEW });

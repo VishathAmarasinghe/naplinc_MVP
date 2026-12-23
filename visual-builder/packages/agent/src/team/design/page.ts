@@ -1,6 +1,5 @@
-import { createIdGen, ensureFooter, sourceLabel } from '@vb/converter';
 import { cropPng } from '@vb/measure/node';
-import { DesignSchema, TEAM_FILL_MAX_GAP, TEAM_LIMITS, themeTokens, walkNodes, type CheckReport, type CopySheet, type Design, type DesignDraft, type DrawPageArgs, type LostItem, type PageMeasurement } from '@vb/schema';
+import { DesignSchema, TEAM_FILL_MAX_GAP, TEAM_LIMITS, themeTokens, walkNodes, type CheckReport, type Design, type DesignDraft, type DrawPageArgs, type LostItem, type PageMeasurement } from '@vb/schema';
 import type { BranchState } from '../../graph/types.ts';
 import { designHash } from '../../graph/designHash.ts';
 import { checkNodeV1 } from '../../nodes/check.ts';
@@ -12,6 +11,7 @@ import { outlineDesign } from '../../tools/outline.ts';
 import type { ToolAnswer } from '../loop.ts';
 import type { ImageRef } from '../history.ts';
 import { findNode } from '@vb/ops';
+import { missingSource, pageCopy, releaseFooterName } from './footer.ts';
 import { claimsOf, isWordLine, judgePage, markSources, notOnPage, spaceLines, type Judgement } from './gate.ts';
 import { partLabel } from '../../tools/outline.ts';
 import { conceptOf, versionOf, type DesignCtx, type DesignWork, type PageVersion } from './state.ts';
@@ -42,21 +42,24 @@ const branchOf = (w: DesignWork, over: Partial<BranchState>): BranchState => ({
   conceptId: w.conceptId!, concept: conceptOf(w), lost: [], reports: [], rounds: 0, status: 'running', roundTrip: [], ...over,
 });
 
-/** The approved source lines, said in the footer beside the brand when the page itself does not show them. */
-export const approvedSourceLine = (copy: CopySheet): string | null => copy.texts.filter((t) => t.kind === 'source').map((t) => t.text).join(' · ') || null;
-
-/** The facts behind the words on the page, and the source line they need in the footer. */
-function withSources(ctx: DesignCtx, drawn: Design): Design {
-  const design = markSources(drawn, ctx.s.copy!);
-  const { claims, showsSource } = claimsOf(design, ctx.s.copy!);
-  const used = [...new Set(claims.flatMap((c) => c.factIds))];
-  const label = showsSource ? null : approvedSourceLine(ctx.s.copy!) ?? sourceLabel(ctx.s.sources, used, ctx.s.facts);
-  const ids = createIdGen(design.nextId);
-  const pages = design.pages.map((p) => ({ ...p, root: ensureFooter(p.root, { brand: ctx.rt.brand, sourceLabel: label, footerNote: p.footerNote ?? null, ids }) }));
-  const next: Design = { ...design, pages, claims, nextId: Math.max(design.nextId, ids.peek()) };
+/**
+ * The design the page becomes: a part named "Footer" renamed (that name marks the footer code used to draw), the source
+ * lines marked, and the facts behind its words as its claims. Code adds nothing to the page.
+ */
+function withClaims(ctx: DesignCtx, drawn: Design): Design {
+  const copy = pageCopy(ctx);
+  const design = markSources(releaseFooterName(drawn), copy);
+  const next: Design = { ...design, claims: claimsOf(design, copy).claims };
   const ok = DesignSchema.safeParse(next);
   if (!ok.success) throw new Error(`the page is not a valid design: ${ok.error.issues[0]!.path.join('.')}: ${ok.error.issues[0]!.message}`);
   return next;
+}
+
+/** What blocks the page and what the designer is told: the gate, against the approved words and the footer words. */
+function judge(ctx: DesignCtx, design: Design, report: CheckReport): Judgement {
+  const j = judgePage(design, report, pageCopy(ctx));
+  const source = missingSource(ctx, design);
+  return source ? { ...j, blocked: [...j.blocked, source] } : j;
 }
 
 const FLAT = 'The background is one flat colour and nothing lies behind the content. Fine when it is a choice: say why in your review. Otherwise give it depth (see Backgrounds).';
@@ -99,12 +102,12 @@ async function saveVersion(ctx: DesignCtx, w: DesignWork, made: {
   const conceptId = w.conceptId!;
   const n = w.versions.length + 1;
   const dir = versionDir(conceptId, n);
-  const design = withSources(ctx, made.design);
+  const design = withClaims(ctx, made.design);
   const pageId = design.pages[0]!.id;
   const report = await checkNodeV1(rt, branchOf(w, { design, lost: made.lost, roundTrip: made.roundTrip ?? [], ...(made.overLimit ? { overLimit: true } : {}) }), s, 'generation', {
     pixels: true, fill: { maxGap: TEAM_FILL_MAX_GAP, balanced: true },
   });
-  const j = judgePage(design, report, s.copy!);
+  const j = judge(ctx, design, report);
   const { html, m } = (await measureDesign(rt, s.projectId, design, [pageId]))[pageId]!;
   const png = await rt.measurer.screenshot(html);
   const write = (file: string, data: string | Buffer) => rt.store.writeProjectFile(s.projectId, `${dir}/${file}`, data);
@@ -143,9 +146,9 @@ export async function drawVersion(ctx: DesignCtx, w: DesignWork, args: DrawPageA
   if (!args.html.trim()) return { text: 'Not drawn: html is empty. Send the whole page.' };
   const concept = conceptOf(w);
   const theme = conceptTheme(rt.brand, concept);
-  const pages = toDraftPages([{ role: 'cover', layoutPlan: args.layoutPlan, html: args.html, blockJson: null, background: args.background, footerNote: args.footerNote }]);
+  const pages = toDraftPages([{ role: 'cover', layoutPlan: args.layoutPlan, html: args.html, blockJson: null, background: args.background, footerNote: null }]);
   const draft: DesignDraft = { conceptId: concept.id, approach: 'free', theme, tokens: themeTokens(rt.brand, theme), pages, usedFactIds: [], round: 0 };
-  const converted = { ...branchOf(w, { draft }), ...(await convertNode(rt, s, branchOf(w, { draft }))) };
+  const converted = { ...branchOf(w, { draft }), ...(await convertNode(rt, s, branchOf(w, { draft }), {}, { footer: false })) };
   // A page of which nothing is left would only cost a draw.
   const empty = converted.design && !claimTexts(converted.design).length;
   if (!converted.design || empty) return { text: `Not drawn: ${empty ? `the page has no words after conversion (${converted.lost.slice(0, LOST_MAX).map(lostLine).join('; ') || 'no text element was found'})` : converted.reason ?? 'the page could not be converted'}. ${w.current ? `You are still at version ${w.current}. ` : ''}Correct the HTML and send the whole page again. This did not count as a draw.` };
@@ -165,7 +168,7 @@ export async function editVersion(ctx: DesignCtx, w: DesignWork, edit: { review:
 export async function showVersion(ctx: DesignCtx, w: DesignWork, v: PageVersion): Promise<ToolAnswer<DesignWork>> {
   const conceptId = w.conceptId!;
   const design = await loadDesign(ctx, conceptId, v.n);
-  const j = judgePage(design, await loadReport(ctx, conceptId, v.n), ctx.s.copy!);
+  const j = judge(ctx, design, await loadReport(ctx, conceptId, v.n));
   const pageId = design.pages[0]!.id;
   const m = (await measureDesign(ctx.rt, ctx.s.projectId, design, [pageId]))[pageId]!.m;
   return { text: describe(v, j, w, design, m, []), images: [pictureOf(conceptId, v.n)], patch: { current: v.n, gapAsked: false } };

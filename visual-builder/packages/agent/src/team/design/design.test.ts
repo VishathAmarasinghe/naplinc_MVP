@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PNG } from 'pngjs';
+import type { BaseMessage } from '@langchain/core/messages';
 import { afterAll, expect, test, vi } from 'vitest';
 import { DesignSchema, TEAM_LIMITS, type Design } from '@vb/schema';
 import { closeSharedMeasurer, sharedMeasurer } from '../../../test/helpers.ts';
@@ -40,7 +41,11 @@ test('three directions, one drawn page, a look, a finished design: measured in a
   await designed([plan(), draw(), submit(), submit()], async ({ t, s, read }) => {
     expect(s.concepts.map((c) => [c.id, c.postType, c.headline])).toEqual([['c1', 'explainer', 'One tap feeds three places'], ['c2', 'statement', 'One tap feeds three places'], ['c3', 'comparison', 'One tap feeds three places']]);
     expect(await json(t, 'concepts/c2/concept.json')).toMatchObject({ mainVisual: 'The number 40 standing in rising water', whatItExplains: 'Everything hangs on one tap' });
+    expect(read(0)).toContain('Give each direction its own footer as well');
     expect(read(1)).toContain('Direction c1: One tap in the middle with a pipe to each place');
+    // Each direction plans its own footer, and its draft is told which.
+    expect(s.concepts.map((c) => c.footer)).toEqual(['brand and handle under a thin line', 'a solid bar in the accent colour', 'the brand where the dry half ends']);
+    expect(read(1)).toContain('Footer: brand and handle under a thin line');
     const seen = read(2);
     expect(seen).toContain('This is version 1.');
     expect(seen).toContain('Nothing blocks it.');
@@ -181,27 +186,62 @@ test('a draft that breaks off keeps its best version; one without any page fails
   } finally { error.mockRestore(); }
 });
 
-test('edits may give plain values; a flat background is named; the hard look shows the page beside the owner\'s posts, and is skipped when steps run out', async () => {
+test('edits may give plain values; a flat background is named; no reference posts are shown, even when the workspace has some; the hard look is skipped when steps run out', async () => {
   const t0 = await teamEnv([]);
   const refs = join(t0.root, 'references');
   await mkdir(refs);
   const png = new PNG({ width: 1080, height: 1350 });
   png.data.fill(120);
-  for (const n of ['a.png', 'b.png', 'notes.txt']) await writeFile(join(refs, n), n.endsWith('png') ? PNG.sync.write(png) : 'x');
+  for (const n of ['a.png', 'b.png']) await writeFile(join(refs, n), PNG.sync.write(png));
   const workspace = t0.root;
   await designed([plan(), draw(), edit([{ op: 'set', id: 'n2', path: 'style.letter-spacing', valueJson: '-2px' }]), submit(), submit()], async ({ t, read }) => {
-    // The directions are planned with the owner's two posts in view.
-    expect(designerCalls(t)[0]!.at(-1)!.content).toEqual(expect.arrayContaining([expect.objectContaining({ type: 'image_url' })]));
-    expect(String(JSON.stringify(designerCalls(t)[0]!.at(-1)!.content))).toContain('posts by the studio');
+    // The owner removed the reference posts (2026-12-22): the directions are planned from the words alone.
+    expect(JSON.stringify(designerCalls(t)[0]!.at(-1)!.content)).not.toContain('image_url');
+    expect(said(designerCalls(t).flat())).not.toMatch(/posts by the studio|reference post/);
     expect(read(2)).toContain('The background is one flat colour');
     expect(read(3)).toContain('Done:');
     expect(JSON.stringify(await json(t, 'concepts/c1/versions/2/design.json'))).toContain('-2px');
-    expect(read(4)).toContain('your page on the left and the reference posts on the right');
-    const compare = PNG.sync.read((await t.rt.store.readProjectFile(t.projectId, 'concepts/c1/versions/2/compare.png'))!);
-    expect([compare.width, compare.height]).toEqual([3 * 540 + 4 * 24, 675 + 48]);
+    expect(read(4)).toContain('Not yet: one hard look first.');
+    expect(await t.rt.store.readProjectFile(t.projectId, 'concepts/c1/versions/2/compare.png')).toBeNull();
+    expect(await t.rt.store.readProjectFile(t.projectId, 'source/references/a.png')).toBeNull();
   }, { workspace });
   await t0.cleanup();
   await designed([plan(), ...Array.from({ length: TEAM_LIMITS.draftSteps - 2 }, () => goBack(9)), draw(), submit()], ({ s }) => {
+    expect(s.drafts.c1).toMatchObject({ submitted: true });
+  });
+});
+
+/** The pictures one model call shows: what the agent sees at that step. */
+const imagesIn = (m: BaseMessage[]): number => m.reduce((n, x) => n + (Array.isArray(x.content) ? x.content.filter((p) => p.type === 'image_url').length : 0), 0);
+
+test('moodboards on demand: read while planning, still in view in the draft, out of view after two other skills, then shown again; the page stays in view', async () => {
+  const load = (name: string) => turn('load_skill', { name });
+  await designed([
+    load('middle-types'), load('nope'), plan(),
+    load('middle-types'), draw(), load('title-types'), load('footer-types'), load('middle-types'), submit(), submit(),
+  ], async ({ t, s, read }) => {
+    const calls = queuedDesignerCalls(t);
+    // The first read: the text, both boards attached, the pictures copied into the project.
+    expect(read(1)).toContain('Skill middle-types, version 1.');
+    expect(read(1)).toContain('**These are references, not rules.**');
+    expect(read(1)).toContain('Attached: middle-types moodboard 1 and middle-types moodboard 2.');
+    expect(imagesIn(calls[1]!)).toBe(2);
+    expect(await t.rt.store.readProjectFile(t.projectId, 'source/skills/middle-types/board-1.png')).toBeTruthy();
+    expect(read(2)).toContain('There is no skill "nope". Your skills: footer-types, middle-types, title-types.');
+    expect(s.concepts).toHaveLength(3); // two steps of reading cost no try
+    // The draft goes on from the planning conversation: read there, still in view.
+    expect(read(4)).toContain('You read middle-types at an earlier step: its text and its moodboard are still in view above.');
+    expect(imagesIn(calls[4]!)).toBe(2);
+    // The page and the boards are counted apart: two skills' boards and the page are in view together.
+    expect(imagesIn(calls[5]!)).toBe(2 + 1); // the boards and the first page
+    expect(imagesIn(calls[7]!)).toBe(1 + 1 + 1); // middle is out: title, footer and the page are in
+    expect(said(calls[7]!)).toContain('[middle-types moodboard 1 is out of view: load_skill middle-types again to see it]');
+    // Read again when it is out of view: only the pictures come back, the older copies leave.
+    expect(read(8)).toContain('You read middle-types at an earlier step: its text is above. Attached: middle-types moodboard 1 and middle-types moodboard 2.');
+    expect(said(calls[8]!)).toContain('[middle-types moodboard 1: shown again further on]');
+    expect(said(calls[8]!)).toContain('[title-types moodboard is out of view: load_skill title-types again to see it]');
+    expect(imagesIn(calls[8]!)).toBe(2 + 1 + 1); // footer (1), middle again (2), the page
+    expect(said(calls[8]!).match(/Skill middle-types, version 1\./g)).toHaveLength(1); // the text was given once
     expect(s.drafts.c1).toMatchObject({ submitted: true });
   });
 });
@@ -230,10 +270,13 @@ test('the system prompt is the same for every post, filled, with the skill in it
   const t = await teamEnv([]);
   try {
     const { text: system, version } = designSystem(t.rt);
-    expect(version).toMatch(/^\d+\+art-direction@\d+$/);
+    expect(version).toMatch(/^\d+\+art-direction@\d+\+footer-types@\d+\+middle-types@\d+\+title-types@\d+$/);
     expect(system).not.toContain('{{');
+    // The moodboards are listed, never pasted in: the agent reads one when it decides it needs it.
+    for (const skill of ['middle-types', 'title-types', 'footer-types']) expect(system).toContain(`- ${skill}: `);
+    expect(system).not.toContain('Board 1: arrange items');
     for (const theme of ['night', 'light', 'accent']) expect(system).toContain(`(theme "${theme}"`);
     for (const part of ['| explainer |', 'width ÷ (0.55 × size)', 'At most 400 elements and 60 KB', 'radial-gradient']) expect(system).toContain(part);
-    expect(t.rt.prompts.load('design_agent').text.length + t.rt.skills.load('art-direction').body.length).toBeLessThan(24_000); // 15,500 was the plan; the owner's rewrite (2026-12-22) is longer
+    expect(t.rt.prompts.load('design_agent').text.length + t.rt.skills.load('art-direction').body.length).toBeLessThan(27_000); // 15,500 was the plan; the owner's rewrite (2026-12-22) is longer, and v4 adds the moodboards
   } finally { await t.cleanup(); }
 });

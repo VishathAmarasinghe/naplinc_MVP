@@ -18,8 +18,9 @@ import { QuestionCard } from './QuestionCard.tsx';
 import { StoppedRunCard } from './StoppedRunCard.tsx';
 
 /**
- * The generation run's card (its question, the words or the brief review, the picker, the polish) and a way to stop the
- * run; or, for a run a server stop broke off, a way to continue it.
+ * What the generation run asks of the user, as the agents' last message in the conversation (its question, the words or
+ * the brief review, the picker, the polish) with a way to stop the run; or, for a run a server stop broke off, a way to
+ * continue it.
  */
 function RunCards() {
   const { interrupt, ready, designing, showPreview, cancel, runId, engine, drafting, polishing, finishPolish, stopped, discardStopped } = useGeneration();
@@ -41,9 +42,15 @@ function RunCards() {
   return (
     <div className="flex flex-col gap-1">
       {card}
-      {runId && <Button type="button" size="sm" variant="ghost" className="self-end text-muted-foreground" onClick={() => void cancel()}>Cancel run</Button>}
+      {runId && <Button type="button" size="xs" variant="ghost" className="self-start text-muted-foreground" onClick={() => void cancel()}>Cancel run</Button>}
     </div>
   );
+}
+
+/** Whether the run asks something of the user now: then it is the conversation's last message. */
+function useRunCardShown(): boolean {
+  const { interrupt, ready, designing, polishing, stopped, runId } = useGeneration();
+  return Boolean(interrupt || polishing || designing || ready.length || (stopped && !runId));
 }
 
 /** The agent chat: the conversation and the composer. The canvas selection goes with every message. */
@@ -52,6 +59,7 @@ export function Chat() {
   const selection = useProject((s) => s.selection);
   const designFormat = useProject((s) => s.design?.format.kind);
   const { items, running, load, send } = useChat();
+  const cardShown = useRunCardShown();
   const restore = useGeneration((s) => s.restore);
   const [draft, setDraft] = useState('');
   const [format, setFormat] = useState<Format>('single');
@@ -84,8 +92,7 @@ export function Chat() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <MessageList items={items} />
-      <div className="flex max-h-[60%] flex-col overflow-y-auto px-3 empty:hidden"><RunCards /></div>
+      <MessageList items={items} after={cardShown ? <RunCards /> : null} />
       <form onSubmit={submit} className="flex flex-col gap-1.5 border-t p-3">
         <div className="flex items-end gap-2">
           <Textarea aria-label="Message" placeholder={projectId ? 'Ask for a change…' : 'Open a project first'} value={draft}

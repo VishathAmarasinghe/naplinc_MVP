@@ -23,7 +23,7 @@ export const TEAM_LIMITS = {
   questionsBeforeDrafts: 2,
   /** A message between the agents below this many words is sent back once. */
   messageMinWords: 25,
-  /** Tries of the design agent at three directions; then code settles what it can. */
+  /** Tries of the design agent at three directions; then code settles what it can. Its planning turn has one step more per moodboard skill, to read them. */
   directionSteps: 3,
   /** Tool calls of the design agent for one draft, and how many of them may draw the whole page. */
   draftSteps: 10,
@@ -157,6 +157,7 @@ export const PlanDirectionsArgsSchema = z.object({
     background: z.string().describe('The background in detail: its colours, where it is light and where calm, why it fits this idea, and how the words stay readable on it.'),
     textDesign: z.string().describe('How the headline is set: size, where its lines break, what stands out, how it meets the visual.'),
     markedWords: z.string().describe('The words that carry the message and are marked, exactly as approved; "" when none are.'),
+    footer: z.string().describe('The footer you draw: what it holds (brand, handle, source line, an action) and how it is built and belongs to this idea; built another way in each direction. "none" when the post needs none.'),
     family: z.enum(COMPOSITION_FAMILIES),
     theme: z.string().describe('A theme name of the brand.'),
     material: z.enum(CONCEPT_MATERIALS).describe('What the main visual is made of.'),
@@ -166,13 +167,18 @@ export const PlanDirectionsArgsSchema = z.object({
 }).strict();
 export type PlanDirectionsArgs = z.infer<typeof PlanDirectionsArgsSchema>;
 
+/** Arguments of the design agent's load_skill: one of its moodboard skills. */
+export const TeamLoadSkillArgsSchema = z.object({
+  name: z.string().describe('A skill name from the Moodboards list in your instructions, e.g. "middle-types".'),
+}).strict();
+export type TeamLoadSkillArgs = z.infer<typeof TeamLoadSkillArgsSchema>;
+
 /** Arguments of draw_page: today's page format, for one page without ready-made blocks. */
 export const DrawPageArgsSchema = z.object({
   review: review('What you saw in the last picture, what is wrong with it, and what this page does about it. "" for the first page.'),
   layoutPlan: z.string().describe('The main visual first, then each zone from top to bottom with its y-range, the size and line count of its text, and the sum. At most 1,000 characters.'),
   html: z.string().describe('The page: one root element with inline styles.'),
   background: z.array(BackgroundLayerLlmSchema).describe('Layers behind the page from the bottom up; unused fields null.'),
-  footerNote: z.string().nullable().describe('The approved call to action when it has at most 5 words and 32 characters and is not on the page already; else null.'),
 }).strict();
 export type DrawPageArgs = z.infer<typeof DrawPageArgsSchema>;
 

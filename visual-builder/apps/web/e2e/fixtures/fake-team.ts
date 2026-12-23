@@ -52,7 +52,7 @@ function designer(m: BaseMessage[]): FakeResponse {
   }
   const calls = callsAfter(m, (t) => /Now make this one direction/.test(t));
   if (!calls.includes('draw_page')) {
-    return turn('draw_page', { review: '', layoutPlan: 'headline, tap with pipes, the two places, proof', html: pageFor(m), background: [{ type: 'solid', color: '$bg', angle: null, from: null, to: null, gap: null, opacity: null, asset: null, focus: null }], footerNote: null },
+    return turn('draw_page', { review: '', layoutPlan: 'headline, tap with pipes, the two places, proof', html: pageFor(m), background: [{ type: 'solid', color: '$bg', angle: null, from: null, to: null, gap: null, opacity: null, asset: null, focus: null }] },
       `I start from the wireframe of ${concept}: the headline on top, the tap with its pipes, the places beside it, the proof last.`);
   }
   if (concept === 'c1' && !calls.includes('message_content')) return turn('message_content', { message: ASK, attachParts: [] }, 'The proof line is the weak part. Shorter words would let it sit beside the tap, but the words belong to the content agent.');

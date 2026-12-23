@@ -1,5 +1,6 @@
 import type { BrandKit } from '@vb/schema';
 import type { Runtime } from '../runtime.ts';
+import type { Skill } from './loader.ts';
 
 /** The brand values skills and prompts are filled with. */
 /** What the jumbo type step is for, wherever the type scale is shown to a model (vb4 P1.7). */
@@ -45,8 +46,13 @@ export function skillText(rt: Runtime, name: string, opts: { withoutAvoidSection
   return { text: rt.prompts.fill(body, brandVars(rt.brand)), tag: `${s.name}@${s.version}` };
 }
 
-/** One "- name: description" line per on-demand skill, or "(none)". */
-export function onDemandSkillList(rt: Runtime): string {
-  const lines = rt.skills.list().filter((s) => !s.core).map((s) => `- ${s.name}: ${s.description}`);
+/** The skills an agent loads on demand: not core, and meant for it (`agent: null` is today's chat agent). */
+export function onDemandSkills(rt: Runtime, agent: string | null = null): Skill[] {
+  return rt.skills.list().filter((s) => !s.core && s.agent === agent);
+}
+
+/** One "- name: description" line per on-demand skill of the agent, or "(none)". */
+export function onDemandSkillList(rt: Runtime, agent: string | null = null): string {
+  const lines = onDemandSkills(rt, agent).map((s) => `- ${s.name}: ${s.description}`);
   return lines.length ? lines.join('\n') : '(none)';
 }

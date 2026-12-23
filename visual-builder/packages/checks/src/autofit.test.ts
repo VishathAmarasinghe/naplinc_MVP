@@ -14,6 +14,9 @@ function fakeDesign(): Design {
   return d;
 }
 
+/** The footer code draws on a classic page (the root's child "Footer"), which keeps the footer zone. */
+const codeFooter = () => node('n90', { kind: 'element', name: 'Footer', box: { x: 64, y: 1240, w: 952, h: 46 } });
+
 const sizeOf = (d: Design, id: string) => parseFloat(((d.pages[0]!.root.children!.find((c) => c.id === id) as ElementNode).style!['font-size'] as string));
 
 /** Lines: n2 needs 4 lines, n4 needs 6. Content height against a `limit`px frame. */
@@ -83,6 +86,7 @@ describe('autoFit', () => {
       return page([
         node('n2', { name: 'Headline', fontSizePx: h2, minFontSizePx: h2, textLength: 120, box: { x: 64, y: 64, w: 952, h: 4 * h2 * 1.2 } }),
         node('n4', { name: 'Body', fontSizePx: h4, minFontSizePx: h4, textLength: 40, box: { x: 64, y: bottom - 6 * h4 * 1.2, w: 952, h: 6 * h4 * 1.2 } }),
+        codeFooter(),
       ]);
     };
     // bottom = 64 + 4.8·h + 1021.6: 1431.2 at 72px, 1354.4 at 56px, … clear of the footer zone (y 1206) at 22px (1191.2); n4 at 22px alone leaves 1387.9
@@ -97,6 +101,7 @@ describe('autoFit', () => {
         node('n2', { name: 'Headline', fontSizePx: h2, minFontSizePx: h2, textLength: 120, box: { x: 64, y: 64, w: 952, h: 4 * h2 * 1.2 } }),
         // bottom = 64 + 4.8·h + 860: 1269.6 at 72px (in the footer zone y 1206–1286, inside the margin), 1192.8 at 56px
         node('n4', { name: 'Body', fontSizePx: 28, minFontSizePx: 28, textLength: 40, box: { x: 64, y: 64 + 4 * h2 * 1.2 + 820, w: 952, h: 40 } }),
+        codeFooter(),
       ]);
     };
     const r = await autoFit({ design: fakeDesign(), pageId: 'p1', brand, measure });

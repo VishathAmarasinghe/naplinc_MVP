@@ -12,7 +12,7 @@ import { observe } from '../trace/langfuse.ts';
 import { dataUri } from '../models/messages.ts';
 import { agentTools, toolSpecs } from '../tools/registry.ts';
 import type { LoopState } from '../tools/types.ts';
-import { brandVars, onDemandSkillList, skillText } from '../skills/fill.ts';
+import { brandVars, onDemandSkillList, onDemandSkills, skillText } from '../skills/fill.ts';
 import { buildRequestMessage, type AgentInput } from './context.ts';
 import { trimImages } from './images.ts';
 import { ReviewGate } from './reviewGate.ts';
@@ -40,7 +40,7 @@ async function editLoop(rt: Runtime, input: AgentInput): Promise<AgentResult> {
     rt, projectId: input.projectId, runId: input.runId, message: input.message, format: input.format, platform: input.platform, ...(input.engine ? { engine: input.engine } : {}),
     draft: new Draft(rt, input.projectId, input.design), sink: input.sink, budget: input.budget, screenshots: 0, skipped: [], polishing: false, problems: input.problems ?? [],
   };
-  const hasOnDemand = rt.skills.list().some((k) => !k.core);
+  const hasOnDemand = onDemandSkills(rt).length > 0;
   const tools = agentTools().filter((t) => hasOnDemand || t.name !== 'load_skill');
   const byName = new Map(tools.map((t) => [t.name as string, t]));
   const messages: AgentMessage[] = [{ role: 'user', text: buildRequestMessage(input), images: [] }];

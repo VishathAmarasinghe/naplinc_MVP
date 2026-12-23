@@ -64,3 +64,13 @@ test('replaceHtml is refused for a part that holds text (only SVG or decorative 
   expect(ops).toEqual([]);
   expect(invalid[0]!.reason).toMatch(/only SVG art or decorative groups/);
 });
+
+test('the design agent cannot set a page footer note: code draws no footer on its pages; today\'s chat still can', () => {
+  const design = sampleDesign();
+  const pageId = design.pages[0]!.id;
+  const op = { op: 'set' as const, id: pageId, path: 'footerNote', valueJson: '"Save it"' };
+  const agent = toOperations([op], design, { footerNote: false });
+  expect(agent.ops).toEqual([]);
+  expect(agent.invalid).toEqual([{ op, reason: `${pageId} is the page, which has no value to set: change its parts` }]);
+  expect(toOperations([op], design).ops).toEqual([{ op: 'setPage', pageId, footerNote: 'Save it' }]);
+});

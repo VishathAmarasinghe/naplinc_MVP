@@ -50,6 +50,8 @@ export type DesignWork = {
   concepts: Concept[];
   /** The last refused directions: code settles these when the tries run out. */
   attempt: Concept[] | null;
+  /** Refused plan_directions calls so far (TEAM_LIMITS.directionSteps of them end the planning). */
+  planTries: number;
   /** The direction being drawn; null while planning. */
   conceptId: string | null;
   versions: PageVersion[];
@@ -61,8 +63,9 @@ export type DesignWork = {
   lastReview: string;
   /** The one hard look before the first accepted submit: asked once per draft. */
   lookedAgain: boolean;
-  /** The owner's reference posts, as project files: the level the page is compared with. */
-  references: string[];
+  /** The moodboard skills it read, and those whose pictures it was shown, in load order (the last ones stay in view). */
+  skills: string[];
+  boards: string[];
   /** Assets this draft had made. */
   pictures: string[];
   /** A draft, or the polish of a picked one. */
@@ -78,10 +81,13 @@ export type DesignWork = {
   refusedSubmits: number;
 };
 
+/** The design agent's name: in Langfuse, in models.json, and in the front matter of the skills meant for it. */
+export const DESIGN_AGENT = 'design-agent';
+
 export type DesignCtx = { rt: Runtime; s: TeamState; emit(e: RunEvent): void };
 
 export const newWork = (over: Partial<DesignWork> = {}): DesignWork => ({
-  concepts: [], attempt: null, conceptId: null, versions: [], current: null, draws: 0, gapAsked: false, submitted: false, lastReview: '', lookedAgain: false, references: [], pictures: [],
+  concepts: [], attempt: null, planTries: 0, conceptId: null, versions: [], current: null, draws: 0, gapAsked: false, submitted: false, lastReview: '', lookedAgain: false, skills: [], boards: [], pictures: [],
   stage: 'draft', drawLimit: TEAM_LIMITS.fullDraws, exchanges: 0, sentBack: false, outbox: null, refusedSubmits: 0, ...over,
 });
 

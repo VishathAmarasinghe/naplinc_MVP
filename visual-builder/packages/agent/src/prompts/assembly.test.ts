@@ -186,12 +186,12 @@ test('the content agent\'s prompt is filled, and the claim check of the words ad
 });
 
 test('the content agent\'s tools have no references inside their schemas: OpenAI refuses a "$ref" that is not a top-level definition', () => {
-  const design = designTools({ rt: { models: { canMakeImages: true } } } as never, '1');
+  const design = designTools({ rt: { models: { canMakeImages: true }, skills: createSkillLoader(SKILLS_DIR) } } as never, '1');
   for (const t of [...contentTools({} as never), ...design]) {
     expect(JSON.stringify(toJsonSchema(t.schema)), t.name).not.toContain('"$ref"');
     expect(findOptionalFields(t.schema), t.name).toEqual([]);
   }
-  expect(design.map((t) => t.name)).toEqual(['plan_directions', 'draw_page', 'edit_page', 'go_back', 'find_icon', 'make_picture', 'message_content', 'submit_design']);
+  expect(design.map((t) => t.name)).toEqual(['plan_directions', 'draw_page', 'edit_page', 'go_back', 'find_icon', 'make_picture', 'load_skill', 'message_content', 'submit_design']);
 });
 
 test('test D: today\'s design prompt with the new art direction in place of its skill and Avoid list; nothing else changes', async () => {

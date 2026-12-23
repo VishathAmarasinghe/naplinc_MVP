@@ -88,9 +88,13 @@ function footerSubtree(m: PageMeasurement): Set<string> {
   return out;
 }
 
-/** Nothing but the footer is drawn in the footer zone (y 1206–1286). Decoration and full-bleed pictures may pass through it. */
+/**
+ * Nothing but the footer is drawn in the footer zone (y 1206–1286). Decoration and full-bleed pictures may pass through
+ * it. The zone is kept for a footer code draws: a page without one (the design agent's, which draws its own) has none.
+ */
 export function checkFooterClear(m: PageMeasurement): CheckItem[] {
   const footer = footerSubtree(m);
+  if (!footer.size) return [];
   const items: CheckItem[] = [];
   for (const n of m.nodes) {
     if (isRoot(n) || n.decoration || footer.has(n.id) || (!n.name && n.kind !== 'text')) continue;

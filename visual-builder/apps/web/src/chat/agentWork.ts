@@ -27,8 +27,14 @@ export const TEAM_TOOLS: Record<string, string> = {
   read_source: 'Reading the source', save_facts: 'Saving the facts', ask_user: 'Asking you a question', save_copy: 'Saving the words',
   message_designer: 'Writing to the designer', plan_directions: 'Planning three directions', draw_page: 'Drawing the page',
   edit_page: 'Changing the page', go_back: 'Going back to an earlier version', find_icon: 'Looking for icons', make_picture: 'Making a picture',
-  message_content: 'Writing to the content agent', submit_design: 'Submitting the design',
+  message_content: 'Writing to the content agent', submit_design: 'Submitting the design', load_skill: 'Looking at a moodboard',
 };
+
+/** Tools today's chat agent has too: their steps go to the lanes only in a run of the two agents. */
+const SHARED_TOOLS = new Set(['load_skill']);
+
+/** Whether a step of this tool shows in the agents' lanes instead of the step list. */
+export const inLanes = (tool: string, work: AgentWork): boolean => tool in TEAM_TOOLS && (!SHARED_TOOLS.has(tool) || work.lanes.length > 0);
 
 /** The last entry that passes the test (Array.prototype.findLast is ES2023; the project targets ES2022). */
 function lastWhere<T, S extends T = T>(list: T[], test: ((x: T) => x is S) | ((x: T) => boolean)): S | undefined {
