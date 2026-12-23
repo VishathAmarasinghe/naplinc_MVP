@@ -1,0 +1,48 @@
+<svg width="744" height="504" viewBox="0 0 744 504" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="cycle-center-v1--family--3">
+<g id="lines">
+<g id="g-3">
+<rect id="cr-small-3" width="72" height="72" rx="36" transform="matrix(-1 -8.74228e-08 -8.74228e-08 1 283.293 384)" fill="#E7FBF2" stroke="#3CC583" stroke-width="2"/>
+<g id="ar-3">
+<path id="line" d="M278 457.09C303.225 478.845 336.076 492 372 492C407.924 492 440.775 478.845 466 457.09" stroke="#666666" stroke-width="2"/>
+<path id="arrowhead" d="M289.759 455.774L277.822 457.138L280.052 468.936" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g id="g-2">
+<rect id="cr-small-2" x="532.708" y="384" width="72" height="72" rx="36" transform="rotate(90 532.708 384)" fill="#F2FAE1" stroke="#93C332" stroke-width="2"/>
+<g id="ar-2">
+<path id="line_2" d="M513.473 375C515.132 366.254 516 357.228 516 348C516 285.115 475.69 231.644 419.5 212.018" stroke="#666666" stroke-width="2"/>
+<path id="arrowhead_2" d="M507.027 364.636L513.417 374.81L523.092 367.699" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g id="g-1">
+<rect id="cr-small-1" x="408" y="168" width="72" height="72" rx="36" transform="rotate(90 408 168)" fill="#FEFBDB" stroke="#D1BD08" stroke-width="2"/>
+<g id="ar-1">
+<path id="line_3" d="M324.5 212.018C268.31 231.644 228 285.115 228 348C228 357.228 228.868 366.254 230.527 375" stroke="#666666" stroke-width="2"/>
+<path id="arrowhead_3" d="M319.293 222.883L324.388 212.001L313.171 207.718" stroke="#666666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+</g>
+<rect id="bt-cc-remove-1" x="360" y="228" width="24" height="24" fill="#1AC6FF" fill-opacity="0.2"/>
+<rect id="bt-cc-remove-2" x="453.53" y="390" width="24" height="24" fill="#1AC6FF" fill-opacity="0.2"/>
+<rect id="bt-cc-remove-3" x="266.469" y="390" width="24" height="24" fill="#1AC6FF" fill-opacity="0.2"/>
+<path id="ic-cc-3" d="M223.293 396H271.293V444H223.293V396Z" fill="#33DE7B" fill-opacity="0.1"/>
+<path id="ic-cc-2" d="M472.708 396H520.708V444H472.708V396Z" fill="#33DE7B" fill-opacity="0.1"/>
+<path id="ic-cc-1" d="M348 180L396 180L396 228L348 228L348 180Z" fill="#33DE7B" fill-opacity="0.1"/>
+<path id="tx-lt-2" d="M546 420H690V492H546V420Z" fill="#FF0000" fill-opacity="0.1"/>
+<path id="tx-rt-3" d="M54 420H198V492H54L54 420Z" fill="#FF0000" fill-opacity="0.1"/>
+<path id="tx-cb-1" d="M300 84H444V156H300V84Z" fill="#FF0000" fill-opacity="0.1"/>
+<g id="tx-cb-title">
+<path id="rect" d="M72 0H672V48H72V0Z" fill="#FF0000" fill-opacity="0.1"/>
+<text id="Label" fill="#484848" xml:space="preserve" style="white-space: pre" font-family="Roboto" font-size="20" font-weight="bold" letter-spacing="0em"><tspan x="343.103" y="30.8359">Label</tspan></text>
+</g>
+<rect id="bt-cc-add-2" x="485.035" y="264" width="24" height="24" fill="#1AC6FF" fill-opacity="0.2"/>
+<rect id="bt-cc-add-1" x="235.293" y="264" width="24" height="24" fill="#1AC6FF" fill-opacity="0.2"/>
+<rect id="bt-cc-add-3" x="360" y="480" width="24" height="24" fill="#1AC6FF" fill-opacity="0.2"/>
+<g id="g-0">
+<circle id="cr-big" cx="372" cy="348" r="84" fill="#F6F6F6" stroke="#BCBCBC" stroke-width="2"/>
+</g>
+<path id="tx-cc-0" d="M312.002 360.01H432V408.01H312.002V360.01Z" fill="#FF0000" fill-opacity="0.1"/>
+<path id="ic-cc-0" d="M342 288H402V348H342V288Z" fill="#33DE7B" fill-opacity="0.1"/>
+</g>
+</svg>

@@ -1,0 +1,289 @@
+{
+  "id": "funnel-vertical-v5--family--2",
+  "diagram_type": "funnel",
+  "steps": 2,
+  "has_icons": true,
+  "has_text": true,
+  "text_elements": [
+    {
+      "id": "text_title",
+      "content": "",
+      "font_size": "20",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#484848",
+      "x": "",
+      "y": "",
+      "transform": "translate(336, 16)"
+    }
+  ],
+  "shapes": {
+    "rect": [
+      {
+        "id": "bt-cc-add-3",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(156, 300)"
+      },
+      {
+        "id": "bt-cc-add-2",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(156, 192)"
+      },
+      {
+        "id": "bt-cc-add-1",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(156, 84)"
+      }
+    ],
+    "circle": [],
+    "path": [
+      {
+        "id": "rect_title",
+        "d": "M0 0 L672 0 L672 24 L0 24 L0 0",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "",
+        "marker_start": ""
+      },
+      {
+        "id": "cu",
+        "d": "M 28.8783 109.2997 C 25.2938 83.9832 20.1853 59.7368 13.3422 36.9731 C 9.5211 24.2624 4.9393 11.9461 0 0.232 L 0.5844 1.1631 C 6.6069 8.0099 33.8802 13.1497 65.3267 13.1497 C 97.3288 13.1497 123.5115 7.8811 128.9089 0.8536 L 129.7628 0 C 124.7969 11.7599 120.7025 24.2005 116.8647 36.966 C 110.0206 59.7318 104.9113 83.9806 101.3265 109.2997 C 101.3265 115.9271 85.1084 121.2997 65.1024 121.2997 C 45.0964 121.2997 28.8783 115.9271 28.8783 109.2997 Z",
+        "fill": "#fef2e6",
+        "stroke": "",
+        "transform": "translate(103.171875, 190.859375)",
+        "marker_start": ""
+      },
+      {
+        "id": "cu_1",
+        "d": "M 28.8783 109.2997 C 25.2938 83.9832 20.1853 59.7368 13.3422 36.9731 C 9.5211 24.2624 4.9393 11.9461 0 0.232 L 0.5844 1.1631 C 6.6069 8.0099 33.8802 13.1497 65.3267 13.1497 C 97.3288 13.1497 123.5115 7.8811 128.9089 0.8536 L 129.7628 0 C 124.7969 11.7599 120.7025 24.2005 116.8647 36.966 C 110.0206 59.7318 104.9113 83.9806 101.3265 109.2997 C 101.3265 115.9271 85.1084 121.2997 65.1024 121.2997 C 45.0964 121.2997 28.8783 115.9271 28.8783 109.2997 Z",
+        "fill": "none",
+        "stroke": "#db8333",
+        "transform": "translate(103.171875, 190.859375)",
+        "marker_start": ""
+      },
+      {
+        "id": "line",
+        "d": "M 136 0 L 0 0",
+        "fill": "none",
+        "stroke": "#666666",
+        "transform": "translate(212, 258)",
+        "marker_start": ""
+      },
+      {
+        "id": "Union",
+        "d": "M 4.053 22.0941 C 1.4017 20.7789 8.6235e-17 19.4083 0 18 C -6.0872e-16 8.0589 69.8436 5.2756e-15 156 0 C 242.1564 -5.2756e-15 312 8.0589 312 18 C 312 19.4187 310.5777 20.799 307.8885 22.123 C 279.7155 40.1417 257.2289 64.6013 239.6159 93.8953 L 239.6157 93.8964 C 232.6476 105.4858 226.4424 117.8332 220.9499 130.84 L 220.2241 131.6354 C 214.8267 138.6629 188.2262 143.9999 156.2241 143.9999 C 124.7777 143.9999 97.7466 138.8466 91.7241 131.9999 L 91.0672 130.8807 C 85.6178 117.9711 79.4665 105.711 72.5642 94.1963 L 72.5644 94.1953 C 54.9126 64.7481 32.3493 40.1777 4.053 22.0941 Z",
+        "fill": "#fefbdb",
+        "stroke": "",
+        "transform": "translate(12, 60)",
+        "marker_start": ""
+      },
+      {
+        "id": "line_1",
+        "d": "M 156 36 C 69.8436 36 6.0872e-16 27.9411 0 18 C -6.0872e-16 8.0589 69.8436 5.2756e-15 156 0 C 242.1564 -5.2756e-15 312 8.0589 312 18 C 312 27.9411 242.1564 36 156 36 Z",
+        "fill": "none",
+        "stroke": "#d1bd08",
+        "transform": "translate(12, 60)",
+        "marker_start": ""
+      },
+      {
+        "id": "line_2",
+        "d": "M 0 0.6058 C 25.7414 15.9988 63.2294 47.9676 89.507 111.2253 C 91.6146 116.299 115.0432 123.8718 154.4018 123.8718 C 192.0337 123.8718 216.2556 117.74 219.635 109.8692 C 248.203 43.3333 285.6248 15.2275 309.2562 0",
+        "fill": "none",
+        "stroke": "#d1bd08",
+        "transform": "translate(13.69921875, 80.09765625)",
+        "marker_start": ""
+      },
+      {
+        "id": "line_3",
+        "d": "M 94 0 L 0 0",
+        "fill": "none",
+        "stroke": "#666666",
+        "transform": "translate(254, 150)",
+        "marker_start": ""
+      },
+      {
+        "id": "bt-cc-remove-2",
+        "d": "M 24 0 L 24 24 L 0 24 L 0 0 L 24 0 Z",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(201, 246)",
+        "marker_start": ""
+      },
+      {
+        "id": "bt-cc-remove-1",
+        "d": "M 24 0 L 24 24 L 0 24 L 0 0 L 24 0 Z",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(240, 138)",
+        "marker_start": ""
+      },
+      {
+        "id": "ic-cc-2",
+        "d": "M 48 0 L 48 48 L 0 48 L 0 0 L 48 0 Z",
+        "fill": "#33de7b1a",
+        "stroke": "",
+        "transform": "translate(144.22265625, 234)",
+        "marker_start": ""
+      },
+      {
+        "id": "ic-cc-1",
+        "d": "M 48 0 L 48 48 L 0 48 L 0 0 L 48 0 Z",
+        "fill": "#33de7b1a",
+        "stroke": "",
+        "transform": "translate(144.22265625, 126)",
+        "marker_start": ""
+      },
+      {
+        "id": "tx-cc-end",
+        "d": "M 0 0 L 264 0 L 264 48 L 0 48 L 0 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(36, 324)",
+        "marker_start": ""
+      },
+      {
+        "id": "tx-lc-2",
+        "d": "M 0 0 L 288 0 L 288 48 L 0 48 L 0 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(372.11328125, 234)",
+        "marker_start": ""
+      },
+      {
+        "id": "tx-lc-1",
+        "d": "M 0 0 L 288 0 L 288 48 L 0 48 L 0 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(372, 126)",
+        "marker_start": ""
+      },
+      {
+        "id": "tx-cc-start",
+        "d": "M 0 0 L 264 0 L 264 48 L 0 48 L 0 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(36, 0)",
+        "marker_start": ""
+      }
+    ]
+  },
+  "named_groups": [
+    {
+      "id": "main_body",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-cb-title",
+      "transform": "",
+      "data_entity_classes": "Title"
+    },
+    {
+      "id": "funnel-vertical-v5--family--2",
+      "transform": "translate(0, 72)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "lines",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "g-2",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "cu_cu",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "ar-with-terminator",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "g-1",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "cu_2",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "ar-with-terminator_1",
+      "transform": "",
+      "data_entity_classes": ""
+    }
+  ],
+  "icons": [
+    {
+      "id": "ic-cc-2",
+      "type": "path",
+      "transform": "translate(144.22265625, 234)",
+      "x": "",
+      "y": "",
+      "width": "",
+      "height": ""
+    },
+    {
+      "id": "ic-cc-1",
+      "type": "path",
+      "transform": "translate(144.22265625, 126)",
+      "x": "",
+      "y": "",
+      "width": "",
+      "height": ""
+    }
+  ],
+  "placeholders": {
+    "text_1": "#text_title",
+    "icon_1": "#ic-cc-2",
+    "icon_2": "#ic-cc-1"
+  },
+  "layout_structure": {
+    "orientation": "vertical",
+    "has_title": true,
+    "has_buttons": true,
+    "button_count": 5,
+    "main_groups": [
+      "tx-cb-title",
+      "funnel-vertical-v5--family--2",
+      "lines",
+      "g-2",
+      "cu_cu",
+      "ar-with-terminator",
+      "g-1",
+      "cu_2",
+      "ar-with-terminator_1"
+    ]
+  },
+  "dimensions": {
+    "width": 672,
+    "height": 444
+  }
+}

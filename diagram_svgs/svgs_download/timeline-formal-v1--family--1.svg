@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="312">    <g id="timeline-formal-v1--family--1">        <g id="lines" transform="translate(156, 228)">            <g id="g-1">                <g id="cu" >                    <path id="vector" transform="translate(0, -0.5)" fill="#faf0ff" d="M0 6.5 L150 6.5 L150 0 L168 12.5 L150 25 L150 18.5 L0 18.5 L0 6.5 Z"></path>
+                    <path id="vector_1" transform="translate(0, -0.5)" fill="none" stroke="#b960e2" stroke-width="1" stroke-linejoin="miter" stroke-linecap="none" stroke-miterlimit="4"  d="M 0 6.5 L 150 6.5 L 150 0 L 168 12.5 L 150 25 L 150 18.5 L 0 18.5 L 0 6.5 Z"></path></g></g></g>
+        <rect id="tx-lc-end" fill="#ff00001a" transform="translate(336, 180)" width="144" height="120" rx="0" ry="0"></rect>
+        <rect id="tx-rc-start" fill="#ff00001a" transform="translate(0, 180)" width="144" height="120" rx="0" ry="0"></rect>
+        <rect id="bt-rc-add-1" fill="#1ac6ff33" transform="translate(168, 228)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="tx-ct-1b" fill="#ff00001a" transform="matrix(1, -1.224648970167536e-16, 1.224648970167536e-16, 1, 168, 192)" width="144" height="24" rx="0" ry="0"></rect>
+        <rect id="tx-cb-1" fill="#ff00001a" transform="translate(168, 72)" width="144" height="108" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-1" fill="#1ac6ff33" transform="translate(228, 228)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-2" fill="#1ac6ff33" transform="translate(276, 228)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="tx-cb-title" fill="#ff00001a" width="480" height="48" rx="0" ry="0"></rect></g></svg>

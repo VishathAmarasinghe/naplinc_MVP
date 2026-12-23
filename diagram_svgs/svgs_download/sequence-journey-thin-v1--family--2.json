@@ -1,0 +1,257 @@
+{
+  "id": "sequence-journey-thin-v1--family--2",
+  "diagram_type": "sequence",
+  "steps": 2,
+  "has_icons": true,
+  "has_text": false,
+  "text_elements": [],
+  "shapes": {
+    "rect": [
+      {
+        "id": "ic-cc-2",
+        "x": "",
+        "y": "",
+        "width": "48",
+        "height": "48",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#33de7b1a",
+        "stroke": "",
+        "transform": "matrix(1, 0, 0, -1, 264, 372.404296875)"
+      },
+      {
+        "id": "ic-cc-1",
+        "x": "",
+        "y": "",
+        "width": "48",
+        "height": "48",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#33de7b1a",
+        "stroke": "",
+        "transform": "matrix(1, 0, 0, -1, 144, 312.404296875)"
+      },
+      {
+        "id": "tx-ct-2",
+        "x": "",
+        "y": "",
+        "width": "192",
+        "height": "72",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(192, 432.404296875)"
+      },
+      {
+        "id": "tx-cb-1",
+        "x": "",
+        "y": "",
+        "width": "192",
+        "height": "72",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(72, 132.404296875)"
+      },
+      {
+        "id": "tx-cb-title",
+        "x": "",
+        "y": "",
+        "width": "456",
+        "height": "48",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": ""
+      },
+      {
+        "id": "bt-cc-remove-2",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(276, 408.404296875)"
+      },
+      {
+        "id": "bt-cc-remove-1",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(155.998046875, 216.404296875)"
+      },
+      {
+        "id": "bt-cc-add-3",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(336, 306)"
+      },
+      {
+        "id": "bt-cc-add-2",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(216, 306)"
+      },
+      {
+        "id": "bt-cc-add-1",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(96, 306)"
+      }
+    ],
+    "circle": [],
+    "path": [
+      {
+        "id": "vector",
+        "d": "M84 42 C84 65.196 65.196 84 42 84 C18.804 84 0 65.196 0 42 C0 18.804 18.804 0 42 0 C65.196 0 84 18.804 84 42 Z",
+        "fill": "#f2fae1",
+        "stroke": "",
+        "transform": "translate(245.583984375, 305.595703125)",
+        "marker_start": ""
+      },
+      {
+        "id": "vector_1",
+        "d": "M 84 42 C 84 65.196 65.196 84 42 84 C 18.804 84 0 65.196 0 42 C 0 18.804 18.804 0 42 0 C 65.196 0 84 18.804 84 42 Z",
+        "fill": "none",
+        "stroke": "#93c332",
+        "transform": "translate(245.583984375, 305.595703125)",
+        "marker_start": ""
+      },
+      {
+        "id": "vector_2",
+        "d": "M84 42 C84 65.196 65.196 84 42 84 C18.804 84 0 65.196 0 42 C0 18.804 18.804 0 42 0 C65.196 0 84 18.804 84 42 Z",
+        "fill": "#ffedeb",
+        "stroke": "",
+        "transform": "translate(125.583984375, 245.595703125)",
+        "marker_start": ""
+      },
+      {
+        "id": "vector_3",
+        "d": "M 84 42 C 84 65.196 65.196 84 42 84 C 18.804 84 0 65.196 0 42 C 0 18.804 18.804 0 42 0 C 65.196 0 84 18.804 84 42 Z",
+        "fill": "none",
+        "stroke": "#df5e59",
+        "transform": "translate(125.583984375, 245.595703125)",
+        "marker_start": ""
+      },
+      {
+        "id": "ar",
+        "d": "M 240 0 L 240 120 C 240 153.1371 213.1371 180 180 180 C 146.8629 180 120 153.1371 120 120 L 120 60 C 120 26.8629 93.1371 0 60 0 C 26.8629 0 0 26.8629 0 60 L 0 180",
+        "fill": "none",
+        "stroke": "#484848",
+        "transform": "translate(108, 228)",
+        "marker_start": "url(#arrow)"
+      }
+    ]
+  },
+  "named_groups": [
+    {
+      "id": "sequence-journey-thin-v1--family--2",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "lines",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "g-2",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "cu",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "g-1",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "cu_1",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "ar-with-terminator",
+      "transform": "",
+      "data_entity_classes": ""
+    }
+  ],
+  "icons": [
+    {
+      "id": "ic-cc-2",
+      "type": "rect",
+      "transform": "matrix(1, 0, 0, -1, 264, 372.404296875)",
+      "x": "",
+      "y": "",
+      "width": "48",
+      "height": "48"
+    },
+    {
+      "id": "ic-cc-1",
+      "type": "rect",
+      "transform": "matrix(1, 0, 0, -1, 144, 312.404296875)",
+      "x": "",
+      "y": "",
+      "width": "48",
+      "height": "48"
+    }
+  ],
+  "placeholders": {
+    "icon_1": "#ic-cc-2",
+    "icon_2": "#ic-cc-1",
+    "step_text_2": "#tx-ct-2",
+    "step_text_1": "#tx-cb-1"
+  },
+  "layout_structure": {
+    "orientation": "unknown",
+    "has_title": true,
+    "has_buttons": true,
+    "button_count": 5,
+    "main_groups": [
+      "sequence-journey-thin-v1--family--2",
+      "lines",
+      "g-2",
+      "cu",
+      "g-1",
+      "cu_1",
+      "ar-with-terminator"
+    ]
+  },
+  "dimensions": {
+    "width": 456,
+    "height": 564
+  }
+}

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="564" height="492">
+    <g id="main_body">
+        <g id="tx-cb-title" data-entity-classes="Title">
+            <path id="rect_title" fill="#ff00001a" d="M0 0 L564 0 L564 24 L0 24 L0 0"/>
+            <text id="text_title" fill="#484848" transform="translate(282, 16)" font-size="20" font-family="Roboto" font-weight="700"/>
+        </g>
+        <g id="funnel-v5--family--1" transform="translate(0, 72)">
+            <g id="lines">
+                <g id="g-1">
+                    <g id="cu">
+                        <path id="Union" transform="translate(156, 84)" fill="#fefbdb" d="M 22.0936 307.948 C 20.7785 310.5986 19.4082 312 18 312 C 8.0589 312 0 242.1564 0 156 C 0 69.8436 8.0589 0 18 0 C 19.3732 0 20.7106 1.3327 21.9957 3.8571 L 22.1312 4.1108 C 40.1498 32.2838 64.6013 54.7713 93.8953 72.3842 L 93.8964 72.3844 C 134.6519 96.8886 184.78 111.9579 239.9996 119.7762 C 246.627 119.7762 251.9996 135.9942 251.9996 156.0003 C 251.9996 176.0063 246.627 192.2244 239.9996 192.2244 C 214.8738 195.7819 190.8019 200.8405 168.1875 207.6062 C 168.0905 207.6623 167.9599 207.6919 167.8365 207.7199 C 167.7791 207.733 167.7232 207.7457 167.673 207.7605 C 140.9069 215.8068 116.1916 226.2511 94.1963 239.4359 L 94.1953 239.4357 C 64.7478 257.0876 40.1773 279.6513 22.0936 307.948 Z"/>
+                        <ellipse id="line" stroke="#d1bd08" fill="none" stroke-width="2" stroke-linejoin="round" transform="translate(156, 84)" cx="18" cy="156" rx="18" ry="156"/>
+                        <path id="line_1" transform="translate(176.07421875, 85.2694091796875)" fill="none" stroke="#d1bd08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 309.9272 C 37.1266 246.9749 116.3106 205.5028 220.0224 191.2336 C 229.7998 189.8883 231.9253 164.4389 231.9253 154.9648 C 231.9253 144.8162 229.7153 120.1028 220.0224 118.7078 C 119.9062 104.2986 42.7625 68.2982 0.0585 0"/>
+                    </g>
+                    <g id="ar-with-terminator">
+                        <path id="line_2" marker-end="url(#arrow)" data-entity-classes="LeaderLine" transform="matrix(1, -4.371139183945161e-8, 4.371139183945161e-8, 1, 300, 120)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 60"/>
+                    </g>
+                </g>
+            </g>
+            <rect id="ic-cc-1" fill="#33de7b1a" transform="translate(276, 216)" width="48" height="48" rx="0" ry="0"/>
+            <rect id="bt-cc-add-2" fill="#1ac6ff33" transform="translate(396, 228)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-1" fill="#1ac6ff33" transform="translate(180, 228)" width="24" height="24" rx="0" ry="0"/>
+            <path id="tx-lc-end" transform="translate(420, 204)" fill="#ff00001a" d="M 0 0 L 144 0 L 144 72 L 0 72 L 0 0 Z"/>
+            <path id="tx-cb-1" transform="translate(228, 36)" fill="#ff00001a" d="M 0 0 L 144 0 L 144 72 L 0 72 L 0 0 Z"/>
+            <path id="tx-rc-start" transform="translate(0, 204)" fill="#ff00001a" d="M 0 0 L 144 0 L 144 72 L 0 72 L 0 0 Z"/>
+        </g>
+    </g>
+    <defs >
+        <marker id="arrow" viewBox="-13 -13 26 26" refX="0" refY="0" markerWidth="13" markerHeight="13" markerUnits="strokeWidth" orient="auto-start-reverse">
+            <path d="M -8 -6.5 L -1.5 0 L -8 6.5" stroke="#666666" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        </marker>
+    </defs>
+</svg>

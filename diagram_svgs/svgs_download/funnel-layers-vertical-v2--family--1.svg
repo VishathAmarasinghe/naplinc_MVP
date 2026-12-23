@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="444">
+    <g id="main_body">
+        <g id="tx-cb-title" data-entity-classes="Title">
+            <path id="rect_title" fill="#ff00001a" d="M0 0 L600 0 L600 24 L0 24 L0 0"/>
+        </g>
+        <g id="funnel-layers-vertical-v2--family--1" transform="translate(0, 72)">
+            <g id="lines">
+                <g id="g-1">
+                    <g id="line-with-terminator">
+                        <path id="line" marker-end="url(#arrow)" transform="translate(300, 188.3046875)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 45"/>
+                    </g>
+                    <g id="line-with-terminator_1">
+                        <path id="line_1" marker-end="url(#arrow)" transform="translate(324, 193.84375)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 45"/>
+                    </g>
+                    <g id="line-with-terminator_2">
+                        <path id="line_2" marker-end="url(#arrow)" transform="translate(348, 199.3828125)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 45"/>
+                    </g>
+                    <g id="line-with-terminator_3">
+                        <path id="line_3" marker-end="url(#arrow)" transform="translate(372, 204.921875)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 45"/>
+                    </g>
+                    <g id="line-with-terminator_4">
+                        <path id="line_4" marker-end="url(#arrow)" transform="translate(396, 210.4609375)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 45"/>
+                    </g>
+                    <g id="line-with-terminator_5">
+                        <path id="line_5" transform="translate(540, 188.3203125)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 45"/>
+                    </g>
+                    <g id="line-with-terminator_6">
+                        <path id="line_6" transform="translate(516, 193.859375)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 45"/>
+                    </g>
+                    <g id="line-with-terminator_7">
+                        <path id="line_7" transform="translate(492, 199.390625)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 45"/>
+                    </g>
+                    <g id="line-with-terminator_8">
+                        <path id="line_8" transform="translate(468, 204.9296875)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 45"/>
+                    </g>
+                    <g id="line-with-terminator_9">
+                        <path id="line_9" transform="translate(444, 210.4609375)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 45"/>
+                    </g>
+                    <g id="line-with-terminator_10">
+                        <path id="line_10" transform="translate(420, 216)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 45"/>
+                    </g>
+                    <path id="vector-fill" transform="translate(264, 132)" fill="#fefbdb" d="M 312 36 L 312 48 L 156 84 L 0 48 L 0 36 L 156 0 L 312 36 Z"/>
+                    <path id="vector-stroke" transform="translate(264, 132)" fill="none" stroke="#d1bd08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 36 L 0 48 L 156 84 L 312 48 L 312 36 M 0 36 L 156 0 L 312 36 M 0 36 L 156 72 L 312 36"/>
+                </g>
+                <g id="g-0">
+                    <g id="line-with-terminator_11">
+                        <path id="line_11" marker-end="url(#arrow)" transform="translate(276, 108)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 47.7658"/>
+                    </g>
+                    <g id="line-with-terminator_12">
+                        <path id="line_12" transform="translate(492, 120)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 52.3926"/>
+                    </g>
+                    <g id="line-with-terminator_13">
+                        <path id="line_13" transform="translate(444, 120)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 63.4629"/>
+                    </g>
+                    <g id="line-with-terminator_14">
+                        <path id="line_14" marker-end="url(#arrow)" transform="translate(348, 120)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 52.3828"/>
+                    </g>
+                    <g id="line-with-terminator_15">
+                        <path id="line_15" transform="translate(468, 108)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 69.9277"/>
+                    </g>
+                    <g id="line-with-terminator_16">
+                        <path id="line_16" marker-end="url(#arrow)" transform="translate(300, 120)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 41.3051"/>
+                    </g>
+                    <g id="line-with-terminator_17">
+                        <path id="line_17" transform="translate(564, 108)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 47.7861"/>
+                    </g>
+                    <g id="line-with-terminator_18">
+                        <path id="line_18" transform="translate(516, 108)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 58.8574"/>
+                    </g>
+                    <g id="line-with-terminator_19">
+                        <path id="line_19" marker-end="url(#arrow)" transform="translate(324, 108)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 58.8438"/>
+                    </g>
+                    <g id="line-with-terminator_20">
+                        <path id="line_20" marker-end="url(#arrow)" transform="translate(396, 120)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 63.4609"/>
+                    </g>
+                    <g id="line-with-terminator_21">
+                        <path id="line_21" marker-end="url(#arrow)" transform="translate(372, 108)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 69.9219"/>
+                    </g>
+                    <g id="line-with-terminator_22">
+                        <path id="line_22" transform="translate(540, 120)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 41.3223"/>
+                    </g>
+                    <g id="line-with-terminator_23">
+                        <path id="line_23" transform="translate(420, 108)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 80.998"/>
+                    </g>
+                </g>
+            </g>
+            <path id="tx-rc-1" transform="translate(0, 138)" fill="#ff00001a" d="M 0 0 L 240 0 L 240 72 L 0 72 L 0 0 Z"/>
+            <path id="tx-cb-start" transform="translate(264, 24)" fill="#ff00001a" d="M 0 0 L 312 0 L 312 72 L 0 72 L 0 0 Z"/>
+            <path id="tx-ct-end" transform="translate(264, 276)" fill="#ff00001a" d="M 0 0 L 312 0 L 312 72 L 0 72 L 0 0 Z"/>
+            <rect id="bt-cc-add-2" fill="#1ac6ff33" transform="translate(408, 198)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-1" fill="#1ac6ff33" transform="translate(408, 119)" width="24" height="24" rx="0" ry="0"/>
+        </g>
+    </g>
+    <defs >
+        <marker id="arrow" viewBox="-13 -13 26 26" refX="0" refY="0" markerWidth="13" markerHeight="13" markerUnits="strokeWidth" orient="auto-start-reverse">
+            <path d="M -8 -6.5 L -1.5 0 L -8 6.5" stroke="#666666" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        </marker>
+    </defs>
+</svg>

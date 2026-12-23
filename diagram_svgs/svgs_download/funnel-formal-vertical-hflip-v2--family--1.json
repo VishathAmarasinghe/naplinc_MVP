@@ -1,0 +1,178 @@
+{
+  "id": "funnel-formal-vertical-hflip-v2--family--1",
+  "diagram_type": "funnel",
+  "steps": 1,
+  "has_icons": false,
+  "has_text": true,
+  "text_elements": [
+    {
+      "id": "text_title",
+      "content": "",
+      "font_size": "20",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#484848",
+      "x": "",
+      "y": "",
+      "transform": "translate(336, 16)"
+    }
+  ],
+  "shapes": {
+    "rect": [
+      {
+        "id": "bt-cc-remove-1",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(396, 192)"
+      },
+      {
+        "id": "bt-cc-add-2",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(492, 300)"
+      },
+      {
+        "id": "bt-cc-add-1",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(492, 84)"
+      }
+    ],
+    "circle": [],
+    "path": [
+      {
+        "id": "rect_title",
+        "d": "M0 0 L672 0 L672 24 L0 24 L0 0",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "",
+        "marker_start": ""
+      },
+      {
+        "id": "Union",
+        "d": "M 0 0 L 312 0 L 192 216 L 119.5 216 L 0 0 Z",
+        "fill": "#fefbdb",
+        "stroke": "",
+        "transform": "translate(348, 96)",
+        "marker_start": ""
+      },
+      {
+        "id": "Union_1",
+        "d": "M 0 0 L 312 0 L 192 216 L 119.5 216 L 0 0 Z",
+        "fill": "none",
+        "stroke": "#d1bd08",
+        "transform": "translate(348, 96)",
+        "marker_start": ""
+      },
+      {
+        "id": "line",
+        "d": "M 0 0 L 72 0",
+        "fill": "none",
+        "stroke": "#484848",
+        "transform": "translate(324, 204)",
+        "marker_start": ""
+      },
+      {
+        "id": "tx-cc-end",
+        "d": "M 264 0 L 0 0 L 0 48 L 264 48 L 264 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(372, 336)",
+        "marker_start": ""
+      },
+      {
+        "id": "tx-rc-1",
+        "d": "M 288 0 L 0 0 L 0 48 L 288 48 L 288 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(12, 180)",
+        "marker_start": ""
+      },
+      {
+        "id": "tx-cc-start",
+        "d": "M 264 0 L 0 0 L 0 48 L 264 48 L 264 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(372, 24)",
+        "marker_start": ""
+      }
+    ]
+  },
+  "named_groups": [
+    {
+      "id": "main_body",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-cb-title",
+      "transform": "",
+      "data_entity_classes": "Title"
+    },
+    {
+      "id": "funnel-formal-vertical-hflip-v2--family--1",
+      "transform": "translate(0, 72)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "lines",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "g-1",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "cu_Union",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "ar-with-terminator",
+      "transform": "",
+      "data_entity_classes": ""
+    }
+  ],
+  "icons": [],
+  "placeholders": {
+    "text_1": "#text_title"
+  },
+  "layout_structure": {
+    "orientation": "vertical",
+    "has_title": true,
+    "has_buttons": true,
+    "button_count": 3,
+    "main_groups": [
+      "tx-cb-title",
+      "funnel-formal-vertical-hflip-v2--family--1",
+      "lines",
+      "g-1",
+      "cu_Union",
+      "ar-with-terminator"
+    ]
+  },
+  "dimensions": {
+    "width": 672,
+    "height": 467
+  }
+}

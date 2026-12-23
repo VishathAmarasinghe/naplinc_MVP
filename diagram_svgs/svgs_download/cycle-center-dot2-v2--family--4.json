@@ -1,0 +1,330 @@
+{
+  "id": "cycle-center-dot2-v2--family--4",
+  "diagram_type": "cycle",
+  "steps": 4,
+  "has_icons": true,
+  "has_text": true,
+  "text_elements": [
+    {
+      "id": "Label",
+      "content": "",
+      "font_size": "20",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#484848",
+      "x": "",
+      "y": "",
+      "transform": "translate(323.7861328125, 16)"
+    }
+  ],
+  "shapes": {
+    "rect": [
+      {
+        "id": "bt-cc-add-1",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(292, 196)"
+      },
+      {
+        "id": "bt-cc-add-4",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(292, 332)"
+      },
+      {
+        "id": "bt-cc-add-3",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(428, 332)"
+      },
+      {
+        "id": "bt-cc-add-2",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(428, 196)"
+      },
+      {
+        "id": "bt-cc-remove-3",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(360, 360)"
+      },
+      {
+        "id": "bt-cc-remove-2",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(456, 263.99951171875)"
+      },
+      {
+        "id": "bt-cc-remove-1",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(360, 168)"
+      },
+      {
+        "id": "bt-cc-remove-4",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(264, 264)"
+      }
+    ],
+    "circle": [],
+    "path": [
+      {
+        "id": "head",
+        "d": "M 5.5341 0 L 0 13.555 L 13.9207 18.0896",
+        "fill": "none",
+        "stroke": "#666666",
+        "transform": "matrix(-0.2704504255071953, 0.9627339125671238, -0.9627339125671238, -0.2704504255071953, 289.8553159482584, 291.49634007869383)",
+        "marker_start": ""
+      },
+      {
+        "id": "cu",
+        "d": "M 0 83.0451 C 43.0825 77.3823 77.1674 43.1519 82.6087 0",
+        "fill": "none",
+        "stroke": "#666666",
+        "transform": "matrix(-4.371138828673793e-8, 1, -1, -4.371138828673793e-8, 359.79452506107833, 288.55786645412445)",
+        "marker_start": ""
+      },
+      {
+        "id": "head_1",
+        "d": "M 5.5341 0 L 0 13.555 L 13.9207 18.0896",
+        "fill": "none",
+        "stroke": "#666666",
+        "transform": "matrix(0.9627339243888855, 0.2704503834247589, -0.2704503834247589, 0.9627339243888855, 387.5696768760681, 358.0703125)",
+        "marker_start": ""
+      },
+      {
+        "id": "cu_1",
+        "d": "M 0 83.0451 C 43.0825 77.3823 77.1674 43.1519 82.6087 0",
+        "fill": "none",
+        "stroke": "#666666",
+        "transform": "translate(384.6312001943588, 288.131103515625)",
+        "marker_start": ""
+      },
+      {
+        "id": "head_2",
+        "d": "M 5.5341 0 L 0 13.555 L 13.9207 18.0896",
+        "fill": "none",
+        "stroke": "#666666",
+        "transform": "matrix(0.25881917526524745, -0.9659258014079088, 0.9659258014079088, 0.25881917526524745, 454.2476638133205, 260.74072190939944)",
+        "marker_start": ""
+      },
+      {
+        "id": "cu_2",
+        "d": "M 82.614 0 C 39.5307 5.6601 5.4441 39.8887 0 83.0396",
+        "fill": "none",
+        "stroke": "#666666",
+        "transform": "matrix(-4.371138828673793e-8, 1, -1, -4.371138828673793e-8, 467.10313510894775, 180.6860349713298)",
+        "marker_start": ""
+      },
+      {
+        "id": "head_3",
+        "d": "M 5.5341 0 L 0 13.555 L 13.9207 18.0896",
+        "fill": "none",
+        "stroke": "#666666",
+        "transform": "matrix(-0.9659258127212524, -0.2588191330432892, 0.2588191330432892, -0.9659258127212524, 356.81406021118164, 193.6782054901123)",
+        "marker_start": ""
+      },
+      {
+        "id": "cu_3",
+        "d": "M 82.614 0 C 39.5307 5.6601 5.4441 39.8887 0 83.0396",
+        "fill": "none",
+        "stroke": "#666666",
+        "transform": "translate(276.75937271118164, 180.82273769378662)",
+        "marker_start": ""
+      },
+      {
+        "id": "tx-rc-4",
+        "d": "M0 0 L144 0 L144 72 L0 72 L0 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "matrix(1, -5.551115123125783e-17, 5.551115123125783e-17, 1, 108, 240)",
+        "marker_start": ""
+      },
+      {
+        "id": "tx-ct-3",
+        "d": "M0 0 L144 0 L144 72 L0 72 L0 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(300, 396)",
+        "marker_start": ""
+      },
+      {
+        "id": "tx-lc-2",
+        "d": "M0 0 L144 0 L144 72 L0 72 L0 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "matrix(1, -5.551115123125783e-17, 5.551115123125783e-17, 1, 492, 240)",
+        "marker_start": ""
+      },
+      {
+        "id": "tx-cb-1",
+        "d": "M0 0 L144 0 L144 72 L0 72 L0 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(300, 84)",
+        "marker_start": ""
+      },
+      {
+        "id": "rect",
+        "d": "M0 0 L600 0 L600 48 L0 48 L0 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(72, 0)",
+        "marker_start": ""
+      },
+      {
+        "id": "ic-cc-0",
+        "d": "M0 0 L72 0 L72 72 L0 72 L0 0 Z",
+        "fill": "#33de7b1a",
+        "stroke": "",
+        "transform": "translate(336, 239.99951171875)",
+        "marker_start": ""
+      }
+    ]
+  },
+  "named_groups": [
+    {
+      "id": "cycle-center-dot2-v2--family--4",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "lines",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "g-4",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "ar-4",
+      "transform": "",
+      "data_entity_classes": "Arrow"
+    },
+    {
+      "id": "g-3",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "ar-3",
+      "transform": "",
+      "data_entity_classes": "Arrow"
+    },
+    {
+      "id": "g-2",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "ar-2",
+      "transform": "",
+      "data_entity_classes": "Arrow"
+    },
+    {
+      "id": "g-1",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "ar-1",
+      "transform": "",
+      "data_entity_classes": "Arrow"
+    },
+    {
+      "id": "tx-cb-title",
+      "transform": "",
+      "data_entity_classes": ""
+    }
+  ],
+  "icons": [
+    {
+      "id": "ic-cc-0",
+      "type": "path",
+      "transform": "translate(336, 239.99951171875)",
+      "x": "",
+      "y": "",
+      "width": "",
+      "height": ""
+    }
+  ],
+  "placeholders": {
+    "text_1": "#Label",
+    "icon_1": "#ic-cc-0"
+  },
+  "layout_structure": {
+    "orientation": "unknown",
+    "has_title": true,
+    "has_buttons": true,
+    "button_count": 8,
+    "main_groups": [
+      "cycle-center-dot2-v2--family--4",
+      "lines",
+      "g-4",
+      "ar-4",
+      "g-3",
+      "ar-3",
+      "g-2",
+      "ar-2",
+      "g-1",
+      "ar-1",
+      "tx-cb-title"
+    ]
+  },
+  "dimensions": {
+    "width": 744,
+    "height": 468
+  }
+}

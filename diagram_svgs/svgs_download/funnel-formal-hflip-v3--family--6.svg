@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="648">
+    <g id="main_body">
+        <g id="tx-cb-title" data-entity-classes="Title">
+            <path id="rect_title" fill="#ff00001a" d="M0 0 L840 0 L840 24 L0 24 L0 0"/>
+        </g>
+        <g id="funnel-formal-hflip-v3--family--6" transform="translate(0, 72)">
+            <g id="lines">
+                <g id="g-6">
+                    <g id="cu_vector">
+                        <path id="vector" transform="translate(168, 231.5859375)" fill="#f3f0ff" d="M 0 19.9167 L 0 92.4167 L 84 112.4167 L 84 0 L 0 19.9167 Z"/>
+                        <path id="vector_1" transform="translate(168, 231.5859375)" fill="none" stroke="#7e62ec" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 19.9167 L 0 92.4167 L 84 112.4167 L 84 0 L 0 19.9167 Z"/>
+                    </g>
+                    <g id="ar-with-terminator">
+                        <path id="line" marker-end="url(#triangle)" data-entity-classes="LeaderLine" transform="translate(210, 346)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 122 C 0 75.1371 0 46.8629 0 0"/>
+                    </g>
+                </g>
+                <g id="g-5">
+                    <g id="cu_vector_1">
+                        <path id="vector_2" transform="translate(252, 211.6640625)" fill="#faf0ff" d="M 84 0 L 84 152.3333 L 0 132.3333 L 0 19.9167 L 84 0 Z"/>
+                        <path id="vector_3" transform="translate(252, 211.6640625)" fill="none" stroke="#b960e2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 84 0 L 84 152.3333 L 0 132.3333 L 0 19.9167 L 84 0 Z"/>
+                    </g>
+                    <g id="ar-with-terminator_1">
+                        <path id="line_1" marker-end="url(#triangle)" data-entity-classes="LeaderLine" transform="translate(294, 108)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 102"/>
+                    </g>
+                </g>
+                <g id="g-4">
+                    <g id="cu_vector_2">
+                        <path id="vector_4" transform="translate(336, 191.75)" fill="#feecf7" d="M 84 0 L 84 192.25 L 0 172.25 L 0 19.9167 L 84 0 Z"/>
+                        <path id="vector_5" transform="translate(336, 191.75)" fill="none" stroke="#d95da7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 84 0 L 84 192.25 L 0 172.25 L 0 19.9167 L 84 0 Z"/>
+                    </g>
+                    <g id="ar-with-terminator_2">
+                        <path id="line_2" marker-end="url(#triangle)" data-entity-classes="LeaderLine" transform="translate(378, 384)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 84 L 0 0"/>
+                    </g>
+                </g>
+                <g id="g-3">
+                    <g id="cu_vector_3">
+                        <path id="vector_6" transform="translate(420, 171.8359375)" fill="#ffedeb" d="M 84 0 L 84 232.1667 L 0 212.1667 L 0 19.9167 L 84 0 Z"/>
+                        <path id="vector_7" transform="translate(420, 171.8359375)" fill="none" stroke="#df5e59" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 84 0 L 84 232.1667 L 0 212.1667 L 0 19.9167 L 84 0 Z"/>
+                    </g>
+                    <g id="ar-with-terminator_3">
+                        <path id="line_3" marker-end="url(#triangle)" data-entity-classes="LeaderLine" transform="translate(462, 108)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 62"/>
+                    </g>
+                </g>
+                <g id="g-2">
+                    <g id="cu_vector_4">
+                        <path id="vector_8" transform="translate(504, 151.921875)" fill="#fef2e6" d="M 84 0 L 84 272.0833 L 0 252.0833 L 0 19.9167 L 84 0 Z"/>
+                        <path id="vector_9" transform="translate(504, 151.921875)" fill="none" stroke="#db8333" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 84 0 L 84 272.0833 L 0 252.0833 L 0 19.9167 L 84 0 Z"/>
+                    </g>
+                    <g id="ar-with-terminator_4">
+                        <path id="line_4" marker-end="url(#triangle)" data-entity-classes="LeaderLine" transform="translate(546, 426)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 42 L 0 0"/>
+                    </g>
+                </g>
+                <g id="g-1">
+                    <g id="cu_vector_5">
+                        <path id="vector_10" transform="translate(588, 132)" fill="#fefbdb" d="M 84 312 L 84 0 L 0 19.9167 L 0 292 L 84 312 Z"/>
+                        <path id="vector_11" transform="translate(588, 132)" fill="none" stroke="#d1bd08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 84 312 L 84 0 L 0 19.9167 L 0 292 L 84 312 Z"/>
+                    </g>
+                    <g id="Group_450">
+                        <g id="ar-with-terminator_5">
+                            <path id="line_5" marker-end="url(#triangle)" data-entity-classes="LeaderLine" transform="translate(630, 108)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 9.1794e-7 0 L 0 21"/>
+                        </g>
+                    </g>
+                </g>
+            </g>
+            <rect id="bt-cc-remove-6" fill="#1ac6ff33" transform="translate(198, 324)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-5" fill="#1ac6ff33" transform="translate(282, 209)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-4" fill="#1ac6ff33" transform="translate(366, 360)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-3" fill="#1ac6ff33" transform="translate(450, 168)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-2" fill="#1ac6ff33" transform="translate(534, 402)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-1" fill="#1ac6ff33" transform="translate(618, 132)" width="24" height="24" rx="0" ry="0"/>
+            <path id="tx-rc-end" transform="translate(0, 252)" fill="#ff00001a" d="M 144 0 L 0 0 L 0 72 L 144 72 L 144 0 Z"/>
+            <path id="tx-ct-6" transform="translate(138, 480)" fill="#ff00001a" d="M 144 0 L 0 0 L 0 72 L 144 72 L 144 0 Z"/>
+            <path id="tx-cb-5" transform="translate(222, 24)" fill="#ff00001a" d="M 144 0 L 0 0 L 0 72 L 144 72 L 144 0 Z"/>
+            <path id="tx-ct-4" transform="translate(306, 480)" fill="#ff00001a" d="M 144 0 L 0 0 L 0 72 L 144 72 L 144 0 Z"/>
+            <path id="tx-cb-3" transform="translate(390, 24)" fill="#ff00001a" d="M 144 0 L 0 0 L 0 72 L 144 72 L 144 0 Z"/>
+            <path id="tx-ct-2" transform="translate(474, 480)" fill="#ff00001a" d="M 144 0 L 0 0 L 0 72 L 144 72 L 144 0 Z"/>
+            <path id="tx-cb-1" transform="translate(558, 24)" fill="#ff00001a" d="M 144 0 L 0 0 L 0 72 L 144 72 L 144 0 Z"/>
+            <path id="tx-lc-start" transform="translate(696, 252)" fill="#ff00001a" d="M 144 0 L 0 0 L 0 72 L 144 72 L 144 0 Z"/>
+        </g>
+    </g>
+    <defs >
+        <marker id="triangle" viewBox="-14 -8 28 16" refX="0" refY="0" markerWidth="14" markerHeight="8" markerUnits="strokeWidth" orient="auto-start-reverse">
+            <path d="M -2 0 L -9 -4 L -9 4 Z" stroke="#666666" fill="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        </marker>
+    </defs>
+</svg>

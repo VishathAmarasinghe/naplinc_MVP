@@ -1,0 +1,161 @@
+{
+  "id": "funnel-formal-v1--family--1",
+  "diagram_type": "funnel",
+  "steps": 1,
+  "has_icons": false,
+  "has_text": true,
+  "text_elements": [
+    {
+      "id": "Label",
+      "content": "",
+      "font_size": "20",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#484848",
+      "x": "",
+      "y": "",
+      "transform": "translate(235.0000152587886, 16)"
+    }
+  ],
+  "shapes": {
+    "rect": [
+      {
+        "id": "bt-cc-add-2",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(372, 336)"
+      },
+      {
+        "id": "bt-cc-add-1",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(156, 336)"
+      }
+    ],
+    "circle": [],
+    "path": [
+      {
+        "id": "Union",
+        "d": "M312 0 L0 0 L120 216 L192.5 216 L312 0 Z",
+        "fill": "#ffedeb",
+        "stroke": "",
+        "transform": "matrix(6.123233995736757e-17, -1, 1, 6.123233995736757e-17, 168, 504)",
+        "marker_start": ""
+      },
+      {
+        "id": "Union_1",
+        "d": "M 312 0 L 0 0 L 120 216 L 192.5 216 L 312 0 Z",
+        "fill": "none",
+        "stroke": "#df5e59",
+        "transform": "matrix(6.123233995736757e-17, -1, 1, 6.123233995736757e-17, 168, 504)",
+        "marker_start": ""
+      },
+      {
+        "id": "line",
+        "d": "M 0 0 L 0 72",
+        "fill": "none",
+        "stroke": "#484848",
+        "transform": "matrix(1, 8.742279078433057e-8, -8.742279078433057e-8, 1, 276.00000629444094, 168)",
+        "marker_start": ""
+      },
+      {
+        "id": "tx-lc-end",
+        "d": "M0 0 L144 0 L144 72 L0 72 L0 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(408, 312)",
+        "marker_start": ""
+      },
+      {
+        "id": "tx-cb-1",
+        "d": "M0 0 L144 0 L144 72 L0 72 L0 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(204, 84)",
+        "marker_start": ""
+      },
+      {
+        "id": "tx-rc-start",
+        "d": "M0 0 L144 0 L144 72 L0 72 L0 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(0, 312)",
+        "marker_start": ""
+      },
+      {
+        "id": "rect",
+        "d": "M0 0 L552 0 L552 48 L0 48 L0 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "translate(-4.547473508864641e-13, 0)",
+        "marker_start": ""
+      }
+    ]
+  },
+  "named_groups": [
+    {
+      "id": "funnel-formal-v1--family--1",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "lines",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "g-1",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "cu",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "ar-with-terminator",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-cb-title",
+      "transform": "",
+      "data_entity_classes": ""
+    }
+  ],
+  "icons": [],
+  "placeholders": {
+    "text_1": "#Label"
+  },
+  "layout_structure": {
+    "orientation": "unknown",
+    "has_title": true,
+    "has_buttons": true,
+    "button_count": 2,
+    "main_groups": [
+      "funnel-formal-v1--family--1",
+      "lines",
+      "g-1",
+      "cu",
+      "ar-with-terminator",
+      "tx-cb-title"
+    ]
+  },
+  "dimensions": {
+    "width": 552,
+    "height": 552
+  }
+}

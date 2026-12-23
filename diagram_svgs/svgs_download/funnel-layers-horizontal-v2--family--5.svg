@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="828" height="600">
+    <g id="main_body">
+        <g id="tx-cb-title" data-entity-classes="Title">
+            <path id="rect_title" fill="#ff00001a" d="M0 0 L828 0 L828 24 L0 24 L0 0"/>
+        </g>
+        <g id="funnel-layers-horizontal-v2--family--5" transform="translate(0, 72)">
+            <g id="lines">
+                <g id="g-5">
+                    <g id="line-with-terminator">
+                        <path id="line" transform="translate(616.616455078125, 252)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end" transform="translate(653.616455078125, 245.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <g id="line-with-terminator_1">
+                        <path id="line_1" transform="translate(623.999267578125, 276)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_1" transform="translate(660.999267578125, 269.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <g id="line-with-terminator_2">
+                        <path id="line_2" transform="translate(616.616455078125, 300)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_2" transform="translate(653.616455078125, 293.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <path id="vector-fill" transform="translate(527.99951171875, 120)" fill="#faf0ff" d="M 95.9648 156 L 47.9648 312 L 35.9648 312 L 0 195.1123 L 11.9648 156 L 0 116.8877 L 35.9648 0 L 47.9648 0 L 95.9648 156 Z"/>
+                    <path id="vector-stroke" transform="translate(527.999755859375, 120)" fill="none" stroke="#b960e2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 47.9653 312 L 35.9653 312 L 7.2292e-7 195.1127 L 11.9653 156 L 0 116.8873 L 35.9653 6.819e-7 L 47.9653 0 L 95.9653 156 L 47.9653 312 Z M 35.9653 312 L 83.9653 156.0286 L 35.9653 6.819e-7"/>
+                </g>
+                <g id="g-4">
+                    <g id="line-with-terminator_3">
+                        <path id="line_3" transform="translate(525.233154296875, 228)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_3" transform="translate(562.233154296875, 221.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <g id="line-with-terminator_4">
+                        <path id="line_4" transform="translate(532.615966796875, 252)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_4" transform="translate(569.615966796875, 245.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <g id="line-with-terminator_5">
+                        <path id="line_5" transform="translate(539.999267578125, 276)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_5" transform="translate(576.999267578125, 269.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <g id="line-with-terminator_6">
+                        <path id="line_6" transform="translate(532.619384765625, 300)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_6" transform="translate(569.619384765625, 293.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <g id="line-with-terminator_7">
+                        <path id="line_7" transform="translate(525.239013671875, 324)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_7" transform="translate(562.239013671875, 317.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <path id="vector-fill_1" transform="translate(443.99951171875, 120)" fill="#feecf7" d="M 95.9648 156 L 47.9648 312 L 35.9648 312 L 0 195.1123 L 11.9648 156 L 0 116.8877 L 35.9648 0 L 47.9648 0 L 95.9648 156 Z"/>
+                    <path id="vector-stroke_1" transform="translate(443.999755859375, 120)" fill="none" stroke="#d95da7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 47.9653 312 L 35.9653 312 L 7.2292e-7 195.1127 L 11.9653 156 L 0 116.8873 L 35.9653 6.819e-7 L 47.9653 0 L 95.9653 156 L 47.9653 312 Z M 35.9653 312 L 83.9653 156.0286 L 35.9653 6.819e-7"/>
+                </g>
+                <g id="g-3">
+                    <g id="line-with-terminator_8">
+                        <path id="line_8" transform="translate(433.818115234375, 204)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_8" transform="translate(470.818115234375, 197.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <g id="line-with-terminator_9">
+                        <path id="line_9" transform="translate(441.211669921875, 228)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_9" transform="translate(478.211669921875, 221.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <g id="line-with-terminator_10">
+                        <path id="line_10" transform="translate(448.605224609375, 252)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_10" transform="translate(485.605224609375, 245.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <g id="line-with-terminator_11">
+                        <path id="line_11" transform="translate(455.999267578125, 276)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_11" transform="translate(492.999267578125, 269.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <g id="line-with-terminator_12">
+                        <path id="line_12" transform="translate(448.609130859375, 300)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_12" transform="translate(485.609130859375, 293.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <g id="line-with-terminator_13">
+                        <path id="line_13" transform="translate(441.218994140625, 324)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_13" transform="translate(478.218994140625, 317.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <g id="line-with-terminator_14">
+                        <path id="line_14" transform="translate(433.828369140625, 348)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_14" transform="translate(470.828369140625, 341.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <path id="vector-fill_2" transform="translate(359.99951171875, 120)" fill="#ffedeb" d="M 95.9648 156 L 47.9648 312 L 35.9648 312 L 0 195.1123 L 11.9648 156 L 0 116.8877 L 35.9648 0 L 47.9648 0 L 95.9648 156 Z"/>
+                    <path id="vector-stroke_2" transform="translate(359.999755859375, 120)" fill="none" stroke="#df5e59" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 47.9653 312 L 35.9653 312 L 7.2292e-7 195.1127 L 11.9653 156 L 0 116.8873 L 35.9653 6.819e-7 L 47.9653 0 L 95.9653 156 L 47.9653 312 Z M 35.9653 312 L 83.9653 156.0286 L 35.9653 6.819e-7"/>
+                </g>
+                <g id="g-2">
+                    <g id="line-with-terminator_15">
+                        <path id="line_15" transform="translate(342.42919921875, 180)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_15" transform="translate(379.42919921875, 173.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <g id="line-with-terminator_16">
+                        <path id="line_16" transform="translate(349.82177734375, 204)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_16" transform="translate(386.82177734375, 197.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <g id="line-with-terminator_17">
+                        <path id="line_17" transform="translate(357.21435546875, 228)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_17" transform="translate(394.21435546875, 221.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <g id="line-with-terminator_18">
+                        <path id="line_18" transform="translate(364.60693359375, 252)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_18" transform="translate(401.60693359375, 245.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <g id="line-with-terminator_19">
+                        <path id="line_19" transform="translate(371.99951171875, 276)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_19" transform="translate(408.99951171875, 269.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <g id="line-with-terminator_20">
+                        <path id="line_20" transform="translate(364.609375, 300)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_20" transform="translate(401.609375, 293.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <g id="line-with-terminator_21">
+                        <path id="line_21" transform="translate(357.21923828125, 324)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_21" transform="translate(394.21923828125, 317.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <g id="line-with-terminator_22">
+                        <path id="line_22" transform="translate(349.8291015625, 348)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_22" transform="translate(386.8291015625, 341.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <g id="line-with-terminator_23">
+                        <path id="line_23" transform="translate(342.43896484375, 372)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                        <path id="line-end_23" transform="translate(379.43896484375, 365.5)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 6.5 6.5 L 5.6825e-7 13"/>
+                    </g>
+                    <path id="vector-fill_3" transform="translate(276, 120)" fill="#fef2e6" d="M 95.9648 156 L 47.9648 312 L 35.9648 312 L 0 195.1123 L 11.9648 156 L 0 116.8877 L 35.9648 0 L 47.9648 0 L 95.9648 156 Z"/>
+                    <path id="vector-stroke_3" transform="translate(276, 120)" fill="none" stroke="#db8333" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 47.9653 312 L 35.9653 312 L 7.2292e-7 195.1127 L 11.9653 156 L 0 116.8873 L 35.9653 6.819e-7 L 47.9653 0 L 95.9653 156 L 47.9653 312 Z M 35.9653 312 L 83.9653 156.0286 L 35.9653 6.819e-7"/>
+                </g>
+                <g id="g-1">
+                    <g id="line-with-terminator_24">
+                        <path id="line_24" transform="translate(258.47833251953125, 180.00013732910156)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                    </g>
+                    <g id="line-with-terminator_25">
+                        <path id="line_25" transform="translate(251.0984344482422, 156.00013732910156)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                    </g>
+                    <g id="line-with-terminator_26">
+                        <path id="line_26" transform="translate(265.85821533203125, 204.0001220703125)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                    </g>
+                    <g id="line-with-terminator_27">
+                        <path id="line_27" transform="translate(273.23809814453125, 228.0001220703125)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                    </g>
+                    <g id="line-with-terminator_28">
+                        <path id="line_28" transform="translate(280.61798095703125, 252.0001220703125)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                    </g>
+                    <g id="line-with-terminator_29">
+                        <path id="line_29" transform="translate(287.99786376953125, 276.0001220703125)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                    </g>
+                    <g id="line-with-terminator_30">
+                        <path id="line_30" transform="translate(280.61212158203125, 300.0001220703125)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                    </g>
+                    <g id="line-with-terminator_31">
+                        <path id="line_31" transform="translate(273.22637939453125, 324.0001220703125)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                    </g>
+                    <g id="line-with-terminator_32">
+                        <path id="line_32" transform="translate(265.84063720703125, 348.0001220703125)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                    </g>
+                    <g id="line-with-terminator_33">
+                        <path id="line_33" transform="translate(258.45489501953125, 372.0001220703125)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                    </g>
+                    <g id="line-with-terminator_34">
+                        <path id="line_34" transform="translate(251.0691375732422, 396.0001220703125)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 45 0"/>
+                    </g>
+                    <path id="vector-fill_4" transform="translate(179.99960327148438, 120.00027465820312)" fill="#fefbdb" d="M 108 156 L 60 312 L 48 312 L 0 156 L 48 0 L 60 0 L 108 156 Z"/>
+                    <path id="vector-stroke_4" transform="translate(179.99978637695312, 120.0001220703125)" fill="none" stroke="#d1bd08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 60 312 L 48 312 L 0 156 L 48 6.819e-7 L 60 0 L 108 156 L 60 312 Z M 48 312 L 96 156 L 48 6.819e-7"/>
+                </g>
+                <g id="g-0">
+                    <g id="line-with-terminator_35">
+                        <path id="line_35" transform="translate(156.000244140625, 180.0000457763672)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 63.4004 0"/>
+                    </g>
+                    <g id="line-with-terminator_36">
+                        <path id="line_36" transform="translate(167.99981689453125, 156.0000457763672)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 44.1133 0"/>
+                    </g>
+                    <g id="line-with-terminator_37">
+                        <path id="line_37" transform="translate(156.00003051757812, 132.0000457763672)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 48.6982 0"/>
+                    </g>
+                    <g id="line-with-terminator_38">
+                        <path id="line_38" transform="translate(168, 204.00003051757812)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 58.7871 0"/>
+                    </g>
+                    <g id="line-with-terminator_39">
+                        <path id="line_39" transform="translate(156.0000762939453, 228.00003051757812)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 78.2129 0"/>
+                    </g>
+                    <g id="line-with-terminator_40">
+                        <path id="line_40" transform="translate(167.99986267089844, 252.00006103515625)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 73.6099 0"/>
+                    </g>
+                    <g id="line-with-terminator_41">
+                        <path id="line_41" transform="translate(155.99998474121094, 276.0000305175781)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 92.9995 0"/>
+                    </g>
+                    <g id="line-with-terminator_42">
+                        <path id="line_42" transform="translate(167.99986267089844, 300.00006103515625)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 73.6094 0"/>
+                    </g>
+                    <g id="line-with-terminator_43">
+                        <path id="line_43" transform="translate(156.0000762939453, 324.0000305175781)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 78.2124 0"/>
+                    </g>
+                    <g id="line-with-terminator_44">
+                        <path id="line_44" transform="translate(168, 348.0000305175781)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 58.7866 0"/>
+                    </g>
+                    <g id="line-with-terminator_45">
+                        <path id="line_45" transform="translate(156.000244140625, 372.0000305175781)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 63.3999 0"/>
+                    </g>
+                    <g id="line-with-terminator_46">
+                        <path id="line_46" transform="translate(167.99981689453125, 396.0000305175781)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 44.1133 0"/>
+                    </g>
+                    <g id="line-with-terminator_47">
+                        <path id="line_47" transform="translate(155.32421875, 420.0000305175781)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 49.3447 0"/>
+                    </g>
+                </g>
+            </g>
+            <path id="tx-cb-5" transform="translate(498, 24)" fill="#ff00001a" d="M 0 0 L 144 0 L 144 72 L 0 72 L 0 0 Z"/>
+            <path id="tx-ct-4" transform="translate(414, 456)" fill="#ff00001a" d="M 0 0 L 144 0 L 144 72 L 0 72 L 0 0 Z"/>
+            <path id="tx-cb-3" transform="translate(330, 24)" fill="#ff00001a" d="M 0 0 L 144 0 L 144 72 L 0 72 L 0 0 Z"/>
+            <path id="tx-ct-2" transform="translate(246, 456)" fill="#ff00001a" d="M 0 0 L 144 0 L 144 72 L 0 72 L 0 0 Z"/>
+            <path id="tx-cb-1" transform="translate(162, 24)" fill="#ff00001a" d="M 0 0 L 144 0 L 144 72 L 0 72 L 0 0 Z"/>
+            <path id="tx-rc-start" transform="translate(0, 240)" fill="#ff00001a" d="M 0 0 L 144 0 L 144 72 L 0 72 L 0 0 Z"/>
+            <path id="tx-lc-end" transform="translate(684, 240)" fill="#ff00001a" d="M 0 0 L 144 0 L 144 72 L 0 72 L 0 0 Z"/>
+            <path id="bt-cc-remove-5" transform="translate(558, 96)" fill="#1ac6ff33" d="M 24 0 L 24 24 L 0 24 L 0 0 L 24 0 Z"/>
+            <path id="bt-cc-remove-4" transform="translate(474, 432)" fill="#1ac6ff33" d="M 24 0 L 24 24 L 0 24 L 0 0 L 24 0 Z"/>
+            <path id="bt-cc-remove-3" transform="translate(390, 96)" fill="#1ac6ff33" d="M 24 0 L 24 24 L 0 24 L 0 0 L 24 0 Z"/>
+            <path id="bt-cc-remove-2" transform="translate(306, 432)" fill="#1ac6ff33" d="M 24 0 L 24 24 L 0 24 L 0 0 L 24 0 Z"/>
+            <path id="bt-cc-remove-1" transform="translate(222, 96)" fill="#1ac6ff33" d="M 24 0 L 24 24 L 0 24 L 0 0 L 24 0 Z"/>
+            <rect id="bt-cc-add-6" fill="#1ac6ff33" transform="translate(612, 264)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-5" fill="#1ac6ff33" transform="translate(528, 264)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-4" fill="#1ac6ff33" transform="translate(444, 264)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-3" fill="#1ac6ff33" transform="translate(360, 264)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-2" fill="#1ac6ff33" transform="translate(276, 264)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-1" fill="#1ac6ff33" transform="translate(168, 264)" width="24" height="24" rx="0" ry="0"/>
+        </g>
+    </g>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="564">    <g id="sequence-journey-bold-v1--family--2">        <g id="lines">            <g id="g-2">                <g id="cu" >                    <path id="Vector" transform="translate(216, 216)" fill="#f2fae1" d="M24 132 C24 158.51 45.4903 180 72 180 C98.5097 180 120 158.51 120 132 L120 72 L120 36 L108 36 L132 0 L156 36 L144 36 L144 72 L144 132 C144 171.764 111.764 204 72 204 C32.2355 204 0 171.764 0 132 L0 72 L24 72 L24 132 Z"></path>
+                    <path id="Vector_1" transform="translate(216, 216)" fill="none" stroke="#93c332" stroke-width="2" stroke-linejoin="miter" stroke-linecap="none" stroke-miterlimit="4"  d="M 24 72 L 24 132 C 24 158.5097 45.4903 180 72 180 C 98.5097 180 120 158.5097 120 132 L 120 72 L 120 36 L 108 36 L 132 0 L 156 36 L 144 36 L 144 72 L 144 132 C 144 171.7645 111.7645 204 72 204 C 32.2355 204 0 171.7645 0 132 L 0 72 L 24 72 Z"></path></g></g>
+            <g id="g-1">                <g id="cu_1" >                    <path id="Vector_2" transform="translate(96, 216)" fill="#ffedeb" d="M72 24 C45.4903 24 24 45.4903 24 72 L24 132 L24 192 L0 192 L0 132 L0 72 C0 32.2355 32.2355 0 72 0 C111.765 0 144 32.2355 144 72 L120 72 C120 45.4903 98.5097 24 72 24 Z"></path>
+                    <path id="Vector_3" transform="translate(96, 216)" fill="none" stroke="#df5e59" stroke-width="2" stroke-linejoin="miter" stroke-linecap="none" stroke-miterlimit="4"  d="M 24 72 C 24 45.4903 45.4903 24 72 24 C 98.5097 24 120 45.4903 120 72 L 144 72 C 144 32.2355 111.7645 0 72 0 C 32.2355 0 0 32.2355 0 72 L 0 132 L 0 192 L 24 192 L 24 132 L 24 72 Z"></path></g></g></g>
+        <rect id="ic-cc-2" fill="#33de7b1a" transform="matrix(1, 0, 0, -1, 264, 372.404296875)" width="48" height="48" rx="0" ry="0"></rect>
+        <rect id="ic-cc-1" fill="#33de7b1a" transform="matrix(1, 0, 0, -1, 144, 312.404296875)" width="48" height="48" rx="0" ry="0"></rect>
+        <rect id="tx-ct-2" fill="#ff00001a" transform="translate(192, 432.404296875)" width="192" height="72" rx="0" ry="0"></rect>
+        <rect id="tx-cb-1" fill="#ff00001a" transform="translate(72, 132.404296875)" width="192" height="72" rx="0" ry="0"></rect>
+        <rect id="tx-cb-title" fill="#ff00001a" width="456" height="48" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-2" fill="#1ac6ff33" transform="translate(276, 408.404296875)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-1" fill="#1ac6ff33" transform="translate(155.998046875, 204.404296875)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-3" fill="#1ac6ff33" transform="translate(336, 216)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-2" fill="#1ac6ff33" transform="translate(216, 276)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-1" fill="#1ac6ff33" transform="translate(96, 396)" width="24" height="24" rx="0" ry="0"></rect></g></svg>
