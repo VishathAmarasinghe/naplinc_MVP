@@ -1,104 +1,46 @@
 'use client';
 
 /**
- * Global toast (snackbar) context and provider.
- * Use useToast() to show success/error messages from anywhere.
- * API errors can also be shown via emitToast() from non-React code.
+ * Global toasts. Use `useToast()` in components, or `emitToast()` from non-React code
+ * (Redux thunks, axios interceptors).
  */
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { Alert, Snackbar } from '@mui/material';
-import { getToastEventName, type ToastSeverity } from '@/utils/toastEvents';
+import * as React from 'react';
+import { toast } from 'sonner';
+import { Toaster } from '@/components/ui/sonner';
+import { getToastEventName, type ToastEventDetail, type ToastSeverity } from '@/utils/toastEvents';
 
-interface ToastState {
-  open: boolean;
-  message: string;
-  severity: ToastSeverity;
+function showToast(message: string, severity: ToastSeverity = 'info') {
+  toast[severity](message);
 }
 
-interface ToastContextValue {
-  showToast: (message: string, severity?: ToastSeverity) => void;
-  showSuccess: (message: string) => void;
-  showError: (message: string) => void;
-  showInfo: (message: string) => void;
-  showWarning: (message: string) => void;
-}
-
-const ToastContext = createContext<ToastContextValue | null>(null);
-
-const defaultState: ToastState = {
-  open: false,
-  message: '',
-  severity: 'info',
+const toastApi = {
+  showToast,
+  showSuccess: (message: string) => showToast(message, 'success'),
+  showError: (message: string) => showToast(message, 'error'),
+  showInfo: (message: string) => showToast(message, 'info'),
+  showWarning: (message: string) => showToast(message, 'warning'),
 };
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<ToastState>(defaultState);
-
-  const showToast = useCallback((message: string, severity: ToastSeverity = 'info') => {
-    setState({ open: true, message, severity });
-  }, []);
-
-  const showSuccess = useCallback((message: string) => showToast(message, 'success'), [showToast]);
-  const showError = useCallback((message: string) => showToast(message, 'error'), [showToast]);
-  const showInfo = useCallback((message: string) => showToast(message, 'info'), [showToast]);
-  const showWarning = useCallback((message: string) => showToast(message, 'warning'), [showToast]);
-
-  const handleClose = useCallback(() => {
-    setState((prev) => ({ ...prev, open: false }));
-  }, []);
-
-  useEffect(() => {
+  React.useEffect(() => {
     const eventName = getToastEventName();
-    const handler = (e: Event) => {
-      const detail = (e as CustomEvent<{ message: string; severity: ToastSeverity }>).detail;
-      if (detail?.message) {
-        setState({
-          open: true,
-          message: detail.message,
-          severity: detail.severity || 'error',
-        });
-      }
+    const handler = (event: Event) => {
+      const detail = (event as CustomEvent<ToastEventDetail>).detail;
+      if (detail?.message) showToast(detail.message, detail.severity || 'error');
     };
     window.addEventListener(eventName, handler);
     return () => window.removeEventListener(eventName, handler);
   }, []);
 
-  const value: ToastContextValue = {
-    showToast,
-    showSuccess,
-    showError,
-    showInfo,
-    showWarning,
-  };
-
   return (
-    <ToastContext.Provider value={value}>
+    <>
       {children}
-      <Snackbar
-        open={state.open}
-        autoHideDuration={4000}
-        onClose={handleClose}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        sx={{ bottom: { xs: 16, sm: 24 }, right: { xs: 16, sm: 24 } }}
-      >
-        <Alert
-          onClose={handleClose}
-          severity={state.severity}
-          variant="filled"
-          sx={{ width: '100%' }}
-        >
-          {state.message}
-        </Alert>
-      </Snackbar>
-    </ToastContext.Provider>
+      <Toaster position="bottom-right" />
+    </>
   );
 }
 
-export function useToast(): ToastContextValue {
-  const ctx = useContext(ToastContext);
-  if (!ctx) {
-    throw new Error('useToast must be used within a ToastProvider');
-  }
-  return ctx;
+export function useToast() {
+  return toastApi;
 }

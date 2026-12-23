@@ -2,305 +2,194 @@
 @import "streamdown/styles.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-/*---break---
- */
+
 @custom-variant dark (&:is(.dark *));
-@plugin "tailwindcss-animate";
 
 /**
- * Base tokens for shadcn-style AI components (`shadcn Ai components.txt`).
- * See https://ui.shadcn.com/docs/theming
+ * Naplinc design tokens. Light on :root, dark on .dark (set by next-themes).
+ * Brand violet: #6044D2.
  */
 :root {
-  /* HSL triplets — required for @theme inline `hsl(var(--token))` (brand #6044D2) */
-  --card: 0 0% 100%;
-  --card-foreground: 235 18% 15%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 235 18% 15%;
-  --primary: 252 61% 55%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 240 5% 96%;
-  --secondary-foreground: 235 18% 15%;
-  --muted: 240 5% 96%;
-  --muted-foreground: 220 8% 44%;
-  --accent: 252 45% 96%;
-  --accent-foreground: 252 55% 32%;
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 230 12% 88%;
-  --input: 230 12% 88%;
-  --ring: 252 61% 55%;
-  --radius: 0.625rem;
-  --background: 0 0% 100%;
-  --foreground: 235 18% 15%;
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: 0 0% 98%;
-  --sidebar-foreground: 235 18% 15%;
-  --sidebar-primary: 252 61% 55%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 252 45% 96%;
-  --sidebar-accent-foreground: 252 55% 32%;
-  --sidebar-border: 230 12% 88%;
-  --sidebar-ring: 252 61% 55%;
+  --radius: 0.75rem;
+  --background: #f9f9fb;
+  --foreground: #21222c;
+  --card: #ffffff;
+  --card-foreground: #21222c;
+  --popover: #ffffff;
+  --popover-foreground: #21222c;
+  --primary: #6044d2;
+  --primary-foreground: #ffffff;
+  --secondary: #efeff2;
+  --secondary-foreground: #21222c;
+  --muted: #f1f1f4;
+  --muted-foreground: #686d7a;
+  --accent: #f0edfb;
+  --accent-foreground: #4a33a8;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --success: #2e7d32;
+  --success-foreground: #ffffff;
+  --warning: #ed6c02;
+  --warning-foreground: #ffffff;
+  --info: #0288d1;
+  --info-foreground: #ffffff;
+  --border: #dcdde5;
+  --input: #dcdde5;
+  --ring: #6044d2;
+  --chart-1: #6044d2;
+  --chart-2: #8b7aeb;
+  --chart-3: #0288d1;
+  --chart-4: #2e7d32;
+  --chart-5: #ed6c02;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #21222c;
+  --sidebar-primary: #6044d2;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f0edfb;
+  --sidebar-accent-foreground: #6044d2;
+  --sidebar-border: #dcdde5;
+  --sidebar-ring: #6044d2;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --background: 228 18% 13%;
-    --foreground: 0 0% 95%;
-    --card: 228 18% 13%;
-    --card-foreground: 0 0% 95%;
-    --popover: 228 18% 13%;
-    --popover-foreground: 0 0% 95%;
-    /* Naplinc dark primary ~ #8066EB */
-    --primary: 255 79% 66%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 228 14% 20%;
-    --secondary-foreground: 0 0% 95%;
-    --muted: 228 14% 20%;
-    --muted-foreground: 220 10% 65%;
-    --accent: 255 35% 24%;
-    --accent-foreground: 255 85% 92%;
-    --destructive: 0 62% 50%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 228 14% 24%;
-    --input: 228 14% 24%;
-    --ring: 255 79% 66%;
-  }
+.dark {
+  --background: #11131d;
+  --foreground: #f2f2f2;
+  --card: #181b25;
+  --card-foreground: #f2f2f2;
+  --popover: #181b25;
+  --popover-foreground: #f2f2f2;
+  --primary: #8066eb;
+  --primary-foreground: #ffffff;
+  --secondary: #252837;
+  --secondary-foreground: #f2f2f2;
+  --muted: #212431;
+  --muted-foreground: #8f95a3;
+  --accent: #2a2547;
+  --accent-foreground: #c4b8f7;
+  --destructive: #f87171;
+  --destructive-foreground: #11131d;
+  --success: #66bb6a;
+  --success-foreground: #11131d;
+  --warning: #ffa726;
+  --warning-foreground: #11131d;
+  --info: #29b6f6;
+  --info-foreground: #11131d;
+  --border: #252837;
+  --input: #353a4d;
+  --ring: #8066eb;
+  --chart-1: #8066eb;
+  --chart-2: #a89aff;
+  --chart-3: #29b6f6;
+  --chart-4: #66bb6a;
+  --chart-5: #ffa726;
+  --sidebar: #181b25;
+  --sidebar-foreground: #f2f2f2;
+  --sidebar-primary: #8066eb;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #2a2547;
+  --sidebar-accent-foreground: #a89aff;
+  --sidebar-border: #252837;
+  --sidebar-ring: #8066eb;
 }
 
 @theme inline {
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
 }
-
-body {
-  background: hsl(var(--background));
-  color: hsl(var(--foreground));
-}
-
-/**
- * Scoped shadcn/Tailwind tokens for hybrid MUI dialogs.
- * MUI follows app color mode (ThemeProvider), while :root can follow OS prefers-color-scheme,
- * which made `text-popover-foreground` / `text-foreground` near-white on a light dialog.
- * Use these classes on any Tailwind island inside MUI so tokens match `theme.ts`.
- */
-.naplinc-agent2-stream-tokens-light {
-  --background: 0 0% 100%;
-  --foreground: 235 18% 15%;
-  --card: 0 0% 100%;
-  --card-foreground: 235 18% 15%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 235 18% 15%;
-  --primary: 252 61% 55%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 240 5% 96%;
-  --secondary-foreground: 235 18% 15%;
-  --muted: 240 5% 96%;
-  --muted-foreground: 220 8% 44%;
-  --accent: 252 45% 96%;
-  --accent-foreground: 252 55% 32%;
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 230 12% 88%;
-  --input: 230 12% 88%;
-  --ring: 252 61% 55%;
-}
-
-.naplinc-agent2-stream-tokens-dark {
-  --background: 228 18% 13%;
-  --foreground: 0 0% 95%;
-  --card: 228 18% 13%;
-  --card-foreground: 0 0% 95%;
-  --popover: 228 18% 13%;
-  --popover-foreground: 0 0% 95%;
-  --primary: 255 79% 66%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 228 14% 20%;
-  --secondary-foreground: 0 0% 95%;
-  --muted: 228 14% 20%;
-  --muted-foreground: 220 10% 65%;
-  --accent: 255 35% 24%;
-  --accent-foreground: 255 85% 92%;
-  --destructive: 0 62% 50%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 228 14% 24%;
-  --input: 228 14% 24%;
-  --ring: 255 79% 66%;
-}
-
-/*---break---
- */
-
-/* MUI ThemeProvider adds `.dark` on <html> — use HSL triplets (not oklch) for `hsl(var(--token))` in @theme. */
-.dark {
-  --background: 228 18% 13%;
-  --foreground: 0 0% 95%;
-  --card: 228 18% 13%;
-  --card-foreground: 0 0% 95%;
-  --popover: 228 18% 13%;
-  --popover-foreground: 0 0% 95%;
-  --primary: 255 79% 66%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 228 14% 20%;
-  --secondary-foreground: 0 0% 95%;
-  --muted: 228 14% 20%;
-  --muted-foreground: 220 10% 65%;
-  --accent: 255 35% 24%;
-  --accent-foreground: 255 85% 92%;
-  --destructive: 0 62% 50%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 228 14% 24%;
-  --input: 228 14% 24%;
-  --ring: 255 79% 66%;
-  --chart-1: 252 61% 55%;
-  --chart-2: 255 79% 66%;
-  --chart-3: 220 10% 65%;
-  --chart-4: 228 14% 24%;
-  --chart-5: 228 18% 13%;
-  --sidebar: 228 18% 13%;
-  --sidebar-foreground: 0 0% 95%;
-  --sidebar-primary: 255 79% 66%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 255 35% 24%;
-  --sidebar-accent-foreground: 255 85% 92%;
-  --sidebar-border: 228 14% 24%;
-  --sidebar-ring: 255 79% 66%;
-}
-
-/*---break---
- */
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
     @apply font-sans;
   }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
-/**
- * Chatbot panel token bridge: keep shadcn AI components readable inside MUI surfaces.
- */
+/* Markdown and code inside the AI chat surface. */
 .naplinc-chatbot-surface {
-  --background: 0 0% 100%;
-  --foreground: 235 18% 15%;
-  --card: 0 0% 100%;
-  --card-foreground: 235 18% 15%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 235 18% 15%;
-  --primary: 252 61% 55%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 240 5% 96%;
-  --secondary-foreground: 235 18% 15%;
-  --muted: 240 5% 96%;
-  --muted-foreground: 220 8% 44%;
-  --accent: 252 45% 96%;
-  --accent-foreground: 252 55% 32%;
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 230 12% 88%;
-  --input: 230 12% 88%;
-  --ring: 252 61% 55%;
-  color: hsl(var(--foreground));
-  background: hsl(var(--background));
-}
-
-.dark .naplinc-chatbot-surface {
-  --background: 228 18% 13%;
-  --foreground: 0 0% 95%;
-  --card: 228 18% 13%;
-  --card-foreground: 0 0% 95%;
-  --popover: 228 18% 13%;
-  --popover-foreground: 0 0% 95%;
-  --primary: 255 79% 66%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 228 14% 20%;
-  --secondary-foreground: 0 0% 95%;
-  --muted: 228 14% 20%;
-  --muted-foreground: 220 10% 65%;
-  --accent: 255 35% 24%;
-  --accent-foreground: 255 85% 92%;
-  --destructive: 0 62% 50%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 228 14% 24%;
-  --input: 228 14% 24%;
-  --ring: 255 79% 66%;
+  color: var(--foreground);
+  background: var(--card);
 }
 
 .naplinc-chatbot-surface pre {
-  background: hsl(var(--muted));
-  border: 1px solid hsl(var(--border));
+  background: var(--muted);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 0.75rem;
   overflow-x: auto;
-  color: hsl(var(--foreground));
+  color: var(--foreground);
 }
 
 .naplinc-chatbot-surface code {
-  background: hsl(var(--muted));
+  background: var(--muted);
   border-radius: 0.375rem;
   padding: 0.08rem 0.28rem;
-  color: hsl(var(--foreground));
+  color: var(--foreground);
 }
 
 .naplinc-chatbot-surface pre code {
   background: transparent;
   padding: 0;
-  color: hsl(var(--foreground));
+  color: var(--foreground);
 }
 
 .naplinc-chatbot-surface .is-user code {
-  background: color-mix(in oklab, hsl(var(--primary-foreground)) 22%, transparent);
-  color: hsl(var(--primary-foreground));
+  background: color-mix(in oklab, var(--primary-foreground) 22%, transparent);
+  color: var(--primary-foreground);
 }
 
 /* Force readable syntax/highlight token colors in markdown blocks. */
@@ -308,13 +197,13 @@ body {
 .naplinc-chatbot-surface pre span,
 .naplinc-chatbot-surface pre .token,
 .naplinc-chatbot-surface pre .hljs {
-  color: hsl(var(--foreground)) !important;
+  color: var(--foreground) !important;
 }
 
 .naplinc-chatbot-surface .is-user pre {
-  background: color-mix(in oklab, hsl(var(--primary-foreground)) 14%, transparent);
-  border-color: color-mix(in oklab, hsl(var(--primary-foreground)) 28%, transparent);
-  color: hsl(var(--primary-foreground));
+  background: color-mix(in oklab, var(--primary-foreground) 14%, transparent);
+  border-color: color-mix(in oklab, var(--primary-foreground) 28%, transparent);
+  color: var(--primary-foreground);
 }
 
 .naplinc-chatbot-surface .is-user pre code,
@@ -322,16 +211,16 @@ body {
 .naplinc-chatbot-surface .is-user pre span,
 .naplinc-chatbot-surface .is-user pre .token,
 .naplinc-chatbot-surface .is-user pre .hljs {
-  color: hsl(var(--primary-foreground)) !important;
+  color: var(--primary-foreground) !important;
 }
 
 /* Highlight/mark fallback readability */
 .naplinc-chatbot-surface mark {
-  background: color-mix(in oklab, hsl(var(--primary)) 22%, transparent);
-  color: hsl(var(--foreground));
+  background: color-mix(in oklab, var(--primary) 22%, transparent);
+  color: var(--foreground);
 }
 
 .naplinc-chatbot-surface .is-user mark {
-  background: color-mix(in oklab, hsl(var(--primary-foreground)) 26%, transparent);
-  color: hsl(var(--primary-foreground));
+  background: color-mix(in oklab, var(--primary-foreground) 26%, transparent);
+  color: var(--primary-foreground);
 }

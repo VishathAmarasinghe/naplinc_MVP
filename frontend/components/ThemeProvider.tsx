@@ -1,66 +1,51 @@
 'use client';
 
 import * as React from 'react';
+import { ThemeProvider as NextThemesProvider, useTheme } from 'next-themes';
 import { ThemeProvider as MuiThemeProvider } from '@mui/material/styles';
-import CssBaseline from '@mui/material/CssBaseline';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { createAppTheme } from '../theme';
 
 export type ColorMode = 'light' | 'dark';
 
-type ColorModeContextValue = {
-  mode: ColorMode;
-  setMode: (mode: ColorMode) => void;
-  toggleColorMode: () => void;
-};
-
 const STORAGE_KEY = 'naplinc-color-mode';
 
-const ColorModeContext = React.createContext<ColorModeContextValue | undefined>(undefined);
+const subscribeNoop = () => () => {};
 
+/** Light / dark mode. Reads as `light` until hydration so server and client markup match. */
 export function useColorMode() {
-  const ctx = React.useContext(ColorModeContext);
-  if (!ctx) {
-    throw new Error('useColorMode must be used within ThemeProvider');
-  }
-  return ctx;
+  const { resolvedTheme, setTheme } = useTheme();
+  const hydrated = React.useSyncExternalStore(subscribeNoop, () => true, () => false);
+  const mode: ColorMode = hydrated && resolvedTheme === 'dark' ? 'dark' : 'light';
+
+  const setMode = React.useCallback((next: ColorMode) => setTheme(next), [setTheme]);
+  const toggleColorMode = React.useCallback(
+    () => setTheme(mode === 'light' ? 'dark' : 'light'),
+    [mode, setTheme]
+  );
+
+  return { mode, setMode, toggleColorMode };
+}
+
+/** Temporary: themes the screens that still use MUI. Removed once the migration is done. */
+function LegacyMuiTheme({ children }: { children: React.ReactNode }) {
+  const { mode } = useColorMode();
+  const theme = React.useMemo(() => createAppTheme(mode), [mode]);
+  return <MuiThemeProvider theme={theme}>{children}</MuiThemeProvider>;
 }
 
 export default function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [mode, setModeState] = React.useState<ColorMode>('light');
-
-  React.useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY) as ColorMode | null;
-    if (stored === 'light' || stored === 'dark') {
-      setModeState(stored);
-    }
-  }, []);
-
-  const setMode = React.useCallback((next: ColorMode) => {
-    setModeState(next);
-    window.localStorage.setItem(STORAGE_KEY, next);
-  }, []);
-
-  const toggleColorMode = React.useCallback(() => {
-    setModeState((prev) => {
-      const next = prev === 'light' ? 'dark' : 'light';
-      window.localStorage.setItem(STORAGE_KEY, next);
-      return next;
-    });
-  }, []);
-
-  const theme = React.useMemo(() => createAppTheme(mode), [mode]);
-
-  const value = React.useMemo(
-    () => ({ mode, setMode, toggleColorMode }),
-    [mode, setMode, toggleColorMode]
-  );
-
   return (
-    <ColorModeContext.Provider value={value}>
-      <MuiThemeProvider theme={theme}>
-        <CssBaseline />
-        {children}
-      </MuiThemeProvider>
-    </ColorModeContext.Provider>
+    <NextThemesProvider
+      attribute="class"
+      defaultTheme="light"
+      enableSystem={false}
+      storageKey={STORAGE_KEY}
+      disableTransitionOnChange
+    >
+      <TooltipProvider>
+        <LegacyMuiTheme>{children}</LegacyMuiTheme>
+      </TooltipProvider>
+    </NextThemesProvider>
   );
 }
