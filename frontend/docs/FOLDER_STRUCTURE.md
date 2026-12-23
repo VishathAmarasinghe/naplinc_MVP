@@ -62,7 +62,7 @@ next_project_template/
 │
 ├── common/                        # Shared/common module
 │   ├── components/                # Reusable UI components
-│   │   ├── ui/                    # Base UI components (wrapped MUI)
+│   │   ├── ui/                    # shadcn/ui components (Base UI)
 │   │   │   ├── Button/
 │   │   │   │   ├── index.ts
 │   │   │   │   ├── Button.tsx
@@ -201,12 +201,6 @@ next_project_template/
 │       ├── user.types.ts
 │       └── index.ts
 │
-├── constants/                     # Application constants
-│   ├── layout.ts                  # Layout dimensions
-│   ├── routes.ts                  # Route paths
-│   ├── api.ts                     # API URLs & config
-│   └── index.ts
-│
 ├── utils/                         # Project utilities
 │   ├── routing.ts                 # Routing utilities
 │   ├── validation.ts              # Validation utilities
@@ -229,7 +223,6 @@ next_project_template/
 │   ├── images/
 │   └── icons/
 │
-├── theme.ts                       # MUI theme configuration
 ├── tsconfig.json                  # TypeScript config
 ├── next.config.ts                 # Next.js config
 └── package.json
@@ -540,7 +533,7 @@ common/components/ui/Button/
 
 **Usage:**
 ```typescript
-// Wraps MUI Button for consistency
+// shadcn/ui Button
 import { Button } from '@/common/components/ui';
 
 <Button variant="primary" onClick={handleClick}>

@@ -1,66 +1,41 @@
 'use client';
 
 import * as React from 'react';
-import NextLink from 'next/link';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import MuiCard from '@mui/material/Card';
-import Checkbox from '@mui/material/Checkbox';
-import FormLabel from '@mui/material/FormLabel';
-import FormControl from '@mui/material/FormControl';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import FormHelperText from '@mui/material/FormHelperText';
-import Link from '@mui/material/Link';
-import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
-import IconButton from '@mui/material/IconButton';
-import InputAdornment from '@mui/material/InputAdornment';
-import Visibility from '@mui/icons-material/Visibility';
-import VisibilityOff from '@mui/icons-material/VisibilityOff';
-import { styled } from '@mui/material/styles';
-import { NaplincLogo } from '@/components/auth/NaplincLogo';
-import { GoogleIcon, LinkedInIcon } from '@/components/auth/SocialIcons';
-
+import Link from 'next/link';
+import { AuthHeading } from '@/components/auth/AuthShell';
+import { AuthSubmitButton } from '@/components/auth/AuthSubmitButton';
+import { SocialAuthButtons } from '@/components/auth/SocialAuthButtons';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { register, clearError, selectAuth } from '@/store/slices/auth';
-import { useSearchParams } from 'next/navigation';
+import { clearError, register, selectAuth } from '@/store/slices/auth';
 import { emitToast } from '@/utils/toastEvents';
 
 const PRIVACY_POLICY_URL = 'https://naplinc.com/privacy-policy';
+const PRIVACY_ERROR = 'Please agree to the Privacy Policy.';
 
-const Card = styled(MuiCard)(({ theme }) => ({
-  display: 'flex',
-  flexDirection: 'column',
-  alignSelf: 'center',
-  width: '100%',
-  padding: theme.spacing(4),
-  gap: theme.spacing(2),
-  boxShadow:
-    theme.palette.mode === 'dark'
-      ? 'hsla(220, 30%, 5%, 0.5) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.08) 0px 15px 35px -5px'
-      : 'hsla(220, 30%, 5%, 0.05) 0px 5px 15px 0px, hsla(220, 25%, 10%, 0.05) 0px 15px 35px -5px',
-  [theme.breakpoints.up('sm')]: {
-    width: 450,
-  },
-}));
+type Errors = {
+  fullName?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
+  privacy?: string;
+};
 
 export default function SignUpCard() {
   const dispatch = useAppDispatch();
-  const searchParams = useSearchParams();
   const { loading } = useAppSelector(selectAuth);
-
-  const [nameError, setNameError] = React.useState(false);
-  const [nameErrorMessage, setNameErrorMessage] = React.useState('');
-  const [emailError, setEmailError] = React.useState(false);
-  const [emailErrorMessage, setEmailErrorMessage] = React.useState('');
-  const [passwordError, setPasswordError] = React.useState(false);
-  const [passwordErrorMessage, setPasswordErrorMessage] = React.useState('');
-  const [confirmError, setConfirmError] = React.useState(false);
-  const [confirmErrorMessage, setConfirmErrorMessage] = React.useState('');
-  const [showPassword, setShowPassword] = React.useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
+  const [errors, setErrors] = React.useState<Errors>({});
   const [privacyAccepted, setPrivacyAccepted] = React.useState(false);
-  const [privacyError, setPrivacyError] = React.useState('');
 
   React.useEffect(() => {
     return () => {
@@ -68,264 +43,130 @@ export default function SignUpCard() {
     };
   }, [dispatch]);
 
-  const validateInputs = () => {
-    const name = document.getElementById('fullName') as HTMLInputElement | null;
-    const email = document.getElementById('email') as HTMLInputElement | null;
-    const password = document.getElementById('password') as HTMLInputElement | null;
-    const confirm = document.getElementById('confirmPassword') as HTMLInputElement | null;
-    let isValid = true;
-
-    if (!name?.value?.trim()) {
-      setNameError(true);
-      setNameErrorMessage('Please enter your name.');
-      isValid = false;
-    } else {
-      setNameError(false);
-      setNameErrorMessage('');
-    }
-
-    if (!email?.value || !/\S+@\S+\.\S+/.test(email.value)) {
-      setEmailError(true);
-      setEmailErrorMessage('Please enter a valid email address.');
-      isValid = false;
-    } else {
-      setEmailError(false);
-      setEmailErrorMessage('');
-    }
-
-    if (!password?.value || password.value.length < 8) {
-      setPasswordError(true);
-      setPasswordErrorMessage('Use at least 8 characters.');
-      isValid = false;
-    } else {
-      setPasswordError(false);
-      setPasswordErrorMessage('');
-    }
-
-    if (!confirm?.value || confirm.value !== password?.value) {
-      setConfirmError(true);
-      setConfirmErrorMessage('Passwords do not match.');
-      isValid = false;
-    } else {
-      setConfirmError(false);
-      setConfirmErrorMessage('');
-    }
-
-    if (!privacyAccepted) {
-      setPrivacyError('Please Agree To The Privacy Policy.');
-      isValid = false;
-    } else {
-      setPrivacyError('');
-    }
-
-    return isValid;
-  };
-
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!validateInputs()) return;
-    
     const data = new FormData(event.currentTarget);
-    const email = data.get('email') as string;
-    const password = data.get('password') as string;
-    const fullName = data.get('fullName') as string;
+    const value = (key: string) => String(data.get(key) ?? '');
+    const fullName = value('fullName');
+    const email = value('email');
+    const password = value('password');
+    const confirmPassword = value('confirmPassword');
+
+    const next: Errors = {};
+    if (!fullName.trim()) next.fullName = 'Please enter your name.';
+    if (!/\S+@\S+\.\S+/.test(email)) next.email = 'Please enter a valid email address.';
+    if (password.length < 8) next.password = 'Use at least 8 characters.';
+    if (!confirmPassword || confirmPassword !== password) {
+      next.confirmPassword = 'Passwords do not match.';
+    }
+    if (!privacyAccepted) next.privacy = PRIVACY_ERROR;
+    setErrors(next);
+    if (Object.keys(next).length > 0) return;
 
     dispatch(register({ email, password, name: fullName }));
   };
 
-  const handleSocialLogin = (provider: 'google' | 'linkedin') => {
-    if (!privacyAccepted) {
-      setPrivacyError('Please Agree To The Privacy Policy.');
-      emitToast('Please Agree To The Privacy Policy Before Continuing.', 'warning');
-      return;
-    }
-    const qs = searchParams.toString();
-    const base = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5500/api'}/auth/${provider}`;
-    window.location.href = qs ? `${base}?${qs}` : base;
+  const requirePrivacy = () => {
+    if (privacyAccepted) return true;
+    setErrors((current) => ({ ...current, privacy: PRIVACY_ERROR }));
+    emitToast('Please agree to the Privacy Policy before continuing.', 'warning');
+    return false;
   };
 
   return (
-    <Card variant="outlined" sx={{zIndex: 100}}>
-      <Box sx={{ display: { xs: 'flex', md: 'none' }, justifyContent: 'center', mb: 1 }}>
-        <NaplincLogo size={44} />
-      </Box>
-      <Typography
-        component="h1"
-        variant="h4"
-        sx={{ width: '100%', fontSize: 'clamp(1.75rem, 8vw, 2.15rem)', fontWeight: 700 }}
-      >
-        Create Account
-      </Typography>
-      <Typography variant="body2" color="text.secondary">
-        Start creating LinkedIn content with Naplinc in minutes.
-      </Typography>
-      <Box
-        component="form"
-        onSubmit={handleSubmit}
-        noValidate
-        sx={{ display: 'flex', flexDirection: 'column', width: '100%', gap: 2 }}
-      >
-        <FormControl>
-          <FormLabel htmlFor="fullName">Full name</FormLabel>
-          <TextField
-            error={nameError}
-            helperText={nameErrorMessage}
+    <form onSubmit={handleSubmit} noValidate>
+      <FieldGroup>
+        <AuthHeading
+          title="Create your account"
+          description="Start creating LinkedIn content with Naplinc in minutes"
+        />
+        <Field data-invalid={!!errors.fullName}>
+          <FieldLabel htmlFor="fullName">Full name</FieldLabel>
+          <Input
             id="fullName"
             name="fullName"
-            type="text"
             placeholder="Jane Doe"
             autoComplete="name"
             autoFocus
             required
-            fullWidth
-            variant="outlined"
-            color={nameError ? 'error' : 'primary'}
+            aria-invalid={!!errors.fullName}
           />
-        </FormControl>
-        <FormControl>
-          <FormLabel htmlFor="email">Email</FormLabel>
-          <TextField
-            error={emailError}
-            helperText={emailErrorMessage}
+          <FieldError>{errors.fullName}</FieldError>
+        </Field>
+        <Field data-invalid={!!errors.email}>
+          <FieldLabel htmlFor="email">Email</FieldLabel>
+          <Input
             id="email"
-            type="email"
             name="email"
+            type="email"
             placeholder="you@example.com"
             autoComplete="email"
             required
-            fullWidth
-            variant="outlined"
-            color={emailError ? 'error' : 'primary'}
+            aria-invalid={!!errors.email}
           />
-        </FormControl>
-        <FormControl>
-          <FormLabel htmlFor="password">Password</FormLabel>
-          <TextField
-            error={passwordError}
-            helperText={passwordErrorMessage}
-            name="password"
-            placeholder="••••••••"
-            type={showPassword ? 'text' : 'password'}
+          <FieldError>{errors.email}</FieldError>
+        </Field>
+        <Field data-invalid={!!errors.password}>
+          <FieldLabel htmlFor="password">Password</FieldLabel>
+          <PasswordInput
             id="password"
+            name="password"
             autoComplete="new-password"
             required
-            fullWidth
-            variant="outlined"
-            color={passwordError ? 'error' : 'primary'}
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    onClick={() => setShowPassword((v) => !v)}
-                    onMouseDown={(e) => e.preventDefault()}
-                    edge="end"
-                    size="small"
-                  >
-                    {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
-                  </IconButton>
-                </InputAdornment>
-              ),
-            }}
+            aria-invalid={!!errors.password}
           />
-        </FormControl>
-        <FormControl>
-          <FormLabel htmlFor="confirmPassword">Confirm password</FormLabel>
-          <TextField
-            error={confirmError}
-            helperText={confirmErrorMessage}
-            name="confirmPassword"
-            placeholder="••••••••"
-            type={showConfirmPassword ? 'text' : 'password'}
+          {errors.password ? (
+            <FieldError>{errors.password}</FieldError>
+          ) : (
+            <FieldDescription>Must be at least 8 characters long.</FieldDescription>
+          )}
+        </Field>
+        <Field data-invalid={!!errors.confirmPassword}>
+          <FieldLabel htmlFor="confirmPassword">Confirm password</FieldLabel>
+          <PasswordInput
             id="confirmPassword"
+            name="confirmPassword"
             autoComplete="new-password"
             required
-            fullWidth
-            variant="outlined"
-            color={confirmError ? 'error' : 'primary'}
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton
-                    aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
-                    onClick={() => setShowConfirmPassword((v) => !v)}
-                    onMouseDown={(e) => e.preventDefault()}
-                    edge="end"
-                    size="small"
-                  >
-                    {showConfirmPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
-                  </IconButton>
-                </InputAdornment>
-              ),
+            aria-invalid={!!errors.confirmPassword}
+          />
+          <FieldError>{errors.confirmPassword}</FieldError>
+        </Field>
+        <Field orientation="horizontal" data-invalid={!!errors.privacy}>
+          <Checkbox
+            id="privacy"
+            checked={privacyAccepted}
+            aria-invalid={!!errors.privacy}
+            onCheckedChange={(checked) => {
+              setPrivacyAccepted(checked);
+              if (checked) setErrors((current) => ({ ...current, privacy: undefined }));
             }}
           />
-        </FormControl>
-        <FormControl required error={Boolean(privacyError)} variant="standard" sx={{ width: '100%' }}>
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={privacyAccepted}
-                onChange={(e) => {
-                  setPrivacyAccepted(e.target.checked);
-                  if (e.target.checked) setPrivacyError('');
-                }}
-                color="primary"
-              />
-            }
-            label={
-              <Typography variant="body2" component="span" color="text.secondary">
-                I agree to the{' '}
-                <Link
-                  href={PRIVACY_POLICY_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  underline="hover"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  Privacy Policy
-                </Link>
-                .
-              </Typography>
-            }
-          />
-          {privacyError ? <FormHelperText>{privacyError}</FormHelperText> : null}
-        </FormControl>
-        <Button 
-          type="submit" 
-          fullWidth 
-          variant="contained" 
-          size="large"
-          disabled={loading}
-        >
-          {loading ? 'Creating account...' : 'Create account'}
-        </Button>
-        <Typography sx={{ textAlign: 'center' }}>
-          Already have an account?{' '}
-          <Link component={NextLink} href="/signin" variant="body2" fontWeight={600}>
-            Sign in
-          </Link>
-        </Typography>
-      </Box>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
-        <Button
-          fullWidth
-          variant="outlined"
-          type="button"
-          onClick={() => handleSocialLogin('google')}
-          startIcon={<GoogleIcon />}
-        >
-          Sign up with Google
-        </Button>
-        <Button
-          fullWidth
-          variant="outlined"
-          type="button"
-          onClick={() => handleSocialLogin('linkedin')}
-          startIcon={<LinkedInIcon />}
-        >
-          Sign up with LinkedIn
-        </Button>
-      </Box>
-    </Card>
+          <FieldContent>
+            <FieldLabel htmlFor="privacy" className="block font-normal">
+              I agree to the{' '}
+              <a
+                href={PRIVACY_POLICY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary underline underline-offset-4"
+              >
+                Privacy Policy
+              </a>
+            </FieldLabel>
+            <FieldError>{errors.privacy}</FieldError>
+          </FieldContent>
+        </Field>
+        <Field>
+          <AuthSubmitButton loading={loading} loadingText="Creating account…">
+            Create account
+          </AuthSubmitButton>
+        </Field>
+        <SocialAuthButtons verb="Sign up" canContinue={requirePrivacy} />
+        <FieldDescription className="text-center">
+          Already have an account? <Link href="/signin">Sign in</Link>
+        </FieldDescription>
+      </FieldGroup>
+    </form>
   );
 }

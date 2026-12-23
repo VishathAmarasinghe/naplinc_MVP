@@ -1,21 +1,11 @@
 'use client';
 
-import {
-  Box,
-  Collapse,
-  IconButton,
-  LinearProgress,
-  Paper,
-  Stack,
-  Typography,
-  alpha,
-  useMediaQuery,
-  useTheme,
-} from '@mui/material';
-import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded';
-import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import type { ConversationExtractedContext } from './types';
+import { ChevronLeftIcon, ChevronRightIcon, SparklesIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { cn } from '@/lib/utils';
 
 export type ConversationContextPanelProps = {
   context: ConversationExtractedContext;
@@ -33,35 +23,23 @@ function ContextField({
   value: string | null;
   emptyHint: string;
 }) {
-  const theme = useTheme();
   const hasValue = Boolean(value?.trim());
 
   return (
-    <Box>
-      <Typography
-        variant="caption"
-        sx={{
-          fontWeight: 600,
-          textTransform: 'uppercase',
-          letterSpacing: '0.06em',
-          color: 'text.secondary',
-          display: 'block',
-          mb: 0.5,
-        }}
-      >
+    <div>
+      <span className="text-xs font-medium uppercase text-muted-foreground block mb-1">
         {label}
-      </Typography>
-      <Typography
-        variant="body2"
-        sx={{
-          lineHeight: 1.6,
-          color: hasValue ? 'text.primary' : 'text.disabled',
-          fontStyle: hasValue ? 'normal' : 'italic',
-        }}
+      </span>
+      <p
+        className={cn(
+          'text-sm leading-relaxed',
+          hasValue ? 'text-foreground' : 'text-muted-foreground/70',
+          hasValue ? 'not-italic' : 'italic',
+        )}
       >
         {hasValue ? value : emptyHint}
-      </Typography>
-    </Box>
+      </p>
+    </div>
   );
 }
 
@@ -71,159 +49,102 @@ export function ConversationContextPanel({
   collapsed,
   onToggleCollapsed,
 }: ConversationContextPanelProps) {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const isMobile = useIsMobile();
 
   const panelBody = (
-    <Stack spacing={2.5} sx={{ p: 2 }}>
-      <Box>
-        <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
-          <Stack direction="row" spacing={0.75} alignItems="center">
-            <AutoAwesomeOutlinedIcon sx={{ fontSize: 18, color: 'primary.main' }} />
-            <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-              Live context
-            </Typography>
-          </Stack>
-          <Typography variant="caption" color="text.secondary">
-            {Math.round(readinessScore * 100)}%
-          </Typography>
-        </Stack>
-        <LinearProgress
-          variant="determinate"
-          value={readinessScore * 100}
-          sx={{
-            height: 4,
-            borderRadius: 2,
-            bgcolor: alpha(theme.palette.primary.main, 0.08),
-          }}
-        />
-      </Box>
+    <div className="flex flex-col gap-5 p-4">
+      <div>
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex gap-1.5 items-center">
+            <SparklesIcon className="size-4.5 text-primary" />
+            <h6 className="text-sm font-medium">Live context</h6>
+          </div>
+          <span className="text-xs text-muted-foreground">{Math.round(readinessScore * 100)}%</span>
+        </div>
+        <Progress value={readinessScore * 100} />
+      </div>
 
       <ContextField label="Topic" value={context.topic} emptyHint="Emerges as you talk…" />
       <ContextField label="Audience" value={context.audience} emptyHint="Who should care?" />
-      <ContextField label="Main insight" value={context.mainInsight} emptyHint="Your core lesson…" />
+      <ContextField
+        label="Main insight"
+        value={context.mainInsight}
+        emptyHint="Your core lesson…"
+      />
       <ContextField label="Tone" value={context.tone} emptyHint="How it should sound…" />
 
-      <Box>
-        <Typography
-          variant="caption"
-          sx={{
-            fontWeight: 600,
-            textTransform: 'uppercase',
-            letterSpacing: '0.06em',
-            color: 'text.secondary',
-            display: 'block',
-            mb: 0.75,
-          }}
-        >
+      <div>
+        <span className="text-xs font-medium uppercase text-muted-foreground block mb-1.5">
           Hook ideas
-        </Typography>
+        </span>
         {context.hookIdeas.length ? (
-          <Stack spacing={0.75}>
+          <div className="flex flex-col gap-1.5">
             {context.hookIdeas.map((hook) => (
-              <Paper
+              <div
+                className="border text-card-foreground px-2.5 py-2 rounded-xl bg-primary/3 border-primary/12"
                 key={hook}
-                variant="outlined"
-                sx={{
-                  px: 1.25,
-                  py: 1,
-                  borderRadius: 1.5,
-                  bgcolor: alpha(theme.palette.primary.main, 0.03),
-                  borderColor: alpha(theme.palette.primary.main, 0.12),
-                }}
               >
-                <Typography variant="body2" sx={{ lineHeight: 1.55, fontSize: '0.8125rem' }}>
-                  {hook}
-                </Typography>
-              </Paper>
+                <p className="text-sm">{hook}</p>
+              </div>
             ))}
-          </Stack>
+          </div>
         ) : (
-          <Typography variant="body2" color="text.disabled" sx={{ fontStyle: 'italic' }}>
+          <p className="text-sm text-muted-foreground/70 italic">
             Strong openers will appear here…
-          </Typography>
+          </p>
         )}
-      </Box>
-    </Stack>
+      </div>
+    </div>
   );
 
   if (isMobile) {
     return (
-      <Box
-        sx={{
-          borderTop: `1px solid ${theme.palette.divider}`,
-          bgcolor: alpha(theme.palette.background.paper, 0.6),
-        }}
-      >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            px: 2,
-            py: 1,
-          }}
-        >
-          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-            Live context
-          </Typography>
-          <IconButton size="small" onClick={onToggleCollapsed} aria-label="Toggle context panel">
-            {collapsed ? <ChevronRightRoundedIcon /> : <ChevronLeftRoundedIcon />}
-          </IconButton>
-        </Box>
-        <Collapse in={!collapsed}>{panelBody}</Collapse>
-      </Box>
+      <div className="border-t bg-card/60">
+        <div className="flex items-center justify-between px-4 py-2">
+          <h6 className="text-sm font-medium">Live context</h6>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={onToggleCollapsed}
+            aria-label="Toggle context panel"
+          >
+            {collapsed ? <ChevronRightIcon /> : <ChevronLeftIcon />}
+          </Button>
+        </div>
+        {!collapsed ? <div>{panelBody}</div> : null}
+      </div>
     );
   }
 
   return (
-    <Paper
-      elevation={0}
-      variant="outlined"
-      sx={{
-        width: collapsed ? 48 : 300,
-        flexShrink: 0,
-        display: 'flex',
-        flexDirection: 'column',
-        borderRadius: 0,
-        borderTop: 'none',
-        borderBottom: 'none',
-        borderRight: 'none',
-        transition: 'width 0.2s ease',
-        overflow: 'hidden',
-      }}
-    >
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: collapsed ? 'center' : 'flex-end',
-          p: 0.5,
-          borderBottom: collapsed ? 'none' : `1px solid ${theme.palette.divider}`,
-        }}
-      >
-        <IconButton size="small" onClick={onToggleCollapsed} aria-label="Toggle context panel">
-          {collapsed ? <ChevronLeftRoundedIcon /> : <ChevronRightRoundedIcon />}
-        </IconButton>
-      </Box>
-      {!collapsed ? (
-        <Box sx={{ flex: 1, overflow: 'auto' }}>{panelBody}</Box>
-      ) : (
-        <Box
-          sx={{
-            flex: 1,
-            writingMode: 'vertical-rl',
-            textAlign: 'center',
-            py: 2,
-            color: 'text.secondary',
-            fontSize: '0.75rem',
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
-          }}
-        >
-          Context
-        </Box>
+    <div
+      className={cn(
+        'border bg-card text-card-foreground shrink-0 flex flex-col rounded-none border-t-0 border-b-0 border-r-0 overflow-hidden',
+        collapsed ? 'w-12' : 'w-75',
       )}
-    </Paper>
+    >
+      <div
+        className={cn(
+          'flex items-center p-1',
+          collapsed ? 'justify-center' : 'justify-end border-b',
+        )}
+      >
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={onToggleCollapsed}
+          aria-label="Toggle context panel"
+        >
+          {collapsed ? <ChevronLeftIcon /> : <ChevronRightIcon />}
+        </Button>
+      </div>
+      {!collapsed ? (
+        <div className="flex-1 overflow-auto">{panelBody}</div>
+      ) : (
+        <div className="flex-1 text-center py-4 text-muted-foreground text-xs uppercase [writing-mode:vertical-rl]">
+          Context
+        </div>
+      )}
+    </div>
   );
 }

@@ -7,14 +7,6 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import {
-  Box,
-  Typography,
-  TextField,
-  Button,
-  Alert,
-  CircularProgress,
-} from '@mui/material';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
   fetchUserById,
@@ -29,22 +21,24 @@ import { sampleMenuData } from '@/components/Sidebar/sampleData';
 import { usePathname } from 'next/navigation';
 import { getActiveIdsFromPath } from '@/utils/routing';
 import { DashboardPageBox } from '@/components/layout/DashboardPageBox';
-import { dashboardContentBelowHeaderSx } from '@/constants/layout';
+import { CircleAlertIcon } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
 
 export default function UserDetailPage() {
   const router = useRouter();
   const params = useParams();
   const pathname = usePathname();
   const dispatch = useAppDispatch();
-  
+
   const user = useAppSelector(selectCurrentUser);
   const loading = useAppSelector(selectUserLoading);
   const error = useAppSelector(selectUserError);
 
-  const { activeItemId, activeSubItemId } = getActiveIdsFromPath(
-    sampleMenuData,
-    pathname
-  );
+  const { activeItemId, activeSubItemId } = getActiveIdsFromPath(sampleMenuData, pathname);
 
   const userId = params.id as string;
   const [isEditing, setIsEditing] = useState(false);
@@ -79,10 +73,8 @@ export default function UserDetailPage() {
 
   const handleSave = async () => {
     if (userId) {
-      const result = await dispatch(
-        updateUser({ id: userId, ...formData })
-      );
-      
+      const result = await dispatch(updateUser({ id: userId, ...formData }));
+
       if (updateUser.fulfilled.match(result)) {
         setIsEditing(false);
       }
@@ -111,100 +103,86 @@ export default function UserDetailPage() {
           homePath="/"
         />
 
-        <Box
-          sx={{
-            ...dashboardContentBelowHeaderSx,
-            backgroundColor: 'background.paper',
-            borderRadius: 2,
-            p: 3,
-            boxShadow: 1,
-            maxWidth: 600,
-          }}
-        >
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3 }}>
-            <Typography variant="h5" component="h2">
-              User Details
-            </Typography>
+        <div className="mt-3 bg-card rounded-xl p-6 shadow-sm max-w-150">
+          <div className="flex justify-between mb-6">
+            <h2 className="text-xl font-semibold tracking-tight">User Details</h2>
             {!isEditing && (
-              <Button variant="outlined" onClick={() => setIsEditing(true)}>
+              <Button variant="outline" onClick={() => setIsEditing(true)}>
                 Edit
               </Button>
             )}
-          </Box>
+          </div>
 
           {error && (
-            <Alert severity="error" sx={{ mb: 2 }}>
-              {error}
+            <Alert variant="destructive" className="mb-4">
+              <CircleAlertIcon />
+              <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
 
           {loading && !user ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
-              <CircularProgress />
-            </Box>
+            <div className="flex justify-center p-8">
+              <Spinner className="size-8" />
+            </div>
           ) : user ? (
-            <Box>
-              <TextField
-                fullWidth
-                label="Name"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                disabled={!isEditing}
-                margin="normal"
-              />
+            <div>
+              <Field>
+                <FieldLabel htmlFor="name">Name</FieldLabel>
+                <Input
+                  id="name"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  disabled={!isEditing}
+                />
+              </Field>
 
-              <TextField
-                fullWidth
-                label="Email"
-                name="email"
-                type="email"
-                value={formData.email}
-                onChange={handleChange}
-                disabled={!isEditing}
-                margin="normal"
-              />
+              <Field>
+                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  disabled={!isEditing}
+                />
+              </Field>
 
-              <TextField
-                fullWidth
-                label="Role"
-                name="role"
-                value={formData.role}
-                onChange={handleChange}
-                disabled={!isEditing}
-                margin="normal"
-              />
+              <Field>
+                <FieldLabel htmlFor="role">Role</FieldLabel>
+                <Input
+                  id="role"
+                  name="role"
+                  value={formData.role}
+                  onChange={handleChange}
+                  disabled={!isEditing}
+                />
+              </Field>
 
               {isEditing && (
-                <Box sx={{ display: 'flex', gap: 2, mt: 3 }}>
-                  <Button
-                    variant="contained"
-                    onClick={handleSave}
-                    disabled={loading}
-                    startIcon={loading ? <CircularProgress size={20} /> : null}
-                  >
+                <div className="flex gap-4 mt-6">
+                  <Button onClick={handleSave} disabled={loading}>
+                    {loading ? <Spinner className="size-5" /> : null}
                     {loading ? 'Saving...' : 'Save'}
                   </Button>
-                  <Button variant="outlined" onClick={handleCancel}>
+                  <Button variant="outline" onClick={handleCancel}>
                     Cancel
                   </Button>
-                </Box>
+                </div>
               )}
 
-              <Box sx={{ mt: 3 }}>
-                <Button variant="outlined" onClick={() => router.push('/user/list')}>
+              <div className="mt-6">
+                <Button variant="outline" onClick={() => router.push('/user/list')}>
                   Back to List
                 </Button>
-              </Box>
-            </Box>
+              </div>
+            </div>
           ) : (
-            <Typography variant="body1" color="text.secondary">
-              User not found
-            </Typography>
+            <p className="text-sm text-muted-foreground">User not found</p>
           )}
-        </Box>
+        </div>
       </DashboardPageBox>
     </LayoutWrapper>
   );
 }
-

@@ -1,35 +1,34 @@
 'use client';
 
 import * as React from 'react';
-import {
-  AppBar,
-  Box,
-  Button,
-  Chip,
-  Divider,
-  IconButton,
-  InputAdornment,
-  Paper,
-  Slider,
-  Stack,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
-  Toolbar,
-  Typography,
-} from '@mui/material';
-import { alpha } from '@mui/material/styles';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import SendOutlinedIcon from '@mui/icons-material/SendOutlined';
-import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
-import TuneIcon from '@mui/icons-material/Tune';
-import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import { useRouter } from 'next/navigation';
+import {
+  ArrowLeftIcon,
+  ImageIcon,
+  MessageSquareIcon,
+  SendIcon,
+  SlidersHorizontalIcon,
+  SparklesIcon,
+} from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from '@/components/ui/input-group';
+import { Separator } from '@/components/ui/separator';
+import { Slider } from '@/components/ui/slider';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { cn } from '@/lib/utils';
 
 type LinkedInImageMode = 'landscape' | 'square' | 'portrait' | 'carousel';
 
-const IMAGE_SPECS: Record<LinkedInImageMode, { label: string; w: number; h: number; ratio: string }> = {
+const IMAGE_SPECS: Record<
+  LinkedInImageMode,
+  { label: string; w: number; h: number; ratio: string }
+> = {
   landscape: { label: 'Landscape', w: 1200, h: 627, ratio: '1.91:1' },
   square: { label: 'Square', w: 1080, h: 1080, ratio: '1:1' },
   portrait: { label: 'Portrait', w: 1080, h: 1350, ratio: '4:5' },
@@ -78,250 +77,165 @@ export default function ImageStudioPage() {
   };
 
   return (
-    <Box sx={{ height: '100dvh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
-      <AppBar position="static" elevation={0} color="transparent" sx={{ borderBottom: 1, borderColor: 'divider' }}>
-        <Toolbar sx={{ minHeight: 64, gap: 1.5 }}>
-          <IconButton aria-label="Back" onClick={() => router.back()}>
-            <ArrowBackIcon />
-          </IconButton>
-          <Typography variant="h6" fontWeight={800} sx={{ flex: 1 }}>
-            Image Studio
-          </Typography>
-          <Chip
-            icon={<ImageOutlinedIcon />}
-            label={`${spec.label} · ${spec.w} × ${spec.h} · ${spec.ratio}`}
-            variant="outlined"
-            color="primary"
-          />
-          <Button startIcon={<AutoAwesomeOutlinedIcon />} variant="contained" disabled>
-            Start Agents
-          </Button>
-        </Toolbar>
-      </AppBar>
+    <div className="h-[100dvh] flex flex-col bg-background">
+      <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-3 border-b bg-card px-4 py-2">
+        <Button variant="ghost" size="icon" aria-label="Back" onClick={() => router.back()}>
+          <ArrowLeftIcon />
+        </Button>
+        <h6 className="text-lg tracking-tight font-semibold flex-1">Image Studio</h6>
+        <Badge variant="outline" className="border-primary/40 text-primary">
+          <ImageIcon data-icon="inline-start" />
+          {`${spec.label} · ${spec.w} × ${spec.h} · ${spec.ratio}`}
+        </Badge>
+        <Button disabled>
+          <SparklesIcon data-icon="inline-start" />
+          Start Agents
+        </Button>
+      </header>
 
-      <Box
-        sx={{
-          flex: 1,
-          display: 'grid',
-          gridTemplateColumns: { xs: '1fr', lg: '320px 1fr 360px' },
-          gap: 2,
-          p: 2,
-          minHeight: 0,
-        }}
-      >
+      <div className="flex-1 grid grid-cols-1 gap-4 overflow-auto p-4 min-h-0 xl:grid-cols-[300px_minmax(0,1fr)_340px]">
         {/* Left: Customization Panel */}
-        <Paper
-          variant="outlined"
-          sx={{
-            borderRadius: 2,
-            p: 2,
-            display: 'flex',
-            flexDirection: 'column',
-            minHeight: 0,
-          }}
-        >
-          <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
-            <TuneIcon sx={{ color: 'primary.main' }} />
-            <Typography variant="subtitle1" fontWeight={800}>
-              Customization
-            </Typography>
-          </Stack>
-          <Divider sx={{ mb: 2 }} />
+        <div className="border bg-card text-card-foreground rounded-xl p-4 flex min-w-0 flex-col xl:min-h-0">
+          <div className="flex gap-2 items-center mb-2">
+            <SlidersHorizontalIcon className="size-5 text-primary" />
+            <h6 className="text-base font-semibold">Customization</h6>
+          </div>
+          <Separator className="mb-4" />
 
-          <Typography variant="overline" color="text.secondary" sx={{ letterSpacing: 0.08 }}>
+          <span className="text-xs font-medium tracking-wide uppercase text-muted-foreground">
             LinkedIn Size
-          </Typography>
-          <ToggleButtonGroup
-            exclusive
-            size="small"
-            value={mode}
-            onChange={(_, v: LinkedInImageMode | null) => v && setMode(v)}
-            sx={{ mt: 1, mb: 2, flexWrap: 'wrap' }}
+          </span>
+          <ToggleGroup
+            variant="outline"
+            size="sm"
+            aria-label="LinkedIn size"
+            className="mt-2 mb-4 flex-wrap"
+            value={[mode]}
+            onValueChange={(v) => v[0] && setMode(v[0] as LinkedInImageMode)}
           >
-            <ToggleButton value="landscape">Landscape</ToggleButton>
-            <ToggleButton value="square">Square</ToggleButton>
-            <ToggleButton value="portrait">Portrait</ToggleButton>
-            <ToggleButton value="carousel">Carousel</ToggleButton>
-          </ToggleButtonGroup>
+            <ToggleGroupItem value="landscape">Landscape</ToggleGroupItem>
+            <ToggleGroupItem value="square">Square</ToggleGroupItem>
+            <ToggleGroupItem value="portrait">Portrait</ToggleGroupItem>
+            <ToggleGroupItem value="carousel">Carousel</ToggleGroupItem>
+          </ToggleGroup>
 
-          <Typography variant="overline" color="text.secondary" sx={{ letterSpacing: 0.08 }}>
+          <span className="text-xs font-medium tracking-wide uppercase text-muted-foreground">
             Zoom
-          </Typography>
-          <Stack direction="row" alignItems="center" spacing={1} sx={{ mt: 1, mb: 2 }}>
+          </span>
+          <div className="flex gap-2 items-center mt-2 mb-4">
             <Slider
               value={zoom}
-              onChange={(_, v) => setZoom(v as number)}
+              onValueChange={(v) => setZoom(v as number)}
               min={25}
               max={120}
               step={1}
-              valueLabelDisplay="auto"
               aria-label="Zoom"
             />
-            <Chip size="small" label={`${zoom}%`} variant="outlined" sx={{ minWidth: 66, fontVariantNumeric: 'tabular-nums' }} />
-          </Stack>
+            <Badge variant="outline" className="min-w-16.5 tabular-nums">{`${zoom}%`}</Badge>
+          </div>
 
-          <Typography variant="overline" color="text.secondary" sx={{ letterSpacing: 0.08 }}>
+          <span className="text-xs font-medium tracking-wide uppercase text-muted-foreground">
             Background
-          </Typography>
-          <ToggleButtonGroup
-            exclusive
-            size="small"
-            value={bg}
-            onChange={(_, v: 'light' | 'dark' | null) => v && setBg(v)}
-            sx={{ mt: 1, mb: 2 }}
+          </span>
+          <ToggleGroup
+            variant="outline"
+            size="sm"
+            aria-label="Background"
+            className="mt-2 mb-4 flex-wrap"
+            value={[bg]}
+            onValueChange={(v) => v[0] && setBg(v[0] as 'light' | 'dark')}
           >
-            <ToggleButton value="light">Light</ToggleButton>
-            <ToggleButton value="dark">Dark</ToggleButton>
-          </ToggleButtonGroup>
+            <ToggleGroupItem value="light">Light</ToggleGroupItem>
+            <ToggleGroupItem value="dark">Dark</ToggleGroupItem>
+          </ToggleGroup>
 
-          <Typography variant="overline" color="text.secondary" sx={{ letterSpacing: 0.08 }}>
+          <span className="text-xs font-medium tracking-wide uppercase text-muted-foreground">
             Accent
-          </Typography>
-          <ToggleButtonGroup
-            exclusive
-            size="small"
-            value={accent}
-            onChange={(_, v: 'primary' | 'secondary' | null) => v && setAccent(v)}
-            sx={{ mt: 1, mb: 2 }}
+          </span>
+          <ToggleGroup
+            variant="outline"
+            size="sm"
+            aria-label="Accent"
+            className="mt-2 mb-4 flex-wrap"
+            value={[accent]}
+            onValueChange={(v) => v[0] && setAccent(v[0] as 'primary' | 'secondary')}
           >
-            <ToggleButton value="primary">Primary</ToggleButton>
-            <ToggleButton value="secondary">Secondary</ToggleButton>
-          </ToggleButtonGroup>
+            <ToggleGroupItem value="primary">Primary</ToggleGroupItem>
+            <ToggleGroupItem value="secondary">Secondary</ToggleGroupItem>
+          </ToggleGroup>
 
-          <Box sx={{ flex: 1 }} />
-          <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.6 }}>
-            This Is The Frontend Shell For The Agentic Visual Pipeline. Next, The Agents Will Fill The Canvas With A
-            Structured Layout You Can Edit Without Limits.
-          </Typography>
-        </Paper>
+          <div className="flex-1" />
+          <span className="text-xs text-muted-foreground leading-relaxed">
+            This Is The Frontend Shell For The Agentic Visual Pipeline. Next, The Agents Will Fill
+            The Canvas With A Structured Layout You Can Edit Without Limits.
+          </span>
+        </div>
 
         {/* Middle: Canvas */}
-        <Paper
-          variant="outlined"
-          sx={(theme) => ({
-            borderRadius: 2,
-            p: 2,
-            display: 'flex',
-            flexDirection: 'column',
-            minHeight: 0,
-            background:
-              theme.palette.mode === 'dark'
-                ? alpha(theme.palette.background.paper, 0.8)
-                : alpha(theme.palette.background.paper, 0.95),
-          })}
-        >
-          <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap gap={1}>
-            <Typography variant="subtitle1" fontWeight={800}>
-              Canvas
-            </Typography>
-            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-              <Chip size="small" label={`${spec.w} × ${spec.h}`} variant="outlined" />
-              <Chip size="small" label={`Ratio ${spec.ratio}`} variant="outlined" />
-            </Stack>
-          </Stack>
-          <Divider sx={{ my: 2 }} />
+        <div className="border text-card-foreground rounded-xl p-4 flex min-w-0 flex-col xl:min-h-0 bg-card/95">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <h6 className="text-base font-semibold">Canvas</h6>
+            <div className="flex gap-2 items-center flex-wrap">
+              <Badge variant="outline">{`${spec.w} × ${spec.h}`}</Badge>
+              <Badge variant="outline">{`Ratio ${spec.ratio}`}</Badge>
+            </div>
+          </div>
+          <Separator className="my-4" />
 
-          <Box
-            sx={{
-              flex: 1,
-              minHeight: 0,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              overflow: 'auto',
-              p: 2,
-              borderRadius: 2,
-              bgcolor: (t) => alpha(t.palette.divider, t.palette.mode === 'dark' ? 0.15 : 0.45),
-            }}
-          >
-            <Box
-              sx={(t) => ({
-                width: `${spec.w}px`,
-                aspectRatio: `${spec.w} / ${spec.h}`,
-                transform: `scale(${zoom / 100})`,
-                transformOrigin: 'top center',
-                borderRadius: 3,
-                border: `1px solid ${alpha(t.palette.primary.main, 0.35)}`,
-                background:
-                  bg === 'dark'
-                    ? `linear-gradient(135deg, ${alpha(t.palette.grey[900], 0.95)} 0%, ${alpha(t.palette.grey[800], 0.9)} 100%)`
-                    : `linear-gradient(135deg, ${alpha(t.palette.common.white, 0.92)} 0%, ${alpha(t.palette.grey[50], 0.98)} 100%)`,
-                boxShadow: 6,
-                position: 'relative',
-                overflow: 'hidden',
-              })}
+          <div className="flex min-h-100 flex-1 overflow-auto rounded-xl bg-muted p-4">
+            {/* Sized to the zoomed canvas so scrolling matches what is visible. */}
+            <div
+              className="relative m-auto shrink-0"
+              style={{ width: (spec.w * zoom) / 100, height: (spec.h * zoom) / 100 }}
             >
-              <Box
-                sx={(t) => ({
-                  position: 'absolute',
-                  inset: 0,
-                  background:
-                    accent === 'primary'
-                      ? `radial-gradient(800px circle at 20% 15%, ${alpha(t.palette.primary.main, 0.22)} 0%, transparent 55%)`
-                      : `radial-gradient(800px circle at 20% 15%, ${alpha(t.palette.secondary.main, 0.22)} 0%, transparent 55%)`,
-                })}
-              />
-              <Stack
-                spacing={1}
-                sx={{
-                  position: 'relative',
-                  p: 3,
-                }}
+              <div
+                className={cn(
+                  'absolute top-0 left-0 origin-top-left overflow-hidden rounded-2xl border border-primary/35 bg-background text-foreground shadow-lg',
+                  bg === 'dark' && 'dark',
+                )}
+                style={{ width: spec.w, height: spec.h, transform: `scale(${zoom / 100})` }}
               >
-                <Typography variant="h5" fontWeight={900} sx={{ letterSpacing: -0.4 }}>
-                  Your Visual Canvas
-                </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 520, lineHeight: 1.7 }}>
-                  Agents Will Generate A Layout Model And Fill This Canvas With Editable Cards, Typography, Colors, And
-                  Assets.
-                </Typography>
-                <Box sx={{ mt: 2, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
-                  {Array.from({ length: 4 }).map((_, i) => (
-                    <Paper
-                      key={i}
-                      variant="outlined"
-                      sx={(t) => ({
-                        p: 2,
-                        borderRadius: 2,
-                        borderColor: alpha(t.palette.primary.main, 0.18),
-                        bgcolor: alpha(t.palette.background.paper, t.palette.mode === 'dark' ? 0.65 : 0.75),
-                      })}
-                    >
-                      <Typography fontWeight={800}>Card {i + 1}</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        Placeholder Content
-                      </Typography>
-                    </Paper>
-                  ))}
-                </Box>
-              </Stack>
-            </Box>
-          </Box>
-        </Paper>
+                <div
+                  className={cn(
+                    'absolute inset-0 bg-radial-[circle_800px_at_20%_15%] to-transparent to-55%',
+                    accent === 'primary' ? 'from-primary/20' : 'from-info/20',
+                  )}
+                />
+                <div className="flex flex-col gap-2 relative p-6">
+                  <h5 className="text-xl tracking-tight font-semibold">Your Visual Canvas</h5>
+                  <p className="text-sm text-muted-foreground max-w-130 leading-relaxed">
+                    Agents Will Generate A Layout Model And Fill This Canvas With Editable Cards,
+                    Typography, Colors, And Assets.
+                  </p>
+                  <div className="mt-4 grid grid-cols-2 gap-4">
+                    {Array.from({ length: 4 }).map((_, i) => (
+                      <div
+                        className="border text-card-foreground p-4 rounded-xl border-primary/18 bg-card/75"
+                        key={i}
+                      >
+                        <p className="text-sm font-semibold">Card {i + 1}</p>
+                        <span className="text-xs text-muted-foreground">Placeholder Content</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
         {/* Right: Agentic Workflow + Chat */}
-        <Paper
-          variant="outlined"
-          sx={(theme) => ({
-            borderRadius: 2,
-            p: 2,
-            display: 'flex',
-            flexDirection: 'column',
-            minHeight: 0,
-            borderColor: alpha(theme.palette.primary.main, 0.35),
-            background: alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.08 : 0.05),
-          })}
-        >
-          <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
-            <ChatBubbleOutlineIcon sx={{ color: 'primary.main' }} />
-            <Typography variant="subtitle1" fontWeight={800} sx={{ flex: 1 }}>
-              Agentic Workflow
-            </Typography>
-            <Chip size="small" color="primary" variant="outlined" label="Streaming UI" />
-          </Stack>
-          <Divider sx={{ mb: 2 }} />
+        <div className="border text-card-foreground rounded-xl p-4 flex min-w-0 flex-col xl:min-h-0 border-primary/35 bg-primary/5">
+          <div className="flex gap-2 items-center mb-2">
+            <MessageSquareIcon className="size-5 text-primary" />
+            <h6 className="text-base font-semibold flex-1">Agentic Workflow</h6>
+            <Badge variant="outline" className="border-primary/40 text-primary">
+              Streaming UI
+            </Badge>
+          </div>
+          <Separator className="mb-4" />
 
-          <Stack spacing={1.25} sx={{ mb: 2 }}>
+          <div className="flex flex-col gap-2.5 mb-4">
             {[
               'Context Agent',
               'Visual Strategist',
@@ -330,120 +244,87 @@ export default function ImageStudioPage() {
               'Card Content Agent',
               'Layout Assembler',
             ].map((label, idx) => (
-              <Stack
+              <div
+                className={cn(
+                  'flex gap-2 items-center rounded-xl px-2.5 py-2 border border-primary/18',
+                  idx === 0 ? 'bg-primary/12' : 'bg-transparent',
+                )}
                 key={label}
-                direction="row"
-                alignItems="center"
-                spacing={1}
-                sx={{
-                  borderRadius: 2,
-                  px: 1.25,
-                  py: 1,
-                  border: 1,
-                  borderColor: (t) => alpha(t.palette.primary.main, 0.18),
-                  bgcolor: idx === 0 ? (t) => alpha(t.palette.primary.main, t.palette.mode === 'dark' ? 0.18 : 0.12) : 'transparent',
-                }}
               >
-                <Box
-                  sx={(t) => ({
-                    width: 10,
-                    height: 10,
-                    borderRadius: '50%',
-                    bgcolor: idx === 0 ? 'primary.main' : alpha(t.palette.primary.main, 0.25),
-                  })}
+                <div
+                  className={cn(
+                    'w-2.5 h-2.5 rounded-full',
+                    idx === 0 ? 'bg-primary' : 'bg-primary/25',
+                  )}
                 />
-                <Typography fontWeight={800} sx={{ color: 'primary.main' }}>
-                  {label}
-                </Typography>
-                <Box sx={{ flex: 1 }} />
-                <Chip size="small" label={idx === 0 ? 'Active' : 'Waiting'} variant={idx === 0 ? 'filled' : 'outlined'} color="primary" />
-              </Stack>
+                <p className="text-sm font-semibold text-primary">{label}</p>
+                <div className="flex-1" />
+                <Badge>{idx === 0 ? 'Active' : 'Waiting'}</Badge>
+              </div>
             ))}
-          </Stack>
+          </div>
 
-          <Typography variant="overline" sx={{ color: 'primary.main', letterSpacing: 0.08, fontWeight: 800 }}>
-            Chat
-          </Typography>
-          <Box
-            sx={{
-              flex: 1,
-              minHeight: 0,
-              overflow: 'auto',
-              mt: 1,
-              pr: 0.5,
-            }}
-          >
-            <Stack spacing={1.25}>
+          <span className="text-xs tracking-wide uppercase text-primary font-semibold">Chat</span>
+          <div className="flex-1 min-h-0 overflow-auto mt-2 pr-1">
+            <div className="flex flex-col gap-2.5">
               {messages.map((m) => (
-                <Box
+                <div
+                  className={cn(
+                    'p-2.5 rounded-xl border border-primary/16',
+                    m.role === 'user' ? 'bg-primary/14' : 'bg-card/85',
+                  )}
                   key={m.id}
-                  sx={(t) => ({
-                    p: 1.25,
-                    borderRadius: 2,
-                    border: 1,
-                    borderColor: alpha(t.palette.primary.main, 0.16),
-                    bgcolor:
-                      m.role === 'user'
-                        ? alpha(t.palette.primary.main, t.palette.mode === 'dark' ? 0.22 : 0.14)
-                        : alpha(t.palette.background.paper, t.palette.mode === 'dark' ? 0.55 : 0.85),
-                  })}
                 >
-                  <Stack direction="row" spacing={1} alignItems="baseline">
-                    <Typography variant="caption" fontWeight={900} sx={{ color: 'primary.main' }}>
+                  <div className="flex gap-2 items-baseline">
+                    <span className="text-xs font-semibold text-primary">
                       {m.role === 'user' ? 'You' : 'Agent'}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {m.ts}
-                    </Typography>
-                  </Stack>
-                  <Typography variant="body2" sx={{ mt: 0.5, lineHeight: 1.65 }}>
-                    {m.text}
-                  </Typography>
-                </Box>
+                    </span>
+                    <span className="text-xs text-muted-foreground">{m.ts}</span>
+                  </div>
+                  <p className="text-sm mt-1 leading-relaxed">{m.text}</p>
+                </div>
               ))}
-            </Stack>
-          </Box>
+            </div>
+          </div>
 
-          <Box sx={{ mt: 1.5 }}>
-            <TextField
-              value={chatDraft}
-              onChange={(e) => setChatDraft(e.target.value)}
-              placeholder="Message The Agents…"
-              size="small"
-              fullWidth
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  handleSend();
-                }
-              }}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <AutoAwesomeOutlinedIcon fontSize="small" />
-                  </InputAdornment>
-                ),
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton aria-label="Send" onClick={handleSend} edge="end">
-                      <SendOutlinedIcon />
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              }}
-            />
-            <Stack direction="row" justifyContent="space-between" sx={{ mt: 1 }}>
-              <Typography variant="caption" color="text.secondary">
+          <div className="mt-3">
+            <InputGroup>
+              <InputGroupAddon>
+                <SparklesIcon />
+              </InputGroupAddon>
+              <InputGroupInput
+                aria-label="Message the agents"
+                placeholder="Message The Agents…"
+                value={chatDraft}
+                onChange={(e) => setChatDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSend();
+                  }
+                }}
+              />
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton size="icon-xs" aria-label="Send" onClick={handleSend}>
+                  <SendIcon />
+                </InputGroupButton>
+              </InputGroupAddon>
+            </InputGroup>
+            <div className="flex justify-between mt-2">
+              <span className="text-xs text-muted-foreground">
                 UI Only. Backend Agentic Streaming Will Plug In Next.
-              </Typography>
-              <Button size="small" variant="text" onClick={() => setMessages((prev) => prev.slice(0, 1))}>
+              </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setMessages((prev) => prev.slice(0, 1))}
+              >
                 Clear
               </Button>
-            </Stack>
-          </Box>
-        </Paper>
-      </Box>
-    </Box>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
-

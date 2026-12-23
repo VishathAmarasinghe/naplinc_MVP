@@ -1,9 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { Box, IconButton, Paper, Stack, Typography, alpha, useTheme } from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
+import { SparklesIcon, XIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const STEPS = [
   { n: 1, label: 'Review what AI found in your documents' },
@@ -16,52 +15,37 @@ export type DocumentsOrientationBannerProps = {
 };
 
 export function DocumentsOrientationBanner({ onDismiss }: DocumentsOrientationBannerProps) {
-  const theme = useTheme();
-
   return (
-    <Paper
-      variant="outlined"
-      sx={{
-        p: 2,
-        mb: 3,
-        borderRadius: 1.5,
-        position: 'relative',
-        bgcolor: alpha(theme.palette.primary.main, 0.04),
-        borderColor: alpha(theme.palette.primary.main, 0.2),
-      }}
-    >
-      <IconButton
-        size="small"
+    <div className="border text-card-foreground p-4 mb-6 rounded-xl relative bg-primary/4 border-primary/20">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        className="absolute top-2 right-2"
         aria-label="Dismiss guide"
         onClick={onDismiss}
-        sx={{ position: 'absolute', top: 8, right: 8 }}
       >
-        <CloseIcon fontSize="small" />
-      </IconButton>
+        <XIcon />
+      </Button>
 
-      <Stack direction="row" spacing={1.5} alignItems="flex-start" sx={{ pr: 4 }}>
-        <AutoAwesomeOutlinedIcon sx={{ color: 'primary.main', mt: 0.25 }} />
-        <Box>
-          <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 0.5 }}>
-            Document intelligence ready
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6, mb: 1.5 }}>
+      <div className="flex gap-3 items-start pr-8">
+        <SparklesIcon className="size-5 text-primary mt-0.5" />
+        <div>
+          <h6 className="text-sm font-medium mb-1">Document intelligence ready</h6>
+          <p className="text-sm text-muted-foreground leading-relaxed mb-3">
             We analyzed your files and found themes, insights, and angles. Explore on the left, then
             add what matters into your <strong>post brief</strong> on the right. When you are ready,
             generate your LinkedIn post.
-          </Typography>
-          <Stack spacing={0.75}>
+          </p>
+          <div className="flex flex-col gap-1.5">
             {STEPS.map((step) => (
-              <Typography key={step.n} variant="caption" color="text.secondary" sx={{ lineHeight: 1.5 }}>
-                <Box component="span" sx={{ fontWeight: 700, color: 'primary.main', mr: 1 }}>
-                  {step.n}.
-                </Box>
+              <span className="text-xs text-muted-foreground" key={step.n}>
+                <span className="font-semibold text-primary mr-2">{step.n}.</span>
                 {step.label}
-              </Typography>
+              </span>
             ))}
-          </Stack>
-        </Box>
-      </Stack>
-    </Paper>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { Box } from '@mui/material';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useAppSelector } from '@/store/hooks';
 import { selectAuth } from '@/store/slices/auth/authSelectors';
@@ -102,7 +101,9 @@ export function NotesRepurposeView() {
   const immersiveActive = phase === 'intelligence' || phase === 'generate';
 
   const noteCount =
-    sessionFiles.length > 0 ? sessionFiles.length : notes.filter((n) => n.body.trim().length >= NOTES_MIN_CHARS).length;
+    sessionFiles.length > 0
+      ? sessionFiles.length
+      : notes.filter((n) => n.body.trim().length >= NOTES_MIN_CHARS).length;
 
   const failedSessionNotes = sessionFiles.filter((f) => f.parseStatus === 'failed');
 
@@ -113,11 +114,11 @@ export function NotesRepurposeView() {
         filename: f.filename,
         parseStatus: f.parseStatus,
         parseError: f.parseError,
-      }))
+      })),
     );
     if (dto.understanding) {
       setUnderstanding(
-        normalizeDocumentUnderstanding(dto.understanding as unknown as Record<string, unknown>)
+        normalizeDocumentUnderstanding(dto.understanding as unknown as Record<string, unknown>),
       );
     }
     setPostBrief(dto.brief ?? EMPTY_POST_BRIEF);
@@ -127,7 +128,7 @@ export function NotesRepurposeView() {
         role: m.role,
         content: m.content,
         sources: m.sources,
-      }))
+      })),
     );
   }, []);
 
@@ -145,9 +146,7 @@ export function NotesRepurposeView() {
         applySessionDto,
         onReady: (dto) => {
           setUnderstanding(
-            normalizeDocumentUnderstanding(
-              dto.understanding as unknown as Record<string, unknown>
-            )
+            normalizeDocumentUnderstanding(dto.understanding as unknown as Record<string, unknown>),
           );
           setPhase('intelligence');
         },
@@ -165,7 +164,7 @@ export function NotesRepurposeView() {
         },
       });
     },
-    [applySessionDto, pathname, router, searchParams, workspaceId]
+    [applySessionDto, pathname, router, searchParams, workspaceId],
   );
 
   React.useLayoutEffect(() => {
@@ -193,25 +192,28 @@ export function NotesRepurposeView() {
     return () => setHideChrome(false);
   }, [setHideChrome]);
 
-  const handleAnalyzeStreamEvent = React.useCallback((evt: import('@/services/contentRepurposeTypes').ContentRepurposeAnalyzeEvent) => {
-    if (evt.type === 'heartbeat' && evt.step === 'processing') {
-      setAnalysisLabel('Processing your notes…');
-      return;
-    }
-    if (evt.type === 'step') {
-      if (evt.step === 'themes' && evt.status === 'started' && evt.detail?.filename) {
-        setAnalysisLabel(
-          `Analyzing note ${evt.detail.fileIndex} of ${evt.detail.fileCount}: ${evt.detail.filename}`
+  const handleAnalyzeStreamEvent = React.useCallback(
+    (evt: import('@/services/contentRepurposeTypes').ContentRepurposeAnalyzeEvent) => {
+      if (evt.type === 'heartbeat' && evt.step === 'processing') {
+        setAnalysisLabel('Processing your notes…');
+        return;
+      }
+      if (evt.type === 'step') {
+        if (evt.step === 'themes' && evt.status === 'started' && evt.detail?.filename) {
+          setAnalysisLabel(
+            `Analyzing note ${evt.detail.fileIndex} of ${evt.detail.fileCount}: ${evt.detail.filename}`,
+          );
+        }
+        if (evt.step === 'processing' && evt.status === 'started') {
+          setAnalysisLabel('Processing your notes…');
+        }
+        setAnalysisSteps((prev) =>
+          applyBackendStepToNotesSteps(prev, evt.step as AnalysisStepId, evt.status),
         );
       }
-      if (evt.step === 'processing' && evt.status === 'started') {
-        setAnalysisLabel('Processing your notes…');
-      }
-      setAnalysisSteps((prev) =>
-        applyBackendStepToNotesSteps(prev, evt.step as AnalysisStepId, evt.status)
-      );
-    }
-  }, []);
+    },
+    [],
+  );
 
   const runAnalyzeStream = React.useCallback(
     async (sid: string): Promise<DocumentUnderstanding | null> => {
@@ -219,21 +221,17 @@ export function NotesRepurposeView() {
       let resolvedUnderstanding: DocumentUnderstanding | null = null;
       let streamError: Error | null = null;
 
-      const streamDone = consumeContentRepurposeAnalyzeStream(
-        workspaceId,
-        sid,
-        (evt) => {
-          handleAnalyzeStreamEvent(evt);
-          if (evt.type === 'done') resolvedUnderstanding = evt.understanding;
-          if (evt.type === 'error') streamError = new Error(evt.message);
-        }
-      );
+      const streamDone = consumeContentRepurposeAnalyzeStream(workspaceId, sid, (evt) => {
+        handleAnalyzeStreamEvent(evt);
+        if (evt.type === 'done') resolvedUnderstanding = evt.understanding;
+        if (evt.type === 'error') streamError = new Error(evt.message);
+      });
 
       await streamDone;
       if (streamError) throw streamError;
       return resolvedUnderstanding;
     },
-    [handleAnalyzeStreamEvent, workspaceId]
+    [handleAnalyzeStreamEvent, workspaceId],
   );
 
   const attachAnalyzeStream = React.useCallback(
@@ -244,7 +242,7 @@ export function NotesRepurposeView() {
           if (phaseRef.current !== 'analyzing') return;
           if (!resolved) return;
           setUnderstanding(
-            normalizeDocumentUnderstanding(resolved as unknown as Record<string, unknown>)
+            normalizeDocumentUnderstanding(resolved as unknown as Record<string, unknown>),
           );
           if (!workspaceId) return;
           const refreshed = await getContentRepurposeSession(workspaceId, sid);
@@ -260,7 +258,7 @@ export function NotesRepurposeView() {
         }
       })();
     },
-    [applySessionDto, runAnalyzeStream, workspaceId]
+    [applySessionDto, runAnalyzeStream, workspaceId],
   );
 
   attachAnalyzeStreamRef.current = attachAnalyzeStream;
@@ -279,7 +277,7 @@ export function NotesRepurposeView() {
 
         if (dto.status === 'READY' && dto.understanding) {
           setUnderstanding(
-            normalizeDocumentUnderstanding(dto.understanding as unknown as Record<string, unknown>)
+            normalizeDocumentUnderstanding(dto.understanding as unknown as Record<string, unknown>),
           );
           setPhase('intelligence');
           return;
@@ -328,7 +326,7 @@ export function NotesRepurposeView() {
         return brief;
       });
     },
-    []
+    [],
   );
 
   const handleAddNoteToBrief = () => {
@@ -420,8 +418,8 @@ export function NotesRepurposeView() {
               prev.map((m) =>
                 m.id === assistantPlaceholder.id
                   ? { ...m, content: m.content + evt.text, isStreaming: true }
-                  : m
-              )
+                  : m,
+              ),
             );
           }
           if (evt.type === 'done') {
@@ -436,12 +434,12 @@ export function NotesRepurposeView() {
                       isStreaming: false,
                       sources,
                     }
-                  : m
-              )
+                  : m,
+              ),
             );
           }
         },
-        { signal: abort.signal }
+        { signal: abort.signal },
       );
     } catch (e: unknown) {
       if (abort.signal.aborted) return;
@@ -453,8 +451,8 @@ export function NotesRepurposeView() {
                 content: APIService.getErrorMessage(e),
                 isStreaming: false,
               }
-            : m
-        )
+            : m,
+        ),
       );
     } finally {
       setChatLoading(false);
@@ -487,7 +485,7 @@ export function NotesRepurposeView() {
         router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
       }
     },
-    [pathname, router, searchParams, sessionId]
+    [pathname, router, searchParams, sessionId],
   );
 
   const handleStartOver = () => {
@@ -550,17 +548,7 @@ export function NotesRepurposeView() {
 
   if (phase === 'intelligence' && understanding) {
     return (
-      <Box
-        sx={{
-          flex: 1,
-          minHeight: 0,
-          width: '100%',
-          maxWidth: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'visible',
-        }}
-      >
+      <div className="flex-1 min-h-0 w-full max-w-full flex flex-col overflow-visible">
         <NotesIntelligencePhase
           understanding={understanding}
           noteCount={noteCount}
@@ -580,25 +568,14 @@ export function NotesRepurposeView() {
           onAddChatToBrief={(text, label) => handleAddToBrief('chat', text, label)}
           fullscreen
         />
-      </Box>
+      </div>
     );
   }
 
   if (phase === 'generate' && understanding && sessionId && workspaceId) {
     if (generateUiPhase === 'pipeline') {
       return (
-        <Box
-          sx={{
-            flex: 1,
-            minHeight: 0,
-            height: '100%',
-            width: '100%',
-            maxWidth: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-          }}
-        >
+        <div className="flex-1 min-h-0 h-full w-full max-w-full flex flex-col overflow-hidden">
           <DocumentsAgentPipelineView
             key={pipelineKey}
             workspaceId={workspaceId}
@@ -610,22 +587,12 @@ export function NotesRepurposeView() {
             onBack={() => setGenerateUiPhase('form')}
             fullscreen
           />
-        </Box>
+        </div>
       );
     }
 
     return (
-      <Box
-        sx={{
-          flex: 1,
-          minHeight: 0,
-          width: '100%',
-          maxWidth: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'visible',
-        }}
-      >
+      <div className="flex-1 min-h-0 w-full max-w-full flex flex-col overflow-visible">
         <NotesGenerateStep
           brief={postBrief}
           instruction={instruction}
@@ -638,7 +605,7 @@ export function NotesRepurposeView() {
           onGenerate={handleGenerate}
           fullscreen
         />
-      </Box>
+      </div>
     );
   }
 

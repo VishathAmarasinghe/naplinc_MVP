@@ -1,31 +1,12 @@
-'use client';
+import * as React from 'react';
+import { cn } from '@/lib/utils';
 
-import { Box, type BoxProps } from '@mui/material';
-import { dashboardPagePaddingSx } from '@/constants/layout';
-
-export type DashboardPageBoxProps = BoxProps & {
-  /** When true, removes standard dashboard padding (immersive / full-bleed flows). */
-  immersive?: boolean;
-};
-
-/**
- * Standard scrollable page container for dashboard routes using ContentHeader.
- */
-export function DashboardPageBox({ immersive = false, children, sx, ...props }: DashboardPageBoxProps) {
+/** Standard scrollable page container for dashboard routes using ContentHeader. */
+export function DashboardPageBox({ className, ...props }: React.ComponentProps<'div'>) {
   return (
-    <Box
-      sx={[
-        {
-          flexGrow: 1,
-          overflow: 'auto',
-          boxSizing: 'border-box',
-          ...(immersive ? { p: 0 } : dashboardPagePaddingSx),
-        },
-        ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
-      ]}
+    <div
+      className={cn('min-h-0 grow overflow-auto px-4 pt-3 pb-4 lg:px-6 lg:pb-6', className)}
       {...props}
-    >
-      {children}
-    </Box>
+    />
   );
 }

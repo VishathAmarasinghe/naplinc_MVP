@@ -1,24 +1,12 @@
 'use client';
 
 import * as React from 'react';
-import {
-  Box,
-  Card,
-  CardActionArea,
-  CardContent,
-  Chip,
-  Stack,
-  Typography,
-  alpha,
-  useTheme,
-} from '@mui/material';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
-import LanguageOutlinedIcon from '@mui/icons-material/LanguageOutlined';
-import YouTubeIcon from '@mui/icons-material/YouTube';
-import EditNoteOutlinedIcon from '@mui/icons-material/EditNoteOutlined';
-import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
 import type { ContentRepurposeSourceId } from '../contentRepurposeRoutes';
+import { FileTextIcon, GlobeIcon, LayersIcon, NotebookPenIcon, SparklesIcon } from 'lucide-react';
+import { YouTubeIcon } from '@/components/icons/brand-icons';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
 const ACCENT_BY_SOURCE: Record<ContentRepurposeSourceId, string> = {
   documents: '#8B5CF6',
@@ -29,11 +17,11 @@ const ACCENT_BY_SOURCE: Record<ContentRepurposeSourceId, string> = {
 };
 
 const ICON_BY_SOURCE: Record<ContentRepurposeSourceId, React.ReactNode> = {
-  documents: <DescriptionOutlinedIcon />,
-  'web-content': <LanguageOutlinedIcon />,
-  youtube: <YouTubeIcon />,
-  notes: <EditNoteOutlinedIcon />,
-  'multi-source': <LayersOutlinedIcon />,
+  documents: <FileTextIcon className="size-5" />,
+  'web-content': <GlobeIcon className="size-5" />,
+  youtube: <YouTubeIcon className="size-5" />,
+  notes: <NotebookPenIcon className="size-5" />,
+  'multi-source': <LayersIcon className="size-5" />,
 };
 
 export type ContentRepurposeSourceCardProps = {
@@ -45,8 +33,6 @@ export type ContentRepurposeSourceCardProps = {
   onClick: () => void;
 };
 
-const CARD_RADIUS = 1.5;
-
 export function ContentRepurposeSourceCard({
   sourceId,
   title,
@@ -55,126 +41,74 @@ export function ContentRepurposeSourceCard({
   premium,
   onClick,
 }: ContentRepurposeSourceCardProps) {
-  const theme = useTheme();
   const accent = ACCENT_BY_SOURCE[sourceId];
   const icon = ICON_BY_SOURCE[sourceId];
 
   return (
     <Card
-      elevation={0}
-      sx={{
-        height: '100%',
-        borderRadius: CARD_RADIUS,
-        border: premium
-          ? `1px solid ${alpha(accent, 0.4)}`
-          : `1px solid ${theme.palette.divider}`,
-        bgcolor: 'background.paper',
-        transition: 'border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease',
-        '&:hover': {
-          borderColor: accent,
-          boxShadow: `0 6px 20px ${alpha(accent, 0.12)}`,
-          transform: 'translateY(-2px)',
-        },
-      }}
+      className="h-full gap-0 py-0 transition-shadow hover:shadow-md hover:ring-(--card-accent)"
+      style={{ '--card-accent': accent } as React.CSSProperties}
     >
-      <CardActionArea onClick={onClick} sx={{ height: '100%' }}>
-        <CardContent
-          sx={{
-            p: 2,
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'flex-start',
-            gap: 1.5,
-            '&:last-child': { pb: 2 },
-          }}
-        >
-          <Box
-            sx={{
-              flexShrink: 0,
-              width: 40,
-              height: 40,
-              borderRadius: 1,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: alpha(accent, 0.1),
+      <button
+        type="button"
+        className="block w-full cursor-pointer text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 h-full"
+        onClick={onClick}
+      >
+        <div className="p-4 flex flex-row items-start gap-3 last:pb-4">
+          <div
+            className="shrink-0 w-10 h-10 rounded-lg flex items-center justify-center [&_svg]:text-2xl"
+            style={{
+              backgroundColor: `color-mix(in oklab, ${accent} 10%, transparent)`,
               color: accent,
-              '& .MuiSvgIcon-root': { fontSize: 22 },
             }}
           >
             {icon}
-          </Box>
+          </div>
 
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Stack direction="row" alignItems="flex-start" spacing={1} sx={{ mb: 0.5 }}>
-              <Typography
-                variant="subtitle2"
-                component="h3"
-                sx={{ fontWeight: 600, lineHeight: 1.35, flex: 1, minWidth: 0 }}
-              >
-                {title}
-              </Typography>
+          <div className="flex-1 min-w-0">
+            <div className="flex gap-2 items-start mb-1">
+              <h3 className="text-sm font-medium flex-1 min-w-0">{title}</h3>
               {premium ? (
-                <Box
-                  sx={{
-                    flexShrink: 0,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 0.35,
-                    px: 0.75,
-                    py: 0.2,
-                    borderRadius: 0.75,
-                    bgcolor: alpha(accent, 0.1),
+                <div
+                  className="shrink-0 flex items-center gap-0.5 px-1.5 py-0.5 rounded-md"
+                  style={{
+                    backgroundColor: `color-mix(in oklab, ${accent} 10%, transparent)`,
                     color: accent,
                   }}
                 >
-                  <AutoAwesomeOutlinedIcon sx={{ fontSize: 12 }} />
-                  <Typography
-                    variant="caption"
-                    sx={{ fontWeight: 700, fontSize: '0.6rem', letterSpacing: '0.04em', lineHeight: 1 }}
-                  >
-                    PREMIUM
-                  </Typography>
-                </Box>
+                  <SparklesIcon className="size-3" />
+                  <span className="font-semibold text-xs leading-none">PREMIUM</span>
+                </div>
               ) : null}
-            </Stack>
+            </div>
 
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{
-                lineHeight: 1.45,
-                display: 'block',
-                mb: tags.length ? 1 : 0,
-              }}
+            <span
+              className={cn('text-xs text-muted-foreground block', tags.length ? 'mb-2' : 'mb-0')}
             >
               {description}
-            </Typography>
+            </span>
 
             {tags.length > 0 ? (
-              <Stack direction="row" flexWrap="wrap" gap={0.5}>
+              <div className="flex flex-wrap gap-1">
                 {tags.map((tag) => (
-                  <Chip
-                    key={tag}
-                    label={tag}
-                    size="small"
-                    sx={{
-                      height: 22,
-                      fontSize: '0.65rem',
-                      fontWeight: 600,
-                      borderRadius: 0.75,
-                      bgcolor: alpha(accent, 0.08),
+                  <Badge
+                    variant="secondary"
+                    className="font-medium border"
+                    style={{
+                      backgroundColor: `color-mix(in oklab, ${accent} 8%, transparent)`,
                       color: accent,
-                      border: `1px solid ${alpha(accent, 0.15)}`,
-                      '& .MuiChip-label': { px: 0.75 },
+                      borderColor: `color-mix(in oklab, ${accent} 15%, transparent)`,
                     }}
-                  />
+                    key={tag}
+                  >
+                    {tag}
+                  </Badge>
                 ))}
-              </Stack>
+              </div>
             ) : null}
-          </Box>
-        </CardContent>
-      </CardActionArea>
+          </div>
+        </div>
+      </button>
     </Card>
   );
 }
@@ -191,21 +125,16 @@ export function ContentRepurposeSourceIcon({
   const icon = ICON_BY_SOURCE[sourceId];
 
   return (
-    <Box
-      sx={{
-        flexShrink: 0,
+    <div
+      className="shrink-0 rounded-lg flex items-center justify-center"
+      style={{
         width: size,
         height: size,
-        borderRadius: 1,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: alpha(accent, 0.1),
+        backgroundColor: `color-mix(in oklab, ${accent} 10%, transparent)`,
         color: accent,
-        '& .MuiSvgIcon-root': { fontSize: size * 0.55 },
       }}
     >
       {icon}
-    </Box>
+    </div>
   );
 }

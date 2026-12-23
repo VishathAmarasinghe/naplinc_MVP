@@ -1,19 +1,14 @@
-'use client';
-
-import Box from '@mui/material/Box';
+import Image from 'next/image';
 
 export function NaplincLogo({ size = 40 }: { size?: number }) {
   return (
-    <Box
-      component="img"
+    <Image
       src="/og-image.png"
-      alt="Naplinc"
-      sx={{
-        width: size,
-        height: size,
-        objectFit: 'contain',
-        display: 'block',
-      }}
+      alt=""
+      width={size}
+      height={size}
+      className="block shrink-0 object-contain"
+      style={{ width: size, height: size }}
     />
   );
 }

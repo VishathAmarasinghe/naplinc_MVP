@@ -1,8 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { Box, Button, Stack, Typography, alpha, useTheme } from '@mui/material';
-import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useAppSelector } from '@/store/hooks';
 import { useLayoutChrome } from '@/contexts/LayoutChromeContext';
@@ -28,9 +26,11 @@ import { GhostwriterQuestionStep } from './steps/GhostwriterQuestionStep';
 import { GhostwriterSummaryStep } from './steps/GhostwriterSummaryStep';
 import { GhostwriterGeneratingStep } from './steps/GhostwriterGeneratingStep';
 import { GhostwriterCompleteStep } from './steps/GhostwriterCompleteStep';
+import { ArrowRightIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 export function GhostwriterView() {
-  const theme = useTheme();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -111,30 +111,22 @@ export function GhostwriterView() {
     await submitCoreIdea(coreIdeaDraft);
   };
 
-
   const renderMainContent = () => {
     switch (state.phase) {
       case 'post_type':
-        return (
-          <GhostwriterPostTypeStep
-            selected={state.postType}
-            onSelect={selectPostType}
-          />
-        );
+        return <GhostwriterPostTypeStep selected={state.postType} onSelect={selectPostType} />;
 
       case 'core_idea':
-        return (
-          <GhostwriterCoreIdeaStep value={coreIdeaDraft} onChange={setCoreIdeaDraft} />
-        );
+        return <GhostwriterCoreIdeaStep value={coreIdeaDraft} onChange={setCoreIdeaDraft} />;
 
       case 'questions':
         if (state.isLoadingQuestion) {
           return (
-            <Box sx={{ py: 4 }}>
+            <div className="py-8">
               <GhostwriterAiPrompt loading meta="Preparing next question">
                 Thinking about what to ask next…
               </GhostwriterAiPrompt>
-            </Box>
+            </div>
           );
         }
         if (state.currentQuestion) {
@@ -175,9 +167,7 @@ export function GhostwriterView() {
               setPreviewState(null);
               resetSession();
             }}
-            onOpenEditor={
-              workspaceId && postGenerationRunId ? handleOpenEditor : undefined
-            }
+            onOpenEditor={workspaceId && postGenerationRunId ? handleOpenEditor : undefined}
           />
         );
 
@@ -191,19 +181,7 @@ export function GhostwriterView() {
 
   if (previewState && workspaceId) {
     return (
-      <Box
-        sx={{
-          flex: 1,
-          minHeight: 0,
-          minWidth: 0,
-          height: '100%',
-          width: '100%',
-          maxWidth: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-        }}
-      >
+      <div className="flex-1 min-h-0 min-w-0 h-full w-full max-w-full flex flex-col overflow-hidden">
         <TextPostEditorPreviewView
           key={previewState.runId}
           workspaceId={workspaceId}
@@ -213,103 +191,55 @@ export function GhostwriterView() {
           initialQualityReview={previewState.initialQualityReview ?? null}
           onBackToInputs={() => setPreviewState(null)}
         />
-      </Box>
+      </div>
     );
   }
 
   return (
-    <Box
-      sx={{
-        width: '100%',
-        maxWidth: 1100,
-        mx: 'auto',
-      }}
-    >
-      <Stack spacing={1} sx={{ mb: { xs: 2.5, md: 3 } }}>
-        <Typography
-          variant="h5"
-          component="h1"
-          sx={{ fontWeight: 600, letterSpacing: '-0.02em' }}
-        >
-          AI Ghostwriter
-        </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.65, maxWidth: 560 }}>
-          A guided interview — Our Nappy AI asks focused questions, one at a time, then analyses your answers and writes your
-          LinkedIn post.
-        </Typography>
-      </Stack>
+    <div className="w-full max-w-275 mx-auto">
+      <div className="flex flex-col gap-2 mb-5 md:mb-6">
+        <h1 className="text-xl tracking-tight font-medium">AI Ghostwriter</h1>
+        <p className="text-sm text-muted-foreground leading-relaxed max-w-140">
+          A guided interview — Our Nappy AI asks focused questions, one at a time, then analyses
+          your answers and writes your LinkedIn post.
+        </p>
+      </div>
 
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: { xs: 'column', md: 'row' },
-          gap: { xs: 0, md: 4 },
-          alignItems: 'flex-start',
-          borderRadius: 2,
-          border: { md: `1px solid ${theme.palette.divider}` },
-          bgcolor: { md: alpha(theme.palette.background.paper, 0.6) },
-          overflow: 'hidden',
-        }}
-      >
-        <Box
-          sx={{
-            width: { xs: '100%', md: 272, lg: 288 },
-            flexShrink: 0,
-            p: { xs: 0, md: 3 },
-            pt: { md: 3 },
-            pb: { xs: 2, md: 3 },
-            bgcolor: {
-              md: alpha(theme.palette.primary.main, 0.02),
-            },
-            borderRight: { md: `1px solid ${theme.palette.divider}` },
-          }}
-        >
+      <div className="flex flex-col md:flex-row gap-0 md:gap-8 items-start overflow-hidden rounded-xl md:border md:bg-card">
+        <div className="w-full md:w-68 lg:w-72 shrink-0 p-0 md:p-6 md:pt-6 pb-4 md:border-r md:pb-6">
           <GhostwriterProgressSidebar state={state} />
-        </Box>
+        </div>
 
-        <Box
-          sx={{
-            flex: 1,
-            minWidth: 0,
-            p: { xs: 0, md: 4 },
-            pb: { xs: 3, md: 4 },
-            width: '100%',
-            maxWidth: { md: state.phase === 'summary' ? 720 : 640 },
-          }}
+        <div
+          className={cn(
+            'w-full min-w-0 flex-1 pb-6 md:p-8',
+            state.phase === 'summary' ? 'md:max-w-180' : 'md:max-w-160',
+          )}
         >
           {renderMainContent()}
 
           {showPostTypeFooter ? (
-            <Box sx={{ mt: 3 }}>
-              <Button
-                variant="contained"
-                size="large"
-                endIcon={<ArrowForwardRoundedIcon />}
-                onClick={handlePostTypeContinue}
-                disabled={isConfirmingPostType}
-                sx={{ textTransform: 'none', fontWeight: 600 }}
-              >
-                {isConfirmingPostType ? 'Starting…' : 'Continue'}
+            <div className="mt-6">
+              <Button size="lg" onClick={handlePostTypeContinue} disabled={isConfirmingPostType}>
+                {isConfirmingPostType ? 'Starting…' : 'Continue'}{' '}
+                <ArrowRightIcon data-icon="inline-end" />
               </Button>
-            </Box>
+            </div>
           ) : null}
 
           {showCoreIdeaFooter ? (
-            <Box sx={{ mt: 3 }}>
+            <div className="mt-6">
               <Button
-                variant="contained"
-                size="large"
-                endIcon={<ArrowForwardRoundedIcon />}
+                size="lg"
                 onClick={handleCoreIdeaContinue}
                 disabled={!coreIdeaDraft.trim() || state.isLoadingQuestion}
-                sx={{ textTransform: 'none', fontWeight: 600 }}
               >
-                Continue
+                Continue <ArrowRightIcon data-icon="inline-end" />
               </Button>
-            </Box>
+            </div>
           ) : null}
-        </Box>
-      </Box>
-    </Box>
+        </div>
+      </div>
+    </div>
   );
 }

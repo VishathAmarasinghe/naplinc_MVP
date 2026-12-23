@@ -1,15 +1,5 @@
 'use client';
 
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Box,
-  CircularProgress,
-  Stack,
-  Typography,
-} from '@mui/material';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useToast } from '@/contexts/ToastContext';
 import { APIService } from '@/services/api';
@@ -22,6 +12,13 @@ import { DeactivateMemberDialog } from './DeactivateMemberDialog';
 import { InviteMembersSection } from './InviteMembersSection';
 import { MembersTable } from './MembersTable';
 import type { AssignableMemberRole, Member, WorkspaceOption } from './members.types';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import { Spinner } from '@/components/ui/spinner';
 
 function rowToMember(row: MemberRowDto): Member {
   return {
@@ -98,7 +95,7 @@ export function MembersPage() {
           ws.map(async (w) => {
             const { members } = await workspaceService.getMembers(w.id);
             return [w.id, members.map(rowToMember)] as const;
-          })
+          }),
         );
         if (!cancelled) {
           setMembersByWorkspace(Object.fromEntries(entries));
@@ -171,7 +168,9 @@ export function MembersPage() {
       const { members } = await workspaceService.deactivateMember(wsId, memberId);
       setMembersByWorkspace((prev) => ({ ...prev, [wsId]: members.map(rowToMember) }));
       showSuccess(
-        deactivateMember.state === 'invited' ? 'Invitation updated to Declined.' : 'Member deactivated.'
+        deactivateMember.state === 'invited'
+          ? 'Invitation updated to Declined.'
+          : 'Member deactivated.',
       );
       closeDeactivate();
     } catch (e: unknown) {
@@ -191,7 +190,7 @@ export function MembersPage() {
         showError(APIService.getErrorMessage(e));
       }
     },
-    [showSuccess, showError]
+    [showSuccess, showError],
   );
 
   const accordions = useMemo(
@@ -200,22 +199,21 @@ export function MembersPage() {
         workspace: ws,
         members: membersByWorkspace[ws.id] ?? [],
       })),
-    [workspaceOptions, membersByWorkspace]
+    [workspaceOptions, membersByWorkspace],
   );
 
   return (
-    <Box>
-      <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
-        Members
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+    <div>
+      <h6 className="text-lg tracking-tight font-semibold mb-1">Members</h6>
+      <p className="text-sm text-muted-foreground mb-6">
         Review who has access to each workspace, send invites, and adjust roles.
-      </Typography>
+      </p>
 
       {workspaceOptions.length === 0 ? (
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-          You do not have any workspaces yet. After you sign in, a default workspace is created automatically.
-        </Typography>
+        <p className="text-sm text-muted-foreground mb-6">
+          You do not have any workspaces yet. After you sign in, a default workspace is created
+          automatically.
+        </p>
       ) : (
         <InviteMembersSection
           workspaces={workspaceOptions}
@@ -232,57 +230,35 @@ export function MembersPage() {
         />
       )}
 
-      <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1.5 }}>
-        Members By Workspace
-      </Typography>
+      <h6 className="text-base font-semibold mb-3">Members By Workspace</h6>
 
       {membersLoading && workspaceOptions.length > 0 ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
-          <CircularProgress size={32} />
-        </Box>
+        <div className="flex justify-center py-8">
+          <Spinner className="size-8" />
+        </div>
       ) : (
-        <Stack spacing={0}>
+        <Accordion
+          value={expandedWsId ? [expandedWsId] : []}
+          onValueChange={(value) => setExpandedWsId((value[0] as string | undefined) ?? false)}
+          className="gap-3"
+        >
           {accordions.map(({ workspace, members }) => (
-            <Accordion
+            <AccordionItem
               key={workspace.id}
-              expanded={expandedWsId === workspace.id}
-              onChange={(_, expanded) => setExpandedWsId(expanded ? workspace.id : false)}
-              disableGutters
-              elevation={0}
-              sx={{
-                border: (t) => `1px solid ${t.palette.divider}`,
-                borderRadius: 1,
-
-                '&:before': { display: 'none' },
-                mb: 1.5,
-                overflow: 'hidden',
-              }}
+              value={workspace.id}
+              className="rounded-xl border px-4 not-last:border-b"
             >
-              <AccordionSummary
-                expandIcon={<ExpandMoreIcon />}
-                sx={{
-                  px: 2,
-                  minHeight: 64,
-                  '& .MuiAccordionSummary-content': { my: 1.25, alignItems: 'center' },
-                }}
-              >
-                <Stack sx={{ minWidth: 0, pr: 1 }}>
-                  <Typography variant="subtitle1" fontWeight={700} noWrap title={workspace.name}>
+              <AccordionTrigger className="items-center">
+                <span className="flex min-w-0 flex-col pr-2">
+                  <span className="truncate text-base font-semibold" title={workspace.name}>
                     {workspace.name}
-                  </Typography>
-                  <Typography
-                    variant="caption"
-                    color="text.secondary"
-                    sx={{
-                      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, monospace',
-                      wordBreak: 'break-all',
-                    }}
-                  >
+                  </span>
+                  <span className="font-mono text-xs font-normal break-all text-muted-foreground">
                     Workspace Id: {workspace.id}
-                  </Typography>
-                </Stack>
-              </AccordionSummary>
-              <AccordionDetails sx={{ pt: 0, px: 2, pb: 2 }}>
+                  </span>
+                </span>
+              </AccordionTrigger>
+              <AccordionContent>
                 <MembersTable
                   members={members}
                   onDeactivateRequest={(member) => handleDeactivateRequest(workspace.id, member)}
@@ -290,10 +266,10 @@ export function MembersPage() {
                     void handleRoleChange(workspace.id, memberId, role);
                   }}
                 />
-              </AccordionDetails>
-            </Accordion>
+              </AccordionContent>
+            </AccordionItem>
           ))}
-        </Stack>
+        </Accordion>
       )}
 
       <DeactivateMemberDialog
@@ -305,6 +281,6 @@ export function MembersPage() {
           void confirmDeactivate();
         }}
       />
-    </Box>
+    </div>
   );
 }

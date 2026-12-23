@@ -1,17 +1,13 @@
 'use client';
 
 import * as React from 'react';
-import { Box, Button, Stack, Typography } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { nanoid } from 'nanoid';
 import { emitToast } from '@/utils/toastEvents';
-import {
-  NOTES_MAX_COUNT,
-  NOTES_MIN_CHARS,
-} from './notesConstants';
+import { NOTES_MAX_COUNT, NOTES_MIN_CHARS } from './notesConstants';
 import type { NotesInputItem } from './notesTypes';
 import { NotesNoteCard } from './NotesNoteCard';
+import { PlusIcon, SparklesIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export type NotesInputPhaseProps = {
   notes: NotesInputItem[];
@@ -57,30 +53,11 @@ export function NotesInputPhase({
   };
 
   return (
-    <Stack
-      spacing={3}
-      sx={{
-        width: '100%',
-        maxWidth: {
-          xs: '100%',
-          md: 'min(880px, calc(100vw - 160px))',
-          lg: 'min(960px, calc(100vw - 200px))',
-          xl: 'min(1080px, calc(100vw - 220px))',
-        },
-      }}
-    >
+    <div className="flex flex-col gap-6 w-full max-w-full md:max-w-[min(880px,calc(100vw_-_160px))] lg:max-w-[min(960px,calc(100vw_-_200px))] xl:max-w-[min(1080px,calc(100vw_-_220px))]">
       {latestSessionSlot}
 
-      <Box
-        component="form"
-        noValidate
-        sx={{
-          // p: { xs: 2, sm: 2.5 },
-          borderRadius: 1.5,
-          boxShadow: 'none',
-        }}
-      >
-        <Stack spacing={2}>
+      <form className="rounded-xl shadow-none" noValidate>
+        <div className="flex flex-col gap-4">
           {notes.map((note, index) => (
             <NotesNoteCard
               key={note.id}
@@ -92,38 +69,27 @@ export function NotesInputPhase({
               onRemove={() => removeNote(note.id)}
             />
           ))}
-        </Stack>
+        </div>
 
-        <Box sx={{ mt: 2, display: 'flex', flexWrap: 'wrap', gap: 1.5, alignItems: 'center', justifyContent: "flex-end" }}>
-        <Typography variant="caption" color="text.secondary">
+        <div className="mt-4 flex flex-wrap gap-3 items-center justify-end">
+          <span className="text-xs text-muted-foreground">
             {notes.length} / {NOTES_MAX_COUNT} notes
-          </Typography>
-          <Button
-            variant="outlined"
-            startIcon={<AddIcon />}
-            onClick={addNote}
-            size="small"
-            disabled={analyzing || atLimit}
-            sx={{ textTransform: 'none' }}
-          >
+          </span>
+          <Button variant="outline" size="sm" onClick={addNote} disabled={analyzing || atLimit}>
+            <PlusIcon data-icon="inline-start" />
             Add another note
           </Button>
-         
-        </Box>
-      </Box>
+        </div>
+      </form>
 
-      <Box>
-        <Button
-          variant="contained"
-          size="large"
-          startIcon={<AutoAwesomeOutlinedIcon />}
-          disabled={!canAnalyze}
-          onClick={onAnalyze}
-          sx={{ minWidth: 220, mb: 2 }}
-        >
-          {analyzing ? 'Analyzing…' : `Analyze ${validNotes.length} note${validNotes.length === 1 ? '' : 's'}`}
+      <div>
+        <Button size="lg" className="min-w-55 mb-4" disabled={!canAnalyze} onClick={onAnalyze}>
+          <SparklesIcon data-icon="inline-start" />
+          {analyzing
+            ? 'Analyzing…'
+            : `Analyze ${validNotes.length} note${validNotes.length === 1 ? '' : 's'}`}
         </Button>
-      </Box>
-    </Stack>
+      </div>
+    </div>
   );
 }

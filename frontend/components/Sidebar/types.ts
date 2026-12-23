@@ -30,18 +30,17 @@ export interface MenuSection {
   items: MenuItem[];
 }
 
-export interface SidebarProps {
+export interface AppSidebarProps {
   sections: MenuSection[];
   activeItemId?: string;
   activeSubItemId?: string;
   onItemClick?: (itemId: string, subItemId?: string) => void;
-  /** Logo mark (image or icon). When the sidebar is expanded, `brandName` is shown beside it. */
-  logo?: ReactNode;
-  /** Shown next to the logo when the sidebar is expanded. */
-  brandName?: string;
-  collapsedWidth?: number;
-  expandedWidth?: number;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  user: SidebarUser;
+  onLogout?: () => void;
 }
 
+export interface SidebarUser {
+  name: string;
+  email: string;
+  avatar?: string;
+}

@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Box, Paper, Typography, alpha, useTheme } from '@mui/material';
+import { cn } from '@/lib/utils';
 
 export type TemplateGradientTextareaProps = {
   sectionTitle: string;
@@ -26,107 +26,52 @@ export function TemplateGradientTextarea({
   error,
   helperText,
 }: TemplateGradientTextareaProps) {
-  const theme = useTheme();
   const showHint = !value.trim();
 
   return (
-    <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, boxShadow: 'none' }}>
-      <Typography
-        variant="caption"
-        component="p"
-        sx={{
-          mb: 1.5,
-          fontWeight: 700,
-          letterSpacing: '0.1em',
-          textTransform: 'uppercase',
-          textAlign: 'left',
-        }}
-      >
-        {sectionTitle}
-      </Typography>
+    <div className="rounded-xl border bg-card text-card-foreground p-4 sm:p-5 shadow-none">
+      <p className="text-xs mb-3 font-semibold uppercase text-left">{sectionTitle}</p>
 
-      <Box
-        sx={{
-          position: 'relative',
-          borderRadius: 1,
-          border: `1px solid ${error ? theme.palette.error.main : alpha(theme.palette.primary.main, 0.1)}`,
-          background: `linear-gradient(165deg, ${alpha(theme.palette.primary.main, 0.06)} 0%, ${alpha(theme.palette.primary.light, 0.03)} 42%, ${theme.palette.background.paper} 100%)`,
-          minHeight,
-        }}
+      <div
+        className={cn(
+          'relative rounded-lg border bg-primary/5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50',
+          error ? 'border-destructive' : 'border-primary/10',
+        )}
+        style={{ minHeight }}
       >
         {showHint ? (
-          <Box
-            sx={{
-              position: 'absolute',
-              inset: 0,
-              px: 2.25,
-              py: 2,
-              pointerEvents: 'none',
-              zIndex: 0,
-            }}
-          >
-            <Typography
-              variant="body1"
-              color="text.secondary"
-              sx={{ lineHeight: 1.65, fontSize: '0.95rem', textAlign: 'left' }}
-            >
-              {prompt}
-            </Typography>
+          <div className="absolute inset-0 px-4.5 py-4 pointer-events-none z-0">
+            <p className="text-muted-foreground text-base text-left">{prompt}</p>
             {example ? (
-              <Typography
-                variant="body2"
-                sx={{
-                  mt: 2.5,
-                  lineHeight: 1.65,
-                  color: alpha(theme.palette.text.secondary, 0.75),
-                  fontSize: '0.9rem',
-                  textAlign: 'left',
-                  whiteSpace: 'pre-line',
-                }}
-              >
-                <Box component="span" sx={{ fontWeight: 600, color: 'text.secondary' }}>
-                  Example:
-                </Box>
+              <p className="mt-5 text-muted-foreground/75 text-sm text-left whitespace-pre-line">
+                <span className="font-medium text-muted-foreground">Example:</span>
                 {'\n'}
                 {example}
-              </Typography>
+              </p>
             ) : null}
-          </Box>
+          </div>
         ) : null}
 
-        <Box
-          component="textarea"
+        <textarea
+          className="relative z-1 block w-full p-4.5 border-0 outline-none resize-y bg-transparent text-foreground text-base leading-relaxed"
+          style={{ minHeight }}
+          aria-invalid={error}
           value={value}
           onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => onChange(e.target.value)}
           aria-label={ariaLabel}
           placeholder={showHint ? undefined : prompt}
-          sx={{
-            position: 'relative',
-            zIndex: 1,
-            display: 'block',
-            width: '100%',
-            minHeight,
-            p: 2.25,
-            border: 'none',
-            outline: 'none',
-            resize: 'vertical',
-            bgcolor: 'transparent',
-            color: 'text.primary',
-            fontFamily: theme.typography.fontFamily,
-            fontSize: '0.95rem',
-            lineHeight: 1.65,
-          }}
         />
-      </Box>
+      </div>
       {helperText ? (
-        <Typography
-          variant="caption"
-          color={error ? 'error' : 'text.secondary'}
-          sx={{ mt: 1, display: 'block', textAlign: 'left' }}
+        <span
+          className={cn(
+            'text-xs mt-2 block text-left',
+            error ? 'text-destructive' : 'text-muted-foreground',
+          )}
         >
           {helperText}
-        </Typography>
+        </span>
       ) : null}
-    </Paper>
+    </div>
   );
 }

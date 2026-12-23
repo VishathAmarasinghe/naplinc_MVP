@@ -7,14 +7,6 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Box,
-  Typography,
-  TextField,
-  Button,
-  Alert,
-  CircularProgress,
-} from '@mui/material';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { createUser, selectUserLoading, selectUserError } from '@/store/slices/user';
 import LayoutWrapper from '../../../layout-wrapper';
@@ -23,20 +15,22 @@ import { sampleMenuData } from '@/components/Sidebar/sampleData';
 import { usePathname } from 'next/navigation';
 import { getActiveIdsFromPath } from '@/utils/routing';
 import { DashboardPageBox } from '@/components/layout/DashboardPageBox';
-import { dashboardContentBelowHeaderSx } from '@/constants/layout';
+import { CircleAlertIcon } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Spinner } from '@/components/ui/spinner';
 
 export default function CreateUserPage() {
   const router = useRouter();
   const pathname = usePathname();
   const dispatch = useAppDispatch();
-  
+
   const loading = useAppSelector(selectUserLoading);
   const error = useAppSelector(selectUserError);
 
-  const { activeItemId, activeSubItemId } = getActiveIdsFromPath(
-    sampleMenuData,
-    pathname
-  );
+  const { activeItemId, activeSubItemId } = getActiveIdsFromPath(sampleMenuData, pathname);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -53,9 +47,9 @@ export default function CreateUserPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     const result = await dispatch(createUser(formData));
-    
+
     if (createUser.fulfilled.match(result)) {
       // Redirect to user list on success
       router.push('/user/list');
@@ -73,77 +67,51 @@ export default function CreateUserPage() {
           homePath="/"
         />
 
-        <Box
-          sx={{
-            ...dashboardContentBelowHeaderSx,
-            backgroundColor: 'background.paper',
-            borderRadius: 2,
-            p: 3,
-            boxShadow: 1,
-            maxWidth: 600,
-          }}
-        >
-          <Typography variant="h5" component="h2" sx={{ mb: 3 }}>
-            Create New User
-          </Typography>
+        <div className="mt-3 bg-card rounded-xl p-6 shadow-sm max-w-150">
+          <h2 className="text-xl font-semibold tracking-tight mb-6">Create New User</h2>
 
           {error && (
-            <Alert severity="error" sx={{ mb: 2 }}>
-              {error}
+            <Alert variant="destructive" className="mb-4">
+              <CircleAlertIcon />
+              <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
 
           <form onSubmit={handleSubmit}>
-            <TextField
-              fullWidth
-              label="Name"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              required
-              margin="normal"
-            />
+            <Field>
+              <FieldLabel htmlFor="name">Name</FieldLabel>
+              <Input id="name" name="name" value={formData.name} onChange={handleChange} required />
+            </Field>
 
-            <TextField
-              fullWidth
-              label="Email"
-              name="email"
-              type="email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-              margin="normal"
-            />
+            <Field>
+              <FieldLabel htmlFor="email">Email</FieldLabel>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                value={formData.email}
+                onChange={handleChange}
+                required
+              />
+            </Field>
 
-            <TextField
-              fullWidth
-              label="Role"
-              name="role"
-              value={formData.role}
-              onChange={handleChange}
-              margin="normal"
-            />
+            <Field>
+              <FieldLabel htmlFor="role">Role</FieldLabel>
+              <Input id="role" name="role" value={formData.role} onChange={handleChange} />
+            </Field>
 
-            <Box sx={{ display: 'flex', gap: 2, mt: 3 }}>
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={loading}
-                startIcon={loading ? <CircularProgress size={20} /> : null}
-              >
+            <div className="flex gap-4 mt-6">
+              <Button type="submit" disabled={loading}>
+                {loading ? <Spinner className="size-5" /> : null}
                 {loading ? 'Creating...' : 'Create User'}
               </Button>
-              <Button
-                variant="outlined"
-                onClick={() => router.push('/user/list')}
-              >
+              <Button variant="outline" onClick={() => router.push('/user/list')}>
                 Cancel
               </Button>
-            </Box>
+            </div>
           </form>
-        </Box>
+        </div>
       </DashboardPageBox>
     </LayoutWrapper>
   );
 }
-

@@ -1,17 +1,13 @@
 'use client';
 
 import React from 'react';
-import { Box, Typography, Card, CardActionArea, CardContent, useTheme, alpha } from '@mui/material';
 import { PostGenerationTemplateCard } from './postGeneration/PostGenerationTemplateCard';
 import type { PostGenerationTemplateMethodId } from './postGenerationRoutes';
 import { useRouter } from 'next/navigation';
 
-import EditIcon from '@mui/icons-material/Edit';
-import MicIcon from '@mui/icons-material/Mic';
-import SmartToyIcon from '@mui/icons-material/SmartToy';
-import ChatIcon from '@mui/icons-material/Chat';
-
 import { getPostGenerationMethodPath } from './postGenerationRoutes';
+import { BotIcon, MessageSquareIcon, MicIcon, PencilIcon } from 'lucide-react';
+import { Card } from '@/components/ui/card';
 
 type IconCardItem = {
   id: string;
@@ -33,28 +29,28 @@ const startMethodItems: IconCardItem[] = [
     title: 'Generate Post From Scratch',
     description:
       'Start with an idea, topic, question, or pasted notes — AI turns it into a full LinkedIn post.',
-    icon: <EditIcon />,
+    icon: <PencilIcon className="size-5" />,
     color: '#8B5CF6',
   },
   {
     id: 'audio',
     title: 'Generate Post From Audio',
     description: 'Record your thoughts and convert them into a structured LinkedIn post.',
-    icon: <MicIcon />,
+    icon: <MicIcon className="size-5" />,
     color: '#3B82F6',
   },
   {
     id: 'ghostwriter',
     title: 'AI Ghostwriter',
     description: 'Answer focused questions step by step — AI drafts your post when you are ready.',
-    icon: <SmartToyIcon />,
+    icon: <BotIcon className="size-5" />,
     color: '#6366F1',
   },
   {
     id: 'conversation',
     title: 'Ideation Chat',
     description: 'Think out loud with AI, explore freely, then draft when the idea feels clear.',
-    icon: <ChatIcon />,
+    icon: <MessageSquareIcon className="size-5" />,
     color: '#EC4899',
   },
 ];
@@ -87,30 +83,7 @@ const templateItems: TemplateCardItem[] = [
   },
 ];
 
-const CARD_BORDER_RADIUS = 1.5;
-
-const startMethodsGridSx = {
-  display: 'grid',
-  gridTemplateColumns: {
-    xs: '1fr',
-    sm: 'repeat(2, 1fr)',
-  },
-  gap: 2,
-} as const;
-
-const templateGridSx = {
-  display: 'grid',
-  gridTemplateColumns: {
-    xs: '1fr',
-    sm: 'repeat(2, 1fr)',
-    md: 'repeat(3, 1fr)',
-    xl: 'repeat(5, 1fr)',
-  },
-  gap: 2,
-} as const;
-
 export const PostGenerationView = () => {
-  const theme = useTheme();
   const router = useRouter();
 
   const handleCardClick = (id: string) => {
@@ -121,95 +94,50 @@ export const PostGenerationView = () => {
   };
 
   const renderStartMethodsSection = () => (
-    <Box sx={{ mb: 5 }}>
-
-      <Box sx={startMethodsGridSx}>
+    <div className="mb-10">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {startMethodItems.map((item) => (
           <Card
+            className="h-full gap-0 py-0 transition-shadow hover:shadow-md hover:ring-(--card-accent)"
+            style={{ '--card-accent': item.color } as React.CSSProperties}
             key={item.id}
-            elevation={0}
-            sx={{
-              height: '100%',
-              border: `1px solid ${theme.palette.divider}`,
-              borderRadius: CARD_BORDER_RADIUS,
-              transition: 'border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease',
-              '&:hover': {
-                borderColor: item.color,
-                boxShadow: `0 6px 20px ${alpha(item.color, 0.12)}`,
-                transform: 'translateY(-2px)',
-              },
-            }}
           >
-            <CardActionArea onClick={() => handleCardClick(item.id)} sx={{ height: '100%' }}>
-              <CardContent
-                sx={{
-                  p: 2,
-                  display: 'flex',
-                  flexDirection: 'row',
-                  alignItems: 'flex-start',
-                  gap: 1.5,
-                }}
-              >
-                <Box
-                  sx={{
-                    flexShrink: 0,
-                    width: 40,
-                    height: 40,
-                    borderRadius: 1,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    backgroundColor: alpha(item.color, 0.1),
+            <button
+              type="button"
+              className="block w-full cursor-pointer text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 h-full"
+              onClick={() => handleCardClick(item.id)}
+            >
+              <div className="p-4 flex flex-row items-start gap-3">
+                <div
+                  className="shrink-0 w-10 h-10 rounded-lg flex items-center justify-center [&_svg]:text-2xl"
+                  style={{
+                    backgroundColor: `color-mix(in oklab, ${item.color} 10%, transparent)`,
                     color: item.color,
-                    '& .MuiSvgIcon-root': { fontSize: 22 },
                   }}
                 >
                   {item.icon}
-                </Box>
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography
-                    variant="subtitle2"
-                    sx={{ fontWeight: 600, mb: 0.5, lineHeight: 1.35 }}
-                  >
-                    {item.title}
-                  </Typography>
-                  <Typography
-                    variant="caption"
-                    color="text.secondary"
-                    sx={{ lineHeight: 1.45, display: 'block' }}
-                  >
-                    {item.description}
-                  </Typography>
-                </Box>
-              </CardContent>
-            </CardActionArea>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h6 className="text-sm font-medium mb-1">{item.title}</h6>
+                  <span className="text-xs text-muted-foreground block">{item.description}</span>
+                </div>
+              </div>
+            </button>
           </Card>
         ))}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 
   const renderTemplateSection = () => (
-    <Box sx={{ mb: 2 }}>
-      <Box sx={{ mb: 2.5 }}>
-        <Typography
-          variant="h5"
-          sx={{
-            fontWeight: 500,
-            fontSize: '1.0rem',
-            color: theme.palette.text.secondary,
-            mb: 0.5,
-            letterSpacing: '-0.02em',
-          }}
-        >
+    <div className="mb-4">
+      <div className="mb-5">
+        <h5 className="tracking-tight font-medium text-base text-muted-foreground mb-1">
           Popular Post Templates
-        </Typography>
-        {/* <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 720 }}>
-          Proven structures to shape your message — each opens a guided starting point.
-        </Typography> */}
-      </Box>
+        </h5>
+      </div>
 
-      <Box sx={templateGridSx}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
         {templateItems.map((item) => (
           <PostGenerationTemplateCard
             key={item.id}
@@ -219,14 +147,14 @@ export const PostGenerationView = () => {
             onClick={() => handleCardClick(item.id)}
           />
         ))}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 
   return (
-    <Box sx={{ maxWidth: 1280, mx: 'auto' }}>
+    <div className="max-w-320 mx-auto">
       {renderStartMethodsSection()}
       {renderTemplateSection()}
-    </Box>
+    </div>
   );
 };

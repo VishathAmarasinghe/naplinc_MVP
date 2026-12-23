@@ -2,30 +2,24 @@
 
 import * as React from 'react';
 import {
-  Box,
-  Button,
-  Chip,
-  CircularProgress,
-  FormControl,
-  FormControlLabel,
-  InputLabel,
-  LinearProgress,
-  MenuItem,
-  Select,
-  Stack,
-  Switch,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { alpha } from '@mui/material/styles';
-import {
   confirmPlanEditChatRun,
   createPlanEditChatSession,
   declinePlanEditChatRun,
   listPlanEditChatSessions,
   type PlanEditChatSessionSummary,
 } from '@/services/contentPlanningApi';
-import { consumePlanEditChatStream, type PlanEditChatStreamEvent } from '@/services/planEditChatStream';
+import {
+  consumePlanEditChatStream,
+  type PlanEditChatStreamEvent,
+} from '@/services/planEditChatStream';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { OptionSelect } from '@/components/ui/option-select';
+import { Progress } from '@/components/ui/progress';
+import { Spinner } from '@/components/ui/spinner';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
 
 export type NappyPlanEditChatPanelProps = {
   workspaceId: string;
@@ -183,7 +177,7 @@ export function NappyPlanEditChatPanel({
         sessionId,
         { message: msg, useKnowledgeRetrieval: useKnowledge },
         onEvent,
-        { signal: abortRef.current.signal }
+        { signal: abortRef.current.signal },
       );
       if (assistantBuf.trim()) {
         appendLine({ kind: 'assistant', text: assistantBuf.trim() });
@@ -233,188 +227,116 @@ export function NappyPlanEditChatPanel({
   };
 
   return (
-    <Stack sx={{ height: '100%', minHeight: 0 }} spacing={1}>
-      <Stack direction="row" spacing={1} alignItems="center" sx={{ px: 0.5 }}>
-        <FormControl size="small" sx={{ minWidth: 140, flex: 1 }}>
-          <InputLabel id="nappy-session-label">Session</InputLabel>
-          <Select
-            labelId="nappy-session-label"
-            label="Session"
-            value={sessionId ?? ''}
-            disabled={sessionsLoading || sessions.length === 0}
-            onChange={(e) => setSessionId(String(e.target.value))}
-          >
-            {sessions.map((s) => (
-              <MenuItem key={s.id} value={s.id}>
-                {(s.title || 'Chat').slice(0, 36)}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-        <Button size="small" variant="outlined" onClick={() => void handleNewSession()}>
+    <div className="flex flex-col gap-2 h-full min-h-0">
+      <div className="flex gap-2 items-center px-1">
+        <OptionSelect
+          aria-label="Session"
+          size="sm"
+          className="min-w-0 flex-1"
+          placeholder="Session"
+          options={sessions.map((s) => ({ value: s.id, label: (s.title || 'Chat').slice(0, 36) }))}
+          value={sessionId}
+          onValueChange={setSessionId}
+          disabled={sessionsLoading || sessions.length === 0}
+        />
+        <Button variant="outline" size="sm" onClick={() => void handleNewSession()}>
           New
         </Button>
-      </Stack>
+      </div>
 
-      <FormControlLabel
-        control={
-          <Switch
-            checked={useKnowledge}
-            onChange={(e) => setUseKnowledge(e.target.checked)}
-            size="small"
-          />
-        }
-        label="Use plan knowledge (RAG)"
-      />
+      <Field orientation="horizontal" className="px-1">
+        <Switch
+          id="nappy-use-knowledge"
+          size="sm"
+          checked={useKnowledge}
+          onCheckedChange={setUseKnowledge}
+        />
+        <FieldLabel htmlFor="nappy-use-knowledge" className="font-normal">
+          Use plan knowledge (RAG)
+        </FieldLabel>
+      </Field>
 
       {goal || topic ? (
-        <Typography variant="caption" color="text.secondary" sx={{ px: 0.5 }}>
+        <span className="text-xs text-muted-foreground px-1">
           Plan: {topic || '—'} · {goal?.slice(0, 120) || '—'}
-        </Typography>
+        </span>
       ) : null}
 
-      {sessionsLoading ? <LinearProgress /> : null}
+      {sessionsLoading ? <Progress value={null} /> : null}
 
-      <Box
-        sx={{
-          flex: 1,
-          minHeight: 0,
-          overflow: 'auto',
-          border: 1,
-          borderColor: 'divider',
-          borderRadius: 1,
-          p: 1,
-          bgcolor: 'action.hover',
-        }}
-      >
-        <Stack spacing={1}>
+      <div className="flex-1 min-h-0 overflow-auto border rounded-lg p-2 bg-muted">
+        <div className="flex flex-col gap-2">
           {reasoningStream.trim() ? (
-            <Box
-              sx={{
-                alignSelf: 'stretch',
-                maxWidth: '100%',
-                px: 1,
-                py: 0.75,
-                borderRadius: 1,
-                bgcolor: (t) => alpha(t.palette.text.primary, 0.04),
-                border: 1,
-                borderColor: 'divider',
-              }}
-            >
-              <Typography variant="caption" color="text.secondary" fontWeight={600} display="block" sx={{ mb: 0.5 }}>
-                Thought
-              </Typography>
-              <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: 'pre-wrap' }}>
+            <div className="self-stretch max-w-full px-2 py-1.5 rounded-lg bg-foreground/4 border">
+              <span className="text-xs text-muted-foreground font-medium block mb-1">Thought</span>
+              <span className="text-xs text-muted-foreground whitespace-pre-wrap">
                 {reasoningStream.trim()}
-              </Typography>
-            </Box>
+              </span>
+            </div>
           ) : null}
           {lines.map((line, i) =>
             line.kind === 'user' ? (
-              <Box key={i} sx={{ alignSelf: 'flex-end', maxWidth: '92%' }}>
-                <Typography
-                  variant="body2"
-                  sx={{
-                    bgcolor: 'primary.main',
-                    color: 'primary.contrastText',
-                    px: 1,
-                    py: 0.75,
-                    borderRadius: 1,
-                  }}
-                >
+              <div className="self-end max-w-[92%]" key={i}>
+                <p className="text-sm bg-primary text-primary-foreground px-2 py-1.5 rounded-lg">
                   {line.text}
-                </Typography>
-              </Box>
+                </p>
+              </div>
             ) : line.kind === 'assistant' ? (
-              <Box key={i} sx={{ alignSelf: 'flex-start', maxWidth: '92%' }}>
-                <Typography
-                  variant="body2"
-                  sx={{ bgcolor: 'background.paper', px: 1, py: 0.75, borderRadius: 1 }}
-                >
-                  {line.text}
-                </Typography>
-              </Box>
+              <div className="self-start max-w-[92%]" key={i}>
+                <p className="text-sm bg-card px-2 py-1.5 rounded-lg">{line.text}</p>
+              </div>
             ) : line.kind === 'agent_step' ? (
-              <Typography key={i} variant="caption" color="text.secondary">
+              <span className="text-xs text-muted-foreground" key={i}>
                 Step · {line.label}
                 {line.status ? ` (${line.status})` : ''}
-              </Typography>
+              </span>
             ) : (
-              <Typography key={i} variant="caption" color="text.secondary">
+              <span className="text-xs text-muted-foreground" key={i}>
                 Tool · {line.name}
                 {line.detail ? ` — ${line.detail}` : ''}
-              </Typography>
-            )
+              </span>
+            ),
           )}
           {streaming ? (
-            <Typography
-              variant="body2"
-              sx={{ alignSelf: 'flex-start', fontStyle: 'italic', color: 'text.secondary' }}
-            >
-              {streaming}
-            </Typography>
+            <p className="text-sm self-start italic text-muted-foreground">{streaming}</p>
           ) : null}
-        </Stack>
-      </Box>
+        </div>
+      </div>
 
       {pending ? (
-        <Stack
-          spacing={0.75}
-          sx={{
-            p: 1,
-            border: 1,
-            borderColor: 'warning.main',
-            borderRadius: 1,
-            bgcolor: (t) => alpha(t.palette.warning.main, 0.12),
-          }}
-        >
-          <Typography variant="subtitle2" fontWeight={700}>
-            Proposed edit
-          </Typography>
-          <Typography variant="body2">{pending.summary}</Typography>
+        <div className="flex flex-col gap-1.5 p-2 border border-warning rounded-lg bg-warning/12">
+          <h6 className="text-sm font-semibold">Proposed edit</h6>
+          <p className="text-sm">{pending.summary}</p>
           {pending.changedPaths.length ? (
-            <Stack direction="row" gap={0.5} flexWrap="wrap">
+            <div className="flex gap-1 flex-wrap">
               {pending.changedPaths.slice(0, 12).map((p) => (
-                <Chip key={p} size="small" label={p} variant="outlined" />
+                <Badge variant="outline" key={p}>
+                  {p}
+                </Badge>
               ))}
-            </Stack>
+            </div>
           ) : null}
-          <Stack direction="row" spacing={1}>
-            <Button
-              size="small"
-              variant="contained"
-              color="success"
-              disabled={applyBusy}
-              onClick={() => void handleApply()}
-            >
+          <div className="flex gap-2">
+            <Button size="sm" disabled={applyBusy} onClick={() => void handleApply()}>
               Apply
             </Button>
             <Button
-              size="small"
-              variant="outlined"
-              color="inherit"
+              variant="outline"
+              size="sm"
               disabled={applyBusy}
               onClick={() => void handleDecline()}
             >
               Decline
             </Button>
-          </Stack>
-        </Stack>
+          </div>
+        </div>
       ) : null}
 
-      {error ? (
-        <Typography variant="caption" color="error">
-          {error}
-        </Typography>
-      ) : null}
+      {error ? <span className="text-xs text-destructive">{error}</span> : null}
 
-      <Stack direction="row" spacing={1} alignItems="flex-end">
-        <TextField
-          fullWidth
-          multiline
-          minRows={2}
-          maxRows={6}
-          size="small"
+      <div className="flex gap-2 items-end">
+        <Textarea
+          rows={2}
           placeholder="Ask Nappy to refine hooks, tone, or structure…"
           value={input}
           disabled={running || !sessionId}
@@ -427,14 +349,13 @@ export function NappyPlanEditChatPanel({
           }}
         />
         <Button
-          variant="contained"
+          className="min-w-22"
           disabled={running || !sessionId || !input.trim()}
           onClick={() => void handleSend()}
-          sx={{ minWidth: 88, height: 40 }}
         >
-          {running ? <CircularProgress size={22} color="inherit" /> : 'Send'}
+          {running ? <Spinner /> : 'Send'}
         </Button>
-      </Stack>
-    </Stack>
+      </div>
+    </div>
   );
 }

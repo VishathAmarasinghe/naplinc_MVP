@@ -1,24 +1,36 @@
 'use client';
 
-import { Box, Toolbar } from '@mui/material';
-import { Sidebar } from '../components/Sidebar';
+import { AppSidebar } from '../components/Sidebar';
 import { Topbar } from '../components/Topbar';
 import { sampleMenuData } from '../components/Sidebar/sampleData';
-import { SIDEBAR_DIMENSIONS, SIDEBAR_WIDTHS, TOPBAR_HEIGHT } from '../constants';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { getActiveIdsFromPath, navigateToMenuItem } from '../utils/routing';
 
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { getMe, logout, selectAuth, switchWorkspace } from '../store/slices/auth';
-import type { TeamOption } from '../components/Topbar/types';
-import { CircularProgress } from '@mui/material';
+import type { NotificationItem, TeamOption } from '../components/Topbar/types';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { Spinner } from '@/components/ui/spinner';
+import { cn } from '@/lib/utils';
 import { emitToast } from '@/utils/toastEvents';
 import { LayoutChromeProvider, useLayoutChrome } from '@/contexts/LayoutChromeContext';
 
 interface LayoutWrapperProps {
   children: React.ReactNode;
 }
+
+const LANGUAGES = [
+  { code: 'en', name: 'English', flag: <span>🇬🇧</span> },
+  { code: 'es', name: 'Spanish', flag: <span>🇪🇸</span> },
+  { code: 'fr', name: 'French', flag: <span>🇫🇷</span> },
+];
+
+const NOTIFICATIONS: NotificationItem[] = [
+  { id: 'notifications', count: 3 },
+  { id: 'people', count: 5 },
+  { id: 'flower', count: 2 },
+];
 
 const STUDIO_URL = (process.env.NEXT_PUBLIC_STUDIO_URL || '').trim();
 
@@ -28,7 +40,6 @@ function LayoutShell({ children }: LayoutWrapperProps) {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { user, loading, isAuthenticated, authInitialized } = useAppSelector(selectAuth);
-  const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
 
   // Initialize session (HttpOnly cookie from API domain)
   useEffect(() => {
@@ -44,10 +55,7 @@ function LayoutShell({ children }: LayoutWrapperProps) {
   }, [authInitialized, isAuthenticated, dispatch, router]);
 
   // Get active IDs from current pathname
-  const { activeItemId, activeSubItemId } = getActiveIdsFromPath(
-    sampleMenuData,
-    pathname
-  );
+  const { activeItemId, activeSubItemId } = getActiveIdsFromPath(sampleMenuData, pathname);
 
   const handleItemClick = (itemId: string, subItemId?: string) => {
     // Find the menu item
@@ -56,9 +64,7 @@ function LayoutShell({ children }: LayoutWrapperProps) {
     for (const section of sampleMenuData) {
       const item = section.items.find((i) => i.id === itemId);
       if (item) {
-        const subItem = subItemId
-          ? item.subItems?.find((sub) => sub.id === subItemId)
-          : undefined;
+        const subItem = subItemId ? item.subItems?.find((sub) => sub.id === subItemId) : undefined;
         foundItem = { item, subItem };
         break;
       }
@@ -80,10 +86,6 @@ function LayoutShell({ children }: LayoutWrapperProps) {
       }
       navigateToMenuItem(router, foundItem.item, foundItem.subItem);
     }
-  };
-
-  const handleSidebarOpenChange = (open: boolean) => {
-    setSidebarOpen(open);
   };
 
   const handleLogout = async () => {
@@ -116,7 +118,7 @@ function LayoutShell({ children }: LayoutWrapperProps) {
       if (!teamId || teamId === user?.activeWorkspaceId) return;
       void dispatch(switchWorkspace(teamId));
     },
-    [dispatch, user?.activeWorkspaceId]
+    [dispatch, user?.activeWorkspaceId],
   );
 
   const handleAddWorkspaceFromTopbar = useCallback(() => {
@@ -125,105 +127,55 @@ function LayoutShell({ children }: LayoutWrapperProps) {
 
   if (loading && !isAuthenticated) {
     return (
-      <Box sx={{ display: 'flex', height: '100vh', alignItems: 'center', justifyContent: 'center' }}>
-        <CircularProgress />
-      </Box>
+      <div className="flex h-svh items-center justify-center">
+        <Spinner className="size-8 text-primary" />
+      </div>
     );
   }
 
+  // Immersive flows hide the sidebar and top bar. `children` must keep the same place in the
+  // tree either way: moving it would remount the page and drop a running generation.
   return (
-    <Box sx={{ display: 'flex', height: '100vh', width: '100%', overflow: 'hidden' }}>
+    <SidebarProvider
+      className="h-svh min-h-0 overflow-hidden"
+      style={{ '--sidebar-width': '14rem' } as React.CSSProperties}
+    >
       {!hideChrome ? (
-      <Sidebar
-        sections={sampleMenuData}
-        activeItemId={activeItemId}
-        activeSubItemId={activeSubItemId}
-        onItemClick={handleItemClick}
-        open={sidebarOpen}
-        onOpenChange={handleSidebarOpenChange}
-        logo={
-          <Box
-            component="img"
-            src="/og-image.png"
-            alt="Naplinc"
-            sx={{
-              width: SIDEBAR_DIMENSIONS.LOGO_SIZE,
-              height: SIDEBAR_DIMENSIONS.LOGO_SIZE,
-              objectFit: 'contain',
-              display: 'block',
-            }}
-          />
-        }
-      />
-      ) : null}
-      <Box
-        component="main"
-        sx={{
-          flexGrow: 1,
-          flexShrink: hideChrome ? 1 : undefined,
-          width: hideChrome ? '100%' : undefined,
-          minWidth: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          alignSelf: hideChrome ? 'stretch' : undefined,
-          backgroundColor: 'background.default',
-        }}
-      >
-        {!hideChrome ? (
-        <Topbar
-          sidebarOpen={sidebarOpen}
-          sidebarWidth={SIDEBAR_WIDTHS.EXPANDED}
-          sidebarCollapsedWidth={SIDEBAR_WIDTHS.COLLAPSED}
-          team={currentTeam}
-          teams={teams}
-          onTeamChange={teams.length > 1 ? handleTeamChange : undefined}
-          onAddWorkspace={handleAddWorkspaceFromTopbar}
-          searchPlaceholder="Search"
-          searchShortcut="⌘K"
-          language="en"
-          languages={[
-            { code: 'en', name: 'English', flag: <span>🇬🇧</span> },
-            { code: 'es', name: 'Spanish', flag: <span>🇪🇸</span> },
-            { code: 'fr', name: 'French', flag: <span>🇫🇷</span> },
-          ]}
-          notifications={[
-            { id: 'notifications', count: 3 },
-            { id: 'people', count: 5 },
-            { id: 'flower', count: 2 },
-          ]}
-          profile={{
+        <AppSidebar
+          sections={sampleMenuData}
+          activeItemId={activeItemId}
+          activeSubItemId={activeSubItemId}
+          onItemClick={handleItemClick}
+          user={{
             name: user?.name || 'User',
-            avatar: user?.imageUrl || undefined,
             email: user?.email || '',
+            avatar: user?.imageUrl || undefined,
           }}
           onLogout={handleLogout}
         />
-        ) : null}
+      ) : null}
+      <SidebarInset className="min-h-0 min-w-0 overflow-hidden">
         {!hideChrome ? (
-          <Toolbar
-            disableGutters
-            sx={{
-              minHeight: TOPBAR_HEIGHT.DEFAULT,
-              height: TOPBAR_HEIGHT.DEFAULT,
-            }}
+          <Topbar
+            team={currentTeam}
+            teams={teams}
+            onTeamChange={teams.length > 1 ? handleTeamChange : undefined}
+            onAddWorkspace={handleAddWorkspaceFromTopbar}
+            language="en"
+            languages={LANGUAGES}
+            notifications={NOTIFICATIONS}
           />
         ) : null}
-        <Box
-          sx={{
-            flex: 1,
-            minHeight: 0,
-            width: hideChrome ? '100%' : undefined,
-            minWidth: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: hideChrome ? 'stretch' : undefined,
-            overflow: hideChrome ? 'auto' : 'hidden',
-          }}
+        <div
+          className={cn(
+            'flex min-h-0 min-w-0 flex-1 flex-col',
+            hideChrome ? 'overflow-auto' : 'overflow-hidden',
+          )}
         >
           {children}
-        </Box>
-      </Box>
-    </Box>
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }
 
@@ -234,4 +186,3 @@ export default function LayoutWrapper({ children }: LayoutWrapperProps) {
     </LayoutChromeProvider>
   );
 }
-

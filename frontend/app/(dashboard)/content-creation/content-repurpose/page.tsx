@@ -1,11 +1,9 @@
 'use client';
 
-import { Box } from '@mui/material';
 import { usePathname } from 'next/navigation';
 import LayoutWrapper from '../../../layout-wrapper';
 import { ContentHeader } from '@/components/ContentHeader';
 import { DashboardPageBox } from '@/components/layout/DashboardPageBox';
-import { dashboardContentBelowHeaderSx } from '@/constants/layout';
 import { sampleMenuData } from '@/components/Sidebar/sampleData';
 import { getActiveIdsFromPath } from '@/utils/routing';
 import { ContentRepurposeView } from '@/components/contentCreation';
@@ -31,9 +29,9 @@ export default function ContentRepurposePage() {
             { id: 'content-creation', label: 'Content Creation', path: '/content-creation' },
           ]}
         />
-        <Box sx={dashboardContentBelowHeaderSx}>
+        <div className="mt-3">
           <ContentRepurposeView />
-        </Box>
+        </div>
       </DashboardPageBox>
     </LayoutWrapper>
   );

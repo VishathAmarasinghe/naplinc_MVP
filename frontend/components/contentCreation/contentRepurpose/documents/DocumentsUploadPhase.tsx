@@ -1,25 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import {
-  Box,
-  Button,
-  FormControlLabel,
-  IconButton,
-  List,
-  ListItem,
-  ListItemText,
-  Paper,
-  Stack,
-  Switch,
-  Typography,
-  alpha,
-  useTheme,
-} from '@mui/material';
-import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { nanoid } from 'nanoid';
 import { emitToast } from '@/utils/toastEvents';
 import type { DocumentUploadItem } from './documentsTypes';
@@ -30,6 +11,20 @@ import {
   DOCUMENTS_MAX_FILES,
 } from './documentsConstants';
 import { formatFileSize } from './documentsFormat';
+import { CloudUploadIcon, FileTextIcon, SparklesIcon, Trash2Icon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Field, FieldLabel } from '@/components/ui/field';
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from '@/components/ui/item';
+import { Switch } from '@/components/ui/switch';
+import { cn } from '@/lib/utils';
 
 export type DocumentsUploadPhaseProps = {
   files: DocumentUploadItem[];
@@ -56,7 +51,6 @@ export function DocumentsUploadPhase({
   onAnalyze,
   latestSessionSlot,
 }: DocumentsUploadPhaseProps) {
-  const theme = useTheme();
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = React.useState(false);
 
@@ -95,11 +89,18 @@ export function DocumentsUploadPhase({
   const canAnalyze = files.length > 0 && !analyzing;
 
   return (
-    <Stack spacing={3} sx={{ maxWidth: 720 }}>
+    <div className="flex flex-col gap-6 max-w-180">
       {latestSessionSlot}
 
-      <Paper
-        variant="outlined"
+      <div
+        className={cn(
+          'bg-card text-card-foreground p-6 sm:p-8 rounded-xl border-dashed border-2 text-center',
+          files.length >= DOCUMENTS_MAX_FILES ? 'cursor-default' : 'cursor-pointer',
+          dragOver ? 'bg-primary/6' : 'bg-muted/4',
+          dragOver ? 'border-primary' : 'border-border',
+          files.length >= DOCUMENTS_MAX_FILES ? 'opacity-65' : 'opacity-100',
+          files.length >= DOCUMENTS_MAX_FILES ? 'pointer-events-none' : 'pointer-events-auto',
+        )}
         onDragOver={(e) => {
           e.preventDefault();
           setDragOver(true);
@@ -111,21 +112,6 @@ export function DocumentsUploadPhase({
           if (e.dataTransfer.files?.length) addFiles(e.dataTransfer.files);
         }}
         onClick={() => inputRef.current?.click()}
-        sx={{
-          p: { xs: 3, sm: 4 },
-          borderRadius: 1.5,
-          borderStyle: 'dashed',
-          borderWidth: 2,
-          cursor: files.length >= DOCUMENTS_MAX_FILES ? 'default' : 'pointer',
-          textAlign: 'center',
-          bgcolor: dragOver
-            ? alpha(theme.palette.primary.main, 0.06)
-            : alpha(theme.palette.action.hover, 0.04),
-          borderColor: dragOver ? theme.palette.primary.main : theme.palette.divider,
-          transition: 'border-color 0.2s ease, background-color 0.2s ease',
-          opacity: files.length >= DOCUMENTS_MAX_FILES ? 0.65 : 1,
-          pointerEvents: files.length >= DOCUMENTS_MAX_FILES ? 'none' : 'auto',
-        }}
       >
         <input
           ref={inputRef}
@@ -138,79 +124,67 @@ export function DocumentsUploadPhase({
             e.target.value = '';
           }}
         />
-        <CloudUploadOutlinedIcon sx={{ fontSize: 40, color: 'primary.main', mb: 1.5 }} />
-        <Typography variant="subtitle1" fontWeight={600} sx={{ mb: 0.5 }}>
-          Drag and drop your documents
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
+        <CloudUploadIcon className="mx-auto mb-3 size-10 text-primary" />
+        <h6 className="text-base font-medium mb-1">Drag and drop your documents</h6>
+        <p className="text-sm text-muted-foreground">
           or click to browse · {DOCUMENTS_ACCEPT_LABEL} · max {DOCUMENTS_MAX_FILES} files
-        </Typography>
-      </Paper>
+        </p>
+      </div>
 
       {files.length > 0 ? (
-        <Paper variant="outlined" sx={{ borderRadius: 1.5, overflow: 'hidden' }}>
-          <Box sx={{ px: 2, py: 1.25, borderBottom: `1px solid ${theme.palette.divider}` }}>
-            <Typography variant="caption" fontWeight={700} sx={{ letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+        <div className="border bg-card text-card-foreground rounded-xl overflow-hidden">
+          <div className="px-4 py-2.5 border-b">
+            <span className="text-xs font-semibold uppercase">
               Selected files ({files.length}/{DOCUMENTS_MAX_FILES})
-            </Typography>
-          </Box>
-          <List dense disablePadding>
+            </span>
+          </div>
+          <ItemGroup className="gap-0 p-1">
             {files.map((item) => (
-              <ListItem
-                key={item.id}
-                secondaryAction={
-                  <IconButton
-                    edge="end"
-                    size="small"
+              <Item key={item.id} size="sm">
+                <ItemMedia variant="icon">
+                  <FileTextIcon className="text-primary" />
+                </ItemMedia>
+                <ItemContent className="min-w-0">
+                  <ItemTitle>{item.name}</ItemTitle>
+                  <ItemDescription className="break-all">
+                    {formatFileSize(item.size)}
+                  </ItemDescription>
+                </ItemContent>
+                <ItemActions>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
                     aria-label={`Remove ${item.name}`}
                     onClick={() => removeFile(item.id)}
                     disabled={analyzing}
                   >
-                    <DeleteOutlineIcon fontSize="small" />
-                  </IconButton>
-                }
-                sx={{ px: 2 }}
-              >
-                <DescriptionOutlinedIcon sx={{ mr: 1.5, color: 'primary.main', fontSize: 20 }} />
-                <ListItemText
-                  primary={item.name}
-                  secondary={formatFileSize(item.size)}
-                  primaryTypographyProps={{ variant: 'body2', fontWeight: 500 }}
-                  secondaryTypographyProps={{ variant: 'caption' }}
-                />
-              </ListItem>
+                    <Trash2Icon />
+                  </Button>
+                </ItemActions>
+              </Item>
             ))}
-          </List>
-        </Paper>
+          </ItemGroup>
+        </div>
       ) : null}
 
-      <FormControlLabel
-        control={
-          <Switch
-            checked={saveToWorkspace}
-            onChange={(e) => onSaveToWorkspaceChange(e.target.checked)}
-            disabled={analyzing}
-          />
-        }
-        label={
-          <Typography variant="body2" color="text.secondary">
-            Save documents to workspace for future sessions
-          </Typography>
-        }
-      />
+      <Field orientation="horizontal" data-disabled={analyzing}>
+        <Switch
+          id="save-to-workspace"
+          checked={saveToWorkspace}
+          onCheckedChange={onSaveToWorkspaceChange}
+          disabled={analyzing}
+        />
+        <FieldLabel htmlFor="save-to-workspace" className="font-normal text-muted-foreground">
+          Save documents to workspace for future sessions
+        </FieldLabel>
+      </Field>
 
-      <Box>
-        <Button
-          variant="contained"
-          size="large"
-          startIcon={<AutoAwesomeOutlinedIcon />}
-          disabled={!canAnalyze}
-          onClick={onAnalyze}
-          sx={{ minWidth: 200 }}
-        >
+      <div>
+        <Button size="lg" className="min-w-50" disabled={!canAnalyze} onClick={onAnalyze}>
+          <SparklesIcon data-icon="inline-start" />
           {analyzing ? 'Analyzing…' : 'Analyze Documents'}
         </Button>
-      </Box>
-    </Stack>
+      </div>
+    </div>
   );
 }

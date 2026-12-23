@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { Box } from '@mui/material';
 import {
   deleteContentRepurposeSession,
   getContentRepurposeSessionOverview,
@@ -16,8 +15,12 @@ import {
   pickLatestRepurposeSession,
   removeSessionFromOverview,
 } from './repurposeSessionOverview';
-import { RepurposeHistoryTrigger, RepurposeSessionHistoryDrawer } from './RepurposeSessionHistoryDrawer';
+import {
+  RepurposeHistoryTrigger,
+  RepurposeSessionHistoryDrawer,
+} from './RepurposeSessionHistoryDrawer';
 import { RepurposeSessionRow } from './repurposeSessionRow';
+import { cn } from '@/lib/utils';
 
 export type RepurposeLatestSessionCardProps = {
   workspaceId: string | undefined;
@@ -70,11 +73,11 @@ export function RepurposeLatestSessionCard({
                 prev.analyzing,
                 prev.recentlyCompleted,
                 evt,
-                sourceType
-              )
+                sourceType,
+              ),
             );
           },
-          { signal: abort.signal }
+          { signal: abort.signal },
         );
       } catch {
         /* closed on unmount */
@@ -96,7 +99,9 @@ export function RepurposeLatestSessionCard({
       setDeletingSessionId(sessionId);
       try {
         await deleteContentRepurposeSession(workspaceId, sessionId);
-        setOverview((prev) => removeSessionFromOverview(prev.analyzing, prev.recentlyCompleted, sessionId));
+        setOverview((prev) =>
+          removeSessionFromOverview(prev.analyzing, prev.recentlyCompleted, sessionId),
+        );
         onSessionDeleted?.(sessionId);
         emitToast('Analysis deleted.', 'success');
       } catch (e: unknown) {
@@ -106,14 +111,14 @@ export function RepurposeLatestSessionCard({
         setDeletingSessionId(null);
       }
     },
-    [onSessionDeleted, workspaceId]
+    [onSessionDeleted, workspaceId],
   );
 
   const latest = pickLatestRepurposeSession(overview.analyzing, overview.recentlyCompleted);
   const history = buildRepurposeHistory(
     overview.analyzing,
     overview.recentlyCompleted,
-    latest?.id ?? null
+    latest?.id ?? null,
   ).filter((s) => s.id !== currentSessionId);
 
   const showLatest = latest && latest.id !== currentSessionId;
@@ -124,33 +129,27 @@ export function RepurposeLatestSessionCard({
 
   return (
     <>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'stretch',
-          gap: 1,
-          mb: 0.5,
-          justifyContent: showLatest ? 'flex-start' : 'flex-end',
-        }}
+      <div
+        className={cn(
+          'flex items-stretch gap-2 mb-1',
+          showLatest ? 'justify-start' : 'justify-end',
+        )}
       >
         {showLatest && (
-          <Box sx={{ flex: 1, minWidth: 0 }}>
+          <div className="flex-1 min-w-0">
             <RepurposeSessionRow
               session={latest}
               sourceType={sourceType}
               bordered
               onOpen={() => onOpenSession(latest.id, latest.status)}
             />
-          </Box>
+          </div>
         )}
 
         {history.length > 0 && (
-          <RepurposeHistoryTrigger
-            count={history.length}
-            onClick={() => setHistoryOpen(true)}
-          />
+          <RepurposeHistoryTrigger count={history.length} onClick={() => setHistoryOpen(true)} />
         )}
-      </Box>
+      </div>
 
       <RepurposeSessionHistoryDrawer
         open={historyOpen}

@@ -1,24 +1,13 @@
 'use client';
 
 import * as React from 'react';
-import {
-  Box,
-  Button,
-  Divider,
-  IconButton,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-  alpha,
-  useTheme,
-} from '@mui/material';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { Loader } from '@/components/ai/loader';
 import { Shimmer } from '@/components/ai/shimmer';
 import type { GhostwriterUnderstandingSummary } from '../types';
+import { ArrowRightIcon, PencilIcon, SparklesIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import { Textarea } from '@/components/ui/textarea';
 
 export type GhostwriterSummaryStepProps = {
   summary: GhostwriterUnderstandingSummary | null;
@@ -29,9 +18,7 @@ export type GhostwriterSummaryStepProps = {
   onBack: () => void;
 };
 
-type EditTarget =
-  | { kind: 'overview' }
-  | { kind: 'section'; index: number };
+type EditTarget = { kind: 'overview' } | { kind: 'section'; index: number };
 
 export function GhostwriterSummaryStep({
   summary,
@@ -41,7 +28,6 @@ export function GhostwriterSummaryStep({
   onContinue,
   onBack,
 }: GhostwriterSummaryStepProps) {
-  const theme = useTheme();
   const [editTarget, setEditTarget] = React.useState<EditTarget | null>(null);
 
   const patchSummary = (patch: Partial<GhostwriterUnderstandingSummary>) => {
@@ -62,166 +48,114 @@ export function GhostwriterSummaryStep({
   };
 
   return (
-    <Box>
-      <Stack direction="row" spacing={1.5} alignItems="flex-start" sx={{ mb: 3 }}>
-        <Box
-          sx={{
-            width: 40,
-            height: 40,
-            borderRadius: 1.5,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            bgcolor: alpha(theme.palette.primary.main, 0.1),
-            color: 'primary.main',
-            flexShrink: 0,
-          }}
-        >
-          {loading ? <Loader size={24} /> : <AutoAwesomeOutlinedIcon />}
-        </Box>
-        <Box>
-          <Typography variant="h5" component="h2" sx={{ fontWeight: 600, letterSpacing: '-0.02em' }}>
-            Here&apos;s what I understood
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, lineHeight: 1.6 }}>
+    <div>
+      <div className="flex gap-3 items-start mb-6">
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-primary/10 text-primary shrink-0">
+          {loading ? <Loader size={24} /> : <SparklesIcon className="size-5" />}
+        </div>
+        <div>
+          <h2 className="text-xl tracking-tight font-medium">Here&apos;s what I understood</h2>
+          <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
             Review the full brief below. Edit any section before we generate your LinkedIn draft.
-          </Typography>
-        </Box>
-      </Stack>
+          </p>
+        </div>
+      </div>
 
       {loading ? (
-        <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 2, mb: 3 }}>
+        <div className="border bg-card text-card-foreground p-5 rounded-xl mb-6">
           <Shimmer className="text-sm">Building your post brief from your answers…</Shimmer>
-        </Paper>
+        </div>
       ) : (
-        <Stack spacing={2} sx={{ mb: 3 }}>
+        <div className="flex flex-col gap-4 mb-6">
           {summary?.overallSummary ? (
-            <Paper
-              variant="outlined"
-              sx={{
-                p: { xs: 2, sm: 2.5 },
-                borderRadius: 2,
-                borderColor: alpha(theme.palette.primary.main, 0.2),
-                background: `linear-gradient(180deg, ${alpha(theme.palette.primary.main, 0.06)} 0%, ${theme.palette.background.paper} 100%)`,
-              }}
-            >
-              <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={1}>
-                <Typography
-                  variant="overline"
-                  sx={{ color: 'primary.main', fontWeight: 700, letterSpacing: '0.08em' }}
-                >
+            <div className="border text-card-foreground p-4 sm:p-5 rounded-xl border-primary/20 bg-primary/5">
+              <div className="flex gap-2 items-start justify-between">
+                <span className="text-xs tracking-wide uppercase text-primary font-semibold">
                   Overview
-                </Typography>
-                <IconButton
-                  size="small"
+                </span>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
                   aria-label="Edit overview"
                   onClick={() => setEditTarget({ kind: 'overview' })}
                 >
-                  <EditOutlinedIcon fontSize="small" />
-                </IconButton>
-              </Stack>
+                  <PencilIcon />
+                </Button>
+              </div>
               {editTarget?.kind === 'overview' ? (
-                <TextField
-                  size="small"
-                  fullWidth
-                  multiline
-                  minRows={3}
+                <Textarea
+                  rows={3}
+                  className="mt-2"
                   value={summary.overallSummary}
                   onChange={(e) => patchOverview(e.target.value)}
                   onBlur={() => setEditTarget(null)}
                   autoFocus
-                  sx={{ mt: 1 }}
                 />
               ) : (
-                <Typography variant="body1" sx={{ mt: 1, lineHeight: 1.75, whiteSpace: 'pre-wrap' }}>
+                <p className="text-sm mt-2 leading-relaxed whitespace-pre-wrap">
                   {summary.overallSummary}
-                </Typography>
+                </p>
               )}
-            </Paper>
+            </div>
           ) : null}
 
           {(summary?.sections ?? []).map((section, index) => (
-            <Paper
+            <div
+              className="border bg-card text-card-foreground p-4 sm:p-5 rounded-xl"
               key={`${section.title}-${index}`}
-              variant="outlined"
-              sx={{
-                p: { xs: 2, sm: 2.5 },
-                borderRadius: 2,
-                borderColor: 'divider',
-              }}
             >
-              <Stack direction="row" alignItems="flex-start" justifyContent="space-between" spacing={1}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 600, letterSpacing: '-0.01em' }}>
-                  {section.title}
-                </Typography>
-                <IconButton
-                  size="small"
+              <div className="flex gap-2 items-start justify-between">
+                <h6 className="text-sm font-medium">{section.title}</h6>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
                   aria-label={`Edit ${section.title}`}
                   onClick={() => setEditTarget({ kind: 'section', index })}
                 >
-                  <EditOutlinedIcon fontSize="small" />
-                </IconButton>
-              </Stack>
+                  <PencilIcon />
+                </Button>
+              </div>
               {editTarget?.kind === 'section' && editTarget.index === index ? (
-                <TextField
-                  size="small"
-                  fullWidth
-                  multiline
-                  minRows={4}
+                <Textarea
+                  rows={4}
+                  className="mt-3"
                   value={section.detail}
                   onChange={(e) => patchSection(index, e.target.value)}
                   onBlur={() => setEditTarget(null)}
                   autoFocus
-                  sx={{ mt: 1.5 }}
                 />
               ) : (
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  sx={{ mt: 1.25, lineHeight: 1.75, whiteSpace: 'pre-wrap' }}
-                >
+                <p className="text-sm text-muted-foreground mt-2.5 leading-relaxed whitespace-pre-wrap">
                   {section.detail}
-                </Typography>
+                </p>
               )}
-            </Paper>
+            </div>
           ))}
-        </Stack>
+        </div>
       )}
 
       {!loading && summary?.sections.length ? (
         <>
-          <Divider sx={{ mb: 2 }} />
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
+          <Separator className="mb-4" />
+          <span className="text-xs text-muted-foreground block mb-4">
             {summary.sections.length} sections captured from your interview
-          </Typography>
+          </span>
         </>
       ) : null}
 
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} flexWrap="wrap">
-        <Button variant="outlined" onClick={onBack} disabled={loading} sx={{ textTransform: 'none' }}>
+      <div className="flex flex-col sm:flex-row gap-3 flex-wrap">
+        <Button variant="outline" onClick={onBack} disabled={loading}>
           Back to questions
         </Button>
         {onRegenerate ? (
-          <Button
-            variant="outlined"
-            onClick={onRegenerate}
-            disabled={loading}
-            sx={{ textTransform: 'none' }}
-          >
+          <Button variant="outline" onClick={onRegenerate} disabled={loading}>
             Regenerate brief
           </Button>
         ) : null}
-        <Button
-          variant="contained"
-          size="large"
-          endIcon={<ArrowForwardRoundedIcon />}
-          onClick={onContinue}
-          disabled={loading || !summary?.sections.length}
-          sx={{ textTransform: 'none', fontWeight: 600 }}
-        >
-          Generate post
+        <Button size="lg" onClick={onContinue} disabled={loading || !summary?.sections.length}>
+          Generate post <ArrowRightIcon data-icon="inline-end" />
         </Button>
-      </Stack>
-    </Box>
+      </div>
+    </div>
   );
 }

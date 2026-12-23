@@ -1,28 +1,5 @@
 'use client';
 
-import {
-  AppsOutlined,
-  BusinessOutlined,
-  CommentBankOutlined,
-  EditNoteOutlined,
-  HomeOutlined,
-  LinkOutlined,
-  LockOutlined,
-  NotificationsNoneOutlined,
-  PaletteOutlined,
-  PaymentsOutlined,
-  PeopleOutline,
-  PersonOutline,
-  PsychologyOutlined,
-  RecordVoiceOverOutlined,
-  SettingsOutlined,
-  TranslateOutlined,
-  ViewColumnOutlined,
-  VisibilityOutlined,
-  WorkOutline,
-} from '@mui/icons-material';
-import { Box, List, ListItemButton, ListItemIcon, ListItemText, Typography } from '@mui/material';
-import { useTheme } from '@mui/material/styles';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -30,144 +7,111 @@ import {
   SETTINGS_NAV_SECTIONS,
   type SettingsNavItemConfig,
 } from './settingsNavConfig';
+import {
+  BellIcon,
+  BrainIcon,
+  BriefcaseIcon,
+  Building2Icon,
+  Columns3Icon,
+  CreditCardIcon,
+  EyeIcon,
+  HouseIcon,
+  LanguagesIcon,
+  LayoutGridIcon,
+  LinkIcon,
+  LockIcon,
+  MessagesSquareIcon,
+  NotebookPenIcon,
+  PaletteIcon,
+  SettingsIcon,
+  SpeechIcon,
+  UserIcon,
+  UsersIcon,
+} from 'lucide-react';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 function navIconForItem(id: string) {
   switch (id) {
     case 'my-profile':
-      return <PersonOutline fontSize="small" />;
+      return <UserIcon className="size-4" />;
     case 'general':
-      return <HomeOutlined fontSize="small" />;
+      return <HouseIcon className="size-4" />;
     case 'preferences':
-      return <VisibilityOutlined fontSize="small" />;
+      return <EyeIcon className="size-4" />;
     case 'applications':
-      return <AppsOutlined fontSize="small" />;
+      return <LayoutGridIcon className="size-4" />;
     case 'security':
-      return <LockOutlined fontSize="small" />;
+      return <LockIcon className="size-4" />;
     case 'notifications':
-      return <NotificationsNoneOutlined fontSize="small" />;
+      return <BellIcon className="size-4" />;
     case 'workspace-profile':
-      return <BusinessOutlined fontSize="small" />;
+      return <Building2Icon className="size-4" />;
     case 'members':
-      return <PeopleOutline fontSize="small" />;
+      return <UsersIcon className="size-4" />;
     case 'connected-accounts':
-      return <LinkOutlined fontSize="small" />;
+      return <LinkIcon className="size-4" />;
     case 'language':
-      return <TranslateOutlined fontSize="small" />;
+      return <LanguagesIcon className="size-4" />;
     case 'content-dna':
-      return <PsychologyOutlined fontSize="small" />;
+      return <BrainIcon className="size-4" />;
     case 'content-writing-style':
-      return <EditNoteOutlined fontSize="small" />;
+      return <NotebookPenIcon className="size-4" />;
     case 'linkedin-writing-styles':
-      return <WorkOutline fontSize="small" />;
+      return <BriefcaseIcon className="size-4" />;
     case 'brand-kits':
-      return <PaletteOutlined fontSize="small" />;
+      return <PaletteIcon className="size-4" />;
     case 'auto-plug-comments':
-      return <CommentBankOutlined fontSize="small" />;
+      return <MessagesSquareIcon className="size-4" />;
     case 'billing-subscription':
-      return <PaymentsOutlined fontSize="small" />;
+      return <CreditCardIcon className="size-4" />;
     case 'board-columns':
-      return <ViewColumnOutlined fontSize="small" />;
+      return <Columns3Icon className="size-4" />;
     case 'ai-voice-profiles':
-      return <RecordVoiceOverOutlined fontSize="small" />;
+      return <SpeechIcon className="size-4" />;
     default:
-      return <SettingsOutlined fontSize="small" />;
+      return <SettingsIcon className="size-4" />;
   }
 }
 
 export function SettingsSubNav() {
-  const theme = useTheme();
-  const pathname = usePathname();
-  const normalizedPath = pathname.replace(/\/$/, '');
+  const normalizedPath = usePathname().replace(/\/$/, '');
 
   const renderItem = (item: SettingsNavItemConfig) => {
     const href = getSettingsHref(item.segmentPath);
     const selected = normalizedPath === href.replace(/\/$/, '');
 
-    const activeColor =
-      theme.palette.mode === 'dark' ? theme.palette.text.primary : '#000000';
-    const idleColor = theme.palette.text.secondary;
-
     return (
-      <ListItemButton
-        key={item.id}
-        component={Link}
-        href={href}
-        selected={selected}
-        sx={{
-          borderRadius: 1,
-          mx: 1,
-          my: 0.25,
-          py: 1,
-          px: 1.5,
-          '&.Mui-selected': {
-            backgroundColor: theme.palette.action.selected,
-          },
-          '&.Mui-selected:hover': {
-            backgroundColor: theme.palette.action.hover,
-          },
-          '&:hover': {
-            backgroundColor: theme.palette.action.hover,
-          },
-        }}
-      >
-        <ListItemIcon
-          sx={{
-            minWidth: 36,
-            color: selected ? activeColor : idleColor,
-            '& svg': { fontSize: 20 },
-          }}
+      <li key={item.id}>
+        <Link
+          href={href}
+          aria-current={selected ? 'page' : undefined}
+          className={cn(
+            buttonVariants({ variant: selected ? 'secondary' : 'ghost' }),
+            'justify-start md:w-full',
+            !selected && 'font-normal text-muted-foreground',
+          )}
         >
           {navIconForItem(item.id)}
-        </ListItemIcon>
-        <ListItemText
-          primary={item.label}
-          slotProps={{
-            primary: {
-              sx: {
-                fontSize: '0.875rem',
-                fontWeight: selected ? 600 : 400,
-                color: selected ? activeColor : idleColor,
-              },
-            },
-          }}
-        />
-      </ListItemButton>
+          {item.label}
+        </Link>
+      </li>
     );
   };
 
   return (
-    <Box
-      component="nav"
+    <nav
+      className="flex shrink-0 gap-1 overflow-x-auto border-b bg-card p-2 md:w-60 md:flex-col md:gap-4 md:overflow-x-hidden md:overflow-y-auto md:border-r md:border-b-0 md:p-3"
       aria-label="Settings sections"
-      sx={{
-        width: 280,
-        flexShrink: 0,
-        alignSelf: 'stretch',
-        minHeight: 0,
-        overflowY: 'auto',
-        // borderRight: `1px solid ${theme.palette.divider}`,
-        backgroundColor: theme.palette.background.paper,
-        py: 1,
-      }}
     >
       {SETTINGS_NAV_SECTIONS.map((section) => (
-        <Box key={section.id} sx={{ mb: 1.5 }}>
-          <Typography
-            sx={{
-              px: 2,
-              pt: 1.5,
-              pb: 1,
-              fontSize: '0.75rem',
-              fontWeight: 600,
-              letterSpacing: '0.06em',
-              color: 'text.secondary',
-            }}
-          >
+        <div key={section.id}>
+          <p className="hidden px-2.5 pb-1 text-xs font-medium text-muted-foreground md:block">
             {section.title}
-          </Typography>
-          <List disablePadding>{section.items.map((item) => renderItem(item))}</List>
-        </Box>
+          </p>
+          <ul className="flex gap-1 md:flex-col md:gap-0.5">{section.items.map(renderItem)}</ul>
+        </div>
       ))}
-    </Box>
+    </nav>
   );
 }

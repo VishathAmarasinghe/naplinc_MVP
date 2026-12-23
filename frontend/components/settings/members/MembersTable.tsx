@@ -1,33 +1,24 @@
 'use client';
 
+import type { AssignableMemberRole, Member, MemberState } from './members.types';
+import { MemberActionsMenu } from './MemberActionsMenu';
+import { Badge } from '@/components/ui/badge';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import {
-  Chip,
-  Paper,
   Table,
   TableBody,
   TableCell,
-  TableContainer,
   TableHead,
+  TableHeader,
   TableRow,
-  Typography,
-} from '@mui/material';
-import { useTheme } from '@mui/material/styles';
-import type { AssignableMemberRole, Member, MemberState } from './members.types';
-import { MemberActionsMenu } from './MemberActionsMenu';
+} from '@/components/ui/table';
 
-function stateChipColor(state: MemberState): 'success' | 'info' | 'warning' | 'default' {
-  switch (state) {
-    case 'active':
-      return 'success';
-    case 'invited':
-      return 'info';
-    case 'declined':
-      return 'warning';
-    case 'inactive':
-    default:
-      return 'default';
-  }
-}
+const STATE_BADGE_CLASS: Record<MemberState, string> = {
+  active: 'bg-success/10 text-success',
+  invited: 'bg-info/10 text-info',
+  declined: 'bg-warning/10 text-warning',
+  inactive: '',
+};
 
 function formatStateLabel(state: MemberState): string {
   switch (state) {
@@ -51,72 +42,54 @@ export interface MembersTableProps {
 }
 
 export function MembersTable({ members, onDeactivateRequest, onRoleChange }: MembersTableProps) {
-  const theme = useTheme();
-
   if (members.length === 0) {
     return (
-      <Paper variant="outlined" sx={{ p: 3, borderRadius: 2, bgcolor: 'action.hover' }}>
-        <Typography variant="body2" color="text.secondary">
-          No members yet. Send an invite to add people to this workspace.
-        </Typography>
-      </Paper>
+      <Empty className="border">
+        <EmptyHeader>
+          <EmptyTitle>No members yet</EmptyTitle>
+          <EmptyDescription>Send an invite to add people to this workspace.</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
 
   return (
-    <TableContainer
-      component={Paper}
-      variant="elevation"
-      sx={{ borderRadius: 1, borderColor: 'divider', boxShadow: 'none' }}
-    >
-      <Table size="small" sx={{ minWidth: 720 }}>
-        <TableHead sx={{ bgcolor: theme.palette.mode === 'light' ? 'grey.100' : 'action.hover' }}>
-          <TableRow>
-            <TableCell sx={{ fontWeight: 700 }}>Name</TableCell>
-            <TableCell sx={{ fontWeight: 700 }}>Email</TableCell>
-            <TableCell sx={{ fontWeight: 700 }}>Joined</TableCell>
-            <TableCell sx={{ fontWeight: 700 }}>Role</TableCell>
-            <TableCell sx={{ fontWeight: 700 }}>State</TableCell>
-            <TableCell align="right" sx={{ fontWeight: 700, width: 120 }}>
-              Actions
+    <Table className="min-w-180">
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+          <TableHead>Email</TableHead>
+          <TableHead>Joined</TableHead>
+          <TableHead>Role</TableHead>
+          <TableHead>State</TableHead>
+          <TableHead className="w-28 text-right">Actions</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {members.map((member) => (
+          <TableRow key={member.id}>
+            <TableCell className="font-medium">{member.name}</TableCell>
+            <TableCell className="text-muted-foreground">{member.email}</TableCell>
+            <TableCell>{member.joinedAtLabel}</TableCell>
+            <TableCell>{member.role}</TableCell>
+            <TableCell>
+              <Badge
+                variant={member.state === 'inactive' ? 'outline' : 'secondary'}
+                className={STATE_BADGE_CLASS[member.state]}
+              >
+                {formatStateLabel(member.state)}
+              </Badge>
+            </TableCell>
+            <TableCell className="text-right">
+              <MemberActionsMenu
+                member={member}
+                onDeactivate={() => onDeactivateRequest(member)}
+                onRoleChange={(role) => onRoleChange(member.id, role)}
+              />
             </TableCell>
           </TableRow>
-        </TableHead>
-        <TableBody>
-          {members.map((member) => (
-            <TableRow key={member.id} hover sx={{ '&:last-child td': { borderBottom: 0 } }}>
-              <TableCell>
-                <Typography variant="body2" fontWeight={600}>
-                  {member.name}
-                </Typography>
-              </TableCell>
-              <TableCell>
-                <Typography variant="body2" color="text.secondary">
-                  {member.email}
-                </Typography>
-              </TableCell>
-              <TableCell>
-                <Typography variant="body2" color={member.joinedAtLabel === '—' ? 'text.disabled' : 'text.primary'}>
-                  {member.joinedAtLabel}
-                </Typography>
-              </TableCell>
-              <TableCell>
-                <Typography variant="body2">{member.role}</Typography>
-              </TableCell>
-              <TableCell>
-                <Chip label={formatStateLabel(member.state)} color={stateChipColor(member.state)} size="small" variant={member.state === 'inactive' ? 'outlined' : 'filled'} />
-              </TableCell>
-              <TableCell align="right">
-                <MemberActionsMenu
-                  member={member}
-                  onDeactivate={() => onDeactivateRequest(member)}
-                  onRoleChange={(role) => onRoleChange(member.id, role)}
-                />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </TableContainer>
+        ))}
+      </TableBody>
+    </Table>
   );
 }

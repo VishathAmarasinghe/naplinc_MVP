@@ -1,9 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { Box, Typography, alpha, useTheme } from '@mui/material';
-import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import type { GhostwriterSelectOption } from './types';
+import { CheckIcon } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export type AnswerCardItem = {
   id: string;
@@ -13,7 +13,7 @@ export type AnswerCardItem = {
 
 function toCardItems(
   options?: GhostwriterSelectOption[],
-  suggestions?: string[]
+  suggestions?: string[],
 ): AnswerCardItem[] {
   if (options?.length) {
     return options.map((o) => ({
@@ -52,7 +52,6 @@ export function GhostwriterAnswerCards({
   onToggle,
   disabled = false,
 }: GhostwriterAnswerCardsProps) {
-  const theme = useTheme();
   const items = toCardItems(options, suggestions);
 
   if (items.length === 0) return null;
@@ -65,97 +64,36 @@ export function GhostwriterAnswerCards({
   };
 
   return (
-    <Box
-      sx={{
-        display: 'grid',
-        gridTemplateColumns: {
-          xs: '1fr',
-          sm: items.length <= 2 ? 'repeat(2, 1fr)' : 'repeat(2, 1fr)',
-        },
-        gap: 1.5,
-        width: '100%',
-      }}
-    >
+    <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
       {items.map((item) => {
         const selected = isSelected(item);
         return (
-          <Box
+          <button
+            className={cn(
+              'relative rounded-xl border bg-card p-4 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+              selected && 'border-primary bg-primary/5',
+              disabled ? 'cursor-not-allowed opacity-60' : 'hover:border-primary/50',
+            )}
+            aria-pressed={selected}
             key={item.id}
-            component="button"
             type="button"
             disabled={disabled}
             onClick={() => onToggle(item)}
-            sx={{
-              position: 'relative',
-              textAlign: 'left',
-              cursor: disabled ? 'not-allowed' : 'pointer',
-              border: '1px solid',
-              borderColor: selected
-                ? 'primary.main'
-                : alpha(theme.palette.divider, 0.9),
-              borderRadius: 2,
-              p: 2,
-              bgcolor: selected
-                ? alpha(theme.palette.primary.main, 0.06)
-                : 'background.paper',
-              transition:
-                'border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease',
-              opacity: disabled ? 0.6 : 1,
-              '&:hover': disabled
-                ? {}
-                : {
-                    borderColor: selected ? 'primary.main' : alpha(theme.palette.primary.main, 0.35),
-                    boxShadow: `0 4px 14px ${alpha(theme.palette.primary.main, 0.08)}`,
-                    transform: 'translateY(-1px)',
-                  },
-              '&:focus-visible': {
-                outline: `2px solid ${theme.palette.primary.main}`,
-                outlineOffset: 2,
-              },
-            }}
           >
             {selected ? (
-              <Box
-                sx={{
-                  position: 'absolute',
-                  top: 10,
-                  right: 10,
-                  width: 22,
-                  height: 22,
-                  borderRadius: '50%',
-                  bgcolor: 'primary.main',
-                  color: 'primary.contrastText',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <CheckRoundedIcon sx={{ fontSize: 14 }} />
-              </Box>
+              <div className="absolute top-2.5 right-2.5 w-5.5 h-5.5 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
+                <CheckIcon className="size-3.5" />
+              </div>
             ) : null}
-            <Typography
-              variant="subtitle2"
-              sx={{
-                fontWeight: 600,
-                pr: selected ? 3 : 0,
-                lineHeight: 1.4,
-                color: 'text.primary',
-              }}
-            >
+            <h6 className={cn('text-sm font-medium text-foreground', selected ? 'pr-6' : 'pr-0')}>
               {item.label}
-            </Typography>
+            </h6>
             {item.description ? (
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{ mt: 0.75, lineHeight: 1.5, fontSize: '0.8125rem' }}
-              >
-                {item.description}
-              </Typography>
+              <p className="text-muted-foreground mt-1.5 text-sm">{item.description}</p>
             ) : null}
-          </Box>
+          </button>
         );
       })}
-    </Box>
+    </div>
   );
 }

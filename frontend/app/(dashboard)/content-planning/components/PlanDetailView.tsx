@@ -1,40 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded';
-import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import CreateRoundedIcon from '@mui/icons-material/CreateRounded';
-import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
-import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined';
-import MovieOutlinedIcon from '@mui/icons-material/MovieOutlined';
-import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined';
-import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
-import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
-import AudioFileOutlinedIcon from '@mui/icons-material/AudioFileOutlined';
-import ViewSidebarOutlinedIcon from '@mui/icons-material/ViewSidebarOutlined';
-import {
-  Alert,
-  alpha,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  CircularProgress,
-  Divider,
-  FormControl,
-  IconButton,
-  MenuItem,
-  Paper,
-  Select,
-  Stack,
-  Tab,
-  Tabs,
-  TextField,
-  Typography,
-} from '@mui/material';
-import type { Theme } from '@mui/material/styles';
 import { useAppSelector } from '@/store/hooks';
 import {
   getContentPlan,
@@ -46,7 +12,6 @@ import {
   type ManualContentPlanPostInput,
   type WorkspaceUploadAsset,
 } from '@/services/contentPlanningApi';
-import { TOPBAR_HEIGHT } from '@/constants/layout';
 import { NappyPlanEditChatPanel } from './NappyPlanEditChatPanel';
 
 import { readContentPlanFromRoute } from '../contentPlanSession';
@@ -59,6 +24,32 @@ import {
   editablePostsFromAgent2,
 } from './PlanAgent2DetailAccordions';
 import { NewPostDialog } from '@/app/(dashboard)/content-planning/components/PlanNewPostDialog';
+import {
+  ClapperboardIcon,
+  FileAudioIcon,
+  FileIcon,
+  FileTextIcon,
+  ImageIcon,
+  PanelRightIcon,
+  PencilIcon,
+  PinIcon,
+  RefreshCwIcon,
+  SparklesIcon,
+  TriangleAlertIcon,
+  XIcon,
+} from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { OptionSelect } from '@/components/ui/option-select';
+import { Separator } from '@/components/ui/separator';
+import { Spinner } from '@/components/ui/spinner';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
 
 interface PlanDetailViewProps {
   planId: string;
@@ -107,10 +98,14 @@ function filenameFromAssetUrl(url: string): string {
 function pickFileIcon(asset: WorkspaceUploadAsset | undefined): React.ReactNode {
   const mime = String(asset?.mimeType ?? '').toLowerCase();
   const url = String(asset?.url ?? '').toLowerCase();
-  if (mime.includes('pdf') || url.endsWith('.pdf')) return <PictureAsPdfOutlinedIcon color="error" />;
-  if (mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg)$/.test(url)) return <ImageOutlinedIcon color="success" />;
-  if (mime.startsWith('video/') || /\.(mp4|mov|avi|mkv|webm)$/.test(url)) return <MovieOutlinedIcon color="primary" />;
-  if (mime.startsWith('audio/') || /\.(mp3|wav|aac|m4a|ogg)$/.test(url)) return <AudioFileOutlinedIcon color="secondary" />;
+  if (mime.includes('pdf') || url.endsWith('.pdf'))
+    return <FileTextIcon className="size-5 text-destructive" />;
+  if (mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg)$/.test(url))
+    return <ImageIcon className="size-5 text-success" />;
+  if (mime.startsWith('video/') || /\.(mp4|mov|avi|mkv|webm)$/.test(url))
+    return <ClapperboardIcon className="size-5 text-primary" />;
+  if (mime.startsWith('audio/') || /\.(mp3|wav|aac|m4a|ogg)$/.test(url))
+    return <FileAudioIcon className="size-5 text-primary" />;
   if (
     mime.includes('text') ||
     mime.includes('json') ||
@@ -118,9 +113,9 @@ function pickFileIcon(asset: WorkspaceUploadAsset | undefined): React.ReactNode 
     mime.includes('document') ||
     /\.(txt|md|docx?|rtf|json|csv)$/.test(url)
   ) {
-    return <DescriptionOutlinedIcon color="action" />;
+    return <FileTextIcon className="size-5" />;
   }
-  return <InsertDriveFileOutlinedIcon color="action" />;
+  return <FileIcon className="size-5" />;
 }
 
 const STATUS_OPTIONS: Array<{ value: ContentPlanStatusUpdateValue; label: string }> = [
@@ -130,7 +125,9 @@ const STATUS_OPTIONS: Array<{ value: ContentPlanStatusUpdateValue; label: string
   { value: 'archived', label: 'Archived' },
 ];
 
-const NAPPY_PANEL_WIDTH = 360;
+/** Fixed to the right edge of the content panel, under the top bar. */
+const NAPPY_PANEL_CLASS =
+  'fixed top-12 right-0 bottom-0 z-20 w-90 max-w-[90vw] overflow-hidden border-l bg-card md:top-14 md:right-2 md:bottom-2 md:rounded-br-xl';
 
 type NappyAiEditorPanelProps = {
   docked: boolean;
@@ -154,34 +151,39 @@ function NappyAiEditorPanel({
   onPlanApplied,
 }: NappyAiEditorPanelProps) {
   return (
-    <Stack sx={{ height: '100%', overflow: 'hidden' }}>
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        sx={{ px: 1.5, py: 1.25, borderBottom: 1, borderColor: 'divider' }}
-      >
-        <Stack direction="row" spacing={1} alignItems="center">
-          <AutoAwesomeRoundedIcon color="primary" fontSize="small" />
-          <Typography variant="subtitle2" fontWeight={700}>
-            Nappy AI Editor
-          </Typography>
-        </Stack>
-        <Stack direction="row" spacing={0.5}>
-          <IconButton size="small" onClick={onToggleDock} title={docked ? 'Undock to drawer' : 'Dock as right sidebar'}>
-            {docked ? <ViewSidebarOutlinedIcon fontSize="small" /> : <PushPinOutlinedIcon fontSize="small" />}
-          </IconButton>
-          <IconButton size="small" onClick={onClose} title="Close panel">
-            <CloseRoundedIcon fontSize="small" />
-          </IconButton>
-        </Stack>
-      </Stack>
+    <div className="flex flex-col h-full overflow-hidden">
+      <div className="flex items-center justify-between px-3 py-2.5 border-b">
+        <div className="flex gap-2 items-center">
+          <SparklesIcon className="size-4 text-primary" />
+          <h6 className="text-sm font-semibold">Nappy AI Editor</h6>
+        </div>
+        <div className="flex gap-1">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={onToggleDock}
+            title={docked ? 'Undock to drawer' : 'Dock as right sidebar'}
+            aria-label={docked ? 'Undock to drawer' : 'Dock as right sidebar'}
+          >
+            {docked ? <PanelRightIcon /> : <PinIcon />}
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={onClose}
+            title="Close panel"
+            aria-label="Close panel"
+          >
+            <XIcon />
+          </Button>
+        </div>
+      </div>
 
-      <Box sx={{ flex: 1, minHeight: 0, px: 1, pb: 1, pt: 0.5 }}>
+      <div className="flex-1 min-h-0 px-2 pb-2 pt-1">
         {!workspaceId ? (
-          <Typography variant="body2" color="text.secondary" sx={{ p: 1 }}>
+          <p className="text-sm text-muted-foreground p-2">
             Select a workspace to use chat editing.
-          </Typography>
+          </p>
         ) : (
           <NappyPlanEditChatPanel
             workspaceId={workspaceId}
@@ -191,8 +193,8 @@ function NappyAiEditorPanel({
             onPlanApplied={onPlanApplied}
           />
         )}
-      </Box>
-    </Stack>
+      </div>
+    </div>
   );
 }
 
@@ -203,40 +205,16 @@ function uiStatusFromPlanStatus(status: ContentPlan['status']): ContentPlanStatu
   return 'draft';
 }
 
-function statusSelectSx(status: ContentPlanStatusUpdateValue) {
-  return (t: Theme) => {
-    const main =
-      status === 'approved'
-        ? t.palette.success.main
-        : status === 'in_review'
-          ? t.palette.warning.main
-          : status === 'archived'
-            ? t.palette.grey[700]
-            : t.palette.info.main;
-    return {
-      height: 32,
-      borderRadius: 16,
-      color: main,
-      bgcolor: alpha(main, 0.08),
-      fontWeight: 600,
-      fontSize: '0.8125rem',
-      '& .MuiOutlinedInput-notchedOutline': { borderColor: alpha(main, 0.45) },
-      '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: alpha(main, 0.7) },
-      '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: main, borderWidth: 1 },
-      '& .MuiSelect-select': {
-        py: '6px',
-        pl: 1.25,
-        pr: 3.5,
-        display: 'flex',
-        alignItems: 'center',
-      },
-      '& .MuiSelect-icon': { color: alpha(main, 0.9) },
-    };
-  };
-}
+const STATUS_SELECT_CLASS: Record<ContentPlanStatusUpdateValue, string> = {
+  draft: 'border-info/45 bg-info/10 text-info',
+  in_review: 'border-warning/45 bg-warning/10 text-warning',
+  approved: 'border-success/45 bg-success/10 text-success',
+  archived: 'bg-muted text-muted-foreground',
+};
 
 export function PlanDetailView({ planId }: PlanDetailViewProps) {
-  const authUser = useAppSelector((s) => s.auth.user) as { activeWorkspaceId?: string | null } | null | undefined;
+  const authUser = useAppSelector((s) => s.auth.user) as
+    { activeWorkspaceId?: string | null } | null | undefined;
   const workspaceId = authUser?.activeWorkspaceId ?? null;
 
   const [plan, setPlan] = React.useState<ContentPlan | null>(() => {
@@ -262,7 +240,9 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
     knowledgeAssetIds: string[];
     posts: (ManualContentPlanPostInput & { id: string })[];
   } | null>(null);
-  const [workspaceUploadsById, setWorkspaceUploadsById] = React.useState<Record<string, WorkspaceUploadAsset>>({});
+  const [workspaceUploadsById, setWorkspaceUploadsById] = React.useState<
+    Record<string, WorkspaceUploadAsset>
+  >({});
   const [uploadingKnowledgeFile, setUploadingKnowledgeFile] = React.useState(false);
   const [activeStrategyEditor, setActiveStrategyEditor] = React.useState<string | null>(null);
   const [manualBaseline, setManualBaseline] = React.useState<string>('');
@@ -293,7 +273,10 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
         if (cancelled) return;
         const msg = e instanceof Error ? e.message : 'Failed to load plan';
         setLoadError(msg);
-        const fallback = readContentPlanFromRoute(planId) ?? mockContentPlans.find((item) => item.id === planId) ?? null;
+        const fallback =
+          readContentPlanFromRoute(planId) ??
+          mockContentPlans.find((item) => item.id === planId) ??
+          null;
         setPlan(fallback);
       } finally {
         if (!cancelled) setLoading(false);
@@ -380,7 +363,13 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
       const { plan: updated } = await updateContentPlanStatus(workspaceId, plan.id, next);
       const raw = String(updated.status ?? '').toUpperCase();
       const mapped: ContentPlan['status'] =
-        raw === 'COMPLETED' ? 'completed' : raw === 'IN_PROGRESS' ? 'in_progress' : raw === 'ARCHIVED' ? 'archived' : 'draft';
+        raw === 'COMPLETED'
+          ? 'completed'
+          : raw === 'IN_PROGRESS'
+            ? 'in_progress'
+            : raw === 'ARCHIVED'
+              ? 'archived'
+              : 'draft';
       setPlan((prev) => (prev ? { ...prev, status: mapped } : prev));
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Failed to update status';
@@ -510,10 +499,13 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
 
   if (!plan) {
     return (
-      <Alert severity="warning" variant="outlined">
-        {loadError
-          ? `Could not load this plan (${loadError}). If you opened an old demo link, try Content Planning from the list.`
-          : 'This plan is not available.'}
+      <Alert variant="warning">
+        <TriangleAlertIcon />
+        <AlertDescription>
+          {loadError
+            ? `Could not load this plan (${loadError}). If you opened an old demo link, try Content Planning from the list.`
+            : 'This plan is not available.'}
+        </AlertDescription>
       </Alert>
     );
   }
@@ -521,173 +513,140 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
   const currentUiStatus = uiStatusFromPlanStatus(plan.status);
 
   return (
-    <Box sx={{ width: '100%', height: '100%', minHeight: 0, minWidth: 0 }}>
-      <Stack
-        spacing={3}
-        sx={{
-          flex: 1,
-          minWidth: 0,
-          pr: nappyOpen && nappyDocked ? { lg: `${NAPPY_PANEL_WIDTH}px` } : undefined,
-        }}
+    <div className="w-full h-full min-h-0 min-w-0">
+      <div
+        className={cn('flex min-w-0 flex-1 flex-col gap-6', nappyOpen && nappyDocked && 'lg:pr-90')}
       >
-      {loadError ? (
-        <Alert severity="warning" variant="outlined" sx={{ borderRadius: 2 }}>
-          Could not sync with the server ({loadError}). Showing session cache or demo data when available.
-        </Alert>
-      ) : null}
+        {loadError ? (
+          <Alert variant="warning">
+            <TriangleAlertIcon />
+            <AlertDescription>
+              Could not sync with the server ({loadError}). Showing session cache or demo data when
+              available.
+            </AlertDescription>
+          </Alert>
+        ) : null}
 
-      <Stack spacing={2}>
-        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }}>
-          <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 0 }}>
-            {loading ? <CircularProgress size={22} thickness={5} /> : null}
-            {manualEditMode ? (
-              <TextField
-                size="small"
-                label="Plan topic"
-                value={manualDraft?.topic ?? ''}
-                onChange={(e) =>
-                  setManualDraft((prev) => (prev ? { ...prev, topic: e.target.value } : prev))
-                }
-                sx={{ minWidth: { xs: 260, md: 420 } }}
-              />
-            ) : (
-              <Typography variant="h5" fontWeight={700} sx={{ letterSpacing: -0.02 }}>
-                {plan.topic}
-              </Typography>
-            )}
-          </Stack>
-          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-            {manualEditMode ? (
-              <>
-                <TextField
-                  size="small"
-                  label="Goal"
-                  value={manualDraft?.goal ?? ''}
-                  onChange={(e) =>
-                    setManualDraft((prev) => (prev ? { ...prev, goal: e.target.value } : prev))
-                  }
-                  sx={{ minWidth: 240 }}
-                />
-                <Button
-                  size="small"
-                  variant="contained"
-                  onClick={() => void onSaveManual()}
-                  disabled={!manualDirty || savingManual}
-                  sx={{ height: 32, borderRadius: 16, px: 1.5, textTransform: 'none' }}
-                >
-                  {savingManual ? 'Saving...' : 'Save'}
-                </Button>
-                <Button
-                  size="small"
-                  variant="outlined"
-                  onClick={onDiscardManual}
-                  disabled={savingManual}
-                  sx={{ height: 32, borderRadius: 16, px: 1.5, textTransform: 'none' }}
-                >
-                  Discard
-                </Button>
-              </>
-            ) : (
-              <>
-                <Chip label={plan.goal} color="primary" variant="outlined" sx={{ fontWeight: 600 }} />
-                <Chip label={`${plan.postCount} posts`} variant="outlined" sx={{ fontWeight: 500 }} />
-                <FormControl size="small" sx={{ minWidth: 132 }}>
-                  <Select
-                    size="small"
-                    value={currentUiStatus}
-                    onChange={(e) => void onStatusChange(e.target.value as ContentPlanStatusUpdateValue)}
-                    disabled={updatingStatus}
-                    sx={statusSelectSx(currentUiStatus)}
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
+            <div className="flex gap-3 items-center min-w-0">
+              {loading ? <Spinner className="size-5.5" /> : null}
+              {manualEditMode ? (
+                <Field className="min-w-65 md:min-w-105">
+                  <FieldLabel htmlFor="plan-topic">Plan topic</FieldLabel>
+                  <Input
+                    id="plan-topic"
+                    value={manualDraft?.topic ?? ''}
+                    onChange={(e) =>
+                      setManualDraft((prev) => (prev ? { ...prev, topic: e.target.value } : prev))
+                    }
+                  />
+                </Field>
+              ) : (
+                <h5 className="text-xl tracking-tight font-semibold">{plan.topic}</h5>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {manualEditMode ? (
+                <>
+                  <Field className="w-60">
+                    <FieldLabel htmlFor="goal">Goal</FieldLabel>
+                    <Input
+                      id="goal"
+                      value={manualDraft?.goal ?? ''}
+                      onChange={(e) =>
+                        setManualDraft((prev) => (prev ? { ...prev, goal: e.target.value } : prev))
+                      }
+                    />
+                  </Field>
+                  <Button
+                    size="sm"
+                    onClick={() => void onSaveManual()}
+                    disabled={!manualDirty || savingManual}
                   >
-                    {STATUS_OPTIONS.map((opt) => (
-                      <MenuItem key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </>
-            )}
-            <Chip
-              clickable
-              icon={<CreateRoundedIcon fontSize="small" />}
-              label="Edit Manually"
-              color={manualEditMode ? 'primary' : 'default'}
-              variant="outlined"
-              onClick={() => {
-                if (manualEditMode) onDiscardManual();
-                else setManualEditMode(true);
-              }}
-              sx={{ fontWeight: 600 }}
-            />
-            <Chip
-              clickable
-              icon={<AutoAwesomeRoundedIcon fontSize="small" />}
-              label="Edit/Chat with Nappy AI"
-              color="secondary"
-              variant="outlined"
-              onClick={() => setNappyOpen(true)}
-              sx={{ fontWeight: 600 }}
-            />
-          </Stack>
-        </Stack>
+                    {savingManual ? 'Saving...' : 'Save'}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={onDiscardManual}
+                    disabled={savingManual}
+                  >
+                    Discard
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Badge variant="outline" className="border-primary/40 text-primary font-medium">
+                    {plan.goal}
+                  </Badge>
+                  <Badge
+                    variant="outline"
+                    className="font-medium"
+                  >{`${plan.postCount} posts`}</Badge>
+                  <OptionSelect
+                    aria-label="Plan status"
+                    size="sm"
+                    className={cn('min-w-32 font-medium', STATUS_SELECT_CLASS[currentUiStatus])}
+                    options={STATUS_OPTIONS}
+                    value={currentUiStatus}
+                    onValueChange={(status) => void onStatusChange(status)}
+                    disabled={updatingStatus}
+                  />
+                </>
+              )}
+              <Button
+                variant={manualEditMode ? 'secondary' : 'outline'}
+                size="sm"
+                aria-pressed={manualEditMode}
+                onClick={() => {
+                  if (manualEditMode) onDiscardManual();
+                  else setManualEditMode(true);
+                }}
+              >
+                <PencilIcon data-icon="inline-start" />
+                Edit manually
+              </Button>
+              <Button size="sm" onClick={() => setNappyOpen(true)}>
+                <SparklesIcon data-icon="inline-start" />
+                Chat with Nappy AI
+              </Button>
+            </div>
+          </div>
 
-        <Stack direction="row" flexWrap="wrap" columnGap={2} rowGap={0.75} sx={{ typography: 'body2', color: 'text.secondary' }}>
-          <Typography variant="body2" color="text.secondary">
-            Plan ID: <strong style={{ color: 'inherit' }}>{plan.id}</strong>
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Added: <strong style={{ color: 'inherit' }}>{formatDate(plan.createdAt)}</strong>
-          </Typography>
-          {plan.lastRunId ? (
-            <Typography variant="body2" color="text.secondary">
-              Last run: <strong style={{ color: 'inherit' }}>{plan.lastRunId.slice(0, 8)}…</strong>
-            </Typography>
-          ) : null}
-        </Stack>
+          <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
+              Plan ID: <strong style={{ color: 'inherit' }}>{plan.id}</strong>
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Added: <strong style={{ color: 'inherit' }}>{formatDate(plan.createdAt)}</strong>
+            </p>
+            {plan.lastRunId ? (
+              <p className="text-sm text-muted-foreground">
+                Last run:{' '}
+                <strong style={{ color: 'inherit' }}>{plan.lastRunId.slice(0, 8)}…</strong>
+              </p>
+            ) : null}
+          </div>
+        </div>
 
-      </Stack>
-
-      <Paper
-        elevation={0}
-        sx={{
-          borderRadius: 2,
-          border: 1,
-          borderColor: 'divider',
-          overflow: 'hidden',
-          boxShadow: (t) => `0 1px 4px ${alpha(t.palette.common.black, 0.06)}`,
-        }}
-      >
         <Tabs
           value={tab}
-          onChange={(_, v) => setTab(v)}
-          variant="scrollable"
-          scrollButtons="auto"
-          sx={{
-            px: 1,
-            borderBottom: 1,
-            borderColor: 'divider',
-            '& .MuiTab-root': { textTransform: 'none', fontWeight: 600, minHeight: 48 },
-            '& .Mui-selected': { color: 'primary.main' },
-          }}
+          onValueChange={setTab}
+          className="gap-0 overflow-clip rounded-xl border bg-card text-card-foreground"
         >
-          <Tab label="Information" id="plan-tab-0" aria-controls="plan-tabpanel-0" />
-          <Tab label="Knowledge documents" id="plan-tab-1" aria-controls="plan-tabpanel-1" />
-          <Tab label={`Posts & workflow (${plan.items.length})`} id="plan-tab-2" aria-controls="plan-tabpanel-2" />
-        </Tabs>
+          <div className="overflow-x-auto border-b px-2 py-1">
+            <TabsList variant="line">
+              <TabsTrigger value={0}>Information</TabsTrigger>
+              <TabsTrigger value={1}>Knowledge documents</TabsTrigger>
+              <TabsTrigger value={2}>{`Posts & workflow (${plan.items.length})`}</TabsTrigger>
+            </TabsList>
+          </div>
 
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: { xs: 'column', lg: 'row' },
-            alignItems: { lg: 'stretch' },
-            minWidth: 0,
-          }}
-        >
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Box role="tabpanel" hidden={tab !== 0} id="plan-tabpanel-0" aria-labelledby="plan-tab-0" sx={{ p: { xs: 2, sm: 2.5 } }}>
-              {tab === 0 ? (
-                plan.agent2 || manualEditMode ? (
+          <div className="flex flex-col lg:flex-row lg:items-stretch min-w-0">
+            <div className="flex-1 min-w-0">
+              <TabsContent value={0} className="p-4 sm:p-5">
+                {plan.agent2 || manualEditMode ? (
                   <PlanAgent2DetailAccordions
                     agent2={plan.agent2}
                     workflowItems={plan.items}
@@ -707,58 +666,57 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
                         return { ...prev, posts: prev.posts.filter((_, i) => i !== index) };
                       })
                     }
-                    onAddPost={() =>
-                      openNewPostDialog()
-                    }
+                    onAddPost={() => openNewPostDialog()}
                     hasUnsavedChanges={manualDirty}
                   />
                 ) : (
-                  <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.65 }}>
-                    No planner output is stored for this plan yet. Run a series from the list, or open{' '}
-                    <strong>Posts & workflow</strong> for saved post rows.
-                  </Typography>
-                )
-              ) : null}
-            </Box>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    No planner output is stored for this plan yet. Run a series from the list, or
+                    open <strong>Posts & workflow</strong> for saved post rows.
+                  </p>
+                )}
+              </TabsContent>
 
-            <Box role="tabpanel" hidden={tab !== 1} id="plan-tabpanel-1" aria-labelledby="plan-tab-1" sx={{ p: { xs: 2, sm: 2.5 } }}>
-              {tab === 1 ? (
-                <Stack spacing={2}>
+              <TabsContent value={1} className="p-4 sm:p-5">
+                <div className="flex flex-col gap-4">
                   {(() => {
-                    const notes = manualEditMode ? (manualDraft?.knowledgeNotes ?? []) : (plan.knowledgeNotes ?? []);
-                    const links = manualEditMode ? (manualDraft?.knowledgeLinks ?? []) : (plan.knowledgeLinks ?? []);
-                    const assetIds = manualEditMode ? (manualDraft?.knowledgeAssetIds ?? []) : (plan.knowledgeAssetIds ?? []);
+                    const notes = manualEditMode
+                      ? (manualDraft?.knowledgeNotes ?? [])
+                      : (plan.knowledgeNotes ?? []);
+                    const links = manualEditMode
+                      ? (manualDraft?.knowledgeLinks ?? [])
+                      : (plan.knowledgeLinks ?? []);
+                    const assetIds = manualEditMode
+                      ? (manualDraft?.knowledgeAssetIds ?? [])
+                      : (plan.knowledgeAssetIds ?? []);
                     return (
                       <>
-                        <Stack spacing={1}>
-                          <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
-                            <Typography variant="subtitle2" fontWeight={700}>
-                              Notes
-                            </Typography>
+                        <div className="flex flex-col gap-2">
+                          <div className="flex gap-2 items-center justify-between">
+                            <h6 className="text-sm font-semibold">Notes</h6>
                             {manualEditMode ? (
                               <Button
-                                size="small"
-                                variant="outlined"
+                                variant="outline"
+                                size="sm"
                                 onClick={() =>
                                   setManualDraft((prev) =>
-                                    prev ? { ...prev, knowledgeNotes: [...prev.knowledgeNotes, ''] } : prev
+                                    prev
+                                      ? { ...prev, knowledgeNotes: [...prev.knowledgeNotes, ''] }
+                                      : prev,
                                   )
                                 }
                               >
                                 Add note
                               </Button>
                             ) : null}
-                          </Stack>
+                          </div>
                           {notes.length > 0 ? (
-                            <Stack spacing={0.75}>
+                            <div className="flex flex-col gap-1.5">
                               {notes.map((note, index) =>
                                 manualEditMode ? (
-                                  <Stack key={`note-${index}`} direction="row" spacing={0.75} alignItems="flex-start">
-                                    <TextField
-                                      size="small"
-                                      fullWidth
-                                      multiline
-                                      minRows={2}
+                                  <div className="flex gap-1.5 items-start" key={`note-${index}`}>
+                                    <Textarea
+                                      rows={2}
                                       value={note}
                                       onChange={(e) =>
                                         setManualDraft((prev) => {
@@ -769,63 +727,77 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
                                         })
                                       }
                                     />
-                                    <IconButton
-                                      size="small"
-                                      color="error"
+                                    <Button
+                                      variant="ghost"
+                                      size="icon-sm"
+                                      className="text-destructive"
                                       onClick={() =>
                                         setManualDraft((prev) => {
                                           if (!prev) return prev;
                                           return {
                                             ...prev,
-                                            knowledgeNotes: prev.knowledgeNotes.filter((_, i) => i !== index),
+                                            knowledgeNotes: prev.knowledgeNotes.filter(
+                                              (_, i) => i !== index,
+                                            ),
                                           };
                                         })
                                       }
                                     >
-                                      <CloseRoundedIcon fontSize="small" />
-                                    </IconButton>
-                                  </Stack>
+                                      <XIcon />
+                                    </Button>
+                                  </div>
                                 ) : (
-                                  <Typography key={`note-${index}`} variant="body2" color="text.primary" sx={{ lineHeight: 1.65 }}>
+                                  <p
+                                    className="text-sm text-foreground leading-relaxed"
+                                    key={`note-${index}`}
+                                  >
                                     • {note}
-                                  </Typography>
-                                )
+                                  </p>
+                                ),
                               )}
-                            </Stack>
+                            </div>
                           ) : (
-                            <Typography variant="body2" color="text.secondary">
-                              No notes added yet.
-                            </Typography>
+                            <p className="text-sm text-muted-foreground">No notes added yet.</p>
                           )}
-                        </Stack>
+                        </div>
 
                         {links.length > 0 ? (
-                          <Stack spacing={1}>
-                            <Typography variant="subtitle2" fontWeight={700}>
-                              Links
-                            </Typography>
-                            <Stack spacing={0.75}>
+                          <div className="flex flex-col gap-2">
+                            <h6 className="text-sm font-semibold">Links</h6>
+                            <div className="flex flex-col gap-1.5">
                               {links.map((link, index) => {
                                 const href = normalizeHttpUrl(link);
                                 return (
-                                  <Typography key={`${link}-${index}`} variant="body2" sx={{ lineHeight: 1.65, wordBreak: 'break-word' }}>
-                                    <a href={href} target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>
+                                  <p
+                                    className="text-sm leading-relaxed wrap-break-word"
+                                    key={`${link}-${index}`}
+                                  >
+                                    <a
+                                      href={href}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      style={{ color: 'inherit' }}
+                                    >
                                       {link}
                                     </a>
-                                  </Typography>
+                                  </p>
                                 );
                               })}
-                            </Stack>
-                          </Stack>
+                            </div>
+                          </div>
                         ) : null}
 
-                        <Stack spacing={1}>
-                          <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
-                            <Typography variant="subtitle2" fontWeight={700}>
-                              Uploaded files
-                            </Typography>
+                        <div className="flex flex-col gap-2">
+                          <div className="flex gap-2 items-center justify-between">
+                            <h6 className="text-sm font-semibold">Uploaded files</h6>
                             {manualEditMode ? (
-                              <Button component="label" size="small" variant="outlined" disabled={uploadingKnowledgeFile}>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                render={<label />}
+                                nativeButton={false}
+                                disabled={uploadingKnowledgeFile}
+                              >
                                 {uploadingKnowledgeFile ? 'Uploading…' : 'Upload file'}
                                 <input
                                   type="file"
@@ -838,125 +810,118 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
                                 />
                               </Button>
                             ) : null}
-                          </Stack>
+                          </div>
                           {assetIds.length > 0 ? (
-                            <Stack spacing={0.75}>
+                            <div className="flex flex-col gap-1.5">
                               {assetIds.map((assetId) => {
                                 const asset = workspaceUploadsById[assetId];
-                                const label = asset?.url ? filenameFromAssetUrl(asset.url) : assetId;
+                                const label = asset?.url
+                                  ? filenameFromAssetUrl(asset.url)
+                                  : assetId;
                                 const href = asset?.url;
                                 return (
-                                  <Paper
+                                  <div
+                                    className="border bg-card text-card-foreground px-2 py-2 rounded-xl"
                                     key={assetId}
-                                    variant="outlined"
-                                    sx={{ px: 1.1, py: 0.9, borderRadius: 1.25, borderColor: 'divider' }}
                                   >
-                                    <Stack direction="row" spacing={1} alignItems="center">
-                                      <Box
-                                        sx={{
-                                          width: 34,
-                                          height: 34,
-                                          borderRadius: 1,
-                                          display: 'flex',
-                                          alignItems: 'center',
-                                          justifyContent: 'center',
-                                          bgcolor: (t) => alpha(t.palette.primary.main, 0.08),
-                                          flexShrink: 0,
-                                        }}
-                                      >
+                                    <div className="flex gap-2 items-center">
+                                      <div className="w-8.5 h-8.5 rounded-lg flex items-center justify-center bg-primary/8 shrink-0">
                                         {pickFileIcon(asset)}
-                                      </Box>
-                                      <Stack spacing={0.2} sx={{ flex: 1, minWidth: 0 }}>
-                                        <Typography variant="body2" sx={{ fontWeight: 600, lineHeight: 1.35, wordBreak: 'break-word' }}>
+                                      </div>
+                                      <div className="flex flex-col gap-0.5 flex-1 min-w-0">
+                                        <p className="text-sm font-medium wrap-break-word">
                                           {href ? (
-                                            <a href={href} target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>
+                                            <a
+                                              href={href}
+                                              target="_blank"
+                                              rel="noreferrer"
+                                              style={{ color: 'inherit' }}
+                                            >
                                               {label}
                                             </a>
                                           ) : (
                                             label
                                           )}
-                                        </Typography>
+                                        </p>
                                         {asset?.mimeType ? (
-                                          <Typography variant="caption" color="text.secondary">
+                                          <span className="text-xs text-muted-foreground">
                                             {asset.mimeType}
-                                          </Typography>
+                                          </span>
                                         ) : null}
-                                      </Stack>
+                                      </div>
                                       {manualEditMode ? (
-                                        <IconButton
-                                          size="small"
-                                          color="error"
+                                        <Button
+                                          variant="ghost"
+                                          size="icon-sm"
+                                          className="text-destructive"
                                           onClick={() =>
                                             setManualDraft((prev) => {
                                               if (!prev) return prev;
                                               return {
                                                 ...prev,
-                                                knowledgeAssetIds: prev.knowledgeAssetIds.filter((id) => id !== assetId),
+                                                knowledgeAssetIds: prev.knowledgeAssetIds.filter(
+                                                  (id) => id !== assetId,
+                                                ),
                                               };
                                             })
                                           }
                                         >
-                                          <CloseRoundedIcon fontSize="small" />
-                                        </IconButton>
+                                          <XIcon />
+                                        </Button>
                                       ) : null}
-                                    </Stack>
-                                  </Paper>
+                                    </div>
+                                  </div>
                                 );
                               })}
-                            </Stack>
+                            </div>
                           ) : (
-                            <Typography variant="body2" color="text.secondary">
+                            <p className="text-sm text-muted-foreground">
                               No uploaded files attached yet.
-                            </Typography>
+                            </p>
                           )}
-                        </Stack>
+                        </div>
 
                         {notes.length === 0 && links.length === 0 && assetIds.length === 0 ? (
-                          <Typography variant="body2" color="text.secondary">
+                          <p className="text-sm text-muted-foreground">
                             No knowledge notes, links, or uploaded files were saved for this plan.
-                          </Typography>
+                          </p>
                         ) : null}
                       </>
                     );
                   })()}
-                </Stack>
-              ) : null}
-            </Box>
+                </div>
+              </TabsContent>
 
-            <Box role="tabpanel" hidden={tab !== 2} id="plan-tabpanel-2" aria-labelledby="plan-tab-2" sx={{ p: { xs: 2, sm: 2.5 } }}>
-              {tab === 2 ? (
-                <Stack spacing={1.5}>
+              <TabsContent value={2} className="p-4 sm:p-5">
+                <div className="flex flex-col gap-3">
                   {plan.items.length === 0 ? (
-                    <Typography variant="body2" color="text.secondary">
-                      No post rows yet.
-                    </Typography>
+                    <p className="text-sm text-muted-foreground">No post rows yet.</p>
                   ) : (
                     plan.items.map((item) => (
-                      <Card key={item.id} variant="outlined" sx={{ borderRadius: 2, borderColor: 'divider' }}>
-                        <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
-                          <Stack spacing={1.25}>
-                            <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={1}>
-                              <Stack spacing={0.5}>
-                                <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                      <Card className="gap-0 py-0 rounded-xl" key={item.id}>
+                        <div className="p-4 last:pb-4">
+                          <div className="flex flex-col gap-2.5">
+                            <div className="flex flex-col sm:flex-row justify-between gap-2">
+                              <div className="flex flex-col gap-1">
+                                <span className="text-xs text-muted-foreground font-medium">
                                   {item.dayLabel}
-                                </Typography>
-                                <Typography variant="subtitle1" fontWeight={700}>
-                                  {item.title}
-                                </Typography>
-                              </Stack>
-                              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                                <Chip label={item.type} size="small" variant="outlined" />
-                                <Chip label={item.status} size="small" sx={{ textTransform: 'capitalize' }} />
-                              </Stack>
-                            </Stack>
-                            <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+                                </span>
+                                <h6 className="text-base font-semibold">{item.title}</h6>
+                              </div>
+                              <div className="flex gap-2 flex-wrap">
+                                <Badge variant="outline">{item.type}</Badge>
+                                <Badge variant="secondary" className="capitalize">
+                                  {item.status}
+                                </Badge>
+                              </div>
+                            </div>
+                            <p className="text-sm text-muted-foreground leading-relaxed">
                               {item.description}
-                            </Typography>
-                            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+                            </p>
+                            <div className="flex flex-col sm:flex-row gap-2">
                               <Button
-                                size="small"
-                                variant="outlined"
-                                startIcon={<CreateRoundedIcon fontSize="small" />}
+                                variant="outline"
+                                size="sm"
                                 onClick={() =>
                                   updateItem(item.id, (current) => ({
                                     ...current,
@@ -964,12 +929,12 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
                                   }))
                                 }
                               >
+                                <PencilIcon data-icon="inline-start" />
                                 Edit
                               </Button>
                               <Button
-                                size="small"
-                                variant="outlined"
-                                startIcon={<RefreshRoundedIcon fontSize="small" />}
+                                variant="outline"
+                                size="sm"
                                 onClick={() =>
                                   updateItem(item.id, (current) => ({
                                     ...current,
@@ -978,11 +943,11 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
                                   }))
                                 }
                               >
+                                <RefreshCwIcon data-icon="inline-start" />
                                 Regenerate
                               </Button>
                               <Button
-                                size="small"
-                                variant="contained"
+                                size="sm"
                                 onClick={() =>
                                   updateItem(item.id, (current) => ({
                                     ...current,
@@ -992,104 +957,68 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
                               >
                                 Create Post
                               </Button>
-                            </Stack>
-                          </Stack>
-                        </CardContent>
+                            </div>
+                          </div>
+                        </div>
                       </Card>
                     ))
                   )}
-                </Stack>
-              ) : null}
-            </Box>
-          </Box>
+                </div>
+              </TabsContent>
+            </div>
 
-          <Divider sx={{ display: { xs: 'block', lg: 'none' } }} />
-          <Divider orientation="vertical" flexItem sx={{ display: { xs: 'none', lg: 'block' } }} />
+            <Separator className="block lg:hidden" />
+            <Separator className="hidden lg:block" orientation="vertical" />
 
-          <Box
-            sx={{
-              flexShrink: 0,
-              width: { xs: '100%', lg: '42%' },
-              minWidth: { lg: 320 },
-              maxWidth: { lg: 520 },
-              px: { xs: 2, sm: 2.5 },
-              py: { xs: 2, lg: 2.5 },
-            }}
-          >
-            <PlanAgent2StrategyPanel
-              strategy={(manualEditMode ? manualDraft?.strategy : plan.agent2?.strategy) as Record<string, unknown> | null | undefined}
-              embedded
-              editable={manualEditMode}
-              activeEditor={activeStrategyEditor}
-              onStartEdit={(key) => setActiveStrategyEditor(key)}
-              onCommitField={(field, value) => {
-                if (!manualEditMode) return;
-                setManualDraft((prev) => {
-                  if (!prev) return prev;
-                  const current = prev.strategy && typeof prev.strategy === 'object' ? prev.strategy : {};
-                  return {
-                    ...prev,
-                    strategy: {
-                      ...(current as Record<string, unknown>),
-                      [field]: value,
-                    },
-                  };
-                });
-                setActiveStrategyEditor(null);
-              }}
+            <div className="shrink-0 w-full lg:w-[42%] lg:min-w-80 lg:max-w-130 px-4 sm:px-5 py-4 lg:py-5">
+              <PlanAgent2StrategyPanel
+                strategy={
+                  (manualEditMode ? manualDraft?.strategy : plan.agent2?.strategy) as
+                    Record<string, unknown> | null | undefined
+                }
+                embedded
+                editable={manualEditMode}
+                activeEditor={activeStrategyEditor}
+                onStartEdit={(key) => setActiveStrategyEditor(key)}
+                onCommitField={(field, value) => {
+                  if (!manualEditMode) return;
+                  setManualDraft((prev) => {
+                    if (!prev) return prev;
+                    const current =
+                      prev.strategy && typeof prev.strategy === 'object' ? prev.strategy : {};
+                    return {
+                      ...prev,
+                      strategy: {
+                        ...(current as Record<string, unknown>),
+                        [field]: value,
+                      },
+                    };
+                  });
+                  setActiveStrategyEditor(null);
+                }}
+              />
+            </div>
+          </div>
+        </Tabs>
+
+        {nappyOpen && !nappyDocked ? (
+          <div className={cn(NAPPY_PANEL_CLASS, 'shadow-lg')}>
+            <NappyAiEditorPanel
+              docked={false}
+              topic={plan.topic}
+              goal={plan.goal}
+              workspaceId={workspaceId}
+              planId={plan.id}
+              onToggleDock={() => setNappyDocked(true)}
+              onClose={() => setNappyOpen(false)}
+              onPlanApplied={reloadPlan}
             />
-          </Box>
-
-        </Box>
-      </Paper>
-
-      {nappyOpen && !nappyDocked ? (
-        <Box
-          sx={{
-            position: 'fixed',
-            right: 0,
-            top: `${TOPBAR_HEIGHT.DEFAULT}px`,
-            width: NAPPY_PANEL_WIDTH,
-            maxWidth: '90vw',
-            height: `calc(100dvh - ${TOPBAR_HEIGHT.DEFAULT}px)`,
-            zIndex: (t) => t.zIndex.appBar + 2,
-            bgcolor: 'background.paper',
-            borderLeft: 1,
-            borderColor: 'divider',
-            boxShadow: (t) => t.shadows[8],
-            overflow: 'hidden',
-          }}
-        >
-          <NappyAiEditorPanel
-            docked={false}
-            topic={plan.topic}
-            goal={plan.goal}
-            workspaceId={workspaceId}
-            planId={plan.id}
-            onToggleDock={() => setNappyDocked(true)}
-            onClose={() => setNappyOpen(false)}
-            onPlanApplied={reloadPlan}
-          />
-        </Box>
-      ) : null}
-      </Stack>
+          </div>
+        ) : null}
+      </div>
 
       {nappyOpen && nappyDocked ? (
-        <Box
-          sx={{
-            position: 'fixed',
-            right: 0,
-            top: `${TOPBAR_HEIGHT.DEFAULT}px`,
-            width: NAPPY_PANEL_WIDTH,
-            maxWidth: '90vw',
-            height: `calc(100dvh - ${TOPBAR_HEIGHT.DEFAULT}px)`,
-            zIndex: (t) => t.zIndex.appBar - 1,
-            bgcolor: 'background.paper',
-            borderLeft: 1,
-            borderColor: 'divider',
-            overflow: 'hidden',
-          }}
-        >
+        <div className={NAPPY_PANEL_CLASS}>
           <NappyAiEditorPanel
             docked
             topic={plan.topic}
@@ -1100,7 +1029,7 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
             onClose={() => setNappyOpen(false)}
             onPlanApplied={reloadPlan}
           />
-        </Box>
+        </div>
       ) : null}
 
       <NewPostDialog
@@ -1109,6 +1038,6 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
         onClose={closeNewPostDialog}
         onAdd={addNewPost}
       />
-    </Box>
+    </div>
   );
 }

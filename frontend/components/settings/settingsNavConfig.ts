@@ -13,7 +13,7 @@ export interface SettingsNavItemConfig {
 
 export interface SettingsNavSectionConfig {
   id: SettingsNavSectionId;
-  /** Uppercase heading shown in the settings sub-navigation. */
+  /** Heading shown in the settings sub-navigation. */
   title: string;
   items: SettingsNavItemConfig[];
 }
@@ -26,7 +26,7 @@ export interface SettingsNavSectionConfig {
 export const SETTINGS_NAV_SECTIONS: SettingsNavSectionConfig[] = [
   {
     id: 'account',
-    title: 'ACCOUNT',
+    title: 'Account',
     items: [
       { id: 'my-profile', label: 'My Profile', segmentPath: 'account/my-profile' },
       { id: 'general', label: 'General', segmentPath: 'account/general' },
@@ -38,7 +38,7 @@ export const SETTINGS_NAV_SECTIONS: SettingsNavSectionConfig[] = [
   },
   {
     id: 'workspace',
-    title: 'WORKSPACE',
+    title: 'Workspace',
     items: [
       {
         id: 'workspace-profile',

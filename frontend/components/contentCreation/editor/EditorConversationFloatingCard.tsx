@@ -1,29 +1,15 @@
 'use client';
 
 import * as React from 'react';
-import {
-  Box,
-  Button,
-  Collapse,
-  Fade,
-  IconButton,
-  LinearProgress,
-  Paper,
-  Portal,
-  Stack,
-  Typography,
-  alpha,
-  useMediaQuery,
-  useTheme,
-} from '@mui/material';
-import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import AutoFixHighRoundedIcon from '@mui/icons-material/AutoFixHighRounded';
-import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded';
+import { createPortal } from 'react-dom';
 import { ConversationChatArea } from '@/components/contentCreation/conversation/ConversationChatArea';
 import { ConversationInputBar } from '@/components/contentCreation/conversation/ConversationInputBar';
-import { useNaplincAiTokenScope } from '@/components/contentCreation/conversation/useNaplincAiTokenScope';
 import { useEditorIdeationChat } from './useEditorIdeationChat';
+import { ChevronDownIcon, MessageSquareIcon, WandSparklesIcon, XIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { cn } from '@/lib/utils';
 
 const CARD_SIZE_STORAGE_KEY = 'naplinc-editor-conversation-card-size';
 const DEFAULT_WIDTH = 420;
@@ -87,44 +73,41 @@ function CompactContextSummary({
   if (!hasAny) return null;
 
   return (
-    <Box sx={{ px: 2, pt: 1, pb: 0.5, borderBottom: 1, borderColor: 'divider' }}>
-      <Button
-        size="small"
-        onClick={() => setExpanded((e) => !e)}
-        endIcon={
-          <ExpandMoreRoundedIcon
-            sx={{ transform: expanded ? 'rotate(180deg)' : 'none', transition: '0.2s' }}
-          />
-        }
-        sx={{ textTransform: 'none', color: 'text.secondary', mb: 0.5 }}
-      >
-        Detected context · {Math.round(readinessScore * 100)}% ready
+    <div className="px-4 pt-2 pb-1 border-b">
+      <Button variant="ghost" size="sm" className="mb-1" onClick={() => setExpanded((e) => !e)}>
+        Detected context · {Math.round(readinessScore * 100)}% ready{' '}
+        <ChevronDownIcon
+          data-icon="inline-end"
+          className={cn('transition-transform', expanded && 'rotate-180')}
+        />
       </Button>
-      <Collapse in={expanded}>
-        <Stack spacing={0.75} sx={{ pb: 1 }}>
-          {context.topic ? (
-            <Typography variant="caption" color="text.secondary">
-              <strong>Topic:</strong> {context.topic}
-            </Typography>
-          ) : null}
-          {context.audience ? (
-            <Typography variant="caption" color="text.secondary">
-              <strong>Audience:</strong> {context.audience}
-            </Typography>
-          ) : null}
-          {context.mainInsight ? (
-            <Typography variant="caption" color="text.secondary">
-              <strong>Insight:</strong> {context.mainInsight}
-            </Typography>
-          ) : null}
-          {context.tone ? (
-            <Typography variant="caption" color="text.secondary">
-              <strong>Tone:</strong> {context.tone}
-            </Typography>
-          ) : null}
-        </Stack>
-      </Collapse>
-    </Box>
+      {expanded ? (
+        <div>
+          <div className="flex flex-col gap-1.5 pb-2">
+            {context.topic ? (
+              <span className="text-xs text-muted-foreground">
+                <strong>Topic:</strong> {context.topic}
+              </span>
+            ) : null}
+            {context.audience ? (
+              <span className="text-xs text-muted-foreground">
+                <strong>Audience:</strong> {context.audience}
+              </span>
+            ) : null}
+            {context.mainInsight ? (
+              <span className="text-xs text-muted-foreground">
+                <strong>Insight:</strong> {context.mainInsight}
+              </span>
+            ) : null}
+            {context.tone ? (
+              <span className="text-xs text-muted-foreground">
+                <strong>Tone:</strong> {context.tone}
+              </span>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -136,9 +119,7 @@ export function EditorConversationFloatingCard({
   runId,
   onPostTextRegenerated,
 }: EditorConversationFloatingCardProps) {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const tokenScope = useNaplincAiTokenScope();
+  const isMobile = useIsMobile();
   const [inputKey, setInputKey] = React.useState(0);
   const [mounted, setMounted] = React.useState(false);
   const [cardSize, setCardSize] = React.useState(readStoredSize);
@@ -202,7 +183,7 @@ export function EditorConversationFloatingCard({
       };
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     },
-    [cardSize.height, cardSize.width, isMobile]
+    [cardSize.height, cardSize.width, isMobile],
   );
 
   const handleResizePointerMove = React.useCallback((e: React.PointerEvent) => {
@@ -225,7 +206,7 @@ export function EditorConversationFloatingCard({
         return next;
       });
     },
-    [persistSize]
+    [persistSize],
   );
 
   const handleSend = React.useCallback(
@@ -233,7 +214,7 @@ export function EditorConversationFloatingCard({
       void sendMessage(text);
       setInputKey((k) => k + 1);
     },
-    [sendMessage]
+    [sendMessage],
   );
 
   const handleRegenerate = React.useCallback(async () => {
@@ -248,164 +229,90 @@ export function EditorConversationFloatingCard({
   if (!mounted || !open) return null;
 
   const panel = (
-    <Fade in={open}>
-      <Paper
-        className={tokenScope}
-        role="dialog"
-        aria-labelledby="editor-conversation-title"
-        aria-modal={false}
-        elevation={12}
-        sx={{
-          position: 'fixed',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          bgcolor: 'background.paper',
-          border: 1,
-          borderColor: 'divider',
-          pointerEvents: 'auto',
-          zIndex: (t) => t.zIndex.modal,
-          boxShadow: (t) => t.shadows[16],
-          ...(isMobile
-            ? {
-                left: 12,
-                right: 12,
-                bottom: 12,
-                top: 'auto',
-                width: 'auto',
-                maxHeight: 'min(70vh, 560px)',
-                height: 'min(70vh, 560px)',
-                borderRadius: 2,
-              }
-            : {
-                right: VIEWPORT_MARGIN,
-                bottom: VIEWPORT_MARGIN,
-                width: clamped.width,
-                height: clamped.height,
-                borderRadius: 2,
-              }),
-        }}
-      >
-        {!isMobile ? (
-          <Box
-            role="separator"
-            aria-label="Resize conversation panel"
-            onPointerDown={handleResizePointerDown}
-            onPointerMove={handleResizePointerMove}
-            onPointerUp={handleResizePointerUp}
-            onPointerCancel={handleResizePointerUp}
-            sx={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              width: 20,
-              height: 20,
-              cursor: 'nwse-resize',
-              zIndex: 2,
-              touchAction: 'none',
-              '&::before': {
-                content: '""',
-                position: 'absolute',
-                top: 4,
-                left: 4,
-                width: 10,
-                height: 10,
-                borderTop: `2px solid ${theme.palette.divider}`,
-                borderLeft: `2px solid ${theme.palette.divider}`,
-                borderRadius: '2px 0 0 0',
-              },
-            }}
-          />
-        ) : null}
+    <div
+      className={cn(
+        'pointer-events-auto fixed z-20 flex flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow-lg duration-200 animate-in fade-in-0',
+        isMobile && 'inset-x-3 bottom-3 h-[min(70vh,560px)]',
+      )}
+      style={
+        isMobile
+          ? undefined
+          : {
+              right: VIEWPORT_MARGIN,
+              bottom: VIEWPORT_MARGIN,
+              width: clamped.width,
+              height: clamped.height,
+            }
+      }
+      role="dialog"
+      aria-labelledby="editor-conversation-title"
+      aria-modal={false}
+    >
+      {!isMobile ? (
+        <div
+          className="absolute top-0 left-0 w-5 h-5 z-2 before:content-[''] before:absolute before:top-1 before:left-1 before:w-2.5 before:h-2.5 before:border-t-2 before:border-l-2 before:rounded-sm cursor-nwse-resize touch-none"
+          role="separator"
+          aria-label="Resize conversation panel"
+          onPointerDown={handleResizePointerDown}
+          onPointerMove={handleResizePointerMove}
+          onPointerUp={handleResizePointerUp}
+          onPointerCancel={handleResizePointerUp}
+        />
+      ) : null}
 
-        <Stack
-          direction="row"
-          alignItems="center"
-          spacing={1}
-          sx={{
-            flexShrink: 0,
-            px: 2,
-            py: 1.25,
-            borderBottom: 1,
-            borderColor: 'divider',
-            bgcolor: (t) => alpha(t.palette.primary.main, 0.04),
-          }}
-        >
-          <ChatBubbleOutlineRoundedIcon color="primary" fontSize="small" />
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography id="editor-conversation-title" variant="subtitle2" fontWeight={700} noWrap>
-              Ideation Chat
-            </Typography>
-            <Typography variant="caption" color="text.secondary" noWrap>
-              {messageCount > 0 ? `${messageCount} messages` : 'Conversation'}
-            </Typography>
-          </Box>
-          <IconButton size="small" onClick={onClose} aria-label="Close conversation">
-            <CloseRoundedIcon fontSize="small" />
-          </IconButton>
-        </Stack>
+      <div className="flex gap-2 items-center shrink-0 px-4 py-2.5 border-b bg-primary/4">
+        <MessageSquareIcon className="size-4 text-primary" />
+        <div className="flex-1 min-w-0">
+          <h6 className="text-sm truncate font-semibold" id="editor-conversation-title">
+            Ideation Chat
+          </h6>
+          <span className="text-xs truncate text-muted-foreground">
+            {messageCount > 0 ? `${messageCount} messages` : 'Conversation'}
+          </span>
+        </div>
+        <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close conversation">
+          <XIcon />
+        </Button>
+      </div>
 
-        {isLoading ? <LinearProgress sx={{ flexShrink: 0 }} /> : null}
+      {isLoading ? <Progress value={null} className="shrink-0" /> : null}
 
+      {state ? (
+        <CompactContextSummary
+          context={state.extractedContext}
+          readinessScore={state.readinessScore}
+        />
+      ) : null}
+
+      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
         {state ? (
-          <CompactContextSummary
-            context={state.extractedContext}
-            readinessScore={state.readinessScore}
+          <ConversationChatArea
+            messages={state.messages}
+            isAssistantTyping={state.isAssistantTyping || isLoading}
+            onSendSuggestion={handleSend}
           />
-        ) : null}
+        ) : (
+          <div className="flex-1 flex items-center justify-center p-6">
+            <p className="text-sm text-muted-foreground">
+              {isLoading ? 'Loading conversation…' : 'No conversation loaded.'}
+            </p>
+          </div>
+        )}
+      </div>
 
-        <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          {state ? (
-            <ConversationChatArea
-              messages={state.messages}
-              isAssistantTyping={state.isAssistantTyping || isLoading}
-              onSendSuggestion={handleSend}
-            />
-          ) : (
-            <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', p: 3 }}>
-              <Typography variant="body2" color="text.secondary">
-                {isLoading ? 'Loading conversation…' : 'No conversation loaded.'}
-              </Typography>
-            </Box>
-          )}
-        </Box>
+      {conversationDirty ? (
+        <div className="shrink-0 px-4 py-2 border-t bg-warning/8 flex items-center justify-between gap-2 flex-wrap">
+          <span className="text-xs text-muted-foreground">Conversation updated</span>
+          <Button size="sm" disabled={busy} onClick={() => void handleRegenerate()}>
+            <WandSparklesIcon data-icon="inline-start" />
+            {isRegenerating ? 'Regenerating…' : 'Regenerate post'}
+          </Button>
+        </div>
+      ) : null}
 
-        {conversationDirty ? (
-          <Box
-            sx={{
-              flexShrink: 0,
-              px: 2,
-              py: 1,
-              borderTop: 1,
-              borderColor: 'divider',
-              bgcolor: (t) => alpha(t.palette.warning.main, 0.08),
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 1,
-              flexWrap: 'wrap',
-            }}
-          >
-            <Typography variant="caption" color="text.secondary">
-              Conversation updated
-            </Typography>
-            <Button
-              size="small"
-              variant="contained"
-              startIcon={<AutoFixHighRoundedIcon />}
-              disabled={busy}
-              onClick={() => void handleRegenerate()}
-              sx={{ textTransform: 'none', fontWeight: 600 }}
-            >
-              {isRegenerating ? 'Regenerating…' : 'Regenerate post'}
-            </Button>
-          </Box>
-        ) : null}
-
-        <ConversationInputBar compact disabled={busy || !state} onSend={handleSend} key={inputKey} />
-      </Paper>
-    </Fade>
+      <ConversationInputBar compact disabled={busy || !state} onSend={handleSend} key={inputKey} />
+    </div>
   );
 
-  return <Portal>{panel}</Portal>;
+  return createPortal(panel, document.body);
 }

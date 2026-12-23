@@ -1,25 +1,25 @@
 'use client';
 
-import {
-  Dashboard as DashboardIcon,
-  Draw as DrawIcon,
-  EditCalendar as EditCalendarIcon,
-  Settings as SettingsIcon,
-  PostAdd as PostAddIcon,
-  Autorenew as AutorenewIcon,
-  ViewCarousel as ViewCarouselIcon,
-} from '@mui/icons-material';
 import { MenuSection } from './types';
+import {
+  CalendarPlusIcon,
+  FilePlusIcon,
+  GalleryHorizontalEndIcon,
+  LayoutDashboardIcon,
+  PenToolIcon,
+  RefreshCwIcon,
+  SettingsIcon,
+} from 'lucide-react';
 
 export const sampleMenuData: MenuSection[] = [
   {
     id: 'overview',
-    title: 'OVERVIEW',
+    title: 'Overview',
     items: [
       {
         id: 'app',
         title: 'App',
-        icon: <DashboardIcon />,
+        icon: <LayoutDashboardIcon />,
         path: '/app',
       },
       {
@@ -33,12 +33,12 @@ export const sampleMenuData: MenuSection[] = [
   },
   {
     id: 'content-planning',
-    title: 'CONTENT PLANNING',
+    title: 'Content Planning',
     items: [
       {
         id: 'content-planning-home',
         title: 'Content Planning',
-        icon: <EditCalendarIcon />,
+        icon: <CalendarPlusIcon />,
         path: '/content-planning',
         matchChildPaths: true,
       },
@@ -46,34 +46,33 @@ export const sampleMenuData: MenuSection[] = [
   },
   {
     id: 'content-creation',
-    title: 'CONTENT CREATION',
+    title: 'Content Creation',
     items: [
       {
         id: 'post-generation',
         title: 'Post Generation',
-        icon: <PostAddIcon />,
+        icon: <FilePlusIcon />,
         path: '/content-creation/post-generation',
         matchChildPaths: true,
       },
       {
         id: 'content-repurpose',
         title: 'Content Repurpose',
-        icon: <AutorenewIcon />,
+        icon: <RefreshCwIcon />,
         path: '/content-creation/content-repurpose',
       },
       {
         id: 'carousel-maker',
         title: 'Carousel Maker',
-        icon: <ViewCarouselIcon />,
+        icon: <GalleryHorizontalEndIcon />,
         path: '/content-creation/carousel-maker',
       },
       {
         id: 'naplinc-studio',
         title: 'Naplinc Studio',
-        icon: <DrawIcon />,
+        icon: <PenToolIcon />,
         path: '/content-creation/naplinc-studio',
       },
     ],
   },
 ];
-

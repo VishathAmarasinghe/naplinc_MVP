@@ -21,32 +21,35 @@ import { ContentHeader } from '../components/ContentHeader';
   activeItemId={activeItemId}
   activeSubItemId={activeSubItemId}
   onBreadcrumbClick={handleItemClick}
-/>
+/>;
 ```
 
 ## Hide Components
 
 ### Hide breadcrumb only:
+
 ```tsx
 <ContentHeader
   sections={menuData}
   activeItemId={activeItemId}
-  showBreadcrumb={false}  // Hide breadcrumb
-  showTitle={true}         // Show title
+  showBreadcrumb={false} // Hide breadcrumb
+  showTitle={true} // Show title
 />
 ```
 
 ### Hide title only:
+
 ```tsx
 <ContentHeader
   sections={menuData}
   activeItemId={activeItemId}
-  showBreadcrumb={true}    // Show breadcrumb
-  showTitle={false}        // Hide title
+  showBreadcrumb={true} // Show breadcrumb
+  showTitle={false} // Hide title
 />
 ```
 
 ### Hide both (component won't render):
+
 ```tsx
 <ContentHeader
   sections={menuData}
@@ -64,7 +67,7 @@ Override the automatic title:
 <ContentHeader
   sections={menuData}
   activeItemId={activeItemId}
-  title="Custom Page Title"  // Overrides menu item title
+  title="Custom Page Title" // Overrides menu item title
 />
 ```
 
@@ -91,47 +94,49 @@ Change the home breadcrumb label:
 <ContentHeader
   sections={menuData}
   activeItemId={activeItemId}
-  homeLabel="Dashboard"  // Default is "Home"
+  homeLabel="Dashboard" // Default is "Home"
   homePath="/dashboard"
 />
 ```
 
 ## Props
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `sections` | `MenuSection[]` | **required** | Menu sections data |
-| `activeItemId` | `string?` | - | Active menu item ID |
-| `activeSubItemId` | `string?` | - | Active sub-item ID |
-| `title` | `string?` | - | Custom page title (overrides auto-generated) |
-| `breadcrumbs` | `BreadcrumbItem[]?` | - | Custom breadcrumb items (overrides auto-generated) |
-| `showBreadcrumb` | `boolean` | `true` | Show/hide breadcrumb section |
-| `showTitle` | `boolean` | `true` | Show/hide title section |
-| `onBreadcrumbClick` | `(itemId: string, subItemId?: string) => void` | - | Callback when breadcrumb is clicked |
-| `homeLabel` | `string` | `"Home"` | Label for home breadcrumb |
-| `homePath` | `string?` | - | Path/ID for home breadcrumb |
+| Prop                | Type                                           | Default      | Description                                        |
+| ------------------- | ---------------------------------------------- | ------------ | -------------------------------------------------- |
+| `sections`          | `MenuSection[]`                                | **required** | Menu sections data                                 |
+| `activeItemId`      | `string?`                                      | -            | Active menu item ID                                |
+| `activeSubItemId`   | `string?`                                      | -            | Active sub-item ID                                 |
+| `title`             | `string?`                                      | -            | Custom page title (overrides auto-generated)       |
+| `breadcrumbs`       | `BreadcrumbItem[]?`                            | -            | Custom breadcrumb items (overrides auto-generated) |
+| `showBreadcrumb`    | `boolean`                                      | `true`       | Show/hide breadcrumb section                       |
+| `showTitle`         | `boolean`                                      | `true`       | Show/hide title section                            |
+| `onBreadcrumbClick` | `(itemId: string, subItemId?: string) => void` | -            | Callback when breadcrumb is clicked                |
+| `homeLabel`         | `string`                                       | `"Home"`     | Label for home breadcrumb                          |
+| `homePath`          | `string?`                                      | -            | Path/ID for home breadcrumb                        |
 
 ## Examples
 
 ### Remove from page completely:
+
 Simply don't include the component, or set both `showBreadcrumb` and `showTitle` to `false`.
 
 ### Change title only:
+
 ```tsx
 <ContentHeader
   sections={menuData}
   activeItemId={activeItemId}
   title="My Custom Title"
-  showBreadcrumb={false}  // Hide breadcrumb
+  showBreadcrumb={false} // Hide breadcrumb
 />
 ```
 
 ### Breadcrumb only (no title):
+
 ```tsx
 <ContentHeader
   sections={menuData}
   activeItemId={activeItemId}
-  showTitle={false}  // Hide title
+  showTitle={false} // Hide title
 />
 ```
-

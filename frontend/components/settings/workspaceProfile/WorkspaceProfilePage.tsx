@@ -1,7 +1,5 @@
 'use client';
 
-import AddIcon from '@mui/icons-material/Add';
-import { Box, Button, Divider, Stack, Typography } from '@mui/material';
 import { useCallback, useMemo, useState } from 'react';
 import { useToast } from '@/contexts/ToastContext';
 import { APIService } from '@/services/api';
@@ -15,6 +13,9 @@ import type { WorkspaceFormSubmitPayload } from './WorkspaceFormDialog';
 import { WorkspaceFormDialog, type WorkspaceFormMode } from './WorkspaceFormDialog';
 import { WorkspaceCard } from './WorkspaceCard';
 import type { WorkspaceSummary } from './workspaceProfile.types';
+import { PlusIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
 
 function mapDtoToSummary(ws: WorkspaceSummaryDto, memberDisplayName: string): WorkspaceSummary {
   const ownerLine =
@@ -69,7 +70,7 @@ export function WorkspaceProfilePage() {
 
   const otherWorkspaces = useMemo(
     () => (currentWorkspace ? workspaces.filter((w) => w.id !== currentWorkspace.id) : []),
-    [workspaces, currentWorkspace]
+    [workspaces, currentWorkspace],
   );
 
   const canDeleteAny = workspaces.length > 1;
@@ -115,7 +116,7 @@ export function WorkspaceProfilePage() {
         setFormBusy(false);
       }
     },
-    [formMode, formTarget, dispatch, showSuccess, showError, closeForm]
+    [formMode, formTarget, dispatch, showSuccess, showError, closeForm],
   );
 
   const requestDelete = useCallback(
@@ -126,7 +127,7 @@ export function WorkspaceProfilePage() {
       }
       setDeleteTarget(workspace);
     },
-    [workspaces.length, showError]
+    [workspaces.length, showError],
   );
 
   const closeDelete = useCallback(() => setDeleteTarget(null), []);
@@ -155,35 +156,32 @@ export function WorkspaceProfilePage() {
 
   if (!currentWorkspace) {
     return (
-      <Box>
-        <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
-          Workspace Profile
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          No workspaces are available for this account yet. Sign out and sign in again, or contact support if this
-          persists.
-        </Typography>
-      </Box>
+      <div>
+        <h6 className="text-lg tracking-tight font-semibold mb-1">Workspace Profile</h6>
+        <p className="text-sm text-muted-foreground">
+          No workspaces are available for this account yet. Sign out and sign in again, or contact
+          support if this persists.
+        </p>
+      </div>
     );
   }
 
   return (
-    <Box>
-      <Stack direction="row" alignItems="flex-start" justifyContent="space-between" gap={2} sx={{ mb: 3 }}>
-        <Box sx={{ minWidth: 0 }}>
-          <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
-            Workspace Profile
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
+    <div>
+      <div className="flex items-start justify-between gap-4 mb-6">
+        <div className="min-w-0">
+          <h6 className="text-lg tracking-tight font-semibold mb-1">Workspace Profile</h6>
+          <p className="text-sm text-muted-foreground">
             Manage your workspaces, branding, and ownership. Changes are saved to your account.
-          </Typography>
-        </Box>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={openCreate} sx={{ flexShrink: 0 }}>
+          </p>
+        </div>
+        <Button className="shrink-0" onClick={openCreate}>
+          <PlusIcon data-icon="inline-start" />
           Add Workspace
         </Button>
-      </Stack>
+      </div>
 
-      <Stack spacing={3}>
+      <div className="flex flex-col gap-6">
         <CurrentWorkspaceDetails
           workspace={currentWorkspace}
           canDelete={canDeleteAny}
@@ -193,22 +191,10 @@ export function WorkspaceProfilePage() {
 
         {otherWorkspaces.length > 0 ? (
           <>
-            <Divider />
-            <Box>
-              <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>
-                Other Workspaces
-              </Typography>
-              <Box
-                sx={{
-                  display: 'grid',
-                  gap: 2,
-                  gridTemplateColumns: {
-                    xs: '1fr',
-                    sm: 'repeat(2, minmax(0, 1fr))',
-                    lg: 'repeat(3, minmax(0, 1fr))',
-                  },
-                }}
-              >
+            <Separator />
+            <div>
+              <h6 className="text-base font-semibold mb-4">Other Workspaces</h6>
+              <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
                 {otherWorkspaces.map((ws) => (
                   <WorkspaceCard
                     key={ws.id}
@@ -218,11 +204,11 @@ export function WorkspaceProfilePage() {
                     onDelete={() => requestDelete(ws)}
                   />
                 ))}
-              </Box>
-            </Box>
+              </div>
+            </div>
           </>
         ) : null}
-      </Stack>
+      </div>
 
       <WorkspaceFormDialog
         open={formOpen}
@@ -243,6 +229,6 @@ export function WorkspaceProfilePage() {
         }}
         confirmLoading={deleteBusy}
       />
-    </Box>
+    </div>
   );
 }

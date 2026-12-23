@@ -1,17 +1,16 @@
 'use client';
 
 import * as React from 'react';
-import { Box, Stack, Typography, alpha, useTheme } from '@mui/material';
 import { Loader } from '@/components/ai/loader';
 import { Shimmer } from '@/components/ai/shimmer';
 import { GHOSTWRITER_GENERATION_STAGES } from '../ghostwriterConstants';
+import { cn } from '@/lib/utils';
 
 export type GhostwriterGeneratingStepProps = {
   active?: boolean;
 };
 
 export function GhostwriterGeneratingStep({ active = true }: GhostwriterGeneratingStepProps) {
-  const theme = useTheme();
   const [stageIndex, setStageIndex] = React.useState(0);
 
   React.useEffect(() => {
@@ -25,58 +24,33 @@ export function GhostwriterGeneratingStep({ active = true }: GhostwriterGenerati
   const stage = GHOSTWRITER_GENERATION_STAGES[stageIndex];
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        py: { xs: 6, sm: 10 },
-        px: 2,
-      }}
-    >
+    <div className="flex flex-col items-center justify-center text-center py-12 sm:py-20 px-4">
       <Loader size={40} />
-      <Typography
-        variant="h5"
-        sx={{ mt: 3, mb: 1, fontWeight: 600, letterSpacing: '-0.02em' }}
-      >
-        Writing your post
-      </Typography>
-      <Box sx={{ mt: 0.5 }}>
+      <h5 className="text-xl tracking-tight mt-6 mb-2 font-medium">Writing your post</h5>
+      <div className="mt-1">
         <Shimmer as="span" className="text-base font-medium">
           {stage}
         </Shimmer>
-      </Box>
-      <Stack spacing={0.75} sx={{ mt: 4, width: '100%', maxWidth: 320 }}>
+      </div>
+      <div className="flex flex-col gap-1.5 mt-8 w-full max-w-80">
         {GHOSTWRITER_GENERATION_STAGES.map((label, i) => (
-          <Box
+          <div
+            className={cn(
+              'flex items-center gap-3',
+              i <= stageIndex ? 'opacity-100' : 'opacity-35',
+            )}
             key={label}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1.5,
-              opacity: i <= stageIndex ? 1 : 0.35,
-              transition: 'opacity 0.3s ease',
-            }}
           >
-            <Box
-              sx={{
-                width: 8,
-                height: 8,
-                borderRadius: '50%',
-                bgcolor:
-                  i <= stageIndex
-                    ? 'primary.main'
-                    : alpha(theme.palette.text.primary, 0.2),
-              }}
+            <div
+              className={cn(
+                'w-2 h-2 rounded-full',
+                i <= stageIndex ? 'bg-primary' : 'bg-foreground/20',
+              )}
             />
-            <Typography variant="body2" color="text.secondary">
-              {label.replace('…', '')}
-            </Typography>
-          </Box>
+            <p className="text-sm text-muted-foreground">{label.replace('…', '')}</p>
+          </div>
         ))}
-      </Stack>
-    </Box>
+      </div>
+    </div>
   );
 }

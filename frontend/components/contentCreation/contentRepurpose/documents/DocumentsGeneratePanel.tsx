@@ -1,19 +1,12 @@
 'use client';
 
 import * as React from 'react';
-import {
-  Box,
-  Button,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import { POST_TEMPLATE_INPUT_SX } from '@/components/contentCreation/postTemplates/postTemplateFormStyles';
 import type { DocumentGenerateSettings, PostBrief } from './documentsTypes';
 import { DocumentsGenerateSettingsFields } from './DocumentsGenerateSettingsFields';
 import { RepurposeGenerateBriefSummary } from '../shared/RepurposeGenerateBriefSummary';
+import { SparklesIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 
 export type DocumentsGeneratePanelProps = {
   instruction: string;
@@ -44,47 +37,29 @@ export function DocumentsGeneratePanel({
   splitLayout = false,
 }: DocumentsGeneratePanelProps) {
   const generateButton = (
-    <Box sx={{ flexShrink: 0 }}>
+    <div className="shrink-0">
       <Button
-        variant="contained"
-        size="large"
-        startIcon={<AutoAwesomeOutlinedIcon />}
+        size="lg"
+        className="min-w-50"
         disabled={generateDisabled || !instruction.trim()}
         onClick={onGenerate}
-        sx={{ minWidth: 200 }}
       >
+        <SparklesIcon data-icon="inline-start" />
         {generateLabel}
       </Button>
-    </Box>
+    </div>
   );
 
   const instructionBlock = (
-    <Paper
-      variant="outlined"
-      sx={{
-        p: { xs: 2.5, sm: 3 },
-        borderRadius: 1.5,
-        bgcolor: 'background.paper',
-      }}
-    >
-      <Typography
-        variant="subtitle1"
-        fontWeight={600}
-        sx={{ mb: 2, letterSpacing: '-0.01em', textAlign: 'left' }}
-      >
-        Your instruction
-      </Typography>
-      <TextField
-        fullWidth
-        multiline
-        minRows={splitLayout ? 8 : 4}
-        maxRows={splitLayout ? 16 : 10}
+    <div className="border text-card-foreground p-5 sm:p-6 rounded-xl bg-card">
+      <h6 className="text-base font-medium mb-4 text-left">Your instruction</h6>
+      <Textarea
+        rows={splitLayout ? 8 : 4}
         placeholder="e.g. Write a LinkedIn post about key insights for founders"
         value={instruction}
         onChange={(e) => onInstructionChange(e.target.value)}
-        sx={POST_TEMPLATE_INPUT_SX}
       />
-    </Paper>
+    </div>
   );
 
   const settingsBlock = (
@@ -98,50 +73,26 @@ export function DocumentsGeneratePanel({
 
   if (!splitLayout) {
     return (
-      <Stack spacing={3}>
+      <div className="flex flex-col gap-6">
         {brief ? <RepurposeGenerateBriefSummary brief={brief} /> : null}
         {instructionBlock}
         {generateButton}
         {settingsBlock}
-      </Stack>
+      </div>
     );
   }
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: { xs: 'column', lg: 'row' },
-        gap: 3,
-        alignItems: { lg: 'flex-start' },
-        width: '100%',
-      }}
-    >
-      <Box
-        sx={{
-          flex: 1,
-          minWidth: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 3,
-        }}
-      >
+    <div className="flex flex-col lg:flex-row gap-6 lg:items-start w-full">
+      <div className="flex-1 min-w-0 flex flex-col gap-6">
         {brief ? <RepurposeGenerateBriefSummary brief={brief} /> : null}
         {instructionBlock}
         {generateButton}
-      </Box>
+      </div>
 
-      <Box
-        sx={{
-          width: { xs: '100%', lg: 360, xl: 400 },
-          flexShrink: 0,
-          position: { lg: 'sticky' },
-          top: { lg: 24 },
-          alignSelf: { lg: 'flex-start' },
-        }}
-      >
+      <div className="w-full lg:w-90 xl:w-100 shrink-0 lg:sticky lg:top-6 lg:self-start">
         {settingsBlock}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }

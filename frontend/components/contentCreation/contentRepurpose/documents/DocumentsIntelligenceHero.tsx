@@ -1,19 +1,10 @@
 'use client';
 
 import * as React from 'react';
-import {
-  Box,
-  Button,
-  Chip,
-  Stack,
-  Typography,
-  alpha,
-  useTheme,
-} from '@mui/material';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import ChatBubbleOutlineOutlinedIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
-import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import type { DocumentUnderstanding } from './documentsTypes';
+import { FileTextIcon, MessageSquareIcon, SparklesIcon } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 
 export type DocumentsIntelligenceHeroProps = {
   understanding: DocumentUnderstanding;
@@ -30,85 +21,38 @@ export function DocumentsIntelligenceHero({
   onScrollToChat,
   onViewDocuments,
 }: DocumentsIntelligenceHeroProps) {
-  const theme = useTheme();
-
   return (
-    <Box
-      sx={{
-        p: { xs: 2, sm: 2.5 },
-        borderRadius: 1.5,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-      }}
-    >
-      <Chip
-        size="small"
-        icon={
-          <Box
-            sx={{
-              width: 6,
-              height: 6,
-              borderRadius: '50%',
-              bgcolor: 'success.main',
-            }}
-          />
-        }
-        label="AI understanding completed"
-        sx={{
-          mb: 1.5,
-          height: 24,
-          fontWeight: 600,
-          fontSize: '0.7rem',
-          bgcolor: alpha(theme.palette.success.main, 0.12),
-          color: 'success.dark',
-          border: `1px solid ${alpha(theme.palette.success.main, 0.35)}`,
-          '& .MuiChip-icon': { ml: 0.75, mr: -0.25 },
-        }}
-      />
-
-      <Typography
-        variant="h5"
-        component="h2"
-        fontWeight={700}
-        sx={{ letterSpacing: '-0.02em', lineHeight: 1.25, mb: 1 }}
+    <div className="p-4 sm:p-5 rounded-xl border bg-card">
+      <Badge
+        variant="secondary"
+        className="mb-3 font-medium bg-success/12 text-success border border-success/35"
       >
+        <div className="w-1.5 h-1.5 rounded-full bg-success" />
+        AI understanding completed
+      </Badge>
+
+      <h2 className="text-xl tracking-tight font-semibold leading-tight mb-2">
         Turn research documents into strategic LinkedIn content
-      </Typography>
+      </h2>
 
-      <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.65, mb: 2, maxWidth: 640 }}>
+      <p className="text-sm text-muted-foreground leading-relaxed mb-4 max-w-160">
         {understanding.summary}
-      </Typography>
+      </p>
 
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} flexWrap="wrap" useFlexGap>
-        <Button
-          variant="contained"
-          size="small"
-          startIcon={<AutoAwesomeOutlinedIcon />}
-          onClick={onScrollToBrief}
-          sx={{ textTransform: 'none' }}
-        >
+      <div className="flex flex-col sm:flex-row gap-2 flex-wrap">
+        <Button size="sm" onClick={onScrollToBrief}>
+          <SparklesIcon data-icon="inline-start" />
           Build post brief
         </Button>
-        <Button
-          variant="outlined"
-          size="small"
-          startIcon={<DescriptionOutlinedIcon />}
-          onClick={onViewDocuments}
-          sx={{ textTransform: 'none' }}
-        >
+        <Button variant="outline" size="sm" onClick={onViewDocuments}>
+          <FileTextIcon data-icon="inline-start" />
           View source documents ({fileCount})
         </Button>
-        <Button
-          variant="outlined"
-          size="small"
-          startIcon={<ChatBubbleOutlineOutlinedIcon />}
-          onClick={onScrollToChat}
-          sx={{ textTransform: 'none' }}
-        >
+        <Button variant="outline" size="sm" onClick={onScrollToChat}>
+          <MessageSquareIcon data-icon="inline-start" />
           Chat with your documents
         </Button>
-      </Stack>
-    </Box>
+      </div>
+    </div>
   );
 }

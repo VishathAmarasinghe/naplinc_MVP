@@ -1,12 +1,13 @@
 'use client';
 
 import * as React from 'react';
-import { Box, Button, Stack, TextField, Typography, alpha, useTheme } from '@mui/material';
-import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { MAX_GHOSTWRITER_QUESTIONS } from '../ghostwriterConstants';
 import { GhostwriterAiPrompt } from '../GhostwriterAiPrompt';
 import { GhostwriterAnswerCards, type AnswerCardItem } from '../GhostwriterAnswerCards';
 import type { GhostwriterQuestion } from '../types';
+import { ArrowRightIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 
 export type GhostwriterQuestionStepProps = {
   question: GhostwriterQuestion;
@@ -23,7 +24,6 @@ export function GhostwriterQuestionStep({
   onSubmit,
   disabled,
 }: GhostwriterQuestionStepProps) {
-  const theme = useTheme();
   const [textValue, setTextValue] = React.useState('');
   const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
   const [selectedLabels, setSelectedLabels] = React.useState<string[]>([]);
@@ -44,11 +44,11 @@ export function GhostwriterQuestionStep({
     if (question.inputType === 'multi_select') {
       if (hasStructuredOptions) {
         setSelectedIds((prev) =>
-          prev.includes(item.id) ? prev.filter((id) => id !== item.id) : [...prev, item.id]
+          prev.includes(item.id) ? prev.filter((id) => id !== item.id) : [...prev, item.id],
         );
       } else {
         setSelectedLabels((prev) =>
-          prev.includes(item.label) ? prev.filter((l) => l !== item.label) : [...prev, item.label]
+          prev.includes(item.label) ? prev.filter((l) => l !== item.label) : [...prev, item.label],
         );
       }
       return;
@@ -106,8 +106,7 @@ export function GhostwriterQuestionStep({
   const showTextArea =
     question.inputType === 'text' ||
     question.inputType === 'text_with_suggestions' ||
-    (question.inputType === 'single_select' &&
-      (customMode || question.allowCustomInput));
+    (question.inputType === 'single_select' && (customMode || question.allowCustomInput));
 
   const showCards =
     question.inputType === 'text_with_suggestions' ||
@@ -115,10 +114,10 @@ export function GhostwriterQuestionStep({
     question.inputType === 'multi_select';
 
   return (
-    <Box>
+    <div>
       <GhostwriterAiPrompt meta={meta}>{question.prompt}</GhostwriterAiPrompt>
 
-      <Stack spacing={2.5}>
+      <div className="flex flex-col gap-5">
         {showCards ? (
           <GhostwriterAnswerCards
             options={question.options}
@@ -132,57 +131,48 @@ export function GhostwriterQuestionStep({
 
         {question.inputType === 'single_select' && question.allowCustomInput ? (
           <Button
-            size="small"
-            variant="text"
+            variant="ghost"
+            size="sm"
+            className="self-start"
             onClick={() => {
               setCustomMode((v) => !v);
               setSelectedIds([]);
               setSelectedLabels([]);
             }}
-            sx={{ alignSelf: 'flex-start', textTransform: 'none' }}
           >
             {customMode ? 'Choose from options above' : 'Type a custom answer instead'}
           </Button>
         ) : null}
 
         {showTextArea ? (
-          <Box>
-            {question.inputType === 'text_with_suggestions' && (question.suggestions?.length ?? 0) > 0 ? (
-              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+          <div>
+            {question.inputType === 'text_with_suggestions' &&
+            (question.suggestions?.length ?? 0) > 0 ? (
+              <span className="text-xs text-muted-foreground block mb-2">
                 Or type your own answer
-              </Typography>
+              </span>
             ) : null}
-            <TextField
-              multiline
-              minRows={4}
-              fullWidth
+            <Textarea
+              rows={4}
               value={textValue}
               onChange={(e) => setTextValue(e.target.value)}
               placeholder={question.placeholder ?? 'Your answer…'}
               disabled={disabled}
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  borderRadius: 2,
-                  bgcolor: alpha(theme.palette.background.paper, 0.8),
-                },
-              }}
             />
-          </Box>
+          </div>
         ) : null}
 
-        <Box>
+        <div>
           <Button
-            variant="contained"
-            size="large"
-            endIcon={<ArrowForwardRoundedIcon />}
+            size="lg"
+            className="min-w-40"
             onClick={handleContinue}
             disabled={!canSubmit || disabled}
-            sx={{ minWidth: 160, textTransform: 'none', fontWeight: 600 }}
           >
-            Continue
+            Continue <ArrowRightIcon data-icon="inline-end" />
           </Button>
-        </Box>
-      </Stack>
-    </Box>
+        </div>
+      </div>
+    </div>
   );
 }

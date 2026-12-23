@@ -1,30 +1,23 @@
 'use client';
 
 import * as React from 'react';
-import {
-  Box,
-  Button,
-  IconButton,
-  List,
-  ListItem,
-  ListItemText,
-  Paper,
-  Stack,
-  Typography,
-  useTheme,
-} from '@mui/material';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import LanguageOutlinedIcon from '@mui/icons-material/LanguageOutlined';
 import { nanoid } from 'nanoid';
 import { emitToast } from '@/utils/toastEvents';
 import { WEB_CONTENT_MAX_URLS } from './webContentConstants';
 import type { WebUrlItem } from './webContentTypes';
-import {
-  isDuplicateWebUrl,
-  validateWebContentUrl,
-} from './webUrlValidation';
+import { isDuplicateWebUrl, validateWebContentUrl } from './webUrlValidation';
 import { WebContentUrlInputSection } from './WebContentUrlInputSection';
+import { GlobeIcon, SparklesIcon, Trash2Icon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from '@/components/ui/item';
 
 export type WebContentUrlPhaseProps = {
   urls: WebUrlItem[];
@@ -41,7 +34,6 @@ export function WebContentUrlPhase({
   onAnalyze,
   latestSessionSlot,
 }: WebContentUrlPhaseProps) {
-  const theme = useTheme();
   const [draft, setDraft] = React.useState('');
   const [fieldError, setFieldError] = React.useState<string | null>(null);
 
@@ -79,7 +71,7 @@ export function WebContentUrlPhase({
   const atUrlLimit = urls.length >= WEB_CONTENT_MAX_URLS;
 
   return (
-    <Stack spacing={3} sx={{ maxWidth: 720 }}>
+    <div className="flex flex-col gap-6 max-w-180">
       {latestSessionSlot}
 
       <WebContentUrlInputSection
@@ -93,63 +85,45 @@ export function WebContentUrlPhase({
       />
 
       {urls.length > 0 ? (
-        <Paper variant="outlined" sx={{ borderRadius: 1.5, overflow: 'hidden' }}>
-          <Box sx={{ px: 2, py: 1.25, borderBottom: `1px solid ${theme.palette.divider}` }}>
-            <Typography
-              variant="caption"
-              fontWeight={700}
-              sx={{ letterSpacing: '0.06em', textTransform: 'uppercase' }}
-            >
+        <div className="border bg-card text-card-foreground rounded-xl overflow-hidden">
+          <div className="px-4 py-2.5 border-b">
+            <span className="text-xs font-semibold uppercase">
               Pages to analyze ({urls.length}/{WEB_CONTENT_MAX_URLS})
-            </Typography>
-          </Box>
-          <List dense disablePadding>
+            </span>
+          </div>
+          <ItemGroup className="gap-0 p-1">
             {urls.map((item) => (
-              <ListItem
-                key={item.id}
-                secondaryAction={
-                  <IconButton
-                    edge="end"
-                    size="small"
+              <Item key={item.id} size="sm">
+                <ItemMedia variant="icon">
+                  <GlobeIcon className="text-primary" />
+                </ItemMedia>
+                <ItemContent className="min-w-0">
+                  <ItemTitle>{item.hostname}</ItemTitle>
+                  <ItemDescription className="break-all">{item.url}</ItemDescription>
+                </ItemContent>
+                <ItemActions>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
                     aria-label={`Remove ${item.hostname}`}
                     onClick={() => removeUrl(item.id)}
                     disabled={analyzing}
                   >
-                    <DeleteOutlineIcon fontSize="small" />
-                  </IconButton>
-                }
-                sx={{ px: 2, alignItems: 'flex-start' }}
-              >
-                <LanguageOutlinedIcon
-                  sx={{ mr: 1.5, color: 'primary.main', fontSize: 20, mt: 0.35 }}
-                />
-                <ListItemText
-                  primary={item.hostname}
-                  secondary={item.url}
-                  primaryTypographyProps={{ variant: 'body2', fontWeight: 600 }}
-                  secondaryTypographyProps={{
-                    variant: 'caption',
-                    sx: { wordBreak: 'break-all' },
-                  }}
-                />
-              </ListItem>
+                    <Trash2Icon />
+                  </Button>
+                </ItemActions>
+              </Item>
             ))}
-          </List>
-        </Paper>
+          </ItemGroup>
+        </div>
       ) : null}
 
-      <Box>
-        <Button
-          variant="contained"
-          size="large"
-          startIcon={<AutoAwesomeOutlinedIcon />}
-          disabled={!canAnalyze}
-          onClick={onAnalyze}
-          sx={{ minWidth: 200, mb: 2 }}
-        >
+      <div>
+        <Button size="lg" className="min-w-50 mb-4" disabled={!canAnalyze} onClick={onAnalyze}>
+          <SparklesIcon data-icon="inline-start" />
           {analyzing ? 'Analyzing…' : 'Analyze Web Pages'}
         </Button>
-      </Box>
-    </Stack>
+      </div>
+    </div>
   );
 }

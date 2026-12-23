@@ -1,48 +1,54 @@
 'use client';
-
-import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
-import AutorenewRoundedIcon from '@mui/icons-material/AutorenewRounded';
-import { CircularProgress, Stack, Typography } from '@mui/material';
+import { CircleCheckIcon, RefreshCwIcon } from 'lucide-react';
+import { Spinner } from '@/components/ui/spinner';
+import { cn } from '@/lib/utils';
 
 interface PlanGenerationLoadingStateProps {
   activeStepIndex: number;
 }
 
-const LOADING_STEPS = ['Understanding your topic', 'Structuring content ideas', 'Generating post titles'];
+const LOADING_STEPS = [
+  'Understanding your topic',
+  'Structuring content ideas',
+  'Generating post titles',
+];
 
 export function PlanGenerationLoadingState({ activeStepIndex }: PlanGenerationLoadingStateProps) {
   return (
-    <Stack spacing={2.5} sx={{ py: 1 }}>
-      <Stack spacing={0.5}>
-        <Typography variant="h6" fontWeight={600}>
-          Creating your content plan...
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
+    <div className="flex flex-col gap-5 py-2">
+      <div className="flex flex-col gap-1">
+        <h6 className="text-lg tracking-tight font-medium">Creating your content plan...</h6>
+        <p className="text-sm text-muted-foreground">
           This usually takes a few seconds. Please keep this window open.
-        </Typography>
-      </Stack>
+        </p>
+      </div>
 
-      <Stack spacing={1.5}>
+      <div className="flex flex-col gap-3">
         {LOADING_STEPS.map((label, index) => {
           const isDone = index < activeStepIndex;
           const isActive = index === activeStepIndex;
 
           return (
-            <Stack key={label} direction="row" spacing={1.25} alignItems="center">
+            <div className="flex gap-2.5 items-center" key={label}>
               {isDone ? (
-                <CheckCircleRoundedIcon color="success" fontSize="small" />
+                <CircleCheckIcon className="size-4 text-success" />
               ) : isActive ? (
-                <CircularProgress size={18} />
+                <Spinner className="size-4.5" />
               ) : (
-                <AutorenewRoundedIcon color="disabled" fontSize="small" />
+                <RefreshCwIcon className="size-4" />
               )}
-              <Typography variant="body2" color={isDone || isActive ? 'text.primary' : 'text.secondary'}>
+              <p
+                className={cn(
+                  'text-sm',
+                  isDone || isActive ? 'text-foreground' : 'text-muted-foreground',
+                )}
+              >
                 {label}
-              </Typography>
-            </Stack>
+              </p>
+            </div>
           );
         })}
-      </Stack>
-    </Stack>
+      </div>
+    </div>
   );
 }

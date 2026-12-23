@@ -2,8 +2,6 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import AddIcon from '@mui/icons-material/Add';
-import { Box, Button, CircularProgress, Divider, Stack, Typography } from '@mui/material';
 import { useToast } from '@/contexts/ToastContext';
 import { APIService } from '@/services/api';
 import {
@@ -15,6 +13,11 @@ import { useAppSelector } from '@/store/hooks';
 import { selectAuth } from '@/store/slices/auth';
 import { AccountCard } from './AccountCard';
 import { EmptyState } from './EmptyState';
+import { PlusIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import { Spinner } from '@/components/ui/spinner';
+import { cn } from '@/lib/utils';
 
 export function ConnectedAccounts() {
   const { user } = useAppSelector(selectAuth);
@@ -110,57 +113,54 @@ export function ConnectedAccounts() {
         setActionLoading(false);
       }
     },
-    [workspaceId, showSuccess, showError]
+    [workspaceId, showSuccess, showError],
   );
 
   if (!workspaceId) {
     return (
-      <Box>
-        <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
-          Connected Accounts
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          Select an active workspace from the top bar, then return here to manage LinkedIn connections.
-        </Typography>
-      </Box>
+      <div>
+        <h6 className="text-lg tracking-tight font-semibold mb-1">Connected Accounts</h6>
+        <p className="text-sm text-muted-foreground">
+          Select an active workspace from the top bar, then return here to manage LinkedIn
+          connections.
+        </p>
+      </div>
     );
   }
 
   if (loading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-        <CircularProgress size={32} />
-      </Box>
+      <div className="flex justify-center py-12">
+        <Spinner className="size-8" />
+      </div>
     );
   }
 
   return (
-    <Box sx={{ opacity: actionLoading ? 0.7 : 1, pointerEvents: actionLoading ? 'none' : 'auto' }}>
-      <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
-        Connected Accounts
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        Connect LinkedIn with OAuth (3-legged). Tokens are stored for this workspace so you can post on behalf of the
-        member after you enable Share on LinkedIn and required scopes in the LinkedIn Developer Portal.
-      </Typography>
+    <div
+      className={cn(
+        actionLoading ? 'opacity-70' : 'opacity-100',
+        actionLoading ? 'pointer-events-none' : 'pointer-events-auto',
+      )}
+    >
+      <h6 className="text-lg tracking-tight font-semibold mb-1">Connected Accounts</h6>
+      <p className="text-sm text-muted-foreground mb-6">
+        Connect LinkedIn with OAuth (3-legged). Tokens are stored for this workspace so you can post
+        on behalf of the member after you enable Share on LinkedIn and required scopes in the
+        LinkedIn Developer Portal.
+      </p>
 
-      <Stack spacing={2} sx={{ mb: 3 }}>
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          alignItems={{ xs: 'stretch', sm: 'center' }}
-          justifyContent="space-between"
-          gap={1.5}
-        >
-          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-            LinkedIn Personal Profiles
-          </Typography>
-          <Button variant="contained" startIcon={<AddIcon />} onClick={goPersonalOAuth} sx={{ flexShrink: 0 }}>
+      <div className="flex flex-col gap-4 mb-6">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <h6 className="text-base font-semibold">LinkedIn Personal Profiles</h6>
+          <Button className="shrink-0" onClick={goPersonalOAuth}>
+            <PlusIcon data-icon="inline-start" />
             Connect Profile
           </Button>
-        </Stack>
+        </div>
 
         {personalAccounts.length > 0 ? (
-          <Stack spacing={1.5}>
+          <div className="flex flex-col gap-3">
             {personalAccounts.map((acc) => (
               <AccountCard
                 key={acc.id}
@@ -171,34 +171,28 @@ export function ConnectedAccounts() {
                 onReconnect={goPersonalOAuth}
               />
             ))}
-          </Stack>
+          </div>
         ) : (
           <EmptyState
             title="No Personal Profiles Connected"
             description="Use Connect Profile above to authorize with LinkedIn and link a personal profile to this workspace."
           />
         )}
-      </Stack>
+      </div>
 
-      <Divider sx={{ my: 3 }} />
+      <Separator className="my-6" />
 
-      <Stack spacing={2}>
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          alignItems={{ xs: 'stretch', sm: 'center' }}
-          justifyContent="space-between"
-          gap={1.5}
-        >
-          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-            LinkedIn Company Pages
-          </Typography>
-          <Button variant="contained" startIcon={<AddIcon />} onClick={handleConnectPage} sx={{ flexShrink: 0 }}>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <h6 className="text-base font-semibold">LinkedIn Company Pages</h6>
+          <Button className="shrink-0" onClick={handleConnectPage}>
+            <PlusIcon data-icon="inline-start" />
             Connect Page
           </Button>
-        </Stack>
+        </div>
 
         {companyPages.length > 0 ? (
-          <Stack spacing={1.5}>
+          <div className="flex flex-col gap-3">
             {companyPages.map((acc) => (
               <AccountCard
                 key={acc.id}
@@ -209,14 +203,14 @@ export function ConnectedAccounts() {
                 onReconnect={() => {}}
               />
             ))}
-          </Stack>
+          </div>
         ) : (
           <EmptyState
             title="No Company Pages Connected"
             description="Use Connect Page above when organization linking is available. That flow is not enabled yet."
           />
         )}
-      </Stack>
-    </Box>
+      </div>
+    </div>
   );
 }

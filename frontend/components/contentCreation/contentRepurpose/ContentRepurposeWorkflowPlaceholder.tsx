@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { Box, Paper, Stack, Typography, alpha, useTheme } from '@mui/material';
 import type { ContentRepurposeSourceConfig } from '../contentRepurposeRoutes';
 import { ContentRepurposeSourceIcon } from './ContentRepurposeSourceCard';
 
@@ -12,32 +11,22 @@ export type ContentRepurposeWorkflowPlaceholderProps = {
 export function ContentRepurposeWorkflowPlaceholder({
   source,
 }: ContentRepurposeWorkflowPlaceholderProps) {
-  const theme = useTheme();
-
   return (
-    <Box sx={{ maxWidth: 720, mx: 'auto' }}>
-      <Paper variant="outlined" sx={{ borderRadius: 1.5, boxShadow: 'none', p: { xs: 2.5, sm: 3 } }}>
-        <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>
+    <div className="max-w-180 mx-auto">
+      <div className="border bg-card text-card-foreground rounded-xl shadow-none p-5 sm:p-6">
+        <div className="flex gap-4 items-center mb-4">
           <ContentRepurposeSourceIcon sourceId={source.id} size={48} />
-          <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.65 }}>
+          <p className="text-sm text-muted-foreground leading-relaxed">
             This workflow is coming soon.
-          </Typography>
-        </Stack>
-        <Box
-          sx={{
-            py: 2,
-            px: 2,
-            borderRadius: 1,
-            bgcolor: alpha(theme.palette.primary.main, 0.06),
-            border: `1px dashed ${alpha(theme.palette.primary.main, 0.2)}`,
-          }}
-        >
-          <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+          </p>
+        </div>
+        <div className="py-4 px-4 rounded-lg bg-primary/6 border border-dashed border-primary/20">
+          <p className="text-sm text-muted-foreground leading-relaxed">
             This workflow is coming next: source input, AI extraction, transformation intent, and
             draft generation — then the LinkedIn editor preview.
-          </Typography>
-        </Box>
-      </Paper>
-    </Box>
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }

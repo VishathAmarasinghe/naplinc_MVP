@@ -1,11 +1,12 @@
 'use client';
 
 import * as React from 'react';
-import { Box, IconButton, Tooltip, Typography } from '@mui/material';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import type { ContentRepurposeSessionOverviewItem } from '@/services/contentRepurposeApi';
 import { Loader } from '@/components/ai';
+import { CircleCheckIcon, Trash2Icon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 
 export function stepLabel(step: string | null): string {
   if (!step) return 'Starting…';
@@ -21,7 +22,7 @@ export function stepLabel(step: string | null): string {
 
 export function sessionDisplayLine(
   session: ContentRepurposeSessionOverviewItem,
-  sourceType: 'documents' | 'web' | 'notes'
+  sourceType: 'documents' | 'web' | 'notes',
 ): string {
   const primary = session.previewLabel ?? session.label;
   if ((sourceType === 'web' || sourceType === 'notes') && session.fileCount > 1) {
@@ -62,9 +63,7 @@ function SessionStatusIcon({ session }: { session: ContentRepurposeSessionOvervi
     return <Loader size={16} className="animate-spin text-primary" />;
   }
   if (session.status === 'READY') {
-    return (
-      <CheckCircleOutlineIcon sx={{ fontSize: 20, color: 'primary.main' }} aria-hidden />
-    );
+    return <CircleCheckIcon className="size-5 text-primary" aria-hidden />;
   }
   return null;
 }
@@ -101,30 +100,15 @@ export function RepurposeSessionRow({
   const statusLine = sessionStatusText(session);
 
   const rowBody = (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 1.25,
-        minWidth: 0,
-        width: '100%',
-        position: 'relative',
-        ...(showDeleteOnHover
-          ? {
-              '& .repurpose-row-delete': {
-                opacity: 0,
-                pointerEvents: 'none',
-                transition: 'opacity 0.15s ease',
-              },
-              '&:hover .repurpose-row-delete, &:focus-within .repurpose-row-delete': {
-                opacity: 1,
-                pointerEvents: 'auto',
-              },
-            }
-          : {}),
-      }}
-    >
-      <Box
+    <div className="group/row relative flex w-full min-w-0 items-center">
+      <div
+        className={cn(
+          'flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg border text-left outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50',
+          bordered
+            ? 'bg-card px-3 py-3.5 hover:border-primary'
+            : 'border-transparent px-2.5 py-2.5',
+          showDeleteOnHover && 'pr-10',
+        )}
         role="button"
         tabIndex={0}
         onClick={onOpen}
@@ -134,95 +118,51 @@ export function RepurposeSessionRow({
             ? `${displayLine}. ${statusLine}. ${actionLabel}`
             : `${displayLine}. ${statusLine}`
         }
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1.25,
-          flex: 1,
-          minWidth: 0,
-          py: bordered ? 1.85 : 1.25,
-          px: bordered ? 1.55 : 1.25,
-          pr: showDeleteOnHover ? 5 : bordered ? 1.55 : 1.25,
-          cursor: 'pointer',
-          borderRadius: bordered ? 1 : 1,
-          textAlign: 'left',
-          border: bordered ? '1px solid' : 'none',
-          borderColor: bordered ? 'divider' : 'transparent',
-          bgcolor: bordered ? 'background.paper' : 'transparent',
-          transition: 'background-color 0.15s ease, border-color 0.15s ease',
-          '&:hover': {
-            bgcolor: 'action.hover',
-            borderColor: bordered ? 'primary.light' : 'transparent',
-          },
-          '&:focus-visible': {
-            outline: '2px solid',
-            outlineColor: 'primary.main',
-            outlineOffset: 2,
-          },
-        }}
       >
-        <Box
-          sx={{
-            flexShrink: 0,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: 22,
-          }}
-        >
+        <div className="shrink-0 flex items-center justify-center w-5.5">
           <SessionStatusIcon session={session} />
-        </Box>
+        </div>
 
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography
-            variant="body2"
-            noWrap
-            sx={{ fontWeight: 500, lineHeight: 1.35 }}
+        <div className="flex-1 min-w-0">
+          <p
+            className="text-sm truncate font-medium"
             title={session.previewUrl ?? session.previewLabel ?? session.label}
           >
             {displayLine}
-          </Typography>
-          <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.3 }}>
+          </p>
+          <span className="text-xs text-muted-foreground leading-tight">
             {statusLine}
             {dateLabel ? ` · ${dateLabel}` : ''}
-          </Typography>
-        </Box>
-      </Box>
+          </span>
+        </div>
+      </div>
 
       {showDeleteOnHover && onDelete ? (
-        <IconButton
-          className="repurpose-row-delete"
-          size="small"
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="absolute top-1/2 right-1.5 -translate-y-1/2 opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 active:not-aria-[haspopup]:-translate-y-1/2 pointer-coarse:opacity-100"
           aria-label={`Delete ${displayLine}`}
           disabled={deleteDisabled}
           onClick={(e) => {
             e.stopPropagation();
             onDelete();
           }}
-          sx={{
-            position: 'absolute',
-            right: bordered ? 10 : 6,
-            top: '50%',
-            transform: 'translateY(-50%)',
-            color: 'text.secondary',
-            '&:hover': { color: 'error.main', bgcolor: 'action.hover' },
-          }}
         >
-          <DeleteOutlineIcon fontSize="small" />
-        </IconButton>
+          <Trash2Icon />
+        </Button>
       ) : null}
-    </Box>
+    </div>
   );
 
   if (!showTooltip) {
-    return <Box sx={{ display: 'block', width: '100%', minWidth: 0 }}>{rowBody}</Box>;
+    return <div className="block w-full min-w-0">{rowBody}</div>;
   }
 
   return (
-    <Tooltip title={actionLabel} placement="top">
-      <Box component="span" sx={{ display: 'block', width: '100%', minWidth: 0 }}>
-        {rowBody}
-      </Box>
+    <Tooltip disabled={!actionLabel}>
+      <TooltipTrigger render={<span className="block w-full min-w-0">{rowBody}</span>} />
+      <TooltipContent>{actionLabel}</TooltipContent>
     </Tooltip>
   );
 }

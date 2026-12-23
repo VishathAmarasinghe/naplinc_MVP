@@ -1,7 +1,5 @@
 'use client';
-
-import { Box, Typography } from '@mui/material';
-import NavigateNextIcon from '@mui/icons-material/NavigateNext';
+import { ChevronRightIcon } from 'lucide-react';
 
 export interface SettingsBreadcrumbProps {
   currentLabel: string;
@@ -12,52 +10,14 @@ export interface SettingsBreadcrumbProps {
  */
 export function SettingsBreadcrumb({ currentLabel }: SettingsBreadcrumbProps) {
   return (
-    <Box
-      component="header"
-      sx={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'baseline',
-        columnGap: 1.5,
-        rowGap: 0.5,
-        mb: 1,
-      }}
-    >
-      <Typography
-        component="h1"
-        variant="h4"
-        sx={{
-          fontWeight: 700,
-          fontSize: { xs: '1.5rem', sm: '2rem' },
-          lineHeight: 1.2,
-          color: 'text.primary',
-        }}
-      >
-        Settings
-      </Typography>
-      <Box
-        sx={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 0.5,
-          minWidth: 0,
-        }}
-        aria-current="page"
-      >
-        <NavigateNextIcon sx={{ fontSize: 18, color: 'text.secondary', flexShrink: 0 }} />
-        <Typography
-          sx={{
-            fontSize: '0.875rem',
-            fontWeight: 500,
-            color: 'text.secondary',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-        >
+    <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-2">
+      <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
+      <div className="inline-flex items-center gap-1 min-w-0" aria-current="page">
+        <ChevronRightIcon className="size-4.5 text-muted-foreground shrink-0" />
+        <p className="text-sm font-medium text-muted-foreground overflow-hidden text-ellipsis whitespace-nowrap">
           {currentLabel}
-        </Typography>
-      </Box>
-    </Box>
+        </p>
+      </div>
+    </header>
   );
 }

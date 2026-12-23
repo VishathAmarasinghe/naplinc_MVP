@@ -2,15 +2,6 @@
 
 import * as React from 'react';
 import {
-  Box,
-  Checkbox,
-  FormControlLabel,
-  Paper,
-  Typography,
-  alpha,
-  useTheme,
-} from '@mui/material';
-import {
   Conversation,
   ConversationContent,
   ConversationEmptyState,
@@ -28,8 +19,9 @@ import {
   PromptInputTextarea,
   type PromptInputMessage,
 } from '@/components/ai/prompt-input';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { useStickToBottomContext } from 'use-stick-to-bottom';
-import { useNaplincAiTokenScope } from '@/components/contentCreation/conversation/useNaplincAiTokenScope';
 import type { DocumentChatMessage } from './documentsTypes';
 import { DOCUMENTS_CHAT_PROMPTS } from './documentsConstants';
 import { WEB_CONTENT_CHAT_PROMPTS } from '../webContent/webContentConstants';
@@ -39,6 +31,7 @@ import { isTextInBrief } from './postBriefHelpers';
 import type { PostBrief } from './documentsTypes';
 import { AddToBriefIconButton } from './AddToBriefIconButton';
 import { Source, Sources, SourcesContent, SourcesTrigger } from '@/components/ai/sources';
+import { cn } from '@/lib/utils';
 
 export type DocumentsChatSendOptions = {
   addUserMessageToBrief?: boolean;
@@ -118,9 +111,7 @@ export function DocumentsChatPanel({
   fillHeight = false,
   sourceType = 'documents',
 }: DocumentsChatPanelProps) {
-  const theme = useTheme();
   const chatCopy = CHAT_COPY[sourceType];
-  const tokenScope = useNaplincAiTokenScope('flex min-h-0 flex-col');
   const [includeInBrief, setIncludeInBrief] = React.useState(false);
   const showThinking = isAssistantTyping && !messages.some((m) => m.isStreaming);
   const isEmpty = messages.length === 0 && !showThinking;
@@ -132,39 +123,23 @@ export function DocumentsChatPanel({
       onSend(text, { addUserMessageToBrief: includeInBrief });
       if (includeInBrief) setIncludeInBrief(false);
     },
-    [isAssistantTyping, onSend, includeInBrief]
+    [isAssistantTyping, onSend, includeInBrief],
   );
 
   return (
-    <Paper
-      variant="outlined"
-      className={tokenScope}
-      sx={{
-        borderRadius: 1.5,
-        overflow: 'hidden',
-        display: 'flex',
-        flexDirection: 'column',
-        ...(fillHeight
-          ? {
-              minHeight: { xs: 420, sm: 480, lg: 560 },
-              height: { xs: 420, sm: 480, lg: 560 },
-              maxHeight: 'none',
-            }
-          : {
-              minHeight: 380,
-              height: { md: 'calc(100vh - 420px)' },
-              maxHeight: 560,
-            }),
-      }}
+    <div
+      className={cn(
+        'border bg-card text-card-foreground rounded-xl overflow-hidden flex flex-col',
+        fillHeight
+          ? 'min-h-105 sm:min-h-120 lg:min-h-140 h-105 sm:h-120 lg:h-140 max-h-none'
+          : 'min-h-95 md:h-[calc(100vh_-_420px)] max-h-140',
+        'flex min-h-0 flex-col',
+      )}
     >
-      <Box sx={{ px: 2, py: 1.5, borderBottom: `1px solid ${theme.palette.divider}`, flexShrink: 0 }}>
-        <Typography variant="subtitle2" fontWeight={600}>
-          {chatCopy.title}
-        </Typography>
-        <Typography variant="caption" color="text.secondary">
-          {chatCopy.caption}
-        </Typography>
-      </Box>
+      <div className="px-4 py-3 border-b shrink-0">
+        <h6 className="text-sm font-medium">{chatCopy.title}</h6>
+        <span className="text-xs text-muted-foreground">{chatCopy.caption}</span>
+      </div>
 
       <Conversation className="min-h-0 flex-1">
         <AutoScrollMessages messageCount={messages.length} typing={showThinking} />
@@ -175,20 +150,16 @@ export function DocumentsChatPanel({
               title={chatCopy.emptyTitle}
               description={chatCopy.emptyDescription}
             >
-              <Box sx={{ mt: 2, width: '100%' }}>
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  sx={{ display: 'block', mb: 1, textAlign: 'center' }}
-                >
+              <div className="mt-4 w-full">
+                <span className="text-xs text-muted-foreground block mb-2 text-center">
                   Suggested prompts
-                </Typography>
+                </span>
                 <Suggestions>
                   {chatCopy.prompts.map((prompt) => (
                     <Suggestion key={prompt} suggestion={prompt} onClick={(p) => onSend(p)} />
                   ))}
                 </Suggestions>
-              </Box>
+              </div>
             </ConversationEmptyState>
           ) : (
             <>
@@ -198,7 +169,7 @@ export function DocumentsChatPanel({
                 const inBrief = showBriefAction ? isTextInBrief(brief, msg.content) : false;
 
                 return (
-                  <Box key={msg.id} className="w-full max-w-full">
+                  <div className="w-full max-w-full" key={msg.id}>
                     <Message from={msg.role === 'user' ? 'user' : 'assistant'}>
                       <MessageContent
                         className={
@@ -227,19 +198,12 @@ export function DocumentsChatPanel({
                               ) : null}
                               <MessageResponse>{msg.content}</MessageResponse>
                               {showBriefAction ? (
-                                <Box
-                                  sx={{
-                                    position: 'absolute',
-                                    top: 6,
-                                    right: 6,
-                                    zIndex: 1,
-                                  }}
-                                >
+                                <div className="absolute top-1.5 right-1.5 z-1">
                                   <AddToBriefIconButton
                                     inBrief={inBrief}
                                     onClick={() => onAddToBrief(msg.content, 'From chat')}
                                   />
-                                </Box>
+                                </div>
                               ) : null}
                             </>
                           ) : (
@@ -253,7 +217,7 @@ export function DocumentsChatPanel({
                         )}
                       </MessageContent>
                     </Message>
-                  </Box>
+                  </div>
                 );
               })}
               {showThinking ? (
@@ -272,31 +236,21 @@ export function DocumentsChatPanel({
         <ConversationScrollButton />
       </Conversation>
 
-      <Box
-        sx={{
-          borderTop: `1px solid ${theme.palette.divider}`,
-          bgcolor: alpha(theme.palette.background.paper, 0.95),
-          px: 2,
-          py: 1.5,
-          flexShrink: 0,
-        }}
-      >
-        <FormControlLabel
-          control={
-            <Checkbox
-              size="small"
-              checked={includeInBrief}
-              onChange={(e) => setIncludeInBrief(e.target.checked)}
-              disabled={isAssistantTyping}
-            />
-          }
-          label={
-            <Typography variant="caption" color="text.secondary">
-              Include my message in post brief
-            </Typography>
-          }
-          sx={{ mb: 0.5, ml: 0 }}
-        />
+      <div className="border-t bg-card/95 px-4 py-3 shrink-0">
+        <Field orientation="horizontal" className="mb-2" data-disabled={isAssistantTyping}>
+          <Checkbox
+            id="include-in-brief"
+            checked={includeInBrief}
+            onCheckedChange={setIncludeInBrief}
+            disabled={isAssistantTyping}
+          />
+          <FieldLabel
+            htmlFor="include-in-brief"
+            className="text-xs font-normal text-muted-foreground"
+          >
+            Include my message in post brief
+          </FieldLabel>
+        </Field>
         <PromptInput onSubmit={handleSubmit}>
           <PromptInputBody>
             <PromptInputTextarea
@@ -306,11 +260,11 @@ export function DocumentsChatPanel({
             />
           </PromptInputBody>
           <PromptInputFooter>
-            <Box sx={{ flex: 1 }} />
+            <div className="flex-1" />
             <PromptInputSubmit disabled={isAssistantTyping} />
           </PromptInputFooter>
         </PromptInput>
-      </Box>
-    </Paper>
+      </div>
+    </div>
   );
 }

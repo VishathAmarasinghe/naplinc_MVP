@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { useTheme } from '@mui/material/styles';
 import {
   AlertCircle,
   CheckCircle2,
@@ -59,11 +58,12 @@ function rowIconComponent(kind: TimelineRow['kind']) {
   }
 }
 
-export function PlanAgent2StreamPanel({ phase, rows, errorText, topicHint }: PlanAgent2StreamPanelProps) {
-  const muiTheme = useTheme();
-  const tokenScope =
-    muiTheme.palette.mode === 'dark' ? 'naplinc-agent2-stream-tokens-dark' : 'naplinc-agent2-stream-tokens-light';
-
+export function PlanAgent2StreamPanel({
+  phase,
+  rows,
+  errorText,
+  topicHint,
+}: PlanAgent2StreamPanelProps) {
   const scrollRef = React.useRef<HTMLDivElement>(null);
 
   React.useLayoutEffect(() => {
@@ -82,24 +82,24 @@ export function PlanAgent2StreamPanel({ phase, rows, errorText, topicHint }: Pla
           : 'Analyzing your brief and knowledge sources';
 
   return (
-    <div className={cn(tokenScope, 'text-foreground')}>
-      {/* Status strip — brand-forward, matches MUI dialog surface */}
+    <div className={'text-foreground'}>
+      {/* Status strip — brand-forward */}
       <div
         className={cn(
-          'relative overflow-hidden rounded-xl border border-primary/20 bg-linear-to-br from-primary/12 via-background to-background p-5 shadow-sm'
+          'relative overflow-hidden rounded-xl border border-primary/20 bg-linear-to-br from-primary/12 via-background to-background p-5 shadow-sm',
         )}
       >
         <div className="flex items-start gap-4">
           <div
             className={cn(
               'flex size-12 shrink-0 items-center justify-center rounded-xl',
-              'bg-primary/15 text-primary ring-1 ring-primary/25'
+              'bg-primary/15 text-primary ring-1 ring-primary/25',
             )}
             aria-hidden
           >
             {phase === 'running' ? <Loader size={28} /> : null}
             {phase === 'success' ? (
-              <CheckCircle2 className="size-9 text-green-600 transition-all duration-300 ease-out motion-safe:scale-100 motion-reduce:scale-100" />
+              <CheckCircle2 className="size-9 text-success transition-all duration-300 ease-out motion-safe:scale-100 motion-reduce:scale-100" />
             ) : null}
             {phase === 'error' ? <AlertCircle className="size-9 text-destructive" /> : null}
           </div>
@@ -143,7 +143,9 @@ export function PlanAgent2StreamPanel({ phase, rows, errorText, topicHint }: Pla
           <ChainOfThoughtContent>
             <div ref={scrollRef} className="max-h-[min(440px,70vh)] overflow-y-auto pr-1">
               {rows.length === 0 ? (
-                <p className="py-6 text-center text-muted-foreground text-sm">Connecting to the planner…</p>
+                <p className="py-6 text-center text-muted-foreground text-sm">
+                  Connecting to the planner…
+                </p>
               ) : (
                 <div className="space-y-4">
                   {rows.map((row) => {
@@ -167,10 +169,16 @@ export function PlanAgent2StreamPanel({ phase, rows, errorText, topicHint }: Pla
                     return (
                       <ChainOfThoughtStep
                         key={row.id}
-                        className={cn(row.status === 'error' && 'border-destructive/30 bg-destructive/5')}
+                        className={cn(
+                          row.status === 'error' && 'border-destructive/30 bg-destructive/5',
+                        )}
                         description={
                           row.subtitle ? (
-                            <span className={row.status === 'error' ? 'text-destructive' : undefined}>{row.subtitle}</span>
+                            <span
+                              className={row.status === 'error' ? 'text-destructive' : undefined}
+                            >
+                              {row.subtitle}
+                            </span>
                           ) : undefined
                         }
                         icon={Icon}
@@ -180,7 +188,11 @@ export function PlanAgent2StreamPanel({ phase, rows, errorText, topicHint }: Pla
                               {row.title}
                             </Shimmer>
                           ) : (
-                            <span className={row.status === 'error' ? 'text-destructive' : undefined}>{row.title}</span>
+                            <span
+                              className={row.status === 'error' ? 'text-destructive' : undefined}
+                            >
+                              {row.title}
+                            </span>
                           )
                         }
                         status={stepStatus}

@@ -1,27 +1,15 @@
 'use client';
 
 import * as React from 'react';
-import Box from '@mui/material/Box';
-import { keyframes } from '@mui/material/styles';
-
-const barPulse = keyframes`
-  0%, 100% {
-    opacity: 0.12;
-  }
-  50% {
-    opacity: 1;
-  }
-`;
-
 export type AiRadialLoaderProps = {
   /** Outer box size in pixels (default 32). */
   size?: number;
-  /** MUI palette key or CSS color; defaults to primary.main. */
+  /** `primary`, `secondary` or any CSS color. */
   color?: 'primary' | 'secondary' | string;
 };
 
 /**
- * Twelve-bar radial “processing” indicator (chat-style), not from MUI.
+ * Twelve-bar radial “processing” indicator (chat-style).
  * Uses theme primary by default.
  */
 export function AiRadialLoader({ size = 32, color = 'primary' }: AiRadialLoaderProps) {
@@ -34,56 +22,36 @@ export function AiRadialLoader({ size = 32, color = 'primary' }: AiRadialLoaderP
   const rx = Math.max(1, barW * 0.35);
   const cycle = 1.08;
 
-  const colorSx =
-    color === 'primary' || color === 'secondary'
-      ? { color: `${color}.main` as const }
-      : { color };
+  const cssColor = color === 'primary' || color === 'secondary' ? `var(--${color})` : color;
 
   return (
-    <Box
-      component="span"
+    <span
+      className="inline-flex items-center justify-center shrink-0"
+      style={{ width: size, height: size, color: cssColor }}
       role="status"
       aria-label="Loading"
-      sx={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: size,
-        height: size,
-        flexShrink: 0,
-        ...colorSx,
-      }}
     >
-      <Box
-        component="svg"
+      <svg
+        className="block overflow-visible"
         width={size}
         height={size}
         viewBox={`0 0 ${size} ${size}`}
-        sx={{ display: 'block', overflow: 'visible' }}
       >
         {Array.from({ length: 12 }, (_, i) => (
-          <Box
-            component="g"
-            key={i}
-            transform={`rotate(${i * 30} ${cx} ${cy})`}
-            sx={{ transformOrigin: `${cx}px ${cy}px` }}
-          >
-            <Box
-              component="rect"
-              x={barX}
-              y={barY}
+          <g key={i} transform={`rotate(${i * 30} ${cx} ${cy})`}>
+            <rect
               width={barW}
               height={barH}
+              className="animate-pulse"
+              style={{ animationDuration: `${cycle}s`, animationDelay: `${(i / 12) * cycle}s` }}
+              x={barX}
+              y={barY}
               rx={rx}
               fill="currentColor"
-              sx={{
-                animation: `${barPulse} ${cycle}s linear infinite`,
-                animationDelay: `${(i / 12) * cycle}s`,
-              }}
             />
-          </Box>
+          </g>
         ))}
-      </Box>
-    </Box>
+      </svg>
+    </span>
   );
 }

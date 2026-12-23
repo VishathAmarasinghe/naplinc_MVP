@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { Box, Paper, Typography } from '@mui/material';
 import { FileSearch, Layers, Lightbulb, Network, Scissors } from 'lucide-react';
 import {
   ChainOfThought,
@@ -11,9 +10,9 @@ import {
 } from '@/components/ai/chain-of-thought';
 import { Loader } from '@/components/ai/loader';
 import { Shimmer } from '@/components/ai/shimmer';
-import { useNaplincAiTokenScope } from '@/components/contentCreation/conversation/useNaplincAiTokenScope';
 import { RepurposeAnalyzeAsyncNotice } from '../shared/RepurposeAnalyzeAsyncNotice';
 import type { AnalysisStepId, AnalysisStepState } from './documentsTypes';
+import { cn } from '@/lib/utils';
 
 const STEP_ICONS: Record<AnalysisStepId, typeof FileSearch> = {
   processing: FileSearch,
@@ -35,23 +34,18 @@ export function DocumentsAnalysisProgress({
   fileCount,
   fileProgressLabel,
 }: DocumentsAnalysisProgressProps) {
-  const tokenScope = useNaplincAiTokenScope();
-
   return (
-    <Box className={tokenScope} sx={{ maxWidth: 640 }}>
-      <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 3 }, borderRadius: 1.5 }}>
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, mb: 3 }}>
+    <div className={cn('max-w-160')}>
+      <div className="border bg-card text-card-foreground p-5 sm:p-6 rounded-xl">
+        <div className="flex items-start gap-4 mb-6">
           <Loader size={32} />
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography variant="subtitle1" fontWeight={600} sx={{ mb: 0.5 }}>
-              Building your content intelligence layer
-            </Typography>
+          <div className="flex-1 min-w-0">
+            <h6 className="text-base font-medium mb-1">Building your content intelligence layer</h6>
             <Shimmer className="text-sm text-muted-foreground">
-              {fileProgressLabel ??
-                `Analyzing ${fileCount} document${fileCount === 1 ? '' : 's'}…`}
+              {fileProgressLabel ?? `Analyzing ${fileCount} document${fileCount === 1 ? '' : 's'}…`}
             </Shimmer>
-          </Box>
-        </Box>
+          </div>
+        </div>
 
         <ChainOfThought defaultOpen>
           <ChainOfThoughtHeader>Document analysis</ChainOfThoughtHeader>
@@ -70,8 +64,8 @@ export function DocumentsAnalysisProgress({
             })}
           </ChainOfThoughtContent>
         </ChainOfThought>
-      </Paper>
+      </div>
       <RepurposeAnalyzeAsyncNotice subjectLabel="documents" />
-    </Box>
+    </div>
   );
 }

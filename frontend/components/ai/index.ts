@@ -1,5 +1,5 @@
 /**
- * AI UI — MUI-adjacent helpers and shadcn-style primitives from `shadcn Ai components.txt`.
+ * AI UI — helpers and shadcn-style primitives from `shadcn Ai components.txt`.
  */
 
 export { AiRadialLoader } from './AiRadialLoader';

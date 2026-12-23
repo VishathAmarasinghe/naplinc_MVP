@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { Paper, Stack, Typography, alpha, useTheme } from '@mui/material';
 import type { PostBrief } from '../documents/documentsTypes';
 import { briefItemCount } from '../documents/postBriefHelpers';
 
@@ -10,7 +9,6 @@ export type RepurposeGenerateBriefSummaryProps = {
 };
 
 export function RepurposeGenerateBriefSummary({ brief }: RepurposeGenerateBriefSummaryProps) {
-  const theme = useTheme();
   const count = briefItemCount(brief);
 
   if (count === 0 && !brief.direction) {
@@ -18,42 +16,22 @@ export function RepurposeGenerateBriefSummary({ brief }: RepurposeGenerateBriefS
   }
 
   return (
-    <Paper
-      variant="outlined"
-      sx={{
-        p: 2,
-        borderRadius: 1.5,
-        bgcolor: alpha(theme.palette.primary.main, 0.04),
-        borderColor: alpha(theme.palette.primary.main, 0.15),
-      }}
-    >
-      <Typography
-        variant="caption"
-        fontWeight={700}
-        sx={{ letterSpacing: '0.06em', textTransform: 'uppercase', mb: 1, display: 'block' }}
-      >
+    <div className="border text-card-foreground p-4 rounded-xl bg-primary/4 border-primary/15">
+      <span className="text-xs font-semibold uppercase mb-2 block">
         From your post brief ({count} item{count === 1 ? '' : 's'})
-      </Typography>
+      </span>
       {brief.direction ? (
-        <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
-          Direction: {brief.direction}
-        </Typography>
+        <p className="text-sm mb-2 font-medium">Direction: {brief.direction}</p>
       ) : null}
       {brief.items.length > 0 ? (
-        <Stack component="ul" spacing={0.5} sx={{ m: 0, pl: 2.25 }}>
+        <ul className="flex flex-col gap-1 m-0 pl-4.5">
           {brief.items.map((item) => (
-            <Typography
-              key={item.id}
-              component="li"
-              variant="body2"
-              color="text.secondary"
-              sx={{ lineHeight: 1.5 }}
-            >
+            <li className="text-sm text-muted-foreground" key={item.id}>
               {item.text}
-            </Typography>
+            </li>
           ))}
-        </Stack>
+        </ul>
       ) : null}
-    </Paper>
+    </div>
   );
 }

@@ -1,21 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  IconButton,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { alpha, useTheme } from '@mui/material/styles';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import { Loader, Shimmer } from '@/components/ai';
 import { markdownEmphasisToLinkedInUnicode } from '@/lib/markdownLinkedInNormalize';
 import { TextPostEditorPreviewView } from './TextPostEditorPreviewView';
@@ -27,6 +12,12 @@ import {
 import type { TextPostGenerationPayload } from '@/services/postGenerationTypes';
 import { APIService } from '@/services/api';
 import { emitToast } from '@/utils/toastEvents';
+import { ArrowLeftIcon, CircleAlertIcon, CircleCheckIcon, CopyIcon, XIcon } from 'lucide-react';
+import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
 
 type StepUi = {
   id: StreamStepId;
@@ -43,7 +34,8 @@ const STEPS: StepUi[] = [
   {
     id: 'brief',
     title: 'Editorial Strategist',
-    subtitle: 'Builds A Structured Creative Brief: Angle, Key Points, Structure, And Voice Guardrails.',
+    subtitle:
+      'Builds A Structured Creative Brief: Angle, Key Points, Structure, And Voice Guardrails.',
   },
   {
     id: 'writer',
@@ -59,7 +51,10 @@ const STEPS: StepUi[] = [
 
 type StepState = 'pending' | 'active' | 'complete' | 'error';
 
-function initialStepMap(): Record<StreamStepId, { status: StepState; detail?: Record<string, unknown> }> {
+function initialStepMap(): Record<
+  StreamStepId,
+  { status: StepState; detail?: Record<string, unknown> }
+> {
   return {
     normalize: { status: 'pending' },
     brief: { status: 'pending' },
@@ -76,75 +71,63 @@ type FeedBlock = {
 
 function formatStepOutput(id: StreamStepId, d: Record<string, unknown>): React.ReactNode {
   if (id === 'normalize') {
-    const audienceTags = Array.isArray(d.audienceTags)
-      ? (d.audienceTags as string[])
-      : [];
+    const audienceTags = Array.isArray(d.audienceTags) ? (d.audienceTags as string[]) : [];
     return (
-      <Stack spacing={0.75}>
-        <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 0.06 }}>
-          Idea Preview
-        </Typography>
-        <Typography variant="body2" sx={{ fontStyle: 'italic' }}>
-          {String(d.ideaPreview ?? d.topicPreview ?? '')}
-        </Typography>
-        <Stack direction="row" gap={1} flexWrap="wrap">
-          <Chip size="small" label={`Tone: ${String(d.tone ?? '')}`} variant="outlined" />
-          <Chip size="small" label={`Length: ${String(d.length ?? '')}`} variant="outlined" />
+      <div className="flex flex-col gap-1.5">
+        <span className="text-xs text-muted-foreground uppercase">Idea Preview</span>
+        <p className="text-sm italic">{String(d.ideaPreview ?? d.topicPreview ?? '')}</p>
+        <div className="flex gap-2 flex-wrap">
+          <Badge variant="outline">{`Tone: ${String(d.tone ?? '')}`}</Badge>
+          <Badge variant="outline">{`Length: ${String(d.length ?? '')}`}</Badge>
           {audienceTags.map((tag) => (
-            <Chip key={tag} size="small" label={tag} variant="outlined" color="primary" />
+            <Badge variant="outline" className="border-primary/40 text-primary" key={tag}>
+              {tag}
+            </Badge>
           ))}
-        </Stack>
-      </Stack>
+        </div>
+      </div>
     );
   }
   if (id === 'brief') {
     return (
-      <Stack spacing={0.75}>
-        <Typography variant="body2" fontWeight={600}>
-          {String(d.workingTitle ?? '')}
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          {String(d.oneLine ?? '')}
-        </Typography>
-        <Typography variant="caption" color="text.secondary">
+      <div className="flex flex-col gap-1.5">
+        <p className="text-sm font-medium">{String(d.workingTitle ?? '')}</p>
+        <p className="text-sm text-muted-foreground">{String(d.oneLine ?? '')}</p>
+        <span className="text-xs text-muted-foreground">
           {Number(d.keyPointsCount ?? 0)} Key Points Planned
-        </Typography>
-      </Stack>
+        </span>
+      </div>
     );
   }
   if (id === 'writer') {
     return (
-      <Stack spacing={0.75}>
-        <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 0.06 }}>
-          Opening Line
-        </Typography>
-        <Typography variant="body2" sx={{ fontWeight: 500 }}>
-          {String(d.hookPreview ?? '')}
-        </Typography>
-        <Typography variant="caption" color="text.secondary">
+      <div className="flex flex-col gap-1.5">
+        <span className="text-xs text-muted-foreground uppercase">Opening Line</span>
+        <p className="text-sm font-medium">{String(d.hookPreview ?? '')}</p>
+        <span className="text-xs text-muted-foreground">
           Draft Length: {Number(d.charCount ?? 0)} Characters
-        </Typography>
-      </Stack>
+        </span>
+      </div>
     );
   }
   if (id === 'validate') {
     const ok = Boolean(d.ok);
     const issues = Array.isArray(d.issues) ? (d.issues as string[]) : [];
     return (
-      <Stack spacing={0.5}>
-        <Typography variant="body2" color={ok ? 'success.main' : 'warning.main'} fontWeight={600}>
+      <div className="flex flex-col gap-1">
+        <p className={cn('text-sm font-medium', ok ? 'text-success' : 'text-warning')}>
           {ok ? 'Checks Passed.' : 'Review Notes'}
-        </Typography>
+        </p>
         {!ok && issues.length > 0 ? (
-          <Stack spacing={0.25}>
+          <div className="flex flex-col gap-0.5">
             {issues.map((iss) => (
-              <Typography key={iss} variant="caption" color="text.secondary">
+              <span className="text-xs text-muted-foreground" key={iss}>
                 {iss}
-              </Typography>
+              </span>
             ))}
-          </Stack>
+          </div>
         ) : null}
-      </Stack>
+      </div>
     );
   }
   return null;
@@ -171,7 +154,6 @@ export function TextPostAgentPipelineView({
   fullscreen = false,
   onPipelineComplete,
 }: TextPostAgentPipelineViewProps) {
-  const theme = useTheme();
   const onPipelineCompleteRef = React.useRef(onPipelineComplete);
   React.useEffect(() => {
     onPipelineCompleteRef.current = onPipelineComplete;
@@ -182,7 +164,9 @@ export function TextPostAgentPipelineView({
   const [runId, setRunId] = React.useState<string | null>(null);
   const [steps, setSteps] = React.useState(initialStepMap);
   const [streamError, setStreamError] = React.useState<string | null>(null);
-  const [done, setDone] = React.useState<PostGenerationStreamEvent & { type: 'done' } | null>(null);
+  const [done, setDone] = React.useState<(PostGenerationStreamEvent & { type: 'done' }) | null>(
+    null,
+  );
   const [feed, setFeed] = React.useState<FeedBlock[]>([]);
   const [livePostText, setLivePostText] = React.useState('');
 
@@ -217,9 +201,9 @@ export function TextPostAgentPipelineView({
                   id: `run-${evt.runId}`,
                   title: 'Session Started',
                   content: (
-                    <Typography variant="body2" color="text.secondary">
+                    <p className="text-sm text-muted-foreground">
                       Run {evt.runId.slice(0, 8)}… Active. Agent Steps And Notes Appear Here.
-                    </Typography>
+                    </p>
                   ),
                 },
               ]);
@@ -267,7 +251,7 @@ export function TextPostAgentPipelineView({
               emitToast(evt.message, 'error');
             }
           },
-          { signal: ac.signal }
+          { signal: ac.signal },
         );
       } catch (e: unknown) {
         if ((e as Error).name === 'AbortError') return;
@@ -283,13 +267,13 @@ export function TextPostAgentPipelineView({
     };
   }, [workspaceId, payload]);
 
-  const activeStepId = (Object.keys(steps) as StreamStepId[]).find((id) => steps[id]?.status === 'active');
+  const activeStepId = (Object.keys(steps) as StreamStepId[]).find(
+    (id) => steps[id]?.status === 'active',
+  );
   const activeStepTitle = activeStepId ? STEPS.find((s) => s.id === activeStepId)?.title : null;
   const pipelineRunning = Boolean(runId) && !done;
   const waitingForFirstStep =
-    pipelineRunning &&
-    !activeStepId &&
-    STEPS.every((s) => steps[s.id]?.status === 'pending');
+    pipelineRunning && !activeStepId && STEPS.every((s) => steps[s.id]?.status === 'pending');
 
   const shimmerLabel =
     pipelineRunning && activeStepTitle
@@ -313,32 +297,33 @@ export function TextPostAgentPipelineView({
     el.scrollTop = el.scrollHeight;
   }, [postBody]);
 
-  const rootSx = fullscreen
-    ? {
-        flex: 1,
-        minHeight: 0,
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column' as const,
-        overflow: 'hidden',
-        /** Editor preview is edge-to-edge; pipeline run keeps padding */
-        p: done ? 0 : { xs: 2, sm: 3 },
-      }
-    : undefined;
-
-  const panelMaxHeight = fullscreen ? '100%' : { md: 'min(70vh, 720px)' };
+  const rootClassName = cn(
+    fullscreen && 'flex h-full min-h-0 flex-1 flex-col overflow-hidden',
+    // The editor preview is edge to edge; the pipeline run keeps its padding.
+    fullscreen && !done && 'p-4 sm:p-6',
+  );
+  const panelMaxHeight = fullscreen ? 'max-h-full' : 'md:max-h-[min(70vh,720px)]';
 
   if (done) {
     return (
-      <Box sx={rootSx}>
+      <div className={rootClassName}>
         {streamError ? (
-          <Alert severity="error" sx={{ m: 2, flexShrink: 0 }} onClose={() => setStreamError(null)}>
-            {streamError}
+          <Alert variant="destructive" className="m-4 shrink-0">
+            <CircleAlertIcon />
+            <AlertDescription>{streamError}</AlertDescription>
+            <AlertAction>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label="Dismiss"
+                onClick={() => setStreamError(null)}
+              >
+                <XIcon />
+              </Button>
+            </AlertAction>
           </Alert>
         ) : null}
-        <Box sx={{ flex: 1,
-          // border:"2px solid green",
-          minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
           <TextPostEditorPreviewView
             workspaceId={workspaceId}
             runId={done.runId}
@@ -347,84 +332,89 @@ export function TextPostAgentPipelineView({
             validation={done.validation}
             onBackToInputs={onBack}
           />
-        </Box>
-      </Box>
+        </div>
+      </div>
     );
   }
 
   return (
-    <Box sx={rootSx}>
-      <Stack direction="row" alignItems="center" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mb: 2, flexShrink: 0 }}>
-        <IconButton onClick={onBack} aria-label="Back To Form" edge="start" size="small">
-          <ArrowBackIcon />
-        </IconButton>
-        <Typography variant="subtitle1" fontWeight={700} sx={{ flex: 1, minWidth: 160 }}>
-          LinkedIn Post Generation
-        </Typography>
-        {runId ? <Chip size="small" label={`Run ${runId.slice(0, 8)}…`} variant="outlined" color="primary" /> : null}
-        <Button variant="outlined" size="small" onClick={onBack}>
+    <div className={rootClassName}>
+      <div className="flex gap-3 items-center flex-wrap mb-4 shrink-0">
+        <Button variant="ghost" size="icon-sm" onClick={onBack} aria-label="Back To Form">
+          <ArrowLeftIcon />
+        </Button>
+        <h6 className="text-base font-semibold flex-1 min-w-40">LinkedIn Post Generation</h6>
+        {runId ? (
+          <Badge
+            variant="outline"
+            className="border-primary/40 text-primary"
+          >{`Run ${runId.slice(0, 8)}…`}</Badge>
+        ) : null}
+        <Button variant="outline" size="sm" onClick={onBack}>
           Back To Edit
         </Button>
-      </Stack>
+      </div>
 
       {streamError ? (
-        <Alert severity="error" sx={{ mb: 2 }} onClose={() => setStreamError(null)}>
-          {streamError}
+        <Alert variant="destructive" className="mb-4">
+          <CircleAlertIcon />
+          <AlertDescription>{streamError}</AlertDescription>
+          <AlertAction>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Dismiss"
+              onClick={() => setStreamError(null)}
+            >
+              <XIcon />
+            </Button>
+          </AlertAction>
         </Alert>
       ) : null}
 
-      <Stack
-        direction={{ xs: 'column', md: 'row' }}
-        spacing={3}
-        alignItems="stretch"
-        sx={{
-          flex: fullscreen ? 1 : undefined,
-          minHeight: fullscreen ? 0 : 360,
-          overflow: fullscreen ? 'hidden' : undefined,
-        }}
+      <div
+        className={cn(
+          'flex flex-col md:flex-row gap-6 items-stretch',
+          fullscreen && 'flex-1',
+          fullscreen ? 'min-h-0' : 'min-h-90',
+          fullscreen && 'overflow-hidden',
+        )}
       >
-        <Box
-          sx={{
-            flex: 1,
-            minWidth: 0,
-            minHeight: 0,
-            borderRadius: 2,
-            border: 1,
-            borderColor: 'divider',
-            p: 2,
-            display: 'flex',
-            flexDirection: 'column',
-            maxHeight: panelMaxHeight,
-          }}
+        <div
+          className={cn(
+            'flex-1 min-w-0 min-h-0 rounded-xl border p-4 flex flex-col',
+            panelMaxHeight,
+          )}
         >
-          <Typography variant="overline" color="text.secondary" sx={{ letterSpacing: 0.08, mb: 1.5 }}>
+          <span className="text-xs font-medium tracking-wide uppercase text-muted-foreground mb-3">
             Generated Post
-          </Typography>
+          </span>
           {showPostShimmer ? (
-            <Box sx={{ mb: 1 }}>
-              <Shimmer as="span" className="text-[0.875rem] leading-relaxed font-[inherit]" duration={2.2}>
+            <div className="mb-2">
+              <Shimmer
+                as="span"
+                className="text-[0.875rem] leading-relaxed font-[inherit]"
+                duration={2.2}
+              >
                 Your Post Will Appear Here As The Writer Streams It…
               </Shimmer>
-            </Box>
+            </div>
           ) : null}
-          <TextField
-            multiline
-            minRows={14}
-            fullWidth
+          <Textarea
+            ref={postTextareaRef}
+            readOnly
+            aria-label="Generated post"
+            className="min-h-80 flex-1 resize-none leading-relaxed"
             value={postBody}
-            inputRef={postTextareaRef}
-            InputProps={{ readOnly: true }}
             placeholder="Waiting For The LinkedIn Writer…"
-            sx={{ flex: 1, '& textarea': { fontFamily: 'inherit', lineHeight: 1.55 } }}
           />
-          <Stack direction="row" spacing={2} justifyContent="flex-end" flexWrap="wrap" useFlexGap sx={{ mt: 2 }}>
+          <div className="flex gap-4 justify-end flex-wrap mt-4">
             <Button
-              startIcon={<ContentCopyIcon />}
-              variant="contained"
-              size="small"
+              size="sm"
               onClick={async () => {
                 const text = livePostText || postBody;
-                if (!text?.trim() || typeof navigator === 'undefined' || !navigator.clipboard) return;
+                if (!text?.trim() || typeof navigator === 'undefined' || !navigator.clipboard)
+                  return;
                 try {
                   await navigator.clipboard.writeText(text);
                   emitToast('Copied To Clipboard.', 'success');
@@ -434,141 +424,97 @@ export function TextPostAgentPipelineView({
               }}
               disabled={!postBody.trim()}
             >
+              <CopyIcon data-icon="inline-start" />
               Copy Text
             </Button>
-          </Stack>
-        </Box>
+          </div>
+        </div>
 
-        <Box
-            sx={(theme) => ({
-              width: { xs: '100%', md: 320 },
-              flexShrink: 0,
-              borderRadius: 2,
-              p: 2,
-              border: `1px solid ${alpha(theme.palette.primary.main, 0.45)}`,
-              background:
-                theme.palette.mode === 'dark'
-                  ? alpha(theme.palette.primary.main, 0.1)
-                  : alpha(theme.palette.primary.main, 0.06),
-              maxHeight: panelMaxHeight,
-              minHeight: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              overflow: 'hidden',
-            })}
-          >
-            <Typography variant="overline" sx={{ color: 'primary.main', letterSpacing: 0.08, fontWeight: 700 }}>
-              Agent Process
-            </Typography>
-            <Stack spacing={0} sx={{ mt: 1.5, flexShrink: 0 }}>
-              {STEPS.map((def, index) => {
-                const st = steps[def.id]?.status;
-                const isActive = st === 'active';
-                const complete = st === 'complete';
-                const errored = st === 'error';
-                const statusLine = complete
-                  ? 'Complete'
-                  : isActive
-                    ? 'Running'
-                    : errored
-                      ? 'Issue'
-                      : 'Waiting';
-                return (
-                  <Stack
-                    key={def.id}
-                    direction="row"
-                    spacing={1.5}
-                    alignItems="center"
-                    sx={{
-                      py: 1.5,
-                      borderBottom: index < STEPS.length - 1 ? 1 : 0,
-                      borderColor: (t) => alpha(t.palette.primary.main, 0.2),
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        width: 40,
-                        height: 40,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
-                      }}
-                    >
+        <div
+          className={cn(
+            'w-full md:w-80 shrink-0 rounded-xl p-4 border border-primary/45 bg-primary/6 min-h-0 flex flex-col overflow-hidden',
+            panelMaxHeight,
+          )}
+        >
+          <span className="text-xs tracking-wide uppercase text-primary font-semibold">
+            Agent Process
+          </span>
+          <div className="flex flex-col gap-0 mt-3 shrink-0">
+            {STEPS.map((def, index) => {
+              const st = steps[def.id]?.status;
+              const isActive = st === 'active';
+              const complete = st === 'complete';
+              const errored = st === 'error';
+              const statusLine = complete
+                ? 'Complete'
+                : isActive
+                  ? 'Running'
+                  : errored
+                    ? 'Issue'
+                    : 'Waiting';
+              return (
+                <div
+                  className={cn(
+                    'flex gap-3 items-center py-3 border-primary/20',
+                    index < STEPS.length - 1 ? 'border-b' : 'border-b-0',
+                  )}
+                  key={def.id}
+                >
+                  <div className="w-10 h-10 flex items-center justify-center shrink-0">
+                    {isActive ? (
+                      <Loader
+                        size={28}
+                        className="text-primary"
+                        aria-label={`${def.title} is working`}
+                      />
+                    ) : complete ? (
+                      <CircleCheckIcon className="size-8 text-primary" />
+                    ) : errored ? (
+                      <CircleAlertIcon className="size-8 text-destructive" />
+                    ) : (
+                      <div className="w-7 h-7 rounded-full border-2 border-primary/35" />
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-primary">{def.title}</p>
+                    <span className="text-xs text-muted-foreground">{def.subtitle}</span>
+                    <div className="text-xs text-primary font-medium">
                       {isActive ? (
-                        <Loader
-                          size={28}
-                          style={{ color: theme.palette.primary.main }}
-                          aria-label={`${def.title} is working`}
-                        />
-                      ) : complete ? (
-                        <CheckCircleIcon sx={{ fontSize: 32, color: 'primary.main' }} />
-                      ) : errored ? (
-                        <ErrorOutlineIcon sx={{ fontSize: 32, color: 'error.main' }} />
+                        <Shimmer as="span" className="text-[0.75rem] font-[inherit]" duration={2}>
+                          {statusLine}
+                        </Shimmer>
                       ) : (
-                        <Box
-                          sx={(t) => ({
-                            width: 28,
-                            height: 28,
-                            borderRadius: '50%',
-                            border: `2px solid ${alpha(t.palette.primary.main, 0.35)}`,
-                          })}
-                        />
+                        statusLine
                       )}
-                    </Box>
-                    <Stack spacing={0.25} minWidth={0} flex={1}>
-                      <Typography fontWeight={700} sx={{ color: 'primary.main' }}>
-                        {def.title}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {def.subtitle}
-                      </Typography>
-                      <Typography
-                        variant="caption"
-                        component="div"
-                        sx={{ color: 'primary.light', fontWeight: 600, lineHeight: 1.35 }}
-                      >
-                        {isActive ? (
-                          <Shimmer as="span" className="text-[0.75rem] font-[inherit]" duration={2}>
-                            {statusLine}
-                          </Shimmer>
-                        ) : (
-                          statusLine
-                        )}
-                      </Typography>
-                    </Stack>
-                  </Stack>
-                );
-              })}
-            </Stack>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
 
-            <Typography
-              variant="overline"
-              sx={{ color: 'primary.main', letterSpacing: 0.08, fontWeight: 700, mt: 2, display: 'block' }}
-            >
-              Pipeline Activity
-            </Typography>
-            <Box ref={activityScrollRef} sx={{ flex: 1, overflow: 'auto', pr: 0.5, minHeight: 0, mt: 1 }}>
-              <Stack spacing={2}>
-                {feed.map((block) => (
-                  <Box key={block.id}>
-                    <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 0.75 }}>
-                      {block.title}
-                    </Typography>
-                    {block.content}
-                  </Box>
-                ))}
-                {shimmerLabel ? (
-                  <Box sx={{ pt: 0.5 }}>
-                    <Shimmer as="span" className="text-[0.875rem] font-[inherit]" duration={2.2}>
-                      {shimmerLabel}
-                    </Shimmer>
-                  </Box>
-                ) : null}
-              </Stack>
-            </Box>
-          </Box>
-      </Stack>
-    </Box>
+          <span className="text-xs tracking-wide uppercase text-primary font-semibold mt-4 block">
+            Pipeline Activity
+          </span>
+          <div className="flex-1 overflow-auto pr-1 min-h-0 mt-2" ref={activityScrollRef}>
+            <div className="flex flex-col gap-4">
+              {feed.map((block) => (
+                <div key={block.id}>
+                  <h6 className="text-sm font-semibold mb-1.5">{block.title}</h6>
+                  {block.content}
+                </div>
+              ))}
+              {shimmerLabel ? (
+                <div className="pt-1">
+                  <Shimmer as="span" className="text-[0.875rem] font-[inherit]" duration={2.2}>
+                    {shimmerLabel}
+                  </Shimmer>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

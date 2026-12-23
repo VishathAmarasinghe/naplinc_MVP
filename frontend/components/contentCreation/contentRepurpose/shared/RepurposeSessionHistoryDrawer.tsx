@@ -1,22 +1,13 @@
 'use client';
 
 import * as React from 'react';
-import {
-  Box,
-  Drawer,
-  IconButton,
-  Stack,
-  Typography,
-  useTheme,
-} from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-import HistoryIcon from '@mui/icons-material/History';
 import type { ContentRepurposeSessionOverviewItem } from '@/services/contentRepurposeApi';
-import { contentRepurposeHistoryDrawerZIndex } from '@/constants/layout';
 import { RepurposeDeleteSessionDialog } from './RepurposeDeleteSessionDialog';
 import { RepurposeSessionRow, sessionDisplayLine } from './repurposeSessionRow';
-
-const DRAWER_WIDTH = 400;
+import { HistoryIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '@/components/ui/empty';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 
 export type RepurposeSessionHistoryDrawerProps = {
   open: boolean;
@@ -43,13 +34,8 @@ export function RepurposeSessionHistoryDrawer({
   onDeleteSession,
   deletingSessionId = null,
 }: RepurposeSessionHistoryDrawerProps) {
-  const theme = useTheme();
-  const drawerZIndex = contentRepurposeHistoryDrawerZIndex(theme);
-  const dialogZIndex = drawerZIndex + 2;
-
-  const [pendingDelete, setPendingDelete] = React.useState<ContentRepurposeSessionOverviewItem | null>(
-    null
-  );
+  const [pendingDelete, setPendingDelete] =
+    React.useState<ContentRepurposeSessionOverviewItem | null>(null);
   const [confirmLoading, setConfirmLoading] = React.useState(false);
 
   React.useEffect(() => {
@@ -77,89 +63,26 @@ export function RepurposeSessionHistoryDrawer({
 
   return (
     <>
-      <Drawer
-        anchor="right"
-        open={open}
-        onClose={onClose}
-        sx={{ zIndex: drawerZIndex }}
-        slotProps={{
-          root: {
-            sx: { zIndex: drawerZIndex },
-          },
-          backdrop: {
-            sx: { zIndex: drawerZIndex - 1 },
-          },
-          paper: {
-            sx: {
-              width: { xs: '100%', sm: DRAWER_WIDTH },
-              maxWidth: '100vw',
-              zIndex: drawerZIndex,
-              top: 0,
-              height: '100%',
-              borderLeft: '1px solid',
-              borderColor: 'divider',
-            },
-          },
-        }}
-      >
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            height: '100%',
-            minHeight: 0,
-          }}
-        >
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 1,
-              px: 2,
-              py: 1.5,
-              borderBottom: '1px solid',
-              borderColor: 'divider',
-              flexShrink: 0,
-            }}
-          >
-            <Stack direction="row" alignItems="center" spacing={1} sx={{ minWidth: 0 }}>
-              <HistoryIcon fontSize="small" color="action" aria-hidden />
-              <Typography variant="subtitle1" fontWeight={600} noWrap>
-                {drawerTitle(sourceType)}
-              </Typography>
-            </Stack>
-            <IconButton
-              size="small"
-              onClick={onClose}
-              aria-label="Close history"
-              sx={{ flexShrink: 0 }}
-            >
-              <CloseIcon fontSize="small" />
-            </IconButton>
-          </Box>
-
-          <Box
-            sx={{
-              flex: 1,
-              overflowY: 'auto',
-              px: 1,
-              py: 1,
-            }}
-          >
+      <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
+        <SheetContent className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md">
+          <SheetHeader className="border-b">
+            <SheetTitle className="flex items-center gap-2 pr-8">
+              <HistoryIcon className="size-4 shrink-0" aria-hidden />
+              <span className="truncate">{drawerTitle(sourceType)}</span>
+            </SheetTitle>
+          </SheetHeader>
+          <div className="min-h-0 flex-1 overflow-y-auto p-2">
             {sessions.length === 0 ? (
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{ px: 1.5, py: 3, textAlign: 'center' }}
-              >
-                No previous analyses yet.
-              </Typography>
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <HistoryIcon />
+                  </EmptyMedia>
+                  <EmptyDescription>No previous analyses yet.</EmptyDescription>
+                </EmptyHeader>
+              </Empty>
             ) : (
-              <Stack
-                spacing={0.25}
-                divider={<Box sx={{ borderBottom: '1px solid', borderColor: 'divider', mx: 1 }} />}
-              >
+              <div className="flex flex-col gap-0.5">
                 {sessions.map((session) => (
                   <RepurposeSessionRow
                     key={session.id}
@@ -173,24 +96,21 @@ export function RepurposeSessionHistoryDrawer({
                     onDelete={() => setPendingDelete(session)}
                   />
                 ))}
-              </Stack>
+              </div>
             )}
-          </Box>
-        </Box>
-      </Drawer>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       <RepurposeDeleteSessionDialog
         open={pendingDelete != null}
-        sessionLabel={
-          pendingDelete ? sessionDisplayLine(pendingDelete, sourceType) : null
-        }
+        sessionLabel={pendingDelete ? sessionDisplayLine(pendingDelete, sourceType) : null}
         sourceType={sourceType}
         onClose={() => {
           if (!confirmLoading) setPendingDelete(null);
         }}
         onConfirm={() => void handleConfirmDelete()}
         confirmLoading={confirmLoading}
-        zIndex={dialogZIndex}
       />
     </>
   );
@@ -203,53 +123,24 @@ export type RepurposeHistoryTriggerProps = {
   disabled?: boolean;
 };
 
-export function RepurposeHistoryTrigger({ count, onClick, disabled }: RepurposeHistoryTriggerProps) {
+export function RepurposeHistoryTrigger({
+  count,
+  onClick,
+  disabled,
+}: RepurposeHistoryTriggerProps) {
   if (count <= 0) return null;
 
   return (
-    <Box
-      component="button"
-      type="button"
+    <Button
+      variant="outline"
+      className="h-auto min-w-14 shrink-0 flex-col gap-0.5 px-2 py-1.5 text-xs"
       onClick={onClick}
       disabled={disabled}
       aria-label={`Open history, ${count} previous ${count === 1 ? 'analysis' : 'analyses'}`}
-      sx={{
-        display: 'inline-flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 0.25,
-        flexShrink: 0,
-        minWidth: 56,
-        py: 0.75,
-        px: 1,
-        border: '1px solid',
-        borderColor: 'divider',
-        borderRadius: 1,
-        bgcolor: 'background.paper',
-        cursor: disabled ? 'default' : 'pointer',
-        opacity: disabled ? 0.5 : 1,
-        transition: 'border-color 0.15s ease, background-color 0.15s ease',
-        '&:hover': disabled
-          ? undefined
-          : {
-              bgcolor: 'action.hover',
-              borderColor: 'primary.light',
-            },
-        '&:focus-visible': {
-          outline: '2px solid',
-          outlineColor: 'primary.main',
-          outlineOffset: 2,
-        },
-      }}
     >
-      <HistoryIcon sx={{ fontSize: 20, color: 'text.secondary' }} />
-      <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1, fontSize: '0.65rem' }}>
-        History
-      </Typography>
-      <Typography variant="caption" fontWeight={600} sx={{ lineHeight: 1, fontSize: '0.7rem' }}>
-        {count}
-      </Typography>
-    </Box>
+      <HistoryIcon className="text-muted-foreground" />
+      <span className="font-normal text-muted-foreground">History</span>
+      <span>{count}</span>
+    </Button>
   );
 }

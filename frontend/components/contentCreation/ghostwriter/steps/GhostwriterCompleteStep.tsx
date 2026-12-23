@@ -1,10 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { Box, Button, Paper, Stack, Typography, alpha, useTheme } from '@mui/material';
-import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
-import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
-import ReplayRoundedIcon from '@mui/icons-material/ReplayRounded';
+import { CircleCheckIcon, ExternalLinkIcon, RotateCcwIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 export type GhostwriterCompleteStepProps = {
   draft: string;
   onStartOver: () => void;
@@ -16,66 +14,29 @@ export function GhostwriterCompleteStep({
   onStartOver,
   onOpenEditor,
 }: GhostwriterCompleteStepProps) {
-  const theme = useTheme();
-
   return (
-    <Box>
-      <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 2 }}>
-        <CheckCircleOutlineRoundedIcon color="primary" sx={{ fontSize: 32 }} />
-        <Typography variant="h5" component="h2" sx={{ fontWeight: 600, letterSpacing: '-0.02em' }}>
-          Your draft is ready
-        </Typography>
-      </Stack>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3, lineHeight: 1.65 }}>
+    <div>
+      <div className="flex gap-3 items-center mb-4">
+        <CircleCheckIcon className="size-8 text-primary" />
+        <h2 className="text-xl tracking-tight font-medium">Your draft is ready</h2>
+      </div>
+      <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
         Continue in the editor to refine formatting, preview on LinkedIn, and publish.
-      </Typography>
+      </p>
 
-      <Paper
-        variant="outlined"
-        sx={{
-          p: 2.5,
-          borderRadius: 2,
-          mb: 3,
-          maxHeight: 360,
-          overflow: 'auto',
-          borderColor: alpha(theme.palette.primary.main, 0.12),
-          bgcolor: alpha(theme.palette.background.default, 0.5),
-        }}
-      >
-        <Typography
-          component="pre"
-          variant="body2"
-          sx={{
-            whiteSpace: 'pre-wrap',
-            fontFamily: theme.typography.fontFamily,
-            lineHeight: 1.65,
-            m: 0,
-          }}
-        >
-          {draft}
-        </Typography>
-      </Paper>
+      <div className="border text-card-foreground p-5 rounded-xl mb-6 max-h-90 overflow-auto border-primary/12 bg-background/50">
+        <pre className="text-sm whitespace-pre-wrap leading-relaxed m-0">{draft}</pre>
+      </div>
 
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
-        <Button
-          variant="contained"
-          size="large"
-          endIcon={<OpenInNewRoundedIcon />}
-          onClick={onOpenEditor}
-          disabled={!onOpenEditor}
-          sx={{ textTransform: 'none', fontWeight: 600 }}
-        >
-          Open in editor
+      <div className="flex flex-col sm:flex-row gap-3">
+        <Button size="lg" onClick={onOpenEditor} disabled={!onOpenEditor}>
+          Open in editor <ExternalLinkIcon data-icon="inline-end" />
         </Button>
-        <Button
-          variant="outlined"
-          startIcon={<ReplayRoundedIcon />}
-          onClick={onStartOver}
-          sx={{ textTransform: 'none' }}
-        >
+        <Button variant="outline" onClick={onStartOver}>
+          <RotateCcwIcon data-icon="inline-start" />
           Start over
         </Button>
-      </Stack>
-    </Box>
+      </div>
+    </div>
   );
 }

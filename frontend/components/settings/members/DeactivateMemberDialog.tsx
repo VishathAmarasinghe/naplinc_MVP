@@ -1,16 +1,14 @@
 'use client';
 
-import CloseIcon from '@mui/icons-material/Close';
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Typography,
-} from '@mui/material';
 import type { Member } from './members.types';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 export interface DeactivateMemberDialogProps {
   open: boolean;
@@ -28,31 +26,39 @@ export function DeactivateMemberDialog({
   confirmLoading = false,
 }: DeactivateMemberDialogProps) {
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs" aria-labelledby="deactivate-member-title">
-      <DialogTitle id="deactivate-member-title" sx={{ pr: 6 }}>
-        Deactivate Member
-        <IconButton aria-label="Close dialog" onClick={onClose} sx={{ position: 'absolute', right: 8, top: 8 }}>
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
-      <DialogContent>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-          This member will lose access to the workspace. You can send a new invite later if needed.
-        </Typography>
-        {member ? (
-          <Typography variant="body1" fontWeight={600}>
-            {member.name} · {member.email}
-          </Typography>
-        ) : null}
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) onClose();
+      }}
+    >
+      <DialogContent
+        className="max-h-[90svh] overflow-y-auto sm:max-w-md"
+        aria-labelledby="deactivate-member-title"
+      >
+        <DialogHeader>
+          <DialogTitle id="deactivate-member-title">Deactivate Member</DialogTitle>
+        </DialogHeader>
+        <div className="flex flex-col gap-4">
+          <p className="text-sm text-muted-foreground mb-2">
+            This member will lose access to the workspace. You can send a new invite later if
+            needed.
+          </p>
+          {member ? (
+            <p className="text-sm font-medium">
+              {member.name} · {member.email}
+            </p>
+          ) : null}
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose} disabled={confirmLoading}>
+            Cancel
+          </Button>
+          <Button variant="destructive" onClick={onConfirm} disabled={confirmLoading}>
+            Deactivate
+          </Button>
+        </DialogFooter>
       </DialogContent>
-      <DialogActions sx={{ px: 3, py: 2 }}>
-        <Button onClick={onClose} color="inherit" disabled={confirmLoading}>
-          Cancel
-        </Button>
-        <Button variant="contained" color="error" onClick={onConfirm} disabled={confirmLoading}>
-          Deactivate
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 }

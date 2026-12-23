@@ -1,36 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded';
-import AddCircleOutlineRoundedIcon from '@mui/icons-material/AddCircleOutlineRounded';
-import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
-import PictureAsPdfRoundedIcon from '@mui/icons-material/PictureAsPdfRounded';
-import ArticleRoundedIcon from '@mui/icons-material/ArticleRounded';
-import InsertDriveFileRoundedIcon from '@mui/icons-material/InsertDriveFileRounded';
-import YouTubeIcon from '@mui/icons-material/YouTube';
-import LinkRoundedIcon from '@mui/icons-material/LinkRounded';
-import LinkedInIcon from '@mui/icons-material/LinkedIn';
-import {
-  Alert,
-  Autocomplete,
-  Box,
-  Button,
-  Card,
-  Chip,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Divider,
-  IconButton,
-  Stack,
-  Step,
-  StepLabel,
-  Stepper,
-  TextField,
-  Typography,
-} from '@mui/material';
 import { useAppSelector } from '@/store/hooks';
 
 import { createContentPlan, uploadWorkspaceAssetFile } from '@/services/contentPlanningApi';
@@ -43,6 +13,35 @@ import { buildContentPlanFromRunFinal } from '../buildContentPlanFromRunFinal';
 import { applyPlanningTimelineEvent, type TimelineRow } from '../planAgent2Timeline';
 import type { ContentPlan, CreateContentPlanPayload, KnowledgeBaseInput } from '../types';
 import { PlanAgent2StreamPanel, type Agent2PanelPhase } from './PlanAgent2StreamPanel';
+import {
+  CirclePlusIcon,
+  FileIcon,
+  FileTextIcon,
+  LinkIcon,
+  NewspaperIcon,
+  SparklesIcon,
+  Trash2Icon,
+  TriangleAlertIcon,
+} from 'lucide-react';
+import { LinkedInIcon, YouTubeIcon } from '@/components/icons/brand-icons';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { OptionSelect } from '@/components/ui/option-select';
+import { Separator } from '@/components/ui/separator';
+import { Stepper } from '@/components/ui/stepper';
+import { SuggestInput } from '@/components/ui/suggest-input';
+import { TagInput } from '@/components/ui/tag-input';
+import { Textarea } from '@/components/ui/textarea';
 
 interface Props {
   open: boolean;
@@ -68,23 +67,23 @@ const AUDIENCE_PRESETS = ['Founders', 'Developers', 'Job Seekers', 'Marketing Le
 
 const fileIcon = (file: File) => {
   const ext = file.name.split('.').pop()?.toLowerCase();
-  if (ext === 'pdf') return <PictureAsPdfRoundedIcon color="error" />;
-  if (ext === 'doc' || ext === 'docx' || ext === 'txt') return <ArticleRoundedIcon color="primary" />;
-  return <InsertDriveFileRoundedIcon color="action" />;
+  if (ext === 'pdf') return <FileTextIcon className="size-5 text-destructive" />;
+  if (ext === 'doc' || ext === 'docx' || ext === 'txt')
+    return <NewspaperIcon className="size-5 text-primary" />;
+  return <FileIcon className="size-5" />;
 };
 
 const linkIcon = (url: string) => {
   const v = url.toLowerCase();
-  if (v.includes('youtube.com') || v.includes('youtu.be')) return <YouTubeIcon color="error" />;
-  if (v.includes('linkedin.com')) return <LinkedInIcon color="primary" />;
-  return <LinkRoundedIcon color="action" />;
+  if (v.includes('youtube.com') || v.includes('youtu.be'))
+    return <YouTubeIcon className="size-5 text-destructive" />;
+  if (v.includes('linkedin.com')) return <LinkedInIcon className="size-5 text-primary" />;
+  return <LinkIcon className="size-5" />;
 };
 
 export function PlanNewSeriesDialogV2({ open, onClose, onComplete }: Props) {
   const authUser = useAppSelector((s) => s.auth.user) as
-    | { activeWorkspaceId?: string | null }
-    | null
-    | undefined;
+    { activeWorkspaceId?: string | null } | null | undefined;
   const workspaceId = authUser?.activeWorkspaceId ?? null;
 
   const [step, setStep] = React.useState(0);
@@ -220,7 +219,9 @@ export function PlanNewSeriesDialogV2({ open, onClose, onComplete }: Props) {
           }
           if (ev.type === 'error') {
             terminalError =
-              typeof ev.message === 'string' && ev.message.trim() ? ev.message.trim() : 'Run failed';
+              typeof ev.message === 'string' && ev.message.trim()
+                ? ev.message.trim()
+                : 'Run failed';
             setStreamError(terminalError);
             setPanelPhase('error');
           }
@@ -228,7 +229,7 @@ export function PlanNewSeriesDialogV2({ open, onClose, onComplete }: Props) {
         {
           signal: ac.signal,
           idempotencyKey: `plan-${planRow.id}-${Date.now()}`,
-        }
+        },
       );
 
       if (ac.signal.aborted) {
@@ -279,262 +280,264 @@ export function PlanNewSeriesDialogV2({ open, onClose, onComplete }: Props) {
   return (
     <Dialog
       open={open}
-      onClose={(_, reason) => {
-        if (reason === 'backdropClick' && generating) return;
+      onOpenChange={(nextOpen, details) => {
+        // A stray click outside must not cancel a running generation.
+        if (nextOpen || (details.reason === 'outside-press' && generating)) return;
         handleClose();
       }}
-      fullWidth
-      maxWidth={false}
-      PaperProps={{ sx: { width: '70vw', minHeight: '50vh', maxHeight: '85vh' } }}
     >
-      <DialogTitle sx={{ pr: 6 }}>
-        Plan New Series
-        <IconButton
-          aria-label={generating ? 'Cancel and close' : 'Close dialog'}
-          onClick={handleClose}
-          sx={{ position: 'absolute', right: 12, top: 12 }}
-        >
-          <CloseRoundedIcon />
-        </IconButton>
-      </DialogTitle>
-      <DialogContent dividers sx={{ overflowY: 'auto' }}>
-        {preflightError ? (
-          <Alert severity="warning" sx={{ mb: 2 }}>
-            {preflightError}
-          </Alert>
-        ) : null}
+      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Plan new series</DialogTitle>
+        </DialogHeader>
+        <div className="flex flex-col gap-4">
+          {preflightError ? (
+            <Alert variant="warning" className="mb-4">
+              <TriangleAlertIcon />
+              <AlertDescription>{preflightError}</AlertDescription>
+            </Alert>
+          ) : null}
 
-        {!generating && (
-          <Stepper activeStep={step} sx={{ mb: 3 }}>
-            {STEPS.map((s) => (
-              <Step key={s}>
-                <StepLabel>{s}</StepLabel>
-              </Step>
-            ))}
-          </Stepper>
-        )}
+          {!generating && <Stepper steps={STEPS} activeStep={step} className="mb-2" />}
 
-        {generating ? (
-          <PlanAgent2StreamPanel
-            phase={panelPhase}
-            rows={timeline}
-            errorText={streamError}
-            topicHint={topic.trim()}
-          />
-        ) : (
-          <>
-            {step === 0 && (
-              <Stack spacing={2}>
-                <TextField label="Topic" value={topic} onChange={(e) => setTopic(e.target.value)} fullWidth required />
-                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-                  <Autocomplete
-                    freeSolo
-                    options={GOAL_OPTIONS}
-                    value={goal}
-                    onChange={(_, v) => setGoal(v ?? '')}
-                    onInputChange={(_, v) => setGoal(v)}
-                    sx={{ flex: 1 }}
-                    renderInput={(p) => <TextField {...p} label="Goal (select or type your own)" />}
-                  />
-                  <TextField
-                    sx={{ flex: 1 }}
-                    label="Number Of Posts"
-                    value={postCount}
-                    onChange={(e) => setPostCount(Number(e.target.value))}
-                    select
-                    SelectProps={{ native: true }}
-                  >
-                    {POST_COUNT_OPTIONS.map((o) => (
-                      <option key={o} value={o}>
-                        {o}
-                      </option>
-                    ))}
-                  </TextField>
-                </Stack>
-                <Autocomplete
-                  multiple
-                  freeSolo
-                  options={AUDIENCE_PRESETS}
-                  value={audiences}
-                  onChange={(_, v) =>
-                    setAudiences(Array.from(new Set(v.map((x) => x.trim()).filter(Boolean))))
-                  }
-                  renderTags={(v, props) =>
-                    v.map((o, i) => <Chip {...props({ index: i })} key={o} label={o} size="small" color="primary" />)
-                  }
-                  renderInput={(p) => <TextField {...p} label="Audience (chips or manual)" />}
-                />
-                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                  {AUDIENCE_PRESETS.filter((p) => !audiences.includes(p)).map((p) => (
-                    <Chip
-                      key={p}
-                      label={p}
-                      clickable
-                      variant="outlined"
-                      onClick={() => setAudiences((prev) => [...prev, p])}
+          {generating ? (
+            <PlanAgent2StreamPanel
+              phase={panelPhase}
+              rows={timeline}
+              errorText={streamError}
+              topicHint={topic.trim()}
+            />
+          ) : (
+            <>
+              {step === 0 && (
+                <div className="flex flex-col gap-4">
+                  <Field>
+                    <FieldLabel htmlFor="topic">Topic</FieldLabel>
+                    <Input
+                      id="topic"
+                      value={topic}
+                      onChange={(e) => setTopic(e.target.value)}
+                      required
                     />
-                  ))}
-                </Stack>
-                <TextField
-                  label="Notes Or More Details"
-                  value={audienceNotes}
-                  onChange={(e) => setAudienceNotes(e.target.value)}
-                  multiline
-                  minRows={4}
-                  fullWidth
-                />
-              </Stack>
-            )}
-            {step === 1 && (
-              <Stack spacing={2.5}>
-                <Stack spacing={1.25}>
-                  <Stack direction="row" justifyContent="space-between">
-                    <Typography variant="subtitle1" fontWeight={600}>
-                      Notes
-                    </Typography>
-                    <Button
-                      variant="outlined"
-                      startIcon={<AddCircleOutlineRoundedIcon />}
-                      onClick={() => setNotes((prev) => [...prev, { id: id(), text: '' }])}
-                    >
-                      Add Note
-                    </Button>
-                  </Stack>
-                  {notes.map((n, i) => (
-                    <Card key={n.id} variant="outlined" sx={{ p: 1.5 }}>
-                      <Stack spacing={1}>
-                        <Stack direction="row" justifyContent="space-between" alignItems="center">
-                          <Typography variant="caption">Note {i + 1}</Typography>
-                          <IconButton
-                            size="small"
+                  </Field>
+                  <div className="flex flex-col sm:flex-row gap-4">
+                    <Field className="flex-1">
+                      <FieldLabel htmlFor="series-goal">Goal (select or type your own)</FieldLabel>
+                      <SuggestInput
+                        id="series-goal"
+                        suggestions={GOAL_OPTIONS}
+                        value={goal}
+                        onValueChange={setGoal}
+                      />
+                    </Field>
+                    <Field className="flex-1">
+                      <FieldLabel htmlFor="series-post-count">Number of posts</FieldLabel>
+                      <OptionSelect
+                        id="series-post-count"
+                        className="w-full"
+                        options={POST_COUNT_OPTIONS.map((n) => ({
+                          value: String(n),
+                          label: String(n),
+                        }))}
+                        value={String(postCount)}
+                        onValueChange={(value) => setPostCount(Number(value))}
+                      />
+                    </Field>
+                  </div>
+                  <Field>
+                    <FieldLabel htmlFor="series-audience">Audience</FieldLabel>
+                    <TagInput
+                      id="series-audience"
+                      placeholder="Type an audience and press enter"
+                      presets={AUDIENCE_PRESETS}
+                      tags={audiences}
+                      onTagsChange={setAudiences}
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="notes-or-more-details">Notes Or More Details</FieldLabel>
+                    <Textarea
+                      id="notes-or-more-details"
+                      rows={4}
+                      value={audienceNotes}
+                      onChange={(e) => setAudienceNotes(e.target.value)}
+                    />
+                  </Field>
+                </div>
+              )}
+              {step === 1 && (
+                <div className="flex flex-col gap-5">
+                  <div className="flex flex-col gap-2.5">
+                    <div className="flex justify-between">
+                      <h6 className="text-base font-medium">Notes</h6>
+                      <Button
+                        variant="outline"
+                        onClick={() => setNotes((prev) => [...prev, { id: id(), text: '' }])}
+                      >
+                        <CirclePlusIcon data-icon="inline-start" />
+                        Add Note
+                      </Button>
+                    </div>
+                    {notes.map((n, i) => (
+                      <Card className="gap-0 p-3" key={n.id}>
+                        <div className="flex flex-col gap-2">
+                          <div className="flex justify-between items-center">
+                            <span className="text-xs">Note {i + 1}</span>
+                            <Button
+                              variant="ghost"
+                              size="icon-sm"
+                              aria-label={`Remove note ${i + 1}`}
+                              onClick={() =>
+                                setNotes((prev) =>
+                                  prev.length === 1 ? prev : prev.filter((x) => x.id !== n.id),
+                                )
+                              }
+                            >
+                              <Trash2Icon />
+                            </Button>
+                          </div>
+                          <Field>
+                            <FieldLabel htmlFor={`knowledge-note-${n.id}`}>
+                              Knowledge note
+                            </FieldLabel>
+                            <Textarea
+                              id={`knowledge-note-${n.id}`}
+                              rows={4}
+                              value={n.text}
+                              onChange={(e) =>
+                                setNotes((prev) =>
+                                  prev.map((x) =>
+                                    x.id === n.id ? { ...x, text: e.target.value } : x,
+                                  ),
+                                )
+                              }
+                            />
+                          </Field>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                  <div className="flex flex-col gap-2.5">
+                    <div className="flex justify-between">
+                      <h6 className="text-base font-medium">Upload Files</h6>
+                      <Button variant="outline" render={<label />} nativeButton={false}>
+                        <CirclePlusIcon data-icon="inline-start" />
+                        Add Files
+                        <input
+                          hidden
+                          type="file"
+                          multiple
+                          accept=".pdf,.doc,.docx,.txt"
+                          onChange={(e) => {
+                            const incoming = Array.from(e.target.files ?? []);
+                            if (incoming.length) setFiles((prev) => [...prev, ...incoming]);
+                            e.currentTarget.value = '';
+                          }}
+                        />
+                      </Button>
+                    </div>
+                    {files.map((f, idx) => (
+                      <Card className="gap-0 p-3" key={`${f.name}-${f.lastModified}-${idx}`}>
+                        <div className="flex gap-2.5 items-center">
+                          {fileIcon(f)}
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm truncate font-medium">{f.name}</p>
+                            <span className="text-xs text-muted-foreground">
+                              {Math.ceil(f.size / 1024)} KB
+                            </span>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={`Remove ${f.name}`}
+                            onClick={() => setFiles((prev) => prev.filter((_, i) => i !== idx))}
+                          >
+                            <Trash2Icon />
+                          </Button>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                  <Separator />
+                  <div className="flex flex-col gap-2.5">
+                    <div className="flex justify-between">
+                      <h6 className="text-base font-medium">Links</h6>
+                      <Button
+                        variant="outline"
+                        onClick={() => setLinks((prev) => [...prev, { id: id(), url: '' }])}
+                      >
+                        <CirclePlusIcon data-icon="inline-start" />
+                        Add Link
+                      </Button>
+                    </div>
+                    {links.map((l, i) => (
+                      <Card className="gap-0 p-3" key={l.id}>
+                        <div className="flex gap-2.5 items-start">
+                          <div className="pt-8">{linkIcon(l.url)}</div>
+                          <Field>
+                            <FieldLabel
+                              htmlFor={`knowledge-link-${l.id}`}
+                            >{`Link ${i + 1}`}</FieldLabel>
+                            <Input
+                              id={`knowledge-link-${l.id}`}
+                              value={l.url}
+                              onChange={(e) =>
+                                setLinks((prev) =>
+                                  prev.map((x) =>
+                                    x.id === l.id ? { ...x, url: e.target.value } : x,
+                                  ),
+                                )
+                              }
+                            />
+                          </Field>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            className="mt-7"
+                            aria-label={`Remove link ${i + 1}`}
                             onClick={() =>
-                              setNotes((prev) => (prev.length === 1 ? prev : prev.filter((x) => x.id !== n.id)))
+                              setLinks((prev) =>
+                                prev.length === 1 ? prev : prev.filter((x) => x.id !== l.id),
+                              )
                             }
                           >
-                            <DeleteOutlineRoundedIcon fontSize="small" />
-                          </IconButton>
-                        </Stack>
-                        <TextField
-                          label="Knowledge note"
-                          value={n.text}
-                          onChange={(e) =>
-                            setNotes((prev) => prev.map((x) => (x.id === n.id ? { ...x, text: e.target.value } : x)))
-                          }
-                          multiline
-                          minRows={4}
-                          fullWidth
-                        />
-                      </Stack>
-                    </Card>
-                  ))}
-                </Stack>
-                <Stack spacing={1.25}>
-                  <Stack direction="row" justifyContent="space-between">
-                    <Typography variant="subtitle1" fontWeight={600}>
-                      Upload Files
-                    </Typography>
-                    <Button variant="outlined" component="label" startIcon={<AddCircleOutlineRoundedIcon />}>
-                      Add Files
-                      <input
-                        hidden
-                        type="file"
-                        multiple
-                        accept=".pdf,.doc,.docx,.txt"
-                        onChange={(e) => {
-                          const incoming = Array.from(e.target.files ?? []);
-                          if (incoming.length) setFiles((prev) => [...prev, ...incoming]);
-                          e.currentTarget.value = '';
-                        }}
-                      />
-                    </Button>
-                  </Stack>
-                  {files.map((f, idx) => (
-                    <Card key={`${f.name}-${f.lastModified}-${idx}`} variant="outlined" sx={{ p: 1.5 }}>
-                      <Stack direction="row" spacing={1.25} alignItems="center">
-                        {fileIcon(f)}
-                        <Box sx={{ minWidth: 0, flex: 1 }}>
-                          <Typography variant="body2" fontWeight={600} noWrap>
-                            {f.name}
-                          </Typography>
-                          <Typography variant="caption" color="text.secondary">
-                            {Math.ceil(f.size / 1024)} KB
-                          </Typography>
-                        </Box>
-                        <IconButton size="small" onClick={() => setFiles((prev) => prev.filter((_, i) => i !== idx))}>
-                          <DeleteOutlineRoundedIcon fontSize="small" />
-                        </IconButton>
-                      </Stack>
-                    </Card>
-                  ))}
-                </Stack>
-                <Divider />
-                <Stack spacing={1.25}>
-                  <Stack direction="row" justifyContent="space-between">
-                    <Typography variant="subtitle1" fontWeight={600}>
-                      Links
-                    </Typography>
-                    <Button
-                      variant="outlined"
-                      startIcon={<AddCircleOutlineRoundedIcon />}
-                      onClick={() => setLinks((prev) => [...prev, { id: id(), url: '' }])}
-                    >
-                      Add Link
-                    </Button>
-                  </Stack>
-                  {links.map((l, i) => (
-                    <Card key={l.id} variant="outlined" sx={{ p: 1.5 }}>
-                      <Stack direction="row" spacing={1.25} alignItems="flex-start">
-                        <Box sx={{ pt: 1 }}>{linkIcon(l.url)}</Box>
-                        <TextField
-                          label={`Link ${i + 1}`}
-                          value={l.url}
-                          onChange={(e) =>
-                            setLinks((prev) => prev.map((x) => (x.id === l.id ? { ...x, url: e.target.value } : x)))
-                          }
-                          fullWidth
-                        />
-                        <IconButton
-                          size="small"
-                          onClick={() =>
-                            setLinks((prev) => (prev.length === 1 ? prev : prev.filter((x) => x.id !== l.id)))
-                          }
-                          sx={{ mt: 0.5 }}
-                        >
-                          <DeleteOutlineRoundedIcon fontSize="small" />
-                        </IconButton>
-                      </Stack>
-                    </Card>
-                  ))}
-                </Stack>
-              </Stack>
+                            <Trash2Icon />
+                          </Button>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+        {!generating && (
+          <DialogFooter>
+            <Button variant="ghost" onClick={handleClose}>
+              Cancel
+            </Button>
+            {step > 0 && (
+              <Button variant="outline" onClick={() => setStep((s) => Math.max(s - 1, 0))}>
+                Back
+              </Button>
             )}
-          </>
+            {step < STEPS.length - 1 ? (
+              <Button
+                onClick={() => setStep((s) => Math.min(s + 1, STEPS.length - 1))}
+                disabled={step === 0 && !canProceed}
+              >
+                Next
+              </Button>
+            ) : (
+              <Button onClick={handleGenerateClick} disabled={!canProceed || !workspaceId}>
+                <SparklesIcon data-icon="inline-start" />
+                Generate Plan
+              </Button>
+            )}
+          </DialogFooter>
         )}
       </DialogContent>
-      {!generating && (
-        <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button onClick={handleClose}>Cancel</Button>
-          {step > 0 && <Button onClick={() => setStep((s) => Math.max(s - 1, 0))} variant="outlined">Back</Button>}
-          {step < STEPS.length - 1 ? (
-            <Button
-              onClick={() => setStep((s) => Math.min(s + 1, STEPS.length - 1))}
-              variant="contained"
-              disabled={step === 0 && !canProceed}
-            >
-              Next
-            </Button>
-          ) : (
-            <Button
-              onClick={handleGenerateClick}
-              variant="contained"
-              startIcon={<AutoAwesomeRoundedIcon />}
-              disabled={!canProceed || !workspaceId}
-            >
-              Generate Plan
-            </Button>
-          )}
-        </DialogActions>
-      )}
     </Dialog>
   );
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import { Suspense } from 'react';
-import { Box } from '@mui/material';
 import { usePathname, useSearchParams } from 'next/navigation';
 import LayoutWrapper from '../../../../layout-wrapper';
 import { ContentHeader } from '@/components/ContentHeader';
@@ -13,7 +12,7 @@ import {
   isFromScratchImmersiveSearchParams,
 } from '@/components/contentCreation/postGenerationRoutes';
 import { useLayoutChrome } from '@/contexts/LayoutChromeContext';
-import { dashboardPagePaddingSx } from '@/constants/layout';
+import { cn } from '@/lib/utils';
 
 const method = POST_GENERATION_METHODS.conversation;
 
@@ -27,29 +26,15 @@ function IdeationChatPageBody() {
   const immersiveLayout = hideChrome || immersiveUrl;
 
   return (
-    <Box
-      sx={{
-        flex: 1,
-        minHeight: 0,
-        width: '100%',
-        maxWidth: immersiveLayout ? '100%' : undefined,
-        alignSelf: 'stretch',
-        display: 'flex',
-        flexDirection: 'column',
-        height: immersiveLayout ? '100dvh' : { xs: 'calc(100dvh - 64px)', md: 'calc(100dvh - 72px)' },
-        overflow: 'hidden',
-        boxSizing: 'border-box',
-      }}
+    <div
+      className={cn(
+        'flex-1 min-h-0 w-full self-stretch flex flex-col overflow-hidden',
+        immersiveLayout && 'max-w-full',
+        immersiveLayout && 'h-dvh',
+      )}
     >
       {!immersiveLayout ? (
-        <Box
-          sx={{
-            flexShrink: 0,
-            px: dashboardPagePaddingSx.px,
-            pt: dashboardPagePaddingSx.pt,
-            pb: 0,
-          }}
-        >
+        <div className="shrink-0 px-4 pt-3 lg:px-6">
           <ContentHeader
             sections={sampleMenuData}
             activeItemId={activeItemId}
@@ -67,30 +52,19 @@ function IdeationChatPageBody() {
               { id: method.id, label: IDEATION_CHAT_PRODUCT.title, path: method.path },
             ]}
           />
-        </Box>
+        </div>
       ) : null}
-      <Box sx={{ flex: 1, minHeight: 0, overflow: 'hidden', mt: immersiveLayout ? 0 : 0 }}>
+      <div className="flex-1 min-h-0 overflow-hidden mt-0">
         <ConversationView />
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }
 
 export default function IdeationChatPage() {
   return (
     <LayoutWrapper>
-      <Suspense
-        fallback={
-          <Box
-            sx={{
-              flex: 1,
-              minHeight: { xs: 320, md: 480 },
-              width: '100%',
-              bgcolor: 'background.default',
-            }}
-          />
-        }
-      >
+      <Suspense fallback={<div className="flex-1 min-h-80 md:min-h-120 w-full bg-background" />}>
         <IdeationChatPageBody />
       </Suspense>
     </LayoutWrapper>

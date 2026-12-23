@@ -83,7 +83,6 @@ Create `app/app/page.tsx`:
 
 import { ContentHeader } from '@/components/ContentHeader';
 import { sampleMenuData } from '@/components/Sidebar/sampleData';
-import { Box } from '@mui/material';
 import { usePathname } from 'next/navigation';
 import { getActiveIdsFromPath } from '@/utils/routing';
 
@@ -95,17 +94,17 @@ export default function AppPage() {
   );
 
   return (
-    <Box>
+    <div>
       <ContentHeader
         sections={sampleMenuData}
         activeItemId={activeItemId}
         activeSubItemId={activeSubItemId}
       />
-      <Box sx={{ p: 3 }}>
+      <div className="p-6">
         <h1>App Dashboard</h1>
         <p>This is the App page content.</p>
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }
 ```
@@ -119,7 +118,6 @@ Create `app/user/profile/page.tsx`:
 
 import { ContentHeader } from '@/components/ContentHeader';
 import { sampleMenuData } from '@/components/Sidebar/sampleData';
-import { Box } from '@mui/material';
 import { usePathname } from 'next/navigation';
 import { getActiveIdsFromPath } from '@/utils/routing';
 
@@ -131,106 +129,26 @@ export default function UserProfilePage() {
   );
 
   return (
-    <Box>
+    <div>
       <ContentHeader
         sections={sampleMenuData}
         activeItemId={activeItemId}
         activeSubItemId={activeSubItemId}
       />
-      <Box sx={{ p: 3 }}>
+      <div className="p-6">
         <h1>User Profile</h1>
         <p>This is the User Profile page content.</p>
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }
 ```
 
-### Step 2: Update Main Layout
+### Step 2: Main Layout
 
-Update `app/page.tsx` to use Next.js routing:
-
-```tsx
-'use client';
-
-import { Box, Toolbar } from '@mui/material';
-import { Sidebar } from '../components/Sidebar';
-import { Topbar } from '../components/Topbar';
-import { sampleMenuData } from '../components/Sidebar/sampleData';
-import { SIDEBAR_WIDTHS } from '../constants';
-import { useState, useEffect } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
-import { getActiveIdsFromPath } from '../utils/routing';
-
-export default function Home() {
-  const pathname = usePathname();
-  const router = useRouter();
-  const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
-
-  // Get active IDs from current pathname
-  const { activeItemId, activeSubItemId } = getActiveIdsFromPath(
-    sampleMenuData,
-    pathname
-  );
-
-  const handleItemClick = (itemId: string, subItemId?: string) => {
-    // Find the menu item
-    const section = sampleMenuData.find((s) =>
-      s.items.some((item) => item.id === itemId)
-    );
-    if (!section) return;
-
-    const item = section.items.find((i) => i.id === itemId);
-    if (!item) return;
-
-    const subItem = subItemId
-      ? item.subItems?.find((sub) => sub.id === subItemId)
-      : undefined;
-
-    // Navigate using Next.js router
-    if (subItem && subItem.path) {
-      router.push(subItem.path);
-    } else if (item.path) {
-      router.push(item.path);
-    }
-  };
-
-  const handleSidebarOpenChange = (open: boolean) => {
-    setSidebarOpen(open);
-  };
-
-  return (
-    <Box sx={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
-      <Sidebar
-        sections={sampleMenuData}
-        activeItemId={activeItemId}
-        activeSubItemId={activeSubItemId}
-        onItemClick={handleItemClick}
-        open={sidebarOpen}
-        onOpenChange={handleSidebarOpenChange}
-      />
-      <Box
-        component="main"
-        sx={{
-          flexGrow: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          backgroundColor: 'background.default',
-        }}
-      >
-        <Topbar
-          sidebarOpen={sidebarOpen}
-          sidebarWidth={SIDEBAR_WIDTHS.EXPANDED}
-          sidebarCollapsedWidth={SIDEBAR_WIDTHS.COLLAPSED}
-          // ... other props
-        />
-        <Toolbar />
-        {/* Page content will be rendered here via Next.js routing */}
-      </Box>
-    </Box>
-  );
-}
-```
+Nothing to add per page: `app/layout-wrapper.tsx` already renders the sidebar and top bar around
+every signed-in route and handles menu navigation. Full-screen flows hide both with
+`setHideChrome(true)` from `useLayoutChrome()`.
 
 ### Step 3: Update Sidebar to Use Router
 
@@ -379,7 +297,6 @@ Each page follows this pattern:
 
 import { ContentHeader } from '@/components/ContentHeader';
 import { sampleMenuData } from '@/components/Sidebar/sampleData';
-import { Box } from '@mui/material';
 import { usePathname } from 'next/navigation';
 import { getActiveIdsFromPath } from '@/utils/routing';
 
@@ -391,14 +308,14 @@ export default function YourPage() {
   );
 
   return (
-    <Box>
+    <div>
       <ContentHeader
         sections={sampleMenuData}
         activeItemId={activeItemId}
         activeSubItemId={activeSubItemId}
       />
       {/* Your page content here */}
-    </Box>
+    </div>
   );
 }
 ```

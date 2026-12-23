@@ -1,7 +1,5 @@
 'use client';
 
-import { Box, Paper, Stack, Typography } from '@mui/material';
-
 interface EmptyStateProps {
   title: string;
   description: string;
@@ -9,32 +7,16 @@ interface EmptyStateProps {
 
 export function EmptyState({ title, description }: EmptyStateProps) {
   return (
-      <Stack
-        alignItems="center"
-        sx={{
-          px: { xs: 2, sm: 4 },
-          py: { xs: 4, sm: 5 },
-          textAlign: 'center',
-        }}
-      >
-        <Box
-          component="img"
-          src="/emptyImage.png"
-          alt=""
-          sx={{
-            width: 'min(100%, 280px)',
-            maxHeight: { xs: 180, sm: 200 },
-            objectFit: 'contain',
-            display: 'block',
-            mb: 3,
-          }}
-        />
-        <Typography variant="h6" sx={{ fontWeight: 700, mb: 1, color: 'text.primary', maxWidth: 420 }}>
-          {title}
-        </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 440, lineHeight: 1.6 }}>
-          {description}
-        </Typography>
-</Stack>
+    <div className="flex flex-col items-center px-4 sm:px-8 py-8 sm:py-10 text-center">
+      <img
+        className="w-[min(100%,280px)] max-h-45 sm:max-h-50 object-contain block mb-6"
+        src="/emptyImage.png"
+        alt=""
+      />
+      <h6 className="text-lg tracking-tight font-semibold mb-2 text-foreground max-w-105">
+        {title}
+      </h6>
+      <p className="text-sm text-muted-foreground max-w-110 leading-relaxed">{description}</p>
+    </div>
   );
 }

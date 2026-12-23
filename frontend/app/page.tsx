@@ -1,22 +1,17 @@
 'use client';
 
-import { Box } from '@mui/material';
 import { ContentHeader } from '../components/ContentHeader';
 import { sampleMenuData } from '../components/Sidebar/sampleData';
 import { usePathname } from 'next/navigation';
 import { getActiveIdsFromPath } from '../utils/routing';
 import LayoutWrapper from './layout-wrapper';
 import { DashboardPageBox } from '@/components/layout/DashboardPageBox';
-import { dashboardContentBelowHeaderSx } from '@/constants/layout';
 
 export default function Home() {
   const pathname = usePathname();
-  
+
   // Get active IDs from current pathname
-  const { activeItemId, activeSubItemId } = getActiveIdsFromPath(
-    sampleMenuData,
-    pathname
-  );
+  const { activeItemId, activeSubItemId } = getActiveIdsFromPath(sampleMenuData, pathname);
 
   return (
     <LayoutWrapper>
@@ -30,23 +25,15 @@ export default function Home() {
         />
 
         {/* Main Content Area */}
-        <Box
-          sx={{
-            ...dashboardContentBelowHeaderSx,
-            backgroundColor: 'background.paper',
-            borderRadius: 2,
-            p: 3,
-            boxShadow: 1,
-          }}
-        >
-          <h2>Dashboard Home</h2>
+        <div className="mt-3 rounded-xl border bg-card p-6 text-sm">
+          <h2 className="text-lg font-semibold tracking-tight">Dashboard Home</h2>
           <p>Current Path: {pathname}</p>
           <p>Active Item: {activeItemId || 'None'}</p>
           {activeSubItemId && <p>Active Sub Item: {activeSubItemId}</p>}
-          <p style={{ marginTop: '1rem', color: '#666' }}>
+          <p className="mt-4 text-sm text-muted-foreground">
             Navigate using the sidebar menu to see routing in action.
           </p>
-        </Box>
+        </div>
       </DashboardPageBox>
     </LayoutWrapper>
   );

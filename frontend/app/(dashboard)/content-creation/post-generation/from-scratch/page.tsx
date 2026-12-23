@@ -1,7 +1,6 @@
 'use client';
 
 import { Suspense } from 'react';
-import { Box } from '@mui/material';
 import { usePathname, useSearchParams } from 'next/navigation';
 import LayoutWrapper from '../../../../layout-wrapper';
 import { ContentHeader } from '@/components/ContentHeader';
@@ -13,7 +12,7 @@ import {
   isFromScratchImmersiveSearchParams,
 } from '@/components/contentCreation/postGenerationRoutes';
 import { useLayoutChrome } from '@/contexts/LayoutChromeContext';
-import { dashboardPagePaddingSx } from '@/constants/layout';
+import { cn } from '@/lib/utils';
 
 const method = POST_GENERATION_METHODS.scratch;
 
@@ -28,19 +27,13 @@ function PostGenerationFromScratchBody() {
   const immersiveLayout = hideChrome || immersiveUrl;
 
   return (
-    <Box
-      sx={{
-        flex: 1,
-        minHeight: 0,
-        width: '100%',
-        maxWidth: immersiveLayout ? '100%' : undefined,
-        alignSelf: 'stretch',
-        display: 'flex',
-        flexDirection: 'column',
-        ...(immersiveLayout ? { p: 0 } : dashboardPagePaddingSx),
-        overflow: immersiveLayout ? 'hidden' : 'auto',
-        boxSizing: 'border-box',
-      }}
+    <div
+      className={cn(
+        'flex-1 min-h-0 w-full self-stretch flex flex-col',
+        immersiveLayout && 'max-w-full',
+        immersiveLayout ? 'p-0' : 'px-4 pt-3 pb-4 lg:px-6 lg:pb-6',
+        immersiveLayout ? 'overflow-hidden' : 'overflow-auto',
+      )}
     >
       {!immersiveLayout ? (
         <ContentHeader
@@ -62,25 +55,14 @@ function PostGenerationFromScratchBody() {
         />
       ) : null}
       <TextPostGenerationView />
-    </Box>
+    </div>
   );
 }
 
 export default function PostGenerationFromScratchPage() {
   return (
     <LayoutWrapper>
-      <Suspense
-        fallback={
-          <Box
-            sx={{
-              flex: 1,
-              minHeight: { xs: 320, md: 480 },
-              width: '100%',
-              bgcolor: 'background.default',
-            }}
-          />
-        }
-      >
+      <Suspense fallback={<div className="flex-1 min-h-80 md:min-h-120 w-full bg-background" />}>
         <PostGenerationFromScratchBody />
       </Suspense>
     </LayoutWrapper>

@@ -1,28 +1,22 @@
 'use client';
 
-import AddPhotoAlternateOutlinedIcon from '@mui/icons-material/AddPhotoAlternateOutlined';
-import CloseIcon from '@mui/icons-material/Close';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import {
-  Avatar,
-  Badge,
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { alpha, useTheme } from '@mui/material/styles';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useToast } from '@/contexts/ToastContext';
 import { APIService } from '@/services/api';
 import { WORKSPACE_IMAGE_MAX_BYTES, workspaceService } from '@/services/workspaceService';
 import type { WorkspaceSummary } from './workspaceProfile.types';
+import { ImagePlusIcon, Trash2Icon } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 
 export type WorkspaceFormMode = 'create' | 'edit';
 
@@ -65,7 +59,6 @@ function WorkspaceFormBody({
   onSubmit,
   submitDisabled,
 }: WorkspaceFormBodyProps) {
-  const theme = useTheme();
   const { showError } = useToast();
   const fileInputId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -73,7 +66,7 @@ function WorkspaceFormBody({
 
   const [name, setName] = useState(() => initialWorkspace?.name ?? '');
   const [initialRemoteImageUrl] = useState(() =>
-    isServerImageUrl(initialWorkspace?.imageUrl ?? null) ? initialWorkspace!.imageUrl! : null
+    isServerImageUrl(initialWorkspace?.imageUrl ?? null) ? initialWorkspace!.imageUrl! : null,
   );
   const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
@@ -90,7 +83,7 @@ function WorkspaceFormBody({
     return () => revokeLocalPreview();
   }, []);
 
-  const previewSrc = !photoRemoved ? localPreviewUrl ?? initialRemoteImageUrl : null;
+  const previewSrc = !photoRemoved ? (localPreviewUrl ?? initialRemoteImageUrl) : null;
 
   const handleFile = (file: File | null) => {
     if (!file || !file.type.startsWith('image/')) {
@@ -150,158 +143,100 @@ function WorkspaceFormBody({
 
   return (
     <>
-      <DialogTitle id="workspace-form-title" sx={{ pr: 6 }}>
-        {title}
-        <IconButton
-          aria-label="Close dialog"
-          onClick={onClose}
-          sx={{ position: 'absolute', right: 8, top: 8 }}
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
-      <DialogContent dividers>
-        <Stack spacing={3} sx={{ pt: 1 }}>
-          <Box>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1, fontWeight: 600 }}>
+      <DialogHeader>
+        <DialogTitle>{title}</DialogTitle>
+      </DialogHeader>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-6 pt-2">
+          <div>
+            <span className="text-xs text-muted-foreground block mb-2 font-medium">
               Workspace Photo
-            </Typography>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
-              JPEG, PNG, GIF, or WebP. Maximum {WORKSPACE_IMAGE_MAX_BYTES / (1024 * 1024)} MB. Files are stored on the
-              server; only the URL is saved to your workspace.
-            </Typography>
-            <Badge
-              overlap="rectangular"
-              invisible={!previewSrc}
-              anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-              sx={{
-                '& .MuiBadge-badge': {
-                  right: 10,
-                  top: 10,
-                  height: 'auto',
-                  minWidth: 0,
-                  padding: 0,
-                  borderRadius: '50%',
-                  backgroundColor: 'transparent',
-                },
-              }}
-              badgeContent={
-                <IconButton
-                  size="small"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    handleClearPhoto();
-                  }}
-                  aria-label="Remove workspace photo"
-                  sx={{
-                    width: 28,
-                    height: 28,
-                    bgcolor: 'background.paper',
-                    color: 'error.main',
-                    border: (t) => `1px solid ${t.palette.divider}`,
-                    boxShadow: 1,
-                    '&:hover': {
-                      bgcolor: 'error.main',
-                      color: 'error.contrastText',
-                      borderColor: 'error.main',
-                    },
-                  }}
-                >
-                  <DeleteOutlineIcon sx={{ fontSize: 17 }} />
-                </IconButton>
-              }
-            >
-              <Box sx={{ position: 'relative', width: 112, height: 112 }}>
-                <input
-                  ref={fileInputRef}
-                  id={fileInputId}
-                  type="file"
-                  accept="image/jpeg,image/png,image/gif,image/webp"
-                  hidden
-                  onChange={(e) => handleFile(e.target.files?.[0] ?? null)}
-                />
-                <Avatar
-                  src={previewSrc ?? undefined}
-                  sx={{
-                    width: '100%',
-                    height: '100%',
-                    borderRadius: 2,
-                    border: (t) => `1px solid ${t.palette.divider}`,
-                    '&:hover': {
-                      cursor: 'pointer',
-                      backgroundColor: alpha(theme.palette.common.black, 0.4),
-                    },
-                  }}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    fileInputRef.current?.click();
-                  }}
-                >
-                  {name.trim().charAt(0).toUpperCase() || <AddPhotoAlternateOutlinedIcon />}
+            </span>
+            <span className="text-xs text-muted-foreground block mb-2">
+              JPEG, PNG, GIF, or WebP. Maximum {WORKSPACE_IMAGE_MAX_BYTES / (1024 * 1024)} MB. Files
+              are stored on the server; only the URL is saved to your workspace.
+            </span>
+            <div className="relative w-fit">
+              <input
+                ref={fileInputRef}
+                id={fileInputId}
+                type="file"
+                accept="image/jpeg,image/png,image/gif,image/webp"
+                hidden
+                onChange={(e) => handleFile(e.target.files?.[0] ?? null)}
+              />
+              <button
+                type="button"
+                className="block rounded-xl outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50"
+                aria-label={previewSrc ? 'Change workspace photo' : 'Upload workspace photo'}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Avatar className="size-28 rounded-xl after:rounded-xl">
+                  <AvatarImage src={previewSrc ?? undefined} alt="" className="rounded-xl" />
+                  <AvatarFallback className="rounded-xl text-3xl">
+                    {name.trim().charAt(0).toUpperCase() || <ImagePlusIcon className="size-6" />}
+                  </AvatarFallback>
                 </Avatar>
-              </Box>
-            </Badge>
-          </Box>
+              </button>
+              {previewSrc ? (
+                <Button
+                  variant="secondary"
+                  size="icon-sm"
+                  className="absolute top-1.5 right-1.5"
+                  onClick={handleClearPhoto}
+                  aria-label="Remove workspace photo"
+                >
+                  <Trash2Icon />
+                </Button>
+              ) : null}
+            </div>
+          </div>
 
-          <TextField
-            label="Workspace Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            fullWidth
-            autoFocus
-          />
+          <Field>
+            <FieldLabel htmlFor="workspace-name">Workspace Name</FieldLabel>
+            <Input
+              id="workspace-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              autoFocus
+            />
+          </Field>
 
           {mode === 'edit' && initialWorkspace ? (
-            <Box>
-              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5, fontWeight: 600 }}>
+            <div>
+              <span className="text-xs text-muted-foreground block mb-1 font-medium">
                 Workspace Id
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, monospace',
-                  fontSize: '0.8125rem',
-                  wordBreak: 'break-all',
-                  color: 'text.primary',
-                  fontWeight: 500,
-                }}
-              >
+              </span>
+              <p className="font-mono text-sm break-all text-foreground font-medium">
                 {initialWorkspace.id}
-              </Typography>
-              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.75 }}>
+              </p>
+              <span className="text-xs text-muted-foreground block mt-1.5">
                 This Id is permanent and used by the system to reference your workspace.
-              </Typography>
-            </Box>
+              </span>
+            </div>
           ) : (
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: -1 }}>
+            <span className="text-xs text-muted-foreground block -mt-2">
               A unique workspace Id will be assigned automatically when you create this workspace.
-            </Typography>
+            </span>
           )}
 
-          <Box>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5, fontWeight: 600 }}>
-              Owner
-            </Typography>
-            <Typography variant="body2" color="text.primary">
-              {ownerLabel}
-            </Typography>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+          <div>
+            <span className="text-xs text-muted-foreground block mb-1 font-medium">Owner</span>
+            <p className="text-sm text-foreground">{ownerLabel}</p>
+            <span className="text-xs text-muted-foreground block mt-1">
               {mode === 'create'
                 ? 'You are the workspace owner. You can invite members after the workspace is created.'
                 : 'Owner can transfer ownership from the Members section when available.'}
-            </Typography>
-          </Box>
-        </Stack>
-      </DialogContent>
-      <DialogActions sx={{ px: 3, py: 2 }}>
-        <Button onClick={onClose} color="inherit" disabled={submitDisabled}>
+            </span>
+          </div>
+        </div>
+      </div>
+      <DialogFooter>
+        <Button variant="ghost" onClick={onClose} disabled={submitDisabled}>
           Cancel
         </Button>
         <Button
-          variant="contained"
           onClick={() => {
             void handleSubmit();
           }}
@@ -309,7 +244,7 @@ function WorkspaceFormBody({
         >
           {mode === 'create' ? 'Create Workspace' : 'Save Changes'}
         </Button>
-      </DialogActions>
+      </DialogFooter>
     </>
   );
 }
@@ -326,18 +261,25 @@ export function WorkspaceFormDialog({
   const bodyKey = `${mode}-${initialWorkspace?.id ?? 'create'}`;
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" aria-labelledby="workspace-form-title">
-      {open ? (
-        <WorkspaceFormBody
-          key={bodyKey}
-          mode={mode}
-          initialWorkspace={initialWorkspace}
-          ownerLabel={ownerLabel}
-          onClose={onClose}
-          onSubmit={onSubmit}
-          submitDisabled={submitDisabled}
-        />
-      ) : null}
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) onClose();
+      }}
+    >
+      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-xl">
+        {open ? (
+          <WorkspaceFormBody
+            key={bodyKey}
+            mode={mode}
+            initialWorkspace={initialWorkspace}
+            ownerLabel={ownerLabel}
+            onClose={onClose}
+            onSubmit={onSubmit}
+            submitDisabled={submitDisabled}
+          />
+        ) : null}
+      </DialogContent>
     </Dialog>
   );
 }

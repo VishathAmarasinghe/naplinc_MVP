@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { Box, Button } from '@mui/material';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useAppSelector } from '@/store/hooks';
 import { selectAuth } from '@/store/slices/auth/authSelectors';
@@ -59,6 +58,7 @@ import { DocumentsAgentPipelineView } from './DocumentsAgentPipelineView';
 import { RepurposeLatestSessionCard } from '../shared/RepurposeLatestSessionCard';
 import { openRepurposeSession } from '../shared/repurposeOpenSession';
 import { syncDocumentStepsFromBackendStep } from '../shared/repurposeStepSync';
+import { Button } from '@/components/ui/button';
 
 const DEFAULT_GENERATE_SETTINGS: DocumentGenerateSettings = {
   tone: 'professional',
@@ -87,7 +87,7 @@ export function DocumentsRepurposeView() {
   const [files, setFiles] = React.useState<DocumentUploadItem[]>([]);
   const [saveToWorkspace, setSaveToWorkspace] = React.useState(true);
   const [analysisSteps, setAnalysisSteps] = React.useState<AnalysisStepState[]>(
-    createInitialAnalysisSteps
+    createInitialAnalysisSteps,
   );
   const [analysisFileDetail, setAnalysisFileDetail] = React.useState<string | null>(null);
   const [understanding, setUnderstanding] = React.useState<DocumentUnderstanding | null>(null);
@@ -126,7 +126,7 @@ export function DocumentsRepurposeView() {
           typeof detail.filename === 'string'
         ) {
           setAnalysisFileDetail(
-            `Analyzing file ${detail.fileIndex} of ${detail.fileCount}: ${detail.filename}`
+            `Analyzing file ${detail.fileIndex} of ${detail.fileCount}: ${detail.filename}`,
           );
         }
         if (evt.step === 'processing' && evt.status === 'started') {
@@ -138,11 +138,11 @@ export function DocumentsRepurposeView() {
             if (evt.status === 'started') return { ...s, status: 'active' };
             if (evt.status === 'completed') return { ...s, status: 'complete' };
             return { ...s, status: 'pending' };
-          })
+          }),
         );
       }
     },
-    []
+    [],
   );
 
   const runAnalyzeStream = React.useCallback(
@@ -151,20 +151,16 @@ export function DocumentsRepurposeView() {
       let resolvedUnderstanding: DocumentUnderstanding | null = null;
       let streamError: Error | null = null;
 
-      await consumeContentRepurposeAnalyzeStream(
-        workspaceId,
-        sid,
-        (evt) => {
-          handleAnalyzeStreamEvent(evt);
-          if (evt.type === 'done') resolvedUnderstanding = evt.understanding;
-          if (evt.type === 'error') streamError = new Error(evt.message);
-        }
-      );
+      await consumeContentRepurposeAnalyzeStream(workspaceId, sid, (evt) => {
+        handleAnalyzeStreamEvent(evt);
+        if (evt.type === 'done') resolvedUnderstanding = evt.understanding;
+        if (evt.type === 'error') streamError = new Error(evt.message);
+      });
 
       if (streamError) throw streamError;
       return resolvedUnderstanding;
     },
-    [handleAnalyzeStreamEvent, workspaceId]
+    [handleAnalyzeStreamEvent, workspaceId],
   );
 
   const documentCount = sessionFiles.length > 0 ? sessionFiles.length : files.length;
@@ -177,11 +173,11 @@ export function DocumentsRepurposeView() {
         filename: f.filename,
         parseStatus: f.parseStatus,
         parseError: f.parseError,
-      }))
+      })),
     );
     if (dto.understanding) {
       setUnderstanding(
-        normalizeDocumentUnderstanding(dto.understanding as unknown as Record<string, unknown>)
+        normalizeDocumentUnderstanding(dto.understanding as unknown as Record<string, unknown>),
       );
     }
     setPostBrief(dto.brief ?? EMPTY_POST_BRIEF);
@@ -191,7 +187,7 @@ export function DocumentsRepurposeView() {
         role: m.role,
         content: m.content,
         sources: m.sources,
-      }))
+      })),
     );
   }, []);
 
@@ -203,7 +199,7 @@ export function DocumentsRepurposeView() {
           if (phaseRef.current !== 'analyzing') return;
           if (!resolved) return;
           setUnderstanding(
-            normalizeDocumentUnderstanding(resolved as unknown as Record<string, unknown>)
+            normalizeDocumentUnderstanding(resolved as unknown as Record<string, unknown>),
           );
           if (!workspaceId) return;
           const refreshed = await getContentRepurposeSession(workspaceId, sid);
@@ -219,7 +215,7 @@ export function DocumentsRepurposeView() {
         }
       })();
     },
-    [applySessionDto, runAnalyzeStream, workspaceId]
+    [applySessionDto, runAnalyzeStream, workspaceId],
   );
 
   attachAnalyzeStreamRef.current = attachAnalyzeStream;
@@ -236,9 +232,7 @@ export function DocumentsRepurposeView() {
         applySessionDto,
         onReady: (dto) => {
           setUnderstanding(
-            normalizeDocumentUnderstanding(
-              dto.understanding as unknown as Record<string, unknown>
-            )
+            normalizeDocumentUnderstanding(dto.understanding as unknown as Record<string, unknown>),
           );
           setPhase('intelligence');
         },
@@ -246,7 +240,7 @@ export function DocumentsRepurposeView() {
           setPhase('analyzing');
           setSessionId(sid);
           setAnalysisSteps(
-            syncDocumentStepsFromBackendStep(createInitialAnalysisSteps(), dto.analysisStep)
+            syncDocumentStepsFromBackendStep(createInitialAnalysisSteps(), dto.analysisStep),
           );
           setAnalysisFileDetail('Resuming analysis…');
           attachAnalyzeStreamRef.current(sid);
@@ -258,7 +252,7 @@ export function DocumentsRepurposeView() {
         },
       });
     },
-    [applySessionDto, pathname, router, searchParams, workspaceId]
+    [applySessionDto, pathname, router, searchParams, workspaceId],
   );
 
   const immersiveActive = phase === 'intelligence' || phase === 'generate';
@@ -312,7 +306,7 @@ export function DocumentsRepurposeView() {
 
         if (dto.status === 'READY' && dto.understanding) {
           setUnderstanding(
-            normalizeDocumentUnderstanding(dto.understanding as unknown as Record<string, unknown>)
+            normalizeDocumentUnderstanding(dto.understanding as unknown as Record<string, unknown>),
           );
           setPhase('intelligence');
           return;
@@ -321,7 +315,9 @@ export function DocumentsRepurposeView() {
         if (dto.status === 'ANALYZING') {
           setPhase('analyzing');
           setSessionId(resumeSessionId);
-          setAnalysisSteps(syncDocumentStepsFromBackendStep(createInitialAnalysisSteps(), dto.analysisStep));
+          setAnalysisSteps(
+            syncDocumentStepsFromBackendStep(createInitialAnalysisSteps(), dto.analysisStep),
+          );
           setAnalysisFileDetail('Resuming analysis…');
           attachAnalyzeStream(resumeSessionId);
           return;
@@ -373,7 +369,7 @@ export function DocumentsRepurposeView() {
         return brief;
       });
     },
-    []
+    [],
   );
 
   const handleAddNoteToBrief = () => {
@@ -456,8 +452,8 @@ export function DocumentsRepurposeView() {
               prev.map((m) =>
                 m.id === assistantPlaceholder.id
                   ? { ...m, content: m.content + evt.text, isStreaming: true }
-                  : m
-              )
+                  : m,
+              ),
             );
           }
           if (evt.type === 'done') {
@@ -472,12 +468,12 @@ export function DocumentsRepurposeView() {
                       isStreaming: false,
                       sources,
                     }
-                  : m
-              )
+                  : m,
+              ),
             );
           }
         },
-        { signal: abort.signal }
+        { signal: abort.signal },
       );
     } catch (e: unknown) {
       if (abort.signal.aborted) return;
@@ -489,8 +485,8 @@ export function DocumentsRepurposeView() {
                 content: APIService.getErrorMessage(e),
                 isStreaming: false,
               }
-            : m
-        )
+            : m,
+        ),
       );
     } finally {
       setChatLoading(false);
@@ -543,7 +539,7 @@ export function DocumentsRepurposeView() {
         router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
       }
     },
-    [pathname, router, searchParams, sessionId]
+    [pathname, router, searchParams, sessionId],
   );
 
   const handleStartOver = () => {
@@ -588,34 +584,24 @@ export function DocumentsRepurposeView() {
 
   if (phase === 'analyzing') {
     return (
-      <Box>
+      <div>
         <DocumentsAnalysisProgress
           steps={analysisSteps}
           fileCount={documentCount}
           fileProgressLabel={analysisFileDetail}
         />
-        <Box sx={{ mt: 2 }}>
-          <Button size="small" disabled>
+        <div className="mt-4">
+          <Button variant="ghost" size="sm" disabled>
             Analyzing…
           </Button>
-        </Box>
-      </Box>
+        </div>
+      </div>
     );
   }
 
   if (phase === 'intelligence' && understanding) {
     return (
-      <Box
-        sx={{
-          flex: 1,
-          minHeight: 0,
-          width: '100%',
-          maxWidth: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'visible',
-        }}
-      >
+      <div className="flex-1 min-h-0 w-full max-w-full flex flex-col overflow-visible">
         <DocumentsIntelligencePhase
           understanding={understanding}
           fileCount={documentCount}
@@ -637,25 +623,14 @@ export function DocumentsRepurposeView() {
           onAddChatToBrief={(text, label) => handleAddToBrief('chat', text, label)}
           fullscreen
         />
-      </Box>
+      </div>
     );
   }
 
   if (phase === 'generate' && understanding && sessionId && workspaceId) {
     if (generateUiPhase === 'pipeline') {
       return (
-        <Box
-          sx={{
-            flex: 1,
-            minHeight: 0,
-            height: '100%',
-            width: '100%',
-            maxWidth: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-          }}
-        >
+        <div className="flex-1 min-h-0 h-full w-full max-w-full flex flex-col overflow-hidden">
           <DocumentsAgentPipelineView
             key={pipelineKey}
             workspaceId={workspaceId}
@@ -667,22 +642,12 @@ export function DocumentsRepurposeView() {
             onBack={handleBackFromPipeline}
             fullscreen
           />
-        </Box>
+        </div>
       );
     }
 
     return (
-      <Box
-        sx={{
-          flex: 1,
-          minHeight: 0,
-          width: '100%',
-          maxWidth: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'visible',
-        }}
-      >
+      <div className="flex-1 min-h-0 w-full max-w-full flex flex-col overflow-visible">
         <DocumentsGenerateStep
           brief={postBrief}
           instruction={instruction}
@@ -695,7 +660,7 @@ export function DocumentsRepurposeView() {
           onGenerate={handleGenerate}
           fullscreen
         />
-      </Box>
+      </div>
     );
   }
 

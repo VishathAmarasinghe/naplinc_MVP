@@ -1,13 +1,11 @@
 'use client';
 
-import { Box, Typography } from '@mui/material';
 import { usePathname } from 'next/navigation';
 import LayoutWrapper from '../../../layout-wrapper';
 import { ContentHeader } from '@/components/ContentHeader';
 import { sampleMenuData } from '@/components/Sidebar/sampleData';
 import { getActiveIdsFromPath } from '@/utils/routing';
 import { DashboardPageBox } from '@/components/layout/DashboardPageBox';
-import { dashboardContentBelowHeaderSx } from '@/constants/layout';
 
 export default function CarouselMakerPage() {
   const pathname = usePathname();
@@ -25,13 +23,11 @@ export default function CarouselMakerPage() {
           showTitle
           title="Carousel Maker"
           description="Create LinkedIn carousels from your content."
-          breadcrumbs={[
-            { id: 'home', label: 'Home', path: '/' },
-          ]}
+          breadcrumbs={[{ id: 'home', label: 'Home', path: '/' }]}
         />
-        <Typography variant="body1" color="text.secondary" sx={dashboardContentBelowHeaderSx}>
+        <p className="text-sm text-muted-foreground mt-3">
           Carousel Maker functionality goes here.
-        </Typography>
+        </p>
       </DashboardPageBox>
     </LayoutWrapper>
   );

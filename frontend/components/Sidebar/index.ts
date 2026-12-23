@@ -1,3 +1,2 @@
-export { default as Sidebar } from './Sidebar';
-export type { SidebarProps, MenuItem, MenuSubItem, MenuSection } from './types';
-
+export { AppSidebar } from './Sidebar';
+export type { AppSidebarProps, MenuItem, MenuSubItem, MenuSection, SidebarUser } from './types';

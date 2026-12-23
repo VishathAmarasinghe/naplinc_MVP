@@ -1,18 +1,8 @@
 'use client';
 
-import {
-  Box,
-  Button,
-  Paper,
-  Stack,
-  Typography,
-  alpha,
-  useTheme,
-} from '@mui/material';
-import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import type { ConversationDevelopedSummary } from './types';
+import { ArrowLeftIcon, ArrowRightIcon, SparklesIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export type ConversationUnderstandingPanelProps = {
   summary: ConversationDevelopedSummary;
@@ -27,109 +17,44 @@ export function ConversationUnderstandingPanel({
   onContinueChatting,
   onGeneratePost,
 }: ConversationUnderstandingPanelProps) {
-  const theme = useTheme();
-
   return (
-    <Box
-      sx={{
-        flex: 1,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        p: { xs: 2, sm: 4 },
-        overflow: 'auto',
-        bgcolor: alpha(theme.palette.background.default, 0.5),
-      }}
-    >
-      <Paper
-        variant="outlined"
-        sx={{
-          width: '100%',
-          maxWidth: 640,
-          p: { xs: 2.5, sm: 3.5 },
-          borderRadius: 2,
-          borderColor: alpha(theme.palette.primary.main, 0.15),
-        }}
-      >
-        <Stack direction="row" spacing={1.5} alignItems="flex-start" sx={{ mb: 2.5 }}>
-          <Box
-            sx={{
-              width: 40,
-              height: 40,
-              borderRadius: 1.5,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              bgcolor: alpha(theme.palette.primary.main, 0.1),
-              color: 'primary.main',
-            }}
-          >
-            <AutoAwesomeOutlinedIcon />
-          </Box>
-          <Box>
-            <Typography variant="h5" sx={{ fontWeight: 600, letterSpacing: '-0.02em' }}>
+    <div className="flex-1 flex items-center justify-center p-4 sm:p-8 overflow-auto bg-background/50">
+      <div className="border bg-card text-card-foreground w-full max-w-160 p-5 sm:p-7 rounded-xl border-primary/15">
+        <div className="flex gap-3 items-start mb-5">
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-primary/10 text-primary">
+            <SparklesIcon className="size-5" />
+          </div>
+          <div>
+            <h5 className="text-xl tracking-tight font-medium">
               Here&apos;s what we&apos;ve developed together
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, lineHeight: 1.6 }}>
+            </h5>
+            <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
               Confirm this direction, keep chatting, or generate your LinkedIn draft.
-            </Typography>
-          </Box>
-        </Stack>
+            </p>
+          </div>
+        </div>
 
-        <Typography variant="body1" sx={{ mb: 2.5, lineHeight: 1.75 }}>
-          {summary.overview}
-        </Typography>
+        <p className="text-sm mb-5 leading-relaxed">{summary.overview}</p>
 
-        <Stack spacing={1.25} component="ul" sx={{ m: 0, pl: 0, listStyle: 'none', mb: 3 }}>
+        <ul className="flex flex-col gap-2.5 m-0 pl-0 list-none mb-6">
           {summary.points.map((point, i) => (
-            <Box
-              component="li"
-              key={i}
-              sx={{
-                display: 'flex',
-                gap: 1.25,
-                alignItems: 'flex-start',
-              }}
-            >
-              <Box
-                sx={{
-                  width: 6,
-                  height: 6,
-                  borderRadius: '50%',
-                  bgcolor: 'primary.main',
-                  mt: 1,
-                  flexShrink: 0,
-                }}
-              />
-              <Typography variant="body2" sx={{ lineHeight: 1.65 }}>
-                {point}
-              </Typography>
-            </Box>
+            <li className="flex gap-2.5 items-start" key={i}>
+              <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" />
+              <p className="text-sm leading-relaxed">{point}</p>
+            </li>
           ))}
-        </Stack>
+        </ul>
 
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
-          <Button
-            variant="outlined"
-            startIcon={<ArrowBackRoundedIcon />}
-            onClick={onContinueChatting}
-            disabled={loading}
-            sx={{ textTransform: 'none' }}
-          >
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Button variant="outline" onClick={onContinueChatting} disabled={loading}>
+            <ArrowLeftIcon data-icon="inline-start" />
             Continue chatting
           </Button>
-          <Button
-            variant="contained"
-            size="large"
-            endIcon={<ArrowForwardRoundedIcon />}
-            onClick={onGeneratePost}
-            disabled={loading}
-            sx={{ textTransform: 'none', fontWeight: 600 }}
-          >
-            Generate post
+          <Button size="lg" onClick={onGeneratePost} disabled={loading}>
+            Generate post <ArrowRightIcon data-icon="inline-end" />
           </Button>
-        </Stack>
-      </Paper>
-    </Box>
+        </div>
+      </div>
+    </div>
   );
 }

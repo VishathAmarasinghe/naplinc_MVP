@@ -1,25 +1,14 @@
 'use client';
 
 import * as React from 'react';
-import {
-  Box,
-  Button,
-  Chip,
-  Divider,
-  IconButton,
-  LinearProgress,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-  alpha,
-  useTheme,
-} from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import type { PostBrief } from './documentsTypes';
 import { briefHasContent, briefItemCount, briefPreviewLine } from './postBriefHelpers';
-import { POST_TEMPLATE_INPUT_SX } from '@/components/contentCreation/postTemplates/postTemplateFormStyles';
+import { ArrowRightIcon, XIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { Separator } from '@/components/ui/separator';
+import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
 
 export type DocumentsPostBriefSidebarProps = {
   brief: PostBrief;
@@ -43,7 +32,6 @@ export function DocumentsPostBriefSidebar({
   onContinue,
   stretch = false,
 }: DocumentsPostBriefSidebarProps) {
-  const theme = useTheme();
   const count = briefItemCount(brief);
   const canContinue = briefHasContent(brief);
   const preview = briefPreviewLine(brief);
@@ -57,184 +45,122 @@ export function DocumentsPostBriefSidebar({
   };
 
   return (
-    <Paper
-      variant="outlined"
-      sx={{
-        borderRadius: 1.5,
-        display: 'flex',
-        flexDirection: 'column',
-        flex: stretch ? undefined : undefined,
-        height: stretch ? { lg: 'calc(100vh - 48px)' } : { md: 'calc(100vh - 200px)' },
-        minHeight: stretch ? { xs: 360, lg: 480 } : { xs: 'auto', md: 520 },
-        maxHeight: stretch ? { lg: 'calc(100vh - 48px)' } : { md: 'calc(100vh - 200px)' },
-        overflow: 'hidden',
-        position: stretch ? { lg: 'sticky' } : { md: 'sticky' },
-        top: stretch ? { lg: 0 } : { md: 16 },
-      }}
+    <div
+      className={cn(
+        'border bg-card text-card-foreground rounded-xl flex flex-col overflow-hidden',
+        stretch ? 'lg:h-[calc(100vh_-_48px)]' : 'md:h-[calc(100vh_-_200px)]',
+        stretch ? 'min-h-90 lg:min-h-120' : 'min-h-auto md:min-h-130',
+        stretch ? 'lg:max-h-[calc(100vh_-_48px)]' : 'md:max-h-[calc(100vh_-_200px)]',
+        stretch ? 'lg:sticky' : 'md:sticky',
+        stretch ? 'lg:top-0' : 'md:top-4',
+      )}
     >
-      <Box sx={{ px: 2, py: 1.75, borderBottom: `1px solid ${theme.palette.divider}` }}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
-          <Typography variant="subtitle2" fontWeight={700}>
-            Live post brief
-          </Typography>
-          <Typography variant="caption" color="text.secondary" fontWeight={600}>
+      <div className="px-4 py-3.5 border-b">
+        <div className="flex gap-2 items-center justify-between">
+          <h6 className="text-sm font-semibold">Live post brief</h6>
+          <span className="text-xs text-muted-foreground font-medium">
             {count} {count === 1 ? 'insight' : 'insights'} selected
-          </Typography>
-        </Stack>
-        <LinearProgress
-          variant="determinate"
-          value={progressValue}
-          sx={{
-            mt: 1.25,
-            mb: 0.5,
-            height: 4,
-            borderRadius: 2,
-            bgcolor: alpha(theme.palette.primary.main, 0.12),
-          }}
-        />
-        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.45 }}>
+          </span>
+        </div>
+        <Progress value={progressValue} className="mt-2.5 mb-1" />
+        <span className="text-xs text-muted-foreground block">
           Items here will be used when you generate your LinkedIn post.
-        </Typography>
-      </Box>
+        </span>
+      </div>
 
-      <Box sx={{ flex: 1, overflow: 'auto', px: 2, py: 1.5 }}>
+      <div className="flex-1 overflow-auto px-4 py-3">
         {!canContinue ? (
-          <Box
-            sx={{
-              py: 2,
-              px: 1.5,
-              mb: 2,
-              borderRadius: 1,
-              bgcolor: alpha(theme.palette.error.main, 0.10),
-              border: `1px dashed ${theme.palette.divider}`,
-            }}
-          >
-            <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.55 }}>
+          <div className="py-4 px-3 mb-4 rounded-lg border border-dashed bg-muted/50">
+            <span className="text-xs text-muted-foreground leading-relaxed">
               Nothing added yet. Use the brief icon on insights, angles, or chat replies, or type a
               note below.
-            </Typography>
-          </Box>
+            </span>
+          </div>
         ) : null}
 
         {brief.direction ? (
-          <Box sx={{ mb: 2 }}>
-            <Typography
-              variant="caption"
-              fontWeight={700}
-              sx={{ letterSpacing: '0.06em', textTransform: 'uppercase', color: 'text.secondary', mb: 1, display: 'block' }}
-            >
+          <div className="mb-4">
+            <span className="text-xs font-semibold uppercase text-muted-foreground mb-2 block">
               Direction
-            </Typography>
-            <Chip
-              label={brief.direction}
-              onDelete={onClearDirection}
-              sx={{ height: 'auto', py: 0.75, '& .MuiChip-label': { whiteSpace: 'normal', lineHeight: 1.4 } }}
-            />
-          </Box>
+            </span>
+            <div className="flex items-start gap-1 rounded-lg border bg-card p-2">
+              <p className="min-w-0 flex-1 text-sm">{brief.direction}</p>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Remove direction"
+                onClick={onClearDirection}
+              >
+                <XIcon />
+              </Button>
+            </div>
+          </div>
         ) : null}
 
         {brief.items.length > 0 ? (
-          <Box sx={{ mb: 2 }}>
-            <Typography
-              variant="caption"
-              fontWeight={700}
-              sx={{ letterSpacing: '0.06em', textTransform: 'uppercase', color: 'text.secondary', mb: 1, display: 'block' }}
-            >
+          <div className="mb-4">
+            <span className="text-xs font-semibold uppercase text-muted-foreground mb-2 block">
               Insights & ideas
-            </Typography>
-            <Stack spacing={1}>
+            </span>
+            <div className="flex flex-col gap-2">
               {brief.items.map((item) => (
-                <Box
-                  key={item.id}
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 0.5,
-                    p: 1,
-                    borderRadius: 1,
-                    border: `1px solid ${theme.palette.divider}`,
-                    bgcolor: 'background.paper',
-                  }}
-                >
-                  <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography variant="caption" color="primary.main" sx={{ fontWeight: 600, display: 'block' }}>
+                <div className="flex items-start gap-1 p-2 rounded-lg border bg-card" key={item.id}>
+                  <div className="flex-1 min-w-0">
+                    <span className="text-xs text-primary font-medium block">
                       {item.sourceLabel}
-                    </Typography>
-                    <Typography variant="body2" sx={{ lineHeight: 1.45, fontSize: '0.8125rem' }}>
-                      {item.text}
-                    </Typography>
-                  </Box>
-                  <IconButton size="small" aria-label="Remove from brief" onClick={() => onRemoveItem(item.id)}>
-                    <CloseIcon sx={{ fontSize: 16 }} />
-                  </IconButton>
-                </Box>
+                    </span>
+                    <p className="text-sm">{item.text}</p>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Remove from brief"
+                    onClick={() => onRemoveItem(item.id)}
+                  >
+                    <XIcon />
+                  </Button>
+                </div>
               ))}
-            </Stack>
-          </Box>
+            </div>
+          </div>
         ) : null}
 
-        <Divider sx={{ my: 1.5 }} />
+        <Separator className="my-3" />
 
-        <Typography
-          variant="caption"
-          fontWeight={700}
-          sx={{ letterSpacing: '0.06em', textTransform: 'uppercase', color: 'text.secondary', mb: 1, display: 'block' }}
-        >
+        <span className="text-xs font-semibold uppercase text-muted-foreground mb-2 block">
           Your note
-        </Typography>
-        <TextField
-          fullWidth
-          multiline
-          minRows={2}
-          maxRows={4}
-          size="small"
+        </span>
+        <Textarea
+          rows={2}
           placeholder="Audience, tone, angle, or anything else for the post…"
           value={noteDraft}
           onChange={(e) => onNoteDraftChange(e.target.value)}
           onKeyDown={handleNoteKeyDown}
-          sx={POST_TEMPLATE_INPUT_SX}
         />
-        <Button size="small" variant="outlined" onClick={onAddNote} disabled={!noteDraft.trim()} sx={{ mt: 1 }}>
+        <Button
+          variant="outline"
+          size="sm"
+          className="mt-2"
+          onClick={onAddNote}
+          disabled={!noteDraft.trim()}
+        >
           Add note to brief
         </Button>
-      </Box>
+      </div>
 
-      <Box
-        sx={{
-          px: 2,
-          py: 2,
-          borderTop: `1px solid ${theme.palette.divider}`,
-          bgcolor: alpha(theme.palette.background.paper, 0.98),
-        }}
-      >
+      <div className="px-4 py-4 border-t bg-card/98">
         {preview ? (
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5, lineHeight: 1.45 }}>
-            {preview}
-          </Typography>
+          <span className="text-xs text-muted-foreground block mb-3">{preview}</span>
         ) : null}
-        <Button
-          fullWidth
-          variant="contained"
-          size="large"
-          color="inherit"
-          endIcon={<ArrowForwardIcon />}
-          disabled={!canContinue}
-          onClick={onContinue}
-          sx={{
-            bgcolor: 'grey.900',
-            color: 'common.white',
-            '&:hover': { bgcolor: 'grey.800' },
-            '&.Mui-disabled': { bgcolor: 'action.disabledBackground', color: 'action.disabled' },
-          }}
-        >
-          Generate LinkedIn post
+        <Button size="lg" className="w-full" disabled={!canContinue} onClick={onContinue}>
+          Generate LinkedIn post <ArrowRightIcon data-icon="inline-end" />
         </Button>
         {!canContinue ? (
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1, textAlign: 'center' }}>
+          <span className="text-xs text-muted-foreground block mt-2 text-center">
             Add at least one item to continue
-          </Typography>
+          </span>
         ) : null}
-      </Box>
-    </Paper>
+      </div>
+    </div>
   );
 }

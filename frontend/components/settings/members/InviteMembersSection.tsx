@@ -1,9 +1,20 @@
 'use client';
 
-import SendOutlinedIcon from '@mui/icons-material/SendOutlined';
-import { Box, Button, FormControl, InputLabel, MenuItem, Select, Stack, TextField, Typography } from '@mui/material';
 import type { AssignableMemberRole, WorkspaceOption } from './members.types';
 import { ASSIGNABLE_ROLES } from './membersConstants';
+import { SendIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Spinner } from '@/components/ui/spinner';
 
 export interface InviteMembersSectionProps {
   workspaces: WorkspaceOption[];
@@ -30,73 +41,75 @@ export function InviteMembersSection({
   isSubmitting = false,
 }: InviteMembersSectionProps) {
   return (
-    <Box
-      sx={{
-        // p: 2.5,
-        mb: 3,
-        borderRadius: 2,
-        // border: (theme) => `1px solid ${theme.palette.divider}`,
-        bgcolor: 'background.paper',
-      }}
-    >
-      <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 0.5 }}>
-        Invite Workspace Members
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
+    <section className="mb-6 rounded-xl border p-4">
+      <h2 className="mb-1 text-base font-semibold">Invite workspace members</h2>
+      <p className="mb-5 text-sm text-muted-foreground">
         Send an email invitation with a role. Invited people have 14 days to accept the invitation.
-      </Typography>
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems={{ xs: 'stretch', md: 'center' }}>
-        <TextField
-          label="Email Address"
-          placeholder="name@company.com"
-          value={email}
-          size="small"
-          onChange={(e) => onEmailChange(e.target.value)}
-          fullWidth
-          disabled={isSubmitting}
-          sx={{ flex: 1.4 }}
-        />
-        <FormControl fullWidth sx={{ flex: 1 }} disabled={isSubmitting}>
-          <InputLabel id="invite-role-label">Role</InputLabel>
+      </p>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end">
+        <Field data-disabled={isSubmitting} className="lg:flex-2">
+          <FieldLabel htmlFor="email-address">Email address</FieldLabel>
+          <Input
+            id="email-address"
+            type="email"
+            placeholder="name@company.com"
+            value={email}
+            onChange={(e) => onEmailChange(e.target.value)}
+            disabled={isSubmitting}
+          />
+        </Field>
+        <Field data-disabled={isSubmitting} className="lg:flex-1">
+          <FieldLabel htmlFor="invite-role">Role</FieldLabel>
           <Select
-            labelId="invite-role-label"
-            label="Role"
             value={role}
-            size="small"
-            onChange={(e) => onRoleChange(e.target.value as AssignableMemberRole)}
+            onValueChange={(value) => value && onRoleChange(value as AssignableMemberRole)}
+            disabled={isSubmitting}
           >
-            {ASSIGNABLE_ROLES.map((r) => (
-              <MenuItem key={r} value={r}>
-                {r}
-              </MenuItem>
-            ))}
+            <SelectTrigger id="invite-role" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {ASSIGNABLE_ROLES.map((r) => (
+                  <SelectItem key={r} value={r}>
+                    {r}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
           </Select>
-        </FormControl>
-        <FormControl fullWidth sx={{ flex: 1.2 }} disabled={isSubmitting}>
-          <InputLabel id="invite-workspace-label">Workspace</InputLabel>
+        </Field>
+        <Field data-disabled={isSubmitting} className="lg:flex-1">
+          <FieldLabel htmlFor="invite-workspace">Workspace</FieldLabel>
           <Select
-            labelId="invite-workspace-label"
-            label="Workspace"
-            size="small"
+            items={workspaces.map((ws) => ({ value: ws.id, label: ws.name }))}
             value={workspaceId}
-            onChange={(e) => onWorkspaceChange(e.target.value)}
+            onValueChange={(value) => value && onWorkspaceChange(value)}
+            disabled={isSubmitting}
           >
-            {workspaces.map((ws) => (
-              <MenuItem key={ws.id} value={ws.id}>
-                {ws.name}
-              </MenuItem>
-            ))}
+            <SelectTrigger id="invite-workspace" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {workspaces.map((ws) => (
+                  <SelectItem key={ws.id} value={ws.id}>
+                    {ws.name}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
           </Select>
-        </FormControl>
-        <Button
-          variant="contained"
-          startIcon={<SendOutlinedIcon />}
-          onClick={onSendInvite}
-          disabled={isSubmitting || workspaces.length === 0}
-        >
-          Send Invite
+        </Field>
+        <Button onClick={onSendInvite} disabled={isSubmitting || workspaces.length === 0}>
+          {isSubmitting ? (
+            <Spinner data-icon="inline-start" />
+          ) : (
+            <SendIcon data-icon="inline-start" />
+          )}
+          Send invite
         </Button>
-      </Stack>
-    </Box>
+      </div>
+    </section>
   );
 }

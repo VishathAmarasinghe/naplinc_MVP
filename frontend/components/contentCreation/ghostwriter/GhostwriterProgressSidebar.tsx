@@ -1,28 +1,27 @@
 'use client';
 
 import * as React from 'react';
-import { Box, LinearProgress, Typography, alpha, useTheme } from '@mui/material';
-import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import { GHOSTWRITER_PROGRESS_STEPS } from './ghostwriterConstants';
 import type { GhostwriterProgressStepId, GhostwriterSessionState } from './types';
+import { CheckIcon } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
+import { cn } from '@/lib/utils';
 
 export type StepStatus = 'pending' | 'active' | 'complete';
 
 const STEP_INDICATOR_SIZE = 28;
-const STEP_LIST_GAP = 1;
 const STEP_ROW_MIN_HEIGHT = 56;
 
 export function resolveStepStatus(
   stepId: GhostwriterProgressStepId,
-  state: GhostwriterSessionState
+  state: GhostwriterSessionState,
 ): StepStatus {
   const { phase, postType, coreIdea, totalQuestionsAsked, summary } = state;
 
   const completePostType = !!postType;
   const completeCoreIdea = !!coreIdea.trim();
   const inQuestions = phase === 'questions';
-  const pastQuestions =
-    phase === 'summary' || phase === 'generating' || phase === 'complete';
+  const pastQuestions = phase === 'summary' || phase === 'generating' || phase === 'complete';
   const inGenerate = phase === 'summary' || phase === 'generating' || phase === 'complete';
 
   switch (stepId) {
@@ -55,7 +54,7 @@ export function resolveStepStatus(
 function getStepSubtitle(
   stepId: GhostwriterProgressStepId,
   status: StepStatus,
-  state: GhostwriterSessionState
+  state: GhostwriterSessionState,
 ): string | undefined {
   if (status !== 'active') return undefined;
 
@@ -98,72 +97,35 @@ type StepIndicatorProps = {
 };
 
 function StepIndicator({ stepNumber, status }: StepIndicatorProps) {
-  const theme = useTheme();
-
   if (status === 'complete') {
     return (
-      <Box
-        sx={{
-          width: STEP_INDICATOR_SIZE,
-          height: STEP_INDICATOR_SIZE,
-          borderRadius: '50%',
-          flexShrink: 0,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          bgcolor: 'primary.main',
-          color: 'primary.contrastText',
-          boxShadow: `0 0 0 4px ${alpha(theme.palette.primary.main, 0.15)}`,
-        }}
+      <div
+        className="rounded-full shrink-0 flex items-center justify-center bg-primary text-primary-foreground shadow-sm"
+        style={{ width: STEP_INDICATOR_SIZE, height: STEP_INDICATOR_SIZE }}
       >
-        <CheckRoundedIcon sx={{ fontSize: 17 }} />
-      </Box>
+        <CheckIcon className="size-4.5" />
+      </div>
     );
   }
 
   if (status === 'active') {
     return (
-      <Box
-        sx={{
-          width: STEP_INDICATOR_SIZE,
-          height: STEP_INDICATOR_SIZE,
-          borderRadius: '50%',
-          flexShrink: 0,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          bgcolor: 'background.paper',
-          border: `2px solid ${theme.palette.primary.main}`,
-          color: 'primary.main',
-          fontWeight: 700,
-          fontSize: '0.8125rem',
-          boxShadow: `0 0 0 4px ${alpha(theme.palette.primary.main, 0.12)}`,
-        }}
+      <div
+        className="rounded-full shrink-0 flex items-center justify-center bg-card border-2 border-primary text-primary font-semibold text-sm shadow-sm"
+        style={{ width: STEP_INDICATOR_SIZE, height: STEP_INDICATOR_SIZE }}
       >
         {stepNumber}
-      </Box>
+      </div>
     );
   }
 
   return (
-    <Box
-      sx={{
-        width: STEP_INDICATOR_SIZE,
-        height: STEP_INDICATOR_SIZE,
-        borderRadius: '50%',
-        flexShrink: 0,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        bgcolor: alpha(theme.palette.action.hover, 0.35),
-        border: `1px solid ${theme.palette.divider}`,
-        color: 'text.disabled',
-        fontWeight: 600,
-        fontSize: '0.8125rem',
-      }}
+    <div
+      className="rounded-full shrink-0 flex items-center justify-center bg-muted/35 border text-muted-foreground/70 font-medium text-sm"
+      style={{ width: STEP_INDICATOR_SIZE, height: STEP_INDICATOR_SIZE }}
     >
       {stepNumber}
-    </Box>
+    </div>
   );
 }
 
@@ -172,9 +134,6 @@ export type GhostwriterProgressSidebarProps = {
 };
 
 export function GhostwriterProgressSidebar({ state }: GhostwriterProgressSidebarProps) {
-  const theme = useTheme();
-  const listGapPx = theme.spacing(STEP_LIST_GAP);
-
   const stepStatuses = GHOSTWRITER_PROGRESS_STEPS.map((step) => {
     const status = resolveStepStatus(step.id, state);
     return {
@@ -188,151 +147,77 @@ export function GhostwriterProgressSidebar({ state }: GhostwriterProgressSidebar
   const completedCount = stepStatuses.filter((s) => s.status === 'complete').length;
 
   return (
-    <Box
-      component="aside"
-      sx={{
-        width: { xs: '100%', md: 248, lg: 272 },
-        flexShrink: 0,
-        pr: { md: 3 },
-        pb: { xs: 2, md: 0 },
-      }}
-    >
-      <Box sx={{ mb: 3 }}>
-        <Typography
-          variant="subtitle2"
-          sx={{
-            fontWeight: 700,
-            letterSpacing: '-0.01em',
-            color: 'text.primary',
-            mb: 0.5,
-          }}
-        >
-          Create your post
-        </Typography>
-        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
+    <aside className="w-full md:w-62 lg:w-68 shrink-0 md:pr-6 pb-4 md:pb-0">
+      <div className="mb-6">
+        <h6 className="text-sm font-semibold text-foreground mb-1">Create your post</h6>
+        <span className="text-xs text-muted-foreground block mb-3">
           {completedCount} of {GHOSTWRITER_PROGRESS_STEPS.length} steps complete
-        </Typography>
-        <LinearProgress
-          variant="determinate"
-          value={progressValue}
-          sx={{
-            height: 6,
-            borderRadius: 3,
-            bgcolor: alpha(theme.palette.primary.main, 0.08),
-            '& .MuiLinearProgress-bar': {
-              borderRadius: 3,
-              backgroundImage: `linear-gradient(90deg, ${theme.palette.primary.main}, ${theme.palette.primary.light})`,
-            },
-          }}
-        />
-      </Box>
+        </span>
+        <Progress value={progressValue} />
+      </div>
 
-      <Box
-        component="ol"
-        sx={{
-          m: 0,
-          p: 0,
-          listStyle: 'none',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: STEP_LIST_GAP,
-        }}
-      >
+      <ol className="m-0 p-0 list-none flex flex-col gap-2">
         {stepStatuses.map((step, index) => {
           const isLast = index === stepStatuses.length - 1;
           const nextStatus = !isLast ? stepStatuses[index + 1]?.status : null;
           const connectorFilled =
-            step.status === 'complete' ||
-            (step.status === 'active' && nextStatus !== 'pending');
+            step.status === 'complete' || (step.status === 'active' && nextStatus !== 'pending');
 
           return (
-            <Box
-              component="li"
-              key={step.id}
-              sx={{
-                position: 'relative',
-                minHeight: STEP_ROW_MIN_HEIGHT,
-              }}
-            >
+            <li className="relative" style={{ minHeight: STEP_ROW_MIN_HEIGHT }} key={step.id}>
               {!isLast ? (
-                <Box
-                  aria-hidden
-                  sx={{
-                    position: 'absolute',
+                <div
+                  className="absolute w-0.5 rounded-lg bg-border/90 overflow-hidden z-0"
+                  style={{
                     left: STEP_INDICATOR_SIZE / 2 - 1,
                     top: STEP_INDICATOR_SIZE,
-                    height: `calc(100% - ${STEP_INDICATOR_SIZE}px + ${listGapPx})`,
-                    width: 2,
-                    borderRadius: 1,
-                    bgcolor: alpha(theme.palette.divider, 0.9),
-                    overflow: 'hidden',
-                    zIndex: 0,
+                    height: `calc(100% - ${STEP_INDICATOR_SIZE}px + 0.5rem)`,
                   }}
+                  aria-hidden
                 >
-                  <Box
-                    sx={{
-                      width: '100%',
-                      height: connectorFilled ? '100%' : '0%',
-                      bgcolor: 'primary.main',
-                      opacity: connectorFilled ? 0.5 : 0,
-                      transition: 'height 0.35s ease',
-                      borderRadius: 1,
-                    }}
+                  <div
+                    className={cn(
+                      'w-full bg-primary rounded-lg',
+                      connectorFilled ? 'h-full' : 'h-[0%]',
+                      connectorFilled ? 'opacity-50' : 'opacity-0',
+                    )}
                   />
-                </Box>
+                </div>
               ) : null}
 
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: 1.75,
-                  minHeight: STEP_ROW_MIN_HEIGHT,
-                  position: 'relative',
-                  zIndex: 1,
-                }}
+              <div
+                className="flex items-start gap-3.5 relative z-1"
+                style={{ minHeight: STEP_ROW_MIN_HEIGHT }}
               >
                 <StepIndicator stepNumber={index + 1} status={step.status} />
 
-                <Box sx={{ pt: 0.35, minWidth: 0, flex: 1 }}>
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      fontWeight: step.status === 'active' ? 700 : step.status === 'complete' ? 600 : 500,
-                      color:
-                        step.status === 'pending'
-                          ? 'text.disabled'
-                          : 'text.primary',
-                      lineHeight: 1.35,
-                      letterSpacing: step.status === 'active' ? '-0.01em' : 0,
-                    }}
+                <div className="pt-0.5 min-w-0 flex-1">
+                  <p
+                    className={cn(
+                      'text-sm',
+                      step.status === 'active' ? 'font-semibold' : 'font-medium',
+                      step.status === 'pending' ? 'text-muted-foreground/70' : 'text-foreground',
+                    )}
                   >
                     {step.label}
-                  </Typography>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      display: 'block',
-                      mt: 0.35,
-                      minHeight: '1.25rem',
-                      color: step.subtitle
-                        ? step.status === 'active'
-                          ? 'primary.main'
-                          : 'text.secondary'
-                        : 'transparent',
-                      fontWeight: step.status === 'active' ? 500 : 400,
-                      lineHeight: 1.4,
-                      visibility: step.subtitle ? 'visible' : 'hidden',
-                    }}
+                  </p>
+                  <span
+                    className={cn(
+                      'text-xs block mt-0.5 min-h-[1.25rem]',
+                      step.status === 'active'
+                        ? 'font-medium text-primary'
+                        : 'text-muted-foreground',
+                      !step.subtitle && 'invisible',
+                    )}
                   >
                     {step.subtitle ?? '\u00A0'}
-                  </Typography>
-                </Box>
-              </Box>
-            </Box>
+                  </span>
+                </div>
+              </div>
+            </li>
           );
         })}
-      </Box>
-    </Box>
+      </ol>
+    </aside>
   );
 }

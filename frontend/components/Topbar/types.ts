@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 
 export interface NotificationItem {
-  id: string;
+  id: 'notifications' | 'people' | 'flower';
   count?: number;
   onClick?: () => void;
 }
@@ -30,18 +30,5 @@ export interface TopbarProps {
   onLanguageChange?: (language: string) => void;
   languages?: Array<{ code: string; name: string; flag?: ReactNode }>;
   notifications?: NotificationItem[];
-  onNotificationClick?: (id: string) => void;
-  profile?: {
-    name?: string;
-    avatar?: string;
-    email?: string;
-    /** @deprecated Use profile menu / onLogout instead */
-    onClick?: () => void;
-  };
-  /** Called when the user chooses Log Out from the profile menu */
-  onLogout?: () => void;
-  sidebarOpen?: boolean;
-  sidebarWidth?: number;
-  sidebarCollapsedWidth?: number;
+  onNotificationClick?: (id: NotificationItem['id']) => void;
 }
-

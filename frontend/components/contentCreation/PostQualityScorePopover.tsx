@@ -1,29 +1,29 @@
 'use client';
 
 import * as React from 'react';
-import {
-  Alert,
-  Box,
-  Button,
-  Chip,
-  Divider,
-  IconButton,
-  LinearProgress,
-  Popover,
-  Stack,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
-import ThumbUpOutlinedIcon from '@mui/icons-material/ThumbUpOutlined';
 import { Loader } from '@/components/ai';
 import { postGenerationService } from '@/services/postGenerationService';
 import type { PostQualityReviewDTO } from '@/services/postGenerationTypes';
 import { APIService } from '@/services/api';
 import { emitToast } from '@/utils/toastEvents';
 import { sha256HexUtf8 } from '@/lib/postQualityHash';
+import {
+  CircleAlertIcon,
+  CircleCheckIcon,
+  CircleIcon,
+  SparklesIcon,
+  ThumbsUpIcon,
+  TriangleAlertIcon,
+  XIcon,
+} from 'lucide-react';
+import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTitle } from '@/components/ui/popover';
+import { Progress } from '@/components/ui/progress';
+import { Separator } from '@/components/ui/separator';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 
 export type PostQualityScorePopoverProps = {
   anchorEl: HTMLElement | null;
@@ -36,11 +36,6 @@ export type PostQualityScorePopoverProps = {
   /** Fires after a successful score run so the trigger button can show the latest overall score. */
   onReviewSaved?: (review: PostQualityReviewDTO) => void;
 };
-
-const POPOVER_WIDTH = { xs: 'min(100vw - 24px, 440px)', sm: 452 };
-const POPOVER_MAX_HEIGHT = 'min(82vh, 640px)';
-/** Scroll region leaves comfortable reading length without endless panels. */
-const BODY_SCROLL_MAX = 'calc(min(82vh, 640px) - 52px)';
 
 function metricScoreLabel(score: number | null): string {
   if (score === null) return 'N/A';
@@ -82,7 +77,9 @@ export function PostQualityScorePopover({
   onReplacePostText,
   onReviewSaved,
 }: PostQualityScorePopoverProps) {
-  const [review, setReview] = React.useState<PostQualityReviewDTO | null>(initialQualityReview ?? null);
+  const [review, setReview] = React.useState<PostQualityReviewDTO | null>(
+    initialQualityReview ?? null,
+  );
   const [loading, setLoading] = React.useState(false);
   const [remediatingId, setRemediatingId] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -109,7 +106,9 @@ export function PostQualityScorePopover({
     };
   }, [postText]);
 
-  const stale = Boolean(review && currentHash && review.postTextSha256 && currentHash !== review.postTextSha256);
+  const stale = Boolean(
+    review && currentHash && review.postTextSha256 && currentHash !== review.postTextSha256,
+  );
 
   const handleClose = () => {
     abortRef.current?.abort();
@@ -129,7 +128,12 @@ export function PostQualityScorePopover({
     setLoading(true);
     setError(null);
     try {
-      const next = await postGenerationService.scoreQualityReview(workspaceId, runId, postText, ac.signal);
+      const next = await postGenerationService.scoreQualityReview(
+        workspaceId,
+        runId,
+        postText,
+        ac.signal,
+      );
       setReview(next);
       onReviewSaved?.(next);
     } catch (e: unknown) {
@@ -159,7 +163,7 @@ export function PostQualityScorePopover({
         workspaceId,
         runId,
         { postText, metricId, improvements },
-        ac.signal
+        ac.signal,
       );
       onReplacePostText(out.postText);
       emitToast('Draft Updated From AI Suggestions.', 'success');
@@ -179,273 +183,220 @@ export function PostQualityScorePopover({
   return (
     <Popover
       open={open}
-      anchorEl={anchorEl}
-      onClose={handleClose}
-      anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-      transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-      slotProps={{
-        paper: {
-          sx: {
-            width: POPOVER_WIDTH,
-            maxHeight: POPOVER_MAX_HEIGHT,
-            display: 'flex',
-            flexDirection: 'column',
-            borderRadius: 2,
-            overflow: 'hidden',
-            border: 1,
-            borderColor: 'divider',
-            boxShadow: (t) => (t.palette.mode === 'dark' ? 8 : 4),
-          },
-        },
+      onOpenChange={(next, details) => {
+        // The toolbar button toggles the popover itself.
+        if (!next && !anchorEl?.contains(details.event.target as Node | null)) handleClose();
       }}
     >
-      <Box
-        sx={{
-          px: 2,
-          py: 1.25,
-          borderBottom: 1,
-          borderColor: 'divider',
-          flexShrink: 0,
-        }}
+      <PopoverContent
+        anchor={anchorEl}
+        align="start"
+        className="max-h-[min(82vh,640px)] w-[min(100vw-24px,452px)] gap-0 overflow-hidden p-0"
       >
-        <Typography variant="subtitle2" fontWeight={700} sx={{ letterSpacing: '-0.02em' }}>
+        <PopoverTitle className="shrink-0 border-b px-4 py-2.5 text-sm font-semibold">
           LinkedIn Post Quality
-        </Typography>
-      </Box>
-
-      <Box sx={{ flex: 1, minHeight: 0, overflow: 'auto', maxHeight: BODY_SCROLL_MAX, px: 2.25, py: 2 }}>
-        {loading ? (
-          <Stack spacing={2} alignItems="center" sx={{ py: 4 }}>
-            <Box sx={{ color: 'primary.main', display: 'flex', justifyContent: 'center' }}>
-              <Loader size={22} />
-            </Box>
-            <Typography variant="body2" color="text.secondary" textAlign="center">
-              Scoring Your Post…
-            </Typography>
-            <Button size="small" variant="text" color="inherit" onClick={handleCancel}>
-              Cancel
-            </Button>
-          </Stack>
-        ) : null}
-
-        {!loading && error ? (
-          <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>
-            {error}
-          </Alert>
-        ) : null}
-
-        {!loading && !review ? (
-          <Stack spacing={2} sx={{ py: 1 }}>
-            <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.65 }}>
-              Run A Structured Review Across Ten Dimensions. Feedback Is Grounded In Your Current Draft.
-            </Typography>
-            <Button variant="contained" size="medium" onClick={() => void handleScore()} disabled={!postText.trim()}>
-              Run Quality Review
-            </Button>
-          </Stack>
-        ) : null}
-
-        {!loading && review && verdict ? (
-          <Stack spacing={0}>
-            {stale ? (
-              <Alert severity="warning" variant="outlined" sx={{ py: 0.5, mb: 2 }}>
-                This Score Reflects An Earlier Draft. Run The Review Again To Refresh.
-              </Alert>
-            ) : null}
-
-            <Box sx={{ pb: 2 }}>
-              <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-                Overall Score
-              </Typography>
-              <Stack direction="row" alignItems="baseline" spacing={0.5} sx={{ mt: 0.75, mb: 1.25 }}>
-                <Typography component="span" sx={{ fontSize: '2.125rem', fontWeight: 800, lineHeight: 1, letterSpacing: '-0.03em' }}>
-                  {displayWhole % 1 === 0 ? String(Math.round(displayWhole)) : displayWhole.toFixed(1)}
-                </Typography>
-                <Typography component="span" variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
-                  /10
-                </Typography>
-              </Stack>
-              <LinearProgress
-                variant="determinate"
-                value={progressPct}
-                sx={{
-                  height: 8,
-                  borderRadius: 999,
-                  bgcolor: (t) => (t.palette.mode === 'dark' ? 'action.hover' : 'grey.200'),
-                  '& .MuiLinearProgress-bar': {
-                    borderRadius: 999,
-                    background: (t) =>
-                      `linear-gradient(90deg, ${t.palette.warning.light} 0%, ${t.palette.warning.main} 100%)`,
-                  },
-                }}
-              />
-              <Stack direction="row" spacing={1} alignItems="flex-start" sx={{ mt: 2 }}>
-                <ThumbUpOutlinedIcon sx={{ fontSize: 22, color: 'text.secondary', mt: 0.15 }} />
-                <Box>
-                  <Typography variant="subtitle2" fontWeight={700} sx={{ letterSpacing: '-0.01em' }}>
-                    {verdict.title}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ mt: 0.35, lineHeight: 1.55 }}>
-                    {verdict.subtitle}
-                  </Typography>
-                </Box>
-              </Stack>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1.75, lineHeight: 1.62 }}>
-                {review.overallSummary}
-              </Typography>
-            </Box>
-
-            <Divider sx={{ my: 0.5 }} />
-
-            <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', pt: 2, pb: 1.5 }}>
-              Criteria Breakdown
-            </Typography>
-
-            <Stack spacing={0} sx={{ pb: 1 }}>
-              {review.metrics.map((m, idx) => {
-                const hasImprovements = m.improvements.length > 0;
-                const busy = remediatingId === m.metricId;
-                const scored = m.score !== null;
-                const isLast = idx === review.metrics.length - 1;
-
-                return (
-                  <Box
-                    key={m.metricId}
-                    sx={{
-                      py: 2,
-                      ...(isLast
-                        ? {}
-                        : {
-                            borderBottom: 1,
-                            borderColor: 'divider',
-                          }),
-                    }}
-                  >
-                    <Stack direction="row" alignItems="flex-start" spacing={1.5}>
-                      <Box sx={{ pt: 0.35, flexShrink: 0 }}>
-                        {scored ? (
-                          <CheckCircleIcon sx={{ fontSize: 22, color: 'success.main' }} aria-hidden />
-                        ) : (
-                          <RadioButtonUncheckedIcon sx={{ fontSize: 22, color: 'text.disabled' }} aria-hidden />
-                        )}
-                      </Box>
-                      <Box sx={{ flex: 1, minWidth: 0 }}>
-                        <Stack
-                          direction="row"
-                          alignItems="flex-start"
-                          justifyContent="space-between"
-                          spacing={1}
-                          sx={{ mb: 0.75 }}
-                        >
-                          <Typography variant="subtitle2" fontWeight={700} sx={{ letterSpacing: '-0.01em', lineHeight: 1.35 }}>
-                            {m.title}
-                          </Typography>
-                          <Stack direction="row" alignItems="center" spacing={0.5} flexShrink={0}>
-                            <Chip
-                              size="small"
-                              variant="outlined"
-                              label={metricScoreLabel(m.score)}
-                              sx={{
-                                height: 24,
-                                fontVariantNumeric: 'tabular-nums',
-                                fontWeight: 600,
-                                '& .MuiChip-label': { px: 1 },
-                              }}
-                            />
-                            {hasImprovements ? (
-                              <Tooltip title="Rewrite Draft Using These Improvements">
-                                <span>
-                                  <IconButton
-                                    size="small"
-                                    aria-label={`Ai Improve ${m.title}`}
-                                    disabled={busy || !postText.trim()}
-                                    onClick={() => void handleRemediate(m.metricId, m.improvements)}
-                                  >
-                                    {busy ? (
-                                      <Box
-                                        sx={{
-                                          color: 'primary.main',
-                                          display: 'flex',
-                                          alignItems: 'center',
-                                          justifyContent: 'center',
-                                          width: 28,
-                                          height: 28,
-                                        }}
-                                      >
-                                        <Loader size={18} />
-                                      </Box>
-                                    ) : (
-                                      <AutoAwesomeOutlinedIcon fontSize="small" color="primary" />
-                                    )}
-                                  </IconButton>
-                                </span>
-                              </Tooltip>
-                            ) : null}
-                          </Stack>
-                        </Stack>
-                        <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.62 }}>
-                          {m.summary}
-                        </Typography>
-                        {!scored && m.naReason ? (
-                          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
-                            N/A: {m.naReason}
-                          </Typography>
-                        ) : null}
-                        {hasImprovements ? (
-                          <Box sx={{ mt: 1.25 }}>
-                            <Typography variant="caption" fontWeight={700}  sx={{ display: 'block', mb: 0.5 }}>
-                              Suggestions
-                            </Typography>
-                            <Stack component="ul" sx={{ m: 0, pl: 2.25 }}>
-                              {m.improvements.map((s, i) => (
-                                <Typography
-                                  key={`${m.metricId}-i-${i}`}
-                                  component="li"
-                                  variant="body2"
-                                  color="text.secondary"
-                                  sx={{ mb: 0.5, lineHeight: 1.55 }}
-                                >
-                                  {s}
-                                </Typography>
-                              ))}
-                            </Stack>
-                          </Box>
-                        ) : null}
-                        {m.strengths.length > 0 ? (
-                          <Box sx={{ mt: 1 }}>
-                            <Typography variant="caption" fontWeight={700} sx={{ display: 'block', mb: 0.5 }}>
-                              Highlights
-                            </Typography>
-                            <Stack component="ul" sx={{ m: 0, pl: 2.25 }}>
-                              {m.strengths.map((s, i) => (
-                                <Typography
-                                  key={`${m.metricId}-s-${i}`}
-                                  component="li"
-                                  variant="body2"
-                                  color="text.secondary"
-                                  sx={{ mb: 0.5, lineHeight: 1.55 }}
-                                >
-                                  {s}
-                                </Typography>
-                              ))}
-                            </Stack>
-                          </Box>
-                        ) : null}
-                      </Box>
-                    </Stack>
-                  </Box>
-                );
-              })}
-            </Stack>
-
-            <Box sx={{ pt: 1.5, pb: 0.5 }}>
-              <Button fullWidth variant="outlined" size="medium" onClick={() => void handleScore()} disabled={!postText.trim()}>
-                Run Again
+        </PopoverTitle>
+        <div className="min-h-0 flex-1 overflow-auto p-4">
+          {loading ? (
+            <div className="flex flex-col gap-4 items-center py-8">
+              <div className="text-primary flex justify-center">
+                <Loader size={22} />
+              </div>
+              <p className="text-sm text-muted-foreground text-center">Scoring Your Post…</p>
+              <Button variant="ghost" size="sm" onClick={handleCancel}>
+                Cancel
               </Button>
-            </Box>
-          </Stack>
-        ) : null}
-      </Box>
+            </div>
+          ) : null}
+
+          {!loading && error ? (
+            <Alert variant="destructive" className="mb-4">
+              <CircleAlertIcon />
+              <AlertDescription>{error}</AlertDescription>
+              <AlertAction>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label="Dismiss"
+                  onClick={() => setError(null)}
+                >
+                  <XIcon />
+                </Button>
+              </AlertAction>
+            </Alert>
+          ) : null}
+
+          {!loading && !review ? (
+            <div className="flex flex-col gap-4 py-2">
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Run A Structured Review Across Ten Dimensions. Feedback Is Grounded In Your Current
+                Draft.
+              </p>
+              <Button onClick={() => void handleScore()} disabled={!postText.trim()}>
+                Run Quality Review
+              </Button>
+            </div>
+          ) : null}
+
+          {!loading && review && verdict ? (
+            <div className="flex flex-col gap-0">
+              {stale ? (
+                <Alert variant="warning" className="mb-4">
+                  <TriangleAlertIcon />
+                  <AlertDescription>
+                    This Score Reflects An Earlier Draft. Run The Review Again To Refresh.
+                  </AlertDescription>
+                </Alert>
+              ) : null}
+
+              <div className="pb-4">
+                <span className="text-xs text-muted-foreground font-medium uppercase">
+                  Overall Score
+                </span>
+                <div className="flex gap-1 items-baseline mt-1.5 mb-2.5">
+                  <span className="text-4xl font-semibold leading-none">
+                    {displayWhole % 1 === 0
+                      ? String(Math.round(displayWhole))
+                      : displayWhole.toFixed(1)}
+                  </span>
+                  <span className="text-sm text-muted-foreground font-medium">/10</span>
+                </div>
+                <Progress value={progressPct} />
+                <div className="flex gap-2 items-start mt-4">
+                  <ThumbsUpIcon className="size-5.5 text-muted-foreground mt-0.5" />
+                  <div>
+                    <h6 className="text-sm font-semibold">{verdict.title}</h6>
+                    <p className="text-sm text-muted-foreground mt-0.5 leading-relaxed">
+                      {verdict.subtitle}
+                    </p>
+                  </div>
+                </div>
+                <p className="text-sm text-muted-foreground mt-3.5 leading-relaxed">
+                  {review.overallSummary}
+                </p>
+              </div>
+
+              <Separator className="my-1" />
+
+              <span className="text-xs text-muted-foreground font-medium uppercase pt-4 pb-3">
+                Criteria Breakdown
+              </span>
+
+              <div className="flex flex-col gap-0 pb-2">
+                {review.metrics.map((m, idx) => {
+                  const hasImprovements = m.improvements.length > 0;
+                  const busy = remediatingId === m.metricId;
+                  const scored = m.score !== null;
+                  const isLast = idx === review.metrics.length - 1;
+
+                  return (
+                    <div className={cn('py-4', isLast ? '' : 'border-b')} key={m.metricId}>
+                      <div className="flex gap-3 items-start">
+                        <div className="pt-0.5 shrink-0">
+                          {scored ? (
+                            <CircleCheckIcon className="size-5.5 text-success" aria-hidden />
+                          ) : (
+                            <CircleIcon className="size-5.5 text-muted-foreground/70" aria-hidden />
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex gap-2 items-start justify-between mb-1.5">
+                            <h6 className="text-sm font-semibold">{m.title}</h6>
+                            <div className="flex gap-1 items-center shrink-0">
+                              <Badge variant="outline" className="tabular-nums font-medium">
+                                {metricScoreLabel(m.score)}
+                              </Badge>
+                              {hasImprovements ? (
+                                <Tooltip>
+                                  <TooltipTrigger
+                                    render={
+                                      <span>
+                                        <Button
+                                          variant="ghost"
+                                          size="icon-sm"
+                                          aria-label={`Ai Improve ${m.title}`}
+                                          disabled={busy || !postText.trim()}
+                                          onClick={() =>
+                                            void handleRemediate(m.metricId, m.improvements)
+                                          }
+                                        >
+                                          {busy ? (
+                                            <div className="text-primary flex items-center justify-center w-7 h-7">
+                                              <Loader size={18} />
+                                            </div>
+                                          ) : (
+                                            <SparklesIcon className="text-primary" />
+                                          )}
+                                        </Button>
+                                      </span>
+                                    }
+                                  />
+                                  <TooltipContent>
+                                    Rewrite Draft Using These Improvements
+                                  </TooltipContent>
+                                </Tooltip>
+                              ) : null}
+                            </div>
+                          </div>
+                          <p className="text-sm text-muted-foreground leading-relaxed">
+                            {m.summary}
+                          </p>
+                          {!scored && m.naReason ? (
+                            <span className="text-xs text-muted-foreground block mt-2">
+                              N/A: {m.naReason}
+                            </span>
+                          ) : null}
+                          {hasImprovements ? (
+                            <div className="mt-2.5">
+                              <span className="text-xs font-semibold block mb-1">Suggestions</span>
+                              <ul className="flex flex-col m-0 pl-4.5">
+                                {m.improvements.map((s, i) => (
+                                  <li
+                                    className="text-sm text-muted-foreground mb-1 leading-relaxed"
+                                    key={`${m.metricId}-i-${i}`}
+                                  >
+                                    {s}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          ) : null}
+                          {m.strengths.length > 0 ? (
+                            <div className="mt-2">
+                              <span className="text-xs font-semibold block mb-1">Highlights</span>
+                              <ul className="flex flex-col m-0 pl-4.5">
+                                {m.strengths.map((s, i) => (
+                                  <li
+                                    className="text-sm text-muted-foreground mb-1 leading-relaxed"
+                                    key={`${m.metricId}-s-${i}`}
+                                  >
+                                    {s}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="pt-3 pb-1">
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => void handleScore()}
+                  disabled={!postText.trim()}
+                >
+                  Run Again
+                </Button>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </PopoverContent>
     </Popover>
   );
 }

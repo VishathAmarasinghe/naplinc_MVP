@@ -1,51 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import {
-  Alert,
-  Avatar,
-  Box,
-  Button,
-  Chip,
-  Divider,
-  IconButton,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  Paper,
-  Stack,
-  Tab,
-  Tabs,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
-  Tooltip,
-  Typography,
-} from '@mui/material';
-import { alpha, useTheme } from '@mui/material/styles';
-import FormatBoldIcon from '@mui/icons-material/FormatBold';
-import FormatItalicIcon from '@mui/icons-material/FormatItalic';
-import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
-import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import PhoneIphoneIcon from '@mui/icons-material/PhoneIphone';
-import TabletMacIcon from '@mui/icons-material/TabletMac';
-import DesktopWindowsIcon from '@mui/icons-material/DesktopWindows';
-import ViewColumnIcon from '@mui/icons-material/ViewColumn';
-import ViewStreamIcon from '@mui/icons-material/ViewStream';
-import PublicIcon from '@mui/icons-material/Public';
-import ThumbUpOutlinedIcon from '@mui/icons-material/ThumbUpOutlined';
-import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
-import RepeatOutlinedIcon from '@mui/icons-material/RepeatOutlined';
-import SendOutlinedIcon from '@mui/icons-material/SendOutlined';
-import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
-import CloseIcon from '@mui/icons-material/Close';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import RateReviewOutlinedIcon from '@mui/icons-material/RateReviewOutlined';
-import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
-import EmojiEmotionsOutlinedIcon from '@mui/icons-material/EmojiEmotionsOutlined';
-import PublishRoundedIcon from '@mui/icons-material/PublishRounded';
-import ScheduleRoundedIcon from '@mui/icons-material/ScheduleRounded';
+import { useColorMode } from '@/components/ThemeProvider';
 import { useAppSelector } from '@/store/hooks';
 import { selectAuth } from '@/store/slices/auth/authSelectors';
 import { emitToast } from '@/utils/toastEvents';
@@ -68,6 +24,42 @@ import { PostQualityScorePopover } from './PostQualityScorePopover';
 import { EditorEmojiPopover } from './EditorEmojiPopover';
 import { EditorConversationFloatingCard } from './editor/EditorConversationFloatingCard';
 import { getIdeationChatSessionIdFromIntake } from './editor/editorConversationUtils';
+import {
+  ArrowLeftIcon,
+  BoldIcon,
+  ClockIcon,
+  Columns3Icon,
+  CopyIcon,
+  GlobeIcon,
+  ImageIcon,
+  InfoIcon,
+  ItalicIcon,
+  ListIcon,
+  ListOrderedIcon,
+  MessageSquareIcon,
+  MessageSquareTextIcon,
+  MonitorIcon,
+  Repeat2Icon,
+  Rows3Icon,
+  SendIcon,
+  SmartphoneIcon,
+  SmileIcon,
+  TabletIcon,
+  ThumbsUpIcon,
+  TriangleAlertIcon,
+  UploadIcon,
+} from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 
 export type { PreviewDevice };
 
@@ -84,7 +76,7 @@ function replaceSelectionWithMapped(
   textarea: HTMLTextAreaElement,
   value: string,
   mapFn: (s: string) => string,
-  setValue: (next: string) => void
+  setValue: (next: string) => void,
 ) {
   const start = textarea.selectionStart;
   const end = textarea.selectionEnd;
@@ -99,7 +91,12 @@ function replaceSelectionWithMapped(
   });
 }
 
-function insertAtCursor(textarea: HTMLTextAreaElement, value: string, insert: string, setValue: (next: string) => void) {
+function insertAtCursor(
+  textarea: HTMLTextAreaElement,
+  value: string,
+  insert: string,
+  setValue: (next: string) => void,
+) {
   const start = textarea.selectionStart;
   const next = value.slice(0, start) + insert + value.slice(start);
   setValue(next);
@@ -112,7 +109,9 @@ function insertAtCursor(textarea: HTMLTextAreaElement, value: string, insert: st
 
 function formatAutosavedTime(iso: string): string {
   try {
-    return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+    return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
+      new Date(iso),
+    );
   } catch {
     return iso;
   }
@@ -126,21 +125,23 @@ export function TextPostEditorPreviewView({
   runId,
   initialQualityReview = null,
 }: TextPostEditorPreviewViewProps) {
-  const theme = useTheme();
+  const { mode: colorMode } = useColorMode();
   const { user } = useAppSelector(selectAuth);
   const router = useRouter();
   const studioUrl = (process.env.NEXT_PUBLIC_STUDIO_URL || '').trim();
   const [postText, setPostText] = React.useState(() =>
-    markdownEmphasisToLinkedInUnicode(initialPostText).slice(0, LINKEDIN_POST_CHAR_MAX)
+    markdownEmphasisToLinkedInUnicode(initialPostText).slice(0, LINKEDIN_POST_CHAR_MAX),
   );
   const [persistedText, setPersistedText] = React.useState(() =>
-    markdownEmphasisToLinkedInUnicode(initialPostText).slice(0, LINKEDIN_POST_CHAR_MAX)
+    markdownEmphasisToLinkedInUnicode(initialPostText).slice(0, LINKEDIN_POST_CHAR_MAX),
   );
   const postTextRef = React.useRef(postText);
   const debounceTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const saveAbortRef = React.useRef<AbortController | null>(null);
 
-  const [autosaveStatus, setAutosaveStatus] = React.useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [autosaveStatus, setAutosaveStatus] = React.useState<'idle' | 'saving' | 'saved' | 'error'>(
+    'idle',
+  );
   const [lastAutosavedAtIso, setLastAutosavedAtIso] = React.useState<string | null>(null);
   const [autosaveError, setAutosaveError] = React.useState<string | null>(null);
   const [emojiAnchorEl, setEmojiAnchorEl] = React.useState<HTMLElement | null>(null);
@@ -156,9 +157,13 @@ export function TextPostEditorPreviewView({
   const [seeMoreOpen, setSeeMoreOpen] = React.useState(false);
   const textareaRef = React.useRef<HTMLTextAreaElement | null>(null);
   const [addImageOpen, setAddImageOpen] = React.useState(false);
-  const [addImageTab, setAddImageTab] = React.useState<'ai' | 'upload' | 'unsplash' | 'embed'>('ai');
+  const [addImageTab, setAddImageTab] = React.useState<'ai' | 'upload' | 'unsplash' | 'embed'>(
+    'ai',
+  );
   const [qualityScoreAnchorEl, setQualityScoreAnchorEl] = React.useState<HTMLElement | null>(null);
-  const [lastOverallScore, setLastOverallScore] = React.useState<number | null>(() => initialQualityReview?.overallScore ?? null);
+  const [lastOverallScore, setLastOverallScore] = React.useState<number | null>(
+    () => initialQualityReview?.overallScore ?? null,
+  );
   const [conversationOpen, setConversationOpen] = React.useState(false);
   const [ideationSessionId, setIdeationSessionId] = React.useState<string | null>(null);
   const [intakeResolved, setIntakeResolved] = React.useState(false);
@@ -205,7 +210,10 @@ export function TextPostEditorPreviewView({
   }, [device]);
 
   React.useEffect(() => {
-    const next = markdownEmphasisToLinkedInUnicode(initialPostText).slice(0, LINKEDIN_POST_CHAR_MAX);
+    const next = markdownEmphasisToLinkedInUnicode(initialPostText).slice(
+      0,
+      LINKEDIN_POST_CHAR_MAX,
+    );
     setPostText(next);
     setPersistedText(next);
     if (debounceTimerRef.current) {
@@ -309,64 +317,34 @@ export function TextPostEditorPreviewView({
   };
 
   const addImageDialog = (
-    <Dialog
-      open={addImageOpen}
-      onClose={() => setAddImageOpen(false)}
-      fullWidth
-      maxWidth="md"
-      aria-labelledby="add-image-dialog-title"
-    >
-      <DialogTitle id="add-image-dialog-title" sx={{ pr: 6 }}>
-        Add Image
-        <IconButton
-          aria-label="Close Add Image Dialog"
-          onClick={() => setAddImageOpen(false)}
-          sx={{ position: 'absolute', right: 8, top: 8 }}
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
-      <DialogContent dividers>
-        <Tabs
-          value={addImageTab}
-          onChange={(_, v) => setAddImageTab(v)}
-          aria-label="Add Image Tabs"
-          sx={{ mb: 2 }}
-        >
-          <Tab value="ai" label="AI" />
-          <Tab value="upload" label="Upload Image" />
-          <Tab value="unsplash" label="Search Unsplash" />
-          <Tab value="embed" label="Embed Link" />
-        </Tabs>
+    <Dialog open={addImageOpen} onOpenChange={setAddImageOpen}>
+      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>Add Image</DialogTitle>
+        </DialogHeader>
+        <Tabs value={addImageTab} onValueChange={(v) => setAddImageTab(v as typeof addImageTab)}>
+          <TabsList className="max-w-full justify-start overflow-x-auto">
+            <TabsTrigger value="ai">AI</TabsTrigger>
+            <TabsTrigger value="upload">Upload image</TabsTrigger>
+            <TabsTrigger value="unsplash">Search Unsplash</TabsTrigger>
+            <TabsTrigger value="embed">Embed link</TabsTrigger>
+          </TabsList>
 
-        {addImageTab === 'ai' ? (
-          <Stack spacing={2}>
-            <Typography variant="h6" fontWeight={800}>
-              Generate Images With AI Agents
-            </Typography>
-            
-            <Box
-              component="img"
+          <TabsContent value="ai" className="flex flex-col gap-4 pt-2">
+            <h6 className="text-lg tracking-tight font-semibold">Generate Images With AI Agents</h6>
+
+            <img
+              className="w-full max-h-50 object-contain rounded-xl"
               src="/AI_image_generation.png"
               alt="AI Image Generation"
-              sx={{
-                width: '100%',
-                maxHeight: 200,
-                objectFit: 'contain',
-                borderRadius: 2,
-                // border: 1,
-                borderColor: 'divider',
-                // bgcolor: (t) => alpha(t.palette.action.hover, 0.25),
-              }}
             />
-            <Typography textAlign="center" variant="body2" color="text.secondary" sx={{ lineHeight: 1.7 }}>
-              Our Advanced Agents Will Generate A Scroll-Stopping Visual (Grid Or Carousel-Style) That Matches Your Post,
-              Tone, And Brand Direction. You Will Have Full Control To Edit Every Card, Text, Color, And Layout Before You
-              Export.
-            </Typography>
-            <Stack direction="row" justifyContent="center">
+            <p className="text-sm text-center text-muted-foreground leading-relaxed">
+              Our Advanced Agents Will Generate A Scroll-Stopping Visual (Grid Or Carousel-Style)
+              That Matches Your Post, Tone, And Brand Direction. You Will Have Full Control To Edit
+              Every Card, Text, Color, And Layout Before You Export.
+            </p>
+            <div className="flex justify-center">
               <Button
-                variant="contained"
                 onClick={() => {
                   setAddImageOpen(false);
                   if (studioUrl) {
@@ -378,316 +356,296 @@ export function TextPostEditorPreviewView({
               >
                 Generate My Image
               </Button>
-            </Stack>
-            <Alert severity="info">
-              Image Generation Is Coming Next. This Dialog Prepares The UI Flow For The Full Agentic Pipeline.
+            </div>
+            <Alert variant="info">
+              <InfoIcon />
+              <AlertDescription>
+                Image Generation Is Coming Next. This Dialog Prepares The UI Flow For The Full
+                Agentic Pipeline.
+              </AlertDescription>
             </Alert>
-          </Stack>
-        ) : null}
+          </TabsContent>
 
-        {addImageTab === 'upload' ? (
-          <Stack spacing={1}>
-            <Typography variant="h6" fontWeight={800}>
-              Upload Image
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Upload Support Will Be Added Here.
-            </Typography>
-          </Stack>
-        ) : null}
+          <TabsContent value="upload" className="flex flex-col gap-2 pt-2">
+            <h6 className="text-lg tracking-tight font-semibold">Upload Image</h6>
+            <p className="text-sm text-muted-foreground">Upload Support Will Be Added Here.</p>
+          </TabsContent>
 
-        {addImageTab === 'unsplash' ? (
-          <Stack spacing={1}>
-            <Typography variant="h6" fontWeight={800}>
-              Search Unsplash
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Unsplash Search Will Be Added Here.
-            </Typography>
-          </Stack>
-        ) : null}
+          <TabsContent value="unsplash" className="flex flex-col gap-2 pt-2">
+            <h6 className="text-lg tracking-tight font-semibold">Search Unsplash</h6>
+            <p className="text-sm text-muted-foreground">Unsplash Search Will Be Added Here.</p>
+          </TabsContent>
 
-        {addImageTab === 'embed' ? (
-          <Stack spacing={1}>
-            <Typography variant="h6" fontWeight={800}>
-              Embed Link
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Link Embeds Will Be Added Here.
-            </Typography>
-          </Stack>
-        ) : null}
+          <TabsContent value="embed" className="flex flex-col gap-2 pt-2">
+            <h6 className="text-lg tracking-tight font-semibold">Embed Link</h6>
+            <p className="text-sm text-muted-foreground">Link Embeds Will Be Added Here.</p>
+          </TabsContent>
+        </Tabs>
       </DialogContent>
     </Dialog>
   );
 
   const editorPane = (
-    <Box
-      sx={{
-        flex: 1,
-        minHeight: 0,
-        minWidth: 0,
-        display: 'flex',
-        flexDirection: 'column',
-        // border:"2px solid red",
-        overflow: 'hidden',
-        bgcolor: 'background.paper',
-      }}
-    >
-      <Stack
-        direction="row"
-        alignItems="center"
-        spacing={1}
-        flexWrap="wrap"
-        useFlexGap
-        sx={{
-          flexShrink: 0,
-          px: 2,
-          py: 1.25,
-          borderBottom: 1,
-          borderColor: 'divider',
-          // bgcolor: (t) => alpha(t.palette.action.hover, 0.35),
-        }}
-      >
-        <Typography variant="subtitle1" fontWeight={700}>
-          Write Post
-        </Typography>
-        <Chip size="small" label="Draft" variant="outlined" />
-        <Chip
-          size="small"
-          variant="outlined"
-          color={atOrOverLimit ? 'warning' : 'default'}
-          label={`${charCount.toLocaleString()} / ${LINKEDIN_POST_CHAR_MAX.toLocaleString()}`}
-          sx={{ fontVariantNumeric: 'tabular-nums' }}
-        />
-        <Box sx={{ flex: 1 }} />
+    <div className="flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden bg-card">
+      <div className="flex gap-2 items-center flex-wrap shrink-0 px-4 py-2.5 border-b">
+        <h6 className="text-base font-semibold">Write Post</h6>
+        <Badge variant="outline">Draft</Badge>
+        <Badge
+          variant="outline"
+          className={cn('tabular-nums', atOrOverLimit && 'border-warning text-warning')}
+        >
+          {`${charCount.toLocaleString()} / ${LINKEDIN_POST_CHAR_MAX.toLocaleString()}`}
+        </Badge>
+        <div className="flex-1" />
         {workspaceId.trim() && runId.trim() ? (
-          <Tooltip
-            title={
-              ideationSessionId
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={!ideationSessionId || !intakeResolved}
+                    onClick={() => setConversationOpen(true)}
+                  >
+                    <MessageSquareIcon data-icon="inline-start" />
+                    Conversation
+                  </Button>
+                </span>
+              }
+            />
+            <TooltipContent>
+              {ideationSessionId
                 ? 'View and continue the Ideation Chat for this post'
                 : intakeResolved
                   ? 'This post was not created from Ideation Chat'
-                  : 'Loading conversation link…'
-            }
-          >
-            <span>
-              <Button
-                size="small"
-                variant="outlined"
-                startIcon={<ChatBubbleOutlineRoundedIcon />}
-                disabled={!ideationSessionId || !intakeResolved}
-                onClick={() => setConversationOpen(true)}
-                sx={{ textTransform: 'none', fontWeight: 600 }}
-              >
-                Conversation
-              </Button>
-            </span>
+                  : 'Loading conversation link…'}
+            </TooltipContent>
           </Tooltip>
         ) : null}
         {workspaceId.trim() && runId.trim() ? (
-          <Tooltip
-            title={
-              lastOverallScore != null
-                ? `Last Overall Score ${lastOverallScore % 1 === 0 ? String(Math.round(lastOverallScore)) : lastOverallScore.toFixed(1)}/10 — Open For Details`
-                : 'Ai Quality Score For This Draft'
-            }
-          >
-            <Button
-              size="small"
-              variant="outlined"
-              startIcon={<RateReviewOutlinedIcon />}
-              onClick={(e) => setQualityScoreAnchorEl(e.currentTarget)}
-              sx={{ textTransform: 'none', fontWeight: 600 }}
-            >
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={({ currentTarget }) =>
+                    setQualityScoreAnchorEl((open) => (open ? null : currentTarget))
+                  }
+                >
+                  <MessageSquareTextIcon data-icon="inline-start" />
+                  {lastOverallScore != null
+                    ? `Check Score · ${lastOverallScore % 1 === 0 ? String(Math.round(lastOverallScore)) : lastOverallScore.toFixed(1)}/10`
+                    : 'Check Score'}
+                </Button>
+              }
+            />
+            <TooltipContent>
               {lastOverallScore != null
-                ? `Check Score · ${lastOverallScore % 1 === 0 ? String(Math.round(lastOverallScore)) : lastOverallScore.toFixed(1)}/10`
-                : 'Check Score'}
-            </Button>
+                ? `Last Overall Score ${lastOverallScore % 1 === 0 ? String(Math.round(lastOverallScore)) : lastOverallScore.toFixed(1)}/10 — Open For Details`
+                : 'Ai Quality Score For This Draft'}
+            </TooltipContent>
           </Tooltip>
         ) : (
-          <Tooltip title="Open A Saved Or Generated Run To Enable Post Scoring">
-            <span>
-              <Button size="small" variant="outlined" disabled startIcon={<RateReviewOutlinedIcon />} sx={{ textTransform: 'none', fontWeight: 600 }}>
-                Check Score
-              </Button>
-            </span>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <span>
+                  <Button variant="outline" size="sm" disabled>
+                    <MessageSquareTextIcon data-icon="inline-start" />
+                    Check Score
+                  </Button>
+                </span>
+              }
+            />
+            <TooltipContent>Open A Saved Or Generated Run To Enable Post Scoring</TooltipContent>
           </Tooltip>
         )}
-        <ToggleButtonGroup
-          size="small"
-          exclusive
-          value={layoutSplit ? 'split' : 'editor'}
-          onChange={(_, v) => {
-            if (v != null) setLayoutSplit(v === 'split');
-          }}
+        <ToggleGroup
+          variant="outline"
+          size="sm"
+          spacing={0}
+          aria-label="Editor layout"
+          value={[layoutSplit ? 'split' : 'editor']}
+          onValueChange={(v) => v[0] && setLayoutSplit(v[0] === 'split')}
         >
-          <ToggleButton value="split" aria-label="Split View">
-            <ViewColumnIcon fontSize="small" />
-          </ToggleButton>
-          <ToggleButton value="editor" aria-label="Editor Only">
-            <ViewStreamIcon fontSize="small" />
-          </ToggleButton>
-        </ToggleButtonGroup>
-      </Stack>
+          <ToggleGroupItem value="split" aria-label="Split View">
+            <Columns3Icon className="size-4" />
+          </ToggleGroupItem>
+          <ToggleGroupItem value="editor" aria-label="Editor Only">
+            <Rows3Icon className="size-4" />
+          </ToggleGroupItem>
+        </ToggleGroup>
+      </div>
 
-      <Stack
-        direction="row"
-        spacing={0.5}
-        sx={{
-          flexShrink: 0,
-          px: 1,
-          py: 0.75,
-          borderBottom: 1,
-          borderColor: 'divider',
-          flexWrap: 'wrap',
-        }}
-      >
-        <Tooltip title="Bold (Unicode For LinkedIn — Select Text)">
-          <IconButton
-            size="small"
-            aria-label="Bold Unicode"
-            onClick={() =>
-              toolbarAction(() => {
-                const el = textareaRef.current!;
-                replaceSelectionWithMapped(el, postText, toLinkedInBoldUnicode, setPostText);
-              })
+      <div className="flex gap-1 shrink-0 px-2 py-1.5 border-b flex-wrap">
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Bold Unicode"
+                onClick={() =>
+                  toolbarAction(() => {
+                    const el = textareaRef.current!;
+                    replaceSelectionWithMapped(el, postText, toLinkedInBoldUnicode, setPostText);
+                  })
+                }
+              >
+                <BoldIcon />
+              </Button>
             }
-          >
-            <FormatBoldIcon fontSize="small" />
-          </IconButton>
+          />
+          <TooltipContent>Bold (Unicode For LinkedIn — Select Text)</TooltipContent>
         </Tooltip>
-        <Tooltip title="Italic (Unicode For LinkedIn — Select Text)">
-          <IconButton
-            size="small"
-            aria-label="Italic Unicode"
-            onClick={() =>
-              toolbarAction(() => {
-                const el = textareaRef.current!;
-                replaceSelectionWithMapped(el, postText, toLinkedInItalicUnicode, setPostText);
-              })
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Italic Unicode"
+                onClick={() =>
+                  toolbarAction(() => {
+                    const el = textareaRef.current!;
+                    replaceSelectionWithMapped(el, postText, toLinkedInItalicUnicode, setPostText);
+                  })
+                }
+              >
+                <ItalicIcon />
+              </Button>
             }
-          >
-            <FormatItalicIcon fontSize="small" />
-          </IconButton>
+          />
+          <TooltipContent>Italic (Unicode For LinkedIn — Select Text)</TooltipContent>
         </Tooltip>
-        <Tooltip title="Insert Emoji">
-          <IconButton size="small" aria-label="Insert Emoji" onClick={(e) => setEmojiAnchorEl(e.currentTarget)}>
-            <EmojiEmotionsOutlinedIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
-        <Tooltip title="Bullet Line">
-          <IconButton
-            size="small"
-            aria-label="Bullet List"
-            onClick={() =>
-              toolbarAction(() => {
-                const el = textareaRef.current!;
-                insertAtCursor(el, postText, '\n• ', setPostText);
-              })
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Insert Emoji"
+                onClick={({ currentTarget }) =>
+                  setEmojiAnchorEl((open) => (open ? null : currentTarget))
+                }
+              >
+                <SmileIcon />
+              </Button>
             }
-          >
-            <FormatListBulletedIcon fontSize="small" />
-          </IconButton>
+          />
+          <TooltipContent>Insert Emoji</TooltipContent>
         </Tooltip>
-        <Tooltip title="Numbered Line">
-          <IconButton
-            size="small"
-            aria-label="Numbered List"
-            onClick={() =>
-              toolbarAction(() => {
-                const el = textareaRef.current!;
-                insertAtCursor(el, postText, '\n1. ', setPostText);
-              })
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Bullet List"
+                onClick={() =>
+                  toolbarAction(() => {
+                    const el = textareaRef.current!;
+                    insertAtCursor(el, postText, '\n• ', setPostText);
+                  })
+                }
+              >
+                <ListIcon />
+              </Button>
             }
-          >
-            <FormatListNumberedIcon fontSize="small" />
-          </IconButton>
+          />
+          <TooltipContent>Bullet Line</TooltipContent>
         </Tooltip>
-        <Box sx={{ flex: 1 }} />
-        <Tooltip title="Copy Post">
-          <IconButton size="small" aria-label="Copy" onClick={() => void handleCopy()} disabled={!postText.trim()}>
-            <ContentCopyIcon fontSize="small" />
-          </IconButton>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Numbered List"
+                onClick={() =>
+                  toolbarAction(() => {
+                    const el = textareaRef.current!;
+                    insertAtCursor(el, postText, '\n1. ', setPostText);
+                  })
+                }
+              >
+                <ListOrderedIcon />
+              </Button>
+            }
+          />
+          <TooltipContent>Numbered Line</TooltipContent>
         </Tooltip>
-        <Tooltip title="Add Image">
-          <IconButton
-            size="small"
-            aria-label="Add Image"
-            onClick={() => {
-              setAddImageTab('ai');
-              setAddImageOpen(true);
-            }}
-          >
-            <ImageOutlinedIcon fontSize="small" />
-          </IconButton>
+        <div className="flex-1" />
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Copy"
+                onClick={() => void handleCopy()}
+                disabled={!postText.trim()}
+              >
+                <CopyIcon />
+              </Button>
+            }
+          />
+          <TooltipContent>Copy Post</TooltipContent>
         </Tooltip>
-      </Stack>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Add Image"
+                onClick={() => {
+                  setAddImageTab('ai');
+                  setAddImageOpen(true);
+                }}
+              >
+                <ImageIcon />
+              </Button>
+            }
+          />
+          <TooltipContent>Add Image</TooltipContent>
+        </Tooltip>
+      </div>
 
-      <Box sx={{ flex: 1, minHeight: 0, overflow: 'auto' }}>
-        <Typography variant="caption" color="text.secondary" sx={{ px: 2, pt: 1, pb: 0.5, display: 'block' }}>
-          LinkedIn Allows Up To {LINKEDIN_POST_CHAR_MAX.toLocaleString()} Characters. Bold And Italic Use Unicode When You Select Text And Use The Toolbar.
-        </Typography>
+      <div className="flex-1 min-h-0 overflow-auto">
+        <span className="text-xs text-muted-foreground px-4 pt-2 pb-1 block">
+          LinkedIn Allows Up To {LINKEDIN_POST_CHAR_MAX.toLocaleString()} Characters. Bold And
+          Italic Use Unicode When You Select Text And Use The Toolbar.
+        </span>
 
-        <TextField
-          multiline
-          fullWidth
+        <Textarea
+          ref={textareaRef}
+          aria-label="Post text"
           value={postText}
           onChange={(e) => setPostText(e.target.value.slice(0, LINKEDIN_POST_CHAR_MAX))}
-          inputRef={textareaRef}
           placeholder="Write Or Refine Your LinkedIn Post…"
-          variant="standard"
-          InputProps={{ disableUnderline: true }}
-          inputProps={{ maxLength: LINKEDIN_POST_CHAR_MAX }}
-          sx={{
-            px: 2,
-            py: 1.5,
-            '& .MuiInputBase-root': { alignItems: 'stretch', height: '100%' },
-            '& textarea': {
-              fontFamily: 'inherit',
-              lineHeight: 1.6,
-              fontSize: '1rem',
-              minHeight: { xs: 240, sm: 320, md: 'min(560px, 45vh)' },
-            },
-          }}
+          maxLength={LINKEDIN_POST_CHAR_MAX}
+          className="min-h-60 resize-none rounded-none border-0 px-4 py-3 leading-relaxed shadow-none focus-visible:ring-0 sm:min-h-80 md:min-h-[min(560px,45vh)] md:text-base dark:bg-transparent"
         />
 
         {!validation.ok && (validation.issues?.length ?? 0) > 0 ? (
-          <Alert severity="warning" sx={{ mx: 2, mb: 1 }}>
-            {(validation.issues ?? []).map((issue) => (
-              <Typography key={issue} component="div" variant="body2">
-                {issue}
-              </Typography>
-            ))}
+          <Alert variant="warning" className="mx-4 mb-2">
+            <TriangleAlertIcon />
+            <AlertDescription>
+              {(validation.issues ?? []).map((issue) => (
+                <div className="text-sm" key={issue}>
+                  {issue}
+                </div>
+              ))}
+            </AlertDescription>
           </Alert>
         ) : null}
-      </Box>
+      </div>
 
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        spacing={2}
-        sx={{
-          flexShrink: 0,
-          px: 2,
-          py: 2,
-          minHeight: 72,
-          borderTop: 1,
-          borderColor: 'divider',
-          bgcolor: (t) => alpha(t.palette.background.paper, 1),
-        }}
-      >
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{
-            flex: 1,
-            minWidth: 0,
-            fontWeight: 500,
-            lineHeight: 1.4,
-          }}
-        >
+      <div className="flex gap-4 items-center justify-between shrink-0 px-4 py-4 min-h-18 border-t bg-card">
+        <p className="text-sm text-muted-foreground flex-1 min-w-0 font-medium">
           {!workspaceId.trim() || !runId.trim()
             ? 'Open A Saved Run To Autosave Draft Text To Your Workspace.'
             : autosaveStatus === 'saving'
@@ -699,49 +657,23 @@ export function TextPostEditorPreviewView({
                   : lastAutosavedAtIso
                     ? `Autosaved · ${formatAutosavedTime(lastAutosavedAtIso)}`
                     : 'Draft Ready — Edits Autosave Automatically.'}
-        </Typography>
-        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexShrink: 0 }}>
-          <Button
-            variant="outlined"
-            color="secondary"
-            size="medium"
-            startIcon={<ScheduleRoundedIcon />}
-            onClick={() => emitToast('Scheduling Is Coming Soon.', 'info')}
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              px: 2.5,
-              py: 1,
-              minHeight: 44,
-              '& .MuiSvgIcon-root': { fontSize: 22 },
-            }}
-          >
+        </p>
+        <div className="flex gap-3 items-center shrink-0">
+          <Button variant="outline" onClick={() => emitToast('Scheduling Is Coming Soon.', 'info')}>
+            <ClockIcon data-icon="inline-start" />
             Schedule
           </Button>
-          <Button
-            variant="contained"
-            color="primary"
-            size="medium"
-            startIcon={<PublishRoundedIcon />}
-            onClick={() => emitToast('Publishing Is Coming Soon.', 'info')}
-            sx={{
-              textTransform: 'none',
-              fontWeight: 600,
-              px: 2.75,
-              py: 1,
-              minHeight: 44,
-              '& .MuiSvgIcon-root': { fontSize: 22 },
-            }}
-          >
+          <Button onClick={() => emitToast('Publishing Is Coming Soon.', 'info')}>
+            <UploadIcon data-icon="inline-start" />
             Publish Post
           </Button>
-        </Stack>
-      </Stack>
+        </div>
+      </div>
       <EditorEmojiPopover
         anchorEl={emojiAnchorEl}
         open={Boolean(emojiAnchorEl)}
         onClose={() => setEmojiAnchorEl(null)}
-        paletteMode={theme.palette.mode}
+        paletteMode={colorMode}
         onPickEmoji={(emoji) =>
           toolbarAction(() => {
             const el = textareaRef.current!;
@@ -771,269 +703,181 @@ export function TextPostEditorPreviewView({
           sessionId={ideationSessionId}
           runId={runId}
           onPostTextRegenerated={(next) => {
-            const normalized = markdownEmphasisToLinkedInUnicode(next).slice(0, LINKEDIN_POST_CHAR_MAX);
+            const normalized = markdownEmphasisToLinkedInUnicode(next).slice(
+              0,
+              LINKEDIN_POST_CHAR_MAX,
+            );
             setPostText(normalized);
             setPersistedText(normalized);
           }}
         />
       ) : null}
-    </Box>
+    </div>
   );
 
   const previewPane = (
-    <Box
-      sx={{
-        flex: 1,
-        minHeight: 0,
-        minWidth: 0,
-        display: 'flex',
-        flexDirection: 'column',
-        overflow: 'hidden',
-        bgcolor: 'background.paper',
-      }}
-    >
-      <Stack
-        spacing={1}
-        sx={{
-          flexShrink: 0,
-          px: 2,
-          py: 1.25,
-          borderBottom: 1,
-          borderColor: 'divider',
-          // bgcolor: (t) => alpha(t.palette.action.hover, 0.35),
-        }}
-      >
-        <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap" useFlexGap>
-          <Typography variant="subtitle1" fontWeight={700}>
-            Preview
-          </Typography>
-          <Chip size="small" variant="outlined" label={`Frame ${previewFramePx}px`} sx={{ fontVariantNumeric: 'tabular-nums' }} />
-          <Box sx={{ flex: 1 }} />
-          <ToggleButtonGroup
-            exclusive
-            size="small"
-            value={device}
-            onChange={(_, v: PreviewDevice | null) => v && setDevice(v)}
+    <div className="flex-1 min-h-0 min-w-0 flex flex-col overflow-hidden bg-card">
+      <div className="flex flex-col gap-2 shrink-0 px-4 py-2.5 border-b">
+        <div className="flex gap-2 items-center flex-wrap">
+          <h6 className="text-base font-semibold">Preview</h6>
+          <Badge variant="outline" className="tabular-nums">{`Frame ${previewFramePx}px`}</Badge>
+          <div className="flex-1" />
+          <ToggleGroup
+            variant="outline"
+            size="sm"
+            spacing={0}
+            value={[device]}
+            onValueChange={(v) => v[0] && setDevice(v[0] as PreviewDevice)}
             aria-label="Preview Device"
           >
-            <ToggleButton value="mobile" aria-label="Mobile">
-              <PhoneIphoneIcon fontSize="small" />
-            </ToggleButton>
-            <ToggleButton value="tablet" aria-label="Tablet">
-              <TabletMacIcon fontSize="small" />
-            </ToggleButton>
-            <ToggleButton value="desktop" aria-label="Desktop">
-              <DesktopWindowsIcon fontSize="small" />
-            </ToggleButton>
-          </ToggleButtonGroup>
-          <Tooltip title="Coming Soon">
-            <span>
-              <Button size="small" variant="outlined" disabled>
-                Feedback
-              </Button>
-            </span>
+            <ToggleGroupItem value="mobile" aria-label="Mobile">
+              <SmartphoneIcon className="size-4" />
+            </ToggleGroupItem>
+            <ToggleGroupItem value="tablet" aria-label="Tablet">
+              <TabletIcon className="size-4" />
+            </ToggleGroupItem>
+            <ToggleGroupItem value="desktop" aria-label="Desktop">
+              <MonitorIcon className="size-4" />
+            </ToggleGroupItem>
+          </ToggleGroup>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <span>
+                  <Button variant="outline" size="sm" disabled>
+                    Feedback
+                  </Button>
+                </span>
+              }
+            />
+            <TooltipContent>Coming Soon</TooltipContent>
           </Tooltip>
-        </Stack>
-      </Stack>
+        </div>
+      </div>
 
-      <Box
-        sx={{
-          flex: 1,
-          overflow: 'auto',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'flex-start',
-          py: 2,
-          px: 1,
-          bgcolor: (t) => alpha(t.palette.divider, t.palette.mode === 'dark' ? 0.12 : 0.4),
-        }}
-      >
-        <Box
-          sx={{
-            width: previewFramePx,
-            maxWidth: '100%',
-            mx: 'auto',
-            px: device === 'mobile' ? 0.5 : 0,
-            boxSizing: 'border-box',
-          }}
+      <div className="flex-1 overflow-auto flex justify-center items-start py-4 px-2 bg-border/40">
+        <div
+          className={cn('max-w-full mx-auto', device === 'mobile' ? 'px-1' : 'px-0')}
+          style={{ width: previewFramePx }}
         >
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.75, textAlign: 'center' }}>
+          <span className="text-xs text-muted-foreground block mb-1.5 text-center">
             {device === 'mobile' && `Mobile · ~${seeMoreChars} Characters Before "See More"`}
-            {device === 'tablet' && `Tablet · ~${seeMoreChars} Characters Before "See More" (Estimate)`}
-            {device === 'desktop' && `Desktop Feed Column · ~${seeMoreChars} Characters Before "See More"`}
-          </Typography>
-          <Paper
-            elevation={3}
-            sx={{
-              borderRadius: 2,
-              overflow: 'hidden',
-              bgcolor: 'background.paper',
-              border: 1,
-              borderColor: 'divider',
-              width: '100%',
-            }}
-          >
-            <Stack spacing={1} sx={{ p: 2 }}>
-              <Stack direction="row" spacing={1.5} alignItems="flex-start">
-                <Avatar sx={{ width: 48, height: 48, bgcolor: 'primary.main', fontSize: '1.1rem' }}>
-                  {displayName.slice(0, 1).toUpperCase()}
+            {device === 'tablet' &&
+              `Tablet · ~${seeMoreChars} Characters Before "See More" (Estimate)`}
+            {device === 'desktop' &&
+              `Desktop Feed Column · ~${seeMoreChars} Characters Before "See More"`}
+          </span>
+          <div className="text-card-foreground shadow-md rounded-xl overflow-hidden bg-card border w-full">
+            <div className="flex flex-col gap-2 p-4">
+              <div className="flex gap-3 items-start">
+                <Avatar className="size-12">
+                  <AvatarFallback>{displayName.slice(0, 1).toUpperCase()}</AvatarFallback>
                 </Avatar>
-                <Box sx={{ minWidth: 0, flex: 1 }}>
-                  <Stack direction="row" alignItems="center" spacing={0.5} flexWrap="wrap">
-                    <Typography variant="subtitle2" fontWeight={700} sx={{ lineHeight: 1.2 }}>
-                      {displayName}
-                    </Typography>
-                    <Typography
-                      variant="caption"
-                      color="text.secondary"
-                      sx={{ display: 'flex', alignItems: 'center', gap: 0.25 }}
-                    >
+                <div className="min-w-0 flex-1">
+                  <div className="flex gap-1 items-center flex-wrap">
+                    <h6 className="text-sm font-semibold leading-tight">{displayName}</h6>
+                    <span className="text-xs text-muted-foreground flex items-center gap-0.5">
                       · 1st
-                    </Typography>
-                    <PublicIcon sx={{ fontSize: 14, color: 'text.secondary' }} aria-hidden />
-                  </Stack>
-                  <Typography variant="caption" color="text.secondary">
-                    Now ·
-                  </Typography>
-                </Box>
-              </Stack>
+                    </span>
+                    <GlobeIcon className="size-3.5 text-muted-foreground" aria-hidden />
+                  </div>
+                  <span className="text-xs text-muted-foreground">Now ·</span>
+                </div>
+              </div>
 
-              <Typography
-                component="div"
-                variant="body2"
-                sx={{
-                  whiteSpace: 'pre-wrap',
-                  wordBreak: 'break-word',
-                  lineHeight: 1.5,
-                  color: 'text.primary',
-                }}
-              >
+              <div className="text-sm whitespace-pre-wrap wrap-break-word text-foreground">
                 {previewShown || 'Your Post Will Appear Here.'}
-              </Typography>
+              </div>
 
               {truncated ? (
                 <Button
-                  size="small"
+                  variant="ghost"
+                  size="sm"
+                  className="-mt-0.5 min-w-0 self-start"
                   onClick={() => setSeeMoreOpen(true)}
-                  sx={{ mt: -0.25, p: 0, minWidth: 0, textTransform: 'none', alignSelf: 'flex-start' }}
                 >
                   … See More
                 </Button>
               ) : null}
               {seeMoreOpen && previewBody.length > seeMoreChars ? (
                 <Button
-                  size="small"
+                  variant="ghost"
+                  size="sm"
+                  className="-mt-0.5 min-w-0 self-start"
                   onClick={() => setSeeMoreOpen(false)}
-                  sx={{ mt: -0.25, p: 0, minWidth: 0, textTransform: 'none', alignSelf: 'flex-start' }}
                 >
                   See Less
                 </Button>
               ) : null}
-            </Stack>
-            <Divider />
-            <Stack direction="row" alignItems="center" spacing={2} sx={{ px: 2, py: 1, color: 'text.secondary' }}>
-              <Stack direction="row" alignItems="center" spacing={0.75}>
-                <Box
-                  component="img"
-                  src="/post-reactions.svg"
-                  alt="Reactions"
-                  sx={{ height: 18, width: 'auto', display: 'block' }}
-                />
-                <Typography variant="caption">88</Typography>
-              </Stack>
-              <Typography variant="caption">4 Comments</Typography>
-              <Typography variant="caption">1 Repost</Typography>
-            </Stack>
-            <Divider />
-            <Stack direction="row" justifyContent="space-around" sx={{ py: 1, color: 'text.secondary' }}>
-              <Stack alignItems="center" spacing={0.25} sx={{ flex: 1 }}>
-                <ThumbUpOutlinedIcon sx={{ fontSize: 20 }} />
-                <Typography variant="caption">Like</Typography>
-              </Stack>
-              <Stack alignItems="center" spacing={0.25} sx={{ flex: 1 }}>
-                <ChatBubbleOutlineIcon sx={{ fontSize: 20 }} />
-                <Typography variant="caption">Comment</Typography>
-              </Stack>
-              <Stack alignItems="center" spacing={0.25} sx={{ flex: 1 }}>
-                <RepeatOutlinedIcon sx={{ fontSize: 20 }} />
-                <Typography variant="caption">Repost</Typography>
-              </Stack>
-              <Stack alignItems="center" spacing={0.25} sx={{ flex: 1 }}>
-                <SendOutlinedIcon sx={{ fontSize: 20 }} />
-                <Typography variant="caption">Send</Typography>
-              </Stack>
-            </Stack>
-          </Paper>
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.25, textAlign: 'center', lineHeight: 1.5 }}>
-            Preview Widths Match Typical Feed Columns ({PREVIEW_FRAME_WIDTH_MOBILE_PX} / {PREVIEW_FRAME_WIDTH_TABLET_PX} /{' '}
-            {PREVIEW_FRAME_WIDTH_DESKTOP_PX} px). Post Limit {LINKEDIN_POST_CHAR_MAX.toLocaleString()} Characters; See More Cutoffs ~
-            {getSeeMoreCharCutoff('mobile')} / {getSeeMoreCharCutoff('tablet')} / {getSeeMoreCharCutoff('desktop')} (Approximate).
-          </Typography>
-        </Box>
-      </Box>
-    </Box>
+            </div>
+            <Separator />
+            <div className="flex gap-4 items-center px-4 py-2 text-muted-foreground">
+              <div className="flex gap-1.5 items-center">
+                <img className="h-4.5 w-auto block" src="/post-reactions.svg" alt="Reactions" />
+                <span className="text-xs">88</span>
+              </div>
+              <span className="text-xs">4 Comments</span>
+              <span className="text-xs">1 Repost</span>
+            </div>
+            <Separator />
+            <div className="flex justify-around py-2 text-muted-foreground">
+              <div className="flex flex-col gap-0.5 items-center flex-1">
+                <ThumbsUpIcon className="size-5" />
+                <span className="text-xs">Like</span>
+              </div>
+              <div className="flex flex-col gap-0.5 items-center flex-1">
+                <MessageSquareIcon className="size-5" />
+                <span className="text-xs">Comment</span>
+              </div>
+              <div className="flex flex-col gap-0.5 items-center flex-1">
+                <Repeat2Icon className="size-5" />
+                <span className="text-xs">Repost</span>
+              </div>
+              <div className="flex flex-col gap-0.5 items-center flex-1">
+                <SendIcon className="size-5" />
+                <span className="text-xs">Send</span>
+              </div>
+            </div>
+          </div>
+          <span className="text-xs text-muted-foreground block mt-2.5 text-center">
+            Preview Widths Match Typical Feed Columns ({PREVIEW_FRAME_WIDTH_MOBILE_PX} /{' '}
+            {PREVIEW_FRAME_WIDTH_TABLET_PX} / {PREVIEW_FRAME_WIDTH_DESKTOP_PX} px). Post Limit{' '}
+            {LINKEDIN_POST_CHAR_MAX.toLocaleString()} Characters; See More Cutoffs ~
+            {getSeeMoreCharCutoff('mobile')} / {getSeeMoreCharCutoff('tablet')} /{' '}
+            {getSeeMoreCharCutoff('desktop')} (Approximate).
+          </span>
+        </div>
+      </div>
+    </div>
   );
 
   return (
     <>
       {addImageDialog}
-      <Box
-        sx={{
-          flex: 1,
-          minHeight: 0,
-          minWidth: 0,
-          height: '100%',
-          width: '100%',
-          maxWidth: 'none',
-          alignSelf: 'stretch',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          bgcolor: 'background.paper',
-          // border:"2px solid blue",
-        }}
-      >
-        <Stack
-          direction="row"
-          alignItems="center"
-          sx={{
-            flexShrink: 0,
-            width: '100%',
-            borderBottom: 1,
-            borderColor: 'divider',
-            bgcolor: 'background.paper',
-            // minHeight: 48,
-          }}
-        >
-          <IconButton onClick={onBackToInputs}
-          sx={{ml: 1}}
-          aria-label="Back" edge="start" size="small">
-            <ArrowBackIcon fontSize="small" />
-          </IconButton>
-        </Stack>
+      <div className="flex-1 min-h-0 min-w-0 h-full w-full max-w-none self-stretch flex flex-col overflow-hidden bg-card">
+        <div className="flex items-center shrink-0 w-full border-b bg-card">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="ml-2"
+            onClick={onBackToInputs}
+            aria-label="Back"
+          >
+            <ArrowLeftIcon />
+          </Button>
+        </div>
 
         {layoutSplit ? (
-          <Stack
-            direction={{ xs: 'column', md: 'row' }}
-            sx={{
-              flex: 1,
-              minHeight: 0,
-              width: '100%',
-              overflow: 'hidden',
-              alignItems: 'stretch',
-            }}
-          >
+          <div className="flex flex-col md:flex-row flex-1 min-h-0 w-full overflow-hidden items-stretch">
             {editorPane}
-            <Divider orientation="vertical" flexItem sx={{ display: { xs: 'none', md: 'block' }, borderColor: 'divider' }} />
-            <Divider sx={{ display: { xs: 'block', md: 'none' }, borderColor: 'divider' }} />
+            <Separator className="hidden md:block" orientation="vertical" />
+            <Separator className="block md:hidden" />
             {previewPane}
-          </Stack>
+          </div>
         ) : (
-          <Box sx={{ flex: 1, minHeight: 0, width: '100%', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-            {editorPane}
-          </Box>
+          <div className="flex-1 min-h-0 w-full overflow-hidden flex flex-col">{editorPane}</div>
         )}
-      </Box>
+      </div>
     </>
   );
 }

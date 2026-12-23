@@ -1,25 +1,14 @@
 'use client';
 
 import * as React from 'react';
-import {
-  Box,
-  List,
-  ListItemButton,
-  ListItemText,
-  Paper,
-  Skeleton,
-  Typography,
-  alpha,
-  useTheme,
-} from '@mui/material';
-import type { Theme } from '@mui/material/styles';
-import HistoryRoundedIcon from '@mui/icons-material/HistoryRounded';
-import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
 import type { PostGenerationRunListItemDTO } from '@/services/postGenerationTypes';
 import { postGenerationService } from '@/services/postGenerationService';
 import { emitToast } from '@/utils/toastEvents';
 import { APIService } from '@/services/api';
 import { formatGenerationHistoryStamp } from './postGenerationHistoryUtils';
+import { ChevronRightIcon, HistoryIcon } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
 export type PostGenerationHistoryPanelProps = {
   workspaceId: string;
@@ -33,7 +22,6 @@ export function PostGenerationHistoryPanel({
   refreshToken,
   onReadyOpenPreview,
 }: PostGenerationHistoryPanelProps) {
-  const theme = useTheme();
   const [loading, setLoading] = React.useState(true);
   const [runs, setRuns] = React.useState<PostGenerationRunListItemDTO[]>([]);
 
@@ -59,65 +47,32 @@ export function PostGenerationHistoryPanel({
   }, [workspaceId, refreshToken]);
 
   return (
-    <Paper
-      elevation={0}
-      variant="outlined"
-      sx={{
-        borderRadius: 2,
-        borderColor: alpha(theme.palette.divider, theme.palette.mode === 'dark' ? 0.5 : 0.85),
-        overflow: 'hidden',
-        display: 'flex',
-        flexDirection: 'column',
-        bgcolor: alpha(theme.palette.action.hover, 0.02),
-      }}
-    >
-      <Box
-        sx={{
-          px: 2,
-          py: 1.5,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'flex-start',
-          gap: 1,
-          borderBottom: `1px solid ${alpha(theme.palette.divider, 0.08)}`,
-        }}
-      >
-        <HistoryRoundedIcon sx={{ fontSize: 18, opacity: 0.55 }} />
-        <Typography variant="subtitle2" sx={{ fontWeight: 600, letterSpacing: '0.04em', fontSize: '0.72rem', textAlign: 'left' }}>
-          Generation history
-        </Typography>
-        {/* <Typography
-          variant="caption"
-          sx={{
-            ml: 'auto',
-            color: 'text.secondary',
-            fontSize: '0.68rem',
-            letterSpacing: 0.02,
-          }}
-        >
-          Opens editor + preview
-        </Typography> */}
-      </Box>
+    <div className="border text-card-foreground flex flex-col overflow-hidden rounded-xl bg-card">
+      <div className="px-4 py-3 flex items-center justify-start gap-2 border-b">
+        <HistoryIcon className="size-4.5 opacity-55" />
+        <h6 className="font-medium text-xs text-left">Generation history</h6>
+      </div>
 
-      <Box sx={{ flex: 1, minHeight: 0, overflow: 'auto' }}>
+      <div className="flex-1 min-h-0 overflow-auto">
         {loading ? (
-          <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1.75 }}>
-            <Skeleton variant="rounded" height={58} sx={{ borderRadius: 1 }} />
-            <Skeleton variant="rounded" height={58} sx={{ borderRadius: 1 }} />
-            <Skeleton variant="rounded" height={58} sx={{ borderRadius: 1 }} />
-          </Box>
+          <div className="p-4 flex flex-col gap-3.5">
+            <Skeleton className="h-14.5 rounded-lg" />
+            <Skeleton className="h-14.5 rounded-lg" />
+            <Skeleton className="h-14.5 rounded-lg" />
+          </div>
         ) : runs.length === 0 ? (
-          <Typography variant="body2" sx={{ px: 2.5, py: 4, color: 'text.secondary', textAlign: 'left', lineHeight: 1.7 }}>
+          <p className="text-sm px-5 py-8 text-muted-foreground text-left leading-relaxed">
             No saved generations yet. Each time you generate a finished post it appears here.
-          </Typography>
+          </p>
         ) : (
-          <List disablePadding dense sx={{ py: 1 }}>
-            {runs.map((item, index) => {
+          <ul className="divide-y">
+            {runs.map((item) => {
               const subtitle =
                 item.status === 'FAILED' && item.errorPreview
                   ? item.errorPreview
                   : item.headline || item.snippet;
-              const disabled = item.status === 'RUNNING' || item.status === 'PENDING' || !item.canOpenPreview;
+              const disabled =
+                item.status === 'RUNNING' || item.status === 'PENDING' || !item.canOpenPreview;
               const statusLabel =
                 item.status === 'FAILED'
                   ? 'Failed'
@@ -126,53 +81,29 @@ export function PostGenerationHistoryPanel({
                     : null;
 
               return (
-                <React.Fragment key={item.id}>
-                  {index > 0 ? (
-                    <Box sx={{ px: 2 }}>
-                      <Box sx={(t) => ({ height: '1px', bgcolor: alpha(t.palette.divider, 0.12) })} />
-                    </Box>
-                  ) : null}
-                  <ListItemButton
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    className="flex w-full items-start gap-2 px-4 py-2.5 text-left outline-none hover:bg-muted focus-visible:bg-muted disabled:pointer-events-none disabled:opacity-70"
                     disabled={disabled}
                     onClick={() => {
                       if (item.canOpenPreview && onReadyOpenPreview) onReadyOpenPreview(item.id);
-                      else if (!item.canOpenPreview && item.status === 'FAILED') {
-                        emitToast('This generation did not finish, so there is nothing to preview.', 'info');
-                      }
-                    }}
-                    sx={{
-                      px: 2,
-                      py: 1.35,
-                      alignItems: 'flex-start',
-                      borderRadius: 0,
-                      transition: 'background-color 120ms ease',
-                      '&:hover': {
-                        bgcolor: alpha(theme.palette.primary.main, 0.045),
-                      },
-                      '&.Mui-disabled': { opacity: 0.72 },
                     }}
                   >
-                    <ListItemText
-                      primary={
-                        <StackedHistoryTitle
-                          title={subtitle}
-                          when={formatGenerationHistoryStamp(item.updatedAt)}
-                          statusLabel={statusLabel}
-                          theme={theme}
-                        />
-                      }
-                      sx={{ my: 0, textAlign: 'left' }}
-                      primaryTypographyProps={{ style: { textAlign: 'left' } }}
+                    <StackedHistoryTitle
+                      title={subtitle}
+                      when={formatGenerationHistoryStamp(item.updatedAt)}
+                      statusLabel={statusLabel}
                     />
-                    <ChevronRightRoundedIcon sx={{ mt: 0.25, fontSize: 20, opacity: item.canOpenPreview ? 0.35 : 0.15 }} />
-                  </ListItemButton>
-                </React.Fragment>
+                    <ChevronRightIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                  </button>
+                </li>
               );
             })}
-          </List>
+          </ul>
         )}
-      </Box>
-    </Paper>
+      </div>
+    </div>
   );
 }
 
@@ -180,61 +111,34 @@ function StackedHistoryTitle({
   title,
   when,
   statusLabel,
-  theme,
 }: {
   title: string;
   when: string;
   statusLabel: string | null;
-  theme: Theme;
 }) {
   return (
-    <Box sx={{ overflow: 'hidden', pr: 0.25, textAlign: 'left' }}>
-      <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, flexWrap: 'wrap', mb: 0.35, justifyContent: 'flex-start' }}>
-        <Typography
-          variant="caption"
-          component="span"
-          sx={{
-            color: 'text.secondary',
-            fontSize: '0.68rem',
-            fontVariantNumeric: 'tabular-nums',
-            letterSpacing: 0.02,
-            textAlign: 'left',
-          }}
-        >
-          {when}
-        </Typography>
+    <div className="min-w-0 flex-1 text-left">
+      <div className="flex items-baseline gap-2 flex-wrap mb-0.5 justify-start">
+        <span className="text-muted-foreground text-xs tabular-nums text-left">{when}</span>
         {statusLabel ? (
-          <Typography
-            variant="caption"
-            component="span"
-            sx={{
-              fontSize: '0.65rem',
-              textTransform: 'uppercase',
-              letterSpacing: 0.06,
-              color: statusLabel === 'Failed' ? 'error.main' : 'warning.main',
-              fontWeight: 600,
-              textAlign: 'left',
-            }}
+          <span
+            className={cn(
+              'text-xs uppercase font-medium text-left',
+              statusLabel === 'Failed' ? 'text-destructive' : 'text-warning',
+            )}
           >
             {statusLabel}
-          </Typography>
+          </span>
         ) : null}
-      </Box>
-      <Typography
-        variant="body2"
-        sx={{
-          fontWeight: statusLabel === 'Failed' ? 500 : 600,
-          lineHeight: 1.42,
-          color: statusLabel === 'Failed' ? alpha(theme.palette.text.secondary, 0.95) : 'text.primary',
-          display: '-webkit-box',
-          WebkitLineClamp: 3,
-          WebkitBoxOrient: 'vertical',
-          overflow: 'hidden',
-          textAlign: 'left',
-        }}
+      </div>
+      <p
+        className={cn(
+          'text-sm font-medium line-clamp-3 overflow-hidden text-left',
+          statusLabel === 'Failed' ? 'text-muted-foreground/95' : 'text-foreground',
+        )}
       >
         {title}
-      </Typography>
-    </Box>
+      </p>
+    </div>
   );
 }

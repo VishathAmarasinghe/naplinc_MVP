@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { Box } from '@mui/material';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useAppSelector } from '@/store/hooks';
 import { selectAuth } from '@/store/slices/auth/authSelectors';
@@ -97,7 +96,7 @@ export function TipsTopicGenerationView() {
 
   if (phase === 'agents' && agentPayload && workspaceId) {
     return (
-      <Box sx={{ flex: 1, minHeight: 0, height: '100%', width: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div className="flex-1 min-h-0 h-full w-full flex flex-col">
         <TextPostAgentPipelineView
           key={streamKey}
           workspaceId={workspaceId}
@@ -105,7 +104,7 @@ export function TipsTopicGenerationView() {
           onBack={handleBackFromAgents}
           fullscreen
         />
-      </Box>
+      </div>
     );
   }
 

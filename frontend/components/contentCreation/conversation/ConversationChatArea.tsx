@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { Box, Typography, alpha, useTheme } from '@mui/material';
 import {
   Conversation,
   ConversationContent,
@@ -13,8 +12,8 @@ import { Loader } from '@/components/ai/loader';
 import { Shimmer } from '@/components/ai/shimmer';
 import { Suggestion, Suggestions } from '@/components/ai/suggestion';
 import { CONVERSATION_STARTER_PROMPTS, IDEATION_CHAT_PRODUCT } from './conversationConstants';
-import { useNaplincAiTokenScope } from './useNaplincAiTokenScope';
 import type { ConversationMessage } from './types';
+import { cn } from '@/lib/utils';
 
 export type ConversationChatAreaProps = {
   messages: ConversationMessage[];
@@ -29,41 +28,29 @@ export function ConversationChatArea({
   isSessionLoading = false,
   onSendSuggestion,
 }: ConversationChatAreaProps) {
-  const theme = useTheme();
-  const tokenScope = useNaplincAiTokenScope('flex min-h-0 flex-1 flex-col');
   const hasStreamingMessage = messages.some((m) => m.isStreaming);
   const showThinkingLoader = isAssistantTyping && !hasStreamingMessage && !isSessionLoading;
   const isEmpty = messages.length === 0 && !showThinkingLoader && !isSessionLoading;
 
   return (
-    <Box
-      className={tokenScope}
-      sx={{
-        position: 'relative',
-        bgcolor: alpha(theme.palette.background.default, 0.4),
-      }}
-    >
+    <div className={cn('relative bg-background/40', 'flex min-h-0 flex-1 flex-col')}>
       <Conversation className="min-h-0 flex-1">
         <ConversationContent className="mx-auto w-full max-w-3xl gap-6 px-3 py-4 sm:px-4">
           {isSessionLoading && messages.length === 0 ? (
-            <Box className="flex min-h-[280px] flex-1 items-center justify-center">
+            <div className="flex min-h-[280px] flex-1 items-center justify-center">
               <Loader size={24} />
-            </Box>
+            </div>
           ) : isEmpty ? (
             <ConversationEmptyState
               className="min-h-[280px]"
               title="Start thinking out loud"
               description={IDEATION_CHAT_PRODUCT.description}
             >
-              <Box sx={{ mt: 2, width: '100%', maxWidth: 560 }}>
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  sx={{ display: 'block', mb: 1.5, textAlign: 'center' }}
-                >
+              <div className="mt-4 w-full max-w-140">
+                <span className="text-xs text-muted-foreground block mb-3 text-center">
                   Try one of these
-                </Typography>
-                <Box className="flex flex-wrap justify-center gap-2">
+                </span>
+                <div className="flex flex-wrap justify-center gap-2">
                   {CONVERSATION_STARTER_PROMPTS.map((prompt) => (
                     <Suggestion
                       key={prompt}
@@ -72,13 +59,13 @@ export function ConversationChatArea({
                       className="max-w-full whitespace-normal text-left"
                     />
                   ))}
-                </Box>
-              </Box>
+                </div>
+              </div>
             </ConversationEmptyState>
           ) : (
             <>
               {messages.map((msg) => (
-                <Box key={msg.id} className="w-full">
+                <div className="w-full" key={msg.id}>
                   <Message from={msg.role === 'user' ? 'user' : 'assistant'}>
                     <MessageContent
                       className={
@@ -112,20 +99,15 @@ export function ConversationChatArea({
                   {msg.role === 'assistant' &&
                   !msg.isStreaming &&
                   msg.followUpSuggestions?.length ? (
-                    <Box className="mt-2 pl-0 sm:pl-2">
+                    <div className="mt-2 pl-0 sm:pl-2">
                       <Suggestions className="pb-1">
                         {msg.followUpSuggestions.map((s) => (
-                          <Suggestion
-                            key={s}
-                            suggestion={s}
-                            onClick={onSendSuggestion}
-                            size="sm"
-                          />
+                          <Suggestion key={s} suggestion={s} onClick={onSendSuggestion} size="sm" />
                         ))}
                       </Suggestions>
-                    </Box>
+                    </div>
                   ) : null}
-                </Box>
+                </div>
               ))}
               {showThinkingLoader ? (
                 <Message from="assistant">
@@ -142,6 +124,6 @@ export function ConversationChatArea({
         </ConversationContent>
         <ConversationScrollButton />
       </Conversation>
-    </Box>
+    </div>
   );
 }

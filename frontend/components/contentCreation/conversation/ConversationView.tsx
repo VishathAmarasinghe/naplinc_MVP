@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { Box, useMediaQuery, useTheme } from '@mui/material';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useAppSelector } from '@/store/hooks';
 import { selectAuth } from '@/store/slices/auth/authSelectors';
@@ -21,17 +20,20 @@ import { ConversationReadyBar } from './ConversationReadyBar';
 import { ConversationSummaryLoadingView } from './ConversationSummaryLoadingView';
 import { ConversationUnderstandingPanel } from './ConversationUnderstandingPanel';
 import { useConversationSession } from './useConversationSession';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { cn } from '@/lib/utils';
 
 export function ConversationView() {
-  const theme = useTheme();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { setHideChrome } = useLayoutChrome();
   const { user } = useAppSelector(selectAuth);
   const workspaceId = user?.activeWorkspaceId as string | undefined;
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
-  const [contextCollapsed, setContextCollapsed] = React.useState(false);
+  const isMobile = useIsMobile();
+  const [contextCollapsedChoice, setContextCollapsed] = React.useState<boolean | null>(null);
+  // On phones the panel would squeeze out the chat, so it starts closed there.
+  const contextCollapsed = contextCollapsedChoice ?? isMobile;
   const [inputKey, setInputKey] = React.useState(0);
 
   const {
@@ -78,23 +80,12 @@ export function ConversationView() {
       void sendMessage(text);
       setInputKey((k) => k + 1);
     },
-    [sendMessage]
+    [sendMessage],
   );
 
   if (isEditorOpen && previewState && workspaceId) {
     return (
-      <Box
-        sx={{
-          flex: 1,
-          minHeight: 0,
-          minWidth: 0,
-          height: '100%',
-          width: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-        }}
-      >
+      <div className="flex-1 min-h-0 min-w-0 h-full w-full flex flex-col overflow-hidden">
         <TextPostEditorPreviewView
           key={previewState.runId}
           workspaceId={workspaceId}
@@ -107,25 +98,25 @@ export function ConversationView() {
             resetSession();
           }}
         />
-      </Box>
+      </div>
     );
   }
 
   if (state.phase === 'generating') {
     return (
-      <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
+      <div className="flex flex-col h-full min-h-0">
         <ConversationHeader
           readinessScore={state.readinessScore}
           generationReady={state.generationReady}
         />
         <ConversationGeneratingView />
-      </Box>
+      </div>
     );
   }
 
   if (state.phase === 'understanding') {
     return (
-      <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
+      <div className="flex flex-col h-full min-h-0">
         <ConversationHeader
           readinessScore={state.readinessScore}
           generationReady={state.generationReady}
@@ -139,44 +130,21 @@ export function ConversationView() {
             onGeneratePost={() => void confirmAndGenerate()}
           />
         )}
-      </Box>
+      </div>
     );
   }
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        height: '100%',
-        minHeight: 0,
-        overflow: 'hidden',
-      }}
-    >
+    <div className="flex flex-col h-full min-h-0 overflow-hidden">
       <ConversationHeader
         readinessScore={state.readinessScore}
         generationReady={state.generationReady}
       />
 
-      <Box
-        sx={{
-          flex: 1,
-          minHeight: 0,
-          display: 'flex',
-          flexDirection: isMobile ? 'column' : 'row',
-          overflow: 'hidden',
-        }}
+      <div
+        className={cn('flex-1 min-h-0 flex overflow-hidden', isMobile ? 'flex-col' : 'flex-row')}
       >
-        <Box
-          sx={{
-            flex: 1,
-            minWidth: 0,
-            minHeight: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-          }}
-        >
+        <div className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">
           <ConversationChatArea
             messages={state.messages}
             isAssistantTyping={state.isAssistantTyping}
@@ -194,15 +162,15 @@ export function ConversationView() {
             disabled={state.isAssistantTyping || isBootstrapping || !state.sessionId}
             onSend={handleSend}
           />
-        </Box>
+        </div>
 
         <ConversationContextPanel
           context={state.extractedContext}
           readinessScore={state.readinessScore}
           collapsed={contextCollapsed}
-          onToggleCollapsed={() => setContextCollapsed((c) => !c)}
+          onToggleCollapsed={() => setContextCollapsed(!contextCollapsed)}
         />
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { Box } from '@mui/material';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useAppSelector } from '@/store/hooks';
 import { selectAuth } from '@/store/slices/auth/authSelectors';
@@ -100,7 +99,7 @@ export function WebContentRepurposeView() {
     setSessionId(dto.id);
     if (dto.understanding) {
       setUnderstanding(
-        normalizeDocumentUnderstanding(dto.understanding as unknown as Record<string, unknown>)
+        normalizeDocumentUnderstanding(dto.understanding as unknown as Record<string, unknown>),
       );
     }
     setPostBrief(dto.brief ?? EMPTY_POST_BRIEF);
@@ -110,7 +109,7 @@ export function WebContentRepurposeView() {
         role: m.role,
         content: m.content,
         sources: m.sources,
-      }))
+      })),
     );
   }, []);
 
@@ -128,9 +127,7 @@ export function WebContentRepurposeView() {
         applySessionDto,
         onReady: (dto) => {
           setUnderstanding(
-            normalizeDocumentUnderstanding(
-              dto.understanding as unknown as Record<string, unknown>
-            )
+            normalizeDocumentUnderstanding(dto.understanding as unknown as Record<string, unknown>),
           );
           setPhase('intelligence');
         },
@@ -148,7 +145,7 @@ export function WebContentRepurposeView() {
         },
       });
     },
-    [applySessionDto, pathname, router, searchParams, workspaceId]
+    [applySessionDto, pathname, router, searchParams, workspaceId],
   );
 
   React.useLayoutEffect(() => {
@@ -176,25 +173,28 @@ export function WebContentRepurposeView() {
     return () => setHideChrome(false);
   }, [setHideChrome]);
 
-  const handleAnalyzeStreamEvent = React.useCallback((evt: import('@/services/contentRepurposeTypes').ContentRepurposeAnalyzeEvent) => {
-    if (evt.type === 'heartbeat' && evt.step === 'processing') {
-      setAnalysisLabel('Fetching and extracting page content…');
-      return;
-    }
-    if (evt.type === 'step') {
-      if (evt.step === 'themes' && evt.status === 'started' && evt.detail?.filename) {
-        setAnalysisLabel(
-          `Analyzing page ${evt.detail.fileIndex} of ${evt.detail.fileCount}: ${evt.detail.filename}`
+  const handleAnalyzeStreamEvent = React.useCallback(
+    (evt: import('@/services/contentRepurposeTypes').ContentRepurposeAnalyzeEvent) => {
+      if (evt.type === 'heartbeat' && evt.step === 'processing') {
+        setAnalysisLabel('Fetching and extracting page content…');
+        return;
+      }
+      if (evt.type === 'step') {
+        if (evt.step === 'themes' && evt.status === 'started' && evt.detail?.filename) {
+          setAnalysisLabel(
+            `Analyzing page ${evt.detail.fileIndex} of ${evt.detail.fileCount}: ${evt.detail.filename}`,
+          );
+        }
+        if (evt.step === 'processing' && evt.status === 'started') {
+          setAnalysisLabel('Fetching public pages…');
+        }
+        setAnalysisSteps((prev) =>
+          applyBackendStepToWebSteps(prev, evt.step as AnalysisStepId, evt.status),
         );
       }
-      if (evt.step === 'processing' && evt.status === 'started') {
-        setAnalysisLabel('Fetching public pages…');
-      }
-      setAnalysisSteps((prev) =>
-        applyBackendStepToWebSteps(prev, evt.step as AnalysisStepId, evt.status)
-      );
-    }
-  }, []);
+    },
+    [],
+  );
 
   const runAnalyzeStream = React.useCallback(
     async (sid: string): Promise<DocumentUnderstanding | null> => {
@@ -202,21 +202,17 @@ export function WebContentRepurposeView() {
       let resolvedUnderstanding: DocumentUnderstanding | null = null;
       let streamError: Error | null = null;
 
-      const streamDone = consumeContentRepurposeAnalyzeStream(
-        workspaceId,
-        sid,
-        (evt) => {
-          handleAnalyzeStreamEvent(evt);
-          if (evt.type === 'done') resolvedUnderstanding = evt.understanding;
-          if (evt.type === 'error') streamError = new Error(evt.message);
-        }
-      );
+      const streamDone = consumeContentRepurposeAnalyzeStream(workspaceId, sid, (evt) => {
+        handleAnalyzeStreamEvent(evt);
+        if (evt.type === 'done') resolvedUnderstanding = evt.understanding;
+        if (evt.type === 'error') streamError = new Error(evt.message);
+      });
 
       await streamDone;
       if (streamError) throw streamError;
       return resolvedUnderstanding;
     },
-    [handleAnalyzeStreamEvent, workspaceId]
+    [handleAnalyzeStreamEvent, workspaceId],
   );
 
   const attachAnalyzeStream = React.useCallback(
@@ -227,7 +223,7 @@ export function WebContentRepurposeView() {
           if (phaseRef.current !== 'analyzing') return;
           if (!resolved) return;
           setUnderstanding(
-            normalizeDocumentUnderstanding(resolved as unknown as Record<string, unknown>)
+            normalizeDocumentUnderstanding(resolved as unknown as Record<string, unknown>),
           );
           if (!workspaceId) return;
           const refreshed = await getContentRepurposeSession(workspaceId, sid);
@@ -243,7 +239,7 @@ export function WebContentRepurposeView() {
         }
       })();
     },
-    [applySessionDto, runAnalyzeStream, workspaceId]
+    [applySessionDto, runAnalyzeStream, workspaceId],
   );
 
   attachAnalyzeStreamRef.current = attachAnalyzeStream;
@@ -262,7 +258,7 @@ export function WebContentRepurposeView() {
 
         if (dto.status === 'READY' && dto.understanding) {
           setUnderstanding(
-            normalizeDocumentUnderstanding(dto.understanding as unknown as Record<string, unknown>)
+            normalizeDocumentUnderstanding(dto.understanding as unknown as Record<string, unknown>),
           );
           setPhase('intelligence');
           return;
@@ -311,7 +307,7 @@ export function WebContentRepurposeView() {
         return brief;
       });
     },
-    []
+    [],
   );
 
   const handleAddNoteToBrief = () => {
@@ -350,7 +346,7 @@ export function WebContentRepurposeView() {
       await addContentRepurposeUrls(
         workspaceId,
         session.id,
-        urls.map((u) => u.url)
+        urls.map((u) => u.url),
       );
 
       await startContentRepurposeAnalysis(workspaceId, session.id);
@@ -398,8 +394,8 @@ export function WebContentRepurposeView() {
               prev.map((m) =>
                 m.id === assistantPlaceholder.id
                   ? { ...m, content: m.content + evt.text, isStreaming: true }
-                  : m
-              )
+                  : m,
+              ),
             );
           }
           if (evt.type === 'done') {
@@ -414,12 +410,12 @@ export function WebContentRepurposeView() {
                       isStreaming: false,
                       sources,
                     }
-                  : m
-              )
+                  : m,
+              ),
             );
           }
         },
-        { signal: abort.signal }
+        { signal: abort.signal },
       );
     } catch (e: unknown) {
       if (abort.signal.aborted) return;
@@ -431,8 +427,8 @@ export function WebContentRepurposeView() {
                 content: APIService.getErrorMessage(e),
                 isStreaming: false,
               }
-            : m
-        )
+            : m,
+        ),
       );
     } finally {
       setChatLoading(false);
@@ -465,7 +461,7 @@ export function WebContentRepurposeView() {
         router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
       }
     },
-    [pathname, router, searchParams, sessionId]
+    [pathname, router, searchParams, sessionId],
   );
 
   const handleStartOver = () => {
@@ -527,17 +523,7 @@ export function WebContentRepurposeView() {
 
   if (phase === 'intelligence' && understanding) {
     return (
-      <Box
-        sx={{
-          flex: 1,
-          minHeight: 0,
-          width: '100%',
-          maxWidth: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'visible',
-        }}
-      >
+      <div className="flex-1 min-h-0 w-full max-w-full flex flex-col overflow-visible">
         <WebContentIntelligencePhase
           understanding={understanding}
           urlCount={urls.length}
@@ -556,25 +542,14 @@ export function WebContentRepurposeView() {
           onAddChatToBrief={(text, label) => handleAddToBrief('chat', text, label)}
           fullscreen
         />
-      </Box>
+      </div>
     );
   }
 
   if (phase === 'generate' && understanding && sessionId && workspaceId) {
     if (generateUiPhase === 'pipeline') {
       return (
-        <Box
-          sx={{
-            flex: 1,
-            minHeight: 0,
-            height: '100%',
-            width: '100%',
-            maxWidth: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-          }}
-        >
+        <div className="flex-1 min-h-0 h-full w-full max-w-full flex flex-col overflow-hidden">
           <DocumentsAgentPipelineView
             key={pipelineKey}
             workspaceId={workspaceId}
@@ -586,22 +561,12 @@ export function WebContentRepurposeView() {
             onBack={() => setGenerateUiPhase('form')}
             fullscreen
           />
-        </Box>
+        </div>
       );
     }
 
     return (
-      <Box
-        sx={{
-          flex: 1,
-          minHeight: 0,
-          width: '100%',
-          maxWidth: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'visible',
-        }}
-      >
+      <div className="flex-1 min-h-0 w-full max-w-full flex flex-col overflow-visible">
         <WebContentGenerateStep
           brief={postBrief}
           instruction={instruction}
@@ -614,7 +579,7 @@ export function WebContentRepurposeView() {
           onGenerate={handleGenerate}
           fullscreen
         />
-      </Box>
+      </div>
     );
   }
 

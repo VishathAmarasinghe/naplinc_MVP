@@ -1,7 +1,6 @@
 'use client';
 
 import { Suspense } from 'react';
-import { Box } from '@mui/material';
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 import LayoutWrapper from '../../../../layout-wrapper';
@@ -18,7 +17,7 @@ import {
 } from '@/components/contentCreation/contentRepurposeRoutes';
 import { useLayoutChrome } from '@/contexts/LayoutChromeContext';
 import { isFromScratchImmersiveSearchParams } from '@/components/contentCreation/postGenerationRoutes';
-import { dashboardContentBelowHeaderSx, dashboardPagePaddingSx } from '@/constants/layout';
+import { cn } from '@/lib/utils';
 
 function ContentRepurposeSourcePageBody() {
   const pathname = usePathname();
@@ -48,19 +47,12 @@ function ContentRepurposeSourcePageBody() {
   }
 
   return (
-    <Box
-      sx={{
-        flex: 1,
-        minHeight: 0,
-        width: '100%',
-        maxWidth: immersiveLayout && immersiveFullBleed ? '100%' : undefined,
-        alignSelf: 'stretch',
-        display: 'flex',
-        flexDirection: 'column',
-        ...(immersiveLayout && immersiveFullBleed ? { p: 0 } : dashboardPagePaddingSx),
-        overflow: 'auto',
-        boxSizing: 'border-box',
-      }}
+    <div
+      className={cn(
+        'flex-1 min-h-0 w-full self-stretch flex flex-col overflow-auto',
+        immersiveLayout && immersiveFullBleed && 'max-w-full',
+        immersiveLayout && immersiveFullBleed ? 'p-0' : 'px-4 pt-3 pb-4 lg:px-6 lg:pb-6',
+      )}
     >
       {!immersiveLayout || !immersiveFullBleed ? (
         <ContentHeader
@@ -84,12 +76,12 @@ function ContentRepurposeSourcePageBody() {
           ]}
         />
       ) : null}
-      <Box
-        sx={{
-          flex: immersiveLayout && immersiveFullBleed ? 'none' : 1,
-          minHeight: immersiveLayout && immersiveFullBleed ? 'min-content' : 0,
-          ...(immersiveLayout && immersiveFullBleed ? {} : dashboardContentBelowHeaderSx),
-        }}
+      <div
+        className={cn(
+          immersiveLayout && immersiveFullBleed ? 'flex-none' : 'flex-1',
+          immersiveLayout && immersiveFullBleed ? 'min-h-min' : 'min-h-0',
+          immersiveLayout && immersiveFullBleed ? '' : 'mt-3',
+        )}
       >
         {isDocuments ? (
           <DocumentsRepurposeView />
@@ -100,26 +92,15 @@ function ContentRepurposeSourcePageBody() {
         ) : (
           <ContentRepurposeWorkflowPlaceholder source={source} />
         )}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 }
 
 export default function ContentRepurposeSourcePage() {
   return (
     <LayoutWrapper>
-      <Suspense
-        fallback={
-          <Box
-            sx={{
-              flex: 1,
-              minHeight: { xs: 320, md: 480 },
-              width: '100%',
-              bgcolor: 'background.default',
-            }}
-          />
-        }
-      >
+      <Suspense fallback={<div className="flex-1 min-h-80 md:min-h-120 w-full bg-background" />}>
         <ContentRepurposeSourcePageBody />
       </Suspense>
     </LayoutWrapper>

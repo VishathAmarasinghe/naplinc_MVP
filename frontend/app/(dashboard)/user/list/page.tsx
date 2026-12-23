@@ -6,7 +6,6 @@
  */
 
 import { useEffect } from 'react';
-import { Box, Typography, CircularProgress, Alert, Button } from '@mui/material';
 import { useRouter } from 'next/navigation';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
@@ -22,21 +21,21 @@ import { sampleMenuData } from '@/components/Sidebar/sampleData';
 import { usePathname } from 'next/navigation';
 import { getActiveIdsFromPath } from '@/utils/routing';
 import { DashboardPageBox } from '@/components/layout/DashboardPageBox';
-import { dashboardContentBelowHeaderSx } from '@/constants/layout';
+import { CircleAlertIcon } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 
 export default function UserListPage() {
   const router = useRouter();
   const pathname = usePathname();
   const dispatch = useAppDispatch();
-  
+
   const users = useAppSelector(selectUsers);
   const loading = useAppSelector(selectUserLoading);
   const error = useAppSelector(selectUserError);
 
-  const { activeItemId, activeSubItemId } = getActiveIdsFromPath(
-    sampleMenuData,
-    pathname
-  );
+  const { activeItemId, activeSubItemId } = getActiveIdsFromPath(sampleMenuData, pathname);
 
   useEffect(() => {
     // Fetch users when component mounts
@@ -70,89 +69,57 @@ export default function UserListPage() {
           homePath="/"
         />
 
-        <Box
-          sx={{
-            ...dashboardContentBelowHeaderSx,
-            backgroundColor: 'background.paper',
-            borderRadius: 2,
-            p: 3,
-            boxShadow: 1,
-          }}
-        >
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3 }}>
-            <Typography variant="h5" component="h2">
-              Users List
-            </Typography>
-            <Button variant="contained" onClick={handleCreateUser}>
-              Create User
-            </Button>
-          </Box>
+        <div className="mt-3 bg-card rounded-xl p-6 shadow-sm">
+          <div className="flex justify-between mb-6">
+            <h2 className="text-xl font-semibold tracking-tight">Users List</h2>
+            <Button onClick={handleCreateUser}>Create User</Button>
+          </div>
 
           {error && (
-            <Alert severity="error" sx={{ mb: 2 }}>
-              {error}
+            <Alert variant="destructive" className="mb-4">
+              <CircleAlertIcon />
+              <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
 
           {loading ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
-              <CircularProgress />
-            </Box>
+            <div className="flex justify-center p-8">
+              <Spinner className="size-8" />
+            </div>
           ) : users.length === 0 ? (
-            <Typography variant="body1" color="text.secondary">
-              No users found. Create your first user!
-            </Typography>
+            <p className="text-sm text-muted-foreground">No users found. Create your first user!</p>
           ) : (
-            <Box>
+            <div>
               {users.map((user) => (
-                <Box
+                <div
+                  className="p-4 mb-4 border rounded-lg flex justify-between items-center"
                   key={user.id}
-                  sx={{
-                    p: 2,
-                    mb: 2,
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    borderRadius: 1,
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                  }}
                 >
-                  <Box>
-                    <Typography variant="h6">{user.name}</Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {user.email}
-                    </Typography>
+                  <div>
+                    <h6 className="text-lg font-semibold tracking-tight">{user.name}</h6>
+                    <p className="text-sm text-muted-foreground">{user.email}</p>
                     {user.role && (
-                      <Typography variant="caption" color="text.secondary">
-                        Role: {user.role}
-                      </Typography>
+                      <span className="text-xs text-muted-foreground">Role: {user.role}</span>
                     )}
-                  </Box>
-                  <Box sx={{ display: 'flex', gap: 1 }}>
-                    <Button
-                      variant="outlined"
-                      size="small"
-                      onClick={() => handleViewUser(user.id)}
-                    >
+                  </div>
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" onClick={() => handleViewUser(user.id)}>
                       View
                     </Button>
                     <Button
-                      variant="outlined"
-                      color="error"
-                      size="small"
+                      variant="destructive"
+                      size="sm"
                       onClick={() => handleDeleteUser(user.id)}
                     >
                       Delete
                     </Button>
-                  </Box>
-                </Box>
+                  </div>
+                </div>
               ))}
-            </Box>
+            </div>
           )}
-        </Box>
+        </div>
       </DashboardPageBox>
     </LayoutWrapper>
   );
 }
-

@@ -1,7 +1,7 @@
 'use client';
-
-import { Box, Button, Typography, alpha, useTheme } from '@mui/material';
-import AutoFixHighRoundedIcon from '@mui/icons-material/AutoFixHighRounded';
+import { WandSparklesIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 export type ConversationReadyBarProps = {
   generationReady: boolean;
@@ -16,39 +16,26 @@ export function ConversationReadyBar({
   disabled,
   onGenerateDraft,
 }: ConversationReadyBarProps) {
-  const theme = useTheme();
-
   return (
-    <Box
-      sx={{
-        px: { xs: 2, sm: 3 },
-        py: 1.5,
-        borderTop: `1px solid ${theme.palette.divider}`,
-        bgcolor: generationReady
-          ? alpha(theme.palette.success.main, 0.06)
-          : alpha(theme.palette.background.paper, 0.9),
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 2,
-        flexWrap: 'wrap',
-      }}
+    <div
+      className={cn(
+        'px-4 sm:px-6 py-3 border-t flex items-center justify-between gap-4 flex-wrap',
+        generationReady ? 'bg-success/6' : 'bg-card/90',
+      )}
     >
-      <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.5, flex: 1, minWidth: 200 }}>
+      <p className="text-sm text-muted-foreground flex-1 min-w-50">
         {generationReady
           ? 'Nappy has enough context to draft a strong post.'
           : `Keep chatting — context is at ${Math.round(readinessScore * 100)}%. Draft unlocks when your idea is clear enough.`}
-      </Typography>
+      </p>
       <Button
-        variant="contained"
-        size="medium"
-        startIcon={<AutoFixHighRoundedIcon />}
+        className="shrink-0"
         disabled={!generationReady || disabled}
         onClick={onGenerateDraft}
-        sx={{ textTransform: 'none', fontWeight: 600, flexShrink: 0 }}
       >
+        <WandSparklesIcon data-icon="inline-start" />
         Generate draft
       </Button>
-    </Box>
+    </div>
   );
 }

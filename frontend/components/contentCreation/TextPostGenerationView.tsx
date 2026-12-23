@@ -1,24 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import {
-  Box,
-  Button,
-  Chip,
-  FormControl,
-  MenuItem,
-  Paper,
-  Select,
-  type SelectChangeEvent,
-  Stack,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-  alpha,
-  useTheme,
-} from '@mui/material';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useAppSelector } from '@/store/hooks';
 import { selectAuth } from '@/store/slices/auth/authSelectors';
@@ -27,37 +9,23 @@ import { buildFromScratchPostPayload } from '@/services/postGenerationFromScratc
 import type { TextPostGenerationPayload } from '@/services/postGenerationTypes';
 import { emitToast } from '@/utils/toastEvents';
 import { APIService } from '@/services/api';
-import {
-  AUDIENCE_PRESET_CHIPS,
-  IDEA_INPUT_EXAMPLE,
-  IDEA_INPUT_PROMPT,
-  LENGTH_OPTIONS,
-  TONE_OF_VOICE_OPTIONS,
-} from './textPostConstants';
+import { IDEA_INPUT_EXAMPLE, IDEA_INPUT_PROMPT } from './textPostConstants';
+import { AudienceField, PostLengthField, ToneField } from './GenerationSettingFields';
 import { TextPostAgentPipelineView } from './TextPostAgentPipelineView';
 import { TextPostEditorPreviewView } from './TextPostEditorPreviewView';
 import { PostGenerationHistoryPanel } from './PostGenerationHistoryPanel';
 import { postGenerationService } from '@/services/postGenerationService';
 import type { SavedRunPreviewState } from './postGenerationHistoryUtils';
-import {
-  deriveFormDefaultsFromSavedRun,
-  previewFromSavedRun,
-} from './postGenerationHistoryUtils';
+import { deriveFormDefaultsFromSavedRun, previewFromSavedRun } from './postGenerationHistoryUtils';
 import {
   FROM_SCRATCH_IMMERSIVE_PARAM,
   FROM_SCRATCH_IMMERSIVE_VALUE,
   isFromScratchImmersiveSearchParams,
 } from './postGenerationRoutes';
+import { SparklesIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 type UiPhase = 'form' | 'agents' | 'preview';
-
-function SettingLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <Typography variant="subtitle2" sx={{ fontWeight: 500, color: 'text.secondary', mb: 1.25, textAlign: 'left' }}>
-      {children}
-    </Typography>
-  );
-}
 
 function IdeaInputSection({
   value,
@@ -66,107 +34,36 @@ function IdeaInputSection({
   value: string;
   onChange: (value: string) => void;
 }) {
-  const theme = useTheme();
   const showHint = !value.trim();
 
   return (
-    <Paper
-      variant="outlined"
-      sx={{
-        p: { xs: 2, sm: 2.5 },
-        boxShadow: 'none',
-      }}
-    >
-      <Typography
-        variant="caption"
-        component="p"
-        sx={{
-          mb: 1.5,
-          fontWeight: 700,
-          letterSpacing: '0.1em',
-          textTransform: 'uppercase',
-          textAlign: 'left',
-        }}
-      >
-        Your Idea
-      </Typography>
+    <div className="rounded-xl border bg-card text-card-foreground p-4 sm:p-5 shadow-none">
+      <p className="text-xs mb-3 font-semibold uppercase text-left">Your Idea</p>
 
-      <Box
-        sx={{
-          position: 'relative',
-          borderRadius: 1,
-          border: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`,
-          background: `linear-gradient(165deg, ${alpha(theme.palette.primary.main, 0.06)} 0%, ${alpha(theme.palette.primary.light, 0.03)} 42%, ${theme.palette.background.paper} 100%)`,
-          minHeight: 220,
-          transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
-        }}
-      >
+      <div className="relative rounded-lg min-h-55 border border-primary/10 bg-primary/5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
         {showHint ? (
-          <Box
-            sx={{
-              position: 'absolute',
-              inset: 0,
-              px: 2.25,
-              py: 2,
-              pointerEvents: 'none',
-              zIndex: 0,
-            }}
-          >
-            <Typography
-              variant="body1"
-              color="text.secondary"
-              sx={{ lineHeight: 1.65, fontSize: '0.95rem', textAlign: 'left' }}
-            >
-              {IDEA_INPUT_PROMPT}
-            </Typography>
-            <Typography
-              variant="body2"
-              sx={{
-                mt: 2.5,
-                lineHeight: 1.65,
-                color: alpha(theme.palette.text.secondary, 0.75),
-                fontSize: '0.9rem',
-                textAlign: 'left',
-              }}
-            >
-              <Box component="span" sx={{ fontWeight: 600, color: 'text.secondary' }}>
-                Example:
-              </Box>{' '}
+          <div className="absolute inset-0 px-4.5 py-4 pointer-events-none z-0">
+            <p className="text-muted-foreground text-base text-left">{IDEA_INPUT_PROMPT}</p>
+            <p className="mt-5 text-muted-foreground/75 text-sm text-left">
+              <span className="font-medium text-muted-foreground">Example:</span>{' '}
               {IDEA_INPUT_EXAMPLE}
-            </Typography>
-          </Box>
+            </p>
+          </div>
         ) : null}
 
-        <Box
-          component="textarea"
+        <textarea
+          className="relative z-1 block w-full min-h-55 p-4.5 border-0 outline-none resize-y bg-transparent text-foreground text-base leading-relaxed"
           value={value}
           onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => onChange(e.target.value)}
           aria-label="Your idea"
           placeholder={showHint ? undefined : IDEA_INPUT_PROMPT}
-          sx={{
-            position: 'relative',
-            zIndex: 1,
-            display: 'block',
-            width: '100%',
-            minHeight: 220,
-            p: 2.25,
-            border: 'none',
-            outline: 'none',
-            resize: 'vertical',
-            bgcolor: 'transparent',
-            color: 'text.primary',
-            fontFamily: theme.typography.fontFamily,
-            fontSize: '0.95rem',
-            lineHeight: 1.65,
-          }}
         />
-      </Box>
-    </Paper>
+      </div>
+    </div>
   );
 }
 
 export function TextPostGenerationView() {
-  const theme = useTheme();
   const { setHideChrome } = useLayoutChrome();
   const pathname = usePathname();
   const router = useRouter();
@@ -184,7 +81,6 @@ export function TextPostGenerationView() {
   const [tone, setTone] = React.useState('professional');
   const [length, setLength] = React.useState('medium');
   const [audienceTags, setAudienceTags] = React.useState<string[]>([]);
-  const [customAudienceInput, setCustomAudienceInput] = React.useState('');
 
   /** Fullscreen chrome (no sidebar / top bar / breadcrumbs) when generating or editing the post. */
   React.useLayoutEffect(() => {
@@ -216,24 +112,6 @@ export function TextPostGenerationView() {
   const bumpHistoryRefresh = React.useCallback(() => {
     setHistoryRefreshToken((t) => t + 1);
   }, []);
-
-  const toggleAudienceTag = (tag: string) => {
-    setAudienceTags((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]));
-  };
-
-  const addCustomAudience = () => {
-    const trimmed = customAudienceInput.trim();
-    if (!trimmed) return;
-    setAudienceTags((prev) => (prev.includes(trimmed) ? prev : [...prev, trimmed]));
-    setCustomAudienceInput('');
-  };
-
-  const handleAudienceInputKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      addCustomAudience();
-    }
-  };
 
   const handleStartAgents = () => {
     if (!workspaceId) {
@@ -276,7 +154,10 @@ export function TextPostGenerationView() {
         const run = await postGenerationService.getRun(workspaceId, runId);
         const preview = previewFromSavedRun(run);
         if (!preview) {
-          emitToast('This run cannot be opened — it may still be generating or ended without output.', 'info');
+          emitToast(
+            'This run cannot be opened — it may still be generating or ended without output.',
+            'info',
+          );
           return;
         }
         const defaults = deriveFormDefaultsFromSavedRun(run);
@@ -290,24 +171,12 @@ export function TextPostGenerationView() {
         emitToast(APIService.getErrorMessage(e), 'error');
       }
     },
-    [workspaceId]
+    [workspaceId],
   );
 
   if (phase === 'preview' && workspaceId && previewState) {
     return (
-      <Box
-        sx={{
-          flex: 1,
-          minHeight: 0,
-          minWidth: 0,
-          height: '100%',
-          width: '100%',
-          maxWidth: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-        }}
-      >
+      <div className="flex-1 min-h-0 min-w-0 h-full w-full max-w-full flex flex-col overflow-hidden">
         <TextPostEditorPreviewView
           key={previewState.runId}
           workspaceId={workspaceId}
@@ -317,24 +186,13 @@ export function TextPostGenerationView() {
           validation={previewState.validation}
           onBackToInputs={handleBackFromSavedPreview}
         />
-      </Box>
+      </div>
     );
   }
 
   if (phase === 'agents' && agentPayload && workspaceId) {
     return (
-      <Box
-        sx={{
-          flex: 1,
-          minHeight: 0,
-          height: '100%',
-          width: '100%',
-          maxWidth: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-        }}
-      >
+      <div className="flex-1 min-h-0 h-full w-full max-w-full flex flex-col overflow-hidden">
         <TextPostAgentPipelineView
           key={streamKey}
           workspaceId={workspaceId}
@@ -343,7 +201,7 @@ export function TextPostGenerationView() {
           fullscreen
           onPipelineComplete={handlePipelineComplete}
         />
-      </Box>
+      </div>
     );
   }
 
@@ -354,219 +212,62 @@ export function TextPostGenerationView() {
       onReadyOpenPreview={handleOpenHistoryRun}
     />
   ) : (
-    <Paper elevation={0} variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
-      <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.65, textAlign: 'left' }}>
+    <div className="border bg-card text-card-foreground p-4 rounded-xl">
+      <p className="text-sm text-muted-foreground leading-relaxed text-left">
         Select a workspace to see generation history.
-      </Typography>
-    </Paper>
+      </p>
+    </div>
   );
 
   return (
-    <Box
-      sx={{
-        boxSizing: 'border-box',
-        width: '100%',
-      }}
-    >
+    <div className="w-full">
       {/*
         lg+: hero title/subtitle flush left across the content pane; form + history centered as one band below.
         md and down: hero + columns share one left-aligned capped width so edges line up.
       */}
-      <Stack
-        spacing={1}
-        sx={{
-          mb: 2.5,
-          alignItems: 'flex-start',
-          textAlign: 'left',
-          width: '100%',
-          maxWidth: {
-            xs: '100%',
-            md: 'min(1180px, calc(100vw - 160px))',
-            lg: 'none',
-          },
-          mx: { xs: 0, md: 0, lg: 0 },
-        }}
-      >
-        <Typography variant="h5" component="h1" fontWeight={600} sx={{ letterSpacing: '-0.02em', textAlign: 'left' }}>
-          Generate Post From Scratch
-        </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6, textAlign: 'left' }}>
+      <div className="flex flex-col gap-2 mb-5 items-start text-left w-full max-w-full md:max-w-[min(1180px,calc(100vw_-_160px))] lg:max-w-none mx-0 md:mx-0 lg:mx-0">
+        <h1 className="text-xl tracking-tight font-medium text-left">Generate Post From Scratch</h1>
+        <p className="text-sm text-muted-foreground leading-relaxed text-left">
           Describe your idea and fine-tune how the post should read.
-        </Typography>
-      </Stack>
+        </p>
+      </div>
 
-      <Box
-        sx={{
-          boxSizing: 'border-box',
-          width: '100%',
-          maxWidth: {
-            xs: '100%',
-            md: 'min(1180px, calc(100vw - 160px))',
-            lg: 'min(1240px, calc(100vw - 168px))',
-            xl: 'min(1380px, calc(100vw - 176px))',
-          },
-          mx: { xs: 0, md: 0, lg: 'auto' },
-        }}
-      >
-      <Stack
-        direction={{ xs: 'column', md: 'row' }}
-        spacing={{ xs: 3, md: 4 }}
-        alignItems={{ md: 'flex-start' }}
-        sx={{ width: '100%' }}
-      >
-        <Stack spacing={3} sx={{ flex: '1 1 0%', minWidth: 0 }}>
-          <IdeaInputSection value={idea} onChange={setIdea} />
+      <div className="w-full max-w-full md:max-w-[min(1180px,calc(100vw_-_160px))] lg:max-w-[min(1240px,calc(100vw_-_168px))] xl:max-w-[min(1380px,calc(100vw_-_176px))] mx-0 md:mx-0 lg:mx-auto">
+        <div className="flex flex-col md:flex-row gap-6 md:gap-8 md:items-start w-full">
+          <div className="flex flex-col gap-6 flex-1 min-w-0">
+            <IdeaInputSection value={idea} onChange={setIdea} />
 
-            <Paper
-              variant="outlined"
-              sx={{
-                p: { xs: 2.5, sm: 3 },
-                borderRadius: 1.5,
-                bgcolor: 'background.paper',
-              }}
-            >
-              <Typography
-                variant="subtitle1"
-                fontWeight={600}
-                sx={{ mb: 2.5, letterSpacing: '-0.01em', textAlign: 'left' }}
-              >
-                Generation Settings
-              </Typography>
+            <div className="border text-card-foreground p-5 sm:p-6 rounded-xl bg-card">
+              <h6 className="text-base font-medium mb-5 text-left">Generation Settings</h6>
 
-              <Stack spacing={3}>
-                <Box>
-                  <SettingLabel>Post Length</SettingLabel>
-                  <ToggleButtonGroup
-                    exclusive
-                    value={length}
-                    size="small"
-                    onChange={(_e, value: string | null) => {
-                      if (value) setLength(value);
-                    }}
-                    sx={{
-                      alignSelf: 'flex-start',
-                      '& .MuiToggleButton-root': {
-                        py: 1,
-                        px: 2.5,
-                        textTransform: 'none',
-                        fontWeight: 500,
-                      },
-                    }}
-                  >
-                    {LENGTH_OPTIONS.map((opt) => (
-                      <ToggleButton key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </ToggleButton>
-                    ))}
-                  </ToggleButtonGroup>
-                </Box>
+              <div className="flex flex-col gap-6">
+                <PostLengthField value={length} onChange={setLength} />
+                <ToneField value={tone} onChange={setTone} />
+                <AudienceField tags={audienceTags} onChange={setAudienceTags} />
+              </div>
+            </div>
 
-                <Box>
-                  <SettingLabel>Tone</SettingLabel>
-                  <FormControl size="small" sx={{ minWidth: 220, maxWidth: 360 }}>
-                    <Select
-                      value={tone}
-                      displayEmpty
-                      onChange={(e: SelectChangeEvent) => setTone(e.target.value)}
-                    >
-                      {TONE_OF_VOICE_OPTIONS.map((opt) => (
-                        <MenuItem key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                </Box>
-
-                <Box>
-                  <SettingLabel>Audience</SettingLabel>
-                  <TextField
-                    size="small"
-                    fullWidth
-                    sx={{
-                      mb: 1.5,
-                    }}
-                    placeholder="Type a custom audience and press enter"
-                    value={customAudienceInput}
-                    onChange={(e) => setCustomAudienceInput(e.target.value)}
-                    onKeyDown={handleAudienceInputKeyDown}
-                    onBlur={addCustomAudience}
-                  />
-                  {audienceTags.length > 0 ? (
-                    <Stack direction="row" flexWrap="wrap" useFlexGap spacing={1} sx={{ mb: 1.5 }}>
-                      {audienceTags.map((tag) => (
-                        <Chip
-                          key={tag}
-                          label={tag}
-                          size="small"
-                          color="primary"
-                          onDelete={() => toggleAudienceTag(tag)}
-                        />
-                      ))}
-                    </Stack>
-                  ) : null}
-
-                  <Stack direction="row" flexWrap="wrap" useFlexGap spacing={1} sx={{ mb: 1.5 }}>
-                    {AUDIENCE_PRESET_CHIPS.filter((preset) => !audienceTags.includes(preset)).map(
-                      (preset) => (
-                        <Chip
-                          key={preset}
-                          label={preset}
-                          size="small"
-                          variant="outlined"
-                          clickable
-                          onClick={() => toggleAudienceTag(preset)}
-                          sx={{
-                            borderColor: 'divider',
-                            '&:hover': { borderColor: 'primary.main' },
-                          }}
-                        />
-                      )
-                    )}
-                  </Stack>
-                </Box>
-              </Stack>
-            </Paper>
-
-            <Box>
+            <div>
               <Button
-                variant="contained"
-                size="large"
-                startIcon={<AutoAwesomeOutlinedIcon />}
+                size="lg"
+                className="min-w-50"
                 onClick={handleStartAgents}
                 disabled={!idea.trim()}
-                sx={{ minWidth: 200 }}
               >
+                <SparklesIcon data-icon="inline-start" />
                 Generate Post
               </Button>
-            </Box>
+            </div>
 
-          {/* History below form on small screens */}
-          <Box
-            sx={{
-              display: { xs: 'block', md: 'none' },
-              mt: 1,
-            }}
-          >
+            {/* History below form on small screens */}
+            <div className="block md:hidden mt-2">{historySection}</div>
+          </div>
+
+          <div className="w-full md:w-87 xl:w-95 shrink-0 hidden md:block sticky top-4 self-start md:max-h-[calc(100vh_-_112px)] xl:max-h-[calc(100vh_-_104px)]">
             {historySection}
-          </Box>
-        </Stack>
-
-        <Box
-          sx={{
-            width: { xs: '100%', md: 348, xl: 380 },
-            flexShrink: 0,
-            display: { xs: 'none', md: 'block' },
-            position: 'sticky',
-            top: theme.spacing(2),
-            alignSelf: 'flex-start',
-            maxHeight: { md: 'calc(100vh - 112px)', xl: 'calc(100vh - 104px)' },
-          }}
-        >
-          {historySection}
-        </Box>
-      </Stack>
-      </Box>
-    </Box>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

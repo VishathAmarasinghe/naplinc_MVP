@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect } from 'react';
-import { Box, Typography } from '@mui/material';
 import { notFound, useParams, usePathname, useRouter } from 'next/navigation';
 import LayoutWrapper from '../../../../layout-wrapper';
 import { ContentHeader } from '@/components/ContentHeader';
@@ -12,7 +11,6 @@ import {
   getPostGenerationMethodBySlug,
 } from '@/components/contentCreation/postGenerationRoutes';
 import { DashboardPageBox } from '@/components/layout/DashboardPageBox';
-import { dashboardContentBelowHeaderSx } from '@/constants/layout';
 
 export default function PostGenerationMethodPage() {
   const params = useParams();
@@ -51,7 +49,11 @@ export default function PostGenerationMethodPage() {
           title={method.title}
           breadcrumbs={[
             { id: 'home', label: 'Home', path: '/' },
-            { id: 'content-creation', label: 'Content Creation', path: '/content-creation/post-generation' },
+            {
+              id: 'content-creation',
+              label: 'Content Creation',
+              path: '/content-creation/post-generation',
+            },
             {
               id: 'post-generation',
               label: 'Post Generation',
@@ -60,11 +62,11 @@ export default function PostGenerationMethodPage() {
             { id: method.id, label: method.title, path: method.path },
           ]}
         />
-        <Box sx={dashboardContentBelowHeaderSx}>
-          <Typography variant="body1" color="text.secondary">
+        <div className="mt-3">
+          <p className="text-sm text-muted-foreground">
             {method.title} workspace will be available here soon.
-          </Typography>
-        </Box>
+          </p>
+        </div>
       </DashboardPageBox>
     </LayoutWrapper>
   );

@@ -1,6 +1,5 @@
 'use client';
 
-import { Box } from '@mui/material';
 import { usePathname } from 'next/navigation';
 import LayoutWrapper from '../../layout-wrapper';
 import { ContentHeader } from '@/components/ContentHeader';

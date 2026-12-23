@@ -1,18 +1,12 @@
 'use client';
 
 import * as React from 'react';
-import {
-  Box,
-  IconButton,
-  Paper,
-  TextField,
-  Typography,
-  alpha,
-  useTheme,
-} from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
 import { NOTES_BODY_PLACEHOLDER, NOTES_MAX_CHARS } from './notesConstants';
 import type { NotesInputItem } from './notesTypes';
+import { XIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 
 export type NotesNoteCardProps = {
   note: NotesInputItem;
@@ -31,93 +25,45 @@ export function NotesNoteCard({
   onChange,
   onRemove,
 }: NotesNoteCardProps) {
-  const theme = useTheme();
   const showPlaceholder = !note.body.trim();
 
   return (
-    <Paper
-      variant="outlined"
-      sx={{
-        p: { xs: 2, sm: 2.25 },
-        borderRadius: 1.5,
-        bgcolor: 'background.paper',
-      }}
-    >
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'flex-start',
-          justifyContent: 'space-between',
-          gap: 1,
-          mb: 1.5,
-        }}
-      >
-        <Typography
-          variant="caption"
-          component="p"
-          sx={{
-            fontWeight: 700,
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
-            color: 'text.secondary',
-          }}
-        >
-          Note {index + 1}
-        </Typography>
+    <div className="border text-card-foreground p-4 sm:p-4.5 rounded-xl bg-card">
+      <div className="flex items-start justify-between gap-2 mb-3">
+        <p className="text-xs font-semibold uppercase text-muted-foreground">Note {index + 1}</p>
         {canRemove ? (
-          <IconButton
-            size="small"
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="-mt-1 -mr-1"
             aria-label={`Remove note ${index + 1}`}
             onClick={onRemove}
             disabled={disabled}
-            sx={{ mt: -0.5, mr: -0.5 }}
           >
-            <CloseIcon fontSize="small" />
-          </IconButton>
+            <XIcon />
+          </Button>
         ) : null}
-      </Box>
+      </div>
 
-      <TextField
-        fullWidth
-        size="small"
-        label="Title (optional)"
-        placeholder="e.g. Product brainstorm, Q1 meeting notes"
-        value={note.title}
-        onChange={(e) => onChange({ title: e.target.value })}
-        disabled={disabled}
-        sx={{ mb: 1.5 }}
-      />
+      <Field className="mb-3">
+        <FieldLabel htmlFor="title-optional">Title (optional)</FieldLabel>
+        <Input
+          id="title-optional"
+          placeholder="e.g. Product brainstorm, Q1 meeting notes"
+          value={note.title}
+          onChange={(e) => onChange({ title: e.target.value })}
+          disabled={disabled}
+        />
+      </Field>
 
-      <Box
-        sx={{
-          position: 'relative',
-          borderRadius: 1,
-          border: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`,
-          background: `linear-gradient(165deg, ${alpha(theme.palette.primary.main, 0.06)} 0%, ${alpha(theme.palette.primary.light, 0.03)} 42%, ${theme.palette.background.paper} 100%)`,
-          minHeight: 160,
-          transition: 'border-color 0.2s ease',
-        }}
-      >
+      <div className="relative rounded-lg border border-primary/10 bg-primary/5 min-h-40">
         {showPlaceholder ? (
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{
-              position: 'absolute',
-              left: 16,
-              right: 16,
-              top: 14,
-              pointerEvents: 'none',
-              lineHeight: 1.65,
-              fontSize: '0.95rem',
-              textAlign: 'left',
-            }}
-          >
+          <p className="text-muted-foreground absolute left-4 right-4 top-3.5 pointer-events-none text-base text-left">
             {NOTES_BODY_PLACEHOLDER}
-          </Typography>
+          </p>
         ) : null}
-        <Box
-          component="textarea"
+        <textarea
+          className="relative z-1 block w-full min-h-40 max-h-90 p-4 border-0 outline-none resize-y bg-transparent text-foreground text-base leading-relaxed"
           value={note.body}
           onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
             onChange({ body: e.target.value.slice(0, NOTES_MAX_CHARS) })
@@ -125,33 +71,12 @@ export function NotesNoteCard({
           disabled={disabled}
           aria-label={`Note ${index + 1} content`}
           placeholder={showPlaceholder ? undefined : NOTES_BODY_PLACEHOLDER}
-          sx={{
-            position: 'relative',
-            zIndex: 1,
-            display: 'block',
-            width: '100%',
-            minHeight: 160,
-            maxHeight: 360,
-            p: 2,
-            border: 'none',
-            outline: 'none',
-            resize: 'vertical',
-            bgcolor: 'transparent',
-            color: 'text.primary',
-            fontFamily: theme.typography.fontFamily,
-            fontSize: '0.95rem',
-            lineHeight: 1.65,
-          }}
         />
-      </Box>
+      </div>
 
-      <Typography
-        variant="caption"
-        color="text.secondary"
-        sx={{ mt: 0.75, display: 'block', textAlign: 'right' }}
-      >
+      <span className="text-xs text-muted-foreground mt-1.5 block text-right">
         {note.body.length.toLocaleString()} / {NOTES_MAX_CHARS.toLocaleString()}
-      </Typography>
-    </Paper>
+      </span>
+    </div>
   );
 }

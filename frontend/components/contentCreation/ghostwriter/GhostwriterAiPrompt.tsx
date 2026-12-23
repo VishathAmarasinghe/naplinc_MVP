@@ -1,10 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { Box, Typography, alpha, useTheme } from '@mui/material';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { Loader } from '@/components/ai/loader';
 import { Shimmer } from '@/components/ai/shimmer';
+import { SparklesIcon } from 'lucide-react';
 
 export type GhostwriterAiPromptProps = {
   children: React.ReactNode;
@@ -15,72 +14,26 @@ export type GhostwriterAiPromptProps = {
 
 /** AI interviewer prompt — not a chat thread; single focused question block. */
 export function GhostwriterAiPrompt({ children, meta, loading }: GhostwriterAiPromptProps) {
-  const theme = useTheme();
-
   return (
-    <Box sx={{ width: '100%', mb: 3 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1.5 }}>
-        <Box
-          sx={{
-            width: 36,
-            height: 36,
-            borderRadius: 1.25,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            bgcolor: alpha(theme.palette.primary.main, 0.1),
-            color: 'primary.main',
-            flexShrink: 0,
-          }}
-        >
-          {loading ? (
-            <Loader size={22} />
-          ) : (
-            <AutoAwesomeOutlinedIcon sx={{ fontSize: 20 }} />
-          )}
-        </Box>
-        <Box sx={{ minWidth: 0 }}>
-          <Typography
-            variant="caption"
-            sx={{
-              display: 'block',
-              fontWeight: 600,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-              color: 'text.secondary',
-            }}
-          >
+    <div className="w-full mb-6">
+      <div className="flex items-center gap-2.5 mb-3">
+        <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-primary/10 text-primary shrink-0">
+          {loading ? <Loader size={22} /> : <SparklesIcon className="size-5" />}
+        </div>
+        <div className="min-w-0">
+          <span className="text-xs block font-medium uppercase text-muted-foreground">
             AI Ghostwriter
-          </Typography>
-          {meta ? (
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>
-              {meta}
-            </Typography>
-          ) : null}
-        </Box>
-      </Box>
+          </span>
+          {meta ? <span className="text-xs text-muted-foreground block mt-0.5">{meta}</span> : null}
+        </div>
+      </div>
       {loading && typeof children === 'string' ? (
-        <Shimmer
-          as="p"
-          className="text-lg font-semibold leading-snug tracking-tight sm:text-xl"
-        >
+        <Shimmer as="p" className="text-lg font-semibold leading-snug tracking-tight sm:text-xl">
           {children}
         </Shimmer>
       ) : (
-        <Typography
-          variant="h6"
-          component="p"
-          sx={{
-            fontWeight: 600,
-            letterSpacing: '-0.02em',
-            lineHeight: 1.45,
-            color: 'text.primary',
-            fontSize: { xs: '1.125rem', sm: '1.25rem' },
-          }}
-        >
-          {children}
-        </Typography>
+        <p className="tracking-tight font-medium text-foreground text-lg sm:text-xl">{children}</p>
       )}
-    </Box>
+    </div>
   );
 }
