@@ -5,11 +5,9 @@ import type {
   PostBrief,
 } from '@/components/contentCreation/contentRepurpose/documents/documentsTypes';
 
-export type ContentRepurposeSessionStatus =
-  | 'UPLOADING'
-  | 'ANALYZING'
-  | 'READY'
-  | 'FAILED';
+export type { AnalysisStepId };
+
+export type ContentRepurposeSessionStatus = 'UPLOADING' | 'ANALYZING' | 'READY' | 'FAILED';
 
 export type ContentRepurposeSessionDTO = {
   id: string;

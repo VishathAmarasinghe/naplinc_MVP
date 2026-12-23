@@ -1,4 +1,5 @@
 import type { DocumentUnderstanding } from '../documents/documentsTypes';
+import { formatPointForBrief, normalizeUnderstandingPoints } from '../shared/understandingPoints';
 import type { WebAnalysisStepState, WebUrlItem } from './webContentTypes';
 import { WEB_ANALYSIS_STEPS } from './webContentConstants';
 
@@ -13,7 +14,7 @@ export function createInitialWebAnalysisSteps(): WebAnalysisStepState[] {
 
 export async function runWebContentAnalysis(
   urls: WebUrlItem[],
-  onStepsUpdate: (steps: WebAnalysisStepState[]) => void
+  onStepsUpdate: (steps: WebAnalysisStepState[]) => void,
 ): Promise<DocumentUnderstanding> {
   const base = createInitialWebAnalysisSteps();
 
@@ -36,37 +37,37 @@ function buildMockUnderstanding(urls: WebUrlItem[]): DocumentUnderstanding {
   const hosts = urls.map((u) => u.hostname).join(', ');
   return {
     summary: `Reviewed ${urls.length} public page${urls.length === 1 ? '' : 's'} (${hosts}) and extracted themes, insights, and LinkedIn-ready angles.`,
-    themes: [
+    themes: normalizeUnderstandingPoints([
       'Maintainability and technical debt',
       'Language-specific code quality',
       'Evidence-backed engineering practices',
-    ],
-    insights: [
+    ]),
+    insights: normalizeUnderstandingPoints([
       'Addressing code smells early reduces long-term maintenance cost more than late refactors.',
       'JavaScript and TypeScript need dedicated quality datasets—Java-centric tooling misses async and dynamic patterns.',
       'Annotated, metric-enriched snippets help teams prioritize what to fix first.',
-    ],
-    angles: [
+    ]),
+    angles: normalizeUnderstandingPoints([
       'Educational: a practical checklist for spotting smells in JS/TS codebases',
       'Thought leadership: why “clean enough” code is a business decision, not a vanity metric',
       'Story: a moment a smell in production taught your team an expensive lesson',
-    ],
+    ]),
   };
 }
 
 export async function mockWebContentChatReply(
   userMessage: string,
-  understanding: DocumentUnderstanding
+  understanding: DocumentUnderstanding,
 ): Promise<string> {
   await delay(700 + Math.random() * 500);
   const lower = userMessage.toLowerCase();
 
   if (lower.includes('hook')) {
-    return `Hook idea from your pages:\n\n"Your codebase is sending signals long before production breaks—are you listening?"\n\nGrounded in: ${understanding.insights[0]}`;
+    return `Hook idea from your pages:\n\n"Your codebase is sending signals long before production breaks—are you listening?"\n\nGrounded in: ${formatPointForBrief(understanding.insights[0])}`;
   }
 
   if (lower.includes('post idea') || lower.includes('ideas')) {
-    return understanding.angles.map((a, i) => `${i + 1}. ${a}`).join('\n\n');
+    return understanding.angles.map((a, i) => `${i + 1}. ${formatPointForBrief(a)}`).join('\n\n');
   }
 
   if (lower.includes('summar')) {
@@ -74,8 +75,8 @@ export async function mockWebContentChatReply(
   }
 
   if (lower.includes('strongest') || lower.includes('insight')) {
-    return `Strongest insight:\n\n${understanding.insights[0]}`;
+    return `Strongest insight:\n\n${formatPointForBrief(understanding.insights[0])}`;
   }
 
-  return `From your web content: ${understanding.summary}\n\nThemes: ${understanding.themes.join(' · ')}\n\nAsk for hooks, post ideas, or a summary for LinkedIn.`;
+  return `From your web content: ${understanding.summary}\n\nThemes: ${understanding.themes.map(formatPointForBrief).join(' · ')}\n\nAsk for hooks, post ideas, or a summary for LinkedIn.`;
 }

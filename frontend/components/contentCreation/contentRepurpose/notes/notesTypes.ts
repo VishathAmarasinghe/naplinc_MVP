@@ -3,9 +3,16 @@ import type {
   DocumentGenerateSettings,
   DocumentUnderstanding,
   PostBrief,
+  PostBriefItemKind,
 } from '../documents/documentsTypes';
 
-export type { DocumentChatMessage, DocumentGenerateSettings, DocumentUnderstanding, PostBrief };
+export type {
+  DocumentChatMessage,
+  DocumentGenerateSettings,
+  DocumentUnderstanding,
+  PostBrief,
+  PostBriefItemKind,
+};
 
 export type NotesPhase = 'compose' | 'analyzing' | 'intelligence' | 'generate';
 
