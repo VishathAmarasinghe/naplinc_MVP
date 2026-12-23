@@ -1,0 +1,39 @@
+{
+  "id": "ftr-e-01-logo-bar",
+  "version": 1,
+  "group": "E",
+  "name": "Logo Bar",
+  "description": "Logo, tagline, and optional CTA in a brand bar.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "logo",
+      "tagline"
+    ],
+    "optional": [
+      "cta",
+      "ctaUrl"
+    ]
+  },
+  "layout": {
+    "structure": "grid",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "logo",
+    "brand",
+    "premium"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

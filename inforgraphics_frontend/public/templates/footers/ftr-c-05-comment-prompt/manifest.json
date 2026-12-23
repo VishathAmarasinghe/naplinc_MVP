@@ -1,0 +1,35 @@
+{
+  "id": "ftr-c-05-comment-prompt",
+  "version": 1,
+  "group": "C",
+  "name": "Comment Prompt",
+  "description": "Engagement ask focused on comments and discussion.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "prompt"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "engagement",
+    "comment",
+    "prompt"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

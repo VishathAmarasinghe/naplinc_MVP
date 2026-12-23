@@ -1,0 +1,48 @@
+{
+  "id": "crd-13-ai-citation-rules",
+  "version": 1,
+  "group": "13",
+  "name": "AI Citation Rules",
+  "description": "Forest-green header with gradient rule subcards (card_template3.html #3). Extensible via rules[] array.",
+  "status": "active",
+  "sourceRef": "card_template3.html#ai-citation-rules",
+  "slots": {
+    "required": [
+      "headerTitle"
+    ],
+    "optional": []
+  },
+  "repeatable": {
+    "rules": {
+      "min": 2,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "number",
+          "title",
+          "body"
+        ],
+        "optional": []
+      }
+    }
+  },
+  "layout": {
+    "accent": "forest",
+    "infoFormat": "citation_rules"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "rules",
+    "citation",
+    "ai",
+    "repeatable",
+    "gradient"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

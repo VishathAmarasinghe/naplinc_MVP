@@ -1,0 +1,19 @@
+/* Generated footer template styles for ftr-d-01-single-metric */
+.ftr.ftr-d-01 {
+  padding-block: var(--ftr-padding-block);
+  max-width: min(960px, 100%);
+  margin-inline: auto;
+}
+
+.ftr.ftr-d-01 [data-type="container"] {
+  width: 100%;
+}
+
+.ftr.ftr-d-01 .ftr-stack,
+.ftr.ftr-d-01 .ftr-split-row,
+.ftr.ftr-d-01 .ftr-triple-row {
+  align-items: center;
+  text-align: center;
+}
+
+

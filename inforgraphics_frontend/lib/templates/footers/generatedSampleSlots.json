@@ -1,0 +1,134 @@
+{
+  "ftr-a-01-cta-simple": {
+    "cta": "Embrace AI in your design flow today"
+  },
+  "ftr-a-02-headline-only": {
+    "headline": "The future of design is fast, efficient, and AI-driven."
+  },
+  "ftr-a-03-headline-subline": {
+    "headline": "The future of design is fast, efficient, and AI-driven.",
+    "subline": "Don't leave 90% of your operational speed off the table."
+  },
+  "ftr-a-04-divider-text": {
+    "headline": "Build systems that scale — not one-off posts."
+  },
+  "ftr-b-01-pill-cta": {
+    "cta": "Get the full checklist →",
+    "ctaUrl": "#subscribe"
+  },
+  "ftr-b-02-dark-contrast-band": {
+    "headline": "The future of design is fast, efficient, and AI-driven.",
+    "cta": "Embrace AI In Your Design Flow Today",
+    "subline": "Don't leave 90% of your operational speed off the table."
+  },
+  "ftr-b-03-split-hook-cta": {
+    "hook": "Want a high-resolution version of this?",
+    "cta": "Download free PDF",
+    "ctaUrl": "#download"
+  },
+  "ftr-b-04-highlight-cta": {
+    "lead": "Start with",
+    "highlight": "one workflow",
+    "cta": "Then automate the rest →"
+  },
+  "ftr-c-01-follow-author": {
+    "followPrompt": "Follow",
+    "authorName": "Jane Doe for more."
+  },
+  "ftr-c-02-handle-bar": {
+    "handle": "@janedoe",
+    "tagline": "Design systems · AI workflows · LinkedIn growth"
+  },
+  "ftr-c-03-save-share": {
+    "prompt": "♻ Repost if this helped · 💾 Save for later"
+  },
+  "ftr-c-04-newsletter-pill": {
+    "hook": "Want a high-resolution version of this?",
+    "linkLabel": "newsletter.example.com/subscribe",
+    "linkUrl": "#subscribe",
+    "followPrompt": "Follow",
+    "authorName": "Jane Doe for more."
+  },
+  "ftr-a-05-left-aligned-note": {
+    "body": "This framework works best when you ship one workflow per week."
+  },
+  "ftr-a-06-centered-body-quiet": {
+    "body": "Quiet systems beat loud hacks. Build the loop, then scale it."
+  },
+  "ftr-b-05-cta-subline-stack": {
+    "cta": "Get the playbook →",
+    "ctaUrl": "#playbook",
+    "subline": "Free for the next 48 hours."
+  },
+  "ftr-b-06-dual-pill-row": {
+    "cta": "Start free trial",
+    "ctaUrl": "#trial",
+    "linkLabel": "See pricing",
+    "linkUrl": "#pricing"
+  },
+  "ftr-c-05-comment-prompt": {
+    "prompt": "What's your biggest bottleneck? Drop it in the comments."
+  },
+  "ftr-c-06-logo-handle": {
+    "logo": "N",
+    "handle": "@naplinc",
+    "tagline": "Infographics · AI workflows · Creator ops"
+  },
+  "ftr-d-01-single-metric": {
+    "metric": "327%",
+    "label": "avg. output increase"
+  },
+  "ftr-d-02-case-study-line": {
+    "proofLine": "Used by 500+ design teams in 90 days",
+    "metric": "4.9★"
+  },
+  "ftr-d-03-source-credit": {
+    "source": "Source: Naplinc internal benchmark, Q1 2026",
+    "credit": "Framework adapted from Jane Doe"
+  },
+  "ftr-d-04-proof-metric-cta": {
+    "proofLine": "Teams save 12 hrs/week",
+    "metric": "12h",
+    "cta": "See how →",
+    "ctaUrl": "#demo"
+  },
+  "ftr-d-05-disclaimer": {
+    "disclaimer": "Not financial advice. Results vary by team size and workflow maturity."
+  },
+  "ftr-d-06-dual-metric": {
+    "metric": "3×",
+    "label": "faster drafts",
+    "metric2": "47%",
+    "label2": "less rework"
+  },
+  "ftr-e-01-logo-bar": {
+    "logo": "N",
+    "tagline": "Ship infographics 10× faster with Naplinc",
+    "cta": "Try free →",
+    "ctaUrl": "#signup"
+  },
+  "ftr-e-02-glass-card": {
+    "headline": "Ready to automate your design ops?",
+    "cta": "Start building →",
+    "ctaUrl": "#start"
+  },
+  "ftr-e-03-accent-rail": {
+    "headline": "Systems beat motivation every time.",
+    "subline": "Save this framework and reuse it weekly."
+  },
+  "ftr-e-04-framework-badge": {
+    "badge": "FRAMEWORK #07",
+    "headline": "The 3-layer content engine"
+  },
+  "ftr-e-05-logo-cta-split": {
+    "logo": "N",
+    "tagline": "Built for creators who publish weekly",
+    "cta": "Join waitlist",
+    "ctaUrl": "#waitlist"
+  },
+  "ftr-e-06-spotlight-closure": {
+    "lead": "Your next post should",
+    "highlight": "close the loop",
+    "subline": "Hook → proof → one clear action."
+  }
+}

@@ -19,11 +19,15 @@ const FIX_HINTS: Array<{ match: RegExp; hint: string }> = [
   },
   {
     match: /iconCollectionLock|iconSemantic/i,
-    hint: "Every iconSemantic.prefix must equal iconCollectionLock.prefix (one collection per infographic).",
+    hint: "Every iconSemantic.prefix must equal iconCollectionLock.prefix. Call suggest_icons and copy an exact name from the tool result — never invent icon names.",
   },
   {
     match: /colorPresetId|fontComboId/i,
     hint: "Use ids from list_color_presets / list_font_combos (and select_* tools).",
+  },
+  {
+    match: /compilerGuidance|sectionPurpose|rowBudgetRationale|blockPurpose|notesForAgent2/i,
+    hint: "Include compilerGuidance (memorySentenceRole, eyeFlow, designDecisions) and per-section/block guidance fields. notesForAgent2 must describe placement intent without colStart/rowStart.",
   },
 ];
 

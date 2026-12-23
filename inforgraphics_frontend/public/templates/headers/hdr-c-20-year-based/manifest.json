@@ -1,0 +1,37 @@
+{
+  "id": "hdr-c-20-year-based",
+  "version": 1,
+  "group": "C",
+  "name": "Year-Based Header",
+  "description": "Year display followed by title.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "year",
+      "title"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "iconPosition": "none",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "year",
+    "trend",
+    "timeframe"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

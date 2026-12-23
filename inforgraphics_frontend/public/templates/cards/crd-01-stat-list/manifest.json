@@ -1,0 +1,42 @@
+{
+  "id": "crd-01-stat-list",
+  "version": 1,
+  "group": "1",
+  "name": "Stat List Card",
+  "description": "Header band plus numbered insight rows with title and body (Type 1).",
+  "status": "active",
+  "sourceRef": "cards_templates1.html#type-1",
+  "slots": {
+    "required": [
+      "headerTitle",
+      "item1Number",
+      "item1Title",
+      "item1Body",
+      "item2Number",
+      "item2Title",
+      "item2Body",
+      "item3Number",
+      "item3Title",
+      "item3Body"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "accent": "sage",
+    "infoFormat": "stat_list"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "statistics",
+    "list",
+    "numbered",
+    "insights"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "requestId": "hmb6vyzyavck",
+  "topic": "Claude Skills Every Founder Needs",
+  "usedFallback": true,
+  "completedSteps": [
+    "normalizeBrief",
+    "intentRouter",
+    "contentStrategist",
+    "validateBlueprint",
+    "validateSpec",
+    "layoutPlanner",
+    "createLayoutScaffold",
+    "sectionScheduler",
+    "spatialCompilerWorker",
+    "patchMerger"
+  ],
+  "completedParts": [
+    "section:hero_header",
+    "section:body_context",
+    "section:body_compare",
+    "section:footer_cta"
+  ],
+  "sectionErrors": {},
+  "error": null
+}

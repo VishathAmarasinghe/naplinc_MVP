@@ -1,0 +1,19 @@
+/* Generated footer template styles for ftr-c-04-newsletter-pill */
+.ftr.ftr-c-04 {
+  padding-block: var(--ftr-padding-block);
+  max-width: min(960px, 100%);
+  margin-inline: auto;
+}
+
+.ftr.ftr-c-04 [data-type="container"] {
+  width: 100%;
+}
+
+.ftr.ftr-c-04 .ftr-stack,
+.ftr.ftr-c-04 .ftr-split-row,
+.ftr.ftr-c-04 .ftr-triple-row {
+  align-items: flex-start;
+  text-align: left;
+}
+
+

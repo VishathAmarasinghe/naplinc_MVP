@@ -1,0 +1,147 @@
+{
+    "type": "handoff_complete",
+    "runId": "ncymj7zwbziszw3d",
+    "timestamp": "2026-05-23T08:55:11.127Z",
+    "handoff": {
+        "schemaVersion": 1,
+        "thinkingTrace": {
+            "realMessage": "AI layout engines are transforming LinkedIn marketing strategies.",
+            "coreInsight": "Leveraging AI can enhance content presentation on LinkedIn.",
+            "memorySentence": "AI layout engines revolutionize LinkedIn marketing strategies.",
+            "primaryIntent": "inform",
+            "storyStructure": {
+                "primaryPattern": "statistical",
+                "hybridPatterns": []
+            }
+        },
+        "canvasPreset": "linkedin_1_1",
+        "title": "Transform Your LinkedIn Strategy with AI",
+        "designSystem": {
+            "colorPresetId": "corporate-corporate-blue-light",
+            "colorPresetName": "Corporate Blue Light",
+            "fontComboId": "lora-ubuntu",
+            "fontComboLabel": "Lora + Ubuntu",
+            "emotionRationale": "The combination of blue tones and modern fonts conveys trust and innovation."
+        },
+        "globalGridPlan": {
+            "columns": 12,
+            "rows": 24,
+            "gutter": 24,
+            "safeArea": {
+                "top": 20,
+                "right": 20,
+                "bottom": 20,
+                "left": 20
+            },
+            "rowBudgetSum": 24,
+            "spacingDensity": "balanced"
+        },
+        "narrativeFlow": [
+            {
+                "order": 1,
+                "role": "hook",
+                "sectionId": "hero"
+            },
+            {
+                "order": 2,
+                "role": "closure",
+                "sectionId": "footer"
+            }
+        ],
+        "sections": [
+            {
+                "id": "hero",
+                "sectionKey": "hero",
+                "layoutPatternId": "hero_title_subtitle_stats",
+                "rowSpanHint": 14,
+                "blocks": [
+                    {
+                        "blockId": "hero-title",
+                        "blockType": "header_block",
+                        "priority": "L1",
+                        "textRole": "title",
+                        "content": "Transform Your LinkedIn Strategy with AI"
+                    },
+                    {
+                        "blockId": "hero-subtitle",
+                        "blockType": "text_block",
+                        "priority": "L2",
+                        "textRole": "subtitle",
+                        "content": "Discover how AI layout engines can enhance your marketing efforts on LinkedIn."
+                    }
+                ],
+                "nestedSections": [
+                    {
+                        "id": "hero-stats",
+                        "sectionKey": "stats",
+                        "layoutPatternId": "stats_row_cards",
+                        "rowSpanHint": 4,
+                        "blocks": [
+                            {
+                                "blockId": "stat-1",
+                                "blockType": "kpi_block",
+                                "priority": "L2",
+                                "content": {
+                                    "value": "2×",
+                                    "label": "Increased engagement"
+                                },
+                                "iconSemantic": {
+                                    "prefix": "material-symbols",
+                                    "name": "trending_up"
+                                }
+                            },
+                            {
+                                "blockId": "stat-2",
+                                "blockType": "kpi_block",
+                                "priority": "L2",
+                                "content": {
+                                    "value": "50%",
+                                    "label": "Faster content creation"
+                                },
+                                "iconSemantic": {
+                                    "prefix": "material-symbols",
+                                    "name": "speed"
+                                }
+                            },
+                            {
+                                "blockId": "stat-3",
+                                "blockType": "kpi_block",
+                                "priority": "L2",
+                                "content": {
+                                    "value": "3×",
+                                    "label": "Higher conversion rates"
+                                },
+                                "iconSemantic": {
+                                    "prefix": "material-symbols",
+                                    "name": "check_circle"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "footer",
+                "sectionKey": "footer",
+                "layoutPatternId": "footer_body",
+                "rowSpanHint": 10,
+                "blocks": [
+                    {
+                        "blockId": "footer-body",
+                        "blockType": "text_block",
+                        "priority": "L3",
+                        "textRole": "body",
+                        "content": "Embrace the future of marketing with AI-driven design solutions."
+                    }
+                ]
+            }
+        ],
+        "iconCollectionLock": {
+            "prefix": "material-symbols",
+            "rationale": "Consistent iconography for a modern and professional look."
+        },
+        "chatSummary": "This infographic highlights how AI layout engines can enhance LinkedIn marketing strategies, featuring key statistics on engagement and efficiency."
+    },
+    "chatSummary": "This infographic highlights how AI layout engines can enhance LinkedIn marketing strategies, featuring key statistics on engagement and efficiency.",
+    "usedFallback": false
+}

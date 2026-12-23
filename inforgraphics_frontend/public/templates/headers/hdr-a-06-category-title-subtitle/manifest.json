@@ -1,0 +1,38 @@
+{
+  "id": "hdr-a-06-category-title-subtitle",
+  "version": 1,
+  "group": "A",
+  "name": "Category + Title + Subtitle",
+  "description": "Category-led stacked heading with subtitle.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "category",
+      "title",
+      "subtitle"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "iconPosition": "none",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "category",
+    "subtitle",
+    "intro"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

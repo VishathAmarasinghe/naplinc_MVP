@@ -1,0 +1,48 @@
+{
+  "id": "crd-30-roadmap-timeline",
+  "version": 1,
+  "group": "30",
+  "name": "Roadmap Timeline",
+  "description": "Green banner with horizontal roadmap step nodes (card_template9.html #2). Extensible via nodes[] array.",
+  "status": "active",
+  "sourceRef": "card_template9.html#roadmap-timeline",
+  "slots": {
+    "required": [
+      "headerTitle"
+    ],
+    "optional": []
+  },
+  "repeatable": {
+    "nodes": {
+      "min": 2,
+      "max": 6,
+      "itemSlots": {
+        "required": [
+          "stepLabel",
+          "stageBadge",
+          "title",
+          "body"
+        ],
+        "optional": []
+      }
+    }
+  },
+  "layout": {
+    "accent": "sage",
+    "infoFormat": "roadmap_timeline"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "roadmap",
+    "timeline",
+    "steps",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

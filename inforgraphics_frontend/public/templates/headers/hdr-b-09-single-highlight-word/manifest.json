@@ -1,0 +1,38 @@
+{
+  "id": "hdr-b-09-single-highlight-word",
+  "version": 1,
+  "group": "B",
+  "name": "Single Highlight Word",
+  "description": "Lead and trail text around a highlighted core word.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "lead",
+      "highlight",
+      "trail"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "iconPosition": "none",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "highlight",
+    "emphasis",
+    "centered"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

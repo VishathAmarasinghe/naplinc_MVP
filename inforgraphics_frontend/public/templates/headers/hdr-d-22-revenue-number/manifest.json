@@ -1,0 +1,37 @@
+{
+  "id": "hdr-d-22-revenue-number",
+  "version": 1,
+  "group": "D",
+  "name": "Revenue Number",
+  "description": "Revenue-style numeric metric and descriptor label.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "metric",
+      "label"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "iconPosition": "none",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "revenue",
+    "metric",
+    "finance"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

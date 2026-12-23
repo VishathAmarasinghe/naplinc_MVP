@@ -1,0 +1,36 @@
+{
+  "id": "crd-06-feature-row",
+  "version": 1,
+  "group": "6",
+  "name": "Feature Row Card",
+  "description": "Three equal feature tiles in a horizontal row (Type 6).",
+  "status": "active",
+  "sourceRef": "cards_templates1.html#type-6",
+  "slots": {
+    "required": [
+      "headerTitle",
+      "feature1",
+      "feature2",
+      "feature3"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "accent": "orange",
+    "infoFormat": "feature_row"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "feature",
+    "grid",
+    "row",
+    "multipliers"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

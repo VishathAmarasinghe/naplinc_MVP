@@ -1,0 +1,37 @@
+{
+  "id": "hdr-h-44-glass-card",
+  "version": 1,
+  "group": "H",
+  "name": "Glass Card",
+  "description": "Glassmorphism card wrapping title and subtitle.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "title",
+      "subtitle"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "card",
+    "iconPosition": "none",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "glass",
+    "card",
+    "premium"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

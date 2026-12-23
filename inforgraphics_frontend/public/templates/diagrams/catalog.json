@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "section": "diagram",
+  "source": "diagram_library_v1",
+  "templates": [
+    {
+      "id": "diag-01-timeline-horizontal",
+      "group": "1",
+      "name": "Timeline Horizontal",
+      "description": "Horizontal timeline with dashed connector, icon nodes, and title/body blocks. Extensible via nodes[] array.",
+      "tags": [
+        "timeline",
+        "workflow",
+        "process",
+        "repeatable"
+      ],
+      "requiredSlots": [],
+      "optionalSlots": [
+        "title",
+        "subtitle"
+      ],
+      "repeatable": {
+        "nodes": {
+          "min": 3,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "title",
+              "body"
+            ],
+            "optional": [
+              "icon",
+              "tone"
+            ]
+          }
+        }
+      },
+      "accent": "coral",
+      "diagramType": "timeline_horizontal",
+      "diagramCategory": "structural",
+      "renderMode": "css",
+      "status": "active"
+    },
+    {
+      "id": "diag-02-funnel-layers",
+      "group": "2",
+      "name": "Funnel Layers",
+      "description": "Tapered funnel layers with wedge labels and supporting body copy. Extensible via layers[] array.",
+      "tags": [
+        "funnel",
+        "layers",
+        "process",
+        "repeatable"
+      ],
+      "requiredSlots": [],
+      "optionalSlots": [
+        "title",
+        "subtitle"
+      ],
+      "repeatable": {
+        "layers": {
+          "min": 2,
+          "max": 7,
+          "itemSlots": {
+            "required": [
+              "number",
+              "title",
+              "body"
+            ],
+            "optional": [
+              "subtitle",
+              "tone"
+            ]
+          }
+        }
+      },
+      "accent": "sage",
+      "diagramType": "funnel_layers",
+      "diagramCategory": "structural",
+      "renderMode": "css",
+      "status": "active"
+    },
+    {
+      "id": "diag-03-io-matrix",
+      "group": "3",
+      "name": "Input Output Matrix",
+      "description": "Side-by-side inputs and outputs with arrow channel. Extensible via inputs[] and outputs[] arrays.",
+      "tags": [
+        "inputs",
+        "outputs",
+        "matrix",
+        "flow",
+        "repeatable"
+      ],
+      "requiredSlots": [
+        "inputsTitle",
+        "outputsTitle"
+      ],
+      "optionalSlots": [
+        "title"
+      ],
+      "repeatable": {
+        "inputs": {
+          "min": 2,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "number",
+              "title",
+              "body"
+            ],
+            "optional": [
+              "icon"
+            ]
+          }
+        },
+        "outputs": {
+          "min": 2,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "title",
+              "body"
+            ],
+            "optional": []
+          }
+        }
+      },
+      "accent": "sage",
+      "diagramType": "io_matrix",
+      "diagramCategory": "structural",
+      "renderMode": "css",
+      "status": "active"
+    },
+    {
+      "id": "viz-01-bar-horizontal",
+      "group": "4",
+      "name": "Bar Chart Horizontal",
+      "description": "Data-driven horizontal bar chart. Provide label + value; bar width is computed automatically.",
+      "tags": [
+        "chart",
+        "bar",
+        "metrics",
+        "repeatable"
+      ],
+      "requiredSlots": [],
+      "optionalSlots": [
+        "title",
+        "subtitle"
+      ],
+      "repeatable": {
+        "items": {
+          "min": 2,
+          "max": 10,
+          "itemSlots": {
+            "required": [
+              "label",
+              "value"
+            ],
+            "optional": [
+              "tone"
+            ]
+          }
+        }
+      },
+      "accent": "sage",
+      "diagramType": "bar_horizontal",
+      "diagramCategory": "chart",
+      "renderMode": "css",
+      "status": "active"
+    },
+    {
+      "id": "viz-02-progress-row",
+      "group": "5",
+      "name": "Progress Row",
+      "description": "Compact progress bars with label and value. Bar width computed from numeric values.",
+      "tags": [
+        "chart",
+        "progress",
+        "metrics",
+        "repeatable"
+      ],
+      "requiredSlots": [],
+      "optionalSlots": [
+        "title"
+      ],
+      "repeatable": {
+        "items": {
+          "min": 2,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "label",
+              "value"
+            ],
+            "optional": [
+              "tone"
+            ]
+          }
+        }
+      },
+      "accent": "coral",
+      "diagramType": "progress_row",
+      "diagramCategory": "chart",
+      "renderMode": "css",
+      "status": "active"
+    },
+    {
+      "id": "viz-03-donut-chart",
+      "group": "6",
+      "name": "Donut Chart",
+      "description": "SVG donut chart with legend. Segment arcs computed from numeric values in items[].",
+      "tags": [
+        "chart",
+        "donut",
+        "pie",
+        "svg",
+        "repeatable"
+      ],
+      "requiredSlots": [],
+      "optionalSlots": [
+        "title",
+        "centerLabel",
+        "centerValue"
+      ],
+      "repeatable": {
+        "items": {
+          "min": 2,
+          "max": 6,
+          "itemSlots": {
+            "required": [
+              "label",
+              "value"
+            ],
+            "optional": [
+              "tone"
+            ]
+          }
+        }
+      },
+      "accent": "sage",
+      "diagramType": "donut",
+      "diagramCategory": "chart",
+      "renderMode": "svg_computed",
+      "status": "active"
+    }
+  ]
+}

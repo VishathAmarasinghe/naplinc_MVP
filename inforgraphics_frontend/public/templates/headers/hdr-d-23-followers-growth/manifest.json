@@ -1,0 +1,40 @@
+{
+  "id": "hdr-d-23-followers-growth",
+  "version": 1,
+  "group": "D",
+  "name": "Followers Growth",
+  "description": "From-to metric growth with directional arrow.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "metricFrom",
+      "metricTo",
+      "label"
+    ],
+    "optional": [
+      "arrow"
+    ]
+  },
+  "layout": {
+    "structure": "stack",
+    "iconPosition": "none",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "growth",
+    "before-after",
+    "social"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

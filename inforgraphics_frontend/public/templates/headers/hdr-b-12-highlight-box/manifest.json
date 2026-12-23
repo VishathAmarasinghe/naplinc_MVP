@@ -1,0 +1,38 @@
+{
+  "id": "hdr-b-12-highlight-box",
+  "version": 1,
+  "group": "B",
+  "name": "Title Highlight Box",
+  "description": "Lead, boxed highlight, and trail in a tight stack.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "lead",
+      "highlight",
+      "trail"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "iconPosition": "none",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "highlight",
+    "box",
+    "title"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

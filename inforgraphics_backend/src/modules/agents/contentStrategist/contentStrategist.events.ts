@@ -1,4 +1,4 @@
-import type { StrategistHandoff } from "./types";
+import type { ContentPlan, StrategistHandoff } from "./types";
 
 export type ContentStrategistStreamEvent =
   | {
@@ -38,9 +38,18 @@ export type ContentStrategistStreamEvent =
       message: string;
     }
   | {
+      type: "content.planned";
+      runId: string;
+      timestamp: string;
+      sectionCount: number;
+      bodySectionCount: number;
+      bands: { header: number; body: number; footer: number };
+    }
+  | {
       type: "handoff_complete";
       runId: string;
       timestamp: string;
+      contentPlan: ContentPlan;
       handoff: StrategistHandoff;
       chatSummary: string;
       usedFallback: boolean;

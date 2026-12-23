@@ -1,0 +1,17 @@
+/* Generated header template styles for hdr-e-27-question-subtitle */
+.hdr.hdr-e-27 {
+  padding: clamp(20px, 4vw, 36px);
+  max-width: min(960px, 100%);
+  margin: 0 auto;
+}
+
+.hdr.hdr-e-27 [data-type="container"] {
+  width: 100%;
+}
+
+.hdr.hdr-e-27 .hdr-stack,
+.hdr.hdr-e-27 .hdr-floating-icon-wrap,
+.hdr.hdr-e-27 .hdr-magazine {
+  align-items: center;
+  text-align: center;
+}

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="732" height="876">    <g id="timeline-vertical-icons-v4--family--8">        <g id="lines" data-entity-classes=" Curve Stroke">            <g id="common" data-entity-classes=" Curve Stroke Fill">                <g id="cu">                    <path id="head" transform="translate(252.00390625, 852)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="miter" stroke-linecap="round" stroke-miterlimit="10"  d="M 0 0 L 12.0078 12 L 24 0.0155"></path>
+                    <path id="s11" transform="translate(264, 828)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="miter" stroke-linecap="round" stroke-miterlimit="4"  d="M 0 36 L 0 0"></path>
+                    <path id="s8" transform="translate(264, 732)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="miter" stroke-linecap="round" stroke-miterlimit="4"  d="M 0 24 L 0 0"></path>
+                    <path id="s7" transform="translate(264, 636)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="miter" stroke-linecap="round" stroke-miterlimit="4"  d="M 0 24 L 0 0"></path>
+                    <path id="s6" transform="translate(264, 540)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="miter" stroke-linecap="round" stroke-miterlimit="4"  d="M 0 24 L 0 0"></path>
+                    <path id="s4" transform="translate(264, 444)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="miter" stroke-linecap="round" stroke-miterlimit="4"  d="M 0 24 L 0 0"></path>
+                    <path id="s3" transform="translate(264, 348)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="miter" stroke-linecap="round" stroke-miterlimit="4"  d="M 0 24 L 0 0"></path>
+                    <path id="s2" transform="translate(264, 252)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="miter" stroke-linecap="round" stroke-miterlimit="4"  d="M 0 24 L 0 0"></path>
+                    <path id="s1" transform="translate(264, 156)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="miter" stroke-linecap="round" stroke-miterlimit="4"  d="M 0 24 L 0 0"></path></g></g>
+            <g id="g-8" data-entity-classes=" Curve Stroke Fill">                <rect id="cr-big" stroke="#d95da7" fill="#feecf7" stroke-width="2" stroke-linejoin="miter"  transform="matrix(1, -1.224648970167536e-16, 1.224648970167536e-16, 1, 228.00000314722092, 755.9999968527845)" width="72" height="72" rx="36" ry="36"></rect></g>
+            <g id="g-7" data-entity-classes=" Curve Stroke Fill">                <rect id="cr-big_1" stroke="#df5e59" fill="#ffedeb" stroke-width="2" stroke-linejoin="miter"  transform="translate(228, 660)" width="72" height="72" rx="36" ry="36"></rect></g>
+            <g id="g-6" data-entity-classes=" Curve Stroke Fill">                <rect id="cr-big_2" stroke="#db8333" fill="#fef2e6" stroke-width="2" stroke-linejoin="miter"  transform="matrix(1, -1.224648970167536e-16, 1.224648970167536e-16, 1, 228.00000314722, 563.9999968527845)" width="72" height="72" rx="36" ry="36"></rect></g>
+            <g id="g-5" data-entity-classes=" Curve Stroke Fill">                <rect id="cr-big_3" stroke="#d1bd08" fill="#fefbdb" stroke-width="2" stroke-linejoin="miter"  transform="translate(228, 468)" width="72" height="72" rx="36" ry="36"></rect></g>
+            <g id="g-4" data-entity-classes=" Curve Stroke Fill">                <rect id="cr-big_4" stroke="#93c332" fill="#f2fae1" stroke-width="2" stroke-linejoin="miter"  transform="matrix(1, -1.224648970167536e-16, 1.224648970167536e-16, 1, 228.00000314722092, 371.9999968527809)" width="72" height="72" rx="36" ry="36"></rect></g>
+            <g id="g-3" data-entity-classes=" Curve Stroke Fill">                <rect id="cr-big_5" stroke="#3cc583" fill="#e7fbf2" stroke-width="2" stroke-linejoin="miter"  transform="translate(228, 276)" width="72" height="72" rx="36" ry="36"></rect></g>
+            <g id="g-2" data-entity-classes=" Curve Stroke Fill">                <rect id="cr-big_6" stroke="#17aee1" fill="#e8f9ff" stroke-width="2" stroke-linejoin="miter"  transform="matrix(1, -1.224648970167536e-16, 1.224648970167536e-16, 1, 228.00000314722183, 179.9999968527809)" width="72" height="72" rx="36" ry="36"></rect></g>
+            <g id="g-1" data-entity-classes=" Curve Stroke Fill">                <rect id="cr-big_7" stroke="#4987ec" fill="#edf4ff" stroke-width="2" stroke-linejoin="miter"  transform="translate(228, 84)" width="72" height="72" rx="36" ry="36"></rect></g></g>
+        <rect id="tx-cb-title" fill="#ff00001a" transform="translate(66, 0)" width="600" height="48" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-8" fill="#1ac6ff33" transform="matrix(1, -1.6081230200044232e-16, 1.6081230200044232e-16, 1, 300, 780)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-7" fill="#1ac6ff33" transform="matrix(1, -1.6081230200044232e-16, 1.6081230200044232e-16, 1, 300, 684)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-6" fill="#1ac6ff33" transform="matrix(1, -1.6081230200044232e-16, 1.6081230200044232e-16, 1, 300, 588)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-5" fill="#1ac6ff33" transform="matrix(1, -1.6081230200044232e-16, 1.6081230200044232e-16, 1, 300, 492)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-4" fill="#1ac6ff33" transform="matrix(1, -1.6081230200044232e-16, 1.6081230200044232e-16, 1, 300, 396)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-3" fill="#1ac6ff33" transform="matrix(1, -1.6081230200044232e-16, 1.6081230200044232e-16, 1, 300, 300)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-2" fill="#1ac6ff33" transform="matrix(1, -1.6081230200044232e-16, 1.6081230200044232e-16, 1, 300, 204)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-remove-1" fill="#1ac6ff33" transform="matrix(1, -1.6081230200044232e-16, 1.6081230200044232e-16, 1, 300, 108)" width="24" height="24" rx="0" ry="0"></rect>
+        <path id="tx-lc-801" transform="translate(324, 756)" fill="#ff00001a" d="M0 0 L396 0 L396 72 L0 72 L0 0 Z"></path>
+        <path id="tx-lc-701" transform="translate(324, 660)" fill="#ff00001a" d="M0 0 L396 0 L396 72 L0 72 L0 0 Z"></path>
+        <path id="tx-lc-601" transform="translate(324, 564)" fill="#ff00001a" d="M0 0 L396 0 L396 72 L0 72 L0 0 Z"></path>
+        <path id="tx-lc-501" transform="translate(324, 468)" fill="#ff00001a" d="M0 0 L396 0 L396 72 L0 72 L0 0 Z"></path>
+        <path id="tx-lc-401" transform="translate(324, 372)" fill="#ff00001a" d="M0 0 L396 0 L396 72 L0 72 L0 0 Z"></path>
+        <path id="tx-lc-301" transform="translate(324, 276)" fill="#ff00001a" d="M0 0 L396 0 L396 72 L0 72 L0 0 Z"></path>
+        <path id="tx-lc-201" transform="translate(324, 180)" fill="#ff00001a" d="M0 0 L396 0 L396 72 L0 72 L0 0 Z"></path>
+        <path id="tx-lc-101" transform="translate(324, 84)" fill="#ff00001a" d="M0 0 L396 0 L396 72 L0 72 L0 0 Z"></path>
+        <g id="tx-rc-8">            <path id="rect" transform="translate(12, 780)" fill="#ff00001a" d="M0 0 L204 0 L204 24 L0 24 L0 0 Z"></path>
+            <text id="Label" fill="#d95da7" transform="translate(162, 780)" font-size="20" font-family="Roboto" font-weight="700" data-align="horizontal:LEFT;vertical:TOP"></text></g>
+        <g id="tx-rc-7">            <path id="rect_1" transform="translate(12, 684)" fill="#ff00001a" d="M0 0 L204 0 L204 24 L0 24 L0 0 Z"></path>
+            <text id="Label_1" fill="#df5e59" transform="translate(162, 684)" font-size="20" font-family="Roboto" font-weight="700" data-align="horizontal:LEFT;vertical:TOP"></text></g>
+        <g id="tx-rc-6">            <path id="rect_2" transform="translate(12, 588)" fill="#ff00001a" d="M0 0 L204 0 L204 24 L0 24 L0 0 Z"></path>
+            <text id="Label_2" fill="#db8333" transform="translate(162, 588)" font-size="20" font-family="Roboto" font-weight="700" data-align="horizontal:LEFT;vertical:TOP"></text></g>
+        <g id="tx-rc-5">            <path id="rect_3" transform="translate(12, 492)" fill="#ff00001a" d="M0 0 L204 0 L204 24 L0 24 L0 0 Z"></path>
+            <text id="Label_3" fill="#d1bd08" transform="translate(162, 492)" font-size="20" font-family="Roboto" font-weight="700" data-align="horizontal:LEFT;vertical:TOP"></text></g>
+        <g id="tx-rc-4">            <path id="rect_4" transform="translate(12, 396)" fill="#ff00001a" d="M0 0 L204 0 L204 24 L0 24 L0 0 Z"></path>
+            <text id="Label_4" fill="#93c332" transform="translate(162, 396)" font-size="20" font-family="Roboto" font-weight="700" data-align="horizontal:LEFT;vertical:TOP"></text></g>
+        <g id="tx-rc-3">            <path id="rect_5" transform="translate(12, 300)" fill="#ff00001a" d="M0 0 L204 0 L204 24 L0 24 L0 0 Z"></path>
+            <text id="Label_5" fill="#3cc583" transform="translate(162, 300)" font-size="20" font-family="Roboto" font-weight="700" data-align="horizontal:LEFT;vertical:TOP"></text></g>
+        <g id="tx-rc-2">            <path id="rect_6" transform="translate(12, 204)" fill="#ff00001a" d="M0 0 L204 0 L204 24 L0 24 L0 0 Z"></path>
+            <text id="Label_6" fill="#17aee1" transform="translate(162, 204)" font-size="20" font-family="Roboto" font-weight="700" data-align="horizontal:LEFT;vertical:TOP"></text></g>
+        <g id="tx-rc-1">            <path id="rect_7" transform="translate(12, 108)" fill="#ff00001a" d="M0 0 L204 0 L204 24 L0 24 L0 0 Z"></path>
+            <text id="Label_7" fill="#4987ec" transform="translate(162, 108)" font-size="20" font-family="Roboto" font-weight="700" data-align="horizontal:LEFT;vertical:TOP"></text></g>
+        <path id="ic-cc-8" transform="translate(240, 768)" fill="#33de7b1a" d="M0 0 L48 0 L48 48 L0 48 L0 0 Z"></path>
+        <path id="ic-cc-7" transform="translate(240, 672)" fill="#33de7b1a" d="M0 0 L48 0 L48 48 L0 48 L0 0 Z"></path>
+        <path id="ic-cc-6" transform="translate(240, 576)" fill="#33de7b1a" d="M0 0 L48 0 L48 48 L0 48 L0 0 Z"></path>
+        <rect id="ic-cc-5" fill="#33de7b1a" transform="translate(240, 480)" width="48" height="48" rx="0" ry="0"></rect>
+        <rect id="ic-cc-4" fill="#33de7b1a" transform="translate(240, 384)" width="48" height="48" rx="0" ry="0"></rect>
+        <rect id="ic-cc-3" fill="#33de7b1a" transform="translate(240, 288)" width="48" height="48" rx="0" ry="0"></rect>
+        <rect id="ic-cc-2" fill="#33de7b1a" transform="translate(240, 192)" width="48" height="48" rx="0" ry="0"></rect>
+        <rect id="ic-cc-1" fill="#33de7b1a" transform="translate(240, 96)" width="48" height="48" rx="0" ry="0"></rect>
+        <rect id="bt-lc-add-9" fill="#1ac6ff33" transform="matrix(1, -1.6081230200044232e-16, 1.6081230200044232e-16, 1, 252, 828)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-lc-add-8" fill="#1ac6ff33" transform="matrix(1, -1.6081230200044232e-16, 1.6081230200044232e-16, 1, 252, 732)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-7" fill="#1ac6ff33" transform="matrix(1, -1.6081230200044232e-16, 1.6081230200044232e-16, 1, 252, 636)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-6" fill="#1ac6ff33" transform="matrix(1, -1.6081230200044232e-16, 1.6081230200044232e-16, 1, 252, 540)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-5" fill="#1ac6ff33" transform="matrix(1, -1.6081230200044232e-16, 1.6081230200044232e-16, 1, 252, 444)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-4" fill="#1ac6ff33" transform="matrix(1, -1.6081230200044232e-16, 1.6081230200044232e-16, 1, 252, 348)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-3" fill="#1ac6ff33" transform="matrix(1, -1.6081230200044232e-16, 1.6081230200044232e-16, 1, 252, 252)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-cc-add-2" fill="#1ac6ff33" transform="matrix(1, -1.6081230200044232e-16, 1.6081230200044232e-16, 1, 252, 156)" width="24" height="24" rx="0" ry="0"></rect>
+        <rect id="bt-rc-add-1" fill="#1ac6ff33" transform="matrix(1, -1.6081230200044232e-16, 1.6081230200044232e-16, 1, 252, 60)" width="24" height="24" rx="0" ry="0"></rect></g></svg>

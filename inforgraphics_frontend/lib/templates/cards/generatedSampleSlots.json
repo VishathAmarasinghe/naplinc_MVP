@@ -1,0 +1,866 @@
+{
+  "crd-01-stat-list": {
+    "headerTitle": "State / Statistics Card",
+    "item1Number": "1",
+    "item1Title": "Metric Down",
+    "item1Body": "Median impressions are down 68% from peak.",
+    "item2Number": "2",
+    "item2Title": "Growth Gap",
+    "item2Body": "Top creators outperform the average creator.",
+    "item3Number": "3",
+    "item3Title": "Competition",
+    "item3Body": "More content means less reach per post."
+  },
+  "crd-02-rules-list": {
+    "headerTitle": "Rules Card",
+    "item1Number": "1",
+    "item1Title": "Long Form Wins",
+    "item1Body": "Detailed content performs better.",
+    "item2Number": "2",
+    "item2Title": "External Links OK",
+    "item2Body": "Quality matters more than links."
+  },
+  "crd-03-ranking-table": {
+    "headerTitle": "Ranking Table Card",
+    "col1Header": "Format",
+    "col2Header": "Share",
+    "row1Label": "Infographics",
+    "row1Value": "29%",
+    "row2Label": "Video",
+    "row2Value": "26%",
+    "row3Label": "Quotes",
+    "row3Value": "24%"
+  },
+  "crd-04-lottery-list": {
+    "headerTitle": "Lottery List Card",
+    "item1Number": "1",
+    "item1Text": "Career Development — 1.2%",
+    "item2Number": "2",
+    "item2Text": "Work-Life Balance — 0.5%",
+    "item3Number": "3",
+    "item3Text": "Leadership — 0.3%"
+  },
+  "crd-05-formula-grid": {
+    "headerTitle": "Formula Grid Card",
+    "cell1": "Build something valuable",
+    "cell2": "Solve a real problem",
+    "cell3": "Explain the value",
+    "cell4": "Ask for action",
+    "formula": "A + B = Leads"
+  },
+  "crd-06-feature-row": {
+    "headerTitle": "Comment Multipliers",
+    "feature1": "Reply Quickly",
+    "feature2": "Executive Comments",
+    "feature3": "ICP Engagement"
+  },
+  "crd-07-process-steps": {
+    "headerTitle": "Process Steps Card",
+    "step1Number": "1",
+    "step1Text": "Find a winner",
+    "step2Number": "2",
+    "step2Text": "Adapt to niche",
+    "step3Number": "3",
+    "step3Text": "Lead with value",
+    "step4Number": "4",
+    "step4Text": "Choose format"
+  },
+  "crd-08-comment-multipliers": {
+    "headerTitle": "Comment Multipliers",
+    "feature1Icon": "",
+    "feature1Body": "Reply to comments! Top 1% creators reply 255% more than the average.",
+    "feature2Icon": "",
+    "feature2Body": "Comments from execs amplify reach most.",
+    "feature3Icon": "",
+    "feature3Body": "Engagement from accounts your ICP follows pulls you into their feeds."
+  },
+  "crd-09-outlier-post": {
+    "headerTitle": "How To Make An Outlier Post",
+    "step1Number": "1",
+    "step1Title": "Find a winner.",
+    "step1Body": "Find viral posts in Saywhat or your feed.",
+    "step2Number": "2",
+    "step2Title": "Adapt to your niche.",
+    "step2Body": "Hook, Visual, or Topic. Don't copy.",
+    "step3Number": "3",
+    "step3Title": "Lead with education.",
+    "step3Body": "It's the #1 outlier driver.",
+    "step4Number": "4",
+    "step4Title": "Pick a viral format.",
+    "step4Body": "Infographics, video, and carousels win."
+  },
+  "crd-10-state-linkedin": {
+    "headerTitle": "The State Of LinkedIn™ As Of Q1 2026",
+    "item1GutterIcon": "📈",
+    "item1Number": "1",
+    "item1Lead": "Median impressions are down",
+    "item1Body": " 68% from the 2023 peak. Down another 2% from Q4 2025.",
+    "item2GutterIcon": "💬",
+    "item2Number": "2",
+    "item2Lead": "The growth gap is brutal.",
+    "item2Body": " Median creator gets 4 followers/week. Top 1% gets 978/week.",
+    "item3GutterIcon": "🔗",
+    "item3Number": "3",
+    "item3Lead": "3 forces eating reach:",
+    "item3Body": " more creators, more ads, and boosted posts.",
+    "item4GutterIcon": "👥",
+    "item4Number": "4",
+    "item4Lead": "Follower count matters less than ever.",
+    "item4Body": " Some 10-25k follower accounts are growing fast as 100k+ accounts.",
+    "item5GutterIcon": "✓",
+    "item5Number": "5",
+    "item5Lead": "LinkedIn confirmed the new algorithm",
+    "item5Body": " in March 2026. Niche content is finding its audience."
+  },
+  "crd-11-timeline-workflow": {
+    "nodes": [
+      {
+        "icon": "👤",
+        "title": "Profile picture:",
+        "body": "Use a clear headshot, neutral background, and no selfies. 400×400 px"
+      },
+      {
+        "icon": "📋",
+        "title": "Headline:",
+        "body": "[Who you help] + [how you help them] + [proof]"
+      },
+      {
+        "icon": "⏱",
+        "title": "5 second test:",
+        "body": "Can new profile visitors understand what you do in under 5 seconds?"
+      },
+      {
+        "icon": "📖",
+        "title": "Problem bank:",
+        "body": "List 20–30 pains, objections, and questions your ideal customer already has."
+      },
+      {
+        "icon": "✎",
+        "title": "One writing structure:",
+        "body": "Proof-Problem-Agitate-Solution is my favorite still."
+      },
+      {
+        "icon": "🎨",
+        "title": "Visuals:",
+        "body": "Use Saywhat to create them. They're a part of your hook."
+      }
+    ]
+  },
+  "crd-12-app-integration-list": {
+    "apps": [
+      {
+        "icon": "📁",
+        "number": "1",
+        "name": "Google Drive",
+        "badge": "Docs",
+        "body": "Claude searches and reads your Docs, Sheets and Slides mid-chat without you uploading anything."
+      },
+      {
+        "icon": "📅",
+        "number": "3",
+        "name": "Google Calendar",
+        "badge": "Ops",
+        "body": "Claude schedules meetings, manages invites and RSVPs based on your availability."
+      },
+      {
+        "icon": "📝",
+        "number": "5",
+        "name": "Notion",
+        "badge": "Docs",
+        "body": "Claude connects to your workspace to search pages, update databases and pull briefs mid-chat."
+      }
+    ]
+  },
+  "crd-13-ai-citation-rules": {
+    "headerTitle": "The Five Rules Of AI Citation",
+    "rules": [
+      {
+        "number": "1",
+        "title": "Prioritise third-party validation",
+        "body": "AI trusts what others say about you more than what you say about yourself."
+      },
+      {
+        "number": "2",
+        "title": "Be specific, not broad",
+        "body": "Precise answers to precise questions get cited. General overviews get skipped."
+      },
+      {
+        "number": "3",
+        "title": "Structure for machines",
+        "body": "AI extracts from well-organised content. Dense prose gets ignored."
+      },
+      {
+        "number": "4",
+        "title": "Stay current",
+        "body": "76.4% of ChatGPT's top-cited pages were updated in the last 30 days."
+      },
+      {
+        "number": "5",
+        "title": "Track your citations",
+        "body": "You can't improve what you don't measure. Monitor where your brand appears monthly."
+      }
+    ]
+  },
+  "crd-14-significance-list": {
+    "headerTitle": "WHY IT'S SIGNIFICANT",
+    "introText": "Anthropic is building an AI-native version of the entire knowledge work stack. Code, Cowork, and now Design.",
+    "items": [
+      {
+        "icon": "💻",
+        "title": "Code is the universal medium.",
+        "body": "Every video, deck, website, and app is now just code under the hood. Once code is cheap, everything built from it is cheap."
+      },
+      {
+        "icon": "🔧",
+        "title": "The design team just got smaller.",
+        "body": "You don't need a designer, a slide deck person, and a web developer. One tool does 80% of the work."
+      },
+      {
+        "icon": "⚡",
+        "title": "Speed is the new moat.",
+        "body": "Founders who ship product and marketing in a day will outrun founders who wait 3 weeks for an agency."
+      },
+      {
+        "icon": "🖥",
+        "title": "Every knowledge worker is a designer now.",
+        "body": "If you can write a prompt, you can build the asset. The bottleneck has moved from skill to taste."
+      }
+    ]
+  },
+  "crd-15-perspective-split": {
+    "labelText": "Think of it this way:",
+    "items": [
+      {
+        "tone": "orange",
+        "body": "Figma = the paintbrush you have to learn before you can paint"
+      },
+      {
+        "tone": "green",
+        "body": "Design = the skilled designer who hands you finished work"
+      }
+    ]
+  },
+  "crd-16-before-after-workflow": {
+    "beforeTitle": "Without Skills",
+    "beforeBadge": "✕",
+    "beforeBody": "You spend weeks briefing designers, waiting for 3 directions back, and still need another round of edits before anything's usable.",
+    "afterTitle": "With Skills",
+    "afterBadge": "✓",
+    "afterBody": "You describe the idea, answer a few questions, get 3 wireframe directions in 4 minutes, and push the winner to hi-fi in the same session."
+  },
+  "crd-17-ship-grid": {
+    "headerTitle": "WORK YOU CAN ACTUALLY SHIP WITH DESIGN",
+    "introText": "Outputs founders can produce right now.",
+    "items": [
+      {
+        "icon": "📊",
+        "body": "Investor pitch deck in under an hour. Paste rough notes, get a full VC-style deck with speaker notes and unit economics."
+      },
+      {
+        "icon": "🌐",
+        "body": "Landing page for a new product or offer. Hero, features, testimonials, pricing, FAQ — first draft in 5 minutes."
+      },
+      {
+        "icon": "📱",
+        "body": "Mobile app MVP before hiring a dev. Validate the idea with working screens and get feedback fast."
+      },
+      {
+        "icon": "📋",
+        "body": "Internal dashboards and tools. Reporting dashboards, admin panels, team wikis."
+      },
+      {
+        "icon": "🎨",
+        "span": "full",
+        "body": "Content and social assets. Infographics, carousels, newsletter templates, one-pagers."
+      }
+    ]
+  },
+  "crd-18-brand-setup-list": {
+    "headerTitle": "SET IT UP WITH YOUR BRAND GUIDELINES",
+    "introText": "Design without context gives you generic output. Ground it in your brand before the first prompt.",
+    "items": [
+      {
+        "icon": "📤",
+        "number": "1",
+        "title": "Upload your Figma file or UI kit.",
+        "body": "Drag the file straight in. Design will pull colours, type, and components to ground every output."
+      },
+      {
+        "icon": "🖼",
+        "number": "2",
+        "title": "Drop in screenshots of your current site.",
+        "body": "If you don't have a Figma, 3-4 screenshots of your homepage and product pages give it enough to match your look."
+      },
+      {
+        "icon": "🔗",
+        "number": "3",
+        "title": "Paste a reference site or competitor.",
+        "body": "\"Make this feel like stripe.com but warmer\" works better than describing the aesthetic in words."
+      },
+      {
+        "icon": "📦",
+        "number": "4",
+        "title": "Build a Design System project once.",
+        "body": "Feed it your brand, let it generate tokens for colour, type, spacing, radius. Reuse across every project."
+      },
+      {
+        "icon": "🎤",
+        "number": "5",
+        "title": "Add your brand voice rules.",
+        "body": "Forbidden words, tone guidelines, spelling preferences. Copy is as much of the design as the visuals."
+      }
+    ]
+  },
+  "crd-19-ranked-columns": {
+    "headerTitle": "THE 6 USE CASES, RANKED BY HOW GOOD DESIGN IS",
+    "introText": "I've tested every feature. Here's the honest ranking, because not all of them are ready yet.",
+    "columns": [
+      {
+        "number": "1",
+        "title": "Wireframes & Prototypes",
+        "body": "Best in class. 3 distinct directions in 4 minutes, push the winner to hi-fi. This is the killer use case.",
+        "stars": "★★★★★",
+        "score": "10/10"
+      },
+      {
+        "number": "2",
+        "title": "Pitch Decks & Slides",
+        "body": "Unreal. Hand it a rough idea, get a fully structured Sequoia-style deck back with speaker notes.",
+        "stars": "★★★★★",
+        "score": "9/10"
+      },
+      {
+        "number": "3",
+        "title": "Landing Pages & Marketing Sites",
+        "body": "Excellent for v1 landing pages and conversion-focused layouts. Design hits 80-90% first try.",
+        "stars": "★★★★☆",
+        "score": "8/10"
+      },
+      {
+        "number": "4",
+        "title": "Mobile App Designs",
+        "body": "Genuinely good — a clear MVP in 4 minutes. Worth using before you hire a designer.",
+        "stars": "★★★★☆",
+        "score": "7/10"
+      },
+      {
+        "number": "5",
+        "title": "Design Systems",
+        "body": "Useful if you upload a Figma kit to ground it. Worth doing once and reusing forever.",
+        "stars": "★★★☆☆",
+        "score": "6/10"
+      },
+      {
+        "number": "6",
+        "title": "Animated Videos",
+        "body": "Not there yet. Use a dedicated AI video tool instead.",
+        "stars": "★★☆☆☆",
+        "score": "4/10"
+      }
+    ]
+  },
+  "crd-20-dept-module": {
+    "badgeText": "Dept 01 · Quick Thinking",
+    "title": "Chat",
+    "description": "The classic, you type and it responds. The entry point to the whole stack and the one you'll use most.",
+    "useWhenLabel": "Use When:",
+    "useWhenText": "you need an answer, a rewrite, or a quick sanity check",
+    "reportsDividerLabel": "DIRECT REPORTS:",
+    "reports": [
+      {
+        "icon": "📄",
+        "title": "Projects",
+        "body": "persistent folders that remember your files"
+      },
+      {
+        "icon": "📦",
+        "title": "Artifacts",
+        "body": "interactive outputs like charts and calculators inside chat"
+      },
+      {
+        "icon": "⚙",
+        "title": "Styles",
+        "body": "lock in your tone of voice without re-briefing every time"
+      }
+    ]
+  },
+  "crd-21-profile-spotlight": {
+    "headerIcon": "📺",
+    "headerTitle": "How To Turn Your LinkedIn Profile Into A Landing Page",
+    "bodyText": "The complete guide to turning your profile into an effective 60-second pitch."
+  },
+  "crd-22-inside-split": {
+    "headerTitle": "HERE'S WHAT YOU'LL FIND INSIDE:",
+    "heroIcon": "📋",
+    "heroNumber": "01",
+    "heroTitle": "Content Audit",
+    "items": [
+      {
+        "label": "Quick-Wins Across 2 Categories"
+      },
+      {
+        "label": "Content Structure"
+      },
+      {
+        "label": "Content Uniqueness & Authority"
+      }
+    ]
+  },
+  "crd-23-usecase-list": {
+    "headerBadge": "4",
+    "headerTitle": "Best Use Cases",
+    "items": [
+      {
+        "number": "1",
+        "title": "Pitch decks and presentations",
+        "body": "Hand it a rough outline. Get a complete, on-brand deck in minutes.",
+        "tone": "coral"
+      },
+      {
+        "number": "2",
+        "title": "Marketing visuals",
+        "body": "Build landing pages, social assets, and campaign visuals yourself.",
+        "tone": "orange"
+      },
+      {
+        "number": "3",
+        "title": "Realistic prototypes",
+        "body": "Turn a static mockup into a shareable, interactive prototype.",
+        "tone": "olive"
+      },
+      {
+        "number": "4",
+        "title": "Product features",
+        "body": "Sketch a feature flow in one conversation.",
+        "tone": "teal"
+      },
+      {
+        "number": "5",
+        "title": "Design options",
+        "body": "Test multiple directions in the time it used to take to build one.",
+        "tone": "red"
+      }
+    ]
+  },
+  "crd-24-pricing-spotlight": {
+    "headerTitle": "Free",
+    "bodyText": "Try before you commit, limited messages, enough to test but not enough to rely on"
+  },
+  "crd-25-capability-matrix": {
+    "rows": [
+      {
+        "usecase": "Strategic decision, legal review, pitch deck",
+        "model": "Opus 4.7",
+        "verdict": "Stakes are high and 10 extra seconds of thinking is worth it"
+      },
+      {
+        "usecase": "Everyday writing, code, research, customer emails",
+        "model": "Sonnet 4.6",
+        "verdict": "Your daily driver, default here unless you have a reason not to"
+      },
+      {
+        "usecase": "Classification, tagging, high-volume automations",
+        "model": "Haiku 4.5",
+        "verdict": "You're running the task thousands of times so speed and cost matter most"
+      }
+    ]
+  },
+  "crd-26-learning-directory": {
+    "entries": [
+      {
+        "number": "1",
+        "title": "Claude 101",
+        "body": "Learn how to use Claude for everyday work tasks.",
+        "linkUrl": "https://anthropic.skilljar.com/claude-101",
+        "icon": "💻",
+        "tone": "1"
+      },
+      {
+        "number": "2",
+        "title": "Introduction To Claude Cowork",
+        "body": "Learn to work alongside Claude on your real files and projects.",
+        "linkUrl": "https://anthropic.skilljar.com/introduction-to-claude-cowork",
+        "icon": "👥",
+        "tone": "2"
+      },
+      {
+        "number": "3",
+        "title": "The Complete Guide To Building Claude Skills",
+        "body": "Learn how to create Skills for specific tasks or workflows.",
+        "linkUrl": "https://resources.anthropic.com/hubfs/The-Complete-Guide-to-Building-Skill-for-Claude.pdf",
+        "icon": "📄",
+        "tone": "3"
+      },
+      {
+        "number": "4",
+        "title": "Getting Started With Perplexity",
+        "body": "Get started with Perplexity for AI-powered fast and trustworthy research.",
+        "linkUrl": "https://www.perplexity.ai/hub/getting-started",
+        "icon": "📁",
+        "tone": "4"
+      }
+    ]
+  },
+  "crd-27-status-panel": {
+    "headerBadge": "1",
+    "headerTitle": "Photos = Status",
+    "items": [
+      {
+        "badge": "✕",
+        "body": "Excessive selfies signal low status.",
+        "tone": "negative"
+      },
+      {
+        "badge": "✓",
+        "body": "Authority pics (e.g. on stage) and throwback pics build credibility.",
+        "tone": "positive"
+      }
+    ]
+  },
+  "crd-28-citation-blueprint": {
+    "headerTitle": "GET CITED EVERYWHERE",
+    "timeBadge": "15 MIN",
+    "introText": "Citations are the new backlinks",
+    "toolsSectionTitle": "TOOLS:",
+    "footerText": "Searchable tracks every citation you earn so you know what's landing, but the relationships and replies are yours.",
+    "steps": [
+      {
+        "duration": "5 min",
+        "body": "Find 2 active threads on Reddit or Quora where buyers are asking your category question, reply with genuine value, brand mention secondary"
+      },
+      {
+        "duration": "5 min",
+        "body": "Update your G2, Capterra or relevant review platform listing, AI pulls heavily from review sites for recommendations"
+      },
+      {
+        "duration": "5 min",
+        "body": "Repost or repurpose one of your own pieces as a LinkedIn post or YouTube comment, AI scans your full digital footprint, not just your website"
+      }
+    ],
+    "tools": [
+      {
+        "iconText": "r/",
+        "label": "Reddit",
+        "tone": "reddit"
+      },
+      {
+        "iconText": "Q",
+        "label": "Quora",
+        "tone": "quora"
+      },
+      {
+        "iconText": "G₂",
+        "label": "G2 / Capterra",
+        "tone": "g2"
+      },
+      {
+        "iconText": "in",
+        "label": "LinkedIn",
+        "tone": "linkedin"
+      }
+    ]
+  },
+  "crd-29-biz-model-split": {
+    "headerTitle": "Choose A Business Model",
+    "panels": [
+      {
+        "title": "1. Digital Products",
+        "row1Label": "What:",
+        "row1Body": "Ebooks, templates, checklists, or video courses.",
+        "row2Label": "Pros:",
+        "row2Body": "100% profit margins, infinite scale, build it once and sell forever.",
+        "row3Label": "Cons:",
+        "row3Body": "Requires traffic and high trust to convert cold audiences."
+      },
+      {
+        "title": "2. High-Ticket Services",
+        "row1Label": "What:",
+        "row1Body": "Consulting, coaching, or freelance execution.",
+        "row2Label": "Pros:",
+        "row2Body": "Need very few clients to hit income goals, fast feedback loops.",
+        "row3Label": "Cons:",
+        "row3Body": "Trading time for money, difficult to scale without a team."
+      }
+    ]
+  },
+  "crd-30-roadmap-timeline": {
+    "headerTitle": "The Road To $10k/Month",
+    "nodes": [
+      {
+        "stepLabel": "STEP 01",
+        "stageBadge": "FOUNDATION",
+        "title": "Choose Niche",
+        "body": "Pick one specific industry problem you can realistically solve over the next 6 months."
+      },
+      {
+        "stepLabel": "STEP 02",
+        "stageBadge": "OFFER",
+        "title": "Build Asset",
+        "body": "Create a minimum viable version of your resource, landing page, or service package."
+      },
+      {
+        "stepLabel": "STEP 03",
+        "stageBadge": "LAUNCH",
+        "title": "Get 3 Clients",
+        "body": "Work with your first clients manually to dial in your delivery tracking and case studies."
+      },
+      {
+        "stepLabel": "STEP 04",
+        "stageBadge": "SCALE",
+        "title": "Automate System",
+        "body": "Build out operational software flows, outsourcing patterns, and product ecosystems."
+      }
+    ]
+  },
+  "crd-31-model-selection": {
+    "headerBadge": "1",
+    "headerTitle": "MODEL SELECTION",
+    "description": "Switch to Opus 4.7 for complex tasks, Sonnet 4.6 for everyday work.",
+    "headerIcon": "🧠",
+    "replaceLabel": "Replaces:",
+    "replaceBody": "Outputs that lose your logic halfway through."
+  },
+  "crd-32-funnel-pyramid": {
+    "layers": [
+      {
+        "number": "1",
+        "title": "Presence Layer",
+        "subtitle": "Where your customers are looking",
+        "tone": "1",
+        "check1": "Google Search and Bing",
+        "check2": "ChatGPT, Perplexity, Gemini, and Claude",
+        "check3": "Google AI Overviews and AI Mode",
+        "check4": "LinkedIn, Reddit, and industry forums",
+        "check5": "YouTube and video search",
+        "check6": "Voice assistants and agentic AI tools"
+      },
+      {
+        "number": "2",
+        "title": "Citation Layer",
+        "subtitle": "How AI surfaces your brand",
+        "tone": "2",
+        "check1": "Named in AI-generated answers",
+        "check2": "URL cited as a source in Perplexity and ChatGPT",
+        "check3": "Included in Google AI Overviews",
+        "check4": "Recommended in comparison and buying queries",
+        "check5": "Mentioned in community discussions AI platforms index",
+        "check6": "Featured in knowledge panels and entity results"
+      },
+      {
+        "number": "3",
+        "title": "Content Layer",
+        "subtitle": "What earns the citation",
+        "tone": "3",
+        "check1": "Answer-first structure. Point the key point in the first sentence",
+        "check2": "Original data, research, and firsthand experience",
+        "check3": "Named statistics with cited, verifiable sources",
+        "check4": "One clear topic and intent per page",
+        "check5": "Regularly refresh. Content under 90 days old is cited 3x more",
+        "check5Span": "full"
+      }
+    ]
+  },
+  "crd-33-io-matrix": {
+    "inputsTitle": "The Inputs / What You Feed It",
+    "outputsTitle": "The Outputs / What You Get Back",
+    "inputs": [
+      {
+        "number": "1",
+        "title": "Build Your Voice Project",
+        "body": "Open Claude, create a Project, name it after yourself. This becomes your home base for everything you do.",
+        "icon": "🎤"
+      },
+      {
+        "number": "2",
+        "title": "Upload Everything You've Written",
+        "body": "Newsletters, posts, transcripts, decks, anything that sounds like you. Drop it all in.",
+        "icon": "📤"
+      },
+      {
+        "number": "3",
+        "title": "Write A Tone Doc In Markdown",
+        "body": "One file with your voice rules, banned phrases, sentence patterns, who you write for.",
+        "icon": "✎"
+      }
+    ],
+    "outputs": [
+      {
+        "title": "A Second Brain You Own",
+        "body": "Everything in one place, no more digging through old Google Docs or Slack threads."
+      },
+      {
+        "title": "Output That Sounds Like You",
+        "body": "Your phrases, your rhythm, your opinions, your edge, all baked into every response."
+      },
+      {
+        "title": "No More Brief Writing",
+        "body": "The voice doc does the briefing for you, so you can skip the setup and get to work."
+      }
+    ]
+  },
+  "crd-34-seo-comparison": {
+    "columns": [
+      {
+        "acronym": "SEO",
+        "subtitle": "Search Engine Optimisation",
+        "tone": "seo",
+        "searchQuery": "Best Consulting Firm UK",
+        "previewText": "McKinsey | Brilliant Moves — Brilliant Thinking Starts Here. Shape Your Brilliant Move With McKinsey Strategy.",
+        "formula": "SEO = Getting your business's website to appear in search results",
+        "howItWorks1": "Identify high-intent keywords and map them to service pages.",
+        "howItWorks2": "Build authoritative backlinks and optimise on-page content.",
+        "pros1": "Proven, steady traffic driver.",
+        "pros2": "Builds long-term authority.",
+        "cons1": "Slow to show results.",
+        "cons2": "Vulnerable to algorithm updates."
+      },
+      {
+        "acronym": "AEO",
+        "subtitle": "Answer Engine Optimisation",
+        "tone": "aeo",
+        "searchQuery": "Best Consulting Firm London?",
+        "previewText": "AI Overview: The best firm depends on specialization, dominated by McKinsey & Company and Boston Consulting Group.",
+        "formula": "AEO = Getting your expertise extracted into answer boxes and AI Overviews",
+        "howItWorks1": "Provide concise, direct answers to the questions your clients are asking.",
+        "howItWorks2": "Use FAQ and How-To schema for structured data.",
+        "pros1": "Instant authority and brand visibility.",
+        "pros2": "Strong for voice and mobile queries.",
+        "cons1": "Some users get the answer without clicking through.",
+        "cons2": "Snippet positions change frequently."
+      },
+      {
+        "acronym": "GEO",
+        "subtitle": "Generative Engine Optimisation",
+        "tone": "geo",
+        "searchQuery": "Which London Consulting Firm?",
+        "previewText": "These Are The Elite Firms: McKinsey & Company, Bain & Company, Boston Consulting Group (BCG)",
+        "formula": "GEO = Getting cited by name in detailed AI-generated recommendations",
+        "howItWorks1": "Publish clear, well-structured thought leadership with citations and data.",
+        "howItWorks2": "Build presence on the credible sources AI models pull from.",
+        "pros1": "Early-mover advantage in AI search.",
+        "pros2": "Positions your firm as a trusted authority.",
+        "cons1": "Hard to measure direct impact.",
+        "cons2": "Requires multi-platform presence beyond your website."
+      }
+    ]
+  },
+  "crd-35-domain-metrics": {
+    "rows": [
+      {
+        "icon": "▶",
+        "name": "youtube.com",
+        "tone": "yt",
+        "barWidth": "86.8",
+        "value": "8.68%"
+      },
+      {
+        "icon": "Me",
+        "name": "medium.com",
+        "tone": "med",
+        "barWidth": "59.3",
+        "value": "5.93%"
+      },
+      {
+        "icon": "f",
+        "name": "facebook.com",
+        "tone": "fb",
+        "barWidth": "54.8",
+        "value": "5.48%"
+      },
+      {
+        "icon": "◆",
+        "name": "mapbox.com",
+        "tone": "mb",
+        "barWidth": "48.2",
+        "value": "4.82%"
+      }
+    ]
+  },
+  "crd-36-dual-track": {
+    "globalBadge": "Now focused exclusively on two tracks.",
+    "tracks": [
+      {
+        "title": "Brand Track",
+        "tone": "brand",
+        "description": "Get your business recommended by AI.",
+        "triggerTitle": "You should join if:",
+        "item1": "You sell physical products online (DTC, Shopify, Amazon, etc)",
+        "item2": "You want your products recommended when people ask AI for shopping advice",
+        "item3": "You're a Head of E-commerce, CMO, or Growth Lead at a product brand",
+        "footerMetric": "250% avg. increase in AI product citations within 90 days."
+      },
+      {
+        "title": "Agency Track",
+        "tone": "agency",
+        "description": "Build AI search as a premium service.",
+        "triggerTitle": "You should join if:",
+        "item1": "You're a digital marketing, SEO, or full-service agency",
+        "item2": "Your clients are asking about AI search and you need answers",
+        "item3": "You want to build AI search as a premium service offering",
+        "footerMetric": "$47K avg. new annual revenue added within 90 days."
+      }
+    ]
+  },
+  "crd-37-audit-sheet": {
+    "headerBadge": "1",
+    "headerTitle": "Technical Foundation",
+    "headerSubtitle": "Can AI find and read your site?",
+    "scoreOutputLabel": "SCORE",
+    "scoreValue": "",
+    "warningsLeft": [
+      {
+        "body": "AI crawlers blocked in robots.txt"
+      },
+      {
+        "body": "Pages built in browser, not server-side"
+      }
+    ],
+    "warningsRight": [
+      {
+        "body": "No schema markup on key pages"
+      },
+      {
+        "body": "No llms.txt file in root directory"
+      }
+    ],
+    "checks": [
+      {
+        "body": "GPTBot, PerplexityBot, ClaudeBot allowed"
+      },
+      {
+        "body": "Article and FAQ schema on key pages"
+      },
+      {
+        "body": "Server-side rendering confirmed"
+      },
+      {
+        "body": "H1, H2, H3 hierarchy logical throughout"
+      },
+      {
+        "body": "llms.txt created and submitted"
+      }
+    ],
+    "scoreBands": [
+      {
+        "score": "5/5",
+        "label": "Fully retrievable",
+        "tone": "emerald"
+      },
+      {
+        "score": "3-4/5",
+        "label": "Partially accessible",
+        "tone": "green"
+      },
+      {
+        "score": "1-2/5",
+        "label": "Significant gaps",
+        "tone": "yellow"
+      },
+      {
+        "score": "0/5",
+        "label": "Invisible to AI",
+        "tone": "dark"
+      }
+    ]
+  }
+}

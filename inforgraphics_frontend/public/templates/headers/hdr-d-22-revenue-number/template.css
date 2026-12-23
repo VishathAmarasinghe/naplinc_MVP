@@ -1,0 +1,17 @@
+/* Generated header template styles for hdr-d-22-revenue-number */
+.hdr.hdr-d-22 {
+  padding: clamp(20px, 4vw, 36px);
+  max-width: min(960px, 100%);
+  margin: 0 auto;
+}
+
+.hdr.hdr-d-22 [data-type="container"] {
+  width: 100%;
+}
+
+.hdr.hdr-d-22 .hdr-stack,
+.hdr.hdr-d-22 .hdr-floating-icon-wrap,
+.hdr.hdr-d-22 .hdr-magazine {
+  align-items: flex-start;
+  text-align: left;
+}

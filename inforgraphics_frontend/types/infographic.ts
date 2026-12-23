@@ -1,21 +1,68 @@
+import type { ComposedDocument, PostDesignSpec } from "@/types/postDesign";
+
 export type CanvasPreset = "linkedin_1_1" | "linkedin_4_5";
 
-export type ContentBlock = {
-  id: string;
-  kind: string;
-  text: string;
+export type TemplateHints = {
+  registry: "card" | "html-diagram" | "svg-diagram";
+  infoFormat?: string;
+  diagramType?: string;
+  itemCount?: number;
+  notes?: string;
 };
 
-export type ContentSection = {
+export type ContentPlanSection = {
   id: string;
-  type: string;
-  blocks: ContentBlock[];
+  band: "header" | "body" | "footer";
+  order: number;
+  purpose: string;
+  layoutIntent: string;
+  content: Record<string, unknown>;
+  templateHints?: TemplateHints;
+  notesForDesigner?: string;
 };
 
 export type ContentPlan = {
-  schemaVersion: 1;
+  schemaVersion: 2;
+  canvasPreset: CanvasPreset;
   title: string;
-  sections: ContentSection[];
+  thinkingTrace: {
+    realMessage: string;
+    coreInsight: string;
+    memorySentence: string;
+    primaryIntent: string;
+    secondaryIntent?: string;
+    assumptions?: string[];
+    storyStructure?: {
+      primaryPattern: string;
+      hybridPatterns?: string[];
+    };
+    cognitiveLoadNotes?: string;
+  };
+  designGuidance: {
+    memorySentenceRole: string;
+    eyeFlow: string;
+    density?: "airy" | "balanced" | "dense";
+    designDecisions: {
+      palette: string;
+      fonts: string;
+      iconCollection: string;
+      layoutStory: string;
+    };
+  };
+  designSystem: {
+    colorPresetId: string;
+    colorPresetName: string;
+    fontComboId: string;
+    fontComboLabel: string;
+    emotionRationale: string;
+  };
+  sections: ContentPlanSection[];
+  iconCollectionLock: {
+    prefix: string;
+    rationale: string;
+  };
+  enrichmentNotes?: string;
+  chatSummary: string;
 };
 
 export type CompiledNode = {
@@ -43,6 +90,8 @@ export type InfographicProject = {
   canvasPreset: CanvasPreset;
   brief: string | null;
   contentPlan: ContentPlan | null;
+  postDesign: PostDesignSpec | null;
+  composedDocument: ComposedDocument | null;
   sectionOrder: string[];
   compiledLayout: CompiledLayout | null;
   createdAt: string;

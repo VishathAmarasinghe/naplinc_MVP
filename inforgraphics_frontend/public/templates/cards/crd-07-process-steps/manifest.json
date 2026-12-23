@@ -1,0 +1,41 @@
+{
+  "id": "crd-07-process-steps",
+  "version": 1,
+  "group": "7",
+  "name": "Process Steps Card",
+  "description": "Four numbered process steps in a row (Type 7).",
+  "status": "active",
+  "sourceRef": "cards_templates1.html#type-7",
+  "slots": {
+    "required": [
+      "headerTitle",
+      "step1Number",
+      "step1Text",
+      "step2Number",
+      "step2Text",
+      "step3Number",
+      "step3Text",
+      "step4Number",
+      "step4Text"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "accent": "coral",
+    "infoFormat": "process_steps"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "process",
+    "steps",
+    "workflow",
+    "numbered"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

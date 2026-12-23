@@ -1,0 +1,38 @@
+{
+  "id": "hdr-a-04-icon-title-subtitle-icon-end",
+  "version": 1,
+  "group": "A",
+  "name": "Title/Subtitle + End Icon",
+  "description": "Title stack with trailing icon on the right.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "title",
+      "subtitle",
+      "icon"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "split",
+    "iconPosition": "end",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "icon",
+    "subtitle",
+    "split"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "hdr-h-50-magazine-cover",
+  "version": 1,
+  "group": "H",
+  "name": "Magazine Cover",
+  "description": "Magazine-inspired composition with category and byline.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "category",
+      "title",
+      "subtitle",
+      "author"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "magazine",
+    "iconPosition": "none",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "magazine",
+    "editorial",
+    "cover"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

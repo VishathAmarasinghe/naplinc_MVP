@@ -1,0 +1,256 @@
+/* Card v4 — from card_template4.html, tokenized + repeatable subcard layouts */
+
+.crd-v4 {
+  width: 100%;
+  max-width: min(100%, 820px);
+  border-radius: 12px;
+  padding: 20px;
+  background: color-mix(in srgb, var(--orange) 8%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--orange) 22%, transparent);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--ink) 2%, transparent);
+}
+
+/* crd-14 Significance list */
+.crd--significance-list {
+  background: color-mix(in srgb, var(--orange) 6%, var(--bg));
+}
+
+.crd-sig-header {
+  background: color-mix(in srgb, var(--orange) 55%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--orange) 45%, var(--ink));
+  color: var(--ink);
+  text-align: center;
+  font-size: clamp(18px, 3vw, 24px);
+  font-weight: 700;
+  padding: 12px 0;
+  border-radius: 6px;
+  letter-spacing: 0.5px;
+  margin-bottom: 16px;
+}
+
+.crd-sig-intro {
+  font-size: clamp(14px, 2vw, 16px);
+  line-height: 1.4;
+  color: var(--ink);
+  margin-bottom: 18px;
+  font-weight: 500;
+  padding: 0 4px;
+}
+
+.crd-sig-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.crd-sig-row {
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--orange) 28%, transparent);
+  border-radius: 6px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.crd-sig-icon {
+  width: 44px;
+  height: 44px;
+  background: color-mix(in srgb, var(--orange) 35%, var(--bg));
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.crd-sig-icon:empty::before {
+  content: "◆";
+  font-size: 18px;
+  color: color-mix(in srgb, var(--orange) 70%, var(--ink));
+}
+
+.crd-sig-content {
+  font-size: clamp(14px, 1.8vw, 15px);
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.crd-sig-content strong,
+.crd-sig-title {
+  display: block;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: clamp(14px, 2vw, 16px);
+  margin-bottom: 2px;
+}
+
+/* crd-15 Perspective split */
+.crd--perspective-split {
+  background: color-mix(in srgb, var(--sage) 18%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--sage) 35%, transparent);
+  padding: 10px;
+  display: flex;
+  gap: 10px;
+}
+
+.crd-perspective-label {
+  background: color-mix(in srgb, var(--sage) 65%, var(--ink));
+  color: #fff;
+  width: 170px;
+  padding: 16px;
+  font-size: clamp(14px, 2.2vw, 18px);
+  font-weight: 800;
+  line-height: 1.25;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.crd-perspective-grid {
+  flex: 1;
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--sage) 40%, transparent);
+  border-radius: 4px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.crd-perspective-cell {
+  padding: 14px 20px;
+  font-size: clamp(14px, 2vw, 16px);
+  line-height: 1.35;
+  color: var(--ink);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-weight: 500;
+}
+
+.crd-perspective-cell:not(:last-child) {
+  border-right: 1px solid color-mix(in srgb, var(--sage) 40%, transparent);
+}
+
+.crd-bullet-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-top: 6px;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--orange) 75%, var(--ink));
+  border: 1px solid color-mix(in srgb, var(--orange) 55%, var(--ink));
+}
+
+.crd-perspective-cell[data-tone="green"] .crd-bullet-dot {
+  background: color-mix(in srgb, var(--sage) 65%, var(--bg));
+  border-color: color-mix(in srgb, var(--sage) 55%, var(--ink));
+}
+
+/* crd-16 Before / after workflow */
+.crd--before-after {
+  background: color-mix(in srgb, var(--sage) 18%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--sage) 35%, transparent);
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.crd-workflow-panel {
+  flex: 1;
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--sage) 35%, transparent);
+  border-radius: 8px;
+  padding: 16px 18px;
+  min-height: 140px;
+}
+
+.crd-workflow-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(14px, 2vw, 16px);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-bottom: 10px;
+  color: var(--ink);
+}
+
+.crd-status-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.crd-workflow-panel--before .crd-status-badge {
+  background: color-mix(in srgb, var(--orange) 75%, var(--ink));
+}
+
+.crd-workflow-panel--after .crd-status-badge {
+  background: color-mix(in srgb, var(--sage) 55%, var(--ink));
+}
+
+.crd-workflow-body {
+  font-size: clamp(13px, 1.8vw, 14.5px);
+  line-height: 1.4;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.crd-workflow-arrows {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.crd-workflow-chevron {
+  width: 10px;
+  height: 18px;
+  background: color-mix(in srgb, var(--sage) 75%, var(--ink));
+  clip-path: polygon(0% 0%, 40% 50%, 0% 100%, 60% 100%, 100% 50%, 60% 0%);
+}
+
+@media (max-width: 768px) {
+  .crd--perspective-split,
+  .crd--before-after {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .crd-perspective-label {
+    width: 100%;
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .crd-perspective-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .crd-perspective-cell:not(:last-child) {
+    border-right: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--sage) 40%, transparent);
+  }
+
+  .crd-workflow-arrows {
+    justify-content: center;
+    transform: rotate(90deg);
+    margin: 10px 0;
+  }
+
+  .crd-workflow-panel {
+    min-height: auto;
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "hdr-a-02-title-subtitle",
+  "version": 1,
+  "group": "A",
+  "name": "Title + Subtitle",
+  "description": "Centered headline with supporting subtitle.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "title",
+      "subtitle"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "iconPosition": "none",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "subtitle",
+    "intro",
+    "balanced"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

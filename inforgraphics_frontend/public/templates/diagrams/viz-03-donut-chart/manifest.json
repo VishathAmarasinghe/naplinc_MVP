@@ -1,0 +1,58 @@
+{
+  "id": "viz-03-donut-chart",
+  "version": 1,
+  "group": "6",
+  "name": "Donut Chart",
+  "description": "SVG donut chart with legend. Segment arcs computed from numeric values in items[].",
+  "status": "active",
+  "sourceRef": "diagram_library#donut-chart",
+  "slots": {
+    "required": [],
+    "optional": [
+      "title",
+      "centerLabel",
+      "centerValue"
+    ]
+  },
+  "repeatable": {
+    "items": {
+      "min": 2,
+      "max": 6,
+      "itemSlots": {
+        "required": [
+          "label",
+          "value"
+        ],
+        "optional": [
+          "tone"
+        ]
+      }
+    }
+  },
+  "computedFields": [
+    "pathD",
+    "pct",
+    "segments"
+  ],
+  "layout": {
+    "accent": "sage",
+    "diagramType": "donut",
+    "diagramCategory": "chart",
+    "renderMode": "svg_computed"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "chart",
+    "donut",
+    "pie",
+    "svg",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

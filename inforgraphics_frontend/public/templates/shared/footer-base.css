@@ -1,0 +1,171 @@
+.ftr {
+  width: 100%;
+  margin-top: auto;
+}
+
+.ftr-headline {
+  margin: 0;
+  font-size: var(--ftr-headline-size);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.ftr-subline {
+  margin: 0;
+  font-size: var(--ftr-subline-size);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.ftr-body {
+  margin: 0;
+  font-size: var(--ftr-body-size);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.ftr-cta {
+  margin: 0;
+  font-size: var(--ftr-cta-size);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--accent);
+}
+
+.ftr-hook {
+  margin: 0;
+  font-size: var(--ftr-body-size);
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.ftr-prompt {
+  margin: 0;
+  font-size: var(--ftr-body-size);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.ftr-handle {
+  margin: 0;
+  font-size: var(--ftr-cta-size);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.ftr-label {
+  margin: 0;
+  font-size: var(--ftr-label-size);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ftr-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ftr-gap);
+}
+
+.ftr-stack--center {
+  align-items: center;
+  text-align: center;
+}
+
+.ftr-stack--start {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.ftr-divider {
+  height: 2px;
+  border-radius: 2px;
+  background: var(--stroke-soft);
+  margin-bottom: var(--ftr-gap);
+}
+
+.ftr-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--ftr-pill-bg);
+  color: var(--ftr-pill-text);
+  font-size: 12px;
+  font-weight: 900;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ftr-dark-band {
+  background: var(--ftr-dark-bg);
+  color: var(--ftr-dark-text);
+  border-radius: 16px;
+  padding: clamp(16px, 3vw, 24px);
+}
+
+.ftr-dark-band .ftr-headline,
+.ftr-dark-band .ftr-subline,
+.ftr-dark-band .ftr-cta {
+  color: inherit;
+}
+
+.ftr-dark-band .ftr-cta {
+  color: color-mix(in srgb, var(--accent) 70%, var(--ftr-dark-text));
+}
+
+.ftr-highlight {
+  display: inline;
+  padding: 0 0.2em;
+  border-radius: 4px;
+  background: var(--ftr-highlight-bg);
+  color: var(--ftr-highlight-text);
+  font-weight: 900;
+}
+
+.ftr-split-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px;
+  align-items: center;
+}
+
+.ftr-triple-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.ftr-follow-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: center;
+}
+
+.ftr-avatars {
+  display: flex;
+  gap: 6px;
+}
+
+.ftr-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 25%, transparent);
+  border: 2px solid color-mix(in srgb, var(--bg) 55%, transparent);
+}
+
+.ftr-author-name {
+  font-weight: 900;
+}

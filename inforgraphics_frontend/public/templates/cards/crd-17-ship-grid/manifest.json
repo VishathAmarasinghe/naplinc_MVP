@@ -1,0 +1,51 @@
+{
+  "id": "crd-17-ship-grid",
+  "version": 1,
+  "group": "17",
+  "name": "Ship Grid",
+  "description": "Blue banner with 2-column icon grid of shippable outputs (card_template5.html #1). Extensible via items[] array.",
+  "status": "active",
+  "sourceRef": "card_template5.html#ship-grid",
+  "slots": {
+    "required": [
+      "headerTitle"
+    ],
+    "optional": [
+      "introText"
+    ]
+  },
+  "repeatable": {
+    "items": {
+      "min": 2,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "body"
+        ],
+        "optional": [
+          "icon",
+          "span"
+        ]
+      }
+    }
+  },
+  "layout": {
+    "accent": "teal",
+    "infoFormat": "ship_grid"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "ship",
+    "grid",
+    "outputs",
+    "icons",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

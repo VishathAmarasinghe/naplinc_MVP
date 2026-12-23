@@ -1,0 +1,7 @@
+{
+  "description": "Vertical list items: label + optional short body per row",
+  "listItem": {
+    "type": "component",
+    "component": { "kind": "text", "role": "label" }
+  }
+}

@@ -1,0 +1,231 @@
+Great — this is the point where your system should become cleanly separated, production-grade, and non-overlapping. Right now your biggest risk is role blur, which is exactly what causes repetition and template-like outputs.
+
+I’ll define your system as a proper multi-agent design pipeline with clear responsibilities, inputs, outputs, and boundaries.
+
+🧠 High-Level Architecture (Correct Mental Model)
+
+You are building:
+
+A Narrative → Composition → Spatial Compiler → Renderer system
+
+Not “multiple prompts”.
+
+Each agent represents a different type of intelligence.
+
+🟦 Agent 1 — Content Strategist (Meaning Engine)
+🎯 Purpose
+
+Convert raw user input into a clear narrative blueprint.
+
+This agent decides:
+
+“What should the user understand in 3 seconds?”
+
+🧠 Core Thinking Style
+semantic
+editorial
+storytelling
+insight extraction
+hierarchy of ideas
+📥 Input
+user prompt (raw idea, notes, topic)
+📤 Output (IMPORTANT: no layout)
+
+Structured content only:
+
+core message
+key insight
+supporting points
+sections of information
+priority ranking
+memory sentence
+tone direction
+❌ Agent 1 MUST NOT DO
+no grid thinking
+no rows/columns
+no layout patterns
+no positioning
+no JSON layout schema
+🧾 Example Output Shape
+{
+  "memorySentence": "AI tools reduce design time by 10x",
+  "coreInsight": "Automation removes repetitive design work",
+  "sections": [
+    {
+      "id": "hero",
+      "type": "hook",
+      "content": "AI is changing design workflows"
+    },
+    {
+      "id": "points",
+      "type": "support",
+      "items": [
+        "Faster iteration",
+        "Less manual layout",
+        "Better consistency"
+      ]
+    }
+  ],
+  "priorityOrder": ["hero", "points"]
+}
+🟪 Agent 2 — Composition Architect (Spatial Intelligence Engine)
+🎯 Purpose
+
+Convert narrative into a visual hierarchy plan.
+
+This agent decides:
+
+“How should attention move across the screen?”
+
+BUT NOT coordinates yet.
+
+🧠 Core Thinking Style
+visual hierarchy
+attention flow
+density control
+grouping logic
+design rhythm
+contrast balancing
+📥 Input
+
+Agent 1 structured output
+
+📤 Output (NO GRID YET)
+
+This is where most systems go wrong if they skip abstraction.
+
+{
+  "focalPoint": "hero",
+  "flow": [
+    "hero → stats → footer"
+  ],
+  "zones": [
+    {
+      "id": "hero",
+      "role": "dominant",
+      "elements": ["title", "subtitle"],
+      "density": "low"
+    },
+    {
+      "id": "stats",
+      "role": "proof",
+      "elements": ["kpi_1", "kpi_2", "kpi_3"],
+      "density": "high"
+    },
+    {
+      "id": "footer",
+      "role": "closure",
+      "elements": ["summary"],
+      "density": "low"
+    }
+  ],
+  "layoutStrategy": {
+    "symmetry": "controlled_asymmetry",
+    "rhythm": "dense_to_sparse",
+    "emphasis": "single_focus"
+  }
+}
+❌ Agent 2 MUST NOT DO
+no rowStart
+no colStart
+no 12×24 grid math
+no JSON layout schema
+no rendering logic
+🟨 Agent 3 — Layout Compiler (Grid Encoder)
+🎯 Purpose
+
+Convert composition into strict 12×24 LayoutDocument JSON
+
+This agent is:
+
+a deterministic spatial compiler (NOT creative)
+
+🧠 Core Thinking Style
+constraint solving
+grid allocation
+collision avoidance
+hierarchy encoding
+deterministic placement
+📥 Input
+Agent 1 (content)
+Agent 2 (composition plan)
+📤 Output
+
+FULL VALID JSON:
+
+12 columns
+24 rows
+sections
+nested subgrids
+cards
+components
+rowStart / colStart
+strict constraints
+
+This is your final render object.
+
+🧾 Example responsibilities
+assign row spans
+enforce 24-row budget
+place hero top
+ensure stats cluster alignment
+ensure footer breathing space
+prevent overlap
+❌ Agent 3 MUST NOT DO
+no rewriting text
+no changing structure meaning
+no creative decisions
+no layout experimentation
+🟩 Renderer (System Layer — NOT LLM)
+🎯 Purpose
+validate JSON
+render UI
+enforce schema correctness
+output final infographic
+🧠 Core behavior
+deterministic
+no reasoning
+no changes to content
+🔥 COMPLETE PIPELINE FLOW
+User Input
+   ↓
+Agent 1 (Meaning Engine)
+   ↓
+Agent 2 (Composition Engine)
+   ↓
+Agent 3 (Grid Compiler)
+   ↓
+Renderer (UI Output)
+🚨 Critical Design Insight (VERY IMPORTANT)
+
+Your original issue:
+
+“All layouts look the same”
+
+This happens when:
+
+❌ Agent 2 is too close to grid
+
+OR
+
+❌ Agent 3 is doing “creative decisions”
+🧠 The real separation rule
+Layer	Thinking type
+Agent 1	semantic
+Agent 2	visual/spatial
+Agent 3	mechanical/grid
+💡 Why this architecture works
+
+It guarantees:
+
+✔ diversity
+
+because composition is abstracted
+
+✔ consistency
+
+because grid is deterministic
+
+✔ scalability
+
+because each layer is independent

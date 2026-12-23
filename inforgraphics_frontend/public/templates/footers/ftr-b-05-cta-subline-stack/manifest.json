@@ -1,0 +1,38 @@
+{
+  "id": "ftr-b-05-cta-subline-stack",
+  "version": 1,
+  "group": "B",
+  "name": "CTA + Subline Stack",
+  "description": "Primary CTA with supporting subline below.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "cta",
+      "subline"
+    ],
+    "optional": [
+      "ctaUrl"
+    ]
+  },
+  "layout": {
+    "structure": "stack",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "cta",
+    "subline",
+    "stack"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

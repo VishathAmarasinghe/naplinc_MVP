@@ -1,0 +1,37 @@
+{
+  "id": "hdr-g-37-hero-word",
+  "version": 1,
+  "group": "G",
+  "name": "Hero Word",
+  "description": "Hero headline word with supporting subtitle.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "title",
+      "subtitle"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "iconPosition": "none",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "hero",
+    "display",
+    "subtitle"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

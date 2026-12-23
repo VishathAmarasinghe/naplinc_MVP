@@ -1,0 +1,54 @@
+{
+  "id": "crd-10-state-linkedin",
+  "version": 1,
+  "group": "10",
+  "name": "State Of LinkedIn",
+  "description": "Green header card with left replaceable gutter icons and numbered stat rows (card_template2.html #3).",
+  "status": "active",
+  "sourceRef": "card_template2.html#state-of-linkedin",
+  "slots": {
+    "required": [
+      "headerTitle",
+      "item1GutterIcon",
+      "item1Number",
+      "item1Lead",
+      "item1Body",
+      "item2GutterIcon",
+      "item2Number",
+      "item2Lead",
+      "item2Body",
+      "item3GutterIcon",
+      "item3Number",
+      "item3Lead",
+      "item3Body",
+      "item4GutterIcon",
+      "item4Number",
+      "item4Lead",
+      "item4Body",
+      "item5GutterIcon",
+      "item5Number",
+      "item5Lead",
+      "item5Body"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "accent": "sage",
+    "infoFormat": "stat_icon_gutter"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "statistics",
+    "icon",
+    "gutter",
+    "linkedin",
+    "insights"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

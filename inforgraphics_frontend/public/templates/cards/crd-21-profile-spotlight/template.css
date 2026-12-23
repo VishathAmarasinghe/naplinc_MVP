@@ -1,0 +1,4 @@
+/* Card template: crd-21-profile-spotlight */
+.crd.crd-21 {
+  max-width: min(100%, 400px);
+}

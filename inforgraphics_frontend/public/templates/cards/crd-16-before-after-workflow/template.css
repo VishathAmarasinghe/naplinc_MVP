@@ -1,0 +1,4 @@
+/* Card template: crd-16-before-after-workflow */
+.crd.crd-16 {
+  max-width: min(100%, 820px);
+}

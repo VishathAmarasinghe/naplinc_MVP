@@ -1,0 +1,1370 @@
+{
+  "id": "chronology-rings-vflip-v2--family--4",
+  "diagram_type": "chronology",
+  "steps": 4,
+  "has_icons": true,
+  "has_text": true,
+  "text_elements": [
+    {
+      "id": "Label",
+      "content": "",
+      "font_size": "20",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#d95da7",
+      "x": "240",
+      "y": "24",
+      "transform": ""
+    },
+    {
+      "id": "Label_1",
+      "content": "",
+      "font_size": "15",
+      "font_family": "Roboto",
+      "font_weight": "400",
+      "fill": "#484848",
+      "x": "240",
+      "y": "24",
+      "transform": ""
+    },
+    {
+      "id": "Label_2",
+      "content": "",
+      "font_size": "15",
+      "font_family": "Roboto",
+      "font_weight": "400",
+      "fill": "#484848",
+      "x": "",
+      "y": "12",
+      "transform": ""
+    },
+    {
+      "id": "4",
+      "content": "4",
+      "font_size": "30",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#d95da7",
+      "x": "18",
+      "y": "18",
+      "transform": ""
+    },
+    {
+      "id": "Label_3",
+      "content": "",
+      "font_size": "15",
+      "font_family": "Roboto",
+      "font_weight": "400",
+      "fill": "#484848",
+      "x": "300",
+      "y": "12",
+      "transform": ""
+    },
+    {
+      "id": "Label_4",
+      "content": "",
+      "font_size": "20",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#df5e59",
+      "x": "",
+      "y": "24",
+      "transform": ""
+    },
+    {
+      "id": "Label_5",
+      "content": "",
+      "font_size": "15",
+      "font_family": "Roboto",
+      "font_weight": "400",
+      "fill": "#484848",
+      "x": "",
+      "y": "24",
+      "transform": ""
+    },
+    {
+      "id": "3",
+      "content": "3",
+      "font_size": "30",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#df5e59",
+      "x": "18",
+      "y": "18",
+      "transform": ""
+    },
+    {
+      "id": "Label_6",
+      "content": "",
+      "font_size": "20",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#db8333",
+      "x": "240",
+      "y": "24",
+      "transform": ""
+    },
+    {
+      "id": "Label_7",
+      "content": "",
+      "font_size": "15",
+      "font_family": "Roboto",
+      "font_weight": "400",
+      "fill": "#484848",
+      "x": "240",
+      "y": "24",
+      "transform": ""
+    },
+    {
+      "id": "Label_8",
+      "content": "",
+      "font_size": "15",
+      "font_family": "Roboto",
+      "font_weight": "400",
+      "fill": "#484848",
+      "x": "",
+      "y": "12",
+      "transform": ""
+    },
+    {
+      "id": "2",
+      "content": "2",
+      "font_size": "30",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#db8333",
+      "x": "18",
+      "y": "18",
+      "transform": ""
+    },
+    {
+      "id": "Label_9",
+      "content": "",
+      "font_size": "15",
+      "font_family": "Roboto",
+      "font_weight": "400",
+      "fill": "#484848",
+      "x": "300",
+      "y": "12",
+      "transform": ""
+    },
+    {
+      "id": "Label_10",
+      "content": "",
+      "font_size": "20",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#d1bd08",
+      "x": "",
+      "y": "24",
+      "transform": ""
+    },
+    {
+      "id": "Label_11",
+      "content": "",
+      "font_size": "15",
+      "font_family": "Roboto",
+      "font_weight": "400",
+      "fill": "#484848",
+      "x": "",
+      "y": "24",
+      "transform": ""
+    },
+    {
+      "id": "1",
+      "content": "1",
+      "font_size": "30",
+      "font_family": "Roboto",
+      "font_weight": "700",
+      "fill": "#d1bd08",
+      "x": "18",
+      "y": "18",
+      "transform": ""
+    }
+  ],
+  "shapes": {
+    "rect": [
+      {
+        "id": "bg-tx-rb-4",
+        "x": "0",
+        "y": "0",
+        "width": "240",
+        "height": "24",
+        "rx": "",
+        "ry": "",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": ""
+      },
+      {
+        "id": "bg-tx-rb-4-desc",
+        "x": "0",
+        "y": "0",
+        "width": "240",
+        "height": "24",
+        "rx": "",
+        "ry": "",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": ""
+      },
+      {
+        "id": "bt-cc-remove-4",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(300, 36)"
+      },
+      {
+        "id": "bg-tx-lc-4-date",
+        "x": "0",
+        "y": "0",
+        "width": "300",
+        "height": "24",
+        "rx": "",
+        "ry": "",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": ""
+      },
+      {
+        "id": "bg-tx-cc-4-number",
+        "x": "0",
+        "y": "0",
+        "width": "36",
+        "height": "36",
+        "rx": "",
+        "ry": "",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": ""
+      },
+      {
+        "id": "bt-cc-add-5",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(384, -24)"
+      },
+      {
+        "id": "bg-tx-rc-3-date",
+        "x": "0",
+        "y": "0",
+        "width": "300",
+        "height": "24",
+        "rx": "",
+        "ry": "",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": ""
+      },
+      {
+        "id": "bg-tx-lb-3",
+        "x": "0",
+        "y": "0",
+        "width": "240",
+        "height": "24",
+        "rx": "",
+        "ry": "",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": ""
+      },
+      {
+        "id": "bg-tx-lb-3-desc",
+        "x": "0",
+        "y": "0",
+        "width": "240",
+        "height": "24",
+        "rx": "",
+        "ry": "",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": ""
+      },
+      {
+        "id": "bt-cc-remove-3",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(-24, 36)"
+      },
+      {
+        "id": "bg-tx-cc-3-number",
+        "x": "0",
+        "y": "0",
+        "width": "36",
+        "height": "36",
+        "rx": "",
+        "ry": "",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": ""
+      },
+      {
+        "id": "bt-cc-add-4",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(384, -24)"
+      },
+      {
+        "id": "bg-tx-rb-2",
+        "x": "0",
+        "y": "0",
+        "width": "240",
+        "height": "24",
+        "rx": "",
+        "ry": "",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": ""
+      },
+      {
+        "id": "bg-tx-rb-2-desc",
+        "x": "0",
+        "y": "0",
+        "width": "240",
+        "height": "24",
+        "rx": "",
+        "ry": "",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": ""
+      },
+      {
+        "id": "bt-cc-remove-2",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(300, 36)"
+      },
+      {
+        "id": "bg-tx-lc-2-date",
+        "x": "0",
+        "y": "0",
+        "width": "300",
+        "height": "24",
+        "rx": "",
+        "ry": "",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": ""
+      },
+      {
+        "id": "bg-tx-cc-2-number",
+        "x": "0",
+        "y": "0",
+        "width": "36",
+        "height": "36",
+        "rx": "",
+        "ry": "",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": ""
+      },
+      {
+        "id": "bt-cc-add-3",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(384, -24)"
+      },
+      {
+        "id": "bg-tx-rc-1-date",
+        "x": "0",
+        "y": "0",
+        "width": "300",
+        "height": "24",
+        "rx": "",
+        "ry": "",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": ""
+      },
+      {
+        "id": "bg-tx-lb-1",
+        "x": "0",
+        "y": "0",
+        "width": "240",
+        "height": "24",
+        "rx": "",
+        "ry": "",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": ""
+      },
+      {
+        "id": "bg-tx-lb-1-desc",
+        "x": "0",
+        "y": "0",
+        "width": "240",
+        "height": "24",
+        "rx": "",
+        "ry": "",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": ""
+      },
+      {
+        "id": "bt-cc-remove-1",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(-24, 36)"
+      },
+      {
+        "id": "bg-tx-cc-1-number",
+        "x": "0",
+        "y": "0",
+        "width": "36",
+        "height": "36",
+        "rx": "",
+        "ry": "",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": ""
+      },
+      {
+        "id": "bt-cc-add-1",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(384, 84)"
+      },
+      {
+        "id": "bt-cc-add-2",
+        "x": "",
+        "y": "",
+        "width": "24",
+        "height": "24",
+        "rx": "0",
+        "ry": "0",
+        "fill": "#1ac6ff33",
+        "stroke": "",
+        "transform": "translate(384, -24)"
+      }
+    ],
+    "circle": [],
+    "path": [
+      {
+        "id": "tx-cb-title",
+        "d": "M0 0 L864 0 L864 24 L0 24 L0 0 Z",
+        "fill": "#ff00001a",
+        "stroke": "",
+        "transform": "",
+        "marker_start": ""
+      },
+      {
+        "id": "icon_1",
+        "d": "M 0.0002 36 C 9.6785 30.3323 19.3334 24.6261 29 18.9391 C 23.4383 15.8565 14.4594 10.9365 7.9647 7.3837 C 3.3573 4.8634 0 3.0311 0 3.0311 L 0.0002 36 Z M 29 18.9391 C 23.0495 12.6764 17.2086 6.3128 11.3133 0 C 10.1996 2.4616 9.1252 4.9429 7.9647 7.3837",
+        "fill": "none",
+        "stroke": "#d95da7",
+        "transform": "translate(9, 7)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract",
+        "d": "M 42 0 C 65.196 0 84 18.804 84 42 C 84 65.196 65.196 84 42 84 C 18.804 84 0 65.196 0 42 C 0 18.804 18.804 0 42 0 Z M 42 15.75 C 56.4975 15.75 68.25 27.5025 68.25 42 C 68.25 56.4975 56.4975 68.25 42 68.25 C 27.5025 68.25 15.75 56.4975 15.75 42 C 15.75 27.5025 27.5025 15.75 42 15.75 Z",
+        "fill": "#feecf7",
+        "stroke": "",
+        "transform": "translate(42, 0)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract_1",
+        "d": "M 42 0 C 65.196 0 84 18.804 84 42 C 84 65.196 65.196 84 42 84 C 18.804 84 0 65.196 0 42 C 0 18.804 18.804 0 42 0 Z M 42 15.75 C 56.4975 15.75 68.25 27.5025 68.25 42 C 68.25 56.4975 56.4975 68.25 42 68.25 C 27.5025 68.25 15.75 56.4975 15.75 42 C 15.75 27.5025 27.5025 15.75 42 15.75 Z",
+        "fill": "none",
+        "stroke": "#d95da7",
+        "transform": "translate(42, 0)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract_2",
+        "d": "M 39.375 0 L 0 0",
+        "fill": "none",
+        "stroke": "#d95da7",
+        "transform": "translate(0, 2.6249966621398926)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract-start",
+        "d": "M 2.625 5.25 C 4.0738 5.25 5.25 4.0738 5.25 2.625 C 5.25 1.1762 4.0738 -1.7742e-16 2.625 0 C 1.1762 1.7742e-16 -1.7742e-16 1.1762 1.56e-32 2.625 C 1.7742e-16 4.0738 1.1762 5.25 2.625 5.25 Z",
+        "fill": "none",
+        "stroke": "#d95da7",
+        "transform": "translate(39.375, 0)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract_3",
+        "d": "M 0 0 L 39 9.5522e-15",
+        "fill": "none",
+        "stroke": "#d95da7",
+        "transform": "translate(5.625, 2.625)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract-start_1",
+        "d": "M 3 6 C 1.3443 6 -2.0277e-16 4.6557 1.7828e-32 3 C 2.0277e-16 1.3443 1.3443 -2.0277e-16 3 0 C 4.6557 2.0277e-16 6 1.3443 6 3 C 6 4.6557 4.6557 6 3 6 Z",
+        "fill": "none",
+        "stroke": "#d95da7",
+        "transform": "translate(-0.375, -0.375)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract_4",
+        "d": "M 42 0 C 65.196 0 84 18.804 84 42 C 84 65.196 65.196 84 42 84 C 18.804 84 0 65.196 0 42 C 0 18.804 18.804 0 42 0 Z M 42 15.75 C 56.4975 15.75 68.25 27.5025 68.25 42 C 68.25 56.4975 56.4975 68.25 42 68.25 C 27.5025 68.25 15.75 56.4975 15.75 42 C 15.75 27.5025 27.5025 15.75 42 15.75 Z",
+        "fill": "#ffedeb",
+        "stroke": "",
+        "transform": "translate(42, 0)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract_5",
+        "d": "M 42 0 C 65.196 0 84 18.804 84 42 C 84 65.196 65.196 84 42 84 C 18.804 84 0 65.196 0 42 C 0 18.804 18.804 0 42 0 Z M 42 15.75 C 56.4975 15.75 68.25 27.5025 68.25 42 C 68.25 56.4975 56.4975 68.25 42 68.25 C 27.5025 68.25 15.75 56.4975 15.75 42 C 15.75 27.5025 27.5025 15.75 42 15.75 Z",
+        "fill": "none",
+        "stroke": "#df5e59",
+        "transform": "translate(42, 0)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract_6",
+        "d": "M 39.375 0 L 0 0",
+        "fill": "none",
+        "stroke": "#df5e59",
+        "transform": "translate(0, 2.6249966621398926)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract-start_2",
+        "d": "M 2.625 5.25 C 4.0738 5.25 5.25 4.0738 5.25 2.625 C 5.25 1.1762 4.0738 -1.7742e-16 2.625 0 C 1.1762 1.7742e-16 -1.7742e-16 1.1762 1.56e-32 2.625 C 1.7742e-16 4.0738 1.1762 5.25 2.625 5.25 Z",
+        "fill": "none",
+        "stroke": "#df5e59",
+        "transform": "translate(39.375, 0)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract_7",
+        "d": "M 0 0 L 39 9.5522e-15",
+        "fill": "none",
+        "stroke": "#df5e59",
+        "transform": "translate(5.625, 2.625)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract-start_3",
+        "d": "M 3 6 C 1.3443 6 -2.0277e-16 4.6557 1.7828e-32 3 C 2.0277e-16 1.3443 1.3443 -2.0277e-16 3 0 C 4.6557 2.0277e-16 6 1.3443 6 3 C 6 4.6557 4.6557 6 3 6 Z",
+        "fill": "none",
+        "stroke": "#df5e59",
+        "transform": "translate(-0.375, -0.375)",
+        "marker_start": ""
+      },
+      {
+        "id": "icon_3",
+        "d": "M 0.0002 36 C 9.6785 30.3323 19.3334 24.6261 29 18.9391 C 23.4383 15.8565 14.4594 10.9365 7.9647 7.3837 C 3.3573 4.8634 0 3.0311 0 3.0311 L 0.0002 36 Z M 29 18.9391 C 23.0495 12.6764 17.2086 6.3128 11.3133 0 C 10.1996 2.4616 9.1252 4.9429 7.9647 7.3837",
+        "fill": "none",
+        "stroke": "#df5e59",
+        "transform": "translate(9, 7)",
+        "marker_start": ""
+      },
+      {
+        "id": "top-fill",
+        "d": "M 8 5.2129 C 5.2656 5.2129 2.5913 5.4833 0 6 L 0 0 L 16 0 L 16 6 C 13.4087 5.4833 10.7344 5.2129 8 5.2129 Z",
+        "fill": "#ffedeb",
+        "stroke": "",
+        "transform": "translate(0, 18.75)",
+        "marker_start": ""
+      },
+      {
+        "id": "bottom-fill",
+        "d": "M 8 0.7871 C 5.2656 0.7871 2.5913 0.5167 0 0 L 0 6 L 16 6 L 16 0 C 13.4087 0.5167 10.7344 0.7871 8 0.7871 Z",
+        "fill": "#ffedeb",
+        "stroke": "",
+        "transform": "translate(0, -0.75)",
+        "marker_start": ""
+      },
+      {
+        "id": "center",
+        "d": "M 16 0 L 16 13.5 L 0 13.5 L 0 0 L 16 0 Z",
+        "fill": "#ffedeb",
+        "stroke": "",
+        "transform": "translate(0, 5.25)",
+        "marker_start": ""
+      },
+      {
+        "id": "top",
+        "d": "M 0 0 L 0 6 C 2.5913 5.4833 5.2656 5.2129 8 5.2129 C 10.7344 5.2129 13.4087 5.4833 16 6 L 16 0",
+        "fill": "none",
+        "stroke": "#df5e59",
+        "transform": "translate(0, 18.75)",
+        "marker_start": ""
+      },
+      {
+        "id": "bottom",
+        "d": "M 16 6 L 16 0 C 13.4087 0.5167 10.7344 0.7871 8 0.7871 C 5.2656 0.7871 2.5913 0.5167 0 0 L 0 6",
+        "fill": "none",
+        "stroke": "#df5e59",
+        "transform": "translate(0, -0.75)",
+        "marker_start": ""
+      },
+      {
+        "id": "center-stroke",
+        "d": "M 16 0 L 16 13.5 M 0 13.5 L 0 0",
+        "fill": "none",
+        "stroke": "#df5e59",
+        "transform": "translate(0, 5.25)",
+        "marker_start": ""
+      },
+      {
+        "id": "icon_5",
+        "d": "M 0.0002 36 C 9.6785 30.3323 19.3334 24.6261 29 18.9391 C 23.4383 15.8565 14.4594 10.9365 7.9647 7.3837 C 3.3573 4.8634 0 3.0311 0 3.0311 L 0.0002 36 Z M 29 18.9391 C 23.0495 12.6764 17.2086 6.3128 11.3133 0 C 10.1996 2.4616 9.1252 4.9429 7.9647 7.3837",
+        "fill": "none",
+        "stroke": "#db8333",
+        "transform": "translate(9, 7)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract_8",
+        "d": "M 42 0 C 65.196 0 84 18.804 84 42 C 84 65.196 65.196 84 42 84 C 18.804 84 0 65.196 0 42 C 0 18.804 18.804 0 42 0 Z M 42 15.75 C 56.4975 15.75 68.25 27.5025 68.25 42 C 68.25 56.4975 56.4975 68.25 42 68.25 C 27.5025 68.25 15.75 56.4975 15.75 42 C 15.75 27.5025 27.5025 15.75 42 15.75 Z",
+        "fill": "#fef2e6",
+        "stroke": "",
+        "transform": "translate(42, 0)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract_9",
+        "d": "M 42 0 C 65.196 0 84 18.804 84 42 C 84 65.196 65.196 84 42 84 C 18.804 84 0 65.196 0 42 C 0 18.804 18.804 0 42 0 Z M 42 15.75 C 56.4975 15.75 68.25 27.5025 68.25 42 C 68.25 56.4975 56.4975 68.25 42 68.25 C 27.5025 68.25 15.75 56.4975 15.75 42 C 15.75 27.5025 27.5025 15.75 42 15.75 Z",
+        "fill": "none",
+        "stroke": "#db8333",
+        "transform": "translate(42, 0)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract_10",
+        "d": "M 39.375 0 L 0 0",
+        "fill": "none",
+        "stroke": "#db8333",
+        "transform": "translate(0, 2.6249966621398926)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract-start_4",
+        "d": "M 2.625 5.25 C 4.0738 5.25 5.25 4.0738 5.25 2.625 C 5.25 1.1762 4.0738 -1.7742e-16 2.625 0 C 1.1762 1.7742e-16 -1.7742e-16 1.1762 1.56e-32 2.625 C 1.7742e-16 4.0738 1.1762 5.25 2.625 5.25 Z",
+        "fill": "none",
+        "stroke": "#db8333",
+        "transform": "translate(39.375, 0)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract_11",
+        "d": "M 0 0 L 39 9.5522e-15",
+        "fill": "none",
+        "stroke": "#db8333",
+        "transform": "translate(5.625, 2.625)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract-start_5",
+        "d": "M 3 6 C 1.3443 6 -2.0277e-16 4.6557 1.7828e-32 3 C 2.0277e-16 1.3443 1.3443 -2.0277e-16 3 0 C 4.6557 2.0277e-16 6 1.3443 6 3 C 6 4.6557 4.6557 6 3 6 Z",
+        "fill": "none",
+        "stroke": "#db8333",
+        "transform": "translate(-0.375, -0.375)",
+        "marker_start": ""
+      },
+      {
+        "id": "top-fill_1",
+        "d": "M 8 5.2129 C 5.2656 5.2129 2.5913 5.4833 0 6 L 0 0 L 16 0 L 16 6 C 13.4087 5.4833 10.7344 5.2129 8 5.2129 Z",
+        "fill": "#fef2e6",
+        "stroke": "",
+        "transform": "translate(0, 18.75)",
+        "marker_start": ""
+      },
+      {
+        "id": "bottom-fill_1",
+        "d": "M 8 0.7871 C 5.2656 0.7871 2.5913 0.5167 0 0 L 0 6 L 16 6 L 16 0 C 13.4087 0.5167 10.7344 0.7871 8 0.7871 Z",
+        "fill": "#fef2e6",
+        "stroke": "",
+        "transform": "translate(0, -0.75)",
+        "marker_start": ""
+      },
+      {
+        "id": "center_1",
+        "d": "M 16 0 L 16 13.5 L 0 13.5 L 0 0 L 16 0 Z",
+        "fill": "#fef2e6",
+        "stroke": "",
+        "transform": "translate(0, 5.25)",
+        "marker_start": ""
+      },
+      {
+        "id": "top_1",
+        "d": "M 0 0 L 0 6 C 2.5913 5.4833 5.2656 5.2129 8 5.2129 C 10.7344 5.2129 13.4087 5.4833 16 6 L 16 0",
+        "fill": "none",
+        "stroke": "#db8333",
+        "transform": "translate(0, 18.75)",
+        "marker_start": ""
+      },
+      {
+        "id": "bottom_1",
+        "d": "M 16 6 L 16 0 C 13.4087 0.5167 10.7344 0.7871 8 0.7871 C 5.2656 0.7871 2.5913 0.5167 0 0 L 0 6",
+        "fill": "none",
+        "stroke": "#db8333",
+        "transform": "translate(0, -0.75)",
+        "marker_start": ""
+      },
+      {
+        "id": "center-stroke_1",
+        "d": "M 16 0 L 16 13.5 M 0 13.5 L 0 0",
+        "fill": "none",
+        "stroke": "#db8333",
+        "transform": "translate(0, 5.25)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract_12",
+        "d": "M 42 0 C 65.196 0 84 18.804 84 42 C 84 65.196 65.196 84 42 84 C 18.804 84 0 65.196 0 42 C 0 18.804 18.804 0 42 0 Z M 42 15.75 C 56.4975 15.75 68.25 27.5025 68.25 42 C 68.25 56.4975 56.4975 68.25 42 68.25 C 27.5025 68.25 15.75 56.4975 15.75 42 C 15.75 27.5025 27.5025 15.75 42 15.75 Z",
+        "fill": "#fefbdb",
+        "stroke": "",
+        "transform": "translate(42, 0)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract_13",
+        "d": "M 42 0 C 65.196 0 84 18.804 84 42 C 84 65.196 65.196 84 42 84 C 18.804 84 0 65.196 0 42 C 0 18.804 18.804 0 42 0 Z M 42 15.75 C 56.4975 15.75 68.25 27.5025 68.25 42 C 68.25 56.4975 56.4975 68.25 42 68.25 C 27.5025 68.25 15.75 56.4975 15.75 42 C 15.75 27.5025 27.5025 15.75 42 15.75 Z",
+        "fill": "none",
+        "stroke": "#d1bd08",
+        "transform": "translate(42, 0)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract_14",
+        "d": "M 39.375 0 L 0 0",
+        "fill": "none",
+        "stroke": "#d1bd08",
+        "transform": "translate(0, 2.6249966621398926)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract-start_6",
+        "d": "M 2.625 5.25 C 4.0738 5.25 5.25 4.0738 5.25 2.625 C 5.25 1.1762 4.0738 -1.7742e-16 2.625 0 C 1.1762 1.7742e-16 -1.7742e-16 1.1762 1.56e-32 2.625 C 1.7742e-16 4.0738 1.1762 5.25 2.625 5.25 Z",
+        "fill": "none",
+        "stroke": "#d1bd08",
+        "transform": "translate(39.375, 0)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract_15",
+        "d": "M 0 0 L 39 9.5522e-15",
+        "fill": "none",
+        "stroke": "#d1bd08",
+        "transform": "translate(5.625, 2.625)",
+        "marker_start": ""
+      },
+      {
+        "id": "Subtract-start_7",
+        "d": "M 3 6 C 1.3443 6 -2.0277e-16 4.6557 1.7828e-32 3 C 2.0277e-16 1.3443 1.3443 -2.0277e-16 3 0 C 4.6557 2.0277e-16 6 1.3443 6 3 C 6 4.6557 4.6557 6 3 6 Z",
+        "fill": "none",
+        "stroke": "#d1bd08",
+        "transform": "translate(-0.375, -0.375)",
+        "marker_start": ""
+      },
+      {
+        "id": "icon_7",
+        "d": "M 0.0002 36 C 9.6785 30.3323 19.3334 24.6261 29 18.9391 C 23.4383 15.8565 14.4594 10.9365 7.9647 7.3837 C 3.3573 4.8634 0 3.0311 0 3.0311 L 0.0002 36 Z M 29 18.9391 C 23.0495 12.6764 17.2086 6.3128 11.3133 0 C 10.1996 2.4616 9.1252 4.9429 7.9647 7.3837",
+        "fill": "none",
+        "stroke": "#d1bd08",
+        "transform": "translate(9, 7)",
+        "marker_start": ""
+      },
+      {
+        "id": "top-fill_2",
+        "d": "M 8 5.2129 C 5.2656 5.2129 2.5913 5.4833 0 6 L 0 0 L 16 0 L 16 6 C 13.4087 5.4833 10.7344 5.2129 8 5.2129 Z",
+        "fill": "#fefbdb",
+        "stroke": "",
+        "transform": "translate(0, 18.75)",
+        "marker_start": ""
+      },
+      {
+        "id": "bottom-fill_2",
+        "d": "M 8 0.7871 C 5.2656 0.7871 2.5913 0.5167 0 0 L 0 6 L 16 6 L 16 0 C 13.4087 0.5167 10.7344 0.7871 8 0.7871 Z",
+        "fill": "#fefbdb",
+        "stroke": "",
+        "transform": "translate(0, -0.75)",
+        "marker_start": ""
+      },
+      {
+        "id": "center_2",
+        "d": "M 16 0 L 16 13.5 L 0 13.5 L 0 0 L 16 0 Z",
+        "fill": "#fefbdb",
+        "stroke": "",
+        "transform": "translate(0, 5.25)",
+        "marker_start": ""
+      },
+      {
+        "id": "top_2",
+        "d": "M 0 0 L 0 6 C 2.5913 5.4833 5.2656 5.2129 8 5.2129 C 10.7344 5.2129 13.4087 5.4833 16 6 L 16 0",
+        "fill": "none",
+        "stroke": "#d1bd08",
+        "transform": "translate(0, 18.75)",
+        "marker_start": ""
+      },
+      {
+        "id": "bottom_2",
+        "d": "M 16 6 L 16 0 C 13.4087 0.5167 10.7344 0.7871 8 0.7871 C 5.2656 0.7871 2.5913 0.5167 0 0 L 0 6",
+        "fill": "none",
+        "stroke": "#d1bd08",
+        "transform": "translate(0, -0.75)",
+        "marker_start": ""
+      },
+      {
+        "id": "center-stroke_2",
+        "d": "M 16 0 L 16 13.5 M 0 13.5 L 0 0",
+        "fill": "none",
+        "stroke": "#d1bd08",
+        "transform": "translate(0, 5.25)",
+        "marker_start": ""
+      }
+    ]
+  },
+  "named_groups": [
+    {
+      "id": "chronology-rings-vflip-v2--family--4",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "content-group",
+      "transform": "translate(0, 48)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "body",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "row-4",
+      "transform": "translate(24, 24)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "text-4",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-rb-4",
+      "transform": "translate(0, 12)",
+      "data_entity_classes": "DescTitle"
+    },
+    {
+      "id": "tx-rb-4-desc",
+      "transform": "translate(0, 48)",
+      "data_entity_classes": "Description"
+    },
+    {
+      "id": "ic-cc-4",
+      "transform": "translate(252, 24)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "icon",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "g-4",
+      "transform": "translate(312, 0)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "cu_Subtract",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "Subtract-with-terminator",
+      "transform": "translate(126, 39.375)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "Subtract-with-terminator_1",
+      "transform": "translate(-2.625, 39.375)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "caption",
+      "transform": "translate(492, 0)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-lc-4-date",
+      "transform": "translate(0, 30)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-cc-4-number",
+      "transform": "translate(378, 24)",
+      "data_entity_classes": "NotInside"
+    },
+    {
+      "id": "row-3",
+      "transform": "translate(24, 132)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "caption_1",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-rc-3-date",
+      "transform": "translate(0, 30)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "g-3",
+      "transform": "translate(312, 0)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "cu_Subtract_1",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "Subtract-with-terminator_2",
+      "transform": "translate(126, 39.375)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "Subtract-with-terminator_3",
+      "transform": "translate(-2.625, 39.375)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "text-3",
+      "transform": "translate(492, 0)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-lb-3",
+      "transform": "translate(60, 12)",
+      "data_entity_classes": "DescTitle"
+    },
+    {
+      "id": "tx-lb-3-desc",
+      "transform": "translate(60, 48)",
+      "data_entity_classes": "Description"
+    },
+    {
+      "id": "ic-cc-3",
+      "transform": "translate(0, 24)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "icon_2",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-cc-3-number",
+      "transform": "translate(378, 24)",
+      "data_entity_classes": "NotInside"
+    },
+    {
+      "id": "lines",
+      "transform": "translate(388, -24)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "row-2",
+      "transform": "translate(24, 240)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "text-2",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-rb-2",
+      "transform": "translate(0, 12)",
+      "data_entity_classes": "DescTitle"
+    },
+    {
+      "id": "tx-rb-2-desc",
+      "transform": "translate(0, 48)",
+      "data_entity_classes": "Description"
+    },
+    {
+      "id": "ic-cc-2",
+      "transform": "translate(252, 24)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "icon_4",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "g-2",
+      "transform": "translate(312, 0)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "cu_Subtract_2",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "Subtract-with-terminator_4",
+      "transform": "translate(126, 39.375)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "Subtract-with-terminator_5",
+      "transform": "translate(-2.625, 39.375)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "caption_2",
+      "transform": "translate(492, 0)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-lc-2-date",
+      "transform": "translate(0, 30)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-cc-2-number",
+      "transform": "translate(378, 24)",
+      "data_entity_classes": "NotInside"
+    },
+    {
+      "id": "lines_1",
+      "transform": "translate(388, -24)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "row-1",
+      "transform": "translate(24, 348)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "caption_3",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-rc-1-date",
+      "transform": "translate(0, 30)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "g-1",
+      "transform": "translate(312, 0)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "cu_Subtract_3",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "Subtract-with-terminator_6",
+      "transform": "translate(126, 39.375)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "Subtract-with-terminator_7",
+      "transform": "translate(-2.625, 39.375)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "text-1",
+      "transform": "translate(492, 0)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-lb-1",
+      "transform": "translate(60, 12)",
+      "data_entity_classes": "DescTitle"
+    },
+    {
+      "id": "tx-lb-1-desc",
+      "transform": "translate(60, 48)",
+      "data_entity_classes": "Description"
+    },
+    {
+      "id": "ic-cc-1",
+      "transform": "translate(0, 24)",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "icon_6",
+      "transform": "",
+      "data_entity_classes": ""
+    },
+    {
+      "id": "tx-cc-1-number",
+      "transform": "translate(378, 24)",
+      "data_entity_classes": "NotInside"
+    },
+    {
+      "id": "lines_2",
+      "transform": "translate(388, -24)",
+      "data_entity_classes": ""
+    }
+  ],
+  "icons": [
+    {
+      "id": "ic-cc-4",
+      "type": "g",
+      "transform": "translate(252, 24)",
+      "x": "",
+      "y": "",
+      "width": "",
+      "height": ""
+    },
+    {
+      "id": "icon",
+      "type": "g",
+      "transform": "",
+      "x": "",
+      "y": "",
+      "width": "",
+      "height": ""
+    },
+    {
+      "id": "icon_1",
+      "type": "path",
+      "transform": "translate(9, 7)",
+      "x": "",
+      "y": "",
+      "width": "",
+      "height": ""
+    },
+    {
+      "id": "ic-cc-3",
+      "type": "g",
+      "transform": "translate(0, 24)",
+      "x": "",
+      "y": "",
+      "width": "",
+      "height": ""
+    },
+    {
+      "id": "icon_2",
+      "type": "g",
+      "transform": "",
+      "x": "",
+      "y": "",
+      "width": "",
+      "height": ""
+    },
+    {
+      "id": "icon_3",
+      "type": "path",
+      "transform": "translate(9, 7)",
+      "x": "",
+      "y": "",
+      "width": "",
+      "height": ""
+    },
+    {
+      "id": "ic-cc-2",
+      "type": "g",
+      "transform": "translate(252, 24)",
+      "x": "",
+      "y": "",
+      "width": "",
+      "height": ""
+    },
+    {
+      "id": "icon_4",
+      "type": "g",
+      "transform": "",
+      "x": "",
+      "y": "",
+      "width": "",
+      "height": ""
+    },
+    {
+      "id": "icon_5",
+      "type": "path",
+      "transform": "translate(9, 7)",
+      "x": "",
+      "y": "",
+      "width": "",
+      "height": ""
+    },
+    {
+      "id": "ic-cc-1",
+      "type": "g",
+      "transform": "translate(0, 24)",
+      "x": "",
+      "y": "",
+      "width": "",
+      "height": ""
+    },
+    {
+      "id": "icon_6",
+      "type": "g",
+      "transform": "",
+      "x": "",
+      "y": "",
+      "width": "",
+      "height": ""
+    },
+    {
+      "id": "icon_7",
+      "type": "path",
+      "transform": "translate(9, 7)",
+      "x": "",
+      "y": "",
+      "width": "",
+      "height": ""
+    }
+  ],
+  "placeholders": {
+    "text_1": "#Label",
+    "text_2": "#Label_1",
+    "text_3": "#Label_2",
+    "text_4": "#4",
+    "text_5": "#Label_3",
+    "text_6": "#Label_4",
+    "text_7": "#Label_5",
+    "text_8": "#3",
+    "text_9": "#Label_6",
+    "text_10": "#Label_7",
+    "text_11": "#Label_8",
+    "text_12": "#2",
+    "text_13": "#Label_9",
+    "text_14": "#Label_10",
+    "text_15": "#Label_11",
+    "text_16": "#1",
+    "icon_1": "#ic-cc-4",
+    "icon_2": "#icon",
+    "icon_3": "#icon_1",
+    "icon_4": "#ic-cc-3",
+    "icon_5": "#icon_2",
+    "icon_6": "#icon_3",
+    "icon_7": "#ic-cc-2",
+    "icon_8": "#icon_4",
+    "icon_9": "#icon_5",
+    "icon_10": "#ic-cc-1",
+    "icon_11": "#icon_6",
+    "icon_12": "#icon_7"
+  },
+  "layout_structure": {
+    "orientation": "unknown",
+    "has_title": true,
+    "has_buttons": true,
+    "button_count": 9,
+    "main_groups": [
+      "chronology-rings-vflip-v2--family--4",
+      "content-group",
+      "body",
+      "row-4",
+      "text-4",
+      "tx-rb-4",
+      "tx-rb-4-desc",
+      "ic-cc-4",
+      "icon",
+      "g-4",
+      "cu_Subtract",
+      "Subtract-with-terminator",
+      "Subtract-with-terminator_1",
+      "caption",
+      "tx-lc-4-date",
+      "tx-cc-4-number",
+      "row-3",
+      "caption_1",
+      "tx-rc-3-date",
+      "g-3",
+      "cu_Subtract_1",
+      "Subtract-with-terminator_2",
+      "Subtract-with-terminator_3",
+      "text-3",
+      "tx-lb-3",
+      "tx-lb-3-desc",
+      "ic-cc-3",
+      "icon_2",
+      "tx-cc-3-number",
+      "lines",
+      "row-2",
+      "text-2",
+      "tx-rb-2",
+      "tx-rb-2-desc",
+      "ic-cc-2",
+      "icon_4",
+      "g-2",
+      "cu_Subtract_2",
+      "Subtract-with-terminator_4",
+      "Subtract-with-terminator_5",
+      "caption_2",
+      "tx-lc-2-date",
+      "tx-cc-2-number",
+      "lines_1",
+      "row-1",
+      "caption_3",
+      "tx-rc-1-date",
+      "g-1",
+      "cu_Subtract_3",
+      "Subtract-with-terminator_6",
+      "Subtract-with-terminator_7",
+      "text-1",
+      "tx-lb-1",
+      "tx-lb-1-desc",
+      "ic-cc-1",
+      "icon_6",
+      "tx-cc-1-number",
+      "lines_2"
+    ]
+  },
+  "dimensions": {
+    "width": 864,
+    "height": 504
+  }
+}

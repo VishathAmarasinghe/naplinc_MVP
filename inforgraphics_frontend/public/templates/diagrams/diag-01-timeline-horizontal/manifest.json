@@ -1,0 +1,52 @@
+{
+  "id": "diag-01-timeline-horizontal",
+  "version": 1,
+  "group": "1",
+  "name": "Timeline Horizontal",
+  "description": "Horizontal timeline with dashed connector, icon nodes, and title/body blocks. Extensible via nodes[] array.",
+  "status": "active",
+  "sourceRef": "diagram_library#timeline-horizontal",
+  "slots": {
+    "required": [],
+    "optional": [
+      "title",
+      "subtitle"
+    ]
+  },
+  "repeatable": {
+    "nodes": {
+      "min": 3,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "title",
+          "body"
+        ],
+        "optional": [
+          "icon",
+          "tone"
+        ]
+      }
+    }
+  },
+  "layout": {
+    "accent": "coral",
+    "diagramType": "timeline_horizontal",
+    "diagramCategory": "structural",
+    "renderMode": "css"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "timeline",
+    "workflow",
+    "process",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

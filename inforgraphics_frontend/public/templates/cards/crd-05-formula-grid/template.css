@@ -1,0 +1,4 @@
+/* Card template: crd-05-formula-grid */
+.crd.crd-05 {
+  max-width: min(100%, 520px);
+}

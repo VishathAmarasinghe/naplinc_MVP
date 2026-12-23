@@ -1,0 +1,37 @@
+{
+  "id": "hdr-f-35-zig-zag",
+  "version": 1,
+  "group": "F",
+  "name": "Zig Zag",
+  "description": "Zig-zag layout with offset subtitle.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "title",
+      "subtitle"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "zig-zag",
+    "iconPosition": "none",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "zigzag",
+    "split",
+    "editorial"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

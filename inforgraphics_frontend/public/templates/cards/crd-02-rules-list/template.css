@@ -1,0 +1,4 @@
+/* Card template: crd-02-rules-list */
+.crd.crd-02 {
+  max-width: min(100%, 520px);
+}

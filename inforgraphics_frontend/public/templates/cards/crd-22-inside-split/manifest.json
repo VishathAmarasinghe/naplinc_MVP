@@ -1,0 +1,50 @@
+{
+  "id": "crd-22-inside-split",
+  "version": 1,
+  "group": "22",
+  "name": "Inside Split",
+  "description": "Banner with hero panel and checklist rows (card_template6.html #3). Extensible via items[] array.",
+  "status": "active",
+  "sourceRef": "card_template6.html#inside-split",
+  "slots": {
+    "required": [
+      "headerTitle",
+      "heroNumber",
+      "heroTitle"
+    ],
+    "optional": [
+      "heroIcon"
+    ]
+  },
+  "repeatable": {
+    "items": {
+      "min": 1,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "label"
+        ],
+        "optional": []
+      }
+    }
+  },
+  "layout": {
+    "accent": "orange",
+    "infoFormat": "inside_split"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "inside",
+    "split",
+    "checklist",
+    "repeatable",
+    "toc"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

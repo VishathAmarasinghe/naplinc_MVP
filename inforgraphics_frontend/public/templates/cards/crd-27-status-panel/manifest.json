@@ -1,0 +1,49 @@
+{
+  "id": "crd-27-status-panel",
+  "version": 1,
+  "group": "27",
+  "name": "Status Panel",
+  "description": "Numbered header strip with positive/negative status action boxes (card_template8.html #2). Extensible via items[] array.",
+  "status": "active",
+  "sourceRef": "card_template8.html#status-panel",
+  "slots": {
+    "required": [
+      "headerBadge",
+      "headerTitle"
+    ],
+    "optional": []
+  },
+  "repeatable": {
+    "items": {
+      "min": 2,
+      "max": 6,
+      "itemSlots": {
+        "required": [
+          "badge",
+          "body"
+        ],
+        "optional": [
+          "tone"
+        ]
+      }
+    }
+  },
+  "layout": {
+    "accent": "coral",
+    "infoFormat": "status_panel"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "status",
+    "do-dont",
+    "panel",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

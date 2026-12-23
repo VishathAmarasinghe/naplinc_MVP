@@ -34,7 +34,7 @@ export function createListColorPresetsTool() {
     {
       name: "list_color_presets",
       description:
-        "List available color palettes from the product catalog (id, name, category, sample colors). Call before selecting a palette.",
+        "List color palettes. Pass category from route_brief (e.g. education, corporate). Call after route_brief.",
       schema: listColorPresetsInputSchema,
     }
   );

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="816" height="635">
+    <g id="cycle-oval-v2--family--2" data-resize="horizontal:HUG;vertical:HUG" data-constraints="horizontal:MIN;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-stack="layoutMode:VERTICAL;padding:0 0 0 0;gap:24;primary:MIN;counter:CENTER" data-position="x:0;y:0;w:0;h:0">
+        <path id="tx-cb-title" fill="#ff00001a" d="M0 0 L816 0 L816 24 L0 24 L0 0 Z" data-constraints="horizontal:MIN;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="w:816;h:24" data-entity-classes="Title">
+
+        </path>
+        <g id="content-group" transform="translate(0, 48)" data-resize="horizontal:FIXED;vertical:HUG_ALL_CONTENT" data-position="w:816;h:0">
+            <g id="body" data-constraints="horizontal:MIN;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:816;h:587">
+                <g id="lines" data-constraints="horizontal:MIN;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:247.024;y:108;w:321.024;h:390.421" transform="translate(247.02392578125, 108)">
+                    <g id="g-2" data-constraints="horizontal:MIN;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0.000;y:0;w:216.240;h:361.104" transform="translate(0.00023969635367393494, 0)">
+                        <path id="vector-fill" fill="#fef2e6" d="M 216.2397 74.2383 L 142.0007 148.4765 L 142.0007 124.8705 C 107.709 133.1864 82.2444 164.0875 82.2444 200.9362 C 82.2444 238.3958 108.5605 269.7093 143.7137 277.397 L 104.9264 316.1843 L 149.8412 361.0992 C 66.168 355.6072 0.0001 285.9987 0 200.9362 C 0 118.5483 62.0723 50.6578 142.0014 41.4797 L 142.0014 0 L 216.2397 74.2383 Z" data-constraints="horizontal:MIN;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:216.240;h:361.099"/>
+                        <path id="vector-stroke" fill="none" stroke="#db8333" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 216.2393 74.2383 L 184.1588 42.1578 L 142.0011 0 L 142.0011 41.48 C 62.0719 50.6581 0 118.5481 0 200.936 C 0 285.9987 66.1677 355.607 149.841 361.0989 L 104.9264 316.1843 L 143.714 277.3967 C 108.5606 269.7091 82.2444 238.3958 82.2444 200.936 C 82.2444 164.0872 107.7092 133.1861 142.0011 124.8704 L 142.0011 148.4765 L 167.5012 122.9764 L 216.2393 74.2383 Z M 216.2393 74.2383 L 142.0011 0 M 149.8463 361.1042 L 149.841 361.0989" data-constraints="horizontal:MIN;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:216.239;h:361.104"/>
+                    </g>
+                    <g id="g-1" data-constraints="horizontal:MIN;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:104.927;y:42.156;w:216.098;h:348.265" transform="translate(104.9267578125, 42.15625)">
+                        <g id="cu_vector" data-constraints="horizontal:MIN;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:216.098;h:348.265">
+                            <path id="vector" fill="#fefbdb" d="M 79.2325 0 L 111.313 32.0805 L 62.5749 80.8186 C 102.5266 84.3541 133.8532 117.9079 133.8532 158.7784 C 133.8532 195.5764 108.4586 226.4431 74.2383 234.8095 L 74.2383 199.7883 L 38.7876 235.2389 L 0 274.0266 L 44.9146 318.9411 L 44.9199 318.9465 L 74.2383 348.2648 L 74.2383 318.218 C 154.0991 308.976 216.0976 241.1176 216.0976 158.7784 C 216.0976 78.1988 156.6199 11.4765 79.2325 0 Z"/>
+                            <path id="vector_1" fill="none" stroke="#d1bd08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 79.2325 0 L 111.313 32.0805 L 62.5749 80.8186 C 102.5266 84.3541 133.8532 117.9079 133.8532 158.7784 C 133.8532 195.5764 108.4586 226.4431 74.2383 234.8095 L 74.2383 199.7883 L 38.7876 235.2389 L 0 274.0266 L 44.9146 318.9411 L 44.9199 318.9465 L 74.2383 348.2648 L 74.2383 318.218 C 154.0991 308.976 216.0976 241.1176 216.0976 158.7784 C 216.0976 78.1988 156.6199 11.4765 79.2325 0 Z"/>
+                        </g>
+                    </g>
+                </g>
+                <rect id="ic-cc-2" data-constraints="horizontal:MIN;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:264;y:293;w:48;h:48" fill="#33de7b1a" transform="translate(264, 293)" width="48" height="48" rx="0" ry="0"/>
+                <rect id="ic-cc-1" data-constraints="horizontal:MIN;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:499;y:293;w:48;h:48" fill="#33de7b1a" transform="translate(499, 293)" width="48" height="48" rx="0" ry="0"/>
+                <rect id="bt-cc-add-1" data-constraints="horizontal:MIN;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:465;y:171;w:24;h:24" fill="#1ac6ff33" transform="matrix(1, -5.551115123125783e-17, 5.551115123125783e-17, 1, 465, 171)" width="24" height="24" rx="0" ry="0"/>
+                <rect id="bt-cc-add-2" data-constraints="horizontal:MIN;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:340;y:412;w:24;h:24" fill="#1ac6ff33" transform="matrix(1, -5.551115123125783e-17, 5.551115123125783e-17, 1, 340, 412)" width="24" height="24" rx="0" ry="0"/>
+                <rect id="bt-cc-add-3" data-constraints="horizontal:MIN;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:441;y:171;w:24;h:24" fill="#1ac6ff33" transform="matrix(1, -5.551115123125783e-17, 5.551115123125783e-17, 1, 441, 171)" width="24" height="24" rx="0" ry="0"/>
+                <g id="text-1" data-resize="horizontal:FIXED;vertical:HUG" data-constraints="horizontal:MIN;vertical:CENTER;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-stack="layoutMode:VERTICAL;padding:0 0 0 0;gap:12;primary:CENTER;counter:MIN" data-position="x:600;y:288;w:192;h:60" transform="translate(600, 288)">
+                    <g id="tx-lt-1" data-entity-classes="DescTitle" data-resize="horizontal:FIXED;vertical:FIXED" data-constraints="horizontal:MIN;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:STRETCH" data-position="x:0;y:0;w:192;h:24">
+                        <rect id="bg-tx-lt-1" x="0" y="0" width="192" height="24" fill="#ff00001a" data-background="true"/>
+                        <text id="Label" data-constraints="horizontal:SCALE;vertical:SCALE;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:192;h:24" fill="#d1bd08" font-size="20" font-family="Roboto" font-weight="700" text-anchor="start" alignment-baseline="hanging" data-align="horizontal:LEFT;vertical:TOP"/>
+                    </g>
+                    <g id="tx-lt-1-desc" data-entity-classes="Description" data-resize="horizontal:FIXED;vertical:FIXED" data-constraints="horizontal:MIN;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:STRETCH" data-position="x:0;y:36;w:192;h:24" transform="translate(0, 36)">
+                        <rect id="bg-tx-lt-1-desc" x="0" y="0" width="192" height="24" fill="#ff00001a" data-background="true"/>
+                        <text id="Label_1" data-constraints="horizontal:SCALE;vertical:SCALE;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:192;h:24" fill="#484848" font-size="15" font-family="Roboto" font-weight="400" text-anchor="start" alignment-baseline="hanging" data-align="horizontal:LEFT;vertical:TOP"/>
+                    </g>
+                </g>
+                <g id="text-2" data-resize="horizontal:FIXED;vertical:HUG" data-constraints="horizontal:MAX;vertical:CENTER;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-stack="layoutMode:VERTICAL;padding:0 0 0 0;gap:12;primary:CENTER;counter:MAX" data-position="x:24;y:288;w:192;h:60" transform="translate(24, 288)">
+                    <g id="tx-rt-2" data-entity-classes="DescTitle" data-resize="horizontal:FIXED;vertical:FIXED" data-constraints="horizontal:MIN;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:STRETCH" data-position="x:0;y:0;w:192;h:24">
+                        <rect id="bg-tx-rt-2" x="0" y="0" width="192" height="24" fill="#ff00001a" data-background="true"/>
+                        <text id="Label_2" data-constraints="horizontal:SCALE;vertical:SCALE;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:192;h:24" fill="#db8333" font-size="20" font-family="Roboto" font-weight="700" text-anchor="end" x="192" alignment-baseline="hanging" data-align="horizontal:RIGHT;vertical:TOP"/>
+                    </g>
+                    <g id="tx-rt-2-desc" data-entity-classes="Description" data-resize="horizontal:FIXED;vertical:FIXED" data-constraints="horizontal:MIN;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:STRETCH" data-position="x:0;y:36;w:192;h:24" transform="translate(0, 36)">
+                        <rect id="bg-tx-rt-2-desc" x="0" y="0" width="192" height="24" fill="#ff00001a" data-background="true"/>
+                        <text id="Label_3" data-constraints="horizontal:SCALE;vertical:SCALE;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:192;h:24" fill="#484848" font-size="15" font-family="Roboto" font-weight="400" text-anchor="end" x="192" alignment-baseline="hanging" data-align="horizontal:RIGHT;vertical:TOP"/>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

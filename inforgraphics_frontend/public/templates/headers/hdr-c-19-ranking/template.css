@@ -1,0 +1,17 @@
+/* Generated header template styles for hdr-c-19-ranking */
+.hdr.hdr-c-19 {
+  padding: clamp(20px, 4vw, 36px);
+  max-width: min(960px, 100%);
+  margin: 0 auto;
+}
+
+.hdr.hdr-c-19 [data-type="container"] {
+  width: 100%;
+}
+
+.hdr.hdr-c-19 .hdr-stack,
+.hdr.hdr-c-19 .hdr-floating-icon-wrap,
+.hdr.hdr-c-19 .hdr-magazine {
+  align-items: center;
+  text-align: center;
+}

@@ -1,0 +1,17 @@
+/* Generated header template styles for hdr-d-23-followers-growth */
+.hdr.hdr-d-23 {
+  padding: clamp(20px, 4vw, 36px);
+  max-width: min(960px, 100%);
+  margin: 0 auto;
+}
+
+.hdr.hdr-d-23 [data-type="container"] {
+  width: 100%;
+}
+
+.hdr.hdr-d-23 .hdr-stack,
+.hdr.hdr-d-23 .hdr-floating-icon-wrap,
+.hdr.hdr-d-23 .hdr-magazine {
+  align-items: center;
+  text-align: center;
+}

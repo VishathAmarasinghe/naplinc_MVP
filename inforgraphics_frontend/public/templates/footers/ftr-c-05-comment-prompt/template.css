@@ -1,0 +1,19 @@
+/* Generated footer template styles for ftr-c-05-comment-prompt */
+.ftr.ftr-c-05 {
+  padding-block: var(--ftr-padding-block);
+  max-width: min(960px, 100%);
+  margin-inline: auto;
+}
+
+.ftr.ftr-c-05 [data-type="container"] {
+  width: 100%;
+}
+
+.ftr.ftr-c-05 .ftr-stack,
+.ftr.ftr-c-05 .ftr-split-row,
+.ftr.ftr-c-05 .ftr-triple-row {
+  align-items: center;
+  text-align: center;
+}
+
+

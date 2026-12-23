@@ -11,6 +11,7 @@ import {
   type InfographicPaletteVariantGroup,
 } from "@/lib/api/color-presets";
 import { useDesignThemeStore } from "@/stores/designThemeStore";
+import { useLayoutSessionStore } from "@/stores/layoutSessionStore";
 
 export function ColorPalettePanel() {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -20,7 +21,6 @@ export function ColorPalettePanel() {
   const applyPalette = useDesignThemeStore((s) => s.applyPalette);
   const paletteName = useDesignThemeStore((s) => s.paletteName);
   const isCustom = useDesignThemeStore((s) => s.isCustom);
-
   const paletteLabel = isCustom
     ? "Custom colors"
     : paletteName ?? "Select color palette";
@@ -39,7 +39,11 @@ export function ColorPalettePanel() {
         const first = data.variants.find((g) => g.palettes.length > 0)
           ?.palettes[0];
         const currentId = useDesignThemeStore.getState().paletteId;
-        if (first && !currentId) {
+        const hasLayoutPalette = Boolean(
+          useLayoutSessionStore.getState().layoutDocument.meta.designSystem
+            ?.colorPresetId
+        );
+        if (first && !currentId && !hasLayoutPalette) {
           applyPalette(first);
         }
       } catch (err) {

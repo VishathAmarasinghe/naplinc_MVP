@@ -1,0 +1,35 @@
+{
+  "id": "ftr-a-05-left-aligned-note",
+  "version": 1,
+  "group": "A",
+  "name": "Left Aligned Note",
+  "description": "Quiet left-aligned footer body text.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "body"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "body",
+    "minimal",
+    "left"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "ftr-c-01-follow-author",
+  "version": 1,
+  "group": "C",
+  "name": "Follow Author",
+  "description": "Avatar stack with follow prompt and author name.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "followPrompt",
+      "authorName"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "split",
+    "alignment": "end"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "follow",
+    "creator",
+    "linkedin"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

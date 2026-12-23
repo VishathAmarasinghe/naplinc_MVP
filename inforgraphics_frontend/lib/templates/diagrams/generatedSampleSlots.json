@@ -1,0 +1,171 @@
+{
+  "diag-01-timeline-horizontal": {
+    "title": "Content Workflow Pipeline",
+    "subtitle": "Four stages from idea to published post",
+    "nodes": [
+      {
+        "icon": "💡",
+        "title": "Ideate",
+        "body": "Capture topics from trends, notes, and audience questions."
+      },
+      {
+        "icon": "✎",
+        "title": "Draft",
+        "body": "Turn the outline into a first draft with your voice rules applied."
+      },
+      {
+        "icon": "🎨",
+        "title": "Design",
+        "body": "Add infographic sections, charts, and visual hierarchy."
+      },
+      {
+        "icon": "🚀",
+        "title": "Publish",
+        "body": "Schedule on LinkedIn and repurpose into carousel slides."
+      }
+    ]
+  },
+  "diag-02-funnel-layers": {
+    "title": "Growth Funnel Stages",
+    "subtitle": "From awareness to revenue",
+    "layers": [
+      {
+        "number": "1",
+        "title": "Awareness",
+        "subtitle": "Top of funnel",
+        "body": "Reach new audiences through posts, comments, and collaborations.",
+        "tone": "1"
+      },
+      {
+        "number": "2",
+        "title": "Engagement",
+        "subtitle": "Interest",
+        "body": "Drive saves, replies, and profile visits with value-first content.",
+        "tone": "2"
+      },
+      {
+        "number": "3",
+        "title": "Conversion",
+        "subtitle": "Decision",
+        "body": "Convert engaged followers with offers, demos, and lead magnets.",
+        "tone": "3"
+      },
+      {
+        "number": "4",
+        "title": "Retention",
+        "subtitle": "Loyalty",
+        "body": "Keep customers with onboarding, updates, and community touchpoints.",
+        "tone": "4"
+      }
+    ]
+  },
+  "diag-03-io-matrix": {
+    "title": "Voice Project Setup",
+    "inputsTitle": "What You Feed It",
+    "outputsTitle": "What You Get Back",
+    "inputs": [
+      {
+        "number": "1",
+        "title": "Upload your writing samples",
+        "body": "Newsletters, posts, decks — anything that sounds like you.",
+        "icon": "📤"
+      },
+      {
+        "number": "2",
+        "title": "Add a tone document",
+        "body": "Voice rules, banned phrases, and audience definition in one file.",
+        "icon": "✎"
+      },
+      {
+        "number": "3",
+        "title": "Define output templates",
+        "body": "Post formats, hooks, and CTA patterns you reuse weekly.",
+        "icon": "📋"
+      }
+    ],
+    "outputs": [
+      {
+        "title": "On-brand first drafts",
+        "body": "Every output matches your phrasing and opinion style."
+      },
+      {
+        "title": "Faster iteration cycles",
+        "body": "Skip the blank page — edit instead of writing from scratch."
+      },
+      {
+        "title": "Consistent publishing cadence",
+        "body": "Reuse templates so weekly content stays predictable."
+      }
+    ]
+  },
+  "viz-01-bar-horizontal": {
+    "title": "Traffic by Channel",
+    "subtitle": "Share of total sessions (Q1)",
+    "items": [
+      {
+        "label": "Organic search",
+        "value": "68%"
+      },
+      {
+        "label": "LinkedIn",
+        "value": "42%"
+      },
+      {
+        "label": "Email",
+        "value": "28%"
+      },
+      {
+        "label": "Paid ads",
+        "value": "15%"
+      }
+    ]
+  },
+  "viz-02-progress-row": {
+    "title": "Quarterly Goal Progress",
+    "items": [
+      {
+        "label": "Newsletter subscribers",
+        "value": "82%"
+      },
+      {
+        "label": "Inbound demo requests",
+        "value": "64%"
+      },
+      {
+        "label": "Content publish rate",
+        "value": "91%"
+      },
+      {
+        "label": "Pipeline influenced",
+        "value": "47%"
+      }
+    ]
+  },
+  "viz-03-donut-chart": {
+    "title": "Budget Allocation",
+    "centerLabel": "Total",
+    "centerValue": "$100K",
+    "items": [
+      {
+        "label": "Content & creative",
+        "value": "35"
+      },
+      {
+        "label": "Paid acquisition",
+        "value": "25"
+      },
+      {
+        "label": "Tools & ops",
+        "value": "20"
+      },
+      {
+        "label": "Events",
+        "value": "12"
+      },
+      {
+        "label": "Other",
+        "value": "8"
+      }
+    ]
+  }
+}

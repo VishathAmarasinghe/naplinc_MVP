@@ -1,0 +1,17 @@
+/* Generated header template styles for hdr-f-34-grid-layout */
+.hdr.hdr-f-34 {
+  padding: clamp(20px, 4vw, 36px);
+  max-width: min(960px, 100%);
+  margin: 0 auto;
+}
+
+.hdr.hdr-f-34 [data-type="container"] {
+  width: 100%;
+}
+
+.hdr.hdr-f-34 .hdr-stack,
+.hdr.hdr-f-34 .hdr-floating-icon-wrap,
+.hdr.hdr-f-34 .hdr-magazine {
+  align-items: flex-start;
+  text-align: left;
+}

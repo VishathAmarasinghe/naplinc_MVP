@@ -1,0 +1,34 @@
+{
+  "id": "crd-24-pricing-spotlight",
+  "version": 1,
+  "group": "24",
+  "name": "Pricing Spotlight",
+  "description": "Compact centered pricing tier card with accent top border (card_template7.html #2).",
+  "status": "active",
+  "sourceRef": "card_template7.html#pricing-spotlight",
+  "slots": {
+    "required": [
+      "headerTitle",
+      "bodyText"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "accent": "coral",
+    "infoFormat": "pricing_spotlight"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "pricing",
+    "tier",
+    "spotlight",
+    "compact"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

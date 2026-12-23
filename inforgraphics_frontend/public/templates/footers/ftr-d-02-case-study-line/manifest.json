@@ -1,0 +1,36 @@
+{
+  "id": "ftr-d-02-case-study-line",
+  "version": 1,
+  "group": "D",
+  "name": "Case Study Line",
+  "description": "Proof line with optional supporting metric.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "proofLine"
+    ],
+    "optional": [
+      "metric"
+    ]
+  },
+  "layout": {
+    "structure": "stack",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "proof",
+    "case-study"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

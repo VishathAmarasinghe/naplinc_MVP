@@ -1,0 +1,36 @@
+{
+  "id": "ftr-a-03-headline-subline",
+  "version": 1,
+  "group": "A",
+  "name": "Headline + Subline",
+  "description": "Takeaway with supporting subline.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "headline",
+      "subline"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "takeaway",
+    "subtitle",
+    "centered"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

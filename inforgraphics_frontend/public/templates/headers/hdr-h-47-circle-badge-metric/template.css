@@ -1,0 +1,17 @@
+/* Generated header template styles for hdr-h-47-circle-badge-metric */
+.hdr.hdr-h-47 {
+  padding: clamp(20px, 4vw, 36px);
+  max-width: min(960px, 100%);
+  margin: 0 auto;
+}
+
+.hdr.hdr-h-47 [data-type="container"] {
+  width: 100%;
+}
+
+.hdr.hdr-h-47 .hdr-stack,
+.hdr.hdr-h-47 .hdr-floating-icon-wrap,
+.hdr.hdr-h-47 .hdr-magazine {
+  align-items: flex-start;
+  text-align: left;
+}

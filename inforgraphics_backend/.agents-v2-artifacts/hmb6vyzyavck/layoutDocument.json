@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "title": "Claude Skills Every Founder Needs",
+    "canvasPreset": "linkedin_4_5",
+    "storyArchetypeId": "announcement_stats",
+    "designSystem": {
+      "colorPresetId": "corporate-corporate-blue-light",
+      "colorPresetName": "Corporate Blue Light",
+      "fontComboId": "nixie-prompt",
+      "fontComboLabel": "Nixie + Prompt",
+      "colors": {
+        "background": "#ffffff",
+        "surface": "#f6f8fc",
+        "primary": "#2563eb",
+        "secondary": "#60a5fa",
+        "accent": "#0ea5e9",
+        "textPrimary": "#0f172a",
+        "textSecondary": "#475569",
+        "border": "#e2e8f0",
+        "chart": [
+          "#2563eb",
+          "#0ea5e9",
+          "#22c55e",
+          "#f59e0b",
+          "#8b5cf6"
+        ]
+      },
+      "fonts": {
+        "headingFontFamily": "Nixie One",
+        "headingFontWeight": "400",
+        "bodyFontFamily": "Prompt",
+        "bodyFontWeight": "400"
+      }
+    }
+  },
+  "canvas": {
+    "widthPx": 1080,
+    "heightPx": 1350,
+    "safeArea": {
+      "top": 48,
+      "right": 48,
+      "bottom": 48,
+      "left": 48
+    },
+    "grid": {
+      "columns": 12,
+      "rows": 24,
+      "gutter": 16
+    }
+  },
+  "root": {
+    "id": "root",
+    "type": "stack",
+    "subgrid": {
+      "columns": 12,
+      "rows": 24
+    },
+    "children": [
+      {
+        "id": "hero_header",
+        "type": "section",
+        "sectionKey": "hero_header",
+        "grid": {
+          "colStart": 1,
+          "colSpan": 12,
+          "rowStart": 1,
+          "rowSpan": 3
+        },
+        "subgrid": {
+          "columns": 12,
+          "rows": 3
+        },
+        "children": [
+          {
+            "id": "hero_header-body",
+            "type": "component",
+            "grid": {
+              "colStart": 2,
+              "colSpan": 10,
+              "rowStart": 2,
+              "rowSpan": 2
+            },
+            "component": {
+              "kind": "text",
+              "role": "body",
+              "content": "Claude Skills Every Founder Needs",
+              "typography": {
+                "variant": "body",
+                "textAlign": "center"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "body_context",
+        "type": "section",
+        "sectionKey": "body_context",
+        "grid": {
+          "colStart": 1,
+          "colSpan": 12,
+          "rowStart": 4,
+          "rowSpan": 9
+        },
+        "subgrid": {
+          "columns": 12,
+          "rows": 9
+        },
+        "children": [
+          {
+            "id": "body_context-body",
+            "type": "component",
+            "grid": {
+              "colStart": 2,
+              "colSpan": 10,
+              "rowStart": 2,
+              "rowSpan": 7
+            },
+            "component": {
+              "kind": "text",
+              "role": "body",
+              "content": "Why it matters",
+              "typography": {
+                "variant": "body",
+                "textAlign": "center"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "body_compare",
+        "type": "section",
+        "sectionKey": "body_compare",
+        "grid": {
+          "colStart": 1,
+          "colSpan": 12,
+          "rowStart": 13,
+          "rowSpan": 9
+        },
+        "subgrid": {
+          "columns": 12,
+          "rows": 9
+        },
+        "children": [
+          {
+            "id": "body_compare-body",
+            "type": "component",
+            "grid": {
+              "colStart": 2,
+              "colSpan": 10,
+              "rowStart": 2,
+              "rowSpan": 7
+            },
+            "component": {
+              "kind": "text",
+              "role": "body",
+              "content": "Do",
+              "typography": {
+                "variant": "body",
+                "textAlign": "center"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "footer_cta",
+        "type": "section",
+        "sectionKey": "footer_cta",
+        "grid": {
+          "colStart": 1,
+          "colSpan": 12,
+          "rowStart": 22,
+          "rowSpan": 2
+        },
+        "subgrid": {
+          "columns": 12,
+          "rows": 2
+        },
+        "children": [
+          {
+            "id": "footer_cta-body",
+            "type": "component",
+            "grid": {
+              "colStart": 2,
+              "colSpan": 10,
+              "rowStart": 2,
+              "rowSpan": 1
+            },
+            "component": {
+              "kind": "text",
+              "role": "body",
+              "content": "Follow for more breakdowns like this",
+              "typography": {
+                "variant": "body",
+                "textAlign": "center"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

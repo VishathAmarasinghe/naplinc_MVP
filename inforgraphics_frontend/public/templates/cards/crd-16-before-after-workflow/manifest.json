@@ -1,0 +1,38 @@
+{
+  "id": "crd-16-before-after-workflow",
+  "version": 1,
+  "group": "16",
+  "name": "Before After Workflow",
+  "description": "Side-by-side before/after panels with status badges and chevron separator (card_template4.html #3).",
+  "status": "active",
+  "sourceRef": "card_template4.html#before-after-workflow",
+  "slots": {
+    "required": [
+      "beforeTitle",
+      "beforeBadge",
+      "beforeBody",
+      "afterTitle",
+      "afterBadge",
+      "afterBody"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "accent": "sage",
+    "infoFormat": "before_after"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "before-after",
+    "workflow",
+    "comparison",
+    "transformation"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

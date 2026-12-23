@@ -1,0 +1,37 @@
+{
+  "id": "hdr-c-19-ranking",
+  "version": 1,
+  "group": "C",
+  "name": "Ranking Label",
+  "description": "Top ranking label style with supporting title.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "number",
+      "title"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "iconPosition": "none",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "ranking",
+    "label",
+    "listicle"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

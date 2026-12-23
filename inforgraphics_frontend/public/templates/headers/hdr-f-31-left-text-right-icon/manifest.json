@@ -1,0 +1,37 @@
+{
+  "id": "hdr-f-31-left-text-right-icon",
+  "version": 1,
+  "group": "F",
+  "name": "Left Text Right Icon",
+  "description": "Title on left with icon on the right.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "title",
+      "icon"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "split",
+    "iconPosition": "end",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "split",
+    "icon",
+    "balanced"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

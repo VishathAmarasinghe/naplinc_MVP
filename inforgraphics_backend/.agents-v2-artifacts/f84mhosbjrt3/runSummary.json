@@ -1,0 +1,25 @@
+{
+  "requestId": "f84mhosbjrt3",
+  "topic": "Why startups fail",
+  "usedFallback": true,
+  "completedSteps": [
+    "normalizeBrief",
+    "intentRouter",
+    "contentStrategist",
+    "validateSpec:variety",
+    "fallbackSpec",
+    "layoutPlanner",
+    "createLayoutScaffold",
+    "sectionScheduler",
+    "spatialCompilerWorker",
+    "patchMerger"
+  ],
+  "completedParts": [
+    "section:hero_header",
+    "section:body_1",
+    "section:body_2",
+    "section:footer_cta"
+  ],
+  "sectionErrors": {},
+  "error": "feature_list archetype needs at least 2 feature blocks across sections."
+}

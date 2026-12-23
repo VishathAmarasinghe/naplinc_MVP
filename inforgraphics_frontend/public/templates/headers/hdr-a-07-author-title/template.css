@@ -1,0 +1,17 @@
+/* Generated header template styles for hdr-a-07-author-title */
+.hdr.hdr-a-07 {
+  padding: clamp(20px, 4vw, 36px);
+  max-width: min(960px, 100%);
+  margin: 0 auto;
+}
+
+.hdr.hdr-a-07 [data-type="container"] {
+  width: 100%;
+}
+
+.hdr.hdr-a-07 .hdr-stack,
+.hdr.hdr-a-07 .hdr-floating-icon-wrap,
+.hdr.hdr-a-07 .hdr-magazine {
+  align-items: flex-start;
+  text-align: left;
+}

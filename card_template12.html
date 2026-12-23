@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strategic Frameworks - Part 11</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2 family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Workspace Architecture --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #f1f5f9;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #0f172a;
+            padding: 60px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 50px;
+        }
+        .canvas-card {
+            width: 100%;
+            max-width: 900px;
+            background-color: #ffffff;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.015);
+        }
+
+        /* Shared Audit Component Styling Sheets */
+        .audit-panel-root {
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        /* Master Color Palette Variant Layouts */
+        .theme-content-gold { background-color: #fffbeb; border: 2px solid #fef08a; }
+        .theme-content-gold .audit-badge-id { background-color: #854d0e; }
+        .theme-content-gold .audit-title-text h2 { color: #854d0e; }
+        .theme-content-gold .audit-title-text p { color: #a16207; }
+        .theme-content-gold .bg-bar-warn { background-color: #fef08a; color: #713f12 !important; }
+        .theme-content-gold .bg-bar-check { background-color: #451a03; }
+
+        .theme-brand-blue { background-color: #eff6ff; border: 2px solid #bfdbfe; }
+        .theme-brand-blue .audit-badge-id { background-color: #1e40af; }
+        .theme-brand-blue .audit-title-text h2 { color: #1e40af; }
+        .theme-brand-blue .audit-title-text p { color: #1d4ed8; }
+        .theme-brand-blue .bg-bar-warn { background-color: #bfdbfe; color: #1e3a8a !important; }
+        .theme-brand-blue .bg-bar-check { background-color: #0f172a; }
+
+        .theme-measure-purple { background-color: #faf5ff; border: 2px solid #e9d5ff; }
+        .theme-measure-purple .audit-badge-id { background-color: #6b21a8; }
+        .theme-measure-purple .audit-title-text h2 { color: #6b21a8; }
+        .theme-measure-purple .audit-title-text p { color: #7e22ce; }
+        .theme-measure-purple .bg-bar-warn { background-color: #e9d5ff; color: #581c87 !important; }
+        .theme-measure-purple .bg-bar-check { background-color: #2e1065; }
+
+        /* Structural Core Blocks */
+        .audit-header-block {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+        .audit-badge-id {
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: 800;
+            width: 44px;
+            height: 44px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .audit-title-text h2 {
+            font-size: 28px;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+        .audit-title-text p {
+            font-size: 16px;
+            font-weight: 600;
+            font-style: italic;
+            margin-top: 2px;
+        }
+
+        .audit-segment-box {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .audit-segment-bar-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: center;
+            padding: 6px;
+            color: #ffffff;
+        }
+
+        /* Warning Layout Splitting Mechanism */
+        .audit-warn-grid-connective {
+            display: grid;
+            grid-template-columns: 1fr 40px 1fr;
+            padding: 16px;
+            background-color: #ffffff;
+            align-items: center;
+        }
+        .audit-warn-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .audit-warn-item {
+            border: 1px solid #fee2e2;
+            background-color: #fff5f5;
+            border-radius: 30px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+        .audit-icon-alert {
+            width: 16px;
+            height: 16px;
+            background-color: #ef4444;
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .audit-wire-bridge {
+            height: 54px;
+            border-top: 2px solid #f97316;
+            border-bottom: 2px solid #f97316;
+            border-left: 2px solid #f97316;
+            position: relative;
+        }
+        .audit-wire-bridge::after {
+            content: '';
+            position: absolute;
+            top: 26px;
+            left: -2px;
+            width: 100%;
+            border-top: 2px solid #f97316;
+        }
+
+        /* Verification Status Elements */
+        .audit-check-list-container {
+            padding: 14px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .audit-check-row-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #f1f5f9;
+        }
+        .audit-check-row-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .audit-icon-check-circle {
+            width: 16px;
+            height: 16px;
+            background-color: #22c55e;
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        /* Scoring Dashboard Base UI Components */
+        .audit-score-dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 180px;
+            gap: 16px;
+            align-items: stretch;
+        }
+        .audit-score-matrix-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px;
+        }
+        .audit-score-matrix-header-bar {
+            background-color: #edf2f7;
+            color: #2d3748;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: center;
+            padding: 6px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+        .audit-score-scale-flex {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            text-align: center;
+        }
+        .audit-scale-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .audit-scale-pill {
+            font-size: 11px;
+            font-weight: 800;
+            color: #ffffff;
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+        
+        /* Interactive Pill Context Color Profiles */
+        .theme-content-gold .audit-scale-pill { background-color: #854d0e; }
+        .theme-brand-blue .audit-scale-pill { background-color: #1e40af; }
+        .theme-measure-purple .audit-scale-pill { background-color: #6b21a8; }
+        
+        .audit-scale-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #475569;
+            line-height: 1.2;
+        }
+        .audit-final-output-block {
+            border-radius: 10px;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        .theme-content-gold .audit-final-output-block { background-color: #451a03; }
+        .theme-brand-blue .audit-final-output-block { background-color: #0f172a; }
+        .theme-measure-purple .audit-final-output-block { background-color: #2e1065; }
+
+        .audit-output-label {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .audit-output-underline {
+            width: 70px;
+            height: 3px;
+            background-color: #ffffff;
+            border-radius: 2px;
+            margin-top: 14px;
+        }
+
+        /* --- Media Component Scalability Handlers --- */
+        @media (max-width: 768px) {
+            .audit-warn-grid-connective { grid-template-columns: 1fr; gap: 12px; }
+            .audit-wire-bridge { display: none; }
+            .audit-score-dashboard-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="canvas-card">
+        <div class="audit-panel-root theme-content-gold">
+            
+            <div class="audit-header-block">
+                <div class="audit-badge-id">2</div>
+                <div class="audit-title-text">
+                    <h2>Content & Optimization</h2>
+                    <p>Is your content structured for extraction?</p>
+                </div>
+            </div>
+
+            <div class="audit-segment-box">
+                <div class="audit-segment-bar-title bg-bar-warn">Warning Signs:</div>
+                <div class="audit-warn-grid-connective">
+                    <div class="audit-warn-stack">
+                        <div class="audit-warn-item">
+                            <span class="audit-icon-alert">!</span>
+                            <span>Fluffy intros that bury the point</span>
+                        </div>
+                        <div class="audit-warn-item">
+                            <span class="audit-icon-alert">!</span>
+                            <span>No original statistics or case data</span>
+                        </div>
+                    </div>
+                    <div class="audit-wire-bridge"></div>
+                    <div class="audit-warn-stack">
+                        <div class="audit-warn-item">
+                            <span class="audit-icon-alert">!</span>
+                            <span>Outdated details (content over 90 days old)</span>
+                        </div>
+                        <div class="audit-warn-item">
+                            <span class="audit-icon-alert">!</span>
+                            <span>Targeting multiple topics per URL</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="audit-segment-box">
+                <div class="audit-segment-bar-title bg-bar-check">Current State Checklist:</div>
+                <div class="audit-check-list-container">
+                    <div class="audit-check-row-row">
+                        <span class="audit-icon-check-circle">✓</span>
+                        <span>Answer-first phrasing used in lead blocks</span>
+                    </div>
+                    <div class="audit-check-row-row">
+                        <span class="audit-icon-check-circle">✓</span>
+                        <span>Proprietary data insights fully indexed</span>
+                    </div>
+                    <div class="audit-check-row-row">
+                        <span class="audit-icon-check-circle">✓</span>
+                        <span>Content refreshed systematically within 90 days</span>
+                    </div>
+                    <div class="audit-check-row-row">
+                        <span class="audit-icon-check-circle">✓</span>
+                        <span>One core conversational intent target per link</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="audit-score-dashboard-grid">
+                <div class="audit-score-matrix-card">
+                    <div class="audit-score-matrix-header-bar">Quick Score:</div>
+                    <div class="audit-score-scale-flex">
+                        <div class="audit-scale-col">
+                            <span class="audit-scale-pill">5/5</span>
+                            <span class="audit-scale-label">Directly extracted</span>
+                        </div>
+                        <div class="audit-scale-col">
+                            <span class="audit-scale-pill">3-4/5</span>
+                            <span class="audit-scale-label">Partially cited</span>
+                        </div>
+                        <div class="audit-scale-col">
+                            <span class="audit-scale-pill">1-2/5</span>
+                            <span class="audit-scale-label">Hard to parse</span>
+                        </div>
+                        <div class="audit-scale-col">
+                            <span class="audit-scale-pill">0/5</span>
+                            <span class="audit-scale-label">Completely ignored</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="audit-final-output-block">
+                    <span class="audit-output-label">SCORE</span>
+                    <div class="audit-output-underline"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="canvas-card">
+        <div class="audit-panel-root theme-brand-blue">
+            
+            <div class="audit-header-block">
+                <div class="audit-badge-id">3</div>
+                <div class="audit-title-text">
+                    <h2>Brand Authority</h2>
+                    <p>Do AI engines trust you off-site?</p>
+                </div>
+            </div>
+
+            <div class="audit-segment-box">
+                <div class="audit-segment-bar-title bg-bar-warn">Warning Signs:</div>
+                <div class="audit-warn-grid-connective">
+                    <div class="audit-warn-stack">
+                        <div class="audit-warn-item">
+                            <span class="audit-icon-alert">!</span>
+                            <span>No mentions on platforms like Reddit</span>
+                        </div>
+                        <div class="audit-warn-item">
+                            <span class="audit-icon-alert">!</span>
+                            <span>Inconsistent name or profile descriptions</span>
+                        </div>
+                    </div>
+                    <div class="audit-wire-bridge"></div>
+                    <div class="audit-warn-stack">
+                        <div class="audit-warn-item">
+                            <span class="audit-icon-alert">!</span>
+                            <span>No author profiles or explicit credentials</span>
+                        </div>
+                        <div class="audit-warn-item">
+                            <span class="audit-icon-alert">!</span>
+                            <span>Zero external validation or earned links</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="audit-segment-box">
+                <div class="audit-segment-bar-title bg-bar-check">Current State Checklist:</div>
+                <div class="audit-check-list-container">
+                    <div class="audit-check-row-row">
+                        <span class="audit-icon-check-circle">✓</span>
+                        <span>Active brand conversations present across Reddit & forums</span>
+                    </div>
+                    <div class="audit-check-row-row">
+                        <span class="audit-icon-check-circle">✓</span>
+                        <span>Unified corporate naming schemas enforced everywhere</span>
+                    </div>
+                    <div class="audit-check-row-row">
+                        <span class="audit-icon-check-circle">✓</span>
+                        <span>E-E-A-T expert signals integrated into author blocks</span>
+                    </div>
+                    <div class="audit-check-row-row">
+                        <span class="audit-icon-check-circle">✓</span>
+                        <span>Consistent pipeline of earned trade press citations</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="audit-score-dashboard-grid">
+                <div class="audit-score-matrix-card">
+                    <div class="audit-score-matrix-header-bar">Quick Score:</div>
+                    <div class="audit-score-scale-flex">
+                        <div class="audit-scale-col">
+                            <span class="audit-scale-pill">5/5</span>
+                            <span class="audit-scale-label">Top Tier authority</span>
+                        </div>
+                        <div class="audit-scale-col">
+                            <span class="audit-scale-pill">3-4/5</span>
+                            <span class="audit-scale-label">Niche baseline trust</span>
+                        </div>
+                        <div class="audit-scale-col">
+                            <span class="audit-scale-pill">1-2/5</span>
+                            <span class="audit-scale-label">Unverified trace profile</span>
+                        </div>
+                        <div class="audit-scale-col">
+                            <span class="audit-scale-pill">0/5</span>
+                            <span class="audit-scale-label">Zero external footprints</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="audit-final-output-block">
+                    <span class="audit-output-label">SCORE</span>
+                    <div class="audit-output-underline"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="canvas-card">
+        <div class="audit-panel-root theme-measure-purple">
+            
+            <div class="audit-header-block">
+                <div class="audit-badge-id">4</div>
+                <div class="audit-title-text">
+                    <h2>Measurement & Analytics</h2>
+                    <p>Are you tracking real performance metrics?</p>
+                </div>
+            </div>
+
+            <div class="audit-segment-box">
+                <div class="audit-segment-bar-title bg-bar-warn">Warning Signs:</div>
+                <div class="audit-warn-grid-connective">
+                    <div class="audit-warn-stack">
+                        <div class="audit-warn-item">
+                            <span class="audit-icon-alert">!</span>
+                            <span>Only tracking standard Google clicks</span>
+                        </div>
+                        <div class="audit-warn-item">
+                            <span class="audit-icon-alert">!</span>
+                            <span>Ignoring your competitor's AI share of voice</span>
+                        </div>
+                    </div>
+                    <div class="audit-wire-bridge"></div>
+                    <div class="audit-warn-stack">
+                        <div class="audit-warn-item">
+                            <span class="audit-icon-alert">!</span>
+                            <span>No visibility tracking across target prompts</span>
+                        </div>
+                        <div class="audit-warn-item">
+                            <span class="audit-icon-alert">!</span>
+                            <span>Unaware of how AI engines view brand sentiment</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="audit-segment-box">
+                <div class="audit-segment-bar-title bg-bar-check">Current State Checklist:</div>
+                <div class="audit-check-list-container">
+                    <div class="audit-check-row-row">
+                        <span class="audit-icon-check-circle">✓</span>
+                        <span>AI search referral traffic parsed and segmented</span>
+                    </div>
+                    <div class="audit-check-row-row">
+                        <span class="audit-icon-check-circle">✓</span>
+                        <span>Competitor citation tracking configured</span>
+                    </div>
+                    <div class="audit-check-row-row">
+                        <span class="audit-icon-check-circle">✓</span>
+                        <span>Prompt visibility coverage matrix built</span>
+                    </div>
+                    <div class="audit-check-row-row">
+                        <span class="audit-icon-check-circle">✓</span>
+                        <span>Brand perception and sentiment auditing active</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="audit-score-dashboard-grid">
+                <div class="audit-score-matrix-card">
+                    <div class="audit-score-matrix-header-bar">Quick Score:</div>
+                    <div class="audit-score-scale-flex">
+                        <div class="audit-scale-col">
+                            <span class="audit-scale-pill">5/5</span>
+                            <span class="audit-scale-label">Total data mastery</span>
+                        </div>
+                        <div class="audit-scale-col">
+                            <span class="audit-scale-pill">3-4/5</span>
+                            <span class="audit-scale-label">Baseline performance metrics</span>
+                        </div>
+                        <div class="audit-scale-col">
+                            <span class="audit-scale-pill">1-2/5</span>
+                            <span class="audit-scale-label">Anecdotal tracking logs</span>
+                        </div>
+                        <div class="audit-scale-col">
+                            <span class="audit-scale-pill">0/5</span>
+                            <span class="audit-scale-label">Completely data blind</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="audit-final-output-block">
+                    <span class="audit-output-label">SCORE</span>
+                    <div class="audit-output-underline"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

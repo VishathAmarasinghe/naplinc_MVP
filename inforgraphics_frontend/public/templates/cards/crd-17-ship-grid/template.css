@@ -1,0 +1,4 @@
+/* Card template: crd-17-ship-grid */
+.crd.crd-17 {
+  max-width: min(100%, 860px);
+}

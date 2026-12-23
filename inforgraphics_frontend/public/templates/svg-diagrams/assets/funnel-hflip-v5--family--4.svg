@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="636" height="599">
+    <g id="main_body">
+        <g id="tx-cb-title" data-entity-classes="Title">
+            <path id="rect_title" fill="#ff00001a" d="M0 0 L636 0 L636 24 L0 24 L0 0"/>
+            <text id="text_title" fill="#484848" transform="translate(318, 16)" font-size="20" font-family="Roboto" font-weight="700"/>
+        </g>
+        <g id="funnel-hflip-v5--family--4" transform="translate(0, 72)">
+            <g id="lines">
+                <g id="g-4">
+                    <g id="cu_cu">
+                        <path id="cu" transform="translate(156.000244140625, 253.3515625)" fill="#feecf7" d="M 84.7263 93.7652 C 61.4291 89.3005 37.1109 85.7735 12 83.0966 C 5.3726 83.0966 0 66.8785 0 46.8725 C 0 26.8664 5.3726 10.6483 12 10.6483 C 37.0729 7.9754 61.3555 4.4551 84.6205 0 L 83.8069 0.2599 C 77.1503 3.1581 72.0001 22.9195 72.0001 46.8663 C 72.0001 70.8985 77.1871 90.7154 83.8782 93.5031 L 84.7263 93.7652 Z"/>
+                        <path id="cu_1" transform="translate(156.000244140625, 253.3515625)" fill="none" stroke="#d95da7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 84.7263 93.7652 C 61.4291 89.3005 37.1109 85.7735 12 83.0966 C 5.3726 83.0966 0 66.8785 0 46.8725 C 0 26.8664 5.3726 10.6483 12 10.6483 C 37.0729 7.9754 61.3555 4.4551 84.6205 0 L 83.8069 0.2599 C 77.1503 3.1581 72.0001 22.9195 72.0001 46.8663 C 72.0001 70.8985 77.1871 90.7154 83.8782 93.5031 L 84.7263 93.7652 Z"/>
+                    </g>
+                    <g id="ar-with-terminator">
+                        <path id="line" marker-start="url(#arrow)" data-entity-classes="LeaderLine" transform="translate(204, 341.0546875)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 2.1857e-12 0 L 0 30.9473"/>
+                    </g>
+                </g>
+                <g id="g-3">
+                    <g id="cu_cu_1">
+                        <path id="cu_2" transform="translate(228.00033569335938, 235)" fill="#ffedeb" d="M 86.0739 130.5245 C 63.0841 123.1592 38.5315 117.0634 12.7263 112.1181 L 11.8781 111.8561 C 5.187 109.0685 0 89.2516 0 65.2194 C 0 41.2726 5.1502 21.5111 11.8068 18.613 L 12.6205 18.3529 C 38.3782 13.4205 62.8886 7.3424 85.8434 0 L 85.1461 0.2271 C 77.7276 4.1622 72.0003 31.7837 72.0003 65.103 C 72.0003 98.6372 77.7266 126.5934 85.2145 130.2476 L 86.0739 130.5245 Z"/>
+                        <path id="cu_3" transform="translate(228.00033569335938, 235)" fill="none" stroke="#df5e59" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 86.0739 130.5245 C 63.0841 123.1592 38.5315 117.0634 12.7263 112.1181 L 11.8781 111.8561 C 5.187 109.0685 0 89.2516 0 65.2194 C 0 41.2726 5.1502 21.5111 11.8068 18.613 L 12.6205 18.3529 C 38.3782 13.4205 62.8886 7.3424 85.8434 0 L 85.1461 0.2271 C 77.7276 4.1622 72.0003 31.7837 72.0003 65.103 C 72.0003 98.6372 77.7266 126.5934 85.2145 130.2476 L 86.0739 130.5245 Z"/>
+                    </g>
+                    <g id="ar-with-terminator_1">
+                        <path id="line_1" marker-end="url(#arrow)" data-entity-classes="LeaderLine" transform="translate(275.99998474121094, 192)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 53.6011"/>
+                    </g>
+                </g>
+                <g id="g-2">
+                    <g id="cu_cu_2">
+                        <path id="cu_4" transform="translate(300.00457763671875, 204.15234375)" fill="#fef2e6" d="M 86.919 192.1131 C 65.0345 180.0548 40.594 169.8689 14.0739 161.3724 L 13.2142 161.0952 C 5.7263 157.441 0 129.4849 0 95.9507 C 0 62.6314 5.7273 35.0099 13.1458 31.0747 L 13.8433 30.8479 C 40.477 22.3288 65.0164 12.1079 86.9798 0 L 86.3671 0.3488 C 78.2503 6.396 72.0001 46.9585 72.0001 96.0054 C 72.0001 145.1719 78.2057 185.9028 86.3513 191.7964 L 86.919 192.1131 Z"/>
+                        <path id="cu_5" transform="translate(300.00457763671875, 204.15234375)" fill="none" stroke="#db8333" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 86.919 192.1131 C 65.0345 180.0548 40.594 169.8689 14.0739 161.3724 L 13.2142 161.0952 C 5.7263 157.441 0 129.4849 0 95.9507 C 0 62.6314 5.7273 35.0099 13.1458 31.0747 L 13.8433 30.8479 C 40.477 22.3288 65.0164 12.1079 86.9798 0 L 86.3671 0.3488 C 78.2503 6.396 72.0001 46.9585 72.0001 96.0054 C 72.0001 145.1719 78.2057 185.9028 86.3513 191.7964 L 86.919 192.1131 Z"/>
+                    </g>
+                    <g id="ar-with-terminator_2">
+                        <path id="line_2" marker-start="url(#arrow)" data-entity-classes="LeaderLine" transform="translate(348.00390625, 378)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 54.1553"/>
+                    </g>
+                </g>
+                <g id="g-1">
+                    <g id="cu_6">
+                        <path id="Union" transform="translate(372.0008239746094, 144.22265625)" fill="#fefbdb" d="M 87.0084 309.8566 L 87.0091 309.8575 C 68.1393 287.0568 43.7467 267.924 14.919 252.0401 L 14.3512 251.7233 C 6.2056 245.8298 0 205.0989 0 155.9324 C 0 106.8854 6.2502 66.323 14.367 60.2758 L 14.9798 59.927 C 43.7802 44.0501 68.1512 24.9288 87.0068 2.1459 C 87.98 0.7345 88.9797 0 89.9992 0 C 99.9403 0 107.9992 69.8436 107.9992 156 C 107.9992 242.1564 99.9403 312 89.9992 312 C 89.138 312 88.2909 311.4758 87.4619 310.4622 L 87.464 310.465 L 87.0084 309.8566 Z"/>
+                        <ellipse id="line_3" stroke="#d1bd08" fill="none" stroke-width="2" stroke-linejoin="round" transform="translate(444.0000305175781, 144.22265625)" cx="18" cy="156" rx="18" ry="156"/>
+                        <path id="line_4" transform="translate(372.00335693359375, 145.26953125)" fill="none" stroke="#d1bd08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 87.9263 309.9272 C 71.587 290.1196 46.7114 268.0926 14.4945 250.8508 C 7.2372 245.337 0 212.0249 0 154.9648 C 0 97.7056 7.6124 62.6405 15.0313 58.6951 C 49.6139 40.3037 74.8013 16.1684 87.9042 0"/>
+                    </g>
+                    <g id="ar-with-terminator_3">
+                        <path id="line_5" marker-end="url(#arrow)" data-entity-classes="LeaderLine" transform="translate(420.00390625, 119.75)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 63.2285"/>
+                    </g>
+                </g>
+            </g>
+            <rect id="bt-cc-remove-4" fill="#1ac6ff33" transform="translate(192, 330)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-3" fill="#1ac6ff33" transform="translate(264, 233.6015625)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-2" fill="#1ac6ff33" transform="translate(336, 365.84375)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-1" fill="#1ac6ff33" transform="translate(408, 174)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="ic-cc-4" fill="#33de7b1a" transform="translate(168, 276)" width="48" height="48" rx="0" ry="0"/>
+            <rect id="ic-cc-3" fill="#33de7b1a" transform="translate(240, 276)" width="48" height="48" rx="0" ry="0"/>
+            <rect id="ic-cc-2" fill="#33de7b1a" transform="translate(312, 276)" width="48" height="48" rx="0" ry="0"/>
+            <rect id="ic-cc-1" fill="#33de7b1a" transform="translate(384, 276)" width="48" height="48" rx="0" ry="0"/>
+            <rect id="bt-cc-add-5" fill="#1ac6ff33" transform="translate(144, 288)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-4" fill="#1ac6ff33" transform="translate(216, 288)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-3" fill="#1ac6ff33" transform="translate(288, 288)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-2" fill="#1ac6ff33" transform="translate(360, 288)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-1" fill="#1ac6ff33" transform="translate(432, 288)" width="24" height="24" rx="0" ry="0"/>
+            <path id="tx-rc-end" transform="translate(0, 264)" fill="#ff00001a" d="M 144 0 L 0 0 L 0 72 L 144 72 L 144 0 Z"/>
+            <path id="tx-ct-4" transform="translate(132, 384)" fill="#ff00001a" d="M 144 0 L 0 0 L 0 72 L 144 72 L 144 0 Z"/>
+            <path id="tx-cb-3" transform="translate(204, 108.22265625)" fill="#ff00001a" d="M 144 0 L 0 0 L 0 72 L 144 72 L 144 0 Z"/>
+            <path id="tx-ct-2" transform="translate(276, 444)" fill="#ff00001a" d="M 144 0 L 0 0 L 0 72 L 144 72 L 144 0 Z"/>
+            <path id="tx-cb-1" transform="translate(348, 36)" fill="#ff00001a" d="M 144 0 L 0 0 L 0 72 L 144 72 L 144 0 Z"/>
+            <path id="tx-lc-start" transform="translate(492, 264)" fill="#ff00001a" d="M 144 0 L 0 0 L 0 72 L 144 72 L 144 0 Z"/>
+        </g>
+    </g>
+    <defs >
+        <marker id="arrow" viewBox="-13 -13 26 26" refX="0" refY="0" markerWidth="13" markerHeight="13" markerUnits="strokeWidth" orient="auto-start-reverse">
+            <path d="M -8 -6.5 L -1.5 0 L -8 6.5" stroke="#666666" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        </marker>
+    </defs>
+</svg>

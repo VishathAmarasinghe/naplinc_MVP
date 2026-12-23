@@ -1,0 +1,36 @@
+{
+  "id": "ftr-e-04-framework-badge",
+  "version": 1,
+  "group": "E",
+  "name": "Framework Badge",
+  "description": "Framework badge with closure headline.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "badge",
+      "headline"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "badge",
+    "framework",
+    "premium"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

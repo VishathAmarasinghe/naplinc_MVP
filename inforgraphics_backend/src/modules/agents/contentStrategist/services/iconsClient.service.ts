@@ -53,6 +53,22 @@ export async function fetchCollectionIconNames(prefix: string): Promise<string[]
   return names;
 }
 
+export async function iconNameExists(prefix: string, name: string): Promise<boolean> {
+  if (!isAllowedIconPrefix(prefix)) return false;
+  const names = await fetchCollectionIconNames(prefix);
+  return names.includes(name);
+}
+
+export async function resolveValidIconName(
+  prefix: string,
+  requestedName: string
+): Promise<string> {
+  const trimmed = requestedName.trim();
+  if (await iconNameExists(prefix, trimmed)) return trimmed;
+  const suggestions = await suggestIconsFromCollection(prefix, trimmed, 1);
+  return suggestions[0]?.name ?? trimmed;
+}
+
 export async function suggestIconsFromCollection(
   prefix: string,
   query: string,

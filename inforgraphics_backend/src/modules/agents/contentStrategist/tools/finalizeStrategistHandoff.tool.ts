@@ -7,6 +7,8 @@ import {
 } from "../lib/formatValidationErrors";
 import { normalizeStrategistHandoffInput } from "../lib/handoffNormalize";
 import { unwrapToolArgs } from "../lib/unwrapToolArgs";
+import { validateHandoffVariety } from "../lib/handoffVarietyValidation";
+import { validateAndFixHandoffIconSemantics } from "../lib/validateHandoffIcons";
 import { getColorPresetById } from "../services/colorPresets.service";
 import { getFontComboById } from "../services/fontCombos.service";
 import {
@@ -53,10 +55,10 @@ export type FinalizeStrategistHandoffResult =
       fixGuide?: string;
     };
 
-export function executeFinalizeStrategistHandoff(
+export async function executeFinalizeStrategistHandoff(
   rawArgs: unknown,
   deps: ContentStrategistDeps
-): FinalizeStrategistHandoffResult {
+): Promise<FinalizeStrategistHandoffResult> {
   deps.runContext.finalizeAttempts += 1;
   const attempt = deps.runContext.finalizeAttempts;
 
@@ -98,7 +100,30 @@ export function executeFinalizeStrategistHandoff(
     };
   }
 
-  const handoff = parsed.data;
+  let handoff = parsed.data;
+
+  const iconValidation = await validateAndFixHandoffIconSemantics(handoff);
+  if (!iconValidation.ok) {
+    return {
+      ok: false,
+      attempt,
+      maxAttempts: MAX_FINALIZE_ATTEMPTS,
+      errors: iconValidation.errors,
+      fixGuide: FINALIZE_KPI_EXAMPLE,
+    };
+  }
+  handoff = iconValidation.handoff;
+
+  const varietyErrors = validateHandoffVariety(handoff);
+  if (varietyErrors.length > 0) {
+    return {
+      ok: false,
+      attempt,
+      maxAttempts: MAX_FINALIZE_ATTEMPTS,
+      errors: varietyErrors,
+      fixGuide: FINALIZE_KPI_EXAMPLE,
+    };
+  }
 
   if (!getColorPresetById(handoff.designSystem.colorPresetId)) {
     return {
@@ -125,18 +150,21 @@ export function executeFinalizeStrategistHandoff(
   }
 
   deps.runContext.finalizedHandoff = handoff;
+  const iconNote =
+    iconValidation.fixes.length > 0
+      ? ` Icon names corrected: ${iconValidation.fixes.map((f) => `${f.blockId} "${f.from}"→"${f.to}"`).join("; ")}.`
+      : "";
   return {
     ok: true,
     handoff,
-    message:
-      "Handoff accepted. Do not call any more tools — the run is complete.",
+    message: `Handoff accepted.${iconNote} Do not call any more tools — the run is complete.`,
   };
 }
 
 export function createFinalizeStrategistHandoffTool(deps: ContentStrategistDeps) {
   return tool(
     async (args: FinalizeStrategistHandoffInput) => {
-      const result = executeFinalizeStrategistHandoff(args, deps);
+      const result = await executeFinalizeStrategistHandoff(args, deps);
       return JSON.stringify(result);
     },
     {
@@ -144,10 +172,14 @@ export function createFinalizeStrategistHandoffTool(deps: ContentStrategistDeps)
       description: `Submit the complete Strategist Handoff Package. Max ${MAX_FINALIZE_ATTEMPTS} validation attempts.
 
 STRUCTURE (required):
+- compilerGuidance: memorySentenceRole, eyeFlow, designDecisions { palette, fonts, iconCollection, layoutStory }.
 - At least 2 top-level sections: hero (rowSpanHint ~14) + footer (rowSpanHint ~10).
+- Each section: sectionPurpose, rowBudgetRationale, notesForAgent2, narrativeRole.
+- Each block: blockPurpose (KPI blocks may include supportsMemorySentence).
 - hero.blocks: ONLY title + subtitle (string content).
 - hero.nestedSections: one stats section with 3 kpi_block children.
 - Each kpi_block.content MUST be object: { "value": "3×", "label": "Short label" } — NOT a string, NOT { stat: "..." }.
+- notesForAgent2: spatial intent in words only — NO grid coordinates.
 
 ${FINALIZE_KPI_EXAMPLE}`,
       schema: finalizeStrategistHandoffInputSchema,

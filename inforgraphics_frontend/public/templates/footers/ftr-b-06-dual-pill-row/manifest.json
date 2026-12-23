@@ -1,0 +1,39 @@
+{
+  "id": "ftr-b-06-dual-pill-row",
+  "version": 1,
+  "group": "B",
+  "name": "Dual Pill Row",
+  "description": "Primary and secondary pill CTAs side by side.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "cta",
+      "linkLabel"
+    ],
+    "optional": [
+      "ctaUrl",
+      "linkUrl"
+    ]
+  },
+  "layout": {
+    "structure": "inline",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "cta",
+    "pill",
+    "dual"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

@@ -1,0 +1,23 @@
+/* Generated header template styles for hdr-e-29-myth-buster */
+.hdr.hdr-e-29 {
+  padding: clamp(20px, 4vw, 36px);
+  max-width: min(960px, 100%);
+  margin: 0 auto;
+}
+
+.hdr.hdr-e-29 [data-type="container"] {
+  width: 100%;
+}
+
+.hdr.hdr-e-29 .hdr-stack,
+.hdr.hdr-e-29 .hdr-floating-icon-wrap,
+.hdr.hdr-e-29 .hdr-magazine {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.hdr.hdr-e-29 .hdr-title {
+  padding: 8px 14px;
+  border-left: 4px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}

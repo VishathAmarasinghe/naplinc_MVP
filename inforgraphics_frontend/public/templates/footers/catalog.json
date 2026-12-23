@@ -1,0 +1,794 @@
+{
+  "schemaVersion": 1,
+  "section": "footer",
+  "generatedAt": "2026-05-31T13:12:15.473Z",
+  "templates": [
+    {
+      "id": "ftr-a-01-cta-simple",
+      "group": "A",
+      "name": "CTA Simple",
+      "description": "Centered single call-to-action line.",
+      "tags": [
+        "cta",
+        "minimal",
+        "centered"
+      ],
+      "requiredSlots": [
+        "cta"
+      ],
+      "optionalSlots": [],
+      "closureIntent": "conversion",
+      "selectionHints": {
+        "bestFor": [
+          "takeaway"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "low"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-a-02-headline-only",
+      "group": "A",
+      "name": "Headline Only",
+      "description": "One-line takeaway closure.",
+      "tags": [
+        "takeaway",
+        "minimal",
+        "centered"
+      ],
+      "requiredSlots": [
+        "headline"
+      ],
+      "optionalSlots": [],
+      "closureIntent": "takeaway",
+      "selectionHints": {
+        "bestFor": [
+          "takeaway"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "low"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-a-03-headline-subline",
+      "group": "A",
+      "name": "Headline + Subline",
+      "description": "Takeaway with supporting subline.",
+      "tags": [
+        "takeaway",
+        "subtitle",
+        "centered"
+      ],
+      "requiredSlots": [
+        "headline",
+        "subline"
+      ],
+      "optionalSlots": [],
+      "closureIntent": "takeaway",
+      "selectionHints": {
+        "bestFor": [
+          "takeaway"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "low"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-a-04-divider-text",
+      "group": "A",
+      "name": "Divider + Text",
+      "description": "Top rule with centered closure text.",
+      "tags": [
+        "divider",
+        "takeaway",
+        "centered"
+      ],
+      "requiredSlots": [
+        "headline"
+      ],
+      "optionalSlots": [],
+      "closureIntent": "takeaway",
+      "selectionHints": {
+        "bestFor": [
+          "takeaway"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "low"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-b-01-pill-cta",
+      "group": "B",
+      "name": "Pill CTA",
+      "description": "Accent pill button with CTA text.",
+      "tags": [
+        "cta",
+        "pill",
+        "conversion"
+      ],
+      "requiredSlots": [
+        "cta"
+      ],
+      "optionalSlots": [
+        "ctaUrl"
+      ],
+      "closureIntent": "conversion",
+      "selectionHints": {
+        "bestFor": [
+          "conversion"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "medium"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-b-02-dark-contrast-band",
+      "group": "B",
+      "name": "Dark Contrast Band",
+      "description": "High-impact dark band with headline, CTA, and subline.",
+      "tags": [
+        "cta",
+        "dark",
+        "contrast",
+        "closure"
+      ],
+      "requiredSlots": [
+        "headline",
+        "cta"
+      ],
+      "optionalSlots": [
+        "subline"
+      ],
+      "closureIntent": "conversion",
+      "selectionHints": {
+        "bestFor": [
+          "conversion"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "medium"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-b-03-split-hook-cta",
+      "group": "B",
+      "name": "Split Hook + CTA",
+      "description": "Left hook line with pill CTA on the right.",
+      "tags": [
+        "cta",
+        "split",
+        "hook"
+      ],
+      "requiredSlots": [
+        "hook",
+        "cta"
+      ],
+      "optionalSlots": [
+        "ctaUrl"
+      ],
+      "closureIntent": "conversion",
+      "selectionHints": {
+        "bestFor": [
+          "conversion"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "medium"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-b-04-highlight-cta",
+      "group": "B",
+      "name": "Highlight + CTA",
+      "description": "Lead text with highlighted phrase and CTA.",
+      "tags": [
+        "highlight",
+        "cta",
+        "emphasis"
+      ],
+      "requiredSlots": [
+        "lead",
+        "highlight",
+        "cta"
+      ],
+      "optionalSlots": [],
+      "closureIntent": "conversion",
+      "selectionHints": {
+        "bestFor": [
+          "conversion"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "medium"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-c-01-follow-author",
+      "group": "C",
+      "name": "Follow Author",
+      "description": "Avatar stack with follow prompt and author name.",
+      "tags": [
+        "follow",
+        "creator",
+        "linkedin"
+      ],
+      "requiredSlots": [
+        "followPrompt",
+        "authorName"
+      ],
+      "optionalSlots": [],
+      "closureIntent": "follow",
+      "selectionHints": {
+        "bestFor": [
+          "follow"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "medium"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-c-02-handle-bar",
+      "group": "C",
+      "name": "Handle Bar",
+      "description": "Creator handle with short tagline.",
+      "tags": [
+        "handle",
+        "creator",
+        "brand"
+      ],
+      "requiredSlots": [
+        "handle",
+        "tagline"
+      ],
+      "optionalSlots": [],
+      "closureIntent": "follow",
+      "selectionHints": {
+        "bestFor": [
+          "follow"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "medium"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-c-03-save-share",
+      "group": "C",
+      "name": "Save / Share Prompt",
+      "description": "Engagement prompt for save, repost, or comment.",
+      "tags": [
+        "engagement",
+        "prompt",
+        "centered"
+      ],
+      "requiredSlots": [
+        "prompt"
+      ],
+      "optionalSlots": [],
+      "closureIntent": "follow",
+      "selectionHints": {
+        "bestFor": [
+          "follow"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "medium"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-c-04-newsletter-pill",
+      "group": "C",
+      "name": "Newsletter Triple Row",
+      "description": "Hook, link pill, and follow block (sample-design-levels pattern).",
+      "tags": [
+        "newsletter",
+        "follow",
+        "pill",
+        "triple"
+      ],
+      "requiredSlots": [
+        "hook",
+        "linkLabel",
+        "followPrompt",
+        "authorName"
+      ],
+      "optionalSlots": [
+        "linkUrl"
+      ],
+      "closureIntent": "follow",
+      "selectionHints": {
+        "bestFor": [
+          "follow"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "medium"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-a-05-left-aligned-note",
+      "group": "A",
+      "name": "Left Aligned Note",
+      "description": "Quiet left-aligned footer body text.",
+      "tags": [
+        "body",
+        "minimal",
+        "left"
+      ],
+      "requiredSlots": [
+        "body"
+      ],
+      "optionalSlots": [],
+      "closureIntent": "takeaway",
+      "selectionHints": {
+        "bestFor": [
+          "takeaway"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "low"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-a-06-centered-body-quiet",
+      "group": "A",
+      "name": "Centered Body Quiet",
+      "description": "Centered muted body note for soft closure.",
+      "tags": [
+        "body",
+        "centered",
+        "quiet"
+      ],
+      "requiredSlots": [
+        "body"
+      ],
+      "optionalSlots": [],
+      "closureIntent": "takeaway",
+      "selectionHints": {
+        "bestFor": [
+          "takeaway"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "low"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-b-05-cta-subline-stack",
+      "group": "B",
+      "name": "CTA + Subline Stack",
+      "description": "Primary CTA with supporting subline below.",
+      "tags": [
+        "cta",
+        "subline",
+        "stack"
+      ],
+      "requiredSlots": [
+        "cta",
+        "subline"
+      ],
+      "optionalSlots": [
+        "ctaUrl"
+      ],
+      "closureIntent": "conversion",
+      "selectionHints": {
+        "bestFor": [
+          "conversion"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "medium"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-b-06-dual-pill-row",
+      "group": "B",
+      "name": "Dual Pill Row",
+      "description": "Primary and secondary pill CTAs side by side.",
+      "tags": [
+        "cta",
+        "pill",
+        "dual"
+      ],
+      "requiredSlots": [
+        "cta",
+        "linkLabel"
+      ],
+      "optionalSlots": [
+        "ctaUrl",
+        "linkUrl"
+      ],
+      "closureIntent": "conversion",
+      "selectionHints": {
+        "bestFor": [
+          "conversion"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "medium"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-c-05-comment-prompt",
+      "group": "C",
+      "name": "Comment Prompt",
+      "description": "Engagement ask focused on comments and discussion.",
+      "tags": [
+        "engagement",
+        "comment",
+        "prompt"
+      ],
+      "requiredSlots": [
+        "prompt"
+      ],
+      "optionalSlots": [],
+      "closureIntent": "follow",
+      "selectionHints": {
+        "bestFor": [
+          "follow"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "medium"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-c-06-logo-handle",
+      "group": "C",
+      "name": "Logo + Handle",
+      "description": "Brand mark with creator handle.",
+      "tags": [
+        "logo",
+        "handle",
+        "brand"
+      ],
+      "requiredSlots": [
+        "logo",
+        "handle"
+      ],
+      "optionalSlots": [
+        "tagline"
+      ],
+      "closureIntent": "follow",
+      "selectionHints": {
+        "bestFor": [
+          "follow"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "medium"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-d-01-single-metric",
+      "group": "D",
+      "name": "Single Metric",
+      "description": "One proof metric with label.",
+      "tags": [
+        "metric",
+        "proof",
+        "centered"
+      ],
+      "requiredSlots": [
+        "metric",
+        "label"
+      ],
+      "optionalSlots": [],
+      "closureIntent": "proof",
+      "selectionHints": {
+        "bestFor": [
+          "proof"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "low"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-d-02-case-study-line",
+      "group": "D",
+      "name": "Case Study Line",
+      "description": "Proof line with optional supporting metric.",
+      "tags": [
+        "proof",
+        "case-study"
+      ],
+      "requiredSlots": [
+        "proofLine"
+      ],
+      "optionalSlots": [
+        "metric"
+      ],
+      "closureIntent": "proof",
+      "selectionHints": {
+        "bestFor": [
+          "proof"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "low"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-d-03-source-credit",
+      "group": "D",
+      "name": "Source + Credit",
+      "description": "Attribution with source and credit line.",
+      "tags": [
+        "source",
+        "credit",
+        "attribution"
+      ],
+      "requiredSlots": [
+        "source",
+        "credit"
+      ],
+      "optionalSlots": [],
+      "closureIntent": "attribution",
+      "selectionHints": {
+        "bestFor": [
+          "proof"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "low"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-d-04-proof-metric-cta",
+      "group": "D",
+      "name": "Proof Metric + CTA",
+      "description": "Proof metric with conversion CTA.",
+      "tags": [
+        "proof",
+        "metric",
+        "cta"
+      ],
+      "requiredSlots": [
+        "proofLine",
+        "metric",
+        "cta"
+      ],
+      "optionalSlots": [
+        "ctaUrl"
+      ],
+      "closureIntent": "proof",
+      "selectionHints": {
+        "bestFor": [
+          "proof"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "low"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-d-05-disclaimer",
+      "group": "D",
+      "name": "Disclaimer",
+      "description": "Legal or compliance disclaimer text.",
+      "tags": [
+        "disclaimer",
+        "legal",
+        "quiet"
+      ],
+      "requiredSlots": [
+        "disclaimer"
+      ],
+      "optionalSlots": [],
+      "closureIntent": "disclaimer",
+      "selectionHints": {
+        "bestFor": [
+          "proof"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "low"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-d-06-dual-metric",
+      "group": "D",
+      "name": "Dual Metric",
+      "description": "Two side-by-side proof metrics.",
+      "tags": [
+        "metric",
+        "dual",
+        "proof"
+      ],
+      "requiredSlots": [
+        "metric",
+        "label",
+        "metric2",
+        "label2"
+      ],
+      "optionalSlots": [],
+      "closureIntent": "proof",
+      "selectionHints": {
+        "bestFor": [
+          "proof"
+        ],
+        "avoidWhen": [],
+        "visualWeight": "low"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-e-01-logo-bar",
+      "group": "E",
+      "name": "Logo Bar",
+      "description": "Logo, tagline, and optional CTA in a brand bar.",
+      "tags": [
+        "logo",
+        "brand",
+        "premium"
+      ],
+      "requiredSlots": [
+        "logo",
+        "tagline"
+      ],
+      "optionalSlots": [
+        "cta",
+        "ctaUrl"
+      ],
+      "closureIntent": "premium",
+      "selectionHints": {
+        "bestFor": [
+          "premium"
+        ],
+        "avoidWhen": [
+          "minimal closure"
+        ],
+        "visualWeight": "high"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-e-02-glass-card",
+      "group": "E",
+      "name": "Glass Card",
+      "description": "Floating glass card closure with headline and CTA.",
+      "tags": [
+        "glass",
+        "premium",
+        "cta"
+      ],
+      "requiredSlots": [
+        "headline",
+        "cta"
+      ],
+      "optionalSlots": [
+        "ctaUrl"
+      ],
+      "closureIntent": "premium",
+      "selectionHints": {
+        "bestFor": [
+          "premium"
+        ],
+        "avoidWhen": [
+          "minimal closure"
+        ],
+        "visualWeight": "high"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-e-03-accent-rail",
+      "group": "E",
+      "name": "Accent Rail",
+      "description": "Left accent rail with headline and subline.",
+      "tags": [
+        "accent",
+        "premium",
+        "rail"
+      ],
+      "requiredSlots": [
+        "headline",
+        "subline"
+      ],
+      "optionalSlots": [],
+      "closureIntent": "premium",
+      "selectionHints": {
+        "bestFor": [
+          "premium"
+        ],
+        "avoidWhen": [
+          "minimal closure"
+        ],
+        "visualWeight": "high"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-e-04-framework-badge",
+      "group": "E",
+      "name": "Framework Badge",
+      "description": "Framework badge with closure headline.",
+      "tags": [
+        "badge",
+        "framework",
+        "premium"
+      ],
+      "requiredSlots": [
+        "badge",
+        "headline"
+      ],
+      "optionalSlots": [],
+      "closureIntent": "premium",
+      "selectionHints": {
+        "bestFor": [
+          "premium"
+        ],
+        "avoidWhen": [
+          "minimal closure"
+        ],
+        "visualWeight": "high"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-e-05-logo-cta-split",
+      "group": "E",
+      "name": "Logo CTA Split",
+      "description": "Logo mark, tagline, and pill CTA in a split row.",
+      "tags": [
+        "logo",
+        "cta",
+        "premium"
+      ],
+      "requiredSlots": [
+        "logo",
+        "tagline",
+        "cta"
+      ],
+      "optionalSlots": [
+        "ctaUrl"
+      ],
+      "closureIntent": "premium",
+      "selectionHints": {
+        "bestFor": [
+          "premium"
+        ],
+        "avoidWhen": [
+          "minimal closure"
+        ],
+        "visualWeight": "high"
+      },
+      "status": "active"
+    },
+    {
+      "id": "ftr-e-06-spotlight-closure",
+      "group": "E",
+      "name": "Spotlight Closure",
+      "description": "Lead + spotlight highlight with subline.",
+      "tags": [
+        "spotlight",
+        "highlight",
+        "premium"
+      ],
+      "requiredSlots": [
+        "lead",
+        "highlight",
+        "subline"
+      ],
+      "optionalSlots": [],
+      "closureIntent": "premium",
+      "selectionHints": {
+        "bestFor": [
+          "premium"
+        ],
+        "avoidWhen": [
+          "minimal closure"
+        ],
+        "visualWeight": "high"
+      },
+      "status": "active"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "description": "Footer body text in lower rows of section subgrid",
+  "section": {
+    "type": "section",
+    "sectionKey": "footer",
+    "grid": { "colStart": 1, "colSpan": 12, "rowStart": 16, "rowSpan": 10 },
+    "subgrid": { "columns": 12, "rows": 10 },
+    "children": [
+      {
+        "type": "component",
+        "grid": { "colStart": 2, "colSpan": 10, "rowStart": 7, "rowSpan": 3 },
+        "component": {
+          "kind": "text",
+          "role": "body",
+          "typography": { "variant": "body", "textAlign": "justified" }
+        }
+      }
+    ]
+  }
+}

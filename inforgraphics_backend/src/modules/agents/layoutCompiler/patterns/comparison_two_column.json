@@ -1,0 +1,10 @@
+{
+  "description": "Two columns side by side with title + body each",
+  "column": {
+    "colSpan": 6,
+    "children": [
+      { "type": "component", "component": { "kind": "text", "role": "title" } },
+      { "type": "component", "component": { "kind": "text", "role": "body" } }
+    ]
+  }
+}

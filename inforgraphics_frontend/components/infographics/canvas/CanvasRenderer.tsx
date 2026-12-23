@@ -6,6 +6,7 @@ import type { RenderDocument } from "@/types/renderDocument";
 import { isRenderFrameNode } from "@/types/renderDocument";
 import { FrameRenderNode } from "./FrameRenderNode";
 import { GridOverlay } from "./GridOverlay";
+import { CanvasGeneratingOverlay } from "./CanvasGeneratingOverlay";
 import { RenderLeafNodes } from "./RenderLeafNodes";
 
 type CanvasRendererProps = {
@@ -64,7 +65,8 @@ export function CanvasRenderer({
   const canvasBg = renderDocument.canvas.backgroundColor;
 
   return (
-    <div className="relative h-full w-full">
+    <CanvasGeneratingOverlay>
+      <div className="relative h-full w-full">
       <div
         className="absolute inset-0 z-0"
         style={canvasBg ? { backgroundColor: canvasBg } : undefined}
@@ -92,6 +94,7 @@ export function CanvasRenderer({
           />
         );
       })}
-    </div>
+      </div>
+    </CanvasGeneratingOverlay>
   );
 }

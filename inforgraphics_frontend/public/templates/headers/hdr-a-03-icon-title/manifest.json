@@ -1,0 +1,37 @@
+{
+  "id": "hdr-a-03-icon-title",
+  "version": 1,
+  "group": "A",
+  "name": "Icon + Title",
+  "description": "Inline icon at the start followed by title.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "icon",
+      "title"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "inline-row",
+    "iconPosition": "start",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "icon",
+    "inline",
+    "title"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

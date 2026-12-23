@@ -1,0 +1,38 @@
+{
+  "id": "ftr-b-03-split-hook-cta",
+  "version": 1,
+  "group": "B",
+  "name": "Split Hook + CTA",
+  "description": "Left hook line with pill CTA on the right.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "hook",
+      "cta"
+    ],
+    "optional": [
+      "ctaUrl"
+    ]
+  },
+  "layout": {
+    "structure": "split",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "cta",
+    "split",
+    "hook"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

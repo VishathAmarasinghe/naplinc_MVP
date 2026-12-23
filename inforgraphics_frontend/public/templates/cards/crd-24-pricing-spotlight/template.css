@@ -1,0 +1,4 @@
+/* Card template: crd-24-pricing-spotlight */
+.crd.crd-24 {
+  max-width: min(100%, 320px);
+}

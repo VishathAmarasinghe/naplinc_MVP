@@ -1,0 +1,21 @@
+{
+  "archetypeId": "announcement_stats",
+  "archetypeLabel": "Announcement with KPI proof row",
+  "primaryIntent": "inform",
+  "paletteCategory": "corporate",
+  "fontCategory": "featured",
+  "suggestedColorPresetId": "corporate-corporate-blue-light",
+  "suggestedFontComboId": "nixie-prompt",
+  "alternateColorPresetIds": [
+    "corporate-corporate-dark-trust"
+  ],
+  "alternateFontComboIds": [
+    "dm-serif-dm-sans",
+    "rozha-questrial",
+    "lora-ubuntu",
+    "playfair-chivo"
+  ],
+  "sectionBlueprint": [],
+  "rowBudgetSum": 24,
+  "guidance": "Narrative style: announcement_stats. Invent sections with unique ids: opening hook with title/subtitle and up to 3 KPI blocks, plus closure section."
+}

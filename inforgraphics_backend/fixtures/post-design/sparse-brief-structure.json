@@ -1,0 +1,27 @@
+{
+  "description": "Golden structure expectations for sparse brief → ContentPlan → PostDesignSpec (no fixed template IDs)",
+  "brief": {
+    "topic": "LinkedIn algorithm changes May 2026",
+    "canvasPreset": "linkedin_1_1"
+  },
+  "contentPlan": {
+    "minBodySections": 1,
+    "requiredBands": ["header", "body", "footer"]
+  },
+  "postDesign": {
+    "requiredHtmlPatterns": [
+      "infographic-body",
+      "body-row",
+      "data-type=\"container\"",
+      "data-slot="
+    ],
+    "requiredCssPatterns": [
+      "var(--",
+      ".body-row",
+      ".infographic-body"
+    ],
+    "headerIdPrefix": "hdr-",
+    "footerIdPrefix": "ftr-",
+    "minBodyRows": 1
+  }
+}

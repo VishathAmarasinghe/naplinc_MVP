@@ -1,0 +1,4 @@
+/* Card template: crd-15-perspective-split */
+.crd.crd-15 {
+  max-width: min(100%, 820px);
+}

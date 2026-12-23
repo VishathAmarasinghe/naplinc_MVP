@@ -1,0 +1,48 @@
+{
+  "id": "crd-35-domain-metrics",
+  "version": 1,
+  "group": "35",
+  "name": "Domain Metrics",
+  "description": "Source domain performance rows with bar chart and percentage (card_template11.html #1). Extensible via rows[] array.",
+  "status": "active",
+  "sourceRef": "card_template11.html#domain-metrics",
+  "slots": {
+    "required": [],
+    "optional": []
+  },
+  "repeatable": {
+    "rows": {
+      "min": 2,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "name",
+          "barWidth",
+          "value"
+        ],
+        "optional": [
+          "icon",
+          "tone"
+        ]
+      }
+    }
+  },
+  "layout": {
+    "accent": "sage",
+    "infoFormat": "domain_metrics"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "metrics",
+    "domains",
+    "bar-chart",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

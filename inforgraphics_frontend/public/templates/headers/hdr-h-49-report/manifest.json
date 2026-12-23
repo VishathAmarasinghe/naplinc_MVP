@@ -1,0 +1,37 @@
+{
+  "id": "hdr-h-49-report",
+  "version": 1,
+  "group": "H",
+  "name": "Report Header",
+  "description": "Report label paired with title.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "reportLabel",
+      "title"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "iconPosition": "none",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "report",
+    "label",
+    "formal"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

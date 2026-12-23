@@ -7,7 +7,9 @@ import { useLayoutSessionStore } from "@/stores/layoutSessionStore";
 
 /** Recompile the layout when color palette or font selection changes. */
 export function useDesignCompileSync() {
-  const recompile = useLayoutSessionStore((s) => s.recompile);
+  const syncDesignSystemToDocument = useLayoutSessionStore(
+    (s) => s.syncDesignSystemToDocument
+  );
 
   const paletteId = useDesignThemeStore((s) => s.paletteId);
   const tokens = useDesignThemeStore((s) => s.tokens);
@@ -21,9 +23,9 @@ export function useDesignCompileSync() {
   const fontMode = useDesignFontStore((s) => s.mode);
 
   useEffect(() => {
-    recompile();
+    syncDesignSystemToDocument();
   }, [
-    recompile,
+    syncDesignSystemToDocument,
     paletteId,
     tokens,
     isCustom,

@@ -1,0 +1,35 @@
+{
+  "id": "ftr-a-04-divider-text",
+  "version": 1,
+  "group": "A",
+  "name": "Divider + Text",
+  "description": "Top rule with centered closure text.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "headline"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "divider",
+    "takeaway",
+    "centered"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

@@ -1,0 +1,19 @@
+/* Generated footer template styles for ftr-e-04-framework-badge */
+.ftr.ftr-e-04 {
+  padding-block: var(--ftr-padding-block);
+  max-width: min(960px, 100%);
+  margin-inline: auto;
+}
+
+.ftr.ftr-e-04 [data-type="container"] {
+  width: 100%;
+}
+
+.ftr.ftr-e-04 .ftr-stack,
+.ftr.ftr-e-04 .ftr-split-row,
+.ftr.ftr-e-04 .ftr-triple-row {
+  align-items: center;
+  text-align: center;
+}
+
+

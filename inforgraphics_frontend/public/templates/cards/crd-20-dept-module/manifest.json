@@ -1,0 +1,55 @@
+{
+  "id": "crd-20-dept-module",
+  "version": 1,
+  "group": "20",
+  "name": "Dept Module",
+  "description": "Compact dept card with badge, use-when block, and direct-report rows (card_template6.html #1). Extensible via reports[] array.",
+  "status": "active",
+  "sourceRef": "card_template6.html#dept-module",
+  "slots": {
+    "required": [
+      "badgeText",
+      "title",
+      "description",
+      "useWhenText"
+    ],
+    "optional": [
+      "useWhenLabel",
+      "reportsDividerLabel"
+    ]
+  },
+  "repeatable": {
+    "reports": {
+      "min": 1,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "title",
+          "body"
+        ],
+        "optional": [
+          "icon"
+        ]
+      }
+    }
+  },
+  "layout": {
+    "accent": "sage",
+    "infoFormat": "dept_module"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "dept",
+    "module",
+    "org-chart",
+    "repeatable",
+    "compact"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

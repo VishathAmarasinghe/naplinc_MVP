@@ -1,0 +1,36 @@
+{
+  "id": "ftr-e-03-accent-rail",
+  "version": 1,
+  "group": "E",
+  "name": "Accent Rail",
+  "description": "Left accent rail with headline and subline.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "headline",
+      "subline"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "split",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "accent",
+    "premium",
+    "rail"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

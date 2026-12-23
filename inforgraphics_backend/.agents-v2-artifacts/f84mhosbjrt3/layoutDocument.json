@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "title": "Why startups fail",
+    "canvasPreset": "linkedin_4_5",
+    "storyArchetypeId": "feature_list",
+    "designSystem": {
+      "colorPresetId": "corporate-corporate-dark-trust",
+      "colorPresetName": "Corporate Dark Trust",
+      "fontComboId": "arvo-roboto",
+      "fontComboLabel": "Arvo + Roboto",
+      "colors": {
+        "background": "#0b1220",
+        "surface": "#111827",
+        "primary": "#3b82f6",
+        "secondary": "#38bdf8",
+        "accent": "#38bdf8",
+        "textPrimary": "#f9fafb",
+        "textSecondary": "#94a3b8",
+        "border": "#e2e8f0",
+        "chart": [
+          "#3b82f6",
+          "#22c55e",
+          "#f59e0b",
+          "#a78bfa",
+          "#38bdf8"
+        ]
+      },
+      "fonts": {
+        "headingFontFamily": "Arvo",
+        "headingFontWeight": "700",
+        "bodyFontFamily": "Roboto",
+        "bodyFontWeight": "400"
+      }
+    }
+  },
+  "canvas": {
+    "widthPx": 1080,
+    "heightPx": 1350,
+    "safeArea": {
+      "top": 48,
+      "right": 48,
+      "bottom": 48,
+      "left": 48
+    },
+    "grid": {
+      "columns": 12,
+      "rows": 24,
+      "gutter": 16
+    }
+  },
+  "root": {
+    "id": "root",
+    "type": "stack",
+    "subgrid": {
+      "columns": 12,
+      "rows": 24
+    },
+    "children": [
+      {
+        "id": "hero_header",
+        "type": "section",
+        "sectionKey": "hero_header",
+        "grid": {
+          "colStart": 1,
+          "colSpan": 12,
+          "rowStart": 1,
+          "rowSpan": 8
+        },
+        "subgrid": {
+          "columns": 12,
+          "rows": 8
+        },
+        "children": [
+          {
+            "id": "hero_header-title",
+            "type": "component",
+            "grid": {
+              "colStart": 1,
+              "colSpan": 12,
+              "rowStart": 1,
+              "rowSpan": 4
+            },
+            "component": {
+              "kind": "text",
+              "role": "title",
+              "content": "Why startups fail",
+              "typography": {
+                "variant": "title",
+                "fontWeight": 800,
+                "textAlign": "center"
+              }
+            }
+          },
+          {
+            "id": "hero_header-subtitle",
+            "type": "component",
+            "grid": {
+              "colStart": 2,
+              "colSpan": 10,
+              "rowStart": 5,
+              "rowSpan": 2
+            },
+            "component": {
+              "kind": "text",
+              "role": "subtitle",
+              "content": "Founders",
+              "typography": {
+                "variant": "subtitle",
+                "italic": true,
+                "textAlign": "center"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "body_1",
+        "type": "section",
+        "sectionKey": "body_1",
+        "grid": {
+          "colStart": 1,
+          "colSpan": 12,
+          "rowStart": 9,
+          "rowSpan": 6
+        },
+        "subgrid": {
+          "columns": 12,
+          "rows": 6
+        },
+        "children": [
+          {
+            "id": "body_1-body",
+            "type": "component",
+            "grid": {
+              "colStart": 2,
+              "colSpan": 10,
+              "rowStart": 2,
+              "rowSpan": 4
+            },
+            "component": {
+              "kind": "text",
+              "role": "body",
+              "content": "Cash flow",
+              "typography": {
+                "variant": "body",
+                "textAlign": "center"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "body_2",
+        "type": "section",
+        "sectionKey": "body_2",
+        "grid": {
+          "colStart": 1,
+          "colSpan": 12,
+          "rowStart": 15,
+          "rowSpan": 6
+        },
+        "subgrid": {
+          "columns": 12,
+          "rows": 6
+        },
+        "children": [
+          {
+            "id": "body_2-body",
+            "type": "component",
+            "grid": {
+              "colStart": 2,
+              "colSpan": 10,
+              "rowStart": 2,
+              "rowSpan": 4
+            },
+            "component": {
+              "kind": "text",
+              "role": "body",
+              "content": "No market need",
+              "typography": {
+                "variant": "body",
+                "textAlign": "center"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "footer_cta",
+        "type": "section",
+        "sectionKey": "footer_cta",
+        "grid": {
+          "colStart": 1,
+          "colSpan": 12,
+          "rowStart": 21,
+          "rowSpan": 4
+        },
+        "subgrid": {
+          "columns": 12,
+          "rows": 4
+        },
+        "children": [
+          {
+            "id": "footer_cta-body",
+            "type": "component",
+            "grid": {
+              "colStart": 2,
+              "colSpan": 10,
+              "rowStart": 2,
+              "rowSpan": 2
+            },
+            "component": {
+              "kind": "text",
+              "role": "body",
+              "content": "Follow for more breakdowns like this",
+              "typography": {
+                "variant": "body",
+                "textAlign": "center"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

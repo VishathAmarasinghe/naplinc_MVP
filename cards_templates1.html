@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infographic Card System</title>
+
+<style>
+:root{
+  --bg:#f3efe4;
+  --green:#a8b68f;
+  --green-soft:#dfe5d2;
+
+  --coral:#f58b7d;
+  --coral-soft:#fde0dc;
+
+  --teal:#10b7b3;
+  --teal-soft:#d9f5f4;
+
+  --orange:#f6a642;
+  --orange-soft:#fde7c6;
+
+  --text:#232323;
+  --border:#d9d2c5;
+}
+
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body{
+  background:var(--bg);
+  font-family:Inter, Arial, sans-serif;
+  color:var(--text);
+  padding:40px;
+}
+
+h1{
+  text-align:center;
+  margin-bottom:30px;
+  font-size:42px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(350px,1fr));
+  gap:24px;
+}
+
+/* ---------- Base Card ---------- */
+
+.card{
+  background:white;
+  border-radius:18px;
+  overflow:hidden;
+  border:2px solid var(--border);
+  box-shadow:0 3px 10px rgba(0,0,0,.06);
+}
+
+.card-header{
+  padding:16px 22px;
+  font-size:24px;
+  font-weight:800;
+  color:white;
+}
+
+.green{background:var(--green);}
+.coral{background:var(--coral);}
+.teal{background:var(--teal);}
+.orange{background:var(--orange);}
+
+.card-body{
+  padding:18px;
+}
+
+/* ---------- Type 1 & 2: Stat List ---------- */
+
+.stat-item{
+  display:flex;
+  gap:14px;
+  align-items:flex-start;
+  padding:14px 0;
+  border-bottom:1px solid #ece7db;
+}
+
+.stat-item:last-child{
+  border-bottom:none;
+}
+
+.badge{
+  width:34px;
+  height:34px;
+  min-width:34px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--green);
+  color:white;
+  font-weight:700;
+}
+
+.coral-badge{
+  background:var(--coral);
+}
+
+.stat-item h4{
+  margin-bottom:4px;
+}
+
+/* ---------- Type 3: Ranking Table ---------- */
+
+.rank-table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+.rank-table th{
+  text-align:left;
+  padding:12px;
+  background:var(--teal-soft);
+}
+
+.rank-table td{
+  padding:12px;
+  border-top:1px solid #eee;
+}
+
+.percent{
+  font-weight:800;
+  color:var(--teal);
+}
+
+/* ---------- Type 4: Lottery List ---------- */
+
+.lottery-item{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  padding:10px 0;
+}
+
+.number{
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  background:var(--green);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+}
+
+/* ---------- Type 5: Formula Grid ---------- */
+
+.formula-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.grid-box{
+  background:var(--orange-soft);
+  border-radius:10px;
+  padding:16px;
+  text-align:center;
+  min-height:90px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.formula{
+  grid-column:1 / -1;
+  font-size:28px;
+  font-weight:900;
+}
+
+/* ---------- Type 6: Feature Boxes ---------- */
+
+.feature-row{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+
+.feature{
+  background:#faf7f1;
+  border:1px solid #e8dfd2;
+  border-radius:12px;
+  padding:18px;
+  text-align:center;
+}
+
+/* ---------- Type 7: Process Steps ---------- */
+
+.steps{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+}
+
+.step{
+  background:#fff6f4;
+  border:1px solid #f5d0c9;
+  border-radius:12px;
+  padding:16px;
+}
+
+.step-number{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:var(--coral);
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  margin-bottom:10px;
+}
+
+@media(max-width:900px){
+  .steps,
+  .feature-row{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<h1>Infographic Card Components</h1>
+
+<div class="grid">
+
+  <!-- TYPE 1 -->
+  <div class="card">
+    <div class="card-header green">
+      State / Statistics Card
+    </div>
+
+    <div class="card-body">
+
+      <div class="stat-item">
+        <div class="badge">1</div>
+        <div>
+          <h4>Metric Down</h4>
+          <p>Median impressions are down 68% from peak.</p>
+        </div>
+      </div>
+
+      <div class="stat-item">
+        <div class="badge">2</div>
+        <div>
+          <h4>Growth Gap</h4>
+          <p>Top creators outperform the average creator.</p>
+        </div>
+      </div>
+
+      <div class="stat-item">
+        <div class="badge">3</div>
+        <div>
+          <h4>Competition</h4>
+          <p>More content means less reach per post.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TYPE 2 -->
+  <div class="card">
+    <div class="card-header coral">
+      Rules Card
+    </div>
+
+    <div class="card-body">
+
+      <div class="stat-item">
+        <div class="badge coral-badge">1</div>
+        <div>
+          <h4>Long Form Wins</h4>
+          <p>Detailed content performs better.</p>
+        </div>
+      </div>
+
+      <div class="stat-item">
+        <div class="badge coral-badge">2</div>
+        <div>
+          <h4>External Links OK</h4>
+          <p>Quality matters more than links.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TYPE 3 -->
+  <div class="card">
+    <div class="card-header teal">
+      Ranking Table Card
+    </div>
+
+    <div class="card-body">
+
+      <table class="rank-table">
+        <thead>
+          <tr>
+            <th>Format</th>
+            <th>Share</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr>
+            <td>Infographics</td>
+            <td class="percent">29%</td>
+          </tr>
+          <tr>
+            <td>Video</td>
+            <td class="percent">26%</td>
+          </tr>
+          <tr>
+            <td>Quotes</td>
+            <td class="percent">24%</td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+
+  <!-- TYPE 4 -->
+  <div class="card">
+    <div class="card-header green">
+      Lottery List Card
+    </div>
+
+    <div class="card-body">
+
+      <div class="lottery-item">
+        <div class="number">1</div>
+        <div>Career Development — 1.2%</div>
+      </div>
+
+      <div class="lottery-item">
+        <div class="number">2</div>
+        <div>Work-Life Balance — 0.5%</div>
+      </div>
+
+      <div class="lottery-item">
+        <div class="number">3</div>
+        <div>Leadership — 0.3%</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TYPE 5 -->
+  <div class="card">
+    <div class="card-header orange">
+      Formula Grid Card
+    </div>
+
+    <div class="card-body">
+
+      <div class="formula-grid">
+
+        <div class="grid-box">
+          Build something valuable
+        </div>
+
+        <div class="grid-box">
+          Solve a real problem
+        </div>
+
+        <div class="grid-box">
+          Explain the value
+        </div>
+
+        <div class="grid-box">
+          Ask for action
+        </div>
+
+        <div class="grid-box formula">
+          A + B = Leads
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TYPE 6 -->
+  <div class="card">
+    <div class="card-header orange">
+      Comment Multipliers
+    </div>
+
+    <div class="card-body">
+
+      <div class="feature-row">
+
+        <div class="feature">
+          Reply Quickly
+        </div>
+
+        <div class="feature">
+          Executive Comments
+        </div>
+
+        <div class="feature">
+          ICP Engagement
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TYPE 7 -->
+  <div class="card">
+    <div class="card-header coral">
+      Process Steps Card
+    </div>
+
+    <div class="card-body">
+
+      <div class="steps">
+
+        <div class="step">
+          <div class="step-number">1</div>
+          Find a winner
+        </div>
+
+        <div class="step">
+          <div class="step-number">2</div>
+          Adapt to niche
+        </div>
+
+        <div class="step">
+          <div class="step-number">3</div>
+          Lead with value
+        </div>
+
+        <div class="step">
+          <div class="step-number">4</div>
+          Choose format
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

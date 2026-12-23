@@ -1,0 +1,17 @@
+/* Generated header template styles for hdr-a-01-title-only */
+.hdr.hdr-a-01 {
+  padding: clamp(20px, 4vw, 36px);
+  max-width: min(960px, 100%);
+  margin: 0 auto;
+}
+
+.hdr.hdr-a-01 [data-type="container"] {
+  width: 100%;
+}
+
+.hdr.hdr-a-01 .hdr-stack,
+.hdr.hdr-a-01 .hdr-floating-icon-wrap,
+.hdr.hdr-a-01 .hdr-magazine {
+  align-items: center;
+  text-align: center;
+}

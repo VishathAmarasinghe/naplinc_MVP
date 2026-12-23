@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="564" height="504">
+    <g id="main_body">
+        <g id="tx-cb-title" data-entity-classes="Title">
+            <path id="rect_title" fill="#ff00001a" d="M0 0 L564 0 L564 24 L0 24 L0 0"/>
+        </g>
+        <g id="sequence-strip-v4--family--2" transform="translate(0, 72)">
+            <g id="lines">
+                <g id="g-1" data-entity-classes="KeepStroke">
+                    <g id="cu_vector">
+                        <path id="vector" transform="translate(108, 24)" fill="#fefbdb" d="M 0 0 L 0 96 L 168 96 L 168 24 L 216 2.2737e-13 L 0 0 Z"/>
+                        <path id="vector_1" transform="translate(108, 24)" fill="none" stroke="#d1bd08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 0 96 L 168 96 L 168 24 L 216 2.2737e-13 L 0 0 Z"/>
+                    </g>
+                </g>
+                <g id="g-2" data-entity-classes="KeepStroke">
+                    <g id="cu_vector_1">
+                        <path id="vector_2" transform="translate(276, 36)" fill="#fef2e6" d="M 0 12 L 0 108 L 156 108 L 156 121 L 204 60 L 156 0 L 156 12 L 0 12 Z"/>
+                        <path id="vector_3" transform="translate(276, 36)" fill="none" stroke="#db8333" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 12 L 0 108 L 156 108 L 156 121 L 204 60 L 156 0 L 156 12 L 0 12 Z"/>
+                    </g>
+                    <g id="cu_vector_2">
+                        <path id="vector_4" transform="translate(276, 24)" fill="#fef2e6" d="M 48 24 L 48 0 L 0 24 L 48 24 Z"/>
+                        <path id="vector_5" transform="translate(276, 24)" fill="none" stroke="#db8333" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 48 24 L 48 0 L 0 24 L 48 24 Z"/>
+                    </g>
+                </g>
+            </g>
+            <g id="tx-cc-1" transform="translate(120, 36)">
+                <rect id="bg-tx-cc-1" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="middle" x="72" alignment-baseline="middle" y="36" data-align="horizontal:CENTER;vertical:CENTER"/>
+            </g>
+            <g id="tx-ct-1-desc" transform="translate(120, 144)">
+                <rect id="bg-tx-ct-1-desc" x="0" y="0" width="144" height="144" fill="#ff00001a" data-background="true"/>
+                <text id="Label_1" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="middle" x="72" alignment-baseline="hanging" data-align="horizontal:CENTER;vertical:TOP"/>
+            </g>
+            <g id="tx-cc-2" transform="translate(288, 60)">
+                <rect id="bg-tx-cc-2" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label_2" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="middle" x="72" alignment-baseline="middle" y="36" data-align="horizontal:CENTER;vertical:CENTER"/>
+            </g>
+            <g id="tx-ct-2-desc" transform="translate(288, 168)">
+                <rect id="bg-tx-ct-2-desc" x="0" y="0" width="144" height="144" fill="#ff00001a" data-background="true"/>
+                <text id="Label_3" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="middle" x="72" alignment-baseline="hanging" data-align="horizontal:CENTER;vertical:TOP"/>
+            </g>
+            <rect id="bt-cc-add-1" fill="#1ac6ff33" transform="translate(96, 60)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-2" fill="#1ac6ff33" transform="translate(264, 72)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-3" fill="#1ac6ff33" transform="translate(432, 84)" width="24" height="24" rx="0" ry="0"/>
+        </g>
+    </g>
+</svg>

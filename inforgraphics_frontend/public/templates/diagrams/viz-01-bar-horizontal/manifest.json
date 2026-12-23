@@ -1,0 +1,54 @@
+{
+  "id": "viz-01-bar-horizontal",
+  "version": 1,
+  "group": "4",
+  "name": "Bar Chart Horizontal",
+  "description": "Data-driven horizontal bar chart. Provide label + value; bar width is computed automatically.",
+  "status": "active",
+  "sourceRef": "diagram_library#bar-horizontal",
+  "slots": {
+    "required": [],
+    "optional": [
+      "title",
+      "subtitle"
+    ]
+  },
+  "repeatable": {
+    "items": {
+      "min": 2,
+      "max": 10,
+      "itemSlots": {
+        "required": [
+          "label",
+          "value"
+        ],
+        "optional": [
+          "tone"
+        ]
+      }
+    }
+  },
+  "computedFields": [
+    "barWidth"
+  ],
+  "layout": {
+    "accent": "sage",
+    "diagramType": "bar_horizontal",
+    "diagramCategory": "chart",
+    "renderMode": "css"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "chart",
+    "bar",
+    "metrics",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

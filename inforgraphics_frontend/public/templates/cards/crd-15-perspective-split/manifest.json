@@ -1,0 +1,47 @@
+{
+  "id": "crd-15-perspective-split",
+  "version": 1,
+  "group": "15",
+  "name": "Perspective Split",
+  "description": "Side label with two-column comparison cells and tone bullets (card_template4.html #2). Extensible via items[] array.",
+  "status": "active",
+  "sourceRef": "card_template4.html#perspective-split",
+  "slots": {
+    "required": [
+      "labelText"
+    ],
+    "optional": []
+  },
+  "repeatable": {
+    "items": {
+      "min": 2,
+      "max": 4,
+      "itemSlots": {
+        "required": [
+          "body"
+        ],
+        "optional": [
+          "tone"
+        ]
+      }
+    }
+  },
+  "layout": {
+    "accent": "sage",
+    "infoFormat": "perspective_split"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "perspective",
+    "comparison",
+    "split",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "ftr-d-03-source-credit",
+  "version": 1,
+  "group": "D",
+  "name": "Source + Credit",
+  "description": "Attribution with source and credit line.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "source",
+      "credit"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "source",
+    "credit",
+    "attribution"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

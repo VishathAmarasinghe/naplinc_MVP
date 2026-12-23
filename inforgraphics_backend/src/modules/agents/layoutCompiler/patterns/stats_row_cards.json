@@ -1,0 +1,30 @@
+{
+  "description": "Three stat cards colSpan 4 each; icon rows 1-2, value row 3, label row 4",
+  "card": {
+    "type": "card",
+    "grid": { "colStart": 1, "colSpan": 4, "rowStart": 1, "rowSpan": 4 },
+    "card": { "variant": "elevated", "semantic": "statistic", "layout": "vertical" },
+    "children": [
+      {
+        "type": "component",
+        "grid": { "colStart": 1, "colSpan": 4, "rowStart": 1, "rowSpan": 2 },
+        "component": { "kind": "icon" }
+      },
+      {
+        "type": "component",
+        "grid": { "colStart": 1, "colSpan": 4, "rowStart": 3, "rowSpan": 1 },
+        "component": { "kind": "text", "role": "stat", "typography": { "variant": "stat", "textAlign": "center" } }
+      },
+      {
+        "type": "component",
+        "grid": { "colStart": 1, "colSpan": 4, "rowStart": 4, "rowSpan": 1 },
+        "component": { "kind": "text", "role": "label", "typography": { "variant": "label", "textAlign": "center" } }
+      }
+    ]
+  },
+  "rowLayout": [
+    { "colStart": 1, "colSpan": 4 },
+    { "colStart": 5, "colSpan": 4 },
+    { "colStart": 9, "colSpan": 4 }
+  ]
+}

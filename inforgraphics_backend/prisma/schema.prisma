@@ -12,9 +12,11 @@ model InfographicProject {
   title         String
   canvasPreset  String   @default("linkedin_1_1")
   brief         String?
-  contentPlan   Json?
-  sectionOrder  Json?
-  compiledLayout Json?
+  contentPlan      Json?
+  postDesign       Json?
+  composedDocument Json?
+  sectionOrder     Json?
+  compiledLayout   Json?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 

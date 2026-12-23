@@ -30,7 +30,7 @@ export function SidebarSection({
         {title}
         <ChevronDown className="size-4 transition-transform group-data-[state=open]:rotate-180" />
       </CollapsibleTrigger>
-      <CollapsibleContent className="space-y-4 pb-4">
+      <CollapsibleContent className="space-y-3 pb-4">
         {children}
       </CollapsibleContent>
     </Collapsible>

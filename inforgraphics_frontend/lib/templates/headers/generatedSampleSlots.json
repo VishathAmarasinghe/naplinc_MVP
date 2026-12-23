@@ -1,0 +1,238 @@
+{
+  "hdr-a-01-title-only": {
+    "title": "3 Levels of LinkedIn Growth"
+  },
+  "hdr-a-02-title-subtitle": {
+    "title": "Your Headline Here",
+    "subtitle": "Supporting subtitle text"
+  },
+  "hdr-a-03-icon-title": {
+    "icon": "🚀",
+    "title": "Your Headline Here"
+  },
+  "hdr-a-03-icon-title-icon-end": {
+    "title": "Your Headline Here",
+    "icon": "🚀"
+  },
+  "hdr-a-03-icon-title-icon-top": {
+    "icon": "🚀",
+    "title": "Your Headline Here"
+  },
+  "hdr-a-04-icon-title-subtitle": {
+    "icon": "🚀",
+    "title": "Your Headline Here",
+    "subtitle": "Supporting subtitle text"
+  },
+  "hdr-a-04-icon-title-subtitle-icon-end": {
+    "title": "Your Headline Here",
+    "subtitle": "Supporting subtitle text",
+    "icon": "🚀"
+  },
+  "hdr-a-05-category-title": {
+    "category": "MARKETING",
+    "title": "Your Headline Here"
+  },
+  "hdr-a-06-category-title-subtitle": {
+    "category": "MARKETING",
+    "title": "Your Headline Here",
+    "subtitle": "Supporting subtitle text"
+  },
+  "hdr-a-07-author-title": {
+    "author": "By Jane Doe",
+    "title": "Your Headline Here"
+  },
+  "hdr-a-08-logo-title": {
+    "logo": "N",
+    "title": "Your Headline Here"
+  },
+  "hdr-b-09-single-highlight-word": {
+    "lead": "Build a",
+    "highlight": "PERSONAL BRAND",
+    "trail": "That Wins"
+  },
+  "hdr-b-10-highlight-phrase": {
+    "lead": "The future of",
+    "highlight": "HIGHLIGHT",
+    "trail": "starts here"
+  },
+  "hdr-b-11-marker-highlight": {
+    "lead": "The future of",
+    "highlight": "HIGHLIGHT",
+    "trail": "starts here"
+  },
+  "hdr-b-12-highlight-box": {
+    "lead": "The future of",
+    "highlight": "HIGHLIGHT",
+    "trail": "starts here"
+  },
+  "hdr-b-13-underlined-highlight": {
+    "lead": "The future of",
+    "highlight": "HIGHLIGHT",
+    "trail": "starts here"
+  },
+  "hdr-b-14-outline-highlight": {
+    "lead": "The future of",
+    "highlight": "HIGHLIGHT",
+    "trail": "starts here"
+  },
+  "hdr-b-15-gradient-highlight": {
+    "lead": "The future of",
+    "highlight": "HIGHLIGHT",
+    "trail": "starts here"
+  },
+  "hdr-c-16-large-number": {
+    "number": "5",
+    "title": "LinkedIn Hacks",
+    "subtitle": "For Creators"
+  },
+  "hdr-c-17-badge-number": {
+    "number": "5",
+    "title": "Your Headline Here"
+  },
+  "hdr-c-18-number-subtitle": {
+    "number": "5",
+    "title": "Your Headline Here",
+    "subtitle": "Supporting subtitle text"
+  },
+  "hdr-c-19-ranking": {
+    "number": "5",
+    "title": "Your Headline Here"
+  },
+  "hdr-c-20-year-based": {
+    "year": "2026",
+    "title": "Your Headline Here"
+  },
+  "hdr-d-21-large-percentage": {
+    "metric": "327%",
+    "label": "Reach Growth"
+  },
+  "hdr-d-22-revenue-number": {
+    "metric": "327%",
+    "label": "Growth"
+  },
+  "hdr-d-23-followers-growth": {
+    "metricFrom": "0",
+    "metricTo": "10K",
+    "label": "Growth",
+    "arrow": "→"
+  },
+  "hdr-d-24-time-saved": {
+    "metric": "327%",
+    "label": "Growth"
+  },
+  "hdr-d-25-case-study": {
+    "reportLabel": "REPORT",
+    "metric": "327%",
+    "label": "Growth"
+  },
+  "hdr-e-26-question-only": {
+    "title": "Why Do Posts Fail?"
+  },
+  "hdr-e-27-question-subtitle": {
+    "title": "Your Headline Here",
+    "subtitle": "Supporting subtitle text"
+  },
+  "hdr-e-28-curiosity-hook": {
+    "title": "Your Headline Here"
+  },
+  "hdr-e-29-myth-buster": {
+    "title": "Your Headline Here"
+  },
+  "hdr-e-30-comparison-question": {
+    "left": "Good Content",
+    "vs": "vs",
+    "right": "Great Content"
+  },
+  "hdr-f-31-left-text-right-icon": {
+    "title": "Your Headline Here",
+    "icon": "🚀"
+  },
+  "hdr-f-32-left-metric-right-text": {
+    "metric": "327%",
+    "title": "Your Headline Here",
+    "subtitle": "Supporting subtitle text"
+  },
+  "hdr-f-33-two-column": {
+    "title": "Your Headline Here",
+    "subtitle": "Supporting subtitle text"
+  },
+  "hdr-f-34-grid-layout": {
+    "title": "Your Headline Here",
+    "metric": "327%",
+    "icon": "🚀"
+  },
+  "hdr-f-35-zig-zag": {
+    "title": "Your Headline Here",
+    "subtitle": "Supporting subtitle text"
+  },
+  "hdr-g-36-stack-words": {
+    "keyword1": "CREATE",
+    "keyword2": "GROW",
+    "keyword3": "MONETIZE"
+  },
+  "hdr-g-37-hero-word": {
+    "title": "Your Headline Here",
+    "subtitle": "Supporting subtitle text"
+  },
+  "hdr-g-38-three-keywords": {
+    "keyword1": "CREATE",
+    "keyword2": "GROW",
+    "keyword3": "MONETIZE"
+  },
+  "hdr-g-39-framework-label": {
+    "label": "Growth",
+    "title": "Your Headline Here"
+  },
+  "hdr-g-40-pill-label-title": {
+    "category": "MARKETING",
+    "title": "Your Headline Here"
+  },
+  "hdr-h-41-floating-icon": {
+    "icon": "🚀",
+    "title": "Your Headline Here",
+    "subtitle": "Supporting subtitle text"
+  },
+  "hdr-h-42-vertical-accent-line": {
+    "title": "Your Headline Here",
+    "subtitle": "Supporting subtitle text"
+  },
+  "hdr-h-43-side-badge": {
+    "badge": "NEW",
+    "title": "Your Headline Here",
+    "subtitle": "Supporting subtitle text"
+  },
+  "hdr-h-44-glass-card": {
+    "title": "Your Headline Here",
+    "subtitle": "Supporting subtitle text"
+  },
+  "hdr-h-45-dark-hero": {
+    "title": "Your Headline Here",
+    "highlight": "HIGHLIGHT"
+  },
+  "hdr-h-46-spotlight-keyword": {
+    "lead": "The future of",
+    "highlight": "HIGHLIGHT",
+    "trail": "starts here"
+  },
+  "hdr-h-47-circle-badge-metric": {
+    "metric": "327%",
+    "label": "Growth",
+    "title": "Your Headline Here"
+  },
+  "hdr-h-48-timeline": {
+    "timelineFrom": "2024",
+    "timelineTo": "2026",
+    "label": "Growth",
+    "arrow": "→"
+  },
+  "hdr-h-49-report": {
+    "reportLabel": "REPORT",
+    "title": "Your Headline Here"
+  },
+  "hdr-h-50-magazine-cover": {
+    "category": "CATEGORY",
+    "title": "State of AI Marketing",
+    "subtitle": "Annual industry report",
+    "author": "By Naplinc Research"
+  }
+}

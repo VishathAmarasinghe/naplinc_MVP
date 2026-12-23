@@ -1,0 +1,35 @@
+{
+  "id": "ftr-c-03-save-share",
+  "version": 1,
+  "group": "C",
+  "name": "Save / Share Prompt",
+  "description": "Engagement prompt for save, repost, or comment.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "prompt"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "engagement",
+    "prompt",
+    "centered"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

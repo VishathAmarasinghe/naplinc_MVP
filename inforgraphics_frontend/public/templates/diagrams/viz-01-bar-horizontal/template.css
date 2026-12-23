@@ -1,0 +1,4 @@
+/* Diagram template: viz-01-bar-horizontal */
+.diag.viz-01 {
+  max-width: min(100%, 900px);
+}

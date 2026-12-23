@@ -1,0 +1,4 @@
+/* Card template: crd-35-domain-metrics */
+.crd.crd-35 {
+  max-width: min(100%, 900px);
+}

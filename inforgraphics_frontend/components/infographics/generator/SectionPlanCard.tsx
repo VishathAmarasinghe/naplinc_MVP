@@ -1,22 +1,30 @@
 "use client";
 
-import type { ContentSection } from "@/types/infographic";
+import type { ContentPlanSection } from "@/types/infographic";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useProjectStore } from "@/stores/projectStore";
 
 type SectionPlanCardProps = {
-  section: ContentSection;
+  section: ContentPlanSection;
   index: number;
   enabled: boolean;
 };
 
+function contentPreview(content: Record<string, unknown>): string {
+  if (typeof content.title === "string") return content.title;
+  if (typeof content.body === "string") return content.body;
+  if (Array.isArray(content.items) && content.items.length > 0) {
+    const first = content.items[0] as Record<string, unknown>;
+    if (typeof first.title === "string") return first.title;
+  }
+  return JSON.stringify(content).slice(0, 120);
+}
+
 export function SectionPlanCard({ section, index, enabled }: SectionPlanCardProps) {
   const moveSection = useProjectStore((s) => s.moveSection);
   const toggleSection = useProjectStore((s) => s.toggleSection);
-  const updateBlockText = useProjectStore((s) => s.updateBlockText);
   const loading = useProjectStore((s) => s.loading);
 
   return (
@@ -28,13 +36,21 @@ export function SectionPlanCard({ section, index, enabled }: SectionPlanCardProp
       }`}
     >
       <div className="mb-2 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">#{index + 1}</span>
-          <Badge variant="secondary" className="text-xs capitalize">
-            {section.type.replace("_", " ")}
-          </Badge>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-muted-foreground">#{index + 1}</span>
+            <Badge variant="secondary" className="text-xs capitalize">
+              {section.band}
+            </Badge>
+            {section.templateHints?.registry ? (
+              <Badge variant="outline" className="text-[10px]">
+                {section.templateHints.registry}
+              </Badge>
+            ) : null}
+          </div>
+          <p className="truncate text-xs font-medium">{section.purpose}</p>
         </div>
-        <div className="flex gap-0.5">
+        <div className="flex shrink-0 gap-0.5">
           <Button
             type="button"
             size="icon"
@@ -67,22 +83,17 @@ export function SectionPlanCard({ section, index, enabled }: SectionPlanCardProp
           </Button>
         </div>
       </div>
-      {enabled &&
-        section.blocks.map((block) => (
-          <div key={block.id} className="mb-2 last:mb-0">
-            <label className="text-[10px] uppercase tracking-wide text-muted-foreground">
-              {block.kind.replace(/_/g, " ")}
-            </label>
-            <Input
-              value={block.text}
-              disabled={loading}
-              onChange={(e) =>
-                updateBlockText(section.id, block.id, e.target.value)
-              }
-              className="mt-0.5 h-8 text-xs"
-            />
-          </div>
-        ))}
+      {enabled ? (
+        <div className="space-y-2 text-xs">
+          <p className="text-muted-foreground">
+            <span className="font-medium text-foreground">Layout: </span>
+            {section.layoutIntent}
+          </p>
+          <p className="line-clamp-2 text-muted-foreground">
+            {contentPreview(section.content)}
+          </p>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 2,
+  "canvasPreset": "linkedin_4_5",
+  "title": "Claude Skills Every Founder Needs",
+  "thinkingTrace": {
+    "realMessage": "Explain Claude Skills Every Founder Needs for LinkedIn professionals",
+    "coreInsight": "Brief fits a \"Announcement with KPI proof row\" narrative — structure sections freely from the topic. Use layoutIntent to describe columns, alignment, and visual rhythm per section. Sparse brief: enric",
+    "memorySentence": "Claude Skills Every Founder Needs",
+    "primaryIntent": "inform",
+    "storyStructure": {
+      "primaryPattern": "layered_education"
+    }
+  },
+  "designGuidance": {
+    "memorySentenceRole": "Anchor the header title",
+    "eyeFlow": "Header → body rows top to bottom → footer CTA",
+    "density": "balanced",
+    "designDecisions": {
+      "palette": "corporate",
+      "fonts": "featured",
+      "iconCollection": "material-symbols for clarity",
+      "layoutStory": "Header and footer bands with multi-row body grid"
+    }
+  },
+  "designSystem": {
+    "colorPresetId": "corporate-corporate-blue-light",
+    "colorPresetName": "corporate-corporate-blue-light",
+    "fontComboId": "nixie-prompt",
+    "fontComboLabel": "nixie-prompt",
+    "emotionRationale": "Fallback palette for corporate"
+  },
+  "sections": [
+    {
+      "id": "hero_header",
+      "band": "header",
+      "order": 1,
+      "purpose": "Capture attention with the main topic",
+      "layoutIntent": "Full width centered title with optional highlight word and subtitle beneath",
+      "content": {
+        "title": "Claude Skills Every Founder Needs",
+        "subtitle": "Founders"
+      }
+    },
+    {
+      "id": "body_context",
+      "band": "body",
+      "order": 2,
+      "purpose": "Explain why this topic matters now",
+      "layoutIntent": "Single full-width content card with icon, title, and 2–3 short paragraphs",
+      "content": {
+        "title": "Why it matters",
+        "paragraphs": [
+          "Claude Skills Every Founder Needs affects how professionals plan content.",
+          "Use these points to stay ahead of changes."
+        ]
+      }
+    },
+    {
+      "id": "body_compare",
+      "band": "body",
+      "order": 3,
+      "purpose": "Contrast recommended vs discouraged actions",
+      "layoutIntent": "Two equal columns: left positive list with green accent, right negative list with red accent",
+      "content": {
+        "leftColumn": {
+          "label": "Do",
+          "items": [
+            "Focus on value",
+            "Post consistently"
+          ]
+        },
+        "rightColumn": {
+          "label": "Avoid",
+          "items": [
+            "Engagement bait",
+            "Low-effort reposts"
+          ]
+        }
+      }
+    },
+    {
+      "id": "footer_cta",
+      "band": "footer",
+      "order": 4,
+      "purpose": "Drive a clear next step",
+      "layoutIntent": "Full-width footer with headline, primary CTA line, and optional follow prompt",
+      "content": {
+        "headline": "Save this framework for your next post",
+        "cta": "Follow for more breakdowns like this"
+      }
+    }
+  ],
+  "iconCollectionLock": {
+    "prefix": "material-symbols",
+    "rationale": "Neutral professional icons"
+  },
+  "enrichmentNotes": "Sparse brief expanded to header + 2 body rows + footer",
+  "chatSummary": "Fallback content plan for “Claude Skills Every Founder Needs” with 2 body section(s)."
+}

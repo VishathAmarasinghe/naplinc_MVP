@@ -1,0 +1,84 @@
+{
+  "id": "crd-37-audit-sheet",
+  "version": 1,
+  "group": "37",
+  "name": "Audit Sheet",
+  "description": "Technical audit panel with warnings, checklist, and score bands (card_template11.html #3). Extensible via warningsLeft[], warningsRight[], checks[], scoreBands[] arrays.",
+  "status": "active",
+  "sourceRef": "card_template11.html#audit-sheet",
+  "slots": {
+    "required": [
+      "headerBadge",
+      "headerTitle",
+      "headerSubtitle",
+      "scoreOutputLabel"
+    ],
+    "optional": [
+      "scoreValue"
+    ]
+  },
+  "repeatable": {
+    "warningsLeft": {
+      "min": 1,
+      "max": 4,
+      "itemSlots": {
+        "required": [
+          "body"
+        ],
+        "optional": []
+      }
+    },
+    "warningsRight": {
+      "min": 1,
+      "max": 4,
+      "itemSlots": {
+        "required": [
+          "body"
+        ],
+        "optional": []
+      }
+    },
+    "checks": {
+      "min": 2,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "body"
+        ],
+        "optional": []
+      }
+    },
+    "scoreBands": {
+      "min": 2,
+      "max": 4,
+      "itemSlots": {
+        "required": [
+          "score",
+          "label"
+        ],
+        "optional": [
+          "tone"
+        ]
+      }
+    }
+  },
+  "layout": {
+    "accent": "sage",
+    "infoFormat": "audit_sheet"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "audit",
+    "checklist",
+    "warnings",
+    "score",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        --bg: #f6efe5;
+        --ink: #1f2328;
+        --muted: rgba(31, 35, 40, 0.78);
+        --stroke: rgba(31, 35, 40, 0.22);
+        --stroke-soft: rgba(31, 35, 40, 0.12);
+        --shadow: 0 12px 28px rgba(31, 35, 40, 0.08);
+
+        --coral: #ef6b5a;
+        --sage: #99aa7c;
+        --orange: #f1a33a;
+
+        --level-1: rgba(239, 107, 90, 0.14);
+        --level-2: rgba(153, 170, 124, 0.14);
+        --level-3: rgba(241, 163, 58, 0.14);
+        --tile: rgba(255, 255, 255, 0.32);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+        color: var(--ink);
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, sans-serif;
+      }
+
+      .artboard {
+        position: absolute;
+        inset: 0;
+        background: var(--bg);
+        padding: 34px 38px 28px;
+      }
+
+      .layout {
+        height: 100%;
+        display: grid;
+        grid-template-rows: auto auto auto auto auto auto;
+        gap: 18px;
+      }
+
+      /* Header */
+      .top {
+        display: grid;
+        grid-template-columns: 140px 1fr;
+        gap: 22px;
+        align-items: center;
+      }
+
+      .logo {
+        width: 120px;
+        height: 120px;
+        border-radius: 28px;
+        background: linear-gradient(135deg, #2f7cf6, #0b53d6);
+        box-shadow: 0 14px 28px rgba(11, 83, 214, 0.22);
+        display: grid;
+        place-items: center;
+        transform: rotate(-10deg);
+      }
+
+      .logo span {
+        font-weight: 950;
+        font-size: 72px;
+        color: #fff;
+        letter-spacing: -2px;
+        transform: rotate(10deg);
+      }
+
+      .headline {
+        position: relative;
+      }
+
+      .headline h1 {
+        margin: 0;
+        font-family: ui-serif, Georgia, "Times New Roman", serif;
+        font-weight: 900;
+        letter-spacing: -1.4px;
+        line-height: 0.93;
+        font-size: 92px;
+      }
+
+      .hl {
+        display: inline-block;
+        padding: 6px 18px 10px;
+        border-radius: 12px;
+        background: var(--coral);
+        color: #fff;
+        line-height: 0.95;
+      }
+
+      .credit {
+        position: absolute;
+        right: 0;
+        bottom: 8px;
+        font-size: 12px;
+        font-weight: 900;
+        color: rgba(31, 35, 40, 0.7);
+        white-space: nowrap;
+      }
+
+      .divider {
+        height: 2px;
+        background: rgba(31, 35, 40, 0.16);
+        border-radius: 2px;
+      }
+
+      /* Level sections */
+      .level {
+        border-radius: 22px;
+        border: 3px solid var(--stroke);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .level.level1 {
+        background: var(--level-1);
+      }
+      .level.level2 {
+        background: var(--level-2);
+      }
+      .level.level3 {
+        background: var(--level-3);
+      }
+
+      .levelInner {
+        padding: 16px 16px 18px;
+      }
+
+      .levelHead {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .badge {
+        width: 44px;
+        height: 44px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, 0.4);
+        border: 2px solid rgba(31, 35, 40, 0.18);
+        font-weight: 950;
+        font-size: 18px;
+      }
+
+      .badge.coral {
+        color: var(--coral);
+      }
+      .badge.sage {
+        color: var(--sage);
+      }
+      .badge.orange {
+        color: var(--orange);
+      }
+
+      .label {
+        display: inline-flex;
+        align-items: center;
+        height: 44px;
+        padding: 0 16px;
+        border-radius: 12px;
+        color: #fff;
+        font-family: ui-serif, Georgia, "Times New Roman", serif;
+        font-weight: 950;
+        font-size: 32px;
+        letter-spacing: -0.5px;
+      }
+
+      .label.coral {
+        background: var(--coral);
+      }
+      .label.sage {
+        background: var(--sage);
+      }
+      .label.orange {
+        background: var(--orange);
+      }
+
+      .track {
+        position: relative;
+        margin-top: 14px;
+      }
+
+      .dashLine {
+        position: absolute;
+        top: 32px;
+        left: 18px;
+        right: 18px;
+        border-top: 2px dashed rgba(31, 35, 40, 0.35);
+      }
+
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 12px;
+      }
+
+      .tile {
+        border-radius: 16px;
+        border: 2px solid var(--stroke-soft);
+        background: var(--tile);
+        padding: 12px 12px 12px;
+        min-height: 186px;
+        display: grid;
+        grid-template-rows: 54px auto;
+        gap: 10px;
+      }
+
+      .tileTop {
+        display: grid;
+        grid-template-columns: 54px 1fr;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 999px;
+        border: 2px solid rgba(31, 35, 40, 0.18);
+        background: rgba(255, 255, 255, 0.55);
+        display: grid;
+        place-items: center;
+        color: rgba(31, 35, 40, 0.7);
+        font-weight: 950;
+        font-size: 16px;
+      }
+
+      .tileTitle {
+        font-weight: 950;
+        font-size: 18px;
+        letter-spacing: -0.3px;
+        line-height: 1.05;
+      }
+
+      .tileDesc {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.28;
+        color: var(--muted);
+        font-weight: 850;
+      }
+
+      .arrow {
+        display: grid;
+        place-items: center;
+        height: 36px;
+        font-size: 42px;
+        font-weight: 950;
+        color: rgba(31, 35, 40, 0.7);
+        line-height: 1;
+      }
+
+      /* Footer */
+      .footer {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 12px;
+        align-items: center;
+        padding-top: 10px;
+        border-top: 2px solid rgba(31, 35, 40, 0.14);
+      }
+
+      .footerLeft {
+        font-size: 14px;
+        font-weight: 900;
+        color: rgba(31, 35, 40, 0.82);
+      }
+
+      .pill {
+        display: inline-block;
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: var(--coral);
+        color: #fff;
+        font-weight: 950;
+        text-decoration: none;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .footerRight {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 10px;
+        align-items: center;
+        color: rgba(31, 35, 40, 0.82);
+        font-weight: 900;
+        font-size: 12.5px;
+      }
+
+      .avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        background: rgba(31, 35, 40, 0.25);
+        border: 2px solid rgba(255, 255, 255, 0.55);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="artboard" data-id="artboard" data-type="container">
+      <div class="layout" data-id="layout" data-type="container">
+        <div class="top" data-id="top" data-type="container">
+          <div class="logo" data-id="logo" data-type="container">
+            <span data-id="logo-text" data-type="text">in</span>
+          </div>
+          <div class="headline" data-id="headline" data-type="container">
+            <h1 data-id="headline-text" data-type="text">
+              The 3 Levels<br />
+              <span class="hl" data-id="headline-hl" data-type="text">Of LinkedIn</span>
+            </h1>
+            <div class="credit" data-id="credit" data-type="text">Will McTighe ©</div>
+          </div>
+        </div>
+
+        <div class="divider" data-id="divider" data-type="container"></div>
+
+        <div class="level level1" data-id="level-1" data-type="container">
+          <div class="levelInner" data-id="level-1-inner" data-type="container">
+            <div class="levelHead" data-id="level-1-head" data-type="container">
+              <div class="badge coral" data-id="level-1-badge" data-type="text">01</div>
+              <div class="label coral" data-id="level-1-label" data-type="text">BEGINNER</div>
+            </div>
+            <div class="track" data-id="level-1-track" data-type="container">
+              <div class="dashLine" data-id="level-1-dash" data-type="container"></div>
+              <div class="tiles" data-id="level-1-tiles" data-type="container">
+                <div class="tile" data-id="l1-1" data-type="container">
+                  <div class="tileTop" data-id="l1-1-top" data-type="container">
+                    <div class="icon" data-id="l1-1-ico" data-type="text">◎</div>
+                    <div class="tileTitle" data-id="l1-1-title" data-type="text">Profile picture</div>
+                  </div>
+                  <p class="tileDesc" data-id="l1-1-desc" data-type="text">Use a clear headshot, neutral background, and no selfies.</p>
+                </div>
+                <div class="tile" data-id="l1-2" data-type="container">
+                  <div class="tileTop" data-id="l1-2-top" data-type="container">
+                    <div class="icon" data-id="l1-2-ico" data-type="text">⌁</div>
+                    <div class="tileTitle" data-id="l1-2-title" data-type="text">Headline</div>
+                  </div>
+                  <p class="tileDesc" data-id="l1-2-desc" data-type="text">(Who you help) + (how you help them) + proof.</p>
+                </div>
+                <div class="tile" data-id="l1-3" data-type="container">
+                  <div class="tileTop" data-id="l1-3-top" data-type="container">
+                    <div class="icon" data-id="l1-3-ico" data-type="text">⏱</div>
+                    <div class="tileTitle" data-id="l1-3-title" data-type="text">5 second test</div>
+                  </div>
+                  <p class="tileDesc" data-id="l1-3-desc" data-type="text">Can a new visitor understand what you do in under 5 seconds?</p>
+                </div>
+                <div class="tile" data-id="l1-4" data-type="container">
+                  <div class="tileTop" data-id="l1-4-top" data-type="container">
+                    <div class="icon" data-id="l1-4-ico" data-type="text">✎</div>
+                    <div class="tileTitle" data-id="l1-4-title" data-type="text">Problem bank</div>
+                  </div>
+                  <p class="tileDesc" data-id="l1-4-desc" data-type="text">List 20–30 pains, objections, and questions your ideal customer has.</p>
+                </div>
+                <div class="tile" data-id="l1-5" data-type="container">
+                  <div class="tileTop" data-id="l1-5-top" data-type="container">
+                    <div class="icon" data-id="l1-5-ico" data-type="text">▦</div>
+                    <div class="tileTitle" data-id="l1-5-title" data-type="text">One structure</div>
+                  </div>
+                  <p class="tileDesc" data-id="l1-5-desc" data-type="text">Proof → Problem → Agitate → Solution is a strong default.</p>
+                </div>
+                <div class="tile" data-id="l1-6" data-type="container">
+                  <div class="tileTop" data-id="l1-6-top" data-type="container">
+                    <div class="icon" data-id="l1-6-ico" data-type="text">▣</div>
+                    <div class="tileTitle" data-id="l1-6-title" data-type="text">Visuals</div>
+                  </div>
+                  <p class="tileDesc" data-id="l1-6-desc" data-type="text">Use Saywhat to create them. They are part of your hook.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="arrow" data-id="arrow-1" data-type="text">↓</div>
+
+        <div class="level level2" data-id="level-2" data-type="container">
+          <div class="levelInner" data-id="level-2-inner" data-type="container">
+            <div class="levelHead" data-id="level-2-head" data-type="container">
+              <div class="badge sage" data-id="level-2-badge" data-type="text">02</div>
+              <div class="label sage" data-id="level-2-label" data-type="text">INTERMEDIATE</div>
+            </div>
+            <div class="track" data-id="level-2-track" data-type="container">
+              <div class="dashLine" data-id="level-2-dash" data-type="container"></div>
+              <div class="tiles" data-id="level-2-tiles" data-type="container">
+                <div class="tile" data-id="l2-1" data-type="container">
+                  <div class="tileTop" data-id="l2-1-top" data-type="container">
+                    <div class="icon" data-id="l2-1-ico" data-type="text">◈</div>
+                    <div class="tileTitle" data-id="l2-1-title" data-type="text">Positioning</div>
+                  </div>
+                  <p class="tileDesc" data-id="l2-1-desc" data-type="text">Adapt broad topics to your niche (remote work → cybersecurity).</p>
+                </div>
+                <div class="tile" data-id="l2-2" data-type="container">
+                  <div class="tileTop" data-id="l2-2-top" data-type="container">
+                    <div class="icon" data-id="l2-2-ico" data-type="text">⟡</div>
+                    <div class="tileTitle" data-id="l2-2-title" data-type="text">Lead magnet</div>
+                  </div>
+                  <p class="tileDesc" data-id="l2-2-desc" data-type="text">Solve one narrow painful problem in exchange for emails.</p>
+                </div>
+                <div class="tile" data-id="l2-3" data-type="container">
+                  <div class="tileTop" data-id="l2-3-top" data-type="container">
+                    <div class="icon" data-id="l2-3-ico" data-type="text">✉</div>
+                    <div class="tileTitle" data-id="l2-3-title" data-type="text">Newsletter</div>
+                  </div>
+                  <p class="tileDesc" data-id="l2-3-desc" data-type="text">Own your distribution. Your email list grows even if the algorithm changes.</p>
+                </div>
+                <div class="tile" data-id="l2-4" data-type="container">
+                  <div class="tileTop" data-id="l2-4-top" data-type="container">
+                    <div class="icon" data-id="l2-4-ico" data-type="text">⎔</div>
+                    <div class="tileTitle" data-id="l2-4-title" data-type="text">Content funnel</div>
+                  </div>
+                  <p class="tileDesc" data-id="l2-4-desc" data-type="text">4× TOFU, 2× MOFU, 1× BOFU every week.</p>
+                </div>
+                <div class="tile" data-id="l2-5" data-type="container">
+                  <div class="tileTop" data-id="l2-5-top" data-type="container">
+                    <div class="icon" data-id="l2-5-ico" data-type="text">⟲</div>
+                    <div class="tileTitle" data-id="l2-5-title" data-type="text">Repurpose</div>
+                  </div>
+                  <p class="tileDesc" data-id="l2-5-desc" data-type="text">Reshare your best posts every 3 months with small tweaks.</p>
+                </div>
+                <div class="tile" data-id="l2-6" data-type="container">
+                  <div class="tileTop" data-id="l2-6-top" data-type="container">
+                    <div class="icon" data-id="l2-6-ico" data-type="text">◎</div>
+                    <div class="tileTitle" data-id="l2-6-title" data-type="text">Outliers</div>
+                  </div>
+                  <p class="tileDesc" data-id="l2-6-desc" data-type="text">Double down on hooks and formats that perform 2× better than average.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="arrow" data-id="arrow-2" data-type="text">↓</div>
+
+        <div class="level level3" data-id="level-3" data-type="container">
+          <div class="levelInner" data-id="level-3-inner" data-type="container">
+            <div class="levelHead" data-id="level-3-head" data-type="container">
+              <div class="badge orange" data-id="level-3-badge" data-type="text">03</div>
+              <div class="label orange" data-id="level-3-label" data-type="text">ADVANCED</div>
+            </div>
+            <div class="track" data-id="level-3-track" data-type="container">
+              <div class="dashLine" data-id="level-3-dash" data-type="container"></div>
+              <div class="tiles" data-id="level-3-tiles" data-type="container">
+                <div class="tile" data-id="l3-1" data-type="container">
+                  <div class="tileTop" data-id="l3-1-top" data-type="container">
+                    <div class="icon" data-id="l3-1-ico" data-type="text">⇪</div>
+                    <div class="tileTitle" data-id="l3-1-title" data-type="text">Offer ladder</div>
+                  </div>
+                  <p class="tileDesc" data-id="l3-1-desc" data-type="text">Convert followers into subscribers: free → low ticket → cohorts → premium.</p>
+                </div>
+                <div class="tile" data-id="l3-2" data-type="container">
+                  <div class="tileTop" data-id="l3-2-top" data-type="container">
+                    <div class="icon" data-id="l3-2-ico" data-type="text">⛓</div>
+                    <div class="tileTitle" data-id="l3-2-title" data-type="text">Partnerships</div>
+                  </div>
+                  <p class="tileDesc" data-id="l3-2-desc" data-type="text">Pitch brands you use. Post about them. Products sell themselves.</p>
+                </div>
+                <div class="tile" data-id="l3-3" data-type="container">
+                  <div class="tileTop" data-id="l3-3-top" data-type="container">
+                    <div class="icon" data-id="l3-3-ico" data-type="text">★</div>
+                    <div class="tileTitle" data-id="l3-3-title" data-type="text">Unique IP</div>
+                  </div>
+                  <p class="tileDesc" data-id="l3-3-desc" data-type="text">Create frameworks and reports people can only get from you.</p>
+                </div>
+                <div class="tile" data-id="l3-4" data-type="container">
+                  <div class="tileTop" data-id="l3-4-top" data-type="container">
+                    <div class="icon" data-id="l3-4-ico" data-type="text">☍</div>
+                    <div class="tileTitle" data-id="l3-4-title" data-type="text">Co-host webinars</div>
+                  </div>
+                  <p class="tileDesc" data-id="l3-4-desc" data-type="text">Partner with creators to pool audiences and drive sales.</p>
+                </div>
+                <div class="tile" data-id="l3-5" data-type="container">
+                  <div class="tileTop" data-id="l3-5-top" data-type="container">
+                    <div class="icon" data-id="l3-5-ico" data-type="text">◐</div>
+                    <div class="tileTitle" data-id="l3-5-title" data-type="text">Signature identity</div>
+                  </div>
+                  <p class="tileDesc" data-id="l3-5-desc" data-type="text">Use the same colors and fonts so your posts are recognizable.</p>
+                </div>
+                <div class="tile" data-id="l3-6" data-type="container">
+                  <div class="tileTop" data-id="l3-6-top" data-type="container">
+                    <div class="icon" data-id="l3-6-ico" data-type="text">◍</div>
+                    <div class="tileTitle" data-id="l3-6-title" data-type="text">Product/community</div>
+                  </div>
+                  <p class="tileDesc" data-id="l3-6-desc" data-type="text">Spot pain you keep solving. Productize it (e.g., Saywhat).</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer" data-id="footer" data-type="container">
+          <div class="footerLeft" data-id="footer-left" data-type="text">
+            Want a high-resolution version of this?
+          </div>
+          <a href="#" class="pill" data-id="footer-pill" data-type="text">levelupnewsletter.beehiiv.com/subscribe</a>
+          <div class="footerRight" data-id="footer-right" data-type="container">
+            <div style="display: flex; gap: 6px" data-id="avatars" data-type="container">
+              <div class="avatar" data-id="avatar-1" data-type="container"></div>
+              <div class="avatar" data-id="avatar-2" data-type="container"></div>
+            </div>
+            <div data-id="follow-text" data-type="text">
+              Follow <b>Will McTighe</b> for more.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
+

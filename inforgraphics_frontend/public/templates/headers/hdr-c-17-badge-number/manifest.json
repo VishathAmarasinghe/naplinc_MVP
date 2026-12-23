@@ -1,0 +1,37 @@
+{
+  "id": "hdr-c-17-badge-number",
+  "version": 1,
+  "group": "C",
+  "name": "Badge Number",
+  "description": "Badge-style number paired with title.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "number",
+      "title"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "iconPosition": "none",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "badge",
+    "number",
+    "label"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

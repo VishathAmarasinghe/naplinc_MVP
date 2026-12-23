@@ -1,0 +1,55 @@
+{
+  "id": "crd-32-funnel-pyramid",
+  "version": 1,
+  "group": "32",
+  "name": "Funnel Pyramid",
+  "description": "Seven-layer funnel with checklist grid and wedge labels (card_template10.html #2). Extensible via layers[] array.",
+  "status": "active",
+  "sourceRef": "card_template10.html#funnel-pyramid",
+  "slots": {
+    "required": [],
+    "optional": []
+  },
+  "repeatable": {
+    "layers": {
+      "min": 2,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "number",
+          "title",
+          "subtitle",
+          "check1",
+          "check2",
+          "check3",
+          "check4",
+          "check5"
+        ],
+        "optional": [
+          "tone",
+          "check6",
+          "check5Span"
+        ]
+      }
+    }
+  },
+  "layout": {
+    "accent": "sage",
+    "infoFormat": "funnel_pyramid"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "funnel",
+    "pyramid",
+    "layers",
+    "checklist",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

@@ -203,3 +203,75 @@ ChainOfThoughtSearchResults.displayName = "ChainOfThoughtSearchResults"
 ChainOfThoughtSearchResult.displayName = "ChainOfThoughtSearchResult"
 ChainOfThoughtContent.displayName = "ChainOfThoughtContent"
 ChainOfThoughtImage.displayName = "ChainOfThoughtImage"
+
+import { Image } from "~/packages/ai/image"
+
+const exampleImage = {
+  base64:
+    "iVBORw0KGgoAAAANSUhEUgAAASwAAADICAYAAABS39xVAAAACXBIWXMAABYlAAAWJQFJUiTwAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAABLkSURBVHgB7d1rUxvXGQfw5+xqJXQBCRACgSE4tsEXsJvGaduknU7TTt9m0neZaT/AdNq+yxfoh+hMp9O0SdO0TemkjePYsbExNuYiQCAJSavdPX3OauViISSwJFbw/DEwWqF9zln2t+ecPXtWABEREREREREREREREREREREREREREdFl",
+  mediaType: "image/png" as const,
+  uint8Array: new Uint8Array([]),
+}
+
+/** Demo component for preview */
+export default function ChainOfThoughtDemo() {
+  return (
+    <ChainOfThought defaultOpen>
+      <ChainOfThoughtHeader />
+      <ChainOfThoughtContent>
+        <ChainOfThoughtStep
+          icon={SearchIcon}
+          label="Searching for chocolate chip cookie recipes"
+          status="complete"
+        >
+          <ChainOfThoughtSearchResults>
+            {[
+              "https://www.allrecipes.com",
+              "https://www.foodnetwork.com",
+              "https://www.seriouseats.com",
+            ].map(website => (
+              <ChainOfThoughtSearchResult key={website}>
+                {new URL(website).hostname}
+              </ChainOfThoughtSearchResult>
+            ))}
+          </ChainOfThoughtSearchResults>
+        </ChainOfThoughtStep>
+
+        <ChainOfThoughtStep
+          icon={ImageIcon}
+          label="Found a highly-rated recipe with 4.8 stars"
+          status="complete"
+        >
+          <ChainOfThoughtImage caption="Classic chocolate chip cookies fresh from the oven.">
+            <Image
+              alt="Chocolate chip cookies"
+              base64={exampleImage.base64}
+              className="aspect-square h-[150px] border"
+              mediaType={exampleImage.mediaType}
+              uint8Array={exampleImage.uint8Array}
+            />
+          </ChainOfThoughtImage>
+        </ChainOfThoughtStep>
+
+        <ChainOfThoughtStep
+          label="This recipe uses brown butter for extra flavor and requires chilling the dough."
+          status="complete"
+        />
+
+        <ChainOfThoughtStep
+          icon={SearchIcon}
+          label="Looking for ingredient substitutions..."
+          status="active"
+        >
+          <ChainOfThoughtSearchResults>
+            {["https://www.kingarthurbaking.com", "https://www.thekitchn.com"].map(website => (
+              <ChainOfThoughtSearchResult key={website}>
+                {new URL(website).hostname}
+              </ChainOfThoughtSearchResult>
+            ))}
+          </ChainOfThoughtSearchResults>
+        </ChainOfThoughtStep>
+      </ChainOfThoughtContent>
+    </ChainOfThought>
+  )
+}

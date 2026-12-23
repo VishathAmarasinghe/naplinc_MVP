@@ -1,0 +1,38 @@
+{
+  "id": "hdr-g-36-stack-words",
+  "version": 1,
+  "group": "G",
+  "name": "Stack Words",
+  "description": "Three stacked emphasis keywords.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "keyword1",
+      "keyword2",
+      "keyword3"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "iconPosition": "none",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "keywords",
+    "stack",
+    "branding"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "crd-11-timeline-workflow",
+  "version": 1,
+  "group": "11",
+  "name": "Timeline Workflow",
+  "description": "Horizontal timeline with dashed connector, icon circles, and stacked title/body subcards (card_template3.html #1). Extensible via nodes[] array.",
+  "status": "active",
+  "sourceRef": "card_template3.html#timeline-workflow",
+  "slots": {
+    "required": [],
+    "optional": [
+      "headerTitle"
+    ]
+  },
+  "repeatable": {
+    "nodes": {
+      "min": 2,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "title",
+          "body"
+        ],
+        "optional": [
+          "icon"
+        ]
+      }
+    }
+  },
+  "layout": {
+    "accent": "coral",
+    "infoFormat": "timeline_workflow"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "timeline",
+    "workflow",
+    "process",
+    "repeatable",
+    "icons"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

@@ -1,0 +1,382 @@
+/* Shared card shell — sourced from cards_templates1.html, tokenized for theme sync */
+
+:root {
+  --crd-radius: 18px;
+  --crd-border-width: 2px;
+  --crd-header-size: clamp(18px, 3vw, 24px);
+  --crd-item-title-size: clamp(14px, 2vw, 16px);
+  --crd-item-body-size: clamp(12px, 1.8vw, 14px);
+  --crd-badge-size: 34px;
+  --crd-number-size: 30px;
+  --crd-teal: color-mix(in srgb, var(--accent) 45%, var(--sage));
+  --crd-teal-soft: color-mix(in srgb, var(--crd-teal) 18%, transparent);
+  --crd-surface: color-mix(in srgb, var(--ink) 3%, var(--bg));
+  --crd-surface-muted: color-mix(in srgb, var(--ink) 5%, var(--bg));
+  --crd-inner-border: var(--stroke-soft);
+}
+
+.crd {
+  background: var(--crd-surface);
+  border-radius: var(--crd-radius);
+  overflow: hidden;
+  border: var(--crd-border-width) solid var(--stroke-soft);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+  width: 100%;
+}
+
+.crd[data-accent="sage"] {
+  --crd-header-bg: var(--sage);
+  --crd-badge-bg: var(--sage);
+}
+
+.crd[data-accent="coral"] {
+  --crd-header-bg: var(--coral);
+  --crd-badge-bg: var(--coral);
+}
+
+.crd[data-accent="teal"] {
+  --crd-header-bg: var(--crd-teal);
+  --crd-badge-bg: var(--crd-teal);
+}
+
+.crd[data-accent="orange"] {
+  --crd-header-bg: var(--orange);
+  --crd-badge-bg: var(--orange);
+}
+
+.crd-header {
+  padding: 16px 22px;
+  font-size: var(--crd-header-size);
+  font-weight: 800;
+  color: #fff;
+  background: var(--crd-header-bg, var(--sage));
+}
+
+.crd-body {
+  padding: 18px;
+}
+
+.crd-stat-item {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--crd-inner-border);
+}
+
+.crd-stat-item:last-child {
+  border-bottom: none;
+}
+
+.crd-badge {
+  width: var(--crd-badge-size);
+  height: var(--crd-badge-size);
+  min-width: var(--crd-badge-size);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--crd-badge-bg, var(--sage));
+  color: #fff;
+  font-weight: 700;
+  font-size: var(--crd-item-title-size);
+}
+
+.crd-stat-item h4,
+.crd-item-title {
+  margin: 0 0 4px;
+  font-size: var(--crd-item-title-size);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.crd-stat-item p,
+.crd-item-body {
+  margin: 0;
+  font-size: var(--crd-item-body-size);
+  line-height: 1.35;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.crd-rank-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.crd-rank-table th {
+  text-align: left;
+  padding: 12px;
+  background: var(--crd-teal-soft);
+  font-size: var(--crd-item-title-size);
+  font-weight: 700;
+}
+
+.crd-rank-table td {
+  padding: 12px;
+  border-top: 1px solid var(--crd-inner-border);
+  font-size: var(--crd-item-body-size);
+}
+
+.crd-percent {
+  font-weight: 800;
+  color: var(--crd-teal);
+}
+
+.crd-lottery-item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+}
+
+.crd-number {
+  width: var(--crd-number-size);
+  height: var(--crd-number-size);
+  min-width: var(--crd-number-size);
+  border-radius: 50%;
+  background: var(--crd-badge-bg, var(--sage));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: var(--crd-item-title-size);
+}
+
+.crd-formula-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.crd-grid-box {
+  background: color-mix(in srgb, var(--orange) 16%, transparent);
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--crd-item-body-size);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.crd-formula {
+  grid-column: 1 / -1;
+  font-size: clamp(22px, 4vw, 28px);
+  font-weight: 900;
+  min-height: 72px;
+}
+
+.crd-feature-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.crd-feature {
+  background: var(--crd-surface-muted);
+  border: 1px solid var(--crd-inner-border);
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+  font-size: var(--crd-item-body-size);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.crd-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.crd-step {
+  background: color-mix(in srgb, var(--coral) 8%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--coral) 22%, transparent);
+  border-radius: 12px;
+  padding: 16px;
+  font-size: var(--crd-item-body-size);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.crd-step-number {
+  width: var(--crd-badge-size);
+  height: var(--crd-badge-size);
+  border-radius: 50%;
+  background: var(--crd-badge-bg, var(--coral));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  margin-bottom: 10px;
+  font-size: var(--crd-item-title-size);
+}
+
+/* Feature icon spotlight — Comment Multipliers style */
+.crd-spotlight-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.crd-spotlight-tile {
+  position: relative;
+  border: 2px solid var(--stroke-soft);
+  border-radius: 4px;
+  padding: 36px 14px 20px;
+  text-align: center;
+  min-height: 168px;
+}
+
+.crd-spotlight-tile--coral {
+  background: color-mix(in srgb, var(--coral) 22%, var(--bg));
+}
+
+.crd-spotlight-tile--mint {
+  background: color-mix(in srgb, var(--crd-teal) 20%, var(--bg));
+}
+
+.crd-spotlight-tile--sage {
+  background: color-mix(in srgb, var(--sage) 24%, var(--bg));
+}
+
+.crd-spotlight-icon {
+  position: absolute;
+  top: -14px;
+  right: -10px;
+  font-size: clamp(22px, 4vw, 30px);
+  line-height: 1;
+  filter: drop-shadow(0 2px 2px color-mix(in srgb, var(--ink) 18%, transparent));
+}
+
+.crd-spotlight-body {
+  margin: 0;
+  font-size: var(--crd-item-body-size);
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--ink);
+}
+
+/* Process top badge — Outlier Post style */
+.crd-process-top-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.crd-process-top-step {
+  position: relative;
+  background: color-mix(in srgb, var(--coral) 10%, var(--bg));
+  border: 2px solid color-mix(in srgb, var(--coral) 28%, transparent);
+  border-radius: 6px;
+  padding: 30px 10px 16px;
+  text-align: center;
+}
+
+.crd-process-top-badge {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--crd-header-bg, var(--coral));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: var(--crd-item-title-size);
+  border: 3px solid var(--crd-surface);
+}
+
+.crd-process-top-title {
+  margin: 0 0 8px;
+  font-size: var(--crd-item-title-size);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.crd-process-top-body {
+  margin: 0;
+  font-size: var(--crd-item-body-size);
+  font-weight: 600;
+  line-height: 1.32;
+  color: var(--muted);
+}
+
+/* Left gutter icon + right stat content — State of LinkedIn style */
+.crd-gutter-stat-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.crd-gutter-stat-item {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 10px;
+  align-items: stretch;
+  padding: 12px 10px;
+  background: color-mix(in srgb, var(--sage) 14%, transparent);
+  border-bottom: 1px solid var(--crd-inner-border);
+}
+
+.crd-gutter-stat-item:last-child {
+  border-bottom: none;
+}
+
+.crd-gutter-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(24px, 4vw, 32px);
+  line-height: 1;
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+  min-height: 44px;
+}
+
+.crd-gutter-stat-content {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.crd-gutter-stat-text {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--crd-item-body-size);
+  line-height: 1.38;
+}
+
+.crd-item-lead {
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.crd-gutter-stat-item .crd-item-body {
+  font-weight: 600;
+  color: var(--muted);
+  display: inline;
+}
+
+@media (max-width: 900px) {
+  .crd-steps,
+  .crd-feature-row,
+  .crd-spotlight-row,
+  .crd-process-top-row {
+    grid-template-columns: 1fr;
+  }
+
+  .crd-formula-grid {
+    grid-template-columns: 1fr;
+  }
+}

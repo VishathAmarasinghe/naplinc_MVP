@@ -1,5 +1,5 @@
-import { EditorShell } from "@/components/infographics/layout/EditorShell";
+import { HtmlEditorShell } from "@/components/html-editor/HtmlEditorShell";
 
 export default function Home() {
-  return <EditorShell />;
+  return <HtmlEditorShell />;
 }

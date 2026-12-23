@@ -20,6 +20,7 @@ export type CanvasConfig = {
   grid: CanvasGrid;
 };
 
+import type { DesignThemeTokens } from "@/lib/theme/designColors";
 import type { CardDefinition } from "./cardStyles";
 import type { ArrowDefinition, LineDefinition } from "./connectorStyles";
 import type { IconDefinition } from "./iconStyles";
@@ -104,11 +105,31 @@ export type LayoutNode = {
   children?: LayoutNode[];
 };
 
+export type LayoutDesignSystemFonts = {
+  headingFontFamily: string;
+  headingFontWeight: string;
+  bodyFontFamily: string;
+  bodyFontWeight: string;
+};
+
+/** Color palette + font pairing persisted with the layout JSON. */
+export type LayoutDesignSystem = {
+  colorPresetId: string;
+  colorPresetName?: string;
+  fontComboId: string;
+  fontComboLabel?: string;
+  colors: DesignThemeTokens;
+  fonts: LayoutDesignSystemFonts;
+};
+
 export type LayoutDocument = {
   schemaVersion: 1;
   meta: {
     title: string;
     canvasPreset: CanvasPreset;
+    designSystem?: LayoutDesignSystem;
+    storyArchetypeId?: string;
+    storyArchetypeLabel?: string;
   };
   canvas: CanvasConfig;
   root: LayoutNode;

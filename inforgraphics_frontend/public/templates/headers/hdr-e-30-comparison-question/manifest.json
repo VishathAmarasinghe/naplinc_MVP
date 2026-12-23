@@ -1,0 +1,38 @@
+{
+  "id": "hdr-e-30-comparison-question",
+  "version": 1,
+  "group": "E",
+  "name": "Comparison Question",
+  "description": "Side-by-side comparison framing with VS marker.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "left",
+      "vs",
+      "right"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "comparison",
+    "iconPosition": "none",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "comparison",
+    "question",
+    "debate"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

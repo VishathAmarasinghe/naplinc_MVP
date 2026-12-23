@@ -1,0 +1,39 @@
+{
+  "id": "crd-02-rules-list",
+  "version": 1,
+  "group": "2",
+  "name": "Rules List Card",
+  "description": "Coral-accent rules card with numbered title + body rows (Type 2).",
+  "status": "active",
+  "sourceRef": "cards_templates1.html#type-2",
+  "slots": {
+    "required": [
+      "headerTitle",
+      "item1Number",
+      "item1Title",
+      "item1Body",
+      "item2Number",
+      "item2Title",
+      "item2Body"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "accent": "coral",
+    "infoFormat": "stat_list"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "rules",
+    "list",
+    "numbered",
+    "guidelines"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

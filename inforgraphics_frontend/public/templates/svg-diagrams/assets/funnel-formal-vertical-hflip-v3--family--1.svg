@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="467">
+    <g id="main_body">
+        <g id="tx-cb-title" data-entity-classes="Title">
+            <path id="rect_title" fill="#ff00001a" d="M0 0 L672 0 L672 24 L0 24 L0 0"/>
+        </g>
+        <g id="funnel-formal-vertical-hflip-v3--family--1" transform="translate(0, 72)">
+            <g id="lines">
+                <g id="g-1">
+                    <g id="cu_Union">
+                        <path id="Union" transform="translate(348, 96)" fill="#fefbdb" d="M 0 0 L 312 0 L 192 216 L 119.5 216 L 0 0 Z"/>
+                        <path id="Union_1" transform="translate(348, 96)" fill="none" stroke="#d1bd08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 312 0 L 192 216 L 119.5 216 L 0 0 Z"/>
+                    </g>
+                    <g id="ar-with-terminator">
+                        <path id="line" marker-end="url(#triangle)" data-entity-classes="LeaderLine" transform="translate(324, 204)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 L 72 0"/>
+                    </g>
+                </g>
+            </g>
+            <rect id="bt-cc-remove-1" fill="#1ac6ff33" transform="translate(396, 192)" width="24" height="24" rx="0" ry="0"/>
+            <path id="tx-cc-end" transform="translate(372, 336)" fill="#ff00001a" d="M 264 0 L 0 0 L 0 48 L 264 48 L 264 0 Z"/>
+            <path id="tx-rc-1" transform="translate(12, 180)" fill="#ff00001a" d="M 288 0 L 0 0 L 0 48 L 288 48 L 288 0 Z"/>
+            <path id="tx-cc-start" transform="translate(372, 24)" fill="#ff00001a" d="M 264 0 L 0 0 L 0 48 L 264 48 L 264 0 Z"/>
+            <rect id="bt-cc-add-2" fill="#1ac6ff33" transform="translate(492, 300)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-1" fill="#1ac6ff33" transform="translate(492, 84)" width="24" height="24" rx="0" ry="0"/>
+        </g>
+    </g>
+    <defs >
+        <marker id="triangle" viewBox="-14 -8 28 16" refX="0" refY="0" markerWidth="14" markerHeight="8" markerUnits="strokeWidth" orient="auto-start-reverse">
+            <path d="M -2 0 L -9 -4 L -9 4 Z" stroke="#666666" fill="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        </marker>
+    </defs>
+</svg>

@@ -1,0 +1,38 @@
+{
+  "id": "crd-05-formula-grid",
+  "version": 1,
+  "group": "5",
+  "name": "Formula Grid Card",
+  "description": "2×2 concept grid with full-width formula row (Type 5).",
+  "status": "active",
+  "sourceRef": "cards_templates1.html#type-5",
+  "slots": {
+    "required": [
+      "headerTitle",
+      "cell1",
+      "cell2",
+      "cell3",
+      "cell4",
+      "formula"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "accent": "orange",
+    "infoFormat": "formula_grid"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "grid",
+    "formula",
+    "framework",
+    "process"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

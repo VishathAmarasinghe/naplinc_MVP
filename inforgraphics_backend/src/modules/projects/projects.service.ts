@@ -1,8 +1,13 @@
 import { prisma } from "../../lib/prisma";
-import { compileLayout } from "../layoutEngine/compile";
+import { streamPostDesignPipeline } from "../agentsV2/bodyComposer/streamPostDesignPipeline";
 import type { CanvasPreset } from "../../types/canvas";
 import type { ContentPlan } from "../../types/contentPlan";
 import type { CompiledLayout } from "../../types/layoutTree";
+
+export type ComposedDocumentDto = {
+  html: string;
+  css: string;
+};
 
 export type ProjectDto = {
   id: string;
@@ -10,6 +15,8 @@ export type ProjectDto = {
   canvasPreset: CanvasPreset;
   brief: string | null;
   contentPlan: ContentPlan | null;
+  postDesign: Record<string, unknown> | null;
+  composedDocument: ComposedDocumentDto | null;
   sectionOrder: string[];
   compiledLayout: CompiledLayout | null;
   createdAt: string;
@@ -22,6 +29,8 @@ function toDto(row: {
   canvasPreset: string;
   brief: string | null;
   contentPlan: unknown;
+  postDesign: unknown;
+  composedDocument: unknown;
   sectionOrder: unknown;
   compiledLayout: unknown;
   createdAt: Date;
@@ -33,6 +42,9 @@ function toDto(row: {
     canvasPreset: row.canvasPreset as CanvasPreset,
     brief: row.brief,
     contentPlan: (row.contentPlan as ContentPlan | null) ?? null,
+    postDesign: (row.postDesign as Record<string, unknown> | null) ?? null,
+    composedDocument:
+      (row.composedDocument as ComposedDocumentDto | null) ?? null,
     sectionOrder: (row.sectionOrder as string[] | null) ?? [],
     compiledLayout: (row.compiledLayout as CompiledLayout | null) ?? null,
     createdAt: row.createdAt.toISOString(),
@@ -75,6 +87,8 @@ export async function updateProject(
     canvasPreset: CanvasPreset;
     brief: string;
     contentPlan: ContentPlan;
+    postDesign: Record<string, unknown>;
+    composedDocument: ComposedDocumentDto;
     sectionOrder: string[];
     compiledLayout: CompiledLayout;
   }>
@@ -89,6 +103,8 @@ export async function updateProject(
       canvasPreset: input.canvasPreset,
       brief: input.brief,
       contentPlan: input.contentPlan as object | undefined,
+      postDesign: input.postDesign as object | undefined,
+      composedDocument: input.composedDocument as object | undefined,
       sectionOrder: input.sectionOrder as object | undefined,
       compiledLayout: input.compiledLayout as object | undefined,
     },
@@ -96,20 +112,33 @@ export async function updateProject(
   return toDto(row);
 }
 
-export async function recompileProject(id: string): Promise<ProjectDto | null> {
+/** Re-run post-design pipeline from saved plan/brief (replaces legacy grid recompile). */
+export async function recomposeProject(id: string): Promise<ProjectDto | null> {
   const project = await getProject(id);
   if (!project?.contentPlan) return project;
 
-  const sectionOrder =
-    project.sectionOrder.length > 0
-      ? project.sectionOrder
-      : project.contentPlan.sections.map((s) => s.id);
-
-  const compiledLayout = compileLayout({
-    contentPlan: project.contentPlan,
-    sectionOrder,
-    canvasPreset: project.canvasPreset,
+  const result = await streamPostDesignPipeline({
+    brief: {
+      topic: project.brief ?? project.title,
+      canvasPreset: project.canvasPreset,
+    },
+    send: () => {
+      /* non-streaming */
+    },
   });
 
-  return updateProject(id, { compiledLayout });
+  const sectionOrder = result.contentPlan.sections.map((s) => s.id);
+
+  return updateProject(id, {
+    title: result.contentPlan.title,
+    contentPlan: result.contentPlan,
+    postDesign: result.postDesign as Record<string, unknown>,
+    composedDocument: result.document,
+    sectionOrder,
+  });
+}
+
+/** @deprecated Use recomposeProject — kept as alias for API compatibility. */
+export async function recompileProject(id: string): Promise<ProjectDto | null> {
+  return recomposeProject(id);
 }

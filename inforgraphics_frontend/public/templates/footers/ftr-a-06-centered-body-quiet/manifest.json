@@ -1,0 +1,35 @@
+{
+  "id": "ftr-a-06-centered-body-quiet",
+  "version": 1,
+  "group": "A",
+  "name": "Centered Body Quiet",
+  "description": "Centered muted body note for soft closure.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "body"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "body",
+    "centered",
+    "quiet"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

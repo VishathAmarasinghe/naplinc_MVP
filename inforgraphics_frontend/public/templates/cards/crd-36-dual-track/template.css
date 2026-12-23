@@ -1,0 +1,4 @@
+/* Card template: crd-36-dual-track */
+.crd.crd-36 {
+  max-width: min(100%, 900px);
+}

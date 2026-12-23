@@ -1,0 +1,37 @@
+{
+  "id": "ftr-e-06-spotlight-closure",
+  "version": 1,
+  "group": "E",
+  "name": "Spotlight Closure",
+  "description": "Lead + spotlight highlight with subline.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "lead",
+      "highlight",
+      "subline"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "spotlight",
+    "highlight",
+    "premium"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

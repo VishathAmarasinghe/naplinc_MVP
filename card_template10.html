@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strategic Frameworks - Part 9</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Global Resets & Layout Setup --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #f5f7fa;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #111111;
+            padding: 50px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 60px;
+        }
+        .canvas-card {
+            width: 100%;
+            max-width: 960px;
+            background-color: #ffffff;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+            position: relative;
+        }
+
+        /* ==========================================================================
+           CARD 1: MODEL SELECTION BOX (Screenshot 2026-05-31 at 2.22.41 PM.png)
+           ========================================================================== */
+        .model-select-box {
+            max-width: 440px;
+            background-color: #fdf5f0;
+            border: 2px solid #e7a196;
+            border-radius: 14px;
+            padding: 20px;
+        }
+        .model-select-header {
+            background-color: #e36d65;
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+        .model-select-header span:first-child {
+            background-color: #ffffff;
+            color: #e36d65;
+            width: 26px;
+            height: 26px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 800;
+        }
+        .model-select-split {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .model-select-desc {
+            font-size: 17px;
+            line-height: 1.35;
+            color: #222222;
+            font-weight: 500;
+            flex: 1;
+        }
+        .model-select-icon-brain {
+            width: 70px;
+            height: 70px;
+            flex-shrink: 0;
+        }
+        .model-select-tag {
+            background-color: #e36d65;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 3px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        .model-select-replace {
+            background-color: #ffffff;
+            border: 1px solid #eccbc6;
+            border-radius: 6px;
+            padding: 12px 14px;
+            font-size: 16px;
+            line-height: 1.35;
+            color: #333333;
+        }
+
+        /* ==========================================================================
+           CARD 2: THE 7 LAYERS FUNNEL PYRAMID (Screenshot 2026-05-31 at 2.21.56 PM.jpg)
+           ========================================================================== */
+        .pyramid-wrapper {
+            max-width: 820px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .pyramid-row {
+            display: flex;
+            gap: 12px;
+            align-items: stretch;
+            width: 100%;
+        }
+        .pyramid-left-checklist {
+            flex: 1.1;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 10px 12px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 12px;
+            align-content: center;
+        }
+        .pyramid-left-checklist.full-width-grid {
+            grid-template-columns: 1fr;
+        }
+        .pyramid-check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            font-size: 11.5px;
+            line-height: 1.3;
+            color: #333333;
+        }
+        .pyramid-checkbox {
+            width: 11px;
+            height: 11px;
+            border: 1px solid #718096;
+            border-radius: 2px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+        /* Trapezoid Functional Blocks via Width Constraints */
+        .pyramid-right-wedge {
+            color: #000000;
+            border: 1px solid rgba(0,0,0,0.15);
+            border-radius: 6px;
+            padding: 10px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+        .pyramid-wedge-num {
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2px;
+        }
+        .pyramid-wedge-title {
+            font-size: 16px;
+            font-weight: 800;
+        }
+        .pyramid-wedge-desc {
+            font-size: 11px;
+            opacity: 0.8;
+            font-weight: 500;
+        }
+        /* Layer Specific Scaled Widths and Palette Gradients */
+        .pyr-layer-1 { width: 330px; background: linear-gradient(90deg, #f3faf3, #d9f2d9); border-color: #a3dba3; }
+        .pyr-layer-1 .pyramid-wedge-num { background-color: #1e4620; }
+        .pyr-layer-2 { width: 355px; background: linear-gradient(90deg, #fffcf4, #fbf2d5); border-color: #e4d19b; }
+        .pyr-layer-2 .pyramid-wedge-num { background-color: #614d15; }
+        .pyr-layer-3 { width: 380px; background: linear-gradient(90deg, #f9f7fc, #ebdff7); border-color: #c9b0e7; }
+        .pyr-layer-3 .pyramid-wedge-num { background-color: #442074; }
+        .pyr-layer-4 { width: 405px; background: linear-gradient(90deg, #fafdf2, #f1fa9a); border-color: #d1e465; }
+        .pyr-layer-4 .pyramid-wedge-num { background-color: #4a5c12; }
+        .pyr-layer-5 { width: 430px; background: linear-gradient(90deg, #fff5f3, #fcdcd4); border-color: #f2ae9d; }
+        .pyr-layer-5 .pyramid-wedge-num { background-color: #822b19; }
+        .pyr-layer-6 { width: 455px; background: linear-gradient(90deg, #f4fcff, #bceeff); border-color: #81daf5; }
+        .pyr-layer-6 .pyramid-wedge-num { background-color: #125569; }
+        .pyr-layer-7 { width: 480px; background: linear-gradient(90deg, #fdf4f9, #f7d6eb); border-color: #e9a3cf; }
+        .pyr-layer-7 .pyramid-wedge-num { background-color: #701f52; }
+
+        /* ==========================================================================
+           CARD 3: INPUTS / OUTPUTS MATRIX (Screenshot 2026-05-31 at 2.25.19 PM.jpg)
+           ========================================================================== */
+        .io-container {
+            max-width: 900px;
+            display: grid;
+            grid-template-columns: 1fr 30px 1fr;
+            gap: 10px;
+            background-color: #f5fbf7;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid #d2ecd9;
+        }
+        .io-column-header {
+            font-size: 22px;
+            font-weight: 700;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        .io-header-left { background-color: #fbe6b5; color: #43320c; }
+        .io-header-right { background-color: #d7f4e1; color: #154625; }
+        .io-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        /* Matrix Row Structural Units */
+        .io-row-box {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 64px;
+        }
+        .io-left-box { border-left: 4px solid #ecc974; }
+        .io-right-box { border-left: 4px solid #5ebb7d; }
+        
+        .io-badge-num {
+            width: 20px;
+            height: 20px;
+            background-color: #ecc974;
+            color: #ffffff;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .io-badge-check {
+            width: 20px;
+            height: 20px;
+            background-color: #5ebb7d;
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .io-content {
+            flex: 1;
+            font-size: 12px;
+            line-height: 1.35;
+            color: #444444;
+        }
+        .io-content strong {
+            display: block;
+            font-size: 13.5px;
+            color: #111111;
+            font-weight: 700;
+            margin-bottom: 1px;
+        }
+        /* Left Column Mini Vector Inline Icons */
+        .io-inline-icon {
+            width: 26px;
+            height: 26px;
+            background-color: #fdf6e2;
+            border: 1px solid #f3dfb3;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .io-inline-icon svg {
+            width: 16px;
+            height: 16px;
+            stroke: #aa8322;
+            stroke-width: 2;
+            fill: none;
+        }
+        /* Connective Arrow Channels Grid Layout */
+        .io-arrow-channel {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-top: 66px;
+            align-items: center;
+        }
+        .io-arrow-vector {
+            height: 64px;
+            display: flex;
+            align-items: center;
+            color: #1c5231;
+        }
+        .io-arrow-vector svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        /* ==========================================================================
+           CARD 4: SEO vs AEO vs GEO GRID (Screenshot 2026-05-31 at 2.24.21 PM.jpg)
+           ========================================================================== */
+        .seg-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            position: relative;
+        }
+        .seg-col {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        /* Column Identity Top Headings */
+        .seg-col-header {
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #edf2f7;
+        }
+        .seg-title-main {
+            font-size: 38px;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.5px;
+            margin-bottom: 2px;
+        }
+        .seg-title-sub {
+            font-size: 14px;
+            color: #4a5568;
+            font-weight: 600;
+        }
+        /* Connective Absolute VS Badges Layer */
+        .seg-vs-badge {
+            position: absolute;
+            top: 24px;
+            background-color: #c05c46;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            z-index: 10;
+        }
+        .vs-1 { left: calc(33.33% - 14px); }
+        .vs-2 { left: calc(66.66% - 14px); }
+
+        /* Code-Rendered Live Mock Browser Output Frames */
+        .mock-browser-frame {
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            background-color: #ffffff;
+            overflow: hidden;
+            font-size: 11px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .mock-browser-top-bar {
+            background-color: #f7fafc;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .mock-browser-dots {
+            width: 6px;
+            height: 6px;
+            background-color: #cbd5e0;
+            border-radius: 50%;
+            box-shadow: 10px 0 0 #cbd5e0, 20px 0 0 #cbd5e0;
+        }
+        .mock-browser-search-bar {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 4px 12px;
+            flex: 1;
+            margin-left: 18px;
+            color: #4a5568;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+        }
+        .mock-browser-content-canvas {
+            padding: 10px;
+            background-color: #ffffff;
+            min-height: 140px;
+        }
+        /* Platform Variations Inside Rendered Mockups */
+        .mock-meta-source-line {
+            color: #1a0dab;
+            font-size: 12px;
+            text-decoration: underline;
+            margin-bottom: 2px;
+            display: block;
+        }
+        .mock-ai-overview-box {
+            background: linear-gradient(135deg, #f1f4ff, #fbf7ff);
+            border: 1px solid #d9d6fe;
+            border-radius: 6px;
+            padding: 8px;
+            margin-top: 4px;
+        }
+        .mock-chatgpt-bubble {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 8px;
+            border: 1px solid #e3e3e3;
+        }
+
+        /* Formula Dynamic Definition Blocks */
+        .seg-formula-callout {
+            border-radius: 6px;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            line-height: 1.3;
+        }
+        .form-seo { background-color: #f7fafc; border: 1px dashed #cbd5e0; }
+        .form-aeo { background-color: #fffaf0; border: 1px dashed #fbd38d; }
+        .form-geo { background-color: #1a1a1a; color: #ffffff; }
+
+        /* Framework Metric Segment Rows Blocks */
+        .seg-metric-block-title {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+        .bg-metric-grey { background-color: #edf2f7; color: #4a5568; }
+        .bg-metric-orange { background-color: #feebc8; color: #c05621; }
+        .bg-metric-green { background-color: #c6f6d5; color: #22543d; }
+        .bg-metric-red { background-color: #fed7d7; color: #9b2c2c; }
+
+        .seg-metric-row-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            font-size: 12.5px;
+            line-height: 1.35;
+            color: #2d3748;
+            margin-top: 6px;
+        }
+        .seg-bullet-arrow {
+            width: 0;
+            height: 0;
+            border-top: 4px solid transparent;
+            border-bottom: 4px solid transparent;
+            border-left: 6px solid #4a5568;
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+        .form-aeo .seg-bullet-arrow { border-left-color: #c05621; }
+        .form-geo .seg-bullet-arrow { border-left-color: #c05c46; }
+
+        /* --- Responsive Scale Handles --- */
+        @media (max-width: 900px) {
+            .pyramid-row { flex-direction: column-reverse; gap: 4px; }
+            .pyramid-right-wedge { width: 100% !important; }
+            .io-container { grid-template-columns: 1fr; }
+            .io-arrow-channel { display: none; }
+            .seg-grid { grid-template-columns: 1fr; }
+            .seg-vs-badge { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="canvas-card model-select-box">
+        <div class="model-select-header">
+            <span>1</span>
+            <span>MODEL SELECTION</span>
+        </div>
+        <div class="model-select-split">
+            <p class="model-select-desc">Switch to Opus 4.7 for complex tasks, Sonnet 4.6 for everyday work.</p>
+            <svg class="model-select-icon-brain" viewBox="0 0 24 24" fill="none" stroke="#e36d65" stroke-width="1.5">
+                <path d="M16 14c.5 0 1-.5 1-1v-2c0-2.2-1.8-4-4-4-.3 0-.7.1-1 .2C11.7 6.4 10.5 6 9.2 6c-2.9 0-5.2 2.4-5.2 5.3 0 .8.2 1.6.5 2.3-.3.6-.5 1.4-.5 2.1 0 2.4 1.7 4.4 4 4.9v.9c0 .6.4 1 1 1h4c.6 0 1-.4 1-1v-2.5c2.2-.8 3.6-2.9 3.6-5.2z"/>
+                <path d="M19 8.5c.3.4.5.9.5 1.5M17.5 6.5c.5.5.9 1.1 1 1.8M15.5 5.5c.6.3 1.2.8 1.6 1.4"/>
+            </svg>
+        </div>
+        <div class="model-select-tag">Replaces:</div>
+        <div class="model-select-replace">Outputs that lose your logic halfway through.</div>
+    </div>
+
+
+    <div class="canvas-card pyramid-wrapper">
+        
+        <div class="pyramid-row">
+            <div class="pyramid-left-checklist">
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Google Search and Bing</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>ChatGPT, Perplexity, Gemini, and Claude</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Google AI Overviews and AI Mode</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>LinkedIn, Reddit, and industry forums</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>YouTube and video search</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Voice assistants and agentic AI tools</div>
+            </div>
+            <div class="pyramid-right-wedge pyr-layer-1">
+                <span class="pyramid-wedge-num">1</span>
+                <span class="pyramid-wedge-title">Presence Layer</span>
+                <span class="pyramid-wedge-desc">Where your customers are looking</span>
+            </div>
+        </div>
+
+        <div class="pyramid-row">
+            <div class="pyramid-left-checklist">
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Named in AI-generated answers</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>URL cited as a source in Perplexity and ChatGPT</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Included in Google AI Overviews</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Recommended in comparison and buying queries</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Mentioned in community discussions AI platforms index</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Featured in knowledge panels and entity results</div>
+            </div>
+            <div class="pyramid-right-wedge pyr-layer-2">
+                <span class="pyramid-wedge-num">2</span>
+                <span class="pyramid-wedge-title">Citation Layer</span>
+                <span class="pyramid-wedge-desc">How AI surfaces your brand</span>
+            </div>
+        </div>
+
+        <div class="pyramid-row">
+            <div class="pyramid-left-checklist">
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Answer-first structure. Point the key point in the first sentence</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Original data, research, and firsthand experience</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Named statistics with cited, verifiable sources</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>One clear topic and intent per page</div>
+                <div class="pyramid-check-item fill-row" style="grid-column: 1 / -1;"><div class="pyramid-checkbox"></div>Regularly refresh. Content under 90 days old is cited 3x more</div>
+            </div>
+            <div class="pyramid-right-wedge pyr-layer-3">
+                <span class="pyramid-wedge-num">3</span>
+                <span class="pyramid-wedge-title">Content Layer</span>
+                <span class="pyramid-wedge-desc">What earns the citation</span>
+            </div>
+        </div>
+
+        <div class="pyramid-row">
+            <div class="pyramid-left-checklist">
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>E-E-A-T signals: experience, expertise, authority, trust</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Named authors with verifiable credentials on every page</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Consistent brand information across all platforms</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Third-party mentions from trade press and earned media</div>
+                <div class="pyramid-check-item fill-row" style="grid-column: 1 / -1;"><div class="pyramid-checkbox"></div>Schema markup: Article, FAQ, Organisation, and Person</div>
+            </div>
+            <div class="pyramid-right-wedge pyr-layer-4">
+                <span class="pyramid-wedge-num">4</span>
+                <span class="pyramid-wedge-title">Trust Layer</span>
+                <span class="pyramid-wedge-desc">What makes platforms recommend you</span>
+            </div>
+        </div>
+
+        <div class="pyramid-row">
+            <div class="pyramid-left-checklist">
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Backlinks from relevant, trusted publications</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Brand mentions across Reddit, forums, and review platforms</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Wikipedia entry and Tier 1 directory listings</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Original research cited by other authoritative sources</div>
+                <div class="pyramid-check-item fill-row" style="grid-column: 1 / -1;"><div class="pyramid-checkbox"></div>Community presence built through genuine participation</div>
+            </div>
+            <div class="pyramid-right-wedge pyr-layer-5">
+                <span class="pyramid-wedge-num">5</span>
+                <span class="pyramid-wedge-title">Authority Layer</span>
+                <span class="pyramid-wedge-desc">How credibility is built off-site</span>
+            </div>
+        </div>
+
+        <div class="pyramid-row">
+            <div class="pyramid-left-checklist">
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>AI crawler access: GPTBot, PerplexityBot, ClaudeBot allowed in robots.txt</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Server-side rendering so AI sees fully loaded content</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Semantic HTML with logical H1, H2, H3 hierarchy</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>FAQPage, HowTo, and Article schema on all key pages</div>
+                <div class="pyramid-check-item fill-row" style="grid-column: 1 / -1;"><div class="pyramid-checkbox"></div>llms.txt file listing priority pages for AI systems</div>
+            </div>
+            <div class="pyramid-right-wedge pyr-layer-6">
+                <span class="pyramid-wedge-num">6</span>
+                <span class="pyramid-wedge-title">Technical Layer</span>
+                <span class="pyramid-wedge-desc">What makes content retrievable</span>
+            </div>
+        </div>
+
+        <div class="pyramid-row">
+            <div class="pyramid-left-checklist">
+                <div class="pyramid-check-item fill-row" style="grid-column: 1 / -1;"><div class="pyramid-checkbox"></div>AI citation rate across ChatGPT, Perplexity, Gemini, and Google AI Overviews</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Share of voice versus named competitors in AI answers</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Brand sentiment — how AI describes you, not just whether it mentions you</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>AI referral traffic and conversion rate versus organic</div>
+                <div class="pyramid-check-item"><div class="pyramid-checkbox"></div>Prompt coverage across your target query set</div>
+            </div>
+            <div class="pyramid-right-wedge pyr-layer-7">
+                <span class="pyramid-wedge-num">7</span>
+                <span class="pyramid-wedge-title">Measurement Layer</span>
+                <span class="pyramid-wedge-desc">What to track every month</span>
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="canvas-card io-container">
+        
+        <div>
+            <div class="io-column-header io-header-left">The Inputs / What You Feed It</div>
+            <div class="io-stack">
+                <div class="io-row-box io-left-box">
+                    <span class="io-badge-num">1</span>
+                    <div class="io-content"><strong>Build Your Voice Project</strong>Open Claude, create a Project, name it after yourself. This becomes your home base for everything you do.</div>
+                    <div class="io-inline-icon"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 19v4"/></svg></div>
+                </div>
+                <div class="io-row-box io-left-box">
+                    <span class="io-badge-num">2</span>
+                    <div class="io-content"><strong>Upload Everything You've Written</strong>Newsletters, posts, transcripts, decks, anything that sounds like you. Drop it all in.</div>
+                    <div class="io-inline-icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
+                </div>
+                <div class="io-row-box io-left-box">
+                    <span class="io-badge-num">3</span>
+                    <div class="io-content"><strong>Write A Tone Doc In Markdown</strong>One file with your voice rules, banned phrases, sentence patterns, who you write for.</div>
+                    <div class="io-inline-icon"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+                </div>
+                <div class="io-row-box io-left-box">
+                    <span class="io-badge-num">4</span>
+                    <div class="io-content"><strong>Set Custom Instructions</strong>Tell Claude how to think, how to write, what context to bring to every conversation.</div>
+                    <div class="io-inline-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M21 9H3M21 15H3M12 3v18"/></svg></div>
+                </div>
+                <div class="io-row-box io-left-box">
+                    <span class="io-badge-num">5</span>
+                    <div class="io-content"><strong>Plug In Your Connectors</strong>Gmail, Drive, Notion, Calendar. Now Claude works inside your actual life.</div>
+                    <div class="io-inline-icon"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+                </div>
+                <div class="io-row-box io-left-box">
+                    <span class="io-badge-num">6</span>
+                    <div class="io-content"><strong>Switch On Memory</strong>Turn on memory and past chats so every conversation builds on the last one.</div>
+                    <div class="io-inline-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+                </div>
+                <div class="io-row-box io-left-box">
+                    <span class="io-badge-num">7</span>
+                    <div class="io-content"><strong>Use Skills For Workflows</strong>Repeatable jobs like newsletter writing or briefing designers become one-click.</div>
+                    <div class="io-inline-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg></div>
+                </div>
+                <div class="io-row-box io-left-box">
+                    <span class="io-badge-num">8</span>
+                    <div class="io-content"><strong>Test, Edit, Repeat</strong>Run it on a live task, mark what's off, update the docs, train it weekly.</div>
+                    <div class="io-inline-icon"><svg viewBox="0 0 24 24"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="io-arrow-channel">
+            <div class="io-arrow-vector"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+            <div class="io-arrow-vector"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+            <div class="io-arrow-vector"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+            <div class="io-arrow-vector"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+            <div class="io-arrow-vector"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+            <div class="io-arrow-vector"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+            <div class="io-arrow-vector"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+            <div class="io-arrow-vector"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        </div>
+
+        <div>
+            <div class="io-column-header io-header-right">The Outputs / What You Get Back</div>
+            <div class="io-stack">
+                <div class="io-row-box io-right-box">
+                    <span class="io-badge-check">✓</span>
+                    <div class="io-content"><strong>A Second Brain You Own</strong>Everything in one place, no more digging through old Google Docs or Slack threads.</div>
+                </div>
+                <div class="io-row-box io-right-box">
+                    <span class="io-badge-check">✓</span>
+                    <div class="io-content"><strong>Output That Sounds Like You</strong>Your phrases, your rhythm, your opinions, your edge, all baked into every response.</div>
+                </div>
+                <div class="io-row-box io-right-box">
+                    <span class="io-badge-check">✓</span>
+                    <div class="io-content"><strong>No More Brief Writing</strong>The voice doc does the briefing for you, so you can skip the setup and get to work.</div>
+                </div>
+                <div class="io-row-box io-right-box">
+                    <span class="io-badge-check">✓</span>
+                    <div class="io-content"><strong>Output That Thinks Like You</strong>Claude makes decisions the way you would, with less hand-holding and more finished work.</div>
+                </div>
+                <div class="io-row-box io-right-box">
+                    <span class="io-badge-check">✓</span>
+                    <div class="io-content"><strong>Live Work From Your Inbox</strong>Replies sent, data pulled, docs updated, slides built, all from inside your actual workflow.</div>
+                </div>
+                <div class="io-row-box io-right-box">
+                    <span class="io-badge-check">✓</span>
+                    <div class="io-content"><strong>Context That Compounds</strong>The system gets better every week, your clone keeps learning, you stop repeating yourself.</div>
+                </div>
+                <div class="io-row-box io-right-box">
+                    <span class="io-badge-check">✓</span>
+                    <div class="io-content"><strong>Repeatable Output At Scale</strong>What used to take 2 hours now takes 10 minutes, at the same quality, every time.</div>
+                </div>
+                <div class="io-row-box io-right-box">
+                    <span class="io-badge-check">✓</span>
+                    <div class="io-content"><strong>A Clone That Actually Works</strong>Hand it any task, get founder-level output back. This is the leverage.</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="canvas-card seg-grid">
+        
+        <span class="seg-vs-badge vs-1">VS</span>
+        <span class="seg-vs-badge vs-2">VS</span>
+
+        <div class="seg-col">
+            <div class="seg-col-header">
+                <div class="seg-title-main" style="color:#1a1a1a;">SEO</div>
+                <div class="seg-title-sub">Search Engine Optimisation</div>
+            </div>
+
+            <div class="mock-browser-frame">
+                <div class="mock-browser-top-bar"><div class="mock-browser-dots"></div><div class="mock-browser-search-bar">Best Consulting Firm UK<span>🔍</span></div></div>
+                <div class="mock-browser-content-canvas">
+                    <span class="mock-meta-source-line">https://www.mckinsey.com</span>
+                    <div style="font-weight:700; color:#1a0dab; margin-bottom:4px;">McKinsey | Brilliant Moves</div>
+                    <div style="color:#4a5568;">Brilliant Thinking Starts Here — Innovation Starts Here. Shape Your Brilliant Move With McKinsey Strategy.</div>
+                </div>
+            </div>
+
+            <div class="seg-formula-callout form-seo">
+                <strong>SEO =</strong> Getting your business's website to appear in search results
+            </div>
+
+            <div>
+                <span class="seg-metric-block-title bg-metric-grey">How it works:</span>
+                <div class="seg-metric-row-item"><span class="seg-bullet-arrow"></span>Identify high-intent keywords and map them to service pages.</div>
+                <div class="seg-metric-row-item"><span class="seg-bullet-arrow"></span>Build authoritative backlinks and optimise on-page content.</div>
+            </div>
+
+            <div>
+                <span class="seg-metric-block-title bg-metric-green">Pros:</span>
+                <div class="seg-metric-row-item"><span class="seg-bullet-arrow"></span>Proven, steady traffic driver.</div>
+                <div class="seg-metric-row-item"><span class="seg-bullet-arrow"></span>Builds long-term authority.</div>
+            </div>
+
+            <div>
+                <span class="seg-metric-block-title bg-metric-orange">Cons:</span>
+                <div class="seg-metric-row-item"><span class="seg-bullet-arrow"></span>Slow to show results.</div>
+                <div class="seg-metric-row-item"><span class="seg-bullet-arrow"></span>Vulnerable to algorithm updates.</div>
+            </div>
+        </div>
+
+        <div class="seg-col" style="background-color:#fffbf7;">
+            <div class="seg-col-header">
+                <div class="seg-title-main" style="color:#c05c46;">AEO</div>
+                <div class="seg-title-sub">Answer Engine Optimisation</div>
+            </div>
+
+            <div class="mock-browser-frame">
+                <div class="mock-browser-top-bar"><div class="mock-browser-dots"></div><div class="mock-browser-search-bar">Best Consulting Firm London?<span>🔍</span></div></div>
+                <div class="mock-browser-content-canvas">
+                    <div class="mock-ai-overview-box">
+                        <div style="font-weight:800; color:#4c1d95; margin-bottom:2px;">✨ AI Overview</div>
+                        <div style="color:#2d3748;">The "best" firm depends on specialization, but the market is dominated by <strong style="background-color:#e0f2fe;">McKinsey & Company</strong> and <strong style="background-color:#e0f2fe;">Boston Consulting Group (BCG)</strong>.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="seg-formula-callout form-aeo">
+                <strong>AEO =</strong> Getting your expertise extracted into answer boxes and AI Overviews
+            </div>
+
+            <div>
+                <span class="seg-metric-block-title bg-metric-orange">How it works:</span>
+                <div class="seg-metric-row-item"><span class="seg-bullet-arrow"></span>Provide concise, direct answers to the questions your clients are asking.</div>
+                <div class="seg-metric-row-item"><span class="seg-bullet-arrow"></span>Use FAQ and How-To schema for structured data.</div>
+            </div>
+
+            <div>
+                <span class="seg-metric-block-title bg-metric-green">Pros:</span>
+                <div class="seg-metric-row-item"><span class="seg-bullet-arrow"></span>Instant authority and brand visibility.</div>
+                <div class="seg-metric-row-item"><span class="seg-bullet-arrow"></span>Strong for voice and mobile queries.</div>
+            </div>
+
+            <div>
+                <span class="seg-metric-block-title bg-metric-orange">Cons:</span>
+                <div class="seg-metric-row-item"><span class="seg-bullet-arrow"></span>Some users get the answer without clicking through.</div>
+                <div class="seg-metric-row-item"><span class="seg-bullet-arrow"></span>Snippet positions change frequently.</div>
+            </div>
+        </div>
+
+        <div class="seg-col" style="background-color:#fcfcfc;">
+            <div class="seg-col-header">
+                <div class="seg-title-main" style="color:#111111;">GEO</div>
+                <div class="seg-title-sub">Generative Engine Optimisation</div>
+            </div>
+
+            <div class="mock-browser-frame">
+                <div class="mock-browser-top-bar"><div class="mock-browser-dots"></div><div class="mock-browser-search-bar" style="border-radius:6px;">Which London Consulting Firm?<span>📝</span></div></div>
+                <div class="mock-browser-content-canvas" style="background-color:#f9f9f9;">
+                    <div class="mock-chatgpt-bubble">
+                        <div style="color:#111111; font-weight:600; margin-bottom:4px;">These Are The Elite Firms:</div>
+                        <div style="color:#4a5568; padding-left:6px;">• McKinsey & Company<br>• Bain & Company<br>• Boston Consulting Group (BCG)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="seg-formula-callout form-geo">
+                <strong>GEO =</strong> Getting cited by name in detailed AI-generated recommendations
+            </div>
+
+            <div>
+                <span class="seg-metric-block-title bg-metric-grey" style="background-color:#1a1a1a; color:#fff;">How it works:</span>
+                <div class="seg-metric-row-item"><span class="seg-bullet-arrow"></span>Publish clear, well-structured thought leadership with citations and data.</div>
+                <div class="seg-metric-row-item"><span class="seg-bullet-arrow"></span>Build presence on the credible sources AI models pull from.</div>
+            </div>
+
+            <div>
+                <span class="seg-metric-block-title bg-metric-green">Pros:</span>
+                <div class="seg-metric-row-item"><span class="seg-bullet-arrow"></span>Early-mover advantage in AI search.</div>
+                <div class="seg-metric-row-item"><span class="seg-bullet-arrow"></span>Positions your firm as a trusted authority.</div>
+            </div>
+
+            <div>
+                <span class="seg-metric-block-title bg-metric-red">Cons:</span>
+                <div class="seg-metric-row-item"><span class="seg-bullet-arrow"></span>Hard to measure direct impact.</div>
+                <div class="seg-metric-row-item"><span class="seg-bullet-arrow"></span>Requires multi-platform presence beyond your website.</div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

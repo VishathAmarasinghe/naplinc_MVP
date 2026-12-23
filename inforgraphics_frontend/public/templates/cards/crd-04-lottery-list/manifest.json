@@ -1,0 +1,39 @@
+{
+  "id": "crd-04-lottery-list",
+  "version": 1,
+  "group": "4",
+  "name": "Lottery List Card",
+  "description": "Numbered circular badges with single-line labels (Type 4).",
+  "status": "active",
+  "sourceRef": "cards_templates1.html#type-4",
+  "slots": {
+    "required": [
+      "headerTitle",
+      "item1Number",
+      "item1Text",
+      "item2Number",
+      "item2Text",
+      "item3Number",
+      "item3Text"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "accent": "sage",
+    "infoFormat": "lottery_list"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "list",
+    "numbered",
+    "compact",
+    "percentages"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

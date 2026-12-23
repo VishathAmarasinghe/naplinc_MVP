@@ -1,0 +1,38 @@
+{
+  "id": "ftr-d-06-dual-metric",
+  "version": 1,
+  "group": "D",
+  "name": "Dual Metric",
+  "description": "Two side-by-side proof metrics.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "metric",
+      "label",
+      "metric2",
+      "label2"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "grid",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "metric",
+    "dual",
+    "proof"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

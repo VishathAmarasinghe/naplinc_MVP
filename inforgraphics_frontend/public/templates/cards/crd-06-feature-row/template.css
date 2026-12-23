@@ -1,0 +1,4 @@
+/* Card template: crd-06-feature-row */
+.crd.crd-06 {
+  max-width: min(100%, 520px);
+}

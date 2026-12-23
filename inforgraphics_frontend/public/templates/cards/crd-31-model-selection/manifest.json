@@ -1,0 +1,39 @@
+{
+  "id": "crd-31-model-selection",
+  "version": 1,
+  "group": "31",
+  "name": "Model Selection",
+  "description": "Compact model picker card with icon, description, and replace callout (card_template10.html #1).",
+  "status": "active",
+  "sourceRef": "card_template10.html#model-selection",
+  "slots": {
+    "required": [
+      "headerBadge",
+      "headerTitle",
+      "description",
+      "replaceLabel",
+      "replaceBody"
+    ],
+    "optional": [
+      "headerIcon"
+    ]
+  },
+  "layout": {
+    "accent": "coral",
+    "infoFormat": "model_selection"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "model",
+    "selection",
+    "compact",
+    "callout"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

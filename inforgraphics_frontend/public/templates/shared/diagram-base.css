@@ -1,0 +1,63 @@
+/* Shared diagram shell — tokenized for theme sync */
+
+:root {
+  --diag-radius: 16px;
+  --diag-gap: 12px;
+  --diag-label-size: clamp(12px, 1.8vw, 14px);
+  --diag-title-size: clamp(16px, 2.5vw, 22px);
+  --diag-body-size: clamp(11px, 1.6vw, 13px);
+  --diag-surface: color-mix(in srgb, var(--ink) 3%, var(--bg));
+  --diag-surface-muted: color-mix(in srgb, var(--ink) 5%, var(--bg));
+  --diag-stroke: var(--stroke-soft);
+}
+
+.diag {
+  width: 100%;
+  color: var(--ink);
+  border-radius: var(--diag-radius);
+  background: var(--diag-surface);
+  border: 1px solid var(--diag-stroke);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+.diag[data-accent="sage"] {
+  --diag-accent: var(--sage);
+}
+
+.diag[data-accent="coral"] {
+  --diag-accent: var(--coral);
+}
+
+.diag[data-accent="teal"] {
+  --diag-accent: color-mix(in srgb, var(--accent) 45%, var(--sage));
+}
+
+.diag[data-accent="orange"] {
+  --diag-accent: var(--orange);
+}
+
+.diag[data-accent="forest"] {
+  --diag-accent: color-mix(in srgb, var(--sage) 70%, var(--ink));
+}
+
+.diag-header {
+  margin-bottom: 16px;
+}
+
+.diag-title {
+  font-size: var(--diag-title-size);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.diag-subtitle {
+  margin-top: 4px;
+  font-size: var(--diag-body-size);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.diag-preview-wrap {
+  width: 100%;
+}

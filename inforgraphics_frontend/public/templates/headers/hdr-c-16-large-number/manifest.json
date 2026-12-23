@@ -1,0 +1,39 @@
+{
+  "id": "hdr-c-16-large-number",
+  "version": 1,
+  "group": "C",
+  "name": "Large Number",
+  "description": "Prominent number followed by title and optional subtitle.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "number",
+      "title"
+    ],
+    "optional": [
+      "subtitle"
+    ]
+  },
+  "layout": {
+    "structure": "stack",
+    "iconPosition": "none",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "number",
+    "data",
+    "impact"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "crd-26-learning-directory",
+  "version": 1,
+  "group": "26",
+  "name": "Learning Directory",
+  "description": "Directory index rows with number pill, title, body, link, and icon badge (card_template8.html #1). Extensible via entries[] array.",
+  "status": "active",
+  "sourceRef": "card_template8.html#learning-directory",
+  "slots": {
+    "required": [],
+    "optional": []
+  },
+  "repeatable": {
+    "entries": {
+      "min": 2,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "number",
+          "title",
+          "body",
+          "linkUrl"
+        ],
+        "optional": [
+          "icon",
+          "tone"
+        ]
+      }
+    }
+  },
+  "layout": {
+    "accent": "sage",
+    "infoFormat": "learning_directory"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "directory",
+    "index",
+    "links",
+    "repeatable",
+    "resources"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

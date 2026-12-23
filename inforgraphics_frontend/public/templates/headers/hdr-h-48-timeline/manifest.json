@@ -1,0 +1,40 @@
+{
+  "id": "hdr-h-48-timeline",
+  "version": 1,
+  "group": "H",
+  "name": "Timeline Header",
+  "description": "Timeline from-to values with contextual label.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "timelineFrom",
+      "timelineTo",
+      "label"
+    ],
+    "optional": [
+      "arrow"
+    ]
+  },
+  "layout": {
+    "structure": "stack",
+    "iconPosition": "none",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "timeline",
+    "progression",
+    "before-after"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

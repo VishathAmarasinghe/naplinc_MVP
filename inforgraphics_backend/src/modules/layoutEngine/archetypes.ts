@@ -1,4 +1,4 @@
-import type { ContentBlock, ContentSection } from "../../types/contentPlan";
+import type { ContentBlock, ContentSection } from "../../types/legacyContentPlan";
 import type { CompiledNode } from "../../types/layoutTree";
 import { scaleFontSize, truncateText } from "./typography";
 

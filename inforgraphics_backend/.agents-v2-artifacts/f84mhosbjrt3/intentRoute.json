@@ -1,0 +1,21 @@
+{
+  "archetypeId": "feature_list",
+  "archetypeLabel": "Feature highlights narrative",
+  "primaryIntent": "inform",
+  "paletteCategory": "corporate",
+  "fontCategory": "modern",
+  "suggestedColorPresetId": "corporate-corporate-dark-trust",
+  "suggestedFontComboId": "arvo-roboto",
+  "alternateColorPresetIds": [
+    "corporate-corporate-blue-light"
+  ],
+  "alternateFontComboIds": [
+    "dm-serif-dm-sans",
+    "lora-ubuntu",
+    "nixie-prompt",
+    "libre-space-grotesk"
+  ],
+  "sectionBlueprint": [],
+  "rowBudgetSum": 24,
+  "guidance": "Narrative style: feature_list. Invent 2–4 sections with unique ids. Include a hook opening, a proof section with 3 feature blocks, and a closure section. Do not use predefined section names like hero or footer."
+}

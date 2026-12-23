@@ -1,0 +1,52 @@
+{
+  "id": "crd-18-brand-setup-list",
+  "version": 1,
+  "group": "18",
+  "name": "Brand Setup List",
+  "description": "Lime banner with numbered brand-guideline setup rows (card_template5.html #2). Extensible via items[] array.",
+  "status": "active",
+  "sourceRef": "card_template5.html#brand-setup-list",
+  "slots": {
+    "required": [
+      "headerTitle"
+    ],
+    "optional": [
+      "introText"
+    ]
+  },
+  "repeatable": {
+    "items": {
+      "min": 2,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "number",
+          "title",
+          "body"
+        ],
+        "optional": [
+          "icon"
+        ]
+      }
+    }
+  },
+  "layout": {
+    "accent": "sage",
+    "infoFormat": "brand_setup_list"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "brand",
+    "guidelines",
+    "setup",
+    "numbered",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

@@ -1,0 +1,4 @@
+/* Card template: crd-03-ranking-table */
+.crd.crd-03 {
+  max-width: min(100%, 520px);
+}

@@ -40,7 +40,7 @@ export function createListFontCombosTool() {
     {
       name: "list_font_combos",
       description:
-        "List available heading+body font pairs from the product catalog. Call before selecting fonts.",
+        "List font combos. Pass category from route_brief (featured, modern, classic). Call after route_brief.",
       schema: listFontCombosInputSchema,
     }
   );

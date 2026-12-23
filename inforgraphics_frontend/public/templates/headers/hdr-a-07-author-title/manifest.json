@@ -1,0 +1,37 @@
+{
+  "id": "hdr-a-07-author-title",
+  "version": 1,
+  "group": "A",
+  "name": "Author + Title",
+  "description": "Author attribution above the main title.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "author",
+      "title"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "iconPosition": "none",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "author",
+    "byline",
+    "title"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

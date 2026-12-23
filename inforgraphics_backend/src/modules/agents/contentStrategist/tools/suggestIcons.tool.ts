@@ -49,7 +49,7 @@ export function createSuggestIconsTool() {
     {
       name: "suggest_icons",
       description:
-        "Search icon names within one Iconify collection prefix. Use the same prefix you will lock in iconCollectionLock.",
+        "Search icon names within one Iconify collection prefix. Returns ONLY valid catalog names — copy a suggestion name exactly into iconSemantic.name. Use the same prefix you will lock in iconCollectionLock. Never invent icon names.",
       schema: suggestIconsInputSchema,
     }
   );

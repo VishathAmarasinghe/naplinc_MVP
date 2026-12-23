@@ -1,0 +1,988 @@
+{
+  "schemaVersion": 1,
+  "section": "header",
+  "templates": [
+    {
+      "id": "hdr-a-01-title-only",
+      "group": "A",
+      "name": "Title Only",
+      "description": "Single centered headline for direct topic introduction.",
+      "tags": [
+        "minimal",
+        "title",
+        "centered"
+      ],
+      "requiredSlots": [
+        "title"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-a-02-title-subtitle",
+      "group": "A",
+      "name": "Title + Subtitle",
+      "description": "Centered headline with supporting subtitle.",
+      "tags": [
+        "subtitle",
+        "intro",
+        "balanced"
+      ],
+      "requiredSlots": [
+        "title",
+        "subtitle"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-a-03-icon-title",
+      "group": "A",
+      "name": "Icon + Title",
+      "description": "Inline icon at the start followed by title.",
+      "tags": [
+        "icon",
+        "inline",
+        "title"
+      ],
+      "requiredSlots": [
+        "icon",
+        "title"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "start",
+      "status": "active"
+    },
+    {
+      "id": "hdr-a-03-icon-title-icon-end",
+      "group": "A",
+      "name": "Title + End Icon",
+      "description": "Title followed by a trailing icon.",
+      "tags": [
+        "icon",
+        "inline",
+        "end-icon"
+      ],
+      "requiredSlots": [
+        "title",
+        "icon"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "end",
+      "status": "active"
+    },
+    {
+      "id": "hdr-a-03-icon-title-icon-top",
+      "group": "A",
+      "name": "Top Icon + Title",
+      "description": "Stacked icon above headline title.",
+      "tags": [
+        "icon",
+        "stack",
+        "top-icon"
+      ],
+      "requiredSlots": [
+        "icon",
+        "title"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "top",
+      "status": "active"
+    },
+    {
+      "id": "hdr-a-04-icon-title-subtitle",
+      "group": "A",
+      "name": "Icon + Title + Subtitle",
+      "description": "Leading icon with stacked title and subtitle.",
+      "tags": [
+        "icon",
+        "subtitle",
+        "stack"
+      ],
+      "requiredSlots": [
+        "icon",
+        "title",
+        "subtitle"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "start",
+      "status": "active"
+    },
+    {
+      "id": "hdr-a-04-icon-title-subtitle-icon-end",
+      "group": "A",
+      "name": "Title/Subtitle + End Icon",
+      "description": "Title stack with trailing icon on the right.",
+      "tags": [
+        "icon",
+        "subtitle",
+        "split"
+      ],
+      "requiredSlots": [
+        "title",
+        "subtitle",
+        "icon"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "end",
+      "status": "active"
+    },
+    {
+      "id": "hdr-a-05-category-title",
+      "group": "A",
+      "name": "Category + Title",
+      "description": "Category label above bold title.",
+      "tags": [
+        "category",
+        "label",
+        "title"
+      ],
+      "requiredSlots": [
+        "category",
+        "title"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-a-06-category-title-subtitle",
+      "group": "A",
+      "name": "Category + Title + Subtitle",
+      "description": "Category-led stacked heading with subtitle.",
+      "tags": [
+        "category",
+        "subtitle",
+        "intro"
+      ],
+      "requiredSlots": [
+        "category",
+        "title",
+        "subtitle"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-a-07-author-title",
+      "group": "A",
+      "name": "Author + Title",
+      "description": "Author attribution above the main title.",
+      "tags": [
+        "author",
+        "byline",
+        "title"
+      ],
+      "requiredSlots": [
+        "author",
+        "title"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-a-08-logo-title",
+      "group": "A",
+      "name": "Logo Box + Title",
+      "description": "Logo block paired with title in a split layout.",
+      "tags": [
+        "logo",
+        "brand",
+        "split"
+      ],
+      "requiredSlots": [
+        "logo",
+        "title"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "start",
+      "status": "active"
+    },
+    {
+      "id": "hdr-b-09-single-highlight-word",
+      "group": "B",
+      "name": "Single Highlight Word",
+      "description": "Lead and trail text around a highlighted core word.",
+      "tags": [
+        "highlight",
+        "emphasis",
+        "centered"
+      ],
+      "requiredSlots": [
+        "lead",
+        "highlight",
+        "trail"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-b-10-highlight-phrase",
+      "group": "B",
+      "name": "Highlight Phrase",
+      "description": "Highlight phrase contained in a boxed accent treatment.",
+      "tags": [
+        "highlight",
+        "phrase",
+        "boxed"
+      ],
+      "requiredSlots": [
+        "lead",
+        "highlight",
+        "trail"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-b-11-marker-highlight",
+      "group": "B",
+      "name": "Marker Highlight",
+      "description": "Highlight text with marker-like background stroke.",
+      "tags": [
+        "highlight",
+        "marker",
+        "accent"
+      ],
+      "requiredSlots": [
+        "lead",
+        "highlight",
+        "trail"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-b-12-highlight-box",
+      "group": "B",
+      "name": "Title Highlight Box",
+      "description": "Lead, boxed highlight, and trail in a tight stack.",
+      "tags": [
+        "highlight",
+        "box",
+        "title"
+      ],
+      "requiredSlots": [
+        "lead",
+        "highlight",
+        "trail"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-b-13-underlined-highlight",
+      "group": "B",
+      "name": "Underlined Highlight",
+      "description": "Highlight word with underlined emphasis style.",
+      "tags": [
+        "highlight",
+        "underline",
+        "focus"
+      ],
+      "requiredSlots": [
+        "lead",
+        "highlight",
+        "trail"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-b-14-outline-highlight",
+      "group": "B",
+      "name": "Outline Highlight",
+      "description": "Highlight word with outlined accent treatment.",
+      "tags": [
+        "highlight",
+        "outline",
+        "emphasis"
+      ],
+      "requiredSlots": [
+        "lead",
+        "highlight",
+        "trail"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-b-15-gradient-highlight",
+      "group": "B",
+      "name": "Gradient Highlight",
+      "description": "Gradient accent effect applied to highlight slot.",
+      "tags": [
+        "highlight",
+        "gradient",
+        "premium"
+      ],
+      "requiredSlots": [
+        "lead",
+        "highlight",
+        "trail"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-c-16-large-number",
+      "group": "C",
+      "name": "Large Number",
+      "description": "Prominent number followed by title and optional subtitle.",
+      "tags": [
+        "number",
+        "data",
+        "impact"
+      ],
+      "requiredSlots": [
+        "number",
+        "title"
+      ],
+      "optionalSlots": [
+        "subtitle"
+      ],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-c-17-badge-number",
+      "group": "C",
+      "name": "Badge Number",
+      "description": "Badge-style number paired with title.",
+      "tags": [
+        "badge",
+        "number",
+        "label"
+      ],
+      "requiredSlots": [
+        "number",
+        "title"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-c-18-number-subtitle",
+      "group": "C",
+      "name": "Number + Subtitle Stack",
+      "description": "Large number above title and subtitle.",
+      "tags": [
+        "number",
+        "stack",
+        "subtitle"
+      ],
+      "requiredSlots": [
+        "number",
+        "title",
+        "subtitle"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-c-19-ranking",
+      "group": "C",
+      "name": "Ranking Label",
+      "description": "Top ranking label style with supporting title.",
+      "tags": [
+        "ranking",
+        "label",
+        "listicle"
+      ],
+      "requiredSlots": [
+        "number",
+        "title"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-c-20-year-based",
+      "group": "C",
+      "name": "Year-Based Header",
+      "description": "Year display followed by title.",
+      "tags": [
+        "year",
+        "trend",
+        "timeframe"
+      ],
+      "requiredSlots": [
+        "year",
+        "title"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-d-21-large-percentage",
+      "group": "D",
+      "name": "Large Percentage",
+      "description": "Metric percentage with a contextual label.",
+      "tags": [
+        "metric",
+        "percentage",
+        "kpi"
+      ],
+      "requiredSlots": [
+        "metric",
+        "label"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-d-22-revenue-number",
+      "group": "D",
+      "name": "Revenue Number",
+      "description": "Revenue-style numeric metric and descriptor label.",
+      "tags": [
+        "revenue",
+        "metric",
+        "finance"
+      ],
+      "requiredSlots": [
+        "metric",
+        "label"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-d-23-followers-growth",
+      "group": "D",
+      "name": "Followers Growth",
+      "description": "From-to metric growth with directional arrow.",
+      "tags": [
+        "growth",
+        "before-after",
+        "social"
+      ],
+      "requiredSlots": [
+        "metricFrom",
+        "metricTo",
+        "label"
+      ],
+      "optionalSlots": [
+        "arrow"
+      ],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-d-24-time-saved",
+      "group": "D",
+      "name": "Time Saved",
+      "description": "Time metric with supporting operational label.",
+      "tags": [
+        "time",
+        "efficiency",
+        "operations"
+      ],
+      "requiredSlots": [
+        "metric",
+        "label"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-d-25-case-study",
+      "group": "D",
+      "name": "Case Study Metric",
+      "description": "Case label with metric and explanatory text.",
+      "tags": [
+        "case-study",
+        "metric",
+        "proof"
+      ],
+      "requiredSlots": [
+        "reportLabel",
+        "metric",
+        "label"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-e-26-question-only",
+      "group": "E",
+      "name": "Question Only",
+      "description": "Single bold question headline.",
+      "tags": [
+        "question",
+        "hook",
+        "minimal"
+      ],
+      "requiredSlots": [
+        "title"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-e-27-question-subtitle",
+      "group": "E",
+      "name": "Question + Subtitle",
+      "description": "Question heading with a clarifying subtitle.",
+      "tags": [
+        "question",
+        "subtitle",
+        "education"
+      ],
+      "requiredSlots": [
+        "title",
+        "subtitle"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-e-28-curiosity-hook",
+      "group": "E",
+      "name": "Curiosity Hook",
+      "description": "Large hook-style title for attention capture.",
+      "tags": [
+        "hook",
+        "curiosity",
+        "attention"
+      ],
+      "requiredSlots": [
+        "title"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-e-29-myth-buster",
+      "group": "E",
+      "name": "Myth Buster",
+      "description": "Myth-busting title style with reinforced framing.",
+      "tags": [
+        "myth",
+        "buster",
+        "opinion"
+      ],
+      "requiredSlots": [
+        "title"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-e-30-comparison-question",
+      "group": "E",
+      "name": "Comparison Question",
+      "description": "Side-by-side comparison framing with VS marker.",
+      "tags": [
+        "comparison",
+        "question",
+        "debate"
+      ],
+      "requiredSlots": [
+        "left",
+        "vs",
+        "right"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-f-31-left-text-right-icon",
+      "group": "F",
+      "name": "Left Text Right Icon",
+      "description": "Title on left with icon on the right.",
+      "tags": [
+        "split",
+        "icon",
+        "balanced"
+      ],
+      "requiredSlots": [
+        "title",
+        "icon"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "end",
+      "status": "active"
+    },
+    {
+      "id": "hdr-f-32-left-metric-right-text",
+      "group": "F",
+      "name": "Left Metric Right Text",
+      "description": "Metric on left with title/subtitle stack on right.",
+      "tags": [
+        "split",
+        "metric",
+        "insight"
+      ],
+      "requiredSlots": [
+        "metric",
+        "title",
+        "subtitle"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-f-33-two-column",
+      "group": "F",
+      "name": "Two Column",
+      "description": "Two-column title and subtitle composition.",
+      "tags": [
+        "columns",
+        "layout",
+        "editorial"
+      ],
+      "requiredSlots": [
+        "title",
+        "subtitle"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-f-34-grid-layout",
+      "group": "F",
+      "name": "Grid Layout",
+      "description": "Grid header with title, metric, and icon.",
+      "tags": [
+        "grid",
+        "metric",
+        "icon"
+      ],
+      "requiredSlots": [
+        "title",
+        "metric",
+        "icon"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "end",
+      "status": "active"
+    },
+    {
+      "id": "hdr-f-35-zig-zag",
+      "group": "F",
+      "name": "Zig Zag",
+      "description": "Zig-zag layout with offset subtitle.",
+      "tags": [
+        "zigzag",
+        "split",
+        "editorial"
+      ],
+      "requiredSlots": [
+        "title",
+        "subtitle"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-g-36-stack-words",
+      "group": "G",
+      "name": "Stack Words",
+      "description": "Three stacked emphasis keywords.",
+      "tags": [
+        "keywords",
+        "stack",
+        "branding"
+      ],
+      "requiredSlots": [
+        "keyword1",
+        "keyword2",
+        "keyword3"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-g-37-hero-word",
+      "group": "G",
+      "name": "Hero Word",
+      "description": "Hero headline word with supporting subtitle.",
+      "tags": [
+        "hero",
+        "display",
+        "subtitle"
+      ],
+      "requiredSlots": [
+        "title",
+        "subtitle"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-g-38-three-keywords",
+      "group": "G",
+      "name": "Three Keywords Row",
+      "description": "Horizontal row of three primary keywords.",
+      "tags": [
+        "keywords",
+        "row",
+        "impact"
+      ],
+      "requiredSlots": [
+        "keyword1",
+        "keyword2",
+        "keyword3"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-g-39-framework-label",
+      "group": "G",
+      "name": "Framework Label",
+      "description": "Framework badge label with title.",
+      "tags": [
+        "framework",
+        "label",
+        "method"
+      ],
+      "requiredSlots": [
+        "label",
+        "title"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-g-40-pill-label-title",
+      "group": "G",
+      "name": "Pill Label + Title",
+      "description": "Pill category label with title.",
+      "tags": [
+        "pill",
+        "category",
+        "title"
+      ],
+      "requiredSlots": [
+        "category",
+        "title"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-h-41-floating-icon",
+      "group": "H",
+      "name": "Floating Icon",
+      "description": "Floating icon above title and subtitle.",
+      "tags": [
+        "icon",
+        "floating",
+        "hero"
+      ],
+      "requiredSlots": [
+        "icon",
+        "title",
+        "subtitle"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "top",
+      "status": "active"
+    },
+    {
+      "id": "hdr-h-42-vertical-accent-line",
+      "group": "H",
+      "name": "Vertical Accent Line",
+      "description": "Accent rail with title and subtitle content.",
+      "tags": [
+        "accent",
+        "rail",
+        "editorial"
+      ],
+      "requiredSlots": [
+        "title",
+        "subtitle"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-h-43-side-badge",
+      "group": "H",
+      "name": "Side Badge",
+      "description": "Side badge with title and subtitle stack.",
+      "tags": [
+        "badge",
+        "side",
+        "label"
+      ],
+      "requiredSlots": [
+        "badge",
+        "title",
+        "subtitle"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "start",
+      "status": "active"
+    },
+    {
+      "id": "hdr-h-44-glass-card",
+      "group": "H",
+      "name": "Glass Card",
+      "description": "Glassmorphism card wrapping title and subtitle.",
+      "tags": [
+        "glass",
+        "card",
+        "premium"
+      ],
+      "requiredSlots": [
+        "title",
+        "subtitle"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-h-45-dark-hero",
+      "group": "H",
+      "name": "Dark Hero",
+      "description": "Dark hero block with title and highlighted keyword.",
+      "tags": [
+        "dark",
+        "hero",
+        "highlight"
+      ],
+      "requiredSlots": [
+        "title",
+        "highlight"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-h-46-spotlight-keyword",
+      "group": "H",
+      "name": "Spotlight Keyword",
+      "description": "Lead and trail text around a spotlight highlight keyword.",
+      "tags": [
+        "spotlight",
+        "highlight",
+        "centered"
+      ],
+      "requiredSlots": [
+        "lead",
+        "highlight",
+        "trail"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-h-47-circle-badge-metric",
+      "group": "H",
+      "name": "Circle Badge Metric",
+      "description": "Circle metric with label and optional title.",
+      "tags": [
+        "circle",
+        "metric",
+        "badge"
+      ],
+      "requiredSlots": [
+        "metric",
+        "label"
+      ],
+      "optionalSlots": [
+        "title"
+      ],
+      "iconPosition": "start",
+      "status": "active"
+    },
+    {
+      "id": "hdr-h-48-timeline",
+      "group": "H",
+      "name": "Timeline Header",
+      "description": "Timeline from-to values with contextual label.",
+      "tags": [
+        "timeline",
+        "progression",
+        "before-after"
+      ],
+      "requiredSlots": [
+        "timelineFrom",
+        "timelineTo",
+        "label"
+      ],
+      "optionalSlots": [
+        "arrow"
+      ],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-h-49-report",
+      "group": "H",
+      "name": "Report Header",
+      "description": "Report label paired with title.",
+      "tags": [
+        "report",
+        "label",
+        "formal"
+      ],
+      "requiredSlots": [
+        "reportLabel",
+        "title"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    },
+    {
+      "id": "hdr-h-50-magazine-cover",
+      "group": "H",
+      "name": "Magazine Cover",
+      "description": "Magazine-inspired composition with category and byline.",
+      "tags": [
+        "magazine",
+        "editorial",
+        "cover"
+      ],
+      "requiredSlots": [
+        "category",
+        "title",
+        "subtitle",
+        "author"
+      ],
+      "optionalSlots": [],
+      "iconPosition": "none",
+      "status": "active"
+    }
+  ]
+}

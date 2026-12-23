@@ -9,11 +9,13 @@ import {
   CONTENT_STRATEGIST_DEFAULT_TASK,
   buildContentStrategistHumanContent,
 } from "./contentStrategist.constants";
-import { extractHandoffFromMessages } from "./extractHandoff";
-import { buildFallbackStrategistHandoff } from "./fallback";
+import { extractContentPlanFromMessages } from "./extractContentPlan";
+import { buildFallbackContentPlanForBrief } from "./fallback";
+import { contentPlanToStrategistHandoff } from "./lib/contentPlanToHandoff";
 import type { RunContentStrategistOptions } from "./runContentStrategist";
+import { strategistHandoffSchema } from "./schemas/strategistHandoff.schema";
 import { userBriefSchema } from "./schemas/strategistHandoff.schema";
-import type { StrategistHandoff, UserBrief } from "./types";
+import type { ContentPlan, StrategistHandoff, UserBrief } from "./types";
 
 function extractChunkText(chunk: unknown): string {
   if (chunk == null) return "";
@@ -62,6 +64,7 @@ export type StreamContentStrategistParams = {
 
 export type StreamContentStrategistResult = {
   runId: string;
+  contentPlan: ContentPlan;
   handoff: StrategistHandoff;
   chatSummary: string;
   warning?: string;
@@ -142,6 +145,37 @@ async function runStreamEvents(
           toolCallId,
           preview: previewJson(ev.data?.output),
         });
+
+        if (toolName === "finalize_content_plan") {
+          try {
+            const out = JSON.parse(
+              typeof ev.data?.output === "string"
+                ? ev.data.output
+                : previewJson(ev.data?.output)
+            ) as {
+              ok?: boolean;
+              contentPlan?: ContentPlan;
+            };
+            if (out.ok && out.contentPlan) {
+              const sections = out.contentPlan.sections ?? [];
+              send({
+                type: "content.planned",
+                runId,
+                timestamp: nowIso(),
+                sectionCount: sections.length,
+                bodySectionCount: sections.filter((s) => s.band === "body")
+                  .length,
+                bands: {
+                  header: sections.filter((s) => s.band === "header").length,
+                  body: sections.filter((s) => s.band === "body").length,
+                  footer: sections.filter((s) => s.band === "footer").length,
+                },
+              });
+            }
+          } catch {
+            /* ignore parse errors */
+          }
+        }
       }
     } else if (ev.event === "on_chain_end") {
       const output = ev.data?.output as { messages?: BaseMessage[] } | undefined;
@@ -154,23 +188,40 @@ async function runStreamEvents(
   return lastMessages;
 }
 
-function finishWithHandoff(params: {
+function finishWithPlan(params: {
   runId: string;
   send: (ev: ContentStrategistStreamEvent) => void;
-  handoff: StrategistHandoff;
+  contentPlan: ContentPlan;
   usedFallback: boolean;
   warning?: string;
   messages: BaseMessage[];
 }): StreamContentStrategistResult {
   const nowIso = () => new Date().toISOString();
-  const { runId, send, handoff, usedFallback, warning, messages } = params;
+  const { runId, send, contentPlan, usedFallback, warning, messages } = params;
+  const handoff = strategistHandoffSchema.parse(
+    contentPlanToStrategistHandoff(contentPlan)
+  );
+  const sections = contentPlan.sections;
 
+  send({
+    type: "content.planned",
+    runId,
+    timestamp: nowIso(),
+    sectionCount: sections.length,
+    bodySectionCount: sections.filter((s) => s.band === "body").length,
+    bands: {
+      header: sections.filter((s) => s.band === "header").length,
+      body: sections.filter((s) => s.band === "body").length,
+      footer: sections.filter((s) => s.band === "footer").length,
+    },
+  });
   send({
     type: "handoff_complete",
     runId,
     timestamp: nowIso(),
+    contentPlan,
     handoff,
-    chatSummary: handoff.chatSummary,
+    chatSummary: contentPlan.chatSummary,
     usedFallback,
   });
   send({
@@ -183,8 +234,9 @@ function finishWithHandoff(params: {
 
   return {
     runId,
+    contentPlan,
     handoff,
-    chatSummary: handoff.chatSummary,
+    chatSummary: contentPlan.chatSummary,
     warning,
     usedFallback,
     messages,
@@ -210,13 +262,13 @@ export async function streamContentStrategist(
   });
 
   if (!hasLlm()) {
-    const handoff = buildFallbackStrategistHandoff(brief);
-    return finishWithHandoff({
+    const contentPlan = buildFallbackContentPlanForBrief(brief);
+    return finishWithPlan({
       runId,
       send,
-      handoff,
+      contentPlan,
       usedFallback: true,
-      warning: "OPENAI_API_KEY not configured; used fallback handoff.",
+      warning: "OPENAI_API_KEY not configured; used fallback content plan.",
       messages: [],
     });
   }
@@ -238,27 +290,28 @@ export async function streamContentStrategist(
       options: params.options,
     });
 
-    const handoff =
-      bundle.deps.runContext.finalizedHandoff ??
-      extractHandoffFromMessages(messages);
+    const contentPlan =
+      bundle.deps.runContext.finalizedContentPlan ??
+      extractContentPlanFromMessages(messages);
 
-    if (handoff) {
-      return finishWithHandoff({
+    if (contentPlan) {
+      return finishWithPlan({
         runId,
         send,
-        handoff,
+        contentPlan,
         usedFallback: false,
         messages,
       });
     }
 
-    const fallback = buildFallbackStrategistHandoff(brief);
-    return finishWithHandoff({
+    const fallback = buildFallbackContentPlanForBrief(brief);
+    return finishWithPlan({
       runId,
       send,
-      handoff: fallback,
+      contentPlan: fallback,
       usedFallback: true,
-      warning: "Agent did not finalize a valid handoff; used fallback template.",
+      warning:
+        "Agent did not finalize a valid content plan; used fallback template.",
       messages,
     });
   } catch (err) {
@@ -271,12 +324,12 @@ export async function streamContentStrategist(
       throw err;
     }
 
-    const fromContext = bundle.deps.runContext.finalizedHandoff;
+    const fromContext = bundle.deps.runContext.finalizedContentPlan;
     if (fromContext) {
-      return finishWithHandoff({
+      return finishWithPlan({
         runId,
         send,
-        handoff: fromContext,
+        contentPlan: fromContext,
         usedFallback: false,
         messages: [],
       });
@@ -284,11 +337,11 @@ export async function streamContentStrategist(
 
     const message =
       err instanceof Error ? err.message : "Content strategist stream failed";
-    const fallback = buildFallbackStrategistHandoff(brief);
-    return finishWithHandoff({
+    const fallback = buildFallbackContentPlanForBrief(brief);
+    return finishWithPlan({
       runId,
       send,
-      handoff: fallback,
+      contentPlan: fallback,
       usedFallback: true,
       warning: `LLM error; used fallback: ${message}`,
       messages: [],

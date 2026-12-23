@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        --bg: #f3eddc;
+        --ink: #1f2328;
+        --muted: rgba(31, 35, 40, 0.78);
+        --paper: rgba(255, 255, 255, 0.3);
+        --stroke: rgba(31, 35, 40, 0.18);
+        --stroke-soft: rgba(31, 35, 40, 0.1);
+
+        --sage: #99aa7c;
+        --coral: #ef6b5a;
+        --teal: #0ea5a0;
+        --orange: #f1a33a;
+
+        --panel: rgba(250, 249, 244, 0.55);
+        --shadow: 0 10px 26px rgba(31, 35, 40, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+        color: var(--ink);
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, sans-serif;
+      }
+
+      /* Artboard */
+      .artboard {
+        position: absolute;
+        inset: 0;
+        background: var(--bg);
+        padding: 40px 44px 30px;
+      }
+
+      .layout {
+        height: 100%;
+        display: grid;
+        grid-template-rows: auto auto auto auto;
+        gap: 14px;
+      }
+
+      /* Title */
+      .hero {
+        position: relative;
+      }
+
+      .hero .headline {
+        margin: 0;
+        font-family: ui-serif, Georgia, "Times New Roman", serif;
+        font-weight: 900;
+        letter-spacing: -1.6px;
+        line-height: 0.92;
+        font-size: 96px;
+      }
+
+      .hl {
+        display: inline-block;
+        padding: 6px 14px 10px;
+        border-radius: 10px;
+        color: #fff;
+        line-height: 0.95;
+      }
+      .hl.coral {
+        background: var(--coral);
+      }
+      .hl.sage {
+        background: var(--sage);
+      }
+
+      .watermark {
+        position: absolute;
+        top: 66px;
+        right: 18px;
+        font-size: 12px;
+        font-weight: 900;
+        color: rgba(31, 35, 40, 0.78);
+        white-space: nowrap;
+      }
+
+      /* Cards grid */
+      .row2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .row3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 14px;
+      }
+
+      .rowBottom {
+        display: grid;
+        grid-template-columns: 1fr 1.45fr;
+        gap: 14px;
+      }
+
+      .card {
+        border-radius: 18px;
+        border: 3px solid var(--stroke);
+        background: rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+
+      .cardHead {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 12px 16px;
+        color: #fff;
+        font-family: ui-serif, Georgia, "Times New Roman", serif;
+        font-size: 22px;
+        font-weight: 900;
+        line-height: 1.05;
+        text-align: center;
+      }
+
+      .cardHead .sub {
+        display: block;
+        width: 100%;
+        margin-top: 2px;
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, sans-serif;
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 0.02em;
+        opacity: 0.95;
+      }
+
+      .sage {
+        background: var(--sage);
+      }
+      .coral {
+        background: var(--coral);
+      }
+      .teal {
+        background: var(--teal);
+      }
+      .orange {
+        background: var(--orange);
+      }
+
+      .cardBody {
+        background: var(--panel);
+        padding: 14px 14px 16px;
+      }
+
+      /* Lists */
+      .stateWrap {
+        display: grid;
+        grid-template-columns: 64px 1fr;
+        gap: 12px;
+        align-items: start;
+      }
+
+      .iconCol {
+        display: grid;
+        gap: 12px;
+        padding-top: 4px;
+      }
+
+      .ico {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        border: 2px solid var(--stroke-soft);
+        background: rgba(255, 255, 255, 0.5);
+        display: grid;
+        place-items: center;
+        color: rgba(55, 65, 81, 0.9);
+      }
+
+      .ico svg {
+        width: 26px;
+        height: 26px;
+      }
+
+      .list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .li {
+        display: grid;
+        grid-template-columns: 38px 1fr;
+        gap: 10px;
+        align-items: start;
+        padding: 10px 10px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.25);
+        border: 2px solid var(--stroke-soft);
+      }
+
+      .num {
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        font-weight: 900;
+        color: #fff;
+        font-size: 13px;
+      }
+
+      .num.sage {
+        background: var(--sage);
+      }
+      .num.coral {
+        background: var(--coral);
+      }
+      .num.teal {
+        background: var(--teal);
+      }
+
+      .copy b {
+        display: inline;
+        font-weight: 950;
+      }
+
+      .copy p {
+        margin: 0;
+        font-size: 12.6px;
+        line-height: 1.28;
+        color: var(--muted);
+        font-weight: 800;
+      }
+
+      .copy p + p {
+        margin-top: 3px;
+        font-weight: 750;
+      }
+
+      /* Laws layout (icons on left) */
+      .lawsWrap {
+        display: grid;
+        grid-template-columns: 76px 1fr;
+        gap: 12px;
+        align-items: start;
+      }
+
+      .lawsIcons {
+        display: grid;
+        gap: 12px;
+        padding-top: 4px;
+        place-items: center;
+      }
+
+      .lawsIco {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        border: 2px solid rgba(239, 107, 90, 0.35);
+        background: rgba(255, 255, 255, 0.35);
+        display: grid;
+        place-items: center;
+        color: rgba(239, 107, 90, 0.85);
+      }
+
+      .lawsIco svg {
+        width: 28px;
+        height: 28px;
+      }
+
+      /* Winning formats table */
+      .formats {
+        display: grid;
+        gap: 10px;
+      }
+
+      .formatHead {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        border: 2px solid var(--stroke-soft);
+        background: rgba(255, 255, 255, 0.25);
+        font-weight: 950;
+        font-size: 13px;
+        color: rgba(31, 35, 40, 0.85);
+      }
+
+      .formatRow {
+        display: grid;
+        grid-template-columns: 30px 1fr auto;
+        gap: 10px;
+        align-items: center;
+        padding: 8px 10px;
+        border-radius: 14px;
+        border: 2px solid var(--stroke-soft);
+        background: rgba(255, 255, 255, 0.25);
+      }
+
+      .medal {
+        font-size: 16px;
+        width: 30px;
+        text-align: center;
+      }
+
+      .formatLabel {
+        font-size: 12.8px;
+        font-weight: 900;
+        color: rgba(31, 35, 40, 0.84);
+      }
+
+      .pct {
+        font-size: 14px;
+        font-weight: 950;
+        color: var(--teal);
+      }
+
+      /* Topic lottery list */
+      .topicList {
+        display: grid;
+        gap: 8px;
+      }
+
+      .topic {
+        display: grid;
+        grid-template-columns: 30px 1fr;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 14px;
+        border: 2px solid var(--stroke-soft);
+        background: rgba(255, 255, 255, 0.25);
+      }
+
+      .topic strong {
+        display: block;
+        font-size: 12.7px;
+        font-weight: 950;
+        letter-spacing: -0.1px;
+      }
+
+      .topic span {
+        display: block;
+        margin-top: 2px;
+        font-size: 12px;
+        font-weight: 850;
+        color: var(--muted);
+        line-height: 1.25;
+      }
+
+      /* Lead magnet formula (2 columns with operators) */
+      .leadWrap {
+        display: grid;
+        grid-template-columns: 1fr 36px 1fr;
+        gap: 10px 10px;
+        align-items: stretch;
+      }
+
+      .leadBox {
+        border-radius: 14px;
+        border: 2px solid rgba(241, 163, 58, 0.28);
+        background: rgba(246, 223, 190, 0.7);
+        padding: 10px 10px;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 900;
+        color: rgba(31, 35, 40, 0.84);
+        line-height: 1.25;
+        display: grid;
+        place-items: center;
+        min-height: 58px;
+      }
+
+      .op {
+        display: grid;
+        place-items: center;
+        font-size: 28px;
+        font-weight: 950;
+        color: rgba(166, 98, 20, 0.85);
+      }
+
+      .leadRightIcons {
+        position: absolute;
+        top: 62px;
+        right: 16px;
+        display: grid;
+        gap: 8px;
+        opacity: 0.9;
+      }
+
+      .leadRightIcons svg {
+        width: 30px;
+        height: 30px;
+        color: rgba(241, 163, 58, 0.8);
+      }
+
+      /* Comments */
+      .commentGrid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      .comment {
+        border-radius: 14px;
+        border: 2px solid rgba(241, 163, 58, 0.2);
+        background: rgba(244, 210, 198, 0.8);
+        padding: 10px 12px;
+        min-height: 86px;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 900;
+        line-height: 1.25;
+        color: rgba(31, 35, 40, 0.84);
+        position: relative;
+      }
+
+      .comment .star {
+        position: absolute;
+        top: 6px;
+        right: 8px;
+        width: 20px;
+        height: 20px;
+        opacity: 0.7;
+      }
+
+      /* Outlier steps */
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+
+      .step {
+        border-radius: 14px;
+        border: 2px solid rgba(239, 107, 90, 0.22);
+        background: rgba(244, 210, 198, 0.8);
+        padding: 10px 12px;
+        min-height: 110px;
+      }
+
+      .stepTop {
+        display: grid;
+        grid-template-columns: 32px 1fr;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 6px;
+      }
+
+      .stepNum {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        background: var(--coral);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 950;
+        font-size: 13px;
+      }
+
+      .step h4 {
+        margin: 0;
+        font-size: 12.5px;
+        font-weight: 950;
+        letter-spacing: -0.1px;
+      }
+
+      .step p {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 850;
+        color: rgba(31, 35, 40, 0.82);
+        line-height: 1.22;
+      }
+
+      /* Footer */
+      .footer {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 12px;
+        padding-top: 10px;
+        border-top: 3px solid rgba(31, 35, 40, 0.22);
+      }
+
+      .footerLeft {
+        font-weight: 950;
+        font-size: 14px;
+        color: rgba(31, 35, 40, 0.86);
+      }
+
+      .pill {
+        background: var(--coral);
+        color: #fff;
+        padding: 10px 16px;
+        border-radius: 999px;
+        font-weight: 950;
+        font-size: 12px;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+        border: 2px solid rgba(255, 255, 255, 0.28);
+        white-space: nowrap;
+      }
+
+      .footerRight {
+        justify-self: end;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 10px;
+        align-items: center;
+        color: rgba(31, 35, 40, 0.82);
+        font-weight: 900;
+        font-size: 12.5px;
+      }
+
+      .avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        background: rgba(31, 35, 40, 0.25);
+        border: 2px solid rgba(255, 255, 255, 0.55);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="artboard" data-id="artboard" data-type="container">
+      <div class="layout" data-id="layout" data-type="container">
+        <!-- HERO -->
+        <div class="hero" data-id="hero" data-type="container">
+          <div class="watermark" data-id="watermark" data-type="text">Will McTighe ©</div>
+          <div class="headline" data-id="headline" data-type="container">
+            <span data-id="headline-how" data-type="text">How The </span>
+            <span class="hl coral" data-id="hl-algorithm" data-type="text">New Algorithm</span>
+            <br />
+            <span data-id="headline-works" data-type="text">Works In </span>
+            <span class="hl sage" data-id="hl-date" data-type="text">May 2026</span>
+          </div>
+        </div>
+
+        <!-- TOP ROW -->
+        <div class="row2" data-id="row-top" data-type="container">
+          <!-- State of LinkedIn -->
+          <div class="card" data-id="card-state" data-type="container">
+            <div class="cardHead sage" data-id="state-head" data-type="container">
+              <div data-id="state-head-label" data-type="text">
+                The State Of LinkedIn™<span class="sub">As Of Q1 2026</span>
+              </div>
+            </div>
+            <div class="cardBody" data-id="state-body" data-type="container">
+              <div class="stateWrap" data-id="state-wrap" data-type="container">
+                <div class="iconCol" data-id="state-icons" data-type="container">
+                  <div class="ico" data-id="state-ico-1" data-type="container">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M4 19V5m5 14V9m5 10V7m5 12v-8" />
+                    </svg>
+                  </div>
+                  <div class="ico" data-id="state-ico-2" data-type="container">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                      <circle cx="8.5" cy="7" r="4" />
+                      <path d="M20 8v6m3-3h-6" />
+                    </svg>
+                  </div>
+                  <div class="ico" data-id="state-ico-3" data-type="container">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 12h18" />
+                      <path d="M7 8h14" />
+                      <path d="M7 16h14" />
+                      <path d="M3 8h1M3 16h1" />
+                    </svg>
+                  </div>
+                  <div class="ico" data-id="state-ico-4" data-type="container">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 2l9 5-9 5-9-5 9-5Z" />
+                      <path d="M3 7v10l9 5 9-5V7" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="list" data-id="state-list" data-type="container">
+                  <div class="li" data-id="state-1" data-type="container">
+                    <div class="num sage" data-id="state-1-num" data-type="text">1</div>
+                    <div class="copy">
+                      <p data-id="state-1-text" data-type="text">
+                        <b>Median impressions are down</b> 68% from the 2023 peak. Down another 2% from Q4 2025.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="li" data-id="state-2" data-type="container">
+                    <div class="num sage" data-id="state-2-num" data-type="text">2</div>
+                    <div class="copy">
+                      <p data-id="state-2-text" data-type="text">
+                        <b>The growth gap is brutal.</b> Median creator gets 4 followers/week. Top 1% gets 978/week.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="li" data-id="state-3" data-type="container">
+                    <div class="num sage" data-id="state-3-num" data-type="text">3</div>
+                    <div class="copy">
+                      <p data-id="state-3-text" data-type="text">
+                        <b>3 forces eating reach:</b> more creators, more ads, and boosted posts.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="li" data-id="state-4" data-type="container">
+                    <div class="num sage" data-id="state-4-num" data-type="text">4</div>
+                    <div class="copy">
+                      <p data-id="state-4-text" data-type="text">
+                        <b>Follower count matters less than ever.</b> Some 10–25k follower accounts are growing fast as 100k+ accounts.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="li" data-id="state-5" data-type="container">
+                    <div class="num sage" data-id="state-5-num" data-type="text">5</div>
+                    <div class="copy">
+                      <p data-id="state-5-text" data-type="text">
+                        <b>LinkedIn confirmed the new algorithm</b> in March 2026. Niche content is finding its audience.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Laws -->
+          <div class="card" data-id="card-laws" data-type="container">
+            <div class="cardHead coral" data-id="laws-head" data-type="container">
+              <div data-id="laws-head-label" data-type="text">The 2026 Laws Of LinkedIn™</div>
+            </div>
+            <div class="cardBody" data-id="laws-body" data-type="container">
+              <div class="lawsWrap" data-id="laws-wrap" data-type="container">
+                <div class="lawsIcons" data-id="laws-icons" data-type="container">
+                  <div class="lawsIco" data-id="laws-ico-1" data-type="container">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M3 12h18" />
+                      <path d="M12 3c2.5 2.7 3.5 6 3.5 9s-1 6.3-3.5 9" />
+                      <path d="M12 3c-2.5 2.7-3.5 6-3.5 9s1 6.3 3.5 9" />
+                    </svg>
+                  </div>
+                  <div class="lawsIco" data-id="laws-ico-2" data-type="container">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8Z" />
+                      <path d="M7.5 8.5h9M7.5 12h6" />
+                    </svg>
+                  </div>
+                  <div class="lawsIco" data-id="laws-ico-3" data-type="container">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M4 4h16v16H4z" />
+                      <path d="M8 8h8v8H8z" />
+                      <path d="M4 12h4M16 12h4" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="list" data-id="laws-list" data-type="container">
+                  <div class="li" data-id="laws-1" data-type="container">
+                    <div class="num coral" data-id="laws-1-num" data-type="text">1</div>
+                    <div class="copy">
+                      <p data-id="laws-1-text" data-type="text">
+                        <b>Long is the new short &amp; snappy.</b> 1,250–3,000 characters perform 227% better.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="li" data-id="laws-2" data-type="container">
+                    <div class="num coral" data-id="laws-2-num" data-type="text">2</div>
+                    <div class="copy">
+                      <p data-id="laws-2-text" data-type="text">
+                        <b>External links don't kill reach.</b> Bad content does.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="li" data-id="laws-3" data-type="container">
+                    <div class="num coral" data-id="laws-3-num" data-type="text">3</div>
+                    <div class="copy">
+                      <p data-id="laws-3-text" data-type="text">
+                        <b>Write like you talk.</b> Conversational beats polished.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="li" data-id="laws-4" data-type="container">
+                    <div class="num coral" data-id="laws-4-num" data-type="text">4</div>
+                    <div class="copy">
+                      <p data-id="laws-4-text" data-type="text">
+                        <b>Hook with your receipts.</b> Tell people why they should listen to YOU over anyone else.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="li" data-id="laws-5" data-type="container">
+                    <div class="num coral" data-id="laws-5-num" data-type="text">5</div>
+                    <div class="copy">
+                      <p data-id="laws-5-text" data-type="text">
+                        <b>Use signature phrases.</b> Sound like you do in-person.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MIDDLE ROW -->
+        <div class="row3" data-id="row-middle" data-type="container">
+          <!-- Winning formats -->
+          <div class="card" data-id="card-formats" data-type="container">
+            <div class="cardHead teal" data-id="formats-head" data-type="container">
+              <div data-id="formats-head-label" data-type="text">
+                Winning Formats<span class="sub">(% Share of Top 1% Posts)</span>
+              </div>
+            </div>
+            <div class="cardBody" data-id="formats-body" data-type="container">
+              <div class="formats" data-id="formats" data-type="container">
+                <div class="formatHead" data-id="formats-headerRow" data-type="container">
+                  <div data-id="formats-h-left" data-type="text">Format Type</div>
+                  <div data-id="formats-h-right" data-type="text">Percentage</div>
+                </div>
+
+                <div class="formatRow" data-id="formats-1" data-type="container">
+                  <div class="medal" data-id="formats-1-medal" data-type="text">🥇</div>
+                  <div class="formatLabel" data-id="formats-1-label" data-type="text">Infographics</div>
+                  <div class="pct" data-id="formats-1-pct" data-type="text">29%</div>
+                </div>
+                <div class="formatRow" data-id="formats-2" data-type="container">
+                  <div class="medal" data-id="formats-2-medal" data-type="text">🥈</div>
+                  <div class="formatLabel" data-id="formats-2-label" data-type="text">Video</div>
+                  <div class="pct" data-id="formats-2-pct" data-type="text">26%</div>
+                </div>
+                <div class="formatRow" data-id="formats-3" data-type="container">
+                  <div class="medal" data-id="formats-3-medal" data-type="text">🥉</div>
+                  <div class="formatLabel" data-id="formats-3-label" data-type="text">Motivational Quotes</div>
+                  <div class="pct" data-id="formats-3-pct" data-type="text">24%</div>
+                </div>
+                <div class="formatRow" data-id="formats-4" data-type="container">
+                  <div class="num teal" data-id="formats-4-num" data-type="text">4</div>
+                  <div class="formatLabel" data-id="formats-4-label" data-type="text">Text Only</div>
+                  <div class="pct" data-id="formats-4-pct" data-type="text">11%</div>
+                </div>
+                <div class="formatRow" data-id="formats-5" data-type="container">
+                  <div class="num teal" data-id="formats-5-num" data-type="text">5</div>
+                  <div class="formatLabel" data-id="formats-5-label" data-type="text">Carousels</div>
+                  <div class="pct" data-id="formats-5-pct" data-type="text">6%</div>
+                </div>
+                <div class="formatRow" data-id="formats-6" data-type="container">
+                  <div class="num teal" data-id="formats-6-num" data-type="text">6</div>
+                  <div class="formatLabel" data-id="formats-6-label" data-type="text">Personal Images</div>
+                  <div class="pct" data-id="formats-6-pct" data-type="text">6%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Topic lottery -->
+          <div class="card" data-id="card-topics" data-type="container">
+            <div class="cardHead sage" data-id="topics-head" data-type="container">
+              <div data-id="topics-head-label" data-type="text">
+                The Topic Lottery<span class="sub">(Probability % of Going Viral)</span>
+              </div>
+            </div>
+            <div class="cardBody" data-id="topics-body" data-type="container">
+              <div class="topicList" data-id="topicList" data-type="container">
+                <div class="topic" data-id="topic-1" data-type="container">
+                  <div class="num sage" data-id="topic-1-num" data-type="text">1</div>
+                  <div>
+                    <strong data-id="topic-1-title" data-type="text">Career Development:</strong>
+                    <span data-id="topic-1-text" data-type="text">1.2% (2.5x other category)</span>
+                  </div>
+                </div>
+                <div class="topic" data-id="topic-2" data-type="container">
+                  <div class="num sage" data-id="topic-2-num" data-type="text">2</div>
+                  <div>
+                    <strong data-id="topic-2-title" data-type="text">Work-Life Balance:</strong>
+                    <span data-id="topic-2-text" data-type="text">0.5%</span>
+                  </div>
+                </div>
+                <div class="topic" data-id="topic-3" data-type="container">
+                  <div class="num sage" data-id="topic-3-num" data-type="text">3</div>
+                  <div>
+                    <strong data-id="topic-3-title" data-type="text">Professional Challenges:</strong>
+                    <span data-id="topic-3-text" data-type="text">0.3%</span>
+                  </div>
+                </div>
+                <div class="topic" data-id="topic-4" data-type="container">
+                  <div class="num sage" data-id="topic-4-num" data-type="text">4</div>
+                  <div>
+                    <strong data-id="topic-4-title" data-type="text">Leadership &amp; Management:</strong>
+                    <span data-id="topic-4-text" data-type="text">0.3%</span>
+                  </div>
+                </div>
+                <div class="topic" data-id="topic-5" data-type="container">
+                  <div class="num sage" data-id="topic-5-num" data-type="text">5</div>
+                  <div>
+                    <strong data-id="topic-5-title" data-type="text">AI / Tech:</strong>
+                    <span data-id="topic-5-text" data-type="text">0.3% (only category on the rise)</span>
+                  </div>
+                </div>
+                <div class="topic" data-id="topic-6" data-type="container">
+                  <div class="num sage" data-id="topic-6-num" data-type="text">6</div>
+                  <div>
+                    <strong data-id="topic-6-title" data-type="text">Personal Achievement:</strong>
+                    <span data-id="topic-6-text" data-type="text">0.2%</span>
+                  </div>
+                </div>
+                <div class="topic" data-id="topic-7" data-type="container">
+                  <div class="num sage" data-id="topic-7-num" data-type="text">7</div>
+                  <div>
+                    <strong data-id="topic-7-title" data-type="text">Company Culture:</strong>
+                    <span data-id="topic-7-text" data-type="text">0.2%</span>
+                  </div>
+                </div>
+                <div class="topic" data-id="topic-8" data-type="container">
+                  <div class="num sage" data-id="topic-8-num" data-type="text">8</div>
+                  <div>
+                    <strong data-id="topic-8-title" data-type="text">Industry Trends:</strong>
+                    <span data-id="topic-8-text" data-type="text">0.1%</span>
+                  </div>
+                </div>
+                <div class="topic" data-id="topic-9" data-type="container">
+                  <div class="num sage" data-id="topic-9-num" data-type="text">9</div>
+                  <div>
+                    <strong data-id="topic-9-title" data-type="text">Whatever your niche:</strong>
+                    <span data-id="topic-9-text" data-type="text">Post it anyway.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lead magnet -->
+          <div class="card" data-id="card-lead" data-type="container" style="position: relative">
+            <div class="cardHead orange" data-id="lead-head" data-type="container">
+              <div data-id="lead-head-label" data-type="text">The 2026 Lead Magnet Formula</div>
+            </div>
+            <div class="leadRightIcons" data-id="lead-icons" data-type="container">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M10 20v-6H5l9-10v6h5l-9 10Z" />
+              </svg>
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 3a5 5 0 0 0-5 5v1H6a3 3 0 0 0 0 6h1v1a5 5 0 0 0 10 0v-1h1a3 3 0 0 0 0-6h-1V8a5 5 0 0 0-5-5Z" />
+              </svg>
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2 2 7l10 5 10-5-10-5Zm0 10L2 7v10l10 5 10-5V7l-10 5Z" />
+              </svg>
+            </div>
+            <div class="cardBody" data-id="lead-body" data-type="container">
+              <div class="leadWrap" data-id="leadWrap" data-type="container">
+                <div class="leadBox" data-id="lead-1" data-type="text">Build something genuinely valuable</div>
+                <div class="op" data-id="lead-op-1" data-type="text">+</div>
+                <div class="leadBox" data-id="lead-2" data-type="text">Tap into what people already care about (e.g. Claude)</div>
+
+                <div class="leadBox" data-id="lead-3" data-type="text">Describe the value in your text hook</div>
+                <div class="op" data-id="lead-op-2" data-type="text">+</div>
+                <div class="leadBox" data-id="lead-4" data-type="text">Tell people to comment to get access</div>
+
+                <div class="leadBox" data-id="lead-5" data-type="text">Send them to a landing page that captures emails.</div>
+                <div class="op" data-id="lead-op-3" data-type="text">=</div>
+                <div class="leadBox" data-id="lead-6" data-type="text">
+                  Chris generated <b>2,000+ leads</b> from one campaign using this.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM ROW -->
+        <div class="rowBottom" data-id="row-bottom" data-type="container">
+          <!-- Comments -->
+          <div class="card" data-id="card-comments" data-type="container">
+            <div class="cardHead orange" data-id="comments-head" data-type="container">
+              <div data-id="comments-head-label" data-type="text">Comment Multipliers</div>
+            </div>
+            <div class="cardBody" data-id="comments-body" data-type="container">
+              <div class="commentGrid" data-id="commentGrid" data-type="container">
+                <div class="comment" data-id="comment-1" data-type="text">
+                  <svg class="star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2l3 7h7l-6 4 2 8-6-5-6 5 2-8-6-4h7l3-7Z" />
+                  </svg>
+                  Reply to comments. Top 1% creators reply 255% more than the average.
+                </div>
+                <div class="comment" data-id="comment-2" data-type="text">
+                  <svg class="star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2l3 7h7l-6 4 2 8-6-5-6 5 2-8-6-4h7l3-7Z" />
+                  </svg>
+                  Comments from execs amplify reach most.
+                </div>
+                <div class="comment" data-id="comment-3" data-type="text">
+                  <svg class="star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2l3 7h7l-6 4 2 8-6-5-6 5 2-8-6-4h7l3-7Z" />
+                  </svg>
+                  Engagement from accounts your ICP follows pulls you into their feeds.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Outlier -->
+          <div class="card" data-id="card-outlier" data-type="container">
+            <div class="cardHead coral" data-id="outlier-head" data-type="container">
+              <div data-id="outlier-head-label" data-type="text">How To Make An Outlier Post</div>
+            </div>
+            <div class="cardBody" data-id="outlier-body" data-type="container">
+              <div class="steps" data-id="steps" data-type="container">
+                <div class="step" data-id="step-1" data-type="container">
+                  <div class="stepTop">
+                    <div class="stepNum" data-id="step-1-num" data-type="text">1</div>
+                    <div data-id="step-1-top" data-type="container"></div>
+                  </div>
+                  <h4 data-id="step-1-title" data-type="text">Find a winner.</h4>
+                  <p data-id="step-1-text" data-type="text">Find viral posts in Saywhat or your feed.</p>
+                </div>
+                <div class="step" data-id="step-2" data-type="container">
+                  <div class="stepTop">
+                    <div class="stepNum" data-id="step-2-num" data-type="text">2</div>
+                    <div data-id="step-2-top" data-type="container"></div>
+                  </div>
+                  <h4 data-id="step-2-title" data-type="text">Adapt to your niche.</h4>
+                  <p data-id="step-2-text" data-type="text">Hook, visual, or topic. Don't copy.</p>
+                </div>
+                <div class="step" data-id="step-3" data-type="container">
+                  <div class="stepTop">
+                    <div class="stepNum" data-id="step-3-num" data-type="text">3</div>
+                    <div data-id="step-3-top" data-type="container"></div>
+                  </div>
+                  <h4 data-id="step-3-title" data-type="text">Lead with education.</h4>
+                  <p data-id="step-3-text" data-type="text">It's the #1 outlier driver.</p>
+                </div>
+                <div class="step" data-id="step-4" data-type="container">
+                  <div class="stepTop">
+                    <div class="stepNum" data-id="step-4-num" data-type="text">4</div>
+                    <div data-id="step-4-top" data-type="container"></div>
+                  </div>
+                  <h4 data-id="step-4-title" data-type="text">Pick a viral format.</h4>
+                  <p data-id="step-4-text" data-type="text">Infographics, video, and carousels win.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer" data-id="footer" data-type="container">
+          <div class="footerLeft" data-id="footer-left" data-type="text">
+            Want the full 64-page report? <span style="font-weight: 950">Join the webinar.</span>
+          </div>
+          <a href="#" class="pill" data-id="footer-pill" data-type="text">https://saywhat.ai/algorithm-webinar</a>
+          <div class="footerRight" data-id="footer-right" data-type="container">
+            <div style="display: flex; gap: 6px" data-id="avatars" data-type="container">
+              <div class="avatar" data-id="avatar-1" data-type="container"></div>
+              <div class="avatar" data-id="avatar-2" data-type="container"></div>
+            </div>
+            <div data-id="follow-text" data-type="text">
+              Follow <b>Will McTighe</b><br />
+              &amp; Chris Donnelly for more
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

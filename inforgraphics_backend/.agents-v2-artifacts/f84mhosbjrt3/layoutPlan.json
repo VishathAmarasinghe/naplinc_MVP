@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "canvas": {
+    "columns": 12,
+    "rows": 24
+  },
+  "canvasPreset": "linkedin_4_5",
+  "archetypeId": "feature_list",
+  "flow": {
+    "direction": "vertical",
+    "scanPattern": "top-down",
+    "steps": [
+      "hero_header",
+      "body_1",
+      "body_2",
+      "footer_cta"
+    ]
+  },
+  "meta": {
+    "plannedBy": "deterministic_fallback",
+    "rowBudgetSum": 24
+  },
+  "zones": [
+    {
+      "sectionId": "hero_header",
+      "sectionKey": "hero_header",
+      "priority": 1,
+      "visualWeight": "high",
+      "scanBehavior": "top-focus",
+      "layoutPatternId": "hero_title_subtitle",
+      "rowStart": 1,
+      "rowSpan": 8,
+      "rowEnd": 8,
+      "nestedZones": [
+        {
+          "id": "headline-block",
+          "purpose": "primary-hook",
+          "rowStart": 1,
+          "rowSpan": 4,
+          "rowEnd": 4
+        },
+        {
+          "id": "supporting-copy",
+          "purpose": "supporting-copy",
+          "rowStart": 5,
+          "rowSpan": 2,
+          "rowEnd": 6
+        }
+      ]
+    },
+    {
+      "sectionId": "body_1",
+      "sectionKey": "body_1",
+      "priority": 2,
+      "visualWeight": "medium",
+      "layoutPatternId": "syllabus_list",
+      "rowStart": 9,
+      "rowSpan": 6,
+      "rowEnd": 14,
+      "nestedZones": [
+        {
+          "id": "headline-block",
+          "purpose": "primary-hook",
+          "rowStart": 1,
+          "rowSpan": 4,
+          "rowEnd": 4
+        }
+      ]
+    },
+    {
+      "sectionId": "body_2",
+      "sectionKey": "body_2",
+      "priority": 3,
+      "visualWeight": "medium",
+      "layoutPatternId": "syllabus_list",
+      "rowStart": 15,
+      "rowSpan": 6,
+      "rowEnd": 20,
+      "nestedZones": [
+        {
+          "id": "headline-block",
+          "purpose": "primary-hook",
+          "rowStart": 1,
+          "rowSpan": 4,
+          "rowEnd": 4
+        }
+      ]
+    },
+    {
+      "sectionId": "footer_cta",
+      "sectionKey": "footer_cta",
+      "priority": 4,
+      "visualWeight": "low",
+      "layoutPatternId": "footer_body",
+      "rowStart": 21,
+      "rowSpan": 4,
+      "rowEnd": 24
+    }
+  ]
+}

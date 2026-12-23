@@ -1,0 +1,38 @@
+{
+  "id": "hdr-h-43-side-badge",
+  "version": 1,
+  "group": "H",
+  "name": "Side Badge",
+  "description": "Side badge with title and subtitle stack.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "badge",
+      "title",
+      "subtitle"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "split",
+    "iconPosition": "start",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "badge",
+    "side",
+    "label"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

@@ -1,3 +1,4 @@
+import { detectStoryArchetype, primaryPatternForArchetype } from "./briefRouter";
 import type { ContentStrategistRunContext } from "../types";
 
 type RawRecord = Record<string, unknown>;
@@ -93,6 +94,173 @@ function normalizeBlock(block: RawRecord): RawRecord {
   return out;
 }
 
+function blockContentLabel(content: unknown): string {
+  if (typeof content === "string") return content.slice(0, 40);
+  if (content && typeof content === "object" && !Array.isArray(content)) {
+    const o = content as RawRecord;
+    const value = String(o.value ?? "");
+    const label = String(o.label ?? "");
+    return `${value} ${label}`.trim().slice(0, 40);
+  }
+  return "";
+}
+
+function defaultBlockPurpose(block: RawRecord, section: RawRecord): string {
+  if (typeof block.blockPurpose === "string" && block.blockPurpose.trim()) {
+    return block.blockPurpose.trim();
+  }
+
+  const role = String(block.textRole ?? "");
+  const snippet = blockContentLabel(block.content);
+
+  if (isKpiLikeBlock(block)) {
+    return snippet
+      ? `Proof metric: ${snippet} — supports the memory sentence.`
+      : "Proof metric supporting the core claim.";
+  }
+
+  if (role === "title") {
+    return "Primary hook: stop the scroll with the headline promise.";
+  }
+  if (role === "subtitle") {
+    return "Context line: clarify the headline without adding a second story.";
+  }
+  if (role === "body") {
+    const sectionKey = String(section.sectionKey ?? section.id ?? "");
+    if (sectionKey === "footer") {
+      return "Closure: resolve the story without competing with hero proof.";
+    }
+    return snippet
+      ? `Supporting copy: ${snippet}`
+      : "Supporting explanation for this section.";
+  }
+
+  return snippet ? `Communicate: ${snippet}` : "One idea per block.";
+}
+
+function defaultBlockNotes(block: RawRecord): string | undefined {
+  if (typeof block.notesForAgent2 === "string" && block.notesForAgent2.trim()) {
+    return block.notesForAgent2.trim();
+  }
+  if (!isKpiLikeBlock(block)) return undefined;
+  return "Stat card: icon top, value center, label bottom; equal width with siblings.";
+}
+
+function enrichBlock(block: RawRecord, section: RawRecord): RawRecord {
+  const normalized = normalizeBlock(block);
+  const out: RawRecord = {
+    ...normalized,
+    blockPurpose: defaultBlockPurpose(normalized, section),
+  };
+  const notes = defaultBlockNotes(normalized);
+  if (notes) out.notesForAgent2 = notes;
+  if (isKpiLikeBlock(normalized) && out.supportsMemorySentence === undefined) {
+    out.supportsMemorySentence = normalized.blockId === "stat-1";
+  }
+  return out;
+}
+
+function defaultSectionPurpose(section: RawRecord): string {
+  if (typeof section.sectionPurpose === "string" && section.sectionPurpose.trim()) {
+    return section.sectionPurpose.trim();
+  }
+
+  const id = String(section.id ?? "");
+  const key = String(section.sectionKey ?? "");
+  if (id === "hero-stats" || key === "stats") {
+    return "Proof band: three KPIs that validate the memory sentence.";
+  }
+  if (id === "hero" || key === "hero") {
+    return "Hook zone: deliver the memory sentence and immediate proof.";
+  }
+  if (id === "footer" || key === "footer") {
+    return "Closure zone: reinforce takeaway without visual competition.";
+  }
+  return `Section ${id}: communicate one narrative beat.`;
+}
+
+function defaultRowBudgetRationale(section: RawRecord): string {
+  if (
+    typeof section.rowBudgetRationale === "string" &&
+    section.rowBudgetRationale.trim()
+  ) {
+    return section.rowBudgetRationale.trim();
+  }
+
+  const rows = typeof section.rowSpanHint === "number" ? section.rowSpanHint : 10;
+  const id = String(section.id ?? "");
+  const key = String(section.sectionKey ?? "");
+
+  if (id === "hero-stats" || key === "stats") {
+    return `${rows} rows: single horizontal stat row inside hero (icon/value/label per card).`;
+  }
+  if (id === "hero" || key === "hero") {
+    return `${rows} rows: title band + subtitle band + nested stats (approx 6+4+4).`;
+  }
+  if (id === "footer" || key === "footer") {
+    return `${rows} rows: breathing room + justified body for calm closure.`;
+  }
+  return `${rows} rows allocated for ${id} content density.`;
+}
+
+function defaultSectionNotes(section: RawRecord): string {
+  if (typeof section.notesForAgent2 === "string" && section.notesForAgent2.trim()) {
+    return section.notesForAgent2.trim();
+  }
+
+  const id = String(section.id ?? "");
+  const key = String(section.sectionKey ?? "");
+  const layout = String(section.layoutPatternId ?? "");
+
+  if (id === "hero-stats" || key === "stats") {
+    return "Place three equal stat cards in one row at the bottom of hero; do not compete with title.";
+  }
+  if (id === "hero" || key === "hero") {
+    return "Center title/subtitle in upper hero; nest stats at bottom third. Eye enters at title, then subtitle, then KPIs.";
+  }
+  if (id === "footer" || key === "footer") {
+    return "Lower canvas: body text centered or justified; no icons; quiet visual weight.";
+  }
+  return `Follow layoutPatternId "${layout}"; respect rowSpanHint without grid coordinates.`;
+}
+
+function defaultNarrativeRole(section: RawRecord, index: number, total: number): string {
+  if (typeof section.narrativeRole === "string" && section.narrativeRole.trim()) {
+    return section.narrativeRole.trim();
+  }
+  const id = String(section.id ?? "");
+  const key = String(section.sectionKey ?? "");
+  if (id === "hero-stats" || key === "stats") return "proof";
+  if (id === "hero" || key === "hero") return "hook";
+  if (id === "footer" || key === "footer") return "closure";
+  if (index === 0) return "hook";
+  if (index === total - 1) return "closure";
+  return "body";
+}
+
+function enrichSection(section: RawRecord, index = 0, total = 1): RawRecord {
+  const normalized = normalizeSection(section);
+  const nestedSections = Array.isArray(normalized.nestedSections)
+    ? (normalized.nestedSections as RawRecord[]).map((n, i, arr) =>
+        enrichSection(n, i, arr.length)
+      )
+    : undefined;
+
+  const blocks = Array.isArray(normalized.blocks)
+    ? (normalized.blocks as RawRecord[]).map((b) => enrichBlock(b, normalized))
+    : [];
+
+  return {
+    ...normalized,
+    narrativeRole: defaultNarrativeRole(normalized, index, total),
+    sectionPurpose: defaultSectionPurpose(normalized),
+    rowBudgetRationale: defaultRowBudgetRationale(normalized),
+    notesForAgent2: defaultSectionNotes(normalized),
+    blocks,
+    nestedSections,
+  };
+}
+
 function normalizeSection(section: RawRecord): RawRecord {
   const blocks = Array.isArray(section.blocks)
     ? (section.blocks as RawRecord[]).map(normalizeBlock)
@@ -134,13 +302,19 @@ function normalizeSection(section: RawRecord): RawRecord {
       ];
     }
   } else if (kpiBlocks.length > 0 && textBlocks.length === 0) {
-    textBlocks.push({
-      blockId: `${String(section.id ?? "section")}-title`,
-      blockType: "header_block",
-      priority: "L1",
-      textRole: "title",
-      content: "Overview",
-    });
+    const isStatsNested =
+      section.sectionKey === "stats" ||
+      section.id === "hero-stats" ||
+      section.sectionType === "stats";
+    if (!isStatsNested) {
+      textBlocks.push({
+        blockId: `${String(section.id ?? "section")}-title`,
+        blockType: "header_block",
+        priority: "L1",
+        textRole: "title",
+        content: "Overview",
+      });
+    }
   }
 
   const finalBlocks =
@@ -198,6 +372,24 @@ function ensureFooterSection(sections: RawRecord[]): RawRecord[] {
   };
 
   return [normalizeSection(hero), normalizeSection(footer)];
+}
+
+function applyBriefRouteMetadata(
+  raw: RawRecord,
+  runContext: ContentStrategistRunContext
+): void {
+  const brief = runContext.userBrief;
+  if (!brief) return;
+
+  const tt = (raw.thinkingTrace ?? {}) as RawRecord;
+  const ss = (tt.storyStructure ?? {}) as RawRecord;
+  const routingProfile = detectStoryArchetype(brief);
+  ss.archetypeId = routingProfile;
+  if (!ss.primaryPattern) {
+    ss.primaryPattern = primaryPatternForArchetype(routingProfile);
+  }
+  tt.storyStructure = ss;
+  raw.thinkingTrace = tt;
 }
 
 function applyRunContextDesignSystem(
@@ -282,6 +474,80 @@ function normalizeNarrativeFlow(raw: RawRecord): void {
   }
 }
 
+function buildDesignDecisions(raw: RawRecord): RawRecord {
+  const tt = (raw.thinkingTrace ?? {}) as RawRecord;
+  const ds = (raw.designSystem ?? {}) as RawRecord;
+  const lock = (raw.iconCollectionLock ?? {}) as RawRecord;
+  const ss = (tt.storyStructure ?? {}) as RawRecord;
+  const existing =
+    (raw.compilerGuidance as RawRecord | undefined)?.designDecisions ??
+  tt.designDecisions;
+
+  if (existing && typeof existing === "object") {
+    const e = existing as RawRecord;
+    return {
+      palette: String(e.palette ?? ds.emotionRationale ?? "Palette supports trust and clarity."),
+      fonts: String(e.fonts ?? `Font pair: ${ds.fontComboLabel ?? ds.fontComboId ?? "catalog combo"}.`),
+      iconCollection: String(
+        e.iconCollection ?? lock.rationale ?? "Single icon collection for visual consistency."
+      ),
+      layoutStory: String(
+        e.layoutStory ??
+          `Story pattern: ${ss.primaryPattern ?? "statistical"} with ${Array.isArray(raw.sections) ? (raw.sections as unknown[]).length : 0} top-level sections.`
+      ),
+    };
+  }
+
+  return {
+    palette: String(
+      ds.emotionRationale ?? "Professional palette aligned with B2B LinkedIn scanning."
+    ),
+    fonts: String(
+      `Headline/body pairing (${ds.fontComboLabel ?? ds.fontComboId ?? "catalog"}) for hierarchy and readability.`
+    ),
+    iconCollection: String(
+      lock.rationale ?? "One icon prefix keeps stroke weight and style consistent."
+    ),
+    layoutStory: String(
+      `Primary pattern "${ss.primaryPattern ?? "statistical"}": hero hook + proof stats + footer closure.`
+    ),
+  };
+}
+
+function normalizeCompilerGuidance(raw: RawRecord): void {
+  const tt = (
+    raw.thinkingTrace && typeof raw.thinkingTrace === "object"
+      ? { ...(raw.thinkingTrace as RawRecord) }
+      : {}
+  ) as RawRecord;
+
+  const existing = (raw.compilerGuidance ?? {}) as RawRecord;
+  const designDecisions = buildDesignDecisions(raw);
+
+  const memorySentenceRole = String(
+    existing.memorySentenceRole ??
+      tt.memorySentenceRole ??
+      `Viewer must remember: "${tt.memorySentence ?? tt.realMessage ?? raw.title ?? "core takeaway"}" within 3 seconds.`
+  );
+
+  const eyeFlow = String(
+    existing.eyeFlow ??
+      tt.eyeFlow ??
+      "hook (hero title) → context (subtitle) → proof (hero-stats KPIs) → closure (footer body)"
+  );
+
+  raw.compilerGuidance = {
+    memorySentenceRole,
+    eyeFlow,
+    designDecisions,
+  };
+
+  tt.memorySentenceRole = memorySentenceRole;
+  tt.eyeFlow = eyeFlow;
+  tt.designDecisions = designDecisions;
+  raw.thinkingTrace = tt;
+}
+
 /**
  * Coerce common LLM handoff mistakes before Zod validation.
  */
@@ -301,13 +567,16 @@ export function normalizeStrategistHandoffInput(
     ? (raw.sections as RawRecord[]).map(normalizeSection)
     : [];
   sections = ensureFooterSection(sections);
+  sections = sections.map((s, i, arr) => enrichSection(s, i, arr.length));
   raw.sections = sections;
 
   normalizeGlobalGridPlan(raw);
   normalizeNarrativeFlow(raw);
+  normalizeCompilerGuidance(raw);
 
   if (runContext) {
     applyRunContextDesignSystem(raw, runContext);
+    applyBriefRouteMetadata(raw, runContext);
   }
 
   const lock = (raw.iconCollectionLock ?? {}) as RawRecord;

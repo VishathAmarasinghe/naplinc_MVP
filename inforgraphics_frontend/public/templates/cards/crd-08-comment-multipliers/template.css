@@ -1,0 +1,4 @@
+/* Card template: crd-08-comment-multipliers */
+.crd.crd-08 {
+  max-width: min(100%, 800px);
+}

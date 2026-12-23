@@ -1,0 +1,37 @@
+{
+  "id": "hdr-a-08-logo-title",
+  "version": 1,
+  "group": "A",
+  "name": "Logo Box + Title",
+  "description": "Logo block paired with title in a split layout.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "logo",
+      "title"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "split",
+    "iconPosition": "start",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "logo",
+    "brand",
+    "split"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

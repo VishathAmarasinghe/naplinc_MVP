@@ -9,6 +9,7 @@ import { FontComboDialog } from "./FontComboDialog";
 import { fetchFontCombos } from "@/lib/api/font-combos";
 import { cn } from "@/lib/utils";
 import { useDesignFontStore } from "@/stores/designFontStore";
+import { useLayoutSessionStore } from "@/stores/layoutSessionStore";
 
 function ModeToggle({
   active,
@@ -50,7 +51,10 @@ export function TextSettingsPanel() {
     void fetchFontCombos("all").then((data) => {
       if (cancelled) return;
       const currentId = useDesignFontStore.getState().comboId;
-      if (!currentId && data.combos[0]) {
+      const hasLayoutFonts = Boolean(
+        useLayoutSessionStore.getState().layoutDocument.meta.designSystem?.fontComboId
+      );
+      if (!currentId && !hasLayoutFonts && data.combos[0]) {
         applyCombo(data.combos[0]);
       }
     });

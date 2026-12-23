@@ -1,0 +1,17 @@
+/* Generated header template styles for hdr-g-38-three-keywords */
+.hdr.hdr-g-38 {
+  padding: clamp(20px, 4vw, 36px);
+  max-width: min(960px, 100%);
+  margin: 0 auto;
+}
+
+.hdr.hdr-g-38 [data-type="container"] {
+  width: 100%;
+}
+
+.hdr.hdr-g-38 .hdr-stack,
+.hdr.hdr-g-38 .hdr-floating-icon-wrap,
+.hdr.hdr-g-38 .hdr-magazine {
+  align-items: center;
+  text-align: center;
+}

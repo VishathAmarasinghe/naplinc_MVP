@@ -1,0 +1,18 @@
+:root {
+  --ftr-headline-size: clamp(18px, 2.8vw, 24px);
+  --ftr-subline-size: clamp(13px, 2vw, 16px);
+  --ftr-body-size: 14px;
+  --ftr-cta-size: clamp(14px, 2.2vw, 18px);
+  --ftr-label-size: 12px;
+  --ftr-gap: 10px;
+  --ftr-padding-block: 14px;
+  --ftr-section-gap: 20px;
+  --ftr-artboard-padding: 34px 38px 28px;
+  --ftr-pill-bg: var(--accent);
+  --ftr-pill-text: color-mix(in srgb, var(--bg) 92%, var(--ink));
+  --ftr-dark-bg: color-mix(in srgb, var(--ink) 88%, transparent);
+  --ftr-dark-text: color-mix(in srgb, var(--bg) 95%, var(--ink));
+  --ftr-highlight-bg: color-mix(in srgb, var(--accent) 18%, transparent);
+  --ftr-highlight-text: var(--accent);
+  --ftr-metric-size: clamp(36px, 6vw, 52px);
+}

@@ -1,0 +1,37 @@
+{
+  "id": "hdr-a-03-icon-title-icon-end",
+  "version": 1,
+  "group": "A",
+  "name": "Title + End Icon",
+  "description": "Title followed by a trailing icon.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "title",
+      "icon"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "inline-row",
+    "iconPosition": "end",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "icon",
+    "inline",
+    "end-icon"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

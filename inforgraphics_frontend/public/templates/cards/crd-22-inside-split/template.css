@@ -1,0 +1,4 @@
+/* Card template: crd-22-inside-split */
+.crd.crd-22 {
+  max-width: min(100%, 840px);
+}

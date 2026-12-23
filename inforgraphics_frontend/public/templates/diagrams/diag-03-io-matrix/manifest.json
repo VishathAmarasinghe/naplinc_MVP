@@ -1,0 +1,66 @@
+{
+  "id": "diag-03-io-matrix",
+  "version": 1,
+  "group": "3",
+  "name": "Input Output Matrix",
+  "description": "Side-by-side inputs and outputs with arrow channel. Extensible via inputs[] and outputs[] arrays.",
+  "status": "active",
+  "sourceRef": "diagram_library#io-matrix",
+  "slots": {
+    "required": [
+      "inputsTitle",
+      "outputsTitle"
+    ],
+    "optional": [
+      "title"
+    ]
+  },
+  "repeatable": {
+    "inputs": {
+      "min": 2,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "number",
+          "title",
+          "body"
+        ],
+        "optional": [
+          "icon"
+        ]
+      }
+    },
+    "outputs": {
+      "min": 2,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "title",
+          "body"
+        ],
+        "optional": []
+      }
+    }
+  },
+  "layout": {
+    "accent": "sage",
+    "diagramType": "io_matrix",
+    "diagramCategory": "structural",
+    "renderMode": "css"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "inputs",
+    "outputs",
+    "matrix",
+    "flow",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

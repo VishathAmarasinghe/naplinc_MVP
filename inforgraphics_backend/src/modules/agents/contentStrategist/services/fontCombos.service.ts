@@ -6,7 +6,9 @@ export type FontComboSummary = {
   slug: string;
   label: string;
   headingFontFamily: string;
+  headingFontWeight: string;
   bodyFontFamily: string;
+  bodyFontWeight: string;
   categories: string[];
   isFeatured: boolean;
 };
@@ -17,7 +19,9 @@ type FontCombosFile = {
     slug: string;
     label: string;
     headingFontFamily: string;
+    headingFontWeight?: string;
     bodyFontFamily: string;
+    bodyFontWeight?: string;
     categories?: string[];
     isFeatured?: boolean;
   }>;
@@ -36,7 +40,9 @@ export function loadFontCombos(): FontComboSummary[] {
     slug: combo.slug,
     label: combo.label,
     headingFontFamily: combo.headingFontFamily,
+    headingFontWeight: combo.headingFontWeight ?? "700",
     bodyFontFamily: combo.bodyFontFamily,
+    bodyFontWeight: combo.bodyFontWeight ?? "400",
     categories: combo.categories ?? [],
     isFeatured: Boolean(combo.isFeatured),
   }));

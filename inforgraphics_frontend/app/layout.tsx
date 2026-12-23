@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { DevHmrRecovery } from "@/components/dev/DevHmrRecovery";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,8 +31,12 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="h-full overflow-hidden bg-background text-foreground">
+      <body
+        className="h-full overflow-hidden bg-background text-foreground"
+        suppressHydrationWarning
+      >
         <ThemeProvider>
+          <DevHmrRecovery />
           {children}
           <Toaster richColors position="bottom-right" />
         </ThemeProvider>

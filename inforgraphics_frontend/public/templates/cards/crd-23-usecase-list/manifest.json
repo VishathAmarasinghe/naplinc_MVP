@@ -1,0 +1,50 @@
+{
+  "id": "crd-23-usecase-list",
+  "version": 1,
+  "group": "23",
+  "name": "Use Case List",
+  "description": "Coral banner with count badge and numbered use-case rows with tone underlines (card_template7.html #1). Extensible via items[] array.",
+  "status": "active",
+  "sourceRef": "card_template7.html#usecase-list",
+  "slots": {
+    "required": [
+      "headerBadge",
+      "headerTitle"
+    ],
+    "optional": []
+  },
+  "repeatable": {
+    "items": {
+      "min": 2,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "number",
+          "title",
+          "body"
+        ],
+        "optional": [
+          "tone"
+        ]
+      }
+    }
+  },
+  "layout": {
+    "accent": "coral",
+    "infoFormat": "usecase_list"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "use-cases",
+    "numbered",
+    "repeatable",
+    "underlined"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "crd-28-citation-blueprint",
+  "version": 1,
+  "group": "28",
+  "name": "Citation Blueprint",
+  "description": "Timed action blueprint with steps, tool logos, and footer note (card_template8.html #3). Extensible via steps[] and tools[] arrays.",
+  "status": "active",
+  "sourceRef": "card_template8.html#citation-blueprint",
+  "slots": {
+    "required": [
+      "headerTitle",
+      "timeBadge",
+      "introText",
+      "footerText"
+    ],
+    "optional": [
+      "toolsSectionTitle"
+    ]
+  },
+  "repeatable": {
+    "steps": {
+      "min": 2,
+      "max": 6,
+      "itemSlots": {
+        "required": [
+          "duration",
+          "body"
+        ],
+        "optional": []
+      }
+    },
+    "tools": {
+      "min": 2,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "iconText",
+          "label"
+        ],
+        "optional": [
+          "tone"
+        ]
+      }
+    }
+  },
+  "layout": {
+    "accent": "teal",
+    "infoFormat": "citation_blueprint"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "blueprint",
+    "citation",
+    "steps",
+    "tools",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

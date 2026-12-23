@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { PanelLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
@@ -53,6 +54,9 @@ export function EditorTopbar() {
         <TooltipProvider>
           <ThemeToggle />
         </TooltipProvider>
+        <Button asChild size="sm" variant="outline" className="h-8 text-xs">
+          <Link href="/">HTML editor</Link>
+        </Button>
       </div>
     </header>
   );

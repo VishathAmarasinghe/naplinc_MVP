@@ -1,0 +1,41 @@
+{
+  "id": "crd-08-comment-multipliers",
+  "version": 1,
+  "group": "8",
+  "name": "Comment Multipliers",
+  "description": "Three pastel feature tiles with replaceable star icon and body copy (card_template2.html #1).",
+  "status": "active",
+  "sourceRef": "card_template2.html#comment-multipliers",
+  "slots": {
+    "required": [
+      "headerTitle",
+      "feature1Body",
+      "feature2Body",
+      "feature3Body"
+    ],
+    "optional": [
+      "feature1Icon",
+      "feature2Icon",
+      "feature3Icon"
+    ]
+  },
+  "layout": {
+    "accent": "orange",
+    "infoFormat": "feature_icon_spotlight"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "feature",
+    "icon",
+    "comments",
+    "three-column",
+    "multipliers"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

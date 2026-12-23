@@ -1,0 +1,17 @@
+/* Generated header template styles for hdr-g-36-stack-words */
+.hdr.hdr-g-36 {
+  padding: clamp(20px, 4vw, 36px);
+  max-width: min(960px, 100%);
+  margin: 0 auto;
+}
+
+.hdr.hdr-g-36 [data-type="container"] {
+  width: 100%;
+}
+
+.hdr.hdr-g-36 .hdr-stack,
+.hdr.hdr-g-36 .hdr-floating-icon-wrap,
+.hdr.hdr-g-36 .hdr-magazine {
+  align-items: center;
+  text-align: center;
+}

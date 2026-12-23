@@ -1,0 +1,54 @@
+{
+  "id": "crd-36-dual-track",
+  "version": 1,
+  "group": "36",
+  "name": "Dual Track Strategy",
+  "description": "Global badge with two strategy track columns and checklist items (card_template11.html #2). Extensible via tracks[] array.",
+  "status": "active",
+  "sourceRef": "card_template11.html#dual-track",
+  "slots": {
+    "required": [
+      "globalBadge"
+    ],
+    "optional": []
+  },
+  "repeatable": {
+    "tracks": {
+      "min": 2,
+      "max": 4,
+      "itemSlots": {
+        "required": [
+          "title",
+          "description",
+          "triggerTitle",
+          "item1",
+          "item2",
+          "item3",
+          "footerMetric"
+        ],
+        "optional": [
+          "tone",
+          "item4"
+        ]
+      }
+    }
+  },
+  "layout": {
+    "accent": "sage",
+    "infoFormat": "dual_track"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "strategy",
+    "dual-track",
+    "comparison",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

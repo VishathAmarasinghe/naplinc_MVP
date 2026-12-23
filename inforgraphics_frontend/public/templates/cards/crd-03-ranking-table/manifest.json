@@ -1,0 +1,41 @@
+{
+  "id": "crd-03-ranking-table",
+  "version": 1,
+  "group": "3",
+  "name": "Ranking Table Card",
+  "description": "Teal header with two-column ranking table and percentage values (Type 3).",
+  "status": "active",
+  "sourceRef": "cards_templates1.html#type-3",
+  "slots": {
+    "required": [
+      "headerTitle",
+      "col1Header",
+      "col2Header",
+      "row1Label",
+      "row1Value",
+      "row2Label",
+      "row2Value",
+      "row3Label",
+      "row3Value"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "accent": "teal",
+    "infoFormat": "ranking_table"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "table",
+    "ranking",
+    "percent",
+    "comparison"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

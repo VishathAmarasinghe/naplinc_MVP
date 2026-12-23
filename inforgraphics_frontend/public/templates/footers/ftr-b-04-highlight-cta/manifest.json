@@ -1,0 +1,37 @@
+{
+  "id": "ftr-b-04-highlight-cta",
+  "version": 1,
+  "group": "B",
+  "name": "Highlight + CTA",
+  "description": "Lead text with highlighted phrase and CTA.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "lead",
+      "highlight",
+      "cta"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "highlight",
+    "cta",
+    "emphasis"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

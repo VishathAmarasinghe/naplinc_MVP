@@ -1,0 +1,41 @@
+{
+  "id": "ftr-c-04-newsletter-pill",
+  "version": 1,
+  "group": "C",
+  "name": "Newsletter Triple Row",
+  "description": "Hook, link pill, and follow block (sample-design-levels pattern).",
+  "status": "active",
+  "slots": {
+    "required": [
+      "hook",
+      "linkLabel",
+      "followPrompt",
+      "authorName"
+    ],
+    "optional": [
+      "linkUrl"
+    ]
+  },
+  "layout": {
+    "structure": "grid",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "newsletter",
+    "follow",
+    "pill",
+    "triple"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

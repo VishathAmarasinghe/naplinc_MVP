@@ -1,0 +1,39 @@
+{
+  "id": "ftr-d-04-proof-metric-cta",
+  "version": 1,
+  "group": "D",
+  "name": "Proof Metric + CTA",
+  "description": "Proof metric with conversion CTA.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "proofLine",
+      "metric",
+      "cta"
+    ],
+    "optional": [
+      "ctaUrl"
+    ]
+  },
+  "layout": {
+    "structure": "split",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "proof",
+    "metric",
+    "cta"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

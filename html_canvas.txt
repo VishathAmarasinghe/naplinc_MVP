@@ -1,0 +1,309 @@
+1. SYSTEM OVERVIEW
+
+You are building a system that converts:
+
+LLM-generated HTML/CSS → editable Canva-like canvas editor
+
+But internally, the real architecture is:
+
+LLM
+ ↓
+HTML/CSS (layout suggestion layer)
+ ↓
+Browser Layout Engine (iframe)
+ ↓
+DOM → Scene Graph Converter
+ ↓
+Design JSON (source of truth)
+ ↓
+Canvas Rendering Engine (Konva/Fabric)
+ ↓
+User Editing System
+ ↓
+Export Engine (HTML / PNG / PDF)
+🧱 2. CORE IDEA (VERY IMPORTANT)
+❌ WRONG MODEL
+
+HTML → Canvas drawing (pixels)
+
+✅ CORRECT MODEL
+
+HTML → Layout computation → JSON scene graph → Canvas objects
+
+🧩 3. SYSTEM MODULES
+MODULE 1 — LLM DESIGN GENERATOR
+Responsibility:
+
+Convert prompt → structured HTML/CSS design
+
+Output constraints:
+only div, p, img
+absolute positioning preferred
+optional data-id, data-type
+Example output:
+<div data-id="card1" class="card">
+  <p data-id="title1">AI Trends 2026</p>
+</div>
+MODULE 2 — HTML LAYOUT ENGINE (iframe sandbox)
+Responsibility:
+
+Render HTML exactly as browser would
+
+Implementation:
+hidden iframe
+inject HTML + CSS
+wait for layout stabilization
+iframe.contentDocument.body.innerHTML = html + `<style>${css}</style>`;
+MODULE 3 — DOM SNAPSHOT ENGINE
+Responsibility:
+
+Extract visual layout from DOM
+
+Extract:
+bounding boxes
+computed styles
+text content
+hierarchy
+Core API:
+getBoundingClientRect()
+getComputedStyle()
+MODULE 4 — DOM → SCENE GRAPH CONVERTER (CORE ENGINE)
+Responsibility:
+
+Convert DOM into structured JSON
+
+NODE MODEL:
+type Node = {
+  id: string;
+  type: "text" | "container" | "image" | "shape";
+
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+
+  text?: string;
+  style?: Record<string, any>;
+
+  children?: Node[];
+};
+ALGORITHM:
+function convert(el, doc) {
+  const rect = el.getBoundingClientRect();
+  const style = getComputedStyle(el);
+
+  const node = {
+    id: el.dataset.id || crypto.randomUUID(),
+    type: inferType(el),
+    x: rect.left,
+    y: rect.top,
+    width: rect.width,
+    height: rect.height,
+    style: extractStyles(style),
+    children: []
+  };
+
+  if (isTextNode(el)) {
+    node.type = "text";
+    node.text = el.textContent.trim();
+  }
+
+  for (const child of el.children) {
+    node.children.push(convert(child, doc));
+  }
+
+  return node;
+}
+STYLE FILTERING:
+function extractStyles(style) {
+  return {
+    fontSize: style.fontSize,
+    fontWeight: style.fontWeight,
+    color: style.color,
+    backgroundColor: style.backgroundColor,
+    borderRadius: style.borderRadius
+  };
+}
+MODULE 5 — LAYOUT FREEZING ENGINE
+Responsibility:
+
+Convert relative layout → absolute design system
+
+Why needed:
+
+HTML layout is dynamic, canvas needs fixed coordinates.
+
+Output rule:
+everything becomes absolute positioned nodes
+flex/grid becomes “visual grouping only”
+MODULE 6 — SCENE GRAPH (SOURCE OF TRUTH)
+
+This is your core product data model.
+
+Example:
+
+{
+  "id": "root",
+  "type": "container",
+  "width": 620,
+  "height": 800,
+  "children": [
+    {
+      "id": "title1",
+      "type": "text",
+      "x": 16,
+      "y": 16,
+      "text": "WHAT IS CLAUDE DESIGN?",
+      "style": {
+        "fontSize": "20px",
+        "fontWeight": "800"
+      }
+    }
+  ]
+}
+MODULE 7 — CANVAS RENDERING ENGINE
+Technology options:
+Konva.js (recommended)
+Fabric.js
+Responsibilities:
+render JSON → canvas objects
+support:
+drag
+resize
+rotate
+grouping
+z-index layers
+RENDER LOGIC:
+function renderNode(node, layer) {
+  switch(node.type) {
+    case "text":
+      return new Konva.Text({
+        x: node.x,
+        y: node.y,
+        text: node.text,
+        fontSize: node.style.fontSize
+      });
+
+    case "container":
+      const group = new Konva.Group({
+        x: node.x,
+        y: node.y
+      });
+
+      node.children.forEach(child =>
+        group.add(renderNode(child))
+      );
+
+      return group;
+  }
+}
+MODULE 8 — INTERACTIVE EDITING ENGINE
+Features:
+1. Dragging
+updates node.x / node.y
+2. Resizing
+updates width / height
+3. Text editing
+double click → inline editor
+4. Group selection
+shift-select multiple nodes
+5. Snap guides
+center alignment
+edge alignment
+STATE UPDATE FLOW:
+Canvas event
+ → update JSON
+ → re-render affected nodes
+MODULE 9 — SYNC ENGINE (CANVAS ↔ JSON)
+Responsibility:
+
+Keep canvas and scene graph in sync
+
+Example:
+function updateNode(id, changes) {
+  findNode(root, id, node => {
+    Object.assign(node, changes);
+  });
+
+  rerenderCanvas();
+}
+MODULE 10 — EXPORT ENGINE
+Outputs:
+1. PNG / JPG
+canvas.toDataURL()
+2. PDF
+print layout export
+3. HTML export (optional)
+reverse scene graph → HTML/CSS
+⚠️ 4. KEY DESIGN DECISIONS
+1. HTML is NOT source of truth
+
+It is only:
+
+layout generator
+
+2. Scene graph is source of truth
+
+Everything edits THIS.
+
+3. Canvas is just renderer
+
+Never store logic in canvas.
+
+4. DOM is temporary
+
+Used only for layout computation.
+
+🧠 5. CRITICAL PROBLEMS YOU MUST HANDLE
+Problem 1 — Flex/Grid ambiguity
+
+✔ Solution: freeze layout after DOM render
+
+Problem 2 — Text wrapping mismatch
+
+✔ Solution:
+
+store computed line breaks OR
+reflow text in canvas engine
+Problem 3 — Overlapping elements
+
+✔ Solution:
+
+z-index mapping from DOM order
+Problem 4 — Responsive behavior loss
+
+✔ Accept trade-off for MVP OR rebuild layout engine later
+
+🚀 6. FINAL ARCHITECTURE SUMMARY
+LLM
+ ↓
+HTML/CSS (design intent)
+ ↓
+iframe (browser layout engine)
+ ↓
+DOM traversal engine
+ ↓
+Scene graph builder (JSON)
+ ↓
+Canvas renderer (Konva/Fabric)
+ ↓
+User interactions
+ ↓
+JSON updates
+ ↓
+Export system
+💡 7. WHAT YOU ARE REALLY BUILDING
+
+Not a canvas tool.
+
+Not an HTML tool.
+
+You are building:
+
+🧠 “AI-powered design compiler system”
+
+Similar in category to:
+
+Canva import engine
+Figma layout system
+Web-to-design converters

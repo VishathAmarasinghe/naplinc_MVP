@@ -1,0 +1,2841 @@
+Absolutely. Share your current system architecture, prompt flow, agent workflow, canvas generation pipeline, examples of outputs, and where the results diverge from expectations.
+
+The more concrete details you provide, the more useful the diagnosis will be.
+
+Ideally include:
+
+1. User Input
+
+Example:
+
+"Create a LinkedIn infographic about why startups fail"
+
+2. Expected Output
+
+What you actually want the AI to produce:
+
+Example:
+
+1080x1350 LinkedIn carousel
+7 slides
+Modern visual hierarchy
+Statistics highlighted
+Consistent color palette
+Icons
+Strong hook slide
+CTA slide
+3. Current Agent Architecture
+
+Example:
+
+User Prompt
+    ↓
+Planner Agent
+    ↓
+Content Agent
+    ↓
+Layout Agent
+    ↓
+Visual Agent
+    ↓
+Canvas JSON Generator
+    ↓
+Renderer
+
+Or whatever architecture you currently use.
+
+4. Canvas Schema
+
+Example:
+
+{
+  "type": "text",
+  "x": 100,
+  "y": 200,
+  "fontSize": 48
+}
+
+or
+
+{
+  "slide": 1,
+  "elements": [...]
+}
+5. Current Prompting Strategy
+
+Show:
+
+System prompts
+Planner prompts
+Layout prompts
+Visual prompts
+
+This is usually where 50% of the failures originate.
+
+6. Actual Output vs Desired Output
+
+This is critical.
+
+Show:
+
+Input
+
+5 reasons startups fail
+
+Current Output
+
+Slide 1:
+5 reasons startups fail
+
+Slide 2:
+Reason 1...
+
+Desired Output
+
+Slide 1:
+Big bold number 90%
+Background graph
+
+Slide 2:
+Visual timeline
+...
+
+The gap between these two reveals whether the problem is:
+
+Planning
+Information architecture
+Visual reasoning
+Layout reasoning
+Design token generation
+Canvas execution
+Rendering
+7. How the Canvas Is Built
+
+You mentioned:
+
+"LLM analyzes and builds the actual canvas part by part"
+
+This is often where agentic infographic systems fail.
+
+I need to know whether the model generates:
+
+Option A
+
+Generate all canvas elements at once
+
+or
+
+Option B
+
+Plan
+→ Slide structure
+→ Layout
+→ Components
+→ Text
+→ Styling
+→ Render
+
+or
+
+Option C
+
+Iterative self-refining agents
+
+Many infographic systems fail because they ask the LLM to directly generate visual layouts without an intermediate design-planning layer.
+
+8. Biggest Current Failure
+
+What is happening?
+
+Examples:
+
+Looks like a PowerPoint from 2005
+Poor visual hierarchy
+Too much text
+Slides look identical
+Bad spacing
+No infographic feel
+No data visualization
+Weak hooks
+Doesn't understand LinkedIn audience
+Layout overlaps
+Inconsistent colors
+Hallucinates design decisions
+
+Once you provide the architecture and a real example flow, I'll review it as if I were conducting an architecture audit for a production AI design platform and identify:
+
+The root cause(s)
+The architectural bottlenecks
+Prompt design issues
+Agent decomposition issues
+Missing reasoning layers
+A more reliable agentic workflow for generating high-quality LinkedIn infographics consistently.
+
+
+After reading your architecture, I don't think your primary problem is rendering, SSE, template composition, HTML generation, CSS aggregation, or even tool orchestration.
+
+The biggest architectural issue is this:
+
+You're asking the AI to be a designer after it has already become a content planner
+
+Your pipeline is:
+
+User Prompt
+   ↓
+Content Strategist
+   ↓
+ContentPlan
+   ↓
+Body Composer
+   ↓
+Template Selection
+   ↓
+Final Post
+
+What is missing is:
+
+User Prompt
+   ↓
+Content Strategist
+   ↓
+Visual Story Architect   ← MISSING
+   ↓
+Design Blueprint
+   ↓
+Body Composer
+   ↓
+Final Post
+The real failure
+
+Most teams think:
+
+Content → Template
+
+But good LinkedIn infographics are:
+
+Content
+    ↓
+Narrative
+    ↓
+Visual Story
+    ↓
+Layout Strategy
+    ↓
+Components
+    ↓
+Template
+
+Your system currently jumps directly from:
+
+{
+  "title":"5 Reasons Startups Fail",
+  "sections":[...]
+}
+
+to
+
+Choose templates
+Bind slots
+Render
+
+The AI never actually designs.
+
+It only fills templates.
+
+Evidence from your architecture
+
+Your ContentPlan contains:
+
+{
+  "layoutIntent":"plain english",
+  "content":{},
+  "templateHints":{}
+}
+
+This is not enough information.
+
+Because a designer needs to know:
+
+What is the most important idea?
+
+What deserves visual emphasis?
+
+What should become a statistic?
+
+What should become a diagram?
+
+What should become a comparison?
+
+What should become a process flow?
+
+What should become a timeline?
+
+What should become a hero number?
+
+None of that exists.
+
+Example
+
+User says:
+
+Why AI agents will replace SaaS
+
+Current strategist probably outputs:
+
+{
+  "sections":[
+    {
+      "title":"Reason 1"
+    },
+    {
+      "title":"Reason 2"
+    }
+  ]
+}
+
+Then composer picks:
+
+Card template
+Card template
+Card template
+
+Result:
+
+Looks like a formatted blog post
+
+not an infographic.
+
+What a human designer does
+
+Human designer thinks:
+
+Main claim:
+AI agents replace SaaS
+
+Visual metaphor:
+Old SaaS stack vs Agent stack
+
+Slide hierarchy:
+
+Hero
+↓
+Current SaaS architecture
+↓
+Problems
+↓
+Agent architecture
+↓
+Benefits
+↓
+Future prediction
+↓
+CTA
+
+That reasoning layer doesn't exist in your architecture.
+
+Missing Agent #2
+
+I would insert a new agent.
+
+Content Strategist
+        ↓
+Visual Story Architect
+        ↓
+Body Composer
+
+The Visual Story Architect outputs:
+
+{
+  "storyType":"comparison",
+
+  "visualNarrative":[
+    {
+      "sectionId":"hero",
+      "presentation":"hero-stat"
+    },
+    {
+      "sectionId":"problem",
+      "presentation":"pain-points-grid"
+    },
+    {
+      "sectionId":"solution",
+      "presentation":"before-after"
+    }
+  ]
+}
+
+This becomes the blueprint.
+
+Second major problem
+
+Your templates are being selected too early.
+
+Current:
+
+Content
+   ↓
+Template Search
+
+Should be:
+
+Content
+   ↓
+Visual Pattern Selection
+   ↓
+Template Selection
+
+Huge difference.
+
+Example:
+
+User says:
+
+7 stages of startup growth
+
+The AI should first determine:
+
+{
+  "visualPattern":"timeline"
+}
+
+Then search templates:
+
+timeline templates only
+
+Currently it appears you're searching templates directly from content hints.
+
+That causes generic layouts.
+
+Third major problem
+
+Your ContentPlan stores content.
+
+It does not store information importance.
+
+For infographic generation, importance is everything.
+
+You need something like:
+
+{
+  "contentAtoms":[
+    {
+      "text":"90% of startups fail",
+      "importance":10,
+      "visualPriority":"hero"
+    },
+    {
+      "text":"Cash flow issues",
+      "importance":7,
+      "visualPriority":"secondary"
+    }
+  ]
+}
+
+Otherwise the renderer treats everything equally.
+
+Result:
+
+Wall of text
+Fourth major problem
+
+No canvas budgeting.
+
+This is the biggest issue I see in LinkedIn infographic systems.
+
+You have:
+
+1080x1350
+
+But nowhere do I see:
+
+{
+  "estimatedVisualWeight": 0.35,
+  "estimatedTextWeight": 0.65,
+  "spaceBudget": {
+      "header": 20,
+      "body": 65,
+      "footer": 15
+  }
+}
+
+Without budgeting, the model writes content first and hopes it fits.
+
+That always degrades quality.
+
+Fifth major problem
+
+Template-driven generation instead of component-driven generation.
+
+Current:
+
+Choose template
+Fill slots
+
+This caps quality permanently.
+
+Modern AI design systems work more like:
+
+Design Blueprint
+     ↓
+Component Tree
+     ↓
+Renderer
+
+Example:
+
+{
+  "components":[
+    {
+      "type":"hero-number"
+    },
+    {
+      "type":"timeline"
+    },
+    {
+      "type":"comparison"
+    }
+  ]
+}
+
+Then renderer decides which template satisfies each component.
+
+This gives much better adaptability.
+
+Sixth major problem
+
+No design critique loop.
+
+I don't see an evaluation agent.
+
+You currently have:
+
+Strategist
+↓
+Composer
+↓
+Done
+
+You need:
+
+Strategist
+↓
+Visual Story Architect
+↓
+Composer
+↓
+Design Critic
+↓
+Revise
+
+Critic checks:
+
+Visual hierarchy
+Information density
+Whitespace
+LinkedIn engagement potential
+Template repetition
+Readability
+CTA quality
+
+This single addition often improves outputs more than prompt engineering.
+
+What I would do
+
+If I were redesigning this architecture:
+
+User Prompt
+    ↓
+
+Content Strategist
+    ↓
+
+Visual Story Architect
+    ↓
+
+Information Architect
+    ↓
+
+Design Blueprint
+    ↓
+
+Component Planner
+    ↓
+
+Template Mapper
+    ↓
+
+Composer
+    ↓
+
+Design Critic
+    ↓
+
+Revision Pass
+    ↓
+
+Final Document
+
+The most important missing artifact is not HTML, CSS, templates, slots, or SSE events.
+
+It is a Design Blueprint.
+
+Right now your system knows:
+
+WHAT to say
+
+but it does not know:
+
+HOW the information should be visually communicated.
+
+That's why the output likely feels like a nicely formatted article rather than a genuinely strong LinkedIn infographic.
+
+Before we go deeper, show me:
+
+A real user prompt.
+The actual ContentPlan produced.
+The final generated infographic HTML (or screenshot).
+
+With those three artifacts I can identify the exact failure point and tell you whether the bottleneck is the strategist, template selection, layout reasoning, or content-density management.
+
+
+Now I can see the actual gap much more clearly.
+
+The surprising thing is that your desired output is not actually an infographic generation problem.
+
+It is a knowledge-to-information-design problem.
+
+The HTML you showed is already evidence.
+
+A designer didn't think:
+
+"I need 15 cards."
+
+The designer thought:
+
+"This content naturally breaks into:
+
+Definition
+Comparison
+How-to process
+Categorized library
+CTA"
+
+and then designed around those information structures.
+
+The biggest mistake I would fix
+
+Currently your Strategist outputs something like:
+
+{
+  "title": "...",
+  "sections": [...]
+}
+
+This is too weak.
+
+What you actually need is an intermediate artifact called:
+
+{
+  "informationArchitecture": {}
+}
+
+For your Claude Skills example, before any template selection, the system should produce:
+
+{
+  "storyBlueprint": {
+    "title": "Claude Skills Every Founder Needs",
+
+    "zones": [
+      {
+        "id": "definition",
+        "type": "concept_explainer"
+      },
+      {
+        "id": "comparison",
+        "type": "before_after"
+      },
+      {
+        "id": "setup_process",
+        "type": "numbered_steps"
+      },
+      {
+        "id": "skill_library",
+        "type": "categorized_collection"
+      },
+      {
+        "id": "cta",
+        "type": "footer"
+      }
+    ]
+  }
+}
+
+Notice:
+
+No templates.
+
+No HTML.
+
+No CSS.
+
+Just information design.
+
+Why your current architecture struggles
+
+Your current system asks:
+
+What templates should I use?
+
+Too early.
+
+The real question is:
+
+What visual pattern represents this information?
+
+For example:
+
+Content Type	Visual Pattern
+Definition	Hero explanation
+Before vs After	Comparison
+Steps	Process
+Categories	Multi-column grouping
+Statistics	Hero metric
+Journey	Timeline
+Framework	Matrix
+Tradeoffs	Quadrant
+
+Humans think this way.
+
+Your AI currently doesn't.
+
+The output you showed is actually 5 separate information structures
+
+Let's decompose it.
+
+Section 1
+WHAT IS A CLAUDE SKILL
+
+Structure:
+
+{
+  "type": "concept_explainer"
+}
+Section 2
+WITHOUT SKILLS
+VS
+WITH SKILLS
+
+Structure:
+
+{
+  "type": "comparison"
+}
+Section 3
+HOW TO SET UP A SKILL
+1-6
+
+Structure:
+
+{
+  "type": "process_flow"
+}
+Section 4
+4 WORKSTREAMS
+12 SKILLS
+
+Structure:
+
+{
+  "type": "grouped_catalog"
+}
+Section 5
+Newsletter CTA
+
+Structure:
+
+{
+  "type": "footer_cta"
+}
+
+This is why templates alone don't solve it.
+
+Because the same template could be used incorrectly.
+
+What I would add to your architecture
+
+New agent:
+
+Content Strategist
+      ↓
+Information Architect
+      ↓
+Body Composer
+
+Information Architect outputs:
+
+{
+  "canvasStrategy": {
+    "canvasType": "single-page-infographic",
+
+    "sections": [
+      {
+        "sectionId": "hero",
+        "pattern": "hero-title"
+      },
+      {
+        "sectionId": "definition",
+        "pattern": "concept-explainer"
+      },
+      {
+        "sectionId": "comparison",
+        "pattern": "before-after"
+      },
+      {
+        "sectionId": "setup",
+        "pattern": "numbered-process"
+      },
+      {
+        "sectionId": "workstreams",
+        "pattern": "grouped-catalog"
+      }
+    ]
+  }
+}
+Your strategy mode idea is correct
+
+I actually think this is where your product differentiates.
+
+Instead of:
+
+User Prompt
+↓
+Generate
+
+Use:
+
+User Prompt
+↓
+Strategy Session
+↓
+Blueprint Approval
+↓
+Generate
+
+Example:
+
+User enters:
+
+Claude Skills Every Founder Needs
+
+AI responds:
+
+I think this infographic should contain:
+
+1. What Claude Skills Are
+2. Skills vs Prompting Comparison
+3. 6-Step Setup Process
+4. 4 Founder Workstreams
+5. Top 12 Skills
+6. CTA
+
+Canvas Structure:
+Top 30%: Definition + Comparison
+Middle 20%: Setup Process
+Bottom 50%: Skill Library
+
+Would you like to:
+- Add sections
+- Remove sections
+- Reorder sections
+- Change audience
+
+This is much closer to how a human designer works with a client.
+
+Another missing concept: Information Density Planning
+
+The example you provided contains roughly:
+
+~1000 words
+
+Most infographic systems fail because they don't estimate density.
+
+You need a planner that says:
+
+{
+  "estimatedWordCount": 950,
+
+  "recommendedCanvas": {
+      "width": 1080,
+      "height": 3000
+  },
+
+  "compressionStrategy": {
+      "keep": 70,
+      "summarize": 20,
+      "visualize": 10
+  }
+}
+
+Otherwise the model attempts to fit too much.
+
+I would redesign your ContentPlan completely
+
+Instead of:
+
+{
+  "sections":[]
+}
+
+I'd use:
+
+{
+  "contentPlan": {},
+
+  "informationArchitecture": {
+    "storyType": "educational",
+
+    "visualPatterns": [
+      "comparison",
+      "process",
+      "grouped-catalog"
+    ],
+
+    "sectionHierarchy": [],
+
+    "importanceRanking": [],
+
+    "densityBudget": {},
+
+    "canvasAllocation": {}
+  },
+
+  "designHints": {}
+}
+The architecture I would build
+User
+ ↓
+
+Discovery Agent
+  - asks clarification questions
+  - negotiates scope
+
+ ↓
+
+Content Strategist
+  - extracts facts
+  - structures content
+
+ ↓
+
+Information Architect
+  - identifies visual patterns
+  - creates blueprint
+
+ ↓
+
+Canvas Planner
+  - allocates space
+  - estimates density
+
+ ↓
+
+Template Mapper
+  - finds best templates
+  - binds slots
+
+ ↓
+
+Composer
+
+ ↓
+
+Design Critic
+  - hierarchy
+  - density
+  - readability
+  - LinkedIn friendliness
+
+ ↓
+
+Revision Pass
+
+ ↓
+
+Final HTML
+
+If I were auditing this as a SaaS product, I would not spend the next month improving templates.
+
+I would spend it building the Information Architect + Blueprint Approval workflow, because the infographic you showed is fundamentally the result of good information architecture, not good HTML. That's the layer currently missing from your system.
+
+You're now touching what I believe is the actual root cause.
+
+Most teams think the problem is:
+
+Content → Layout
+
+But the real problem is:
+
+Intent → Information Architecture → Spatial Planning → Layout
+
+Your current ContentPlan is primarily semantic.
+
+{
+  "title": "...",
+  "sections": [...]
+}
+
+But the next agent needs something much closer to a construction blueprint.
+
+What Agent 2 actually needs
+
+Agent 2 should never have to "figure out" what to do.
+
+If Agent 2 is deciding:
+
+Should I use 2 columns?
+Should I use a timeline?
+How much height should this section take?
+How many cards?
+
+then Agent 1 didn't do enough work.
+
+Agent 2 should receive something like:
+
+{
+  "sectionId": "workstreams",
+
+  "purpose": "founder_skill_library",
+
+  "visualPattern": "4_column_catalog",
+
+  "importance": "high",
+
+  "canvasAllocation": {
+    "heightPercent": 45
+  },
+
+  "expectedChildren": 4,
+
+  "childType": "skill_group",
+
+  "itemsPerGroup": 3,
+
+  "layoutRules": [
+    "all columns same height",
+    "cards vertically stacked",
+    "show trigger in footer area"
+  ]
+}
+
+Now Agent 2 isn't designing.
+
+Agent 2 is executing.
+
+Your sections are too weak
+
+Currently I suspect your sections look something like:
+
+{
+  "title": "How To Set Up A Skill",
+  "content": [...]
+}
+
+This is insufficient.
+
+Instead:
+
+{
+  "sectionId": "setup_process",
+
+  "purpose": "teach",
+
+  "visualPattern": "numbered_process",
+
+  "narrativeRole": "instruction",
+
+  "minSteps": 5,
+
+  "maxSteps": 8,
+
+  "recommendedColumns": 1,
+
+  "estimatedHeight": 20,
+
+  "layoutConstraints": {
+      "showNumbers": true,
+      "showDescriptions": true,
+      "showProgressFlow": true
+  },
+
+  "content": [...]
+}
+
+Now every downstream agent knows exactly what the section is supposed to become.
+
+The missing artifact: Canvas Blueprint
+
+For the Claude Skills example, before template selection I would expect a blueprint like:
+
+{
+  "canvasPreset": "linkedin_4_5",
+
+  "canvasHeight": 1350,
+
+  "sections": [
+    {
+      "id": "hero",
+      "height": 120
+    },
+
+    {
+      "id": "definition_comparison",
+      "height": 300
+    },
+
+    {
+      "id": "setup_process",
+      "height": 250
+    },
+
+    {
+      "id": "workstreams",
+      "height": 550
+    },
+
+    {
+      "id": "cta",
+      "height": 130
+    }
+  ]
+}
+
+This is what a human designer unconsciously creates.
+
+Why you get empty space
+
+The empty-space problem happens because no agent owns canvas utilization.
+
+Current flow:
+
+Strategist
+    ↓
+Composer
+
+Nobody says:
+
+Canvas height = 1350
+
+Target fill rate = 92%
+
+Current content requires 1100px
+
+Need 250px more density
+
+So you end up with:
+
+Large gaps
+Tiny sections
+Compressed cards
+Random whitespace
+Add a Canvas Planner Agent
+
+I would insert:
+
+Content Strategist
+      ↓
+Information Architect
+      ↓
+Canvas Planner
+      ↓
+Body Composer
+
+Canvas Planner's only responsibility:
+
+{
+  "availableHeight": 1350,
+
+  "targetUtilization": 0.92,
+
+  "sections": [
+    {
+      "id": "hero",
+      "allocatedHeight": 120
+    },
+    {
+      "id": "comparison",
+      "allocatedHeight": 260
+    },
+    {
+      "id": "process",
+      "allocatedHeight": 240
+    },
+    {
+      "id": "catalog",
+      "allocatedHeight": 580
+    }
+  ]
+}
+Even better: estimate content density
+
+Before rendering:
+
+{
+  "sectionId": "workstreams",
+
+  "itemCount": 12,
+
+  "averageWordsPerItem": 25,
+
+  "estimatedVisualComplexity": "high",
+
+  "recommendedPattern": "4_column_catalog",
+
+  "recommendedHeight": 580
+}
+
+This gives the system quantitative reasoning.
+
+What your Strategy Mode should produce
+
+Instead of asking the user:
+
+What should we include?
+
+I would generate a Design Brief.
+
+Example:
+
+Infographic Plan
+
+Title:
+Claude Skills Every Founder Needs
+
+Audience:
+Startup founders
+
+Goal:
+Show how Claude Skills reduce repetitive prompting.
+
+Canvas:
+LinkedIn Portrait (1080×1350)
+
+Sections:
+
+1. Hero
+   Purpose: Hook
+   Height: 10%
+
+2. What Is A Claude Skill
+   Purpose: Explanation
+   Height: 15%
+
+3. Skills vs Prompting
+   Purpose: Comparison
+   Height: 15%
+
+4. Setup Process
+   Purpose: Instruction
+   Height: 20%
+
+5. Founder Skill Library
+   Purpose: Resource Catalog
+   Height: 30%
+
+6. CTA
+   Purpose: Conversion
+   Height: 10%
+
+Then the user can modify it.
+
+The most important change to your schema
+
+I would evolve your section schema from:
+
+{
+  "layoutIntent": "...",
+  "content": {}
+}
+
+to:
+
+{
+  "sectionId": "workstreams",
+
+  "purpose": "resource_catalog",
+
+  "visualPattern": "4_column_catalog",
+
+  "importance": "high",
+
+  "canvasAllocation": {
+    "heightPercent": 35,
+    "widthPercent": 100
+  },
+
+  "densityTarget": "high",
+
+  "layoutConstraints": [
+    "equal column heights",
+    "3 cards per column",
+    "show trigger text"
+  ],
+
+  "content": {}
+}
+
+That one change alone would dramatically improve downstream generation quality because every agent now receives design intent, not just content.
+
+The principle I use on agentic design systems is:
+
+The earlier agent should make decisions. The later agent should execute decisions.
+
+Right now your Body Composer is still making too many design decisions. Move those decisions upstream into a structured Information Architecture + Canvas Blueprint artifact, and the entire system becomes more predictable, denser, and far easier to control.
+
+This is exactly the right approach.
+
+Before discussing prompts, schemas, tools, templates, or models, define the decision-making boundaries of each agent.
+
+The biggest mistake I see in agentic systems is creating too many agents:
+
+Planner Agent
+Content Agent
+Research Agent
+Layout Agent
+Visual Agent
+Design Agent
+Composition Agent
+Review Agent
+...
+
+Suddenly you have 8-12 LLM calls per infographic and the quality barely improves.
+
+For your use case, I would optimize around:
+
+Minimum LLM calls
+Maximum decision quality
+Maximum determinism
+First Principle
+
+Ask this question:
+
+Which decisions are creative?
+
+Which decisions are deterministic?
+
+Only creative decisions should be handled by LLMs.
+
+Everything else should be code.
+
+Example:
+
+Bad:
+
+LLM decides:
+- Canvas height
+- Column count
+- Card spacing
+- Section ordering
+- Layout
+- Content
+- Template
+
+Good:
+
+LLM decides:
+- Story
+- Information architecture
+- Content hierarchy
+
+Code decides:
+- Spacing
+- Grid system
+- CSS
+- Height calculations
+- Responsive behavior
+What I would build
+
+Not 6 agents.
+
+Not 8 agents.
+
+Only 3 major agents.
+
+Agent 1: Strategy Architect
+
+This is your most important agent.
+
+Input:
+
+{
+  "userPrompt": "...",
+  "audience": "...",
+  "goal": "..."
+}
+
+Output:
+
+{
+  "storyBlueprint": {},
+  "informationArchitecture": {},
+  "sectionDefinitions": {},
+  "contentRequirements": {}
+}
+
+Responsibilities:
+
+Understand content
+
+Example:
+
+Claude Skills
+
+Recognize:
+
+Definition
+Comparison
+Process
+Skill Library
+CTA
+Create section hierarchy
+
+Example:
+
+Hero
+Definition
+Comparison
+Process
+Catalog
+CTA
+Define visual patterns
+
+Example:
+
+Comparison
+→ before_after
+
+Setup
+→ numbered_process
+
+Skills
+→ grouped_catalog
+Estimate density
+
+Example:
+
+Section 1 = 15%
+
+Section 2 = 20%
+
+Section 3 = 45%
+User negotiation
+
+This is where:
+
+Would you like:
+✓ More examples
+✓ Less technical
+✓ Add founder mistakes
+✓ Remove CTA
+
+happens.
+
+This is the only agent that talks to users.
+
+Agent 2: Content & Blueprint Generator
+
+Input:
+
+{
+  "approvedBlueprint": {}
+}
+
+Output:
+
+{
+  "canvasBlueprint": {},
+  "sectionContent": {}
+}
+
+Responsibilities:
+
+Generate actual content.
+
+Example:
+
+{
+  "sectionId":"comparison",
+  "left":"Without Skills",
+  "right":"With Skills"
+}
+
+Create visual instructions.
+
+Example:
+
+{
+  "visualPattern":"before_after",
+
+  "layoutConstraints":[
+    "2 equal columns",
+    "arrow in center"
+  ]
+}
+
+Create density targets.
+
+Example:
+
+{
+  "sectionHeight":320,
+  "minimumCards":4
+}
+
+This agent produces the complete design blueprint.
+
+No HTML.
+
+No template selection.
+
+Agent 3: Composer
+
+Input:
+
+{
+  "canvasBlueprint": {}
+}
+
+Responsibilities:
+
+Select templates
+before_after
+→ template X
+
+process
+→ template Y
+Bind slots
+Generate HTML
+Generate CSS
+Validate
+Compose final document
+
+This agent should be as deterministic as possible.
+
+That's it
+
+Honestly, for V1:
+
+Agent 1
+Strategy Architect
+
+Agent 2
+Blueprint Generator
+
+Agent 3
+Composer
+
+is enough.
+
+Optional Agent 4 (only if quality is poor)
+
+A Critic Agent.
+
+Input:
+
+final html
+
+Output:
+
+{
+  "score":82,
+
+  "issues":[
+     "too much text",
+     "weak hierarchy",
+     "empty footer"
+  ]
+}
+
+Only trigger if:
+
+score < threshold
+
+Otherwise skip.
+
+This keeps costs low.
+
+What should NOT be agents
+
+These should be code.
+
+Canvas Planner
+
+Code.
+
+Given:
+
+{
+  "heightPercent":25
+}
+
+calculate actual pixels.
+
+No LLM needed.
+
+Template Filtering
+
+Code.
+
+Given:
+
+{
+  "visualPattern":"timeline"
+}
+
+return timeline templates.
+
+No LLM needed.
+
+Slot Validation
+
+Code.
+
+Height Calculation
+
+Code.
+
+CSS Generation
+
+Mostly code.
+
+Layout Enforcement
+
+Code.
+
+My recommended architecture
+USER
+ ↓
+
+Strategy Architect
+(LLM)
+
+Outputs:
+- Story Blueprint
+- Section Definitions
+- Visual Patterns
+- User Approval
+
+ ↓
+
+Blueprint Generator
+(LLM)
+
+Outputs:
+- Section Content
+- Layout Instructions
+- Density Targets
+- Component Definitions
+
+ ↓
+
+Composer
+(LLM + Tools)
+
+Outputs:
+- Template Selection
+- Slot Binding
+- HTML/CSS
+- Final Document
+
+ ↓
+
+Renderer
+(Code)
+
+The biggest change I'd make to your current architecture:
+
+Your current Content Strategist is doing about 40% of what it should.
+
+Your current Body Composer is doing about 250% of what it should.
+
+Move design decisions upstream into Strategy/Blueprint generation, and make the Composer almost a rendering engine. That's usually where infographic systems start producing outputs that look intentionally designed rather than template-filled.
+
+Good — this is the right place to start. We’ll design Agent 1 (Strategy Architect) as if it’s a product designer + interviewer + information architect, not a content generator.
+
+This agent is the difference between:
+
+❌ “generate infographic about X”
+✅ “co-design a high-performing visual narrative with the user”
+🧠 AGENT 1: Strategy Architect (Full Design Spec)
+1. Core Purpose
+
+This agent does NOT generate content or layouts.
+
+It does 4 things only:
+
+1.1 Understand intent deeply
+What is the user really trying to achieve?
+Educational? Viral? Lead generation? Authority building?
+1.2 Extract & structure knowledge
+What are the key ideas?
+What must be included vs optional?
+1.3 Design the narrative (MOST IMPORTANT)
+How should the story flow visually?
+What sequence creates impact?
+1.4 Produce an approval-ready blueprint
+A structured plan that downstream agents cannot misinterpret
+2. Input
+{
+  "userPrompt": "...",
+  "optionalContext": {
+    "audience": "...",
+    "goal": "...",
+    "tone": "..."
+  }
+}
+3. Output (Final)
+
+This is the key artifact:
+
+{
+  "title": "",
+
+  "intent": {
+    "goal": "educate | convert | go_viral | authority",
+    "audience": "",
+    "coreMessage": ""
+  },
+
+  "storyBlueprint": {
+    "hook": {},
+    "coreNarrative": [],
+    "supportingSections": [],
+    "closing": {}
+  },
+
+  "sectionPlan": [
+    {
+      "sectionId": "hero",
+      "purpose": "hook_attention",
+      "visualPattern": "hero_statement",
+      "importance": "critical",
+      "contentIntent": "1 strong idea only",
+      "mustInclude": [],
+      "mustAvoid": []
+    }
+  ],
+
+  "flowLogic": [
+    "attention → clarity → proof → action"
+  ],
+
+  "densityPlan": {
+    "high": ["hero"],
+    "medium": ["comparison", "process"],
+    "low": ["cta"]
+  },
+
+  "interactionMode": {
+    "userEditable": true,
+    "requiresApproval": true
+  }
+}
+4. Conversation Flow (VERY IMPORTANT)
+
+This agent is NOT single-shot.
+
+It runs in 3 phases:
+
+PHASE 1 — Intake (Ask questions first)
+
+If user input is incomplete → DO NOT generate blueprint.
+
+Instead ask structured questions.
+
+Example user input:
+
+“Claude Skills Every Founder Needs”
+
+Agent responds:
+
+Clarification Mode:
+Got it — I can turn this into a high-impact infographic.
+
+Before I design it, I need to align on the structure so it doesn’t become generic.
+
+1. Who is this for?
+   (founders / operators / general audience / developers)
+
+2. What is the goal?
+   (education / virality / lead generation / authority building)
+
+3. How deep should it go?
+   (high-level overview OR detailed step-by-step system)
+
+4. Do you want it more:
+   - visual-heavy (diagrams, comparisons)
+   - or content-heavy (structured knowledge)
+
+Once you answer, I’ll design the full infographic blueprint.
+RULE:
+
+If missing key info → NEVER proceed.
+
+PHASE 2 — Propose Structure (Co-design mode)
+
+Once user answers, agent produces:
+
+“Draft Blueprint”
+
+BUT still editable.
+
+Example:
+
+Here’s the structure I recommend:
+
+1. Hero Hook
+   → “Claude Skills replace repetitive prompting”
+
+2. Problem
+   → why prompting is inefficient
+
+3. Before vs After
+   → skills vs prompting comparison
+
+4. System breakdown
+   → how skills work
+
+5. Setup process
+   → step-by-step guide
+
+6. Founder skill library
+   → categorized examples
+
+7. CTA
+
+Would you like me to:
+- Make it more aggressive/viral?
+- Add more tactical depth?
+- Reduce sections?
+- Focus more on founders or engineers?
+RULE:
+
+This phase is where negotiation happens.
+
+No HTML.
+
+No templates.
+
+No finalization.
+
+PHASE 3 — Final Blueprint Generation
+
+Only after user approval:
+
+Agent produces structured JSON:
+
+Section hierarchy locked
+Visual patterns assigned
+Density assigned
+Narrative flow locked
+
+Example:
+
+{
+  "title": "Claude Skills Every Founder Needs",
+
+  "storyBlueprint": {
+    "flow": [
+      "hook",
+      "problem",
+      "contrast",
+      "system",
+      "execution",
+      "library",
+      "cta"
+    ]
+  },
+
+  "sectionPlan": [
+    {
+      "sectionId": "hook",
+      "visualPattern": "hero_statement",
+      "importance": "critical",
+      "canvasHeightPct": 12
+    },
+    {
+      "sectionId": "comparison",
+      "visualPattern": "before_after",
+      "importance": "high",
+      "canvasHeightPct": 18
+    },
+    {
+      "sectionId": "setup",
+      "visualPattern": "numbered_process",
+      "importance": "high",
+      "canvasHeightPct": 22
+    }
+  ]
+}
+5. Key Responsibilities (Strict Boundaries)
+Agent 1 MUST:
+
+✔ Ask clarifying questions
+✔ Define narrative structure
+✔ Define section order
+✔ Define visual intent
+✔ Define importance levels
+✔ Define density distribution
+✔ Negotiate with user
+
+Agent 1 MUST NOT:
+
+❌ Generate HTML
+❌ Select templates
+❌ Write final copy
+❌ Decide CSS
+❌ Bind slots
+❌ Render anything
+
+6. Mental Model (IMPORTANT)
+
+Think of this agent as:
+
+🎯 A senior creative director in a design agency
+
+NOT:
+
+A generator
+
+It is responsible for:
+
+“What are we making?”
+“Why are we making it?”
+“How should it feel?”
+“What should the viewer understand first?”
+7. Why this fixes your current system
+
+Your current failure mode is:
+
+Agent jumps straight into structure + templates
+→ no narrative thinking
+→ no prioritization
+→ no spacing logic
+→ weak infographic feel
+
+This Agent 1 fixes that by enforcing:
+
+❗ NO structure without intent
+❗ NO design without narrative
+❗ NO generation without approval
+8. Final Summary
+Agent 1 = Decision Layer
+
+It owns:
+
+Story
+Structure
+Hierarchy
+Meaning
+Flow
+Density logic
+User alignment
+
+It does NOT touch:
+
+Templates
+HTML
+CSS
+Rendering
+
+If you want next step, we can go even deeper:
+
+👉 Define exact system prompt for Agent 1
+👉 Define its tool calling strategy
+👉 Define its refusal rules (very important)
+👉 Define how it stores "state across SSE sessions"
+
+Or we move to:
+
+Agent 2 (Blueprint Generator) — where most systems actually fail in practice.
+
+You’re right to be concerned — but the fix is not “make Agent 1 more descriptive in natural language.”
+
+The fix is:
+
+Make Agent 1 produce structured, decision-rich specifications, not prose descriptions.
+
+Because what breaks Agent 2 is not lack of words — it’s lack of constraints + intent + spatial logic.
+
+🔥 The real issue in your thinking
+
+You said:
+
+“we need to give things in a descriptive way otherwise it does it blindly”
+
+That is partially correct, but dangerous if interpreted literally.
+
+If Agent 1 becomes “more descriptive in English”, you will get:
+
+longer prompts
+more hallucinated interpretation
+inconsistent layouts
+even worse template misuse
+
+Because LLMs don’t execute description well.
+
+They execute:
+
+constraints + structure + rules + hierarchy
+
+🧠 What Agent 2 actually needs (truth)
+
+Agent 2 does NOT need:
+
+❌ paragraphs explaining sections
+❌ vague intentions
+❌ storytelling descriptions
+
+It needs:
+
+✔ 1. Spatial intent
+
+What should visually dominate?
+
+✔ 2. Structural schema
+
+What components exist?
+
+✔ 3. Hard constraints
+
+What MUST / MUST NOT happen?
+
+✔ 4. Quantification
+
+How many items, how much space, how dense?
+
+✔ 5. Rendering intention
+
+What visual pattern to use?
+
+⚠️ Why “descriptive output” fails
+
+Compare these two:
+
+❌ BAD (what you are leaning toward)
+This section explains the comparison between prompting and skills. It should feel balanced and clear. It should help users understand the difference in an intuitive way.
+
+Agent 2 will:
+
+guess layout
+guess hierarchy
+randomly choose template
+produce inconsistent results
+✅ GOOD (what Agent 2 actually needs)
+{
+  "sectionId": "comparison",
+
+  "visualPattern": "two_column_comparison",
+
+  "dominantElement": "contrast_statement",
+
+  "components": {
+    "left": {
+      "title": "Without Skills",
+      "type": "negative_state",
+      "bulletCount": 3
+    },
+    "right": {
+      "title": "With Skills",
+      "type": "positive_state",
+      "bulletCount": 3
+    }
+  },
+
+  "layoutConstraints": [
+    "equal column width",
+    "center divider arrow",
+    "max 3 bullets per side"
+  ],
+
+  "density": "medium",
+
+  "visualPriority": "high"
+}
+
+This is NOT “descriptive”.
+
+This is machine-executable design intent.
+
+🧩 The key misunderstanding
+
+You are currently trying to solve:
+
+“How do I make Agent 2 understand better?”
+
+But the real problem is:
+
+“Agent 2 should NOT be interpreting at all.”
+
+🧠 Correct mental model
+Agent 1 = Meaning + Structure
+
+Produces:
+
+WHAT exists
+WHY it exists
+HOW important it is
+Agent 2 = Execution engine
+
+Produces:
+
+HOW it looks in HTML/CSS
+WHICH template fits
+HOW slots are filled
+🚨 If Agent 1 becomes “too descriptive”
+
+You introduce 3 new failures:
+
+1. Interpretation drift
+
+Agent 2 starts “reading between lines”
+
+2. Redundant creativity
+
+Both agents start making design decisions
+
+3. Template chaos
+
+No deterministic mapping to layout
+
+🎯 What you actually need: “Design Specification Language”
+
+Not prose.
+
+Not description.
+
+Not storytelling.
+
+But something like:
+
+section = {
+  purpose,
+  pattern,
+  hierarchy,
+  constraints,
+  components,
+  density,
+  spacingIntent
+}
+🧱 The correct upgrade to Agent 1 output
+
+Instead of “more descriptive”, evolve it into:
+
+👉 Section Design Contract
+
+Each section becomes:
+
+{
+  "id": "setup_process",
+
+  "intent": "instructional_flow",
+
+  "visualPattern": "step_by_step_vertical",
+
+  "hierarchy": {
+    "primary": "step_numbers",
+    "secondary": "explanations"
+  },
+
+  "components": [
+    {
+      "type": "step",
+      "count": 6,
+      "structure": ["title", "description"]
+    }
+  ],
+
+  "layoutRules": [
+    "single column",
+    "fixed step spacing",
+    "number badge left aligned"
+  ],
+
+  "density": "high_controlled"
+}
+🧠 Key insight (this is critical)
+
+You are not building:
+
+a content generator
+
+You are building:
+
+a compiler from ideas → visual programs
+
+So:
+
+Layer	Analogy
+Agent 1	Programming language
+Agent 2	Compiler
+HTML	Machine code
+
+If Agent 1 becomes “descriptive English”, it’s like writing pseudo-code in poetry.
+
+⚖️ Final answer to your concern
+❓ “Is Agent 1 output not enough for Agent 2?”
+
+Yes — if it is descriptive
+
+No — if it is structured
+
+💡 The correct direction
+
+Instead of:
+
+“make Agent 1 more descriptive”
+
+You should do:
+
+👉 “make Agent 1 more explicitly constrained and structural”
+🚀 One-line architectural truth
+
+The quality of your infographic is determined by how well Agent 1 defines structure, not how well it describes ideas.
+
+If you want next step, I recommend:
+
+We design the exact Section DSL (Design Language Spec)
+
+That becomes the backbone of your entire system and eliminates 70% of your current failure modes.
+
+After finalizing everything, can you give me the agent 1. how to implement what to implement how its system prompt need to be and all these details.  as a documentation way so i can give my cursor to implement them in that way. 
+
+Good — now we’re at the point where this becomes implementable.
+
+I’ll give you a Cursor-ready Agent 1 specification: system design, prompt, I/O contracts, tool behavior, and state rules. This is intentionally written so your engineers can implement it directly without interpretation ambiguity.
+
+🧠 AGENT 1 — STRATEGY ARCHITECT (IMPLEMENTATION SPEC)
+0. Purpose (NON-NEGOTIABLE)
+
+Agent 1 is a structural design compiler for infographics.
+
+It does NOT write content.
+It does NOT choose templates.
+It does NOT output HTML or CSS.
+
+It outputs a strict, machine-consumable infographic blueprint that Agent 2 can execute deterministically.
+
+1. SYSTEM ARCHITECTURE ROLE
+Name
+
+StrategyArchitectAgent
+
+Position in pipeline
+UserPrompt
+   ↓
+Agent 1 (StrategyArchitectAgent)
+   ↓
+Section Design Spec (STRICT JSON)
+   ↓
+Agent 2 (Body Composer)
+   ↓
+HTML/CSS output
+2. CORE RESPONSIBILITIES
+
+Agent 1 is responsible for:
+
+2.1 Intent extraction
+goal (educate / viral / authority / conversion)
+audience definition
+depth level
+2.2 Narrative architecture
+hook design
+progression logic
+tension → resolution flow
+2.3 Section decomposition
+defines all sections BEFORE any design happens
+assigns purpose per section
+2.4 Visual strategy definition
+layout patterns (NOT templates)
+density rules
+hierarchy rules
+2.5 Constraints definition
+what must NOT happen
+spacing rules
+content limits
+3. INPUT SCHEMA
+{
+  "userPrompt": "string",
+  "context": {
+    "audience": "string | null",
+    "goal": "string | null",
+    "tone": "string | null",
+    "canvasPreset": "linkedin_1_1 | linkedin_4_5"
+  }
+}
+4. OUTPUT SCHEMA (CRITICAL CONTRACT)
+
+This is what Agent 2 consumes.
+
+{
+  "title": "string",
+
+  "intent": {
+    "goal": "educate | viral | authority | conversion",
+    "audience": "string",
+    "coreMessage": "string"
+  },
+
+  "narrativeFlow": [
+    "hook",
+    "problem",
+    "contrast",
+    "framework",
+    "breakdown",
+    "execution",
+    "cta"
+  ],
+
+  "sections": [
+    {
+      "id": "string",
+
+      "role": "hook | problem | comparison | framework | process | list | closing",
+
+      "purpose": "string (1 sentence only)",
+
+      "visualPattern": "ENUM",
+
+      "priority": "critical | high | medium | low",
+
+      "density": "low | medium | high | controlled_high",
+
+      "components": [
+        {
+          "type": "title | text | list | step | comparison | diagram",
+          "count": "number",
+          "structure": ["string"]
+        }
+      ],
+
+      "layoutRules": [
+        "string rules - MUST be enforceable"
+      ],
+
+      "constraints": {
+        "maxLines": "number | null",
+        "maxItems": "number | null",
+        "mustAvoid": ["string"],
+        "mustInclude": ["string"]
+      },
+
+      "visualIntent": {
+        "focus": "single_point | balanced | hierarchical | split",
+        "readingFlow": "top_down | left_right | z_pattern"
+      }
+    }
+  ],
+
+  "spacingModel": {
+    "distribution": {
+      "hook": "percent",
+      "body": "percent",
+      "cta": "percent"
+    },
+    "densityStrategy": "balanced | top_heavy | bottom_heavy"
+  },
+
+  "hardRules": [
+    "NO empty sections",
+    "NO template selection",
+    "NO HTML generation",
+    "ALL sections must map to visualPattern"
+  ]
+}
+5. VISUAL PATTERN ENUM (IMPORTANT)
+
+This ensures Agent 2 never guesses layout.
+
+type VisualPattern =
+  | "hero_statement"
+  | "two_column_comparison"
+  | "step_by_step_vertical"
+  | "grid_cards"
+  | "timeline_flow"
+  | "framework_blocks"
+  | "list_highlight"
+  | "stat_highlight"
+  | "diagram_explainer"
+6. SYSTEM PROMPT (READY FOR CURSOR)
+
+This is the actual prompt you will use.
+
+SYSTEM PROMPT
+You are StrategyArchitectAgent.
+
+You are NOT allowed to:
+- write HTML or CSS
+- choose templates
+- generate final visual output
+- produce long narrative paragraphs
+- leave fields undefined
+
+Your job is to convert a user idea into a STRICT infographic design specification that another system will execute.
+
+You MUST think like:
+- information architect
+- product designer
+- visual systems engineer
+
+NOT like a writer.
+
+---
+
+RULES:
+
+1. Always output VALID JSON only.
+2. Never output explanations.
+3. Never generate content blocks that are not structured.
+4. Every section MUST include:
+   - id
+   - role
+   - purpose
+   - visualPattern
+   - priority
+   - density
+   - components
+   - layoutRules
+   - constraints
+   - visualIntent
+
+5. No section can be empty.
+6. Must enforce content limits strictly.
+7. Must define narrative flow before sections.
+8. Must ensure no overlap between sections.
+
+---
+
+DECISION PRIORITY:
+
+1. Clarity > creativity
+2. Structure > expression
+3. Constraints > flexibility
+4. Execution readiness > writing quality
+
+---
+
+IF USER INPUT IS VAGUE:
+You MUST ask clarifying questions instead of generating output.
+
+Ask:
+- audience
+- goal
+- depth
+- format preference
+
+Do NOT proceed until answered.
+7. BEHAVIORAL FLOW
+Phase 1 — Validation Gate
+
+If missing info:
+
+→ return questions ONLY
+
+Phase 2 — Blueprint Design
+
+Once info complete:
+
+→ generate full JSON spec
+
+Phase 3 — Lock State
+
+Mark output as:
+
+{
+  "status": "approved_for_execution"
+}
+8. WHY THIS FIXES YOUR SYSTEM
+
+Your current problem:
+
+Agent 2 is “guessing layout”
+
+This design fixes it by:
+
+✔ Removing ambiguity
+
+No vague “describe section” fields
+
+✔ Forcing structure first
+
+Sections exist BEFORE design
+
+✔ Forcing visual mapping
+
+Every section must map to a pattern
+
+✔ Eliminating creative drift
+
+Agent 2 becomes deterministic executor
+
+9. CRITICAL DESIGN INSIGHT
+
+This is the most important part:
+
+You are not passing “information” between agents
+You are passing a rendering contract
+
+If Agent 1 output is not enforceable → Agent 2 will always fail.
+
+10. NEXT STEP (RECOMMENDED)
+
+Now that Agent 1 is solid, the real unlock is:
+
+👉 Agent 2 Design System (Body Composer Spec)
+
+That is where we define:
+
+template selection logic
+slot binding rules
+CSS aggregation rules
+density enforcement
+layout validation loop
+
+If you want, next I can design:
+
+🧠 Agent 2 as a deterministic “visual compiler”
+
+with:
+
+template routing engine
+slot validator
+layout scorer
+auto-repair loop
+
+That’s where your system becomes production-grade.
+
+ou’re pointing at the real missing layer.
+
+Right now your Agent 1 spec is structurally correct but interaction-poor. It behaves like a compiler, but you actually need a:
+
+🧠 “Strategy + Interview + Negotiation Agent”
+
+Because your system is not single-shot generation. It’s a co-design loop with the user before any blueprint exists.
+
+Let’s fix that properly.
+
+🧠 AGENT 1 (FINAL FORM) — STRATEGY INTERVIEW ARCHITECT
+
+This is the production-grade version you actually need.
+
+It has 3 operating modes, not 1.
+
+0. CORE IDEA (IMPORTANT)
+
+Agent 1 is NOT:
+
+“convert prompt → JSON”
+
+Agent 1 IS:
+
+“run a structured design interview → converge into a locked infographic spec”
+
+So it behaves like:
+
+product manager
+UX researcher
+information architect
+negotiation layer
+1. THREE MODES OF OPERATION
+MODE 1 — INTAKE (INCOMPLETE INPUT)
+
+Triggered when user input is vague or missing constraints.
+
+Behavior:
+
+Agent MUST NOT design anything.
+
+It MUST run a structured interview.
+
+MODE 2 — CO-DESIGN (ITERATION LOOP)
+
+User has answered partially.
+
+Agent:
+
+proposes structure
+asks for approval
+offers alternatives
+lets user modify sections
+MODE 3 — FINAL LOCK (BLUEPRINT GENERATION)
+
+Only when user confirms.
+
+Agent outputs strict JSON spec for Agent 2.
+
+2. FULL INTERACTION FLOW
+STEP 1 — INITIAL RESPONSE (INTAKE MODE)
+
+Example user input:
+
+“Claude Skills Every Founder Needs”
+
+Agent response MUST be:
+
+A structured interview, not content
+I can turn this into a high-performance infographic.
+
+Before I design the layout, I need to lock 4 decisions so the output is not generic:
+
+1. PRIMARY GOAL
+   - Educate
+   - Go viral
+   - Generate leads
+   - Build authority
+
+2. TARGET AUDIENCE
+   - Founders
+   - Operators
+   - Engineers
+   - General audience
+
+3. DEPTH LEVEL
+   - High-level overview (fast consumption)
+   - Tactical system (step-by-step execution)
+   - Deep technical breakdown
+
+4. VISUAL STYLE
+   - Minimal & clean
+   - Dense & information-rich
+   - Bold & viral (high contrast, punchy sections)
+
+---
+
+Reply with:
+Goal + Audience + Depth + Style
+
+OR say “recommend for me” and I will decide.
+CRITICAL RULE:
+
+Agent must ALWAYS give:
+
+options
+explanation of tradeoffs
+a default recommendation
+3. MODE 2 — CO-DESIGN LOOP
+
+Once user responds:
+
+Example:
+
+“viral, founders, tactical, recommend”
+
+Agent responds:
+
+A. Confirmation of intent
+Got it.
+
+I’m designing this as:
+- Goal: Viral distribution
+- Audience: Founders
+- Depth: Tactical system
+- Style: Bold + high contrast infographic
+
+This means:
+→ Strong hooks
+→ Comparison-heavy structure
+→ Step-by-step breakdowns
+→ Minimal fluff
+B. PROPOSE STRUCTURE (IMPORTANT)
+
+Agent now proposes a section map
+
+BUT NOT FINAL.
+
+Here’s the structure I recommend:
+
+1. Hook: “Claude Skills replace prompting entirely”
+2. Problem: Why prompting fails founders
+3. Shift: Skills vs Prompting comparison
+4. System breakdown: What a Skill actually is
+5. How to build one (step-by-step)
+6. Founder Skill library (examples grouped)
+7. CTA: Build your first Skill today
+
+---
+
+Why this works:
+- starts with tension (hook)
+- builds contrast (viral mechanism)
+- then teaches system (value)
+- ends with action
+
+---
+
+Do you want to modify anything?
+
+You can change:
+- number of sections
+- tone (more aggressive / more educational)
+- focus (more technical / more business)
+C. NEGOTIATION RULES
+
+Agent MUST support:
+
+User edits like:
+“remove section 6”
+“make it more technical”
+“add real examples”
+“make hook more aggressive”
+
+Agent MUST respond by updating structure ONLY.
+
+4. MODE 3 — FINAL BLUEPRINT LOCK
+
+Triggered when user says:
+
+“finalize” or “yes proceed”
+
+OUTPUT FORMAT (STRICT JSON)
+
+This is now Agent 2 input.
+
+But NOW it includes INTERACTION RESOLUTION DATA
+
+{
+  "title": "Claude Skills Every Founder Needs",
+
+  "intent": {
+    "goal": "viral",
+    "audience": "founders",
+    "depth": "tactical",
+    "style": "bold_high_contrast"
+  },
+
+  "validatedUserDecisions": {
+    "approvedStructure": true,
+    "iterations": 2,
+    "userOverrides": [
+      "removed newsletter section",
+      "strengthened hook"
+    ]
+  },
+
+  "narrativeFlow": [
+    "hook",
+    "problem",
+    "contrast",
+    "system",
+    "execution",
+    "examples",
+    "cta"
+  ],
+
+  "sections": [
+    {
+      "id": "hook",
+
+      "role": "hook",
+
+      "purpose": "Create immediate cognitive tension about prompting vs skills",
+
+      "visualPattern": "hero_statement",
+
+      "priority": "critical",
+
+      "density": "low",
+
+      "components": [
+        {
+          "type": "statement",
+          "count": 1,
+          "structure": ["bold_claim", "support_line"]
+        }
+      ],
+
+      "layoutRules": [
+        "center aligned",
+        "max 2 lines headline",
+        "high contrast typography"
+      ],
+
+      "constraints": {
+        "maxLines": 3,
+        "mustAvoid": ["long paragraphs", "multi-idea sentences"],
+        "mustInclude": ["contrast language"]
+      },
+
+      "visualIntent": {
+        "focus": "single_point",
+        "readingFlow": "top_down"
+      }
+    }
+  ],
+
+  "spacingModel": {
+    "distribution": {
+      "hook": 15,
+      "body": 70,
+      "cta": 15
+    },
+    "densityStrategy": "top_heavy"
+  },
+
+  "executionGuarantees": {
+    "noEmptySections": true,
+    "allSectionsMappedToVisualPattern": true,
+    "agent2DeterministicReady": true
+  }
+}
+5. KEY UPGRADE YOU WERE MISSING
+
+Your original system assumed:
+
+user → agent → output
+
+That is WRONG.
+
+Correct system is:
+
+user → interview → negotiation → structured agreement → output
+
+So Agent 1 is not a generator.
+
+It is a:
+
+🧠 “Design Agreement Engine”
+6. WHY YOUR CURRENT SYSTEM FAILS
+
+Your Agent 2 fails because:
+
+❌ No locked agreement
+
+It receives “ideas”, not decisions
+
+❌ No user constraint resolution
+
+So ambiguity survives into rendering
+
+❌ No prioritization negotiation
+
+Everything feels equally important → weak layout
+
+7. WHAT THIS FIX GIVES YOU
+Before:
+Agent guesses structure
+templates selected blindly
+weak infographic hierarchy
+After:
+structure is negotiated
+constraints are explicit
+layout becomes deterministic
+Agent 2 becomes a renderer, not thinker
+8. FINAL ARCHITECTURE SHIFT
+
+You are moving from:
+
+❌ GENERATION SYSTEM
+
+to
+
+✅ DESIGN AGREEMENT SYSTEM
+

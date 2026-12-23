@@ -1,0 +1,38 @@
+{
+  "id": "hdr-b-13-underlined-highlight",
+  "version": 1,
+  "group": "B",
+  "name": "Underlined Highlight",
+  "description": "Highlight word with underlined emphasis style.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "lead",
+      "highlight",
+      "trail"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "iconPosition": "none",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "highlight",
+    "underline",
+    "focus"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

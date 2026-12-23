@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "canvas": {
+    "columns": 12,
+    "rows": 24
+  },
+  "canvasPreset": "linkedin_4_5",
+  "archetypeId": "announcement_stats",
+  "flow": {
+    "direction": "vertical",
+    "scanPattern": "top-down",
+    "steps": [
+      "hero_header",
+      "body_context",
+      "body_compare",
+      "footer_cta"
+    ]
+  },
+  "meta": {
+    "plannedBy": "deterministic_fallback",
+    "rowBudgetSum": 23,
+    "unusedRows": 1
+  },
+  "zones": [
+    {
+      "sectionId": "hero_header",
+      "sectionKey": "hero_header",
+      "priority": 1,
+      "visualWeight": "high",
+      "scanBehavior": "top-focus",
+      "layoutPatternId": "hero_title_subtitlepriority",
+      "rowStart": 1,
+      "rowSpan": 3,
+      "rowEnd": 3,
+      "nestedZones": [
+        {
+          "id": "headline-block",
+          "purpose": "primary-hook",
+          "rowStart": 1,
+          "rowSpan": 3,
+          "rowEnd": 3
+        }
+      ]
+    },
+    {
+      "sectionId": "body_context",
+      "sectionKey": "body_context",
+      "priority": 2,
+      "visualWeight": "medium",
+      "layoutPatternId": "features_row_iconspriority",
+      "rowStart": 4,
+      "rowSpan": 9,
+      "rowEnd": 12,
+      "nestedZones": [
+        {
+          "id": "headline-block",
+          "purpose": "primary-hook",
+          "rowStart": 1,
+          "rowSpan": 4,
+          "rowEnd": 4
+        }
+      ]
+    },
+    {
+      "sectionId": "body_compare",
+      "sectionKey": "body_compare",
+      "priority": 3,
+      "visualWeight": "medium",
+      "layoutPatternId": "comparison_two_columnpriority",
+      "rowStart": 13,
+      "rowSpan": 9,
+      "rowEnd": 21,
+      "nestedZones": [
+        {
+          "id": "headline-block",
+          "purpose": "primary-hook",
+          "rowStart": 1,
+          "rowSpan": 4,
+          "rowEnd": 4
+        }
+      ]
+    },
+    {
+      "sectionId": "footer_cta",
+      "sectionKey": "footer_cta",
+      "priority": 4,
+      "visualWeight": "low",
+      "layoutPatternId": "footer_bodypriority",
+      "rowStart": 22,
+      "rowSpan": 2,
+      "rowEnd": 23,
+      "nestedZones": [
+        {
+          "id": "headline-block",
+          "purpose": "primary-hook",
+          "rowStart": 1,
+          "rowSpan": 2,
+          "rowEnd": 2
+        }
+      ]
+    }
+  ]
+}

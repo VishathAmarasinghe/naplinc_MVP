@@ -1,0 +1,4 @@
+/* Card template: crd-12-app-integration-list */
+.crd.crd-12 {
+  max-width: min(100%, 900px);
+}

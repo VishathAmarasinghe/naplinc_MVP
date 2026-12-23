@@ -1,0 +1,28 @@
+{
+  "description": "Hero section: title row 2 span 4, subtitle row 6 span 3, nested stats section row 10 span 4",
+  "section": {
+    "type": "section",
+    "sectionKey": "hero",
+    "grid": { "colStart": 1, "colSpan": 12, "rowStart": 1, "rowSpan": 14 },
+    "subgrid": { "columns": 12, "rows": 14 },
+    "children": [
+      {
+        "type": "component",
+        "grid": { "colStart": 1, "colSpan": 12, "rowStart": 2, "rowSpan": 4 },
+        "component": { "kind": "text", "role": "title", "typography": { "variant": "title", "textAlign": "center" } }
+      },
+      {
+        "type": "component",
+        "grid": { "colStart": 2, "colSpan": 10, "rowStart": 6, "rowSpan": 3 },
+        "component": { "kind": "text", "role": "subtitle", "typography": { "variant": "subtitle", "textAlign": "center" } }
+      },
+      {
+        "type": "section",
+        "sectionKey": "stats",
+        "grid": { "colStart": 1, "colSpan": 12, "rowStart": 10, "rowSpan": 4 },
+        "subgrid": { "columns": 12, "rows": 4 },
+        "note": "Place stats_row_cards children here"
+      }
+    ]
+  }
+}

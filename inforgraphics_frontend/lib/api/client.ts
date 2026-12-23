@@ -1,9 +1,9 @@
 import type {
-  CompiledLayout,
   ContentPlan,
   CanvasPreset,
   InfographicProject,
 } from "@/types/infographic";
+import type { ComposedDocument, PostDesignSpec } from "@/types/postDesign";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_INFOGRAPHICS_API_URL ?? "http://localhost:4100";
@@ -42,6 +42,8 @@ export const infographicApi = {
       title: string;
       canvasPreset: CanvasPreset;
       contentPlan: ContentPlan;
+      postDesign: PostDesignSpec;
+      composedDocument: ComposedDocument;
       sectionOrder: string[];
     }>
   ) =>
@@ -59,18 +61,29 @@ export const infographicApi = {
       { method: "POST", body: JSON.stringify(body) }
     ),
 
-  recompile: (id: string) =>
-    request<{ project: InfographicProject }>(`/api/projects/${id}/recompile`, {
+  generateDesign: (
+    id: string,
+    body: { topic: string; audience?: string; tone?: string; bullets?: string[] }
+  ) =>
+    request<{
+      project: InfographicProject;
+      contentPlan: ContentPlan;
+      postDesign: PostDesignSpec;
+      composedDocument: ComposedDocument;
+      usedFallback?: boolean;
+      warning?: string;
+    }>(`/api/projects/${id}/generate/design`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  recompose: (id: string) =>
+    request<{ project: InfographicProject }>(`/api/projects/${id}/recompose`, {
       method: "POST",
     }),
 
-  compile: (body: {
-    contentPlan: ContentPlan;
-    sectionOrder: string[];
-    canvasPreset: CanvasPreset;
-  }) =>
-    request<{ compiledLayout: CompiledLayout }>("/api/projects/compile", {
+  recompile: (id: string) =>
+    request<{ project: InfographicProject }>(`/api/projects/${id}/recompile`, {
       method: "POST",
-      body: JSON.stringify(body),
     }),
 };

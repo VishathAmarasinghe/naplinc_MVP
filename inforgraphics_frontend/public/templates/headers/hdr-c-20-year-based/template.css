@@ -1,0 +1,17 @@
+/* Generated header template styles for hdr-c-20-year-based */
+.hdr.hdr-c-20 {
+  padding: clamp(20px, 4vw, 36px);
+  max-width: min(960px, 100%);
+  margin: 0 auto;
+}
+
+.hdr.hdr-c-20 [data-type="container"] {
+  width: 100%;
+}
+
+.hdr.hdr-c-20 .hdr-stack,
+.hdr.hdr-c-20 .hdr-floating-icon-wrap,
+.hdr.hdr-c-20 .hdr-magazine {
+  align-items: center;
+  text-align: center;
+}

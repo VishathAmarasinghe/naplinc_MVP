@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=1080, height=1080, initial-scale=1" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:wght@400;700&family=DM+Sans:wght@400;700&display=swap" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 1080px;
+      height: 1080px;
+      overflow: hidden;
+      background: transparent;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #rnd-canvas {
+      position: relative;
+      width: 1080px;
+      height: 1080px;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      font-family: inherit;
+    }
+    #rnd-canvas .canvas {
+      width: 100% !important;
+      height: 100% !important;
+      min-width: 100% !important;
+      min-height: 100% !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
+      margin: 0 !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+    }
+  </style>
+  
+  <style>:root {
+      --bg: #0f1624;
+      --text: #0b1220;
+      --shadow: rgba(0,0,0,.25);
+
+      /* Accent palette (4–6 colors) */
+      --a-blue: #2b7cff;
+      --a-teal: #1abc9c;
+      --a-orange: #f39c12;
+      --a-plum: #8e44ad;
+      --a-emerald: #27ae60;
+      --a-sky: #5dade2;
+
+      /* Shared palette for readability on tinted columns */
+      --col1: rgba(43,124,255,.08);   /* blue tint */
+      --col2: rgba(26,188,156,.08);   /* teal tint */
+      --col3: rgba(243,156,18,.08);   /* orange tint */
+      --col4: rgba(142,68,173,.08);   /* plum tint */
+      --col5: rgba(39,174,96,.08);    /* emerald tint */
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { background: #0b1220; color: #0e1b2b; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto; }
+
+    /* Canvas: fixed 4-row grid per spec */
+    .canvas {
+      width: 100%;
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: 18% 34% 34% 14%;
+      grid-template-areas:
+        "hero"
+        "body-1"
+        "body-2"
+        "footer";
+      overflow: hidden;
+      container-type: size; /* enables cqw units inside the canvas */
+      color: #0b1220;
+    }
+
+    /* HERO */
+    .hero {
+      grid-area: hero;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end; /* push title to bottom of the hero gradient */
+      padding: 0 4%;
+      min-height: 0;
+      background: linear-gradient(135deg, #0a1a2b 0%, #0b1a2a 60%, #0a1626 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-gradient {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient( circle at 30% 0%, rgba(255,255,255,.08), rgba(0,0,0,0) 40% ),
+                  linear-gradient(135deg, rgba(2,8,23,.0), rgba(2,8,23,.4) 60%, rgba(2,8,23,.6) 100%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border-radius: 999px;
+      padding: 0.5em 1em;
+      font-size: 1.6cqw;
+      font-weight: 700;
+      letter-spacing: .4px;
+      text-transform: uppercase;
+      align-self: flex-start;
+      margin-bottom: 0.5em;
+      border: 1px solid rgba(255,255,255,.28);
+    }
+
+    .hero-title {
+      color: #fff;
+      font-size: 6.3cqw; /* 6cqw ~ 65px at 1080px width */
+      line-height: 1.05;
+      font-weight: 800;
+      margin: 0 0 0.8em 0;
+      letter-spacing: .2px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 2cqw;
+      padding: 0 0 1.5em 0;
+      align-items: center;
+      justify-content: flex-start;
+      width: 100%;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.9em 1.1em;
+      border-radius: 999px;
+      background: rgba(255,255,255,.14);
+      color: #fff;
+      text-align: center;
+      min-width: 180px;
+      box-shadow: 0 6px 16px rgba(0,0,0,.15);
+      border: 1px solid rgba(255,255,255,.28);
+    }
+    .stat-pill .stat-value {
+      font-weight: 800;
+      font-size: 2.6cqw;
+      line-height: 1;
+      margin-bottom: 0.2em;
+    }
+    .stat-pill .stat-label {
+      font-size: 1.8cqw;
+      line-height: 1;
+      opacity: .95;
+    }
+
+    /* Body sections containers */
+    .body-1 { grid-area: body-1; display: grid; height: 100%; }
+    .body-1-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr; /* 2 columns for body-1 as per spec */
+      height: 100%;
+    }
+
+    .body-2 { grid-area: body-2; display: grid; height: 100%; }
+    .body-2-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr; /* 3 columns for body-2 */
+      height: 100%;
+    }
+
+    /* Interior column blocks (one per section) */
+    .col {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 4% 4% 4% 4%;
+      gap: 0;
+      min-height: 0;
+    }
+
+    /* Individual column styling (accent tint per column) */
+    .col-usecases { background: var(--col1); }
+    .col-advantages { background: var(--col2); }
+    .col-workflow { background: var(--col5); }
+    .col-disadvantages { background: var(--col3); }
+    .col-closing { background: var(--col4); }
+
+    .icon {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      color: #fff;
+      margin-bottom: 8px;
+      align-self: start;
+      box-shadow: 0 2px 6px rgba(0,0,0,.25);
+    }
+
+    .col-title {
+      font-size: 2.9cqw;
+      font-weight: 700;
+      margin: 0.2em 0 0.6em;
+      color: #0e1624;
+    }
+
+    .bullets {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6em;
+      font-size: 2.0cqw; /* 1.8–2.2cqw range rounded up for readability */
+      color: #0a0f1a;
+    }
+    .bullets li {
+      display: flex;
+      align-items: flex-start;
+    }
+    .bullets li::before {
+      content: "•";
+      color: #0b1e3a;
+      display: inline-block;
+      width: 1em;
+      margin-left: -1em;
+      margin-right: .5em;
+    }
+
+    .bottom-accent {
+      height: 6px;
+      width: 100%;
+      border-radius: 0 0 6px 6px;
+      margin-top: auto;
+      align-self: stretch;
+      background: rgba(0,0,0,.15);
+    }
+
+    /* Icon colors per column for quick visual distinction */
+    .icon-usecases { background: var(--a-sky); }
+    .icon-advantages { background: var(--a-emerald); }
+    .icon-workflow { background: var(--a-blue, #2b7cff); }
+    .icon-disadvantages { background: var(--a-orange); }
+    .icon-closing { background: var(--a-plum); }
+
+    /* Footer */
+    .footer {
+      grid-area: footer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #111a2b;
+      color: #fff;
+      padding: 0 4%;
+      text-align: center;
+      font-size: 1.9cqw;
+    }
+    .footer strong { font-weight: 700; }
+
+    /* Footer CTA line (1–2 lines) */
+    .footer-cta {
+      line-height: 1.25;
+      max-width: 900px;
+    }
+
+    /* Accessibility: high contrast for body text on tinted backgrounds */
+    .col, .footer { color: #0a1220; }
+
+    /* Responsive micro-tunings to maintain layout integrity on narrow viewports */
+    @media (max-width: 900px) {
+      .stat-pill { min-width: 140px; }
+      .bullet { font-size: 2.2cqw; }
+      .body-1-inner { grid-template-columns: 1fr; }
+      .body-2-inner { grid-template-columns: 1fr; }
+    }
+
+/* naplinc: ensure canvas is a grid with container query support */
+.canvas {
+  display: grid !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  container-type: size !important;
+}
+
+/* naplinc: grid containment — every direct child stays within its allocated row */
+.canvas > * {
+  min-height: 0 !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+/* naplinc: interior layouts stay within their zone cell */
+.canvas > * > * {
+  min-height: 0;
+  box-sizing: border-box;
+}</style>
+  <style>:root {
+      --bg: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --coral: #2563eb;
+      --sage: #60a5fa;
+      --orange: #0ea5e9;
+      --accent: #2563eb;
+      --stroke: #e2e8f0;
+      --stroke-soft: color-mix(in srgb, #e2e8f0 55%, transparent);
+
+      --hdr-display-size: clamp(48px, 7.5vw, 72px);
+      --hdr-title-size: clamp(32px, 5vw, 48px);
+      --hdr-subtitle-size: clamp(16px, 2.5vw, 22px);
+      --hdr-label-size: 12px;
+      --hdr-metric-size: clamp(56px, 9vw, 88px);
+      --hdr-gap: 12px;
+      --hdr-padding-block: 8px;
+      --hdr-highlight-bg: color-mix(in srgb, #2563eb 18%, transparent);
+      --hdr-highlight-text: #2563eb;
+      --hdr-section-gap: 24px;
+
+      --ftr-headline-size: clamp(18px, 2.8vw, 24px);
+      --ftr-subline-size: clamp(13px, 2vw, 16px);
+      --ftr-body-size: 14px;
+      --ftr-cta-size: clamp(14px, 2.2vw, 18px);
+      --ftr-pill-bg: #2563eb;
+      --ftr-pill-text: color-mix(in srgb, #ffffff 92%, #0f172a);
+      --ftr-dark-bg: color-mix(in srgb, #0f172a 88%, transparent);
+      --ftr-dark-text: color-mix(in srgb, #ffffff 95%, #0f172a);
+      --ftr-highlight-bg: color-mix(in srgb, #2563eb 18%, transparent);
+      --ftr-highlight-text: #2563eb;
+      --ftr-metric-size: clamp(36px, 6vw, 52px);
+
+      --crd-radius: 18px;
+      --crd-teal: color-mix(in srgb, #2563eb 45%, #60a5fa);
+      --crd-teal-soft: color-mix(in srgb, var(--crd-teal) 18%, transparent);
+    }
+    body, #rnd-canvas {
+      font-family: "DM Sans", system-ui, sans-serif;
+    }
+    h1, h2, h3, h4, h5, h6,
+    .headline, .headline h1,
+    .tileTitle, .label, .badge,
+    .hdr-title, .hdr-display, .hdr-highlight, .hdr-metric, .hdr-label {
+      font-family: "DM Serif Display", system-ui, sans-serif;
+    }
+    .hdr-subtitle, .hdr-lead, .hdr-trail, .hdr-caption, .hdr-body-placeholder {
+      font-family: "DM Sans", system-ui, sans-serif;
+    }
+    .ftr-headline, .ftr-cta, .ftr-hook, .ftr-handle, .ftr-prompt, .ftr-author-name,
+    .ftr-metric, .ftr-proof-line, .ftr-framework-badge {
+      font-family: "DM Serif Display", system-ui, sans-serif;
+    }
+    .ftr-subline, .ftr-body, .ftr-body-placeholder, .ftr-label, .ftr-source,
+    .ftr-credit, .ftr-disclaimer, .ftr-label-secondary {
+      font-family: "DM Sans", system-ui, sans-serif;
+    }
+    .crd-header, .crd-v2-header, .crd-item-title, .crd-formula, .crd-feature, .crd-step-number,
+    .crd-outlier-title, .crd-outlier-number, .crd-data-lead {
+      font-family: "DM Serif Display", system-ui, sans-serif;
+    }
+    .crd-item-body, .crd-grid-box, .crd-step, .crd-rank-table td,
+    .crd-citation-header, .crd-rule-title, .crd-timeline-block-title, .crd-app-name {
+      font-family: "DM Serif Display", system-ui, sans-serif;
+    }
+    .crd-timeline-block-desc, .crd-app-info, .crd-rule-body, .crd-timeline-icon,
+    .crd-sig-body, .crd-workflow-body, .crd-ship-body, .crd-brand-body, .crd-ranked-desc {
+      font-family: "DM Sans", system-ui, sans-serif;
+    }
+    .crd-sig-header, .crd-sig-title, .crd-perspective-label, .crd-workflow-header,
+    .crd-ship-banner, .crd-brand-banner, .crd-brand-title, .crd-ranked-banner, .crd-ranked-title,
+    .crd-dept-title, .crd-profile-title, .crd-inside-banner, .crd-inside-hero-heading,
+    .crd-usecase-banner, .crd-usecase-title, .crd-pricing-title, .crd-matrix-model,
+    .crd-dir-title, .crd-status-header, .crd-blueprint-title, .crd-blueprint-tools-title,
+    .crd-biz-banner, .crd-biz-panel-title, .crd-roadmap-banner, .crd-roadmap-title,
+    .crd-model-header, .crd-pyramid-wedge-title, .crd-io-content-title, .crd-seg-acronym,
+    .crd-audit-title, .crd-track-banner {
+      font-family: "DM Serif Display", system-ui, sans-serif;
+    }
+    .crd-dept-desc, .crd-use-when-text, .crd-report-text, .crd-profile-body, .crd-inside-row,
+    .crd-usecase-body, .crd-pricing-body, .crd-matrix-usecase, .crd-matrix-verdict,
+    .crd-dir-body, .crd-status-body, .crd-blueprint-intro, .crd-blueprint-step-body,
+    .crd-biz-check-body, .crd-roadmap-desc, .crd-model-desc, .crd-pyramid-check-text,
+    .crd-io-content, .crd-seg-mock-body, .crd-seg-row, .crd-domain-cell, .crd-track-item-text,
+    .crd-audit-subtitle, .crd-audit-check-row, .crd-audit-score-label {
+      font-family: "DM Sans", system-ui, sans-serif;
+    }</style>
+  <style>
+      #rnd-canvas .artboard {
+        padding: 30px 36px 22px;
+      }
+      #rnd-canvas .layout {
+        gap: 10px;
+      }
+      #rnd-canvas .hero .headline {
+        font-size: 72px;
+        letter-spacing: -1.3px;
+        line-height: 0.9;
+      }
+      #rnd-canvas .headline h1 {
+        font-size: 72px;
+        letter-spacing: -1.3px;
+        line-height: 0.9;
+      }
+      #rnd-canvas .watermark {
+        top: 52px;
+        font-size: 11px;
+      }
+      #rnd-canvas .row2,
+      #rnd-canvas .row3,
+      #rnd-canvas .rowBottom {
+        gap: 10px;
+      }
+      #rnd-canvas .cardHead {
+        font-size: 18px;
+        padding: 9px 12px;
+      }
+      #rnd-canvas .cardBody {
+        padding: 11px 12px 12px;
+      }
+      #rnd-canvas .list {
+        gap: 8px;
+      }
+      #rnd-canvas .li,
+      #rnd-canvas .topic {
+        padding: 8px 9px;
+      }
+      #rnd-canvas .copy p,
+      #rnd-canvas .topic span {
+        font-size: 12px;
+      }
+      #rnd-canvas .leadBox {
+        min-height: 50px;
+        padding: 8px 8px;
+        font-size: 11px;
+      }
+      #rnd-canvas .step {
+        min-height: 92px;
+        padding: 8px 10px;
+      }
+      #rnd-canvas .comment {
+        min-height: 72px;
+        padding: 8px 10px;
+        font-size: 11px;
+      }
+      #rnd-canvas .footer {
+        padding-top: 8px;
+      }
+      #rnd-canvas .footerLeft {
+        font-size: 12px;
+      }
+    </style>
+</head>
+<body>
+  <div id="rnd-canvas" data-preset="linkedin_1_1"><div class="canvas" aria-label="AI Agents for Faster Software Engineering infographic">
+
+    <!-- HERO (18%) -->
+    <section class="hero" aria-label="Hero">
+      <div class="hero-gradient" aria-hidden="true"></div>
+      <div class="eyebrow" style="color:#fff; opacity:.98;">AI Agents for Faster Software Engineering</div>
+      <h1 class="hero-title" style="margin:0 0 0.6em 0;">
+        AI Agents accelerate planning, coding, testing, and deployment across the software lifecycle
+      </h1>
+      <div class="hero-stats" aria-label="Hero statistics">
+        <div class="stat-pill" style="--accent:#1abc9c; background: rgba(26,188,156,.28);">
+          <span class="stat-value" style="color:#fff;">20–40%</span>
+          <span class="stat-label" style="color:#fff;">Cycle time gains</span>
+        </div>
+        <div class="stat-pill" style="background: rgba(43,124,255,.28);">
+          <span class="stat-value" style="color:#fff;">Faster onboarding</span>
+          <span class="stat-label" style="color:#fff;">New engineers</span>
+        </div>
+        <div class="stat-pill" style="background: rgba(243,156,18,.28);">
+          <span class="stat-value" style="color:#fff;">Less boilerplate</span>
+          <span class="stat-label" style="color:#fff;">Automation</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BODY ROW 1 (34%) -->
+    <section class="body-1" aria-label="Body row 1">
+      <div class="body-1-inner">
+        <!-- Column 1: Use cases across the SDLC -->
+        <div class="col col-usecases" aria-label="Use cases across the SDLC">
+          <div class="icon icon-usecases" aria-label="Planning & Architecture icon" style="width:32px;height:32px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white" aria-label="architecture icon">
+              <path d="M3 12l7-7 4 4 7-7v18H3V12z" />
+            </svg>
+          </div>
+          <div class="col-title" style="color:#0b1220;">Use cases across the SDLC</div>
+          <ul class="bullets" style="margin-top:0;">
+            <li>Illustrates planning, architecture, coding, and QA workflows enabled by AI agents</li>
+            <li>Shows concrete use cases with measurable benefits and trade-offs</li>
+            <li>Prompts translate requirements into actionable criteria</li>
+          </ul>
+          <div class="bottom-accent" style="background: rgba(43,124,255,.8);"></div>
+        </div>
+
+        <!-- Column 2: Advantages -->
+        <div class="col col-advantages" aria-label="Advantages column" >
+          <div class="icon icon-advantages" aria-label="Checkmark icon" style="width:32px;height:32px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white" aria-label="check">
+              <path d="M9 16.2l-4.2-4.2L3 13.8 9 19l12-12-1.8-1.8z"/>
+            </svg>
+          </div>
+          <div class="col-title" style="color:#0b1220;">Advantages</div>
+          <ul class="bullets" style="margin-top:0;">
+            <li>Productivity gains: cycle times reduced in pilot teams</li>
+            <li>Faster onboarding for new engineers</li>
+            <li>Reduced boilerplate and context switching</li>
+          </ul>
+          <div class="bottom-accent" style="background: rgba(26,188,156,.9);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BODY ROW 2 (34%) -->
+    <section class="body-2" aria-label="Body row 2">
+      <div class="body-2-inner">
+        <!-- Column 1: Disadvantages (and implied mitigations) -->
+        <div class="col col-disadvantages" aria-label="Disadvantages">
+          <div class="icon icon-disadvantages" aria-label="Warning icon" style="width:32px;height:32px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white" aria-label="warning">
+              <path d="M1 21h22L12 2 1 21zm12-3h-2v2h2v-2zm0-4h-2v-4h2v4z"/>
+            </svg>
+          </div>
+          <div class="col-title" style="color:#0b1220;">Disadvantages</div>
+          <ul class="bullets" style="margin-top:0;">
+            <li>Overreliance can erode software engineering skills</li>
+            <li>Prompts can hallucinate or produce incorrect outputs</li>
+            <li>Security/privacy considerations with generated artifacts</li>
+          </ul>
+          <div class="bottom-accent" style="background: rgba(243,156,18,.9);"></div>
+        </div>
+
+        <!-- Column 2: Workflow (Representative workflow) -->
+        <div class="col col-workflow" aria-label="Representative workflow">
+          <div class="icon" aria-label="workflow icon" style="width:32px;height:32px;background: #5dade2;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white" aria-label="workflow">
+              <path d="M12 4l-1.41 1.41L15.17 9H4v2h11.17l-4.58 4.59L12 16l6-6-6-6z"/>
+            </svg>
+          </div>
+          <div class="col-title" style="color:#0b1220;">Representative workflow</div>
+          <ul class="bullets" style="margin-top:0;">
+            <li>Plan: Engineer defines goals; agent suggests architecture options and a work plan</li>
+            <li>Code & Test: Agent generates boilerplate and tests; developer validates and refactors</li>
+            <li>Review & Deploy: Agent patches PRs, writes release notes, updates docs</li>
+          </ul>
+          <div class="bottom-accent" style="background: rgba(59,89,152,.9);"></div>
+        </div>
+
+        <!-- Column 3: Closing Takeaways -->
+        <div class="col col-closing" aria-label="Takeaways & Next steps">
+          <div class="icon" aria-label="takeaways icon" style="width:32px;height:32px;background: #2ecc71;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white" aria-label="rocket">
+              <path d="M12 2l3 7h7l-5.5 4.1L18 20l-6-3-6 3 3.5-6.9L4 9h7l1-7z"/>
+            </svg>
+          </div>
+          <div class="col-title" style="color:#0b1220;">Closing: Takeaways & Next steps</div>
+          <ul class="bullets" style="margin-top:0;">
+            <li>AI agents accelerate delivery while keeping humans in the loop</li>
+            <li>How to start a pilot: pick a small subsystem and define guardrails</li>
+            <li>Next steps: measure impact, iterate, and scale gradually</li>
+          </ul>
+          <div class="bottom-accent" style="background: rgba(46,204,113,.95);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER (14%) -->
+    <section class="footer" aria-label="Footer">
+      <div class="footer-cta" style="max-width: 900px;">
+        <div><strong>Take the next step:</strong> Start a pilot today. Define guardrails, measure impact, and learn what AI agents can accelerate in your team.</div>
+      </div>
+    </section>
+
+  </div></div>
+  
+</body>
+</html>

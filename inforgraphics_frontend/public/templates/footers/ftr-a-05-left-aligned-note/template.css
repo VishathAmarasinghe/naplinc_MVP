@@ -1,0 +1,19 @@
+/* Generated footer template styles for ftr-a-05-left-aligned-note */
+.ftr.ftr-a-05 {
+  padding-block: var(--ftr-padding-block);
+  max-width: min(960px, 100%);
+  margin-inline: auto;
+}
+
+.ftr.ftr-a-05 [data-type="container"] {
+  width: 100%;
+}
+
+.ftr.ftr-a-05 .ftr-stack,
+.ftr.ftr-a-05 .ftr-split-row,
+.ftr.ftr-a-05 .ftr-triple-row {
+  align-items: flex-start;
+  text-align: left;
+}
+
+

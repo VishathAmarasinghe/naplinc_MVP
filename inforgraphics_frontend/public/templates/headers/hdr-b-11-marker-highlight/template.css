@@ -1,0 +1,28 @@
+/* Generated header template styles for hdr-b-11-marker-highlight */
+.hdr.hdr-b-11 {
+  padding: clamp(20px, 4vw, 36px);
+  max-width: min(960px, 100%);
+  margin: 0 auto;
+}
+
+.hdr.hdr-b-11 [data-type="container"] {
+  width: 100%;
+}
+
+.hdr.hdr-b-11 .hdr-stack,
+.hdr.hdr-b-11 .hdr-floating-icon-wrap,
+.hdr.hdr-b-11 .hdr-magazine {
+  align-items: center;
+  text-align: center;
+}
+
+.hdr.hdr-b-11 .hdr-highlight {
+  color: var(--ink);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--accent) 30%, transparent) 55%,
+    transparent 55%
+  );
+  border-radius: 0;
+  padding: 0 4px;
+}

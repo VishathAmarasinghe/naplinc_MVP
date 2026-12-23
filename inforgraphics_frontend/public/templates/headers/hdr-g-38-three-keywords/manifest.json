@@ -1,0 +1,38 @@
+{
+  "id": "hdr-g-38-three-keywords",
+  "version": 1,
+  "group": "G",
+  "name": "Three Keywords Row",
+  "description": "Horizontal row of three primary keywords.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "keyword1",
+      "keyword2",
+      "keyword3"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "inline-row",
+    "iconPosition": "none",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "keywords",
+    "row",
+    "impact"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

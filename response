@@ -1,0 +1,398 @@
+data: {"type":"strategy.flow.started","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:17.838Z","sessionId":"1as4625wfo1n","topic":"AI skills for founders","turnCount":1}
+
+data: {"type":"strategy.session.started","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:17.838Z","sessionId":"1as4625wfo1n","topic":"AI skills for founders"}
+
+data: {"type":"strategy.turn.started","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:17.838Z","sessionId":"1as4625wfo1n","turnIndex":0,"userMessage":"I want an infographic about AI skills every founder needs"}
+
+data: {"type":"run_started","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:17.838Z","topic":"AI skills for founders"}
+
+data: {"type":"intent.routed","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:17.838Z","route":{"archetypeId":"announcement_stats","archetypeLabel":"Announcement with KPI proof row","primaryIntent":"inform","paletteCategory":"corporate","fontCategory":"featured","suggestedColorPresetId":"corporate-corporate-blue-light","suggestedFontComboId":"dm-serif-dm-sans","alternateColorPresetIds":["corporate-corporate-dark-trust"],"alternateFontComboIds":["rozha-questrial","lora-ubuntu","playfair-chivo","arvo-roboto"],"sectionBlueprint":[],"rowBudgetSum":24,"guidance":"Narrative style: announcement_stats. Invent sections with unique ids: opening hook with title/subtitle and up to 3 KPI blocks, plus closure section."}}
+
+data: {"type":"assistant_delta","text":"To","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.031Z"}
+
+data: {"type":"assistant_delta","text":" create","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.032Z"}
+
+data: {"type":"assistant_delta","text":" an","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.056Z"}
+
+data: {"type":"assistant_delta","text":" effective","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.056Z"}
+
+data: {"type":"assistant_delta","text":" infographic","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.095Z"}
+
+data: {"type":"assistant_delta","text":" about","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.096Z"}
+
+data: {"type":"assistant_delta","text":" \"","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.191Z"}
+
+data: {"type":"assistant_delta","text":"AI","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.191Z"}
+
+data: {"type":"assistant_delta","text":" skills","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.191Z"}
+
+data: {"type":"assistant_delta","text":" every","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.191Z"}
+
+data: {"type":"assistant_delta","text":" founder","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.192Z"}
+
+data: {"type":"assistant_delta","text":" needs","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.192Z"}
+
+data: {"type":"assistant_delta","text":",\"","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.192Z"}
+
+data: {"type":"assistant_delta","text":" I","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.192Z"}
+
+data: {"type":"assistant_delta","text":" need","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.240Z"}
+
+data: {"type":"assistant_delta","text":" to","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.240Z"}
+
+data: {"type":"assistant_delta","text":" gather","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.240Z"}
+
+data: {"type":"assistant_delta","text":" some","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.240Z"}
+
+data: {"type":"assistant_delta","text":" details","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.240Z"}
+
+data: {"type":"assistant_delta","text":":\n\n","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.241Z"}
+
+data: {"type":"assistant_delta","text":"1","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.294Z"}
+
+data: {"type":"assistant_delta","text":".","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.294Z"}
+
+data: {"type":"assistant_delta","text":" **","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.295Z"}
+
+data: {"type":"assistant_delta","text":"Goal","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.295Z"}
+
+data: {"type":"assistant_delta","text":"**","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.338Z"}
+
+data: {"type":"assistant_delta","text":":","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.338Z"}
+
+data: {"type":"assistant_delta","text":" What","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.358Z"}
+
+data: {"type":"assistant_delta","text":" is","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.358Z"}
+
+data: {"type":"assistant_delta","text":" the","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.380Z"}
+
+data: {"type":"assistant_delta","text":" primary","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.380Z"}
+
+data: {"type":"assistant_delta","text":" outcome","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.400Z"}
+
+data: {"type":"assistant_delta","text":" you","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.400Z"}
+
+data: {"type":"assistant_delta","text":" want","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.423Z"}
+
+data: {"type":"assistant_delta","text":" from","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.423Z"}
+
+data: {"type":"assistant_delta","text":" this","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.461Z"}
+
+data: {"type":"assistant_delta","text":" infographic","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.461Z"}
+
+data: {"type":"assistant_delta","text":"?","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.471Z"}
+
+data: {"type":"assistant_delta","text":" Is","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.471Z"}
+
+data: {"type":"assistant_delta","text":" it","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.491Z"}
+
+data: {"type":"assistant_delta","text":" to","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.491Z"}
+
+data: {"type":"assistant_delta","text":" educate","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.561Z"}
+
+data: {"type":"assistant_delta","text":",","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.561Z"}
+
+data: {"type":"assistant_delta","text":" raise","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.562Z"}
+
+data: {"type":"assistant_delta","text":" awareness","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.562Z"}
+
+data: {"type":"assistant_delta","text":",","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.563Z"}
+
+data: {"type":"assistant_delta","text":" generate","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.563Z"}
+
+data: {"type":"assistant_delta","text":" leads","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.589Z"}
+
+data: {"type":"assistant_delta","text":",","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.589Z"}
+
+data: {"type":"assistant_delta","text":" or","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.613Z"}
+
+data: {"type":"assistant_delta","text":" establish","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.614Z"}
+
+data: {"type":"assistant_delta","text":" authority","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.709Z"}
+
+data: {"type":"assistant_delta","text":"?\n","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.709Z"}
+
+data: {"type":"assistant_delta","text":"  \n","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.710Z"}
+
+data: {"type":"assistant_delta","text":"2","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.710Z"}
+
+data: {"type":"assistant_delta","text":".","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.710Z"}
+
+data: {"type":"assistant_delta","text":" **","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.710Z"}
+
+data: {"type":"assistant_delta","text":"Audience","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.711Z"}
+
+data: {"type":"assistant_delta","text":"**","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.711Z"}
+
+data: {"type":"assistant_delta","text":":","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.719Z"}
+
+data: {"type":"assistant_delta","text":" Who","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.720Z"}
+
+data: {"type":"assistant_delta","text":" is","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.743Z"}
+
+data: {"type":"assistant_delta","text":" the","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.743Z"}
+
+data: {"type":"assistant_delta","text":" target","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.771Z"}
+
+data: {"type":"assistant_delta","text":" audience","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.771Z"}
+
+data: {"type":"assistant_delta","text":"?","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.793Z"}
+
+data: {"type":"assistant_delta","text":" Are","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.794Z"}
+
+data: {"type":"assistant_delta","text":" they","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.814Z"}
+
+data: {"type":"assistant_delta","text":" early","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.814Z"}
+
+data: {"type":"assistant_delta","text":"-stage","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.849Z"}
+
+data: {"type":"assistant_delta","text":" founders","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.850Z"}
+
+data: {"type":"assistant_delta","text":",","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.852Z"}
+
+data: {"type":"assistant_delta","text":" seasoned","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.852Z"}
+
+data: {"type":"assistant_delta","text":" entrepreneurs","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.876Z"}
+
+data: {"type":"assistant_delta","text":",","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.876Z"}
+
+data: {"type":"assistant_delta","text":" or","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.894Z"}
+
+data: {"type":"assistant_delta","text":" a","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.895Z"}
+
+data: {"type":"assistant_delta","text":" specific","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.919Z"}
+
+data: {"type":"assistant_delta","text":" industry","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.919Z"}
+
+data: {"type":"assistant_delta","text":"?\n\n","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.950Z"}
+
+data: {"type":"assistant_delta","text":"3","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.950Z"}
+
+data: {"type":"assistant_delta","text":".","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.980Z"}
+
+data: {"type":"assistant_delta","text":" **","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:19.980Z"}
+
+data: {"type":"assistant_delta","text":"Depth","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.009Z"}
+
+data: {"type":"assistant_delta","text":"**","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.010Z"}
+
+data: {"type":"assistant_delta","text":":","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.058Z"}
+
+data: {"type":"assistant_delta","text":" Should","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.058Z"}
+
+data: {"type":"assistant_delta","text":" the","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.058Z"}
+
+data: {"type":"assistant_delta","text":" infographic","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.058Z"}
+
+data: {"type":"assistant_delta","text":" provide","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.076Z"}
+
+data: {"type":"assistant_delta","text":" a","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.076Z"}
+
+data: {"type":"assistant_delta","text":" high","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.093Z"}
+
+data: {"type":"assistant_delta","text":"-level","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.093Z"}
+
+data: {"type":"assistant_delta","text":" overview","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.115Z"}
+
+data: {"type":"assistant_delta","text":" of","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.115Z"}
+
+data: {"type":"assistant_delta","text":" these","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.159Z"}
+
+data: {"type":"assistant_delta","text":" skills","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.159Z"}
+
+data: {"type":"assistant_delta","text":",","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.159Z"}
+
+data: {"type":"assistant_delta","text":" or","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.159Z"}
+
+data: {"type":"assistant_delta","text":" do","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.181Z"}
+
+data: {"type":"assistant_delta","text":" you","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.181Z"}
+
+data: {"type":"assistant_delta","text":" want","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.205Z"}
+
+data: {"type":"assistant_delta","text":" it","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.205Z"}
+
+data: {"type":"assistant_delta","text":" to","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.256Z"}
+
+data: {"type":"assistant_delta","text":" be","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.256Z"}
+
+data: {"type":"assistant_delta","text":" more","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.256Z"}
+
+data: {"type":"assistant_delta","text":" tactical","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.256Z"}
+
+data: {"type":"assistant_delta","text":" with","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.266Z"}
+
+data: {"type":"assistant_delta","text":" specific","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.266Z"}
+
+data: {"type":"assistant_delta","text":" examples","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.287Z"}
+
+data: {"type":"assistant_delta","text":" and","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.287Z"}
+
+data: {"type":"assistant_delta","text":" details","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.309Z"}
+
+data: {"type":"assistant_delta","text":"?\n\n","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.309Z"}
+
+data: {"type":"assistant_delta","text":"4","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.377Z"}
+
+data: {"type":"assistant_delta","text":".","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.378Z"}
+
+data: {"type":"assistant_delta","text":" **","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.378Z"}
+
+data: {"type":"assistant_delta","text":"Scope","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.378Z"}
+
+data: {"type":"assistant_delta","text":"**","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.380Z"}
+
+data: {"type":"assistant_delta","text":":","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.380Z"}
+
+data: {"type":"assistant_delta","text":" How","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.401Z"}
+
+data: {"type":"assistant_delta","text":" many","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.401Z"}
+
+data: {"type":"assistant_delta","text":" skills","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.462Z"}
+
+data: {"type":"assistant_delta","text":" or","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.462Z"}
+
+data: {"type":"assistant_delta","text":" ideas","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.475Z"}
+
+data: {"type":"assistant_delta","text":" do","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.476Z"}
+
+data: {"type":"assistant_delta","text":" you","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.500Z"}
+
+data: {"type":"assistant_delta","text":" want","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.501Z"}
+
+data: {"type":"assistant_delta","text":" to","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.522Z"}
+
+data: {"type":"assistant_delta","text":" include","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.523Z"}
+
+data: {"type":"assistant_delta","text":"?","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.541Z"}
+
+data: {"type":"assistant_delta","text":" Are","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.541Z"}
+
+data: {"type":"assistant_delta","text":" you","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.589Z"}
+
+data: {"type":"assistant_delta","text":" looking","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.589Z"}
+
+data: {"type":"assistant_delta","text":" for","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.590Z"}
+
+data: {"type":"assistant_delta","text":" a","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.590Z"}
+
+data: {"type":"assistant_delta","text":" comparison","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.609Z"}
+
+data: {"type":"assistant_delta","text":" of","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.609Z"}
+
+data: {"type":"assistant_delta","text":" skills","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.630Z"}
+
+data: {"type":"assistant_delta","text":",","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.630Z"}
+
+data: {"type":"assistant_delta","text":" a","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.763Z"}
+
+data: {"type":"assistant_delta","text":" list","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.764Z"}
+
+data: {"type":"assistant_delta","text":",","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.766Z"}
+
+data: {"type":"assistant_delta","text":" or","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.767Z"}
+
+data: {"type":"assistant_delta","text":" a","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.768Z"}
+
+data: {"type":"assistant_delta","text":" process","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.769Z"}
+
+data: {"type":"assistant_delta","text":"?\n\n","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.771Z"}
+
+data: {"type":"assistant_delta","text":"5","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.771Z"}
+
+data: {"type":"assistant_delta","text":".","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.771Z"}
+
+data: {"type":"assistant_delta","text":" **","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.772Z"}
+
+data: {"type":"assistant_delta","text":"Style","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.772Z"}
+
+data: {"type":"assistant_delta","text":"**","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.772Z"}
+
+data: {"type":"assistant_delta","text":":","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.805Z"}
+
+data: {"type":"assistant_delta","text":" Do","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.805Z"}
+
+data: {"type":"assistant_delta","text":" you","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.806Z"}
+
+data: {"type":"assistant_delta","text":" have","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.807Z"}
+
+data: {"type":"assistant_delta","text":" a","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.825Z"}
+
+data: {"type":"assistant_delta","text":" particular","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.825Z"}
+
+data: {"type":"assistant_delta","text":" style","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.843Z"}
+
+data: {"type":"assistant_delta","text":" in","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.843Z"}
+
+data: {"type":"assistant_delta","text":" mind","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.865Z"}
+
+data: {"type":"assistant_delta","text":" (","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.865Z"}
+
+data: {"type":"assistant_delta","text":"e","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.887Z"}
+
+data: {"type":"assistant_delta","text":".g","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.887Z"}
+
+data: {"type":"assistant_delta","text":".,","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.911Z"}
+
+data: {"type":"assistant_delta","text":" minimal","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.911Z"}
+
+data: {"type":"assistant_delta","text":"istic","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.930Z"}
+
+data: {"type":"assistant_delta","text":",","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.931Z"}
+
+data: {"type":"assistant_delta","text":" bold","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.982Z"}
+
+data: {"type":"assistant_delta","text":",","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.982Z"}
+
+data: {"type":"assistant_delta","text":" dense","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.982Z"}
+
+data: {"type":"assistant_delta","text":" with","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.982Z"}
+
+data: {"type":"assistant_delta","text":" information","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.992Z"}
+
+data: {"type":"assistant_delta","text":")?\n\n","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:20.992Z"}
+
+data: {"type":"assistant_delta","text":"Once","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.011Z"}
+
+data: {"type":"assistant_delta","text":" I","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.011Z"}
+
+data: {"type":"assistant_delta","text":" have","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.031Z"}
+
+data: {"type":"assistant_delta","text":" this","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.031Z"}
+
+data: {"type":"assistant_delta","text":" information","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.079Z"}
+
+data: {"type":"assistant_delta","text":",","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.079Z"}
+
+data: {"type":"assistant_delta","text":" I","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.079Z"}
+
+data: {"type":"assistant_delta","text":" can","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.079Z"}
+
+data: {"type":"assistant_delta","text":" propose","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.102Z"}
+
+data: {"type":"assistant_delta","text":" a","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.102Z"}
+
+data: {"type":"assistant_delta","text":" structured","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.141Z"}
+
+data: {"type":"assistant_delta","text":" outline","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.141Z"}
+
+data: {"type":"assistant_delta","text":" for","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.181Z"}
+
+data: {"type":"assistant_delta","text":" your","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.181Z"}
+
+data: {"type":"assistant_delta","text":" infographic","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.181Z"}
+
+data: {"type":"assistant_delta","text":".","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.181Z"}
+
+data: {"type":"strategy.turn.complete","sessionId":"1as4625wfo1n","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.202Z"}
+
+data: {"type":"strategy.turn.complete","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.202Z","sessionId":"1as4625wfo1n"}
+
+data: {"type":"blueprint.locked","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.203Z","blueprint":{"version":1,"title":"AI skills for founders","archetypeId":"announcement_stats","intent":{"goal":"educate","audience":"LinkedIn professionals","depth":"overview","style":"minimal_clean","coreMessage":"AI skills for founders"},"narrativeFlow":["opening","data-proof","closing"],"sections":[{"id":"opening","role":"hook","purpose":"Capture attention with the core message","visualPattern":"stat_highlight","priority":"critical","densityTarget":"low","canvasHeightPct":10,"components":[{"type":"kpi","count":3,"structure":["value","label"]}],"layoutRules":["center aligned","max 2 lines headline"],"constraints":{"maxLines":3,"mustInclude":[],"mustAvoid":["long paragraphs"]},"visualIntent":{"focus":"single_point","readingFlow":"top_down"}},{"id":"data-proof","role":"proof","purpose":"Supporting proof points","visualPattern":"grid_cards","priority":"high","densityTarget":"medium","canvasHeightPct":55,"components":[{"type":"feature","count":2,"structure":["title"]}],"layoutRules":["clear hierarchy"],"constraints":{"mustInclude":[],"mustAvoid":[]}},{"id":"closing","role":"closing","purpose":"Close with a memorable takeaway","visualPattern":"footer_cta","priority":"medium","densityTarget":"low","canvasHeightPct":10,"components":[{"type":"footer_cta","count":1,"structure":["cta_line"]}],"layoutRules":["full width","single primary CTA"],"constraints":{"mustInclude":[],"mustAvoid":[]}}],"budget":{"canvasPreset":"linkedin_1_1","distribution":{"hook":15,"body":70,"cta":15},"densityStrategy":"balanced"},"approval":{"status":"locked","iterations":0,"userOverrides":["deterministic_fallback"]},"memorySentence":"AI skills for founders","chatSummary":"Fallback blueprint (Announcement with KPI proof row) for \"AI skills for founders\"."},"spec":{"version":2,"archetypeId":"announcement_stats","memorySentence":"AI skills for founders","coreInsight":"AI skills for founders","priorityOrder":["opening","data-proof","closing"],"sections":[{"id":"opening","purpose":"Capture attention with the core message","narrativeRole":"hook","rowSpanHint":2,"blocks":[{"type":"kpi","value":"1","label":"Metric 1","iconKey":"kpi-opening-1","blockPurpose":"Capture attention with the core message"},{"type":"kpi","value":"2","label":"Metric 2","iconKey":"kpi-opening-2","blockPurpose":"Capture attention with the core message"},{"type":"kpi","value":"3","label":"Metric 3","iconKey":"kpi-opening-3","blockPurpose":"Capture attention with the core message"}],"notesForAgent2":"visualPattern: stat_highlightlayoutPatternId: hero_title_subtitle_statspriority: criticaldensityTarget: low layoutRules: center aligned; max 2 lines headline mustAvoid: long paragraphs"},{"id":"data-proof","purpose":"Supporting proof points","narrativeRole":"proof","rowSpanHint":13,"blocks":[{"type":"feature","content":"proof point 1","iconKey":"feature-data-proof-1","blockPurpose":"Supporting proof points"},{"type":"feature","content":"proof point 2","iconKey":"feature-data-proof-2","blockPurpose":"Supporting proof points"}],"notesForAgent2":"visualPattern: grid_cardslayoutPatternId: features_row_iconspriority: highdensityTarget: medium layoutRules: clear hierarchy"},{"id":"closing","purpose":"Close with a memorable takeaway","narrativeRole":"closure","rowSpanHint":2,"blocks":[{"type":"text","role":"label","content":"Close with a memorable takeaway","blockPurpose":"Close with a memorable takeaway"}],"notesForAgent2":"visualPattern: footer_ctalayoutPatternId: footer_bodypriority: mediumdensityTarget: low layoutRules: full width; single primary CTA"}],"designIntent":{"paletteCategory":"corporate","fontCategory":"featured","colorPresetId":"corporate-corporate-blue-light","fontComboId":"dm-serif-dm-sans","iconTheme":"material-symbols"},"icons":{},"meta":{"canvasPreset":"linkedin_1_1","routeGuidance":"Narrative style: announcement_stats. Invent sections with unique ids: opening hook with title/subtitle and up to 3 KPI blocks, plus closure section.","chatSummary":"Fallback blueprint (Announcement with KPI proof row) for \"AI skills for founders\"."}}}
+
+data: {"type":"strategy.ready_to_generate","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.203Z","sessionId":"1as4625wfo1n","blueprint":{"version":1,"title":"AI skills for founders","archetypeId":"announcement_stats","intent":{"goal":"educate","audience":"LinkedIn professionals","depth":"overview","style":"minimal_clean","coreMessage":"AI skills for founders"},"narrativeFlow":["opening","data-proof","closing"],"sections":[{"id":"opening","role":"hook","purpose":"Capture attention with the core message","visualPattern":"stat_highlight","priority":"critical","densityTarget":"low","canvasHeightPct":10,"components":[{"type":"kpi","count":3,"structure":["value","label"]}],"layoutRules":["center aligned","max 2 lines headline"],"constraints":{"maxLines":3,"mustInclude":[],"mustAvoid":["long paragraphs"]},"visualIntent":{"focus":"single_point","readingFlow":"top_down"}},{"id":"data-proof","role":"proof","purpose":"Supporting proof points","visualPattern":"grid_cards","priority":"high","densityTarget":"medium","canvasHeightPct":55,"components":[{"type":"feature","count":2,"structure":["title"]}],"layoutRules":["clear hierarchy"],"constraints":{"mustInclude":[],"mustAvoid":[]}},{"id":"closing","role":"closing","purpose":"Close with a memorable takeaway","visualPattern":"footer_cta","priority":"medium","densityTarget":"low","canvasHeightPct":10,"components":[{"type":"footer_cta","count":1,"structure":["cta_line"]}],"layoutRules":["full width","single primary CTA"],"constraints":{"mustInclude":[],"mustAvoid":[]}}],"budget":{"canvasPreset":"linkedin_1_1","distribution":{"hook":15,"body":70,"cta":15},"densityStrategy":"balanced"},"approval":{"status":"locked","iterations":0,"userOverrides":["deterministic_fallback"]},"memorySentence":"AI skills for founders","chatSummary":"Fallback blueprint (Announcement with KPI proof row) for \"AI skills for founders\"."},"spec":{"version":2,"archetypeId":"announcement_stats","memorySentence":"AI skills for founders","coreInsight":"AI skills for founders","priorityOrder":["opening","data-proof","closing"],"sections":[{"id":"opening","purpose":"Capture attention with the core message","narrativeRole":"hook","rowSpanHint":2,"blocks":[{"type":"kpi","value":"1","label":"Metric 1","iconKey":"kpi-opening-1","blockPurpose":"Capture attention with the core message"},{"type":"kpi","value":"2","label":"Metric 2","iconKey":"kpi-opening-2","blockPurpose":"Capture attention with the core message"},{"type":"kpi","value":"3","label":"Metric 3","iconKey":"kpi-opening-3","blockPurpose":"Capture attention with the core message"}],"notesForAgent2":"visualPattern: stat_highlightlayoutPatternId: hero_title_subtitle_statspriority: criticaldensityTarget: low layoutRules: center aligned; max 2 lines headline mustAvoid: long paragraphs"},{"id":"data-proof","purpose":"Supporting proof points","narrativeRole":"proof","rowSpanHint":13,"blocks":[{"type":"feature","content":"proof point 1","iconKey":"feature-data-proof-1","blockPurpose":"Supporting proof points"},{"type":"feature","content":"proof point 2","iconKey":"feature-data-proof-2","blockPurpose":"Supporting proof points"}],"notesForAgent2":"visualPattern: grid_cardslayoutPatternId: features_row_iconspriority: highdensityTarget: medium layoutRules: clear hierarchy"},{"id":"closing","purpose":"Close with a memorable takeaway","narrativeRole":"closure","rowSpanHint":2,"blocks":[{"type":"text","role":"label","content":"Close with a memorable takeaway","blockPurpose":"Close with a memorable takeaway"}],"notesForAgent2":"visualPattern: footer_ctalayoutPatternId: footer_bodypriority: mediumdensityTarget: low layoutRules: full width; single primary CTA"}],"designIntent":{"paletteCategory":"corporate","fontCategory":"featured","colorPresetId":"corporate-corporate-blue-light","fontComboId":"dm-serif-dm-sans","iconTheme":"material-symbols"},"icons":{},"meta":{"canvasPreset":"linkedin_1_1","routeGuidance":"Narrative style: announcement_stats. Invent sections with unique ids: opening hook with title/subtitle and up to 3 KPI blocks, plus closure section.","chatSummary":"Fallback blueprint (Announcement with KPI proof row) for \"AI skills for founders\"."}},"brief":{"topic":"AI skills for founders","canvasPreset":"linkedin_1_1"}}
+
+data: {"type":"strategy.interview.complete","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.203Z","sessionId":"1as4625wfo1n","blueprint":{"version":1,"title":"AI skills for founders","archetypeId":"announcement_stats","intent":{"goal":"educate","audience":"LinkedIn professionals","depth":"overview","style":"minimal_clean","coreMessage":"AI skills for founders"},"narrativeFlow":["opening","data-proof","closing"],"sections":[{"id":"opening","role":"hook","purpose":"Capture attention with the core message","visualPattern":"stat_highlight","priority":"critical","densityTarget":"low","canvasHeightPct":10,"components":[{"type":"kpi","count":3,"structure":["value","label"]}],"layoutRules":["center aligned","max 2 lines headline"],"constraints":{"maxLines":3,"mustInclude":[],"mustAvoid":["long paragraphs"]},"visualIntent":{"focus":"single_point","readingFlow":"top_down"}},{"id":"data-proof","role":"proof","purpose":"Supporting proof points","visualPattern":"grid_cards","priority":"high","densityTarget":"medium","canvasHeightPct":55,"components":[{"type":"feature","count":2,"structure":["title"]}],"layoutRules":["clear hierarchy"],"constraints":{"mustInclude":[],"mustAvoid":[]}},{"id":"closing","role":"closing","purpose":"Close with a memorable takeaway","visualPattern":"footer_cta","priority":"medium","densityTarget":"low","canvasHeightPct":10,"components":[{"type":"footer_cta","count":1,"structure":["cta_line"]}],"layoutRules":["full width","single primary CTA"],"constraints":{"mustInclude":[],"mustAvoid":[]}}],"budget":{"canvasPreset":"linkedin_1_1","distribution":{"hook":15,"body":70,"cta":15},"densityStrategy":"balanced"},"approval":{"status":"locked","iterations":0,"userOverrides":["deterministic_fallback"]},"memorySentence":"AI skills for founders","chatSummary":"Fallback blueprint (Announcement with KPI proof row) for \"AI skills for founders\"."},"spec":{"version":2,"archetypeId":"announcement_stats","memorySentence":"AI skills for founders","coreInsight":"AI skills for founders","priorityOrder":["opening","data-proof","closing"],"sections":[{"id":"opening","purpose":"Capture attention with the core message","narrativeRole":"hook","rowSpanHint":2,"blocks":[{"type":"kpi","value":"1","label":"Metric 1","iconKey":"kpi-opening-1","blockPurpose":"Capture attention with the core message"},{"type":"kpi","value":"2","label":"Metric 2","iconKey":"kpi-opening-2","blockPurpose":"Capture attention with the core message"},{"type":"kpi","value":"3","label":"Metric 3","iconKey":"kpi-opening-3","blockPurpose":"Capture attention with the core message"}],"notesForAgent2":"visualPattern: stat_highlightlayoutPatternId: hero_title_subtitle_statspriority: criticaldensityTarget: low layoutRules: center aligned; max 2 lines headline mustAvoid: long paragraphs"},{"id":"data-proof","purpose":"Supporting proof points","narrativeRole":"proof","rowSpanHint":13,"blocks":[{"type":"feature","content":"proof point 1","iconKey":"feature-data-proof-1","blockPurpose":"Supporting proof points"},{"type":"feature","content":"proof point 2","iconKey":"feature-data-proof-2","blockPurpose":"Supporting proof points"}],"notesForAgent2":"visualPattern: grid_cardslayoutPatternId: features_row_iconspriority: highdensityTarget: medium layoutRules: clear hierarchy"},{"id":"closing","purpose":"Close with a memorable takeaway","narrativeRole":"closure","rowSpanHint":2,"blocks":[{"type":"text","role":"label","content":"Close with a memorable takeaway","blockPurpose":"Close with a memorable takeaway"}],"notesForAgent2":"visualPattern: footer_ctalayoutPatternId: footer_bodypriority: mediumdensityTarget: low layoutRules: full width; single primary CTA"}],"designIntent":{"paletteCategory":"corporate","fontCategory":"featured","colorPresetId":"corporate-corporate-blue-light","fontComboId":"dm-serif-dm-sans","iconTheme":"material-symbols"},"icons":{},"meta":{"canvasPreset":"linkedin_1_1","routeGuidance":"Narrative style: announcement_stats. Invent sections with unique ids: opening hook with title/subtitle and up to 3 KPI blocks, plus closure section.","chatSummary":"Fallback blueprint (Announcement with KPI proof row) for \"AI skills for founders\"."}},"brief":{"topic":"AI skills for founders","canvasPreset":"linkedin_1_1"},"locked":true,"usedFallback":false}
+
+data: {"type":"strategy.flow.complete","requestId":"1as4625wfo1n","timestamp":"2026-06-03T05:56:21.203Z","sessionId":"1as4625wfo1n","phase":"interview","locked":true}
+

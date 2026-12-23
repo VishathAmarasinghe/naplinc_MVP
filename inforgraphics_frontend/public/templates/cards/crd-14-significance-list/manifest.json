@@ -1,0 +1,51 @@
+{
+  "id": "crd-14-significance-list",
+  "version": 1,
+  "group": "14",
+  "name": "Significance List",
+  "description": "Warm banner header, intro text, and icon rows with title + body (card_template4.html #1). Extensible via items[] array.",
+  "status": "active",
+  "sourceRef": "card_template4.html#significance-list",
+  "slots": {
+    "required": [
+      "headerTitle"
+    ],
+    "optional": [
+      "introText"
+    ]
+  },
+  "repeatable": {
+    "items": {
+      "min": 2,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "title",
+          "body"
+        ],
+        "optional": [
+          "icon"
+        ]
+      }
+    }
+  },
+  "layout": {
+    "accent": "orange",
+    "infoFormat": "significance_list"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "significance",
+    "insights",
+    "icons",
+    "repeatable",
+    "framework"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

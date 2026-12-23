@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="528" height="432">
+    <g id="main_body">
+        <g id="tx-cb-title" data-entity-classes="Title">
+            <path id="rect_title" fill="#ff00001a" d="M0 0 L528 0 L528 24 L0 24 L0 0"/>
+            <text id="text_title" fill="#484848" transform="translate(264, 16)" font-size="20" font-family="Roboto" font-weight="700"/>
+        </g>
+        <g id="cycle-formal-v2--family--7" transform="translate(0, 72)">
+            <g id="tx-rb-7" transform="translate(24, 72)">
+                <rect id="bg-tx-rb-7" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="end" x="144" alignment-baseline="baseline" y="72" data-align="horizontal:RIGHT;vertical:BOTTOM"/>
+            </g>
+            <g id="tx-rc-6" transform="translate(0, 180)">
+                <rect id="bg-tx-rc-6" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label_1" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="end" x="144" alignment-baseline="middle" y="36" data-align="horizontal:RIGHT;vertical:CENTER"/>
+            </g>
+            <g id="tx-rt-5" transform="translate(60, 288)">
+                <rect id="bg-tx-rt-5" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label_2" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="end" x="144" alignment-baseline="hanging" data-align="horizontal:RIGHT;vertical:TOP"/>
+            </g>
+            <g id="tx-lt-4" transform="translate(324, 288)">
+                <rect id="bg-tx-lt-4" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label_3" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="start" alignment-baseline="hanging" data-align="horizontal:LEFT;vertical:TOP"/>
+            </g>
+            <g id="tx-lc-3" transform="translate(384, 180)">
+                <rect id="bg-tx-lc-3" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label_4" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="start" alignment-baseline="middle" y="36" data-align="horizontal:LEFT;vertical:CENTER"/>
+            </g>
+            <g id="tx-lb-2" transform="translate(360, 72)">
+                <rect id="bg-tx-lb-2" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label_5" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="start" alignment-baseline="baseline" y="72" data-align="horizontal:LEFT;vertical:BOTTOM"/>
+            </g>
+            <g id="tx-cb-1" transform="translate(192, 0)">
+                <rect id="bg-tx-cb-1" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label_6" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="middle" x="72" alignment-baseline="baseline" y="72" data-align="horizontal:CENTER;vertical:BOTTOM"/>
+            </g>
+            <rect id="bt-cc-add-1" fill="#1ac6ff33" transform="translate(210.2158203125, 93.6328125)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-7" fill="#1ac6ff33" transform="translate(158.384765625, 157.34375)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-6" fill="#1ac6ff33" transform="translate(176.9736328125, 240)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-5" fill="#1ac6ff33" transform="translate(252, 276)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-4" fill="#1ac6ff33" transform="translate(327.0263671875, 240)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-3" fill="#1ac6ff33" transform="translate(345.5390625, 157.34375)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-2" fill="#1ac6ff33" transform="translate(293.478515625, 93.6328125)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-7" fill="#1ac6ff33" transform="translate(176.97412109375, 120)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-6" fill="#1ac6ff33" transform="translate(158.384765625, 201.26953125)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-5" fill="#1ac6ff33" transform="translate(210.216064453125, 266.4296875)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-4" fill="#1ac6ff33" transform="translate(293.478759765625, 266.57421875)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-3" fill="#1ac6ff33" transform="translate(345.538818359375, 201.59765625)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-2" fill="#1ac6ff33" transform="translate(327.234130859375, 120.37109375)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-1" fill="#1ac6ff33" transform="translate(252, 84)" width="24" height="24" rx="0" ry="0"/>
+            <g id="lines">
+                <g id="g-7">
+                    <g id="cu_arrow" data-entity-classes="Arrow">
+                        <path id="arrow" data-entity-classes="Arrow" transform="translate(170.87246704101562, 108.63724517822266)" fill="#edf4ff" d="M 6.5551 54.4057 L 0 51.9501 L 1.2278 48.6726 C 7.6984 31.3993 18.8292 16.4098 33.0863 5.2303 L 30.3912 1.3525 L 46.5003 0 L 39.617 14.6272 L 37.0883 10.9887 C 23.9789 21.3605 13.7475 35.2058 7.7829 51.1281 L 6.5551 54.4057 Z"/>
+                        <path id="arrow_1" data-entity-classes="Arrow" transform="translate(170.87246704101562, 108.63724517822266)" fill="none" stroke="#4987ec" stroke-width="1" stroke-linejoin="miter" stroke-linecap="round" stroke-miterlimit="4" d="M 6.5551 54.4057 L 0 51.9501 L 1.2278 48.6726 C 7.6984 31.3993 18.8292 16.4098 33.0863 5.2303 L 30.3912 1.3525 L 46.5003 0 L 39.617 14.6272 L 37.0883 10.9887 C 23.9789 21.3605 13.7475 35.2058 7.7829 51.1281 L 6.5551 54.4057 Z"/>
+                    </g>
+                </g>
+                <g id="g-6">
+                    <g id="cu_arrow_1" data-entity-classes="Arrow">
+                        <path id="arrow_2" data-entity-classes="Arrow" transform="translate(161.10292053222656, 177.20999145507812)" fill="#e7fbf2" d="M 20.1898 68.4463 L 18.4133 65.4306 C 9.6995 50.6392 4.702 33.3961 4.702 14.9966 C 4.702 14.5746 4.7046 14.1533 4.7098 13.7325 L 0 13.4044 L 9.0363 0 L 16.1267 14.5279 L 11.7052 14.2198 C 11.703 14.4785 11.702 14.7374 11.702 14.9966 C 11.702 32.1128 16.3476 48.1333 24.4445 61.8776 L 26.2211 64.8932 L 20.1898 68.4463 Z"/>
+                        <path id="arrow_3" data-entity-classes="Arrow" transform="translate(161.10292053222656, 177.20999145507812)" fill="none" stroke="#3cc583" stroke-width="1" stroke-linejoin="miter" stroke-linecap="round" stroke-miterlimit="4" d="M 20.1898 68.4463 L 18.4133 65.4306 C 9.6995 50.6392 4.702 33.3961 4.702 14.9966 C 4.702 14.5746 4.7046 14.1533 4.7098 13.7325 L 0 13.4044 L 9.0363 0 L 16.1267 14.5279 L 11.7052 14.2198 C 11.703 14.4785 11.702 14.7374 11.702 14.9966 C 11.702 32.1128 16.3476 48.1333 24.4445 61.8776 L 26.2211 64.8932 L 20.1898 68.4463 Z"/>
+                    </g>
+                </g>
+                <g id="g-5">
+                    <g id="cu_arrow_2" data-entity-classes="Arrow">
+                        <path id="arrow_4" data-entity-classes="Arrow" transform="translate(194.08908081054688, 257.0686340332031)" fill="#ffedeb" d="M 62.3919 34.3142 L 58.9182 33.8858 C 39.7101 31.5173 22.1986 23.6754 7.994 11.9746 L 4.787 15.4408 L 0 0 L 15.7656 3.5747 L 12.7563 6.8273 C 25.9099 17.5671 42.0684 24.7551 59.7749 26.9385 L 63.2486 27.3668 L 62.3919 34.3142 Z"/>
+                        <path id="arrow_5" data-entity-classes="Arrow" transform="translate(194.08908081054688, 257.0686340332031)" fill="none" stroke="#df5e59" stroke-width="1" stroke-linejoin="miter" stroke-linecap="round" stroke-miterlimit="4" d="M 62.3919 34.3142 L 58.9182 33.8858 C 39.7101 31.5173 22.1986 23.6754 7.994 11.9746 L 4.787 15.4408 L 0 0 L 15.7656 3.5747 L 12.7563 6.8273 C 25.9099 17.5671 42.0684 24.7551 59.7749 26.9385 L 63.2486 27.3668 L 62.3919 34.3142 Z"/>
+                    </g>
+                </g>
+                <g id="g-4">
+                    <g id="cu_arrow_3" data-entity-classes="Arrow">
+                        <path id="arrow_6" data-entity-classes="Arrow" transform="translate(271.8451843261719, 256.6232604980469)" fill="#fef2e6" d="M 15.0652 37.5564 L 0 31.6935 L 12.6101 21.5781 L 13.2828 25.9565 C 30.1759 22.2685 45.3475 13.962 57.4071 2.42 L 59.9356 0 L 64.7757 5.0571 L 62.2471 7.4771 C 49.1805 19.9829 32.7041 28.9656 14.3478 32.8879 L 15.0652 37.5564 Z"/>
+                        <path id="arrow_7" data-entity-classes="Arrow" transform="translate(271.8451843261719, 256.6232604980469)" fill="none" stroke="#db8333" stroke-width="1" stroke-linejoin="miter" stroke-linecap="round" stroke-miterlimit="4" d="M 15.0652 37.5564 L 0 31.6935 L 12.6101 21.5781 L 13.2828 25.9565 C 30.1759 22.2685 45.3475 13.962 57.4071 2.42 L 59.9356 0 L 64.7757 5.0571 L 62.2471 7.4771 C 49.1805 19.9829 32.7041 28.9656 14.3478 32.8879 L 15.0652 37.5564 Z"/>
+                    </g>
+                </g>
+                <g id="g-3">
+                    <g id="cu_arrow_4" data-entity-classes="Arrow">
+                        <path id="arrow_8" data-entity-classes="Arrow" transform="translate(344.4637756347656, 179.2110137939453)" fill="#f2fae1" d="M 0.0456 67.8398 L 0 51.674 L 3.8428 53.8783 C 9.924 41.5553 13.3419 27.6811 13.3419 12.9996 C 13.3419 10.0122 13.2004 7.0589 12.9239 4.1458 L 12.5932 0.6615 L 19.5618 0 L 19.8926 3.4844 C 20.1899 6.617 20.3419 9.791 20.3419 12.9996 C 20.3419 28.9362 16.5927 44.0063 9.9258 57.3675 L 14.0227 59.7174 L 0.0456 67.8398 Z"/>
+                        <path id="arrow_9" data-entity-classes="Arrow" transform="translate(344.4637756347656, 179.2110137939453)" fill="none" stroke="#93c332" stroke-width="1" stroke-linejoin="miter" stroke-linecap="round" stroke-miterlimit="4" d="M 0.0456 67.8398 L 0 51.674 L 3.8428 53.8783 C 9.924 41.5553 13.3419 27.6811 13.3419 12.9996 C 13.3419 10.0122 13.2004 7.0589 12.9239 4.1458 L 12.5932 0.6615 L 19.5618 0 L 19.8926 3.4844 C 20.1899 6.617 20.3419 9.791 20.3419 12.9996 C 20.3419 28.9362 16.5927 44.0063 9.9258 57.3675 L 14.0227 59.7174 L 0.0456 67.8398 Z"/>
+                    </g>
+                </g>
+                <g id="g-2">
+                    <g id="cu_arrow_5" data-entity-classes="Arrow">
+                        <path id="arrow_10" data-entity-classes="Arrow" transform="translate(313.0450744628906, 107.0346908569336)" fill="#feecf7" d="M 44.4713 57.2231 L 31.7685 47.2245 L 35.8814 45.5801 C 28.5633 30.1532 17.0989 17.0696 2.9265 7.7728 L 0 5.8531 L 3.8395 0 L 6.766 1.9197 C 22.1251 11.995 34.5286 26.2066 42.3929 42.9765 L 46.7789 41.2229 L 44.4713 57.2231 Z"/>
+                        <path id="arrow_11" data-entity-classes="Arrow" transform="translate(313.0450744628906, 107.0346908569336)" fill="none" stroke="#d95da7" stroke-width="1" stroke-linejoin="miter" stroke-linecap="round" stroke-miterlimit="4" d="M 44.4713 57.2231 L 31.7685 47.2245 L 35.8814 45.5801 C 28.5633 30.1532 17.0989 17.0696 2.9265 7.7728 L 0 5.8531 L 3.8395 0 L 6.766 1.9197 C 22.1251 11.995 34.5286 26.2066 42.3929 42.9765 L 46.7789 41.2229 L 44.4713 57.2231 Z"/>
+                    </g>
+                </g>
+                <g id="g-1">
+                    <g id="cu_arrow_6" data-entity-classes="Arrow">
+                        <path id="arrow_12" data-entity-classes="Arrow" transform="translate(231.3325653076172, 90.88968658447266)" fill="#f3f0ff" d="M 55.0877 11.2397 L 53.8126 15.4814 L 69.5468 11.7712 L 58.4665 0 L 57.1066 4.5238 C 49.6801 2.7553 41.9338 1.8197 33.9732 1.8197 C 23.2868 1.8197 12.9874 3.5056 3.3302 6.6286 L 0 7.7055 L 2.1539 14.3659 L 5.4841 13.289 C 14.4539 10.3883 24.0269 8.8197 33.9732 8.8197 C 41.2409 8.8197 48.309 9.6572 55.0877 11.2397 Z"/>
+                        <path id="arrow_13" data-entity-classes="Arrow" transform="translate(231.3325653076172, 90.88968658447266)" fill="none" stroke="#7e62ec" stroke-width="1" stroke-linejoin="miter" stroke-linecap="round" stroke-miterlimit="4" d="M 55.0877 11.2397 L 53.8126 15.4814 L 69.5468 11.7712 L 58.4665 0 L 57.1066 4.5238 C 49.6801 2.7553 41.9338 1.8197 33.9732 1.8197 C 23.2868 1.8197 12.9874 3.5056 3.3302 6.6286 L 0 7.7055 L 2.1539 14.3659 L 5.4841 13.289 C 14.4539 10.3883 24.0269 8.8197 33.9732 8.8197 C 41.2409 8.8197 48.309 9.6572 55.0877 11.2397 Z"/>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

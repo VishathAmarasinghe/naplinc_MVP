@@ -6,17 +6,20 @@ import { Button } from "@/components/ui/button";
 import { useLayoutSessionStore } from "@/stores/layoutSessionStore";
 import { cn } from "@/lib/utils";
 
-const DRAWER_WIDTH = 400;
+const DRAWER_WIDTH = 320;
 
 export function RightChatDrawer() {
   const chatOpen = useLayoutSessionStore((s) => s.chatOpen);
   const setChatOpen = useLayoutSessionStore((s) => s.setChatOpen);
+  const canvasPreset = useLayoutSessionStore(
+    (s) => s.layoutDocument.meta.canvasPreset
+  );
 
   return (
     <aside
       className={cn(
         "flex h-full shrink-0 flex-col border-l border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-200 ease-out",
-        chatOpen ? "w-[400px]" : "w-12"
+        chatOpen ? "w-[320px]" : "w-12"
       )}
       style={{ width: chatOpen ? DRAWER_WIDTH : 48 }}
     >
@@ -44,7 +47,7 @@ export function RightChatDrawer() {
       </div>
       {chatOpen && (
         <div className="naplinc-chatbot-surface flex min-h-0 flex-1 flex-col overflow-hidden border-t border-sidebar-border">
-          <ChatbotDemo />
+          <ChatbotDemo canvasPreset={canvasPreset} />
         </div>
       )}
     </aside>

@@ -1,0 +1,46 @@
+{
+  "id": "crd-09-outlier-post",
+  "version": 1,
+  "group": "9",
+  "name": "Outlier Post Steps",
+  "description": "Four process columns with top badge, bold title, and body (card_template2.html #2).",
+  "status": "active",
+  "sourceRef": "card_template2.html#outlier-post",
+  "slots": {
+    "required": [
+      "headerTitle",
+      "step1Number",
+      "step1Title",
+      "step1Body",
+      "step2Number",
+      "step2Title",
+      "step2Body",
+      "step3Number",
+      "step3Title",
+      "step3Body",
+      "step4Number",
+      "step4Title",
+      "step4Body"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "accent": "coral",
+    "infoFormat": "process_top_badge"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "process",
+    "steps",
+    "outlier",
+    "workflow",
+    "education"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

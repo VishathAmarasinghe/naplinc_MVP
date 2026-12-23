@@ -1,0 +1,137 @@
+{
+  "version": 2,
+  "archetypeId": "announcement_stats",
+  "memorySentence": "Claude Skills Every Founder Needs",
+  "coreInsight": "Claude Skills Every Founder Needs",
+  "priorityOrder": [
+    "hero_header",
+    "body_context",
+    "body_compare",
+    "footer_cta"
+  ],
+  "sections": [
+    {
+      "id": "hero_header",
+      "purpose": "Capture attention with the main topic",
+      "narrativeRole": "hook",
+      "rowSpanHint": 3,
+      "blocks": [
+        {
+          "type": "text",
+          "role": "title",
+          "content": "Claude Skills Every Founder Needs",
+          "blockPurpose": "Capture attention with the main topic"
+        },
+        {
+          "type": "text",
+          "role": "subtitle",
+          "content": "Founders",
+          "blockPurpose": "Capture attention with the main topic"
+        }
+      ],
+      "notesForAgent2": "visualPattern: hero_statementlayoutPatternId: hero_title_subtitlepriority: criticaldensityTarget: low layoutRules: center aligned; max 2 lines headline mustAvoid: long paragraphs, multi-idea sentences"
+    },
+    {
+      "id": "body_context",
+      "purpose": "Explain why this topic matters now",
+      "narrativeRole": "proof",
+      "rowSpanHint": 9,
+      "blocks": [
+        {
+          "type": "text",
+          "role": "title",
+          "content": "Why it matters",
+          "blockPurpose": "Explain why this topic matters now"
+        },
+        {
+          "type": "text",
+          "role": "body",
+          "content": "Claude Skills Every Founder Needs affects how professionals plan content.",
+          "blockPurpose": "Explain why this topic matters now"
+        },
+        {
+          "type": "text",
+          "role": "body",
+          "content": "Use these points to stay ahead of changes.",
+          "blockPurpose": "Explain why this topic matters now"
+        }
+      ],
+      "notesForAgent2": "visualPattern: framework_blockslayoutPatternId: features_row_iconspriority: highdensityTarget: medium layoutRules: clear hierarchy; no long paragraphs mustAvoid: long paragraphs, multi-idea sentences"
+    },
+    {
+      "id": "body_compare",
+      "purpose": "Contrast recommended vs discouraged actions",
+      "narrativeRole": "proof",
+      "rowSpanHint": 9,
+      "blocks": [
+        {
+          "type": "text",
+          "role": "title",
+          "content": "Do",
+          "blockPurpose": "Contrast recommended vs discouraged actions"
+        },
+        {
+          "type": "list_item",
+          "content": "Focus on value",
+          "blockPurpose": "Contrast recommended vs discouraged actions"
+        },
+        {
+          "type": "list_item",
+          "content": "Post consistently",
+          "blockPurpose": "Contrast recommended vs discouraged actions"
+        },
+        {
+          "type": "text",
+          "role": "title",
+          "content": "Avoid",
+          "blockPurpose": "Contrast recommended vs discouraged actions"
+        },
+        {
+          "type": "list_item",
+          "content": "Engagement bait",
+          "blockPurpose": "Contrast recommended vs discouraged actions"
+        },
+        {
+          "type": "list_item",
+          "content": "Low-effort reposts",
+          "blockPurpose": "Contrast recommended vs discouraged actions"
+        }
+      ],
+      "notesForAgent2": "visualPattern: two_column_comparisonlayoutPatternId: comparison_two_columnpriority: highdensityTarget: medium layoutRules: equal column width; max 3 bullets per side; center divider mustAvoid: long paragraphs, multi-idea sentences"
+    },
+    {
+      "id": "footer_cta",
+      "purpose": "Drive a clear next step",
+      "narrativeRole": "closure",
+      "rowSpanHint": 2,
+      "blocks": [
+        {
+          "type": "text",
+          "role": "label",
+          "content": "Follow for more breakdowns like this",
+          "blockPurpose": "Drive a clear next step"
+        },
+        {
+          "type": "text",
+          "role": "title",
+          "content": "Save this framework for your next post",
+          "blockPurpose": "Drive a clear next step"
+        }
+      ],
+      "notesForAgent2": "visualPattern: footer_ctalayoutPatternId: footer_bodypriority: mediumdensityTarget: low layoutRules: full width; single primary CTA mustAvoid: long paragraphs, multi-idea sentences"
+    }
+  ],
+  "designIntent": {
+    "paletteCategory": "corporate",
+    "fontCategory": "featured",
+    "colorPresetId": "corporate-corporate-blue-light",
+    "fontComboId": "nixie-prompt",
+    "iconTheme": "material-symbols"
+  },
+  "icons": {},
+  "meta": {
+    "canvasPreset": "linkedin_4_5",
+    "routeGuidance": "Narrative style: announcement_stats. Invent sections with unique ids: opening hook with title/subtitle and up to 3 KPI blocks, plus closure section.",
+    "chatSummary": "Fallback content plan for “Claude Skills Every Founder Needs” with 2 body section(s)."
+  }
+}

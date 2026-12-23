@@ -1,0 +1,159 @@
+{
+    "canvasConfiguration": {
+      "globalStrategy": {
+        "memorySentence": "Discover how AI revolutionizes design efficiency for startups by cutting design time tenfold.",
+        "tone": "bold-and-inspiring",
+        "readingPattern": "zig-zag-grid",
+        "visualTheme": "premium-tech-minimal",
+        "colorPalette": { 
+          "primaryAccent": "#0F52BA",
+          "secondarySuccess": "#10B981",
+          "darkNeutral": "#1E293B",
+          "lightBackground": "#F8FAFC"
+        }
+      }
+    },
+    "sections": [
+      {
+        "id": "hero_header",
+        "order": 1,
+        "purpose": "Capture high-intent attention using an asymmetrical split hero layout",
+        "layout": {
+          "layoutway": "it will take the full width of the canvas and in the middle centered we will put the title and the subtitle",
+        },
+        "components": {
+          "title": "The AI Design Revolution",
+          "subtitle": "How modern startups are scaling creative output without scaling headcount."
+        }
+      },
+      {
+        "id": "context_comparison",
+        "order": 2,
+        "purpose": "Juxtapose old friction vs new automation side-by-side",
+        "layout": { "layoutway": "it will take the full width of the canvas and in the middle we will divide it into two sub sections whowing how it will compare" },
+        "components": {
+          "title": "Traditional vs AI-Driven Workflows",
+          "leftColumn": {
+            "id": "traditional_flow",
+            "headerLabel": "WITHOUT AI TOOLS",
+            "items": [
+              {
+                "icon": "🕰️",
+                "title": "Manual Iterations",
+                "description": "Hours spent moving pixels for simple variant requests."
+              },
+              {
+                "icon": "⚠️",
+                "title": "Scaling Bottlenecks",
+                "description": "Design queues stall product launches and marketing tests."
+              }
+            ]
+          },
+          "rightColumn": {
+            "id": "ai_enhanced_flow",
+            "headerLabel": "WITH INTEGRATED AI",
+            "cardVariant": "bordered-success-glow",
+            "items": [
+              {
+                "itemType":"as a card with icon is in the left coner and the title and the description are there all title, desctiption are in a column format and icon and title, description sections are in the same row",
+                "icon": "rocket icon",
+                "title": "Instant Asset Generation",
+                "description": "Generate dozens of conceptual layouts in seconds, not days."
+              },
+              {
+                "icon": "lightning icon",
+                "title": "Dynamic Adjustments",
+                "description": "Automated resizing and formatting across all platform channels."
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "process_breakdown",
+        "order": 3,
+        "purpose": "Break down the core framework into an easy-to-follow process train",
+        "layout": {
+          "layoutway": "it will take the full width and in the middle we wil shwo the process breakdown in a column format with the step number, title, body text and visual anchor"
+        },
+        "components": {
+          "sectionHeader": {
+            "title": "How AI Streamlines Creative Execution",
+            "subtitle": "The 3-step automation engine running your design system."
+          },
+          "steps": [
+            {
+              "stepNumber": "01",
+              "title": "Automate Iterations",
+              "bodyText": "Let machine learning models handle colorways, sizing, and basic element positioning.",
+              "visualAnchor": "icon-loop"
+            },
+            {
+              "stepNumber": "02",
+              "title": "Generate Concepts",
+              "bodyText": "Input raw text prompts to instantiate diverse style variations instantly.",
+              "visualAnchor": "icon-sparkles"
+            },
+            {
+              "stepNumber": "03",
+              "title": "Smart Suggestions",
+              "bodyText": "Real-time design linting and predictive recommendations to match target layouts.",
+              "visualAnchor": "icon-brain"
+            }
+          ]
+        }
+      },
+      {
+        "id": "proof_metrics",
+        "order": 4,
+        "purpose": "Social proof segment utilizing a grid layout for modular validation",
+        "layout": {
+          "archetype": "grid-2-column-data-cards",
+          "columnSpan": 12,
+          "gap": "large",
+          "backgroundStyle": "subtle-gradient-accent"
+        },
+        "components": {
+          "sectionHeader": {
+            "title": "Real-World Startup Impact",
+            "subtitle": "Validated metrics from early-stage teams moving at lightspeed."
+          },
+          "dataCards": [
+            {
+              "metricValue": "4 Days",
+              "metricSubtext": "Down from 4 weeks",
+              "companyLabel": "STARTUP ACASE STUDY",
+              "outcomeDescription": "Cut baseline promotional material design turnaround cycles completely.",
+              "tag": "Time Optimization"
+            },
+            {
+              "metricValue": "+300%",
+              "metricSubtext": "Volume expansion",
+              "companyLabel": "STARTUP B CASE STUDY",
+              "outcomeDescription": "Increased total active marketing variant assets tested without increasing spend.",
+              "tag": "Asset Volume"
+            }
+          ]
+        }
+      },
+      {
+        "id": "motivational_closure",
+        "order": 5,
+        "purpose": "High-impact footer anchor forcing an immediate visual call-to-action",
+        "layout": {
+          "archetype": "centered-minimal-callout",
+          "columnSpan": 12,
+          "backgroundStyle": "solid-dark-contrast"
+        },
+        "components": {
+          "headline": "The future of design is fast, efficient, and AI-driven.",
+          "callToAction": {
+            "primaryText": "Embrace AI In Your Design Flow Today",
+            "secondaryText": "Don't leave 90% of your operational speed off the table.",
+            "interactionType": "button-link",
+            "destinationUrl": "#"
+          }
+        }
+      }
+    ]
+  }

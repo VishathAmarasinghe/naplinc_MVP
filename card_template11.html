@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strategic Frameworks - Part 10</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Global Structural Resets --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #f8fafc;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #0f172a;
+            padding: 60px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 60px;
+        }
+        .canvas-card {
+            width: 100%;
+            max-width: 900px;
+            background-color: #ffffff;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.015);
+            position: relative;
+        }
+
+        /* ==========================================================================
+           CARD 1: SOURCE DOMAIN PERFORMANCE GRAPH (Screenshot 2026-05-31 at 2.29.02 PM.png)
+           ========================================================================== */
+        .metrics-table {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            border-top: 1px solid #e2e8f0;
+        }
+        .metrics-row {
+            display: grid;
+            grid-template-columns: 180px 1fr 80px;
+            align-items: center;
+            padding: 16px 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .domain-brand-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+        /* Custom Mock Vector Brand Icons */
+        .domain-icon-wrapper {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+        .bg-yt { background-color: #ff0000; color: #ffffff; }
+        .bg-med { background-color: #000000; color: #ffffff; font-family: Georgia, serif; font-size: 14px; }
+        .bg-fb { background-color: #1877f2; color: #ffffff; font-size: 16px; }
+        .bg-mb { background-color: #2b70e4; color: #ffffff; }
+
+        /* Data Bar Metric Layout Engine */
+        .bar-track-container {
+            width: 100%;
+            background-color: #f1f5f9;
+            border-radius: 6px;
+            height: 22px;
+            overflow: hidden;
+            position: relative;
+        }
+        .bar-fill-dynamic {
+            height: 100%;
+            background: linear-gradient(90deg, #02472d, #057a4e);
+            border-radius: 6px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .percentage-value-cell {
+            text-align: right;
+            font-size: 14px;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        /* ==========================================================================
+           CARD 2: DUAL-TRACK STRATEGY SYSTEM (Screenshot 2026-05-31 at 2.29.23 PM.jpg)
+           ========================================================================== */
+        .track-root-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .track-global-badge {
+            background-color: #ffebe6;
+            color: #b0442c;
+            font-size: 20px;
+            font-weight: 700;
+            padding: 8px 32px;
+            border-radius: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: inline-block;
+            font-style: italic;
+        }
+        /* Top Hierarchy Connector Bracket */
+        .track-tree-bracket {
+            width: 50%;
+            height: 24px;
+            border-top: 2px solid #94a3b8;
+            border-left: 2px solid #94a3b8;
+            border-right: 2px solid #94a3b8;
+            margin-bottom: 16px;
+        }
+        
+        /* Two-Track Flex-Grid System (Extensible Architecture) */
+        .track-split-grid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+        .track-column-card {
+            border-radius: 14px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-height: 420px; /* Base container limit with infinite growth room */
+        }
+        .brand-track-theme { background-color: #f7fee7; border: 2px solid #a3e635; }
+        .agency-track-theme { background-color: #f0fdf4; border: 2px solid #3b82f6; }
+
+        .track-header-banner {
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 800;
+            text-align: center;
+            padding: 10px;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .bg-banner-green { background-color: #4d7c0f; }
+        .bg-banner-blue { background-color: #1d4ed8; }
+
+        .track-heading-desc {
+            font-size: 15px;
+            font-weight: 600;
+            text-align: center;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+        .track-trigger-title {
+            font-size: 16px;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+        .color-trigger-green { color: #4d7c0f; }
+        .color-trigger-blue { color: #1d4ed8; }
+
+        /* Checklist Block Item Stack (Easily push new items here) */
+        .track-checklist-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .track-check-card {
+            background-color: #ffffff;
+            border: 1px dashed #cbd5e1;
+            border-radius: 6px;
+            padding: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .track-arrow-marker {
+            width: 0;
+            height: 0;
+            border-top: 5px solid transparent;
+            border-bottom: 5px solid transparent;
+            margin-top: 4px;
+            flex-shrink: 0;
+        }
+        .brand-track-theme .track-arrow-marker { border-left: 7px solid #4d7c0f; }
+        .agency-track-theme .track-arrow-marker { border-left: 7px solid #1d4ed8; }
+
+        .track-check-text {
+            font-size: 13.5px;
+            line-height: 1.4;
+            color: #334155;
+            font-weight: 500;
+        }
+
+        .track-footer-metric {
+            margin-top: auto; /* Pushes metric banner automatically to bottom regardless of stack height */
+            font-size: 14.5px;
+            font-weight: 700;
+            text-align: center;
+            line-style: italic;
+            color: #0f172a;
+            padding-top: 16px;
+            border-top: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        /* ==========================================================================
+           CARD 3: AUDIT SHEET - TECHNICAL FOUNDATION (Screenshot 2026-05-31 at 2.29.36 PM.png)
+           ========================================================================== */
+        .audit-panel-root {
+            background-color: #f0fdf4;
+            border: 2px solid #bbf7d0;
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        /* Master Header Identity */
+        .audit-header-block {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+        .audit-badge-id {
+            background-color: #064e3b;
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: 800;
+            width: 44px;
+            height: 44px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .audit-title-text h2 {
+            font-size: 28px;
+            font-weight: 800;
+            color: #064e3b;
+            line-height: 1.1;
+        }
+        .audit-title-text p {
+            font-size: 16px;
+            color: #047857;
+            font-weight: 600;
+            font-style: italic;
+            margin-top: 2px;
+        }
+
+        /* Group Segment Block Structs */
+        .audit-segment-box {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .audit-segment-bar-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: center;
+            padding: 6px;
+            color: #ffffff;
+        }
+        .bg-bar-warn { background-color: #bbf7d0; color: #14532d !important; }
+        .bg-bar-check { background-color: #022c22; }
+
+        /* Warning Area Map Connecting Layout */
+        .audit-warn-grid-connective {
+            display: grid;
+            grid-template-columns: 1fr 40px 1fr;
+            padding: 16px;
+            background-color: #ffffff;
+            align-items: center;
+        }
+        .audit-warn-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .audit-warn-item {
+            border: 1px solid #fee2e2;
+            background-color: #fff5f5;
+            border-radius: 30px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+        .audit-icon-alert {
+            width: 16px;
+            height: 16px;
+            background-color: #ef4444;
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        /* Pure CSS Connecting Wire Bracket */
+        .audit-wire-bridge {
+            height: 54px;
+            border-top: 2px solid #f97316;
+            border-bottom: 2px solid #f97316;
+            border-left: 2px solid #f97316;
+            position: relative;
+        }
+        .audit-wire-bridge::after {
+            content: '';
+            position: absolute;
+            top: 26px;
+            left: -2px;
+            width: 100%;
+            border-top: 2px solid #f97316;
+        }
+
+        /* Checklist Block List Item Configurations */
+        .audit-check-list-container {
+            padding: 14px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .audit-check-row-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #f1f5f9;
+        }
+        .audit-check-row-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .audit-icon-check-circle {
+            width: 16px;
+            height: 16px;
+            background-color: #22c55e;
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        /* Scoring Dashboard Interface Footer */
+        .audit-score-dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 180px;
+            gap: 16px;
+            align-items: stretch;
+        }
+        .audit-score-matrix-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px;
+        }
+        .audit-score-matrix-header-bar {
+            background-color: #fef08a;
+            color: #713f12;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: center;
+            padding: 6px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+        .audit-score-scale-flex {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            text-align: center;
+        }
+        .audit-scale-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .audit-scale-pill {
+            font-size: 11px;
+            font-weight: 800;
+            color: #ffffff;
+            padding: 2px 10px;
+            border-radius: 20px;
+        }
+        .bg-pill-emerald { background-color: #064e3b; }
+        .bg-pill-green { background-color: #15803d; }
+        .bg-pill-yellow { background-color: #a16207; }
+        .bg-pill-darkgreen { background-color: #022c22; }
+        
+        .audit-scale-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #475569;
+            line-height: 1.2;
+        }
+
+        /* Final Master Action Score Output Box */
+        .audit-final-output-block {
+            background-color: #022c22;
+            border-radius: 10px;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            text-align: center;
+        }
+        .audit-output-label {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .audit-output-underline {
+            width: 70px;
+            height: 3px;
+            background-color: #ffffff;
+            border-radius: 2px;
+            margin-top: 14px;
+        }
+
+        /* --- Responsive Viewports Adapters --- */
+        @media (max-width: 768px) {
+            .metrics-row { grid-template-columns: 140px 1fr 60px; }
+            .track-split-grid { grid-template-columns: 1fr; }
+            .track-tree-bracket { display: none; }
+            .audit-warn-grid-connective { grid-template-columns: 1fr; gap: 12px; }
+            .audit-wire-bridge { display: none; }
+            .audit-score-dashboard-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==========================================
+       INFOGRAPHIC 1: SOURCE DOMAIN PERFORMANCE GRAPH
+       ========================================== -->
+    <div class="canvas-card">
+        <div class="metrics-table">
+            
+            <!-- Row 1 -->
+            <div class="metrics-row">
+                <div class="domain-brand-cell">
+                    <div class="domain-icon-wrapper bg-yt">▶</div>
+                    <span>youtube.com</span>
+                </div>
+                <div class="bar-track-container">
+                    <div class="bar-fill-dynamic" style="width: 86.8%;"></div>
+                </div>
+                <div class="percentage-value-cell">8.68%</div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="metrics-row">
+                <div class="domain-brand-cell">
+                    <div class="domain-icon-wrapper bg-med">Me</div>
+                    <span>medium.com</span>
+                </div>
+                <div class="bar-track-container">
+                    <div class="bar-fill-dynamic" style="width: 59.3%;"></div>
+                </div>
+                <div class="percentage-value-cell">5.93%</div>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="metrics-row">
+                <div class="domain-brand-cell">
+                    <div class="domain-icon-wrapper bg-fb">f</div>
+                    <span>facebook.com</span>
+                </div>
+                <div class="bar-track-container">
+                    <div class="bar-fill-dynamic" style="width: 54.8%;"></div>
+                </div>
+                <div class="percentage-value-cell">5.48%</div>
+            </div>
+
+            <!-- Row 4 -->
+            <div class="metrics-row">
+                <div class="domain-brand-cell">
+                    <div class="domain-icon-wrapper bg-mb">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/></svg>
+                    </div>
+                    <span>mapbox.com</span>
+                </div>
+                <div class="bar-track-container">
+                    <div class="bar-fill-dynamic" style="width: 48.2%;"></div>
+                </div>
+                <div class="percentage-value-cell">4.82%</div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+       INFOGRAPHIC 2: DUAL-TRACK STRATEGY SYSTEM (Extensible Layout)
+       ========================================== -->
+    <div class="canvas-card">
+        <div class="track-root-container">
+            
+            <div class="track-global-badge">Now focused exclusively on two tracks.</div>
+            
+            <div class="track-tree-bracket"></div>
+
+            <div class="track-split-grid">
+                
+                <!-- Track Column A: BRAND TRACK -->
+                <div class="track-column-card brand-track-theme">
+                    <div class="track-header-banner bg-banner-green">Brand Track</div>
+                    <p class="track-heading-desc">Get your business recommended by AI.</p>
+                    <div class="track-trigger-title color-trigger-green">You should join if:</div>
+                    
+                    <!-- Core List Stack -->
+                    <div class="track-checklist-stack">
+                        <div class="track-check-card">
+                            <div class="track-arrow-marker"></div>
+                            <div class="track-check-text">You sell physical products online (DTC, Shopify, Amazon, etc)</div>
+                        </div>
+                        <div class="track-check-card">
+                            <div class="track-arrow-marker"></div>
+                            <div class="track-check-text">You want your products recommended when people ask AI for shopping advice</div>
+                        </div>
+                        <div class="track-check-card">
+                            <div class="track-arrow-marker"></div>
+                            <div class="track-check-text">You're a Head of E-commerce, CMO, or Growth Lead at a product brand</div>
+                        </div>
+                        <!-- Extra rows can be copied and dropped straight here smoothly -->
+                    </div>
+
+                    <div class="track-footer-metric">
+                        <em>250% avg. increase in AI product citations within 90 days.</em>
+                    </div>
+                </div>
+
+                <!-- Track Column B: AGENCY TRACK -->
+                <div class="track-column-card agency-track-theme">
+                    <div class="track-header-banner bg-banner-blue">Agency Track</div>
+                    <p class="track-heading-desc">Build AI search as a premium service.</p>
+                    <div class="track-trigger-title color-trigger-blue">You should join if:</div>
+                    
+                    <!-- Core List Stack -->
+                    <div class="track-checklist-stack">
+                        <div class="track-check-card">
+                            <div class="track-arrow-marker"></div>
+                            <div class="track-check-text">You're a digital marketing, SEO, or full-service agency</div>
+                        </div>
+                        <div class="track-check-card">
+                            <div class="track-arrow-marker"></div>
+                            <div class="track-check-text">Your clients are asking about AI search and you need answers</div>
+                        </div>
+                        <div class="track-check-card">
+                            <div class="track-arrow-marker"></div>
+                            <div class="track-check-text">You want to build AI search as a premium service offering</div>
+                        </div>
+                        <!-- Extra rows can be copied and dropped straight here smoothly -->
+                    </div>
+
+                    <div class="track-footer-metric">
+                        <em>$47K avg. new annual revenue added within 90 days.</em>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+       INFOGRAPHIC 3: AUDIT SHEET - TECHNICAL FOUNDATION
+       ========================================== -->
+    <div class="canvas-card">
+        <div class="audit-panel-root">
+            
+            <!-- Main Title Header Block -->
+            <div class="audit-header-block">
+                <div class="audit-badge-id">1</div>
+                <div class="audit-title-text">
+                    <h2>Technical Foundation</h2>
+                    <p>Can AI find and read your site?</p>
+                </div>
+            </div>
+
+            <!-- Warnings Matrix Section -->
+            <div class="audit-segment-box">
+                <div class="audit-segment-bar-title bg-bar-warn">Warning Signs:</div>
+                <div class="audit-warn-grid-connective">
+                    
+                    <!-- Left Stack Column -->
+                    <div class="audit-warn-stack">
+                        <div class="audit-warn-item">
+                            <span class="audit-icon-alert">!</span>
+                            <span>AI crawlers blocked in robots.txt</span>
+                        </div>
+                        <div class="audit-warn-item">
+                            <span class="audit-icon-alert">!</span>
+                            <span>Pages built in browser, not server-side</span>
+                        </div>
+                    </div>
+
+                    <!-- Connective Structural Wire -->
+                    <div class="audit-wire-bridge"></div>
+
+                    <!-- Right Stack Column -->
+                    <div class="audit-warn-stack">
+                        <div class="audit-warn-item">
+                            <span class="audit-icon-alert">!</span>
+                            <span>No schema markup on key pages</span>
+                        </div>
+                        <div class="audit-warn-item">
+                            <span class="audit-icon-alert">!</span>
+                            <span>No llms.txt file in root directory</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Current Verification Status Checklist Block -->
+            <div class="audit-segment-box">
+                <div class="audit-segment-bar-title bg-bar-check">Current State Checklist:</div>
+                <div class="audit-check-list-container">
+                    <div class="audit-check-row-row">
+                        <span class="audit-icon-check-circle">✓</span>
+                        <span>GPTBot, PerplexityBot, ClaudeBot allowed</span>
+                    </div>
+                    <div class="audit-check-row-row">
+                        <span class="audit-icon-check-circle">✓</span>
+                        <span>Article and FAQ schema on key pages</span>
+                    </div>
+                    <div class="audit-check-row-row">
+                        <span class="audit-icon-check-circle">✓</span>
+                        <span>Server-side rendering confirmed</span>
+                    </div>
+                    <div class="audit-check-row-row">
+                        <span class="audit-icon-check-circle">✓</span>
+                        <span>H1, H2, H3 hierarchy logical throughout</span>
+                    </div>
+                    <div class="audit-check-row-row">
+                        <span class="audit-icon-check-circle">✓</span>
+                        <span>llms.txt created and submitted</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Score Metric Board Segment Container -->
+            <div class="audit-score-dashboard-grid">
+                
+                <div class="audit-score-matrix-card">
+                    <div class="audit-score-matrix-header-bar">Quick Score:</div>
+                    <div class="audit-score-scale-flex">
+                        <div class="audit-scale-col">
+                            <span class="audit-scale-pill bg-pill-emerald">5/5</span>
+                            <span class="audit-scale-label">Fully retrievable</span>
+                        </div>
+                        <div class="audit-scale-col">
+                            <span class="audit-scale-pill bg-pill-green">3-4/5</span>
+                            <span class="audit-scale-label">Partially accessible</span>
+                        </div>
+                        <div class="audit-scale-col">
+                            <span class="audit-scale-pill bg-pill-yellow">1-2/5</span>
+                            <span class="audit-scale-label">Significant gaps</span>
+                        </div>
+                        <div class="audit-scale-col">
+                            <span class="audit-scale-pill bg-pill-darkgreen">0/5</span>
+                            <span class="audit-scale-label">Invisible to AI</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="audit-final-output-block">
+                    <span class="audit-output-label">SCORE</span>
+                    <div class="audit-output-underline"></div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

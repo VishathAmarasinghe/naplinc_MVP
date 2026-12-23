@@ -1,0 +1,56 @@
+{
+  "id": "crd-34-seo-comparison",
+  "version": 1,
+  "group": "34",
+  "name": "SEO Comparison Grid",
+  "description": "Three-column SEO vs AEO vs GEO comparison with mock preview and metric rows (card_template10.html #4). Extensible via columns[] array.",
+  "status": "active",
+  "sourceRef": "card_template10.html#seo-comparison",
+  "slots": {
+    "required": [],
+    "optional": []
+  },
+  "repeatable": {
+    "columns": {
+      "min": 2,
+      "max": 4,
+      "itemSlots": {
+        "required": [
+          "acronym",
+          "subtitle",
+          "searchQuery",
+          "previewText",
+          "formula",
+          "howItWorks1",
+          "howItWorks2",
+          "pros1",
+          "pros2",
+          "cons1",
+          "cons2"
+        ],
+        "optional": [
+          "tone"
+        ]
+      }
+    }
+  },
+  "layout": {
+    "accent": "teal",
+    "infoFormat": "seo_comparison"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "seo",
+    "aeo",
+    "geo",
+    "comparison",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

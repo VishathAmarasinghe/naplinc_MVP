@@ -12,6 +12,7 @@ type FontComboboxProps = {
   value: string;
   options: string[];
   onChange: (family: string) => void;
+  compact?: boolean;
 };
 
 export function FontCombobox({
@@ -19,6 +20,7 @@ export function FontCombobox({
   value,
   options,
   onChange,
+  compact = false,
 }: FontComboboxProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -30,14 +32,23 @@ export function FontCombobox({
   }, [options, query]);
 
   return (
-    <div className="space-y-1.5">
-      <p className="text-xs font-semibold text-foreground">{label}</p>
+    <div className={cn("space-y-1", compact ? "" : "space-y-1.5")}>
+      <p
+        className={cn(
+          compact
+            ? "text-[10px] font-medium text-muted-foreground"
+            : "text-xs font-semibold text-foreground"
+        )}
+      >
+        {label}
+      </p>
       <div className="relative">
         <Button
           type="button"
           variant="outline"
           className={cn(
-            "h-9 w-full justify-between px-3 font-normal hover:border-primary/40 hover:bg-primary/5",
+            "w-full justify-between px-3 font-normal hover:border-primary/40 hover:bg-primary/5",
+            compact ? "h-8" : "h-9",
             open && "border-primary/50 bg-primary/5 ring-2 ring-primary/20"
           )}
           size="sm"

@@ -1,0 +1,4 @@
+/* Diagram template: viz-03-donut-chart */
+.diag.viz-03 {
+  max-width: min(100%, 900px);
+}

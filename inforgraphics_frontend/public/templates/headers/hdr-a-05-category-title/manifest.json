@@ -1,0 +1,37 @@
+{
+  "id": "hdr-a-05-category-title",
+  "version": 1,
+  "group": "A",
+  "name": "Category + Title",
+  "description": "Category label above bold title.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "category",
+      "title"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "iconPosition": "none",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "category",
+    "label",
+    "title"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

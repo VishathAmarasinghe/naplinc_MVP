@@ -1,0 +1,52 @@
+{
+  "id": "crd-19-ranked-columns",
+  "version": 1,
+  "group": "19",
+  "name": "Ranked Columns",
+  "description": "Purple banner with ranked use-case columns, stars, and scores (card_template5.html #3). Extensible via columns[] array.",
+  "status": "active",
+  "sourceRef": "card_template5.html#ranked-columns",
+  "slots": {
+    "required": [
+      "headerTitle"
+    ],
+    "optional": [
+      "introText"
+    ]
+  },
+  "repeatable": {
+    "columns": {
+      "min": 2,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "number",
+          "title",
+          "body",
+          "stars",
+          "score"
+        ],
+        "optional": []
+      }
+    }
+  },
+  "layout": {
+    "accent": "coral",
+    "infoFormat": "ranked_columns"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "ranked",
+    "columns",
+    "stars",
+    "scores",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

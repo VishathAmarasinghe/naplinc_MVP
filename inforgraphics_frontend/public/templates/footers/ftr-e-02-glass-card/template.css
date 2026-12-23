@@ -1,0 +1,19 @@
+/* Generated footer template styles for ftr-e-02-glass-card */
+.ftr.ftr-e-02 {
+  padding-block: var(--ftr-padding-block);
+  max-width: min(960px, 100%);
+  margin-inline: auto;
+}
+
+.ftr.ftr-e-02 [data-type="container"] {
+  width: 100%;
+}
+
+.ftr.ftr-e-02 .ftr-stack,
+.ftr.ftr-e-02 .ftr-split-row,
+.ftr.ftr-e-02 .ftr-triple-row {
+  align-items: center;
+  text-align: center;
+}
+
+

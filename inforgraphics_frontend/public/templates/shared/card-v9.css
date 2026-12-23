@@ -1,0 +1,189 @@
+/* Card v9 — from card_template9.html, tokenized + repeatable subcard layouts */
+
+.crd-v9 {
+  width: 100%;
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: 0 4px 15px color-mix(in srgb, var(--ink) 2%, transparent);
+  overflow: hidden;
+}
+
+/* crd-29 Business model split */
+.crd--biz-model-split {
+  max-width: min(100%, 820px);
+  background: color-mix(in srgb, var(--orange) 5%, var(--bg));
+  border: 1.5px solid color-mix(in srgb, var(--orange) 28%, transparent);
+  padding: 24px;
+}
+
+.crd-biz-banner {
+  background: color-mix(in srgb, var(--orange) 55%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--orange) 45%, transparent);
+  color: var(--ink);
+  font-size: clamp(18px, 3vw, 24px);
+  font-weight: 700;
+  text-align: center;
+  padding: 12px 0;
+  border-radius: 6px;
+  letter-spacing: 0.5px;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+}
+
+.crd-biz-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.crd-biz-panel {
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--orange) 28%, transparent);
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.crd-biz-panel-title {
+  font-size: clamp(15px, 2.2vw, 18px);
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 14px;
+  border-bottom: 2px solid color-mix(in srgb, var(--orange) 55%, var(--bg));
+  padding-bottom: 4px;
+  display: inline-block;
+}
+
+.crd-biz-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.crd-biz-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: clamp(13px, 1.8vw, 14.5px);
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.crd-biz-check-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--orange) 45%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--orange) 45%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: color-mix(in srgb, var(--orange) 75%, var(--ink));
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.crd-biz-check-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.crd-biz-check-body strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* crd-30 Roadmap timeline */
+.crd--roadmap-timeline {
+  max-width: min(100%, 840px);
+  background: color-mix(in srgb, var(--sage) 12%, var(--bg));
+  border: 1.5px solid color-mix(in srgb, var(--sage) 35%, transparent);
+  padding: 24px 20px;
+}
+
+.crd-roadmap-banner {
+  background: color-mix(in srgb, var(--sage) 65%, var(--ink));
+  color: #fff;
+  font-size: clamp(16px, 2.8vw, 22px);
+  font-weight: 800;
+  text-align: center;
+  padding: 12px 0;
+  border-radius: 6px;
+  letter-spacing: 0.5px;
+  margin-bottom: 24px;
+  text-transform: uppercase;
+}
+
+.crd-roadmap-track {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.crd-roadmap-node {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--sage) 40%, transparent);
+  border-top: 5px solid color-mix(in srgb, var(--sage) 65%, var(--ink));
+  border-radius: 4px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.crd-roadmap-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: color-mix(in srgb, var(--sage) 65%, var(--ink));
+  letter-spacing: 0.3px;
+  gap: 6px;
+}
+
+.crd-roadmap-step-label {
+  white-space: nowrap;
+}
+
+.crd-roadmap-badge {
+  background: color-mix(in srgb, var(--sage) 18%, var(--bg));
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.crd-roadmap-title {
+  font-size: clamp(13px, 2vw, 15px);
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.crd-roadmap-desc {
+  font-size: clamp(11px, 1.6vw, 12.5px);
+  line-height: 1.35;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .crd-biz-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .crd-roadmap-track {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .crd-roadmap-node {
+    border-top: none;
+    border-left: 5px solid color-mix(in srgb, var(--sage) 65%, var(--ink));
+    padding: 14px 16px;
+  }
+}

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strategic Frameworks - Part 6</title>
+    <!-- Google Fonts for typography matching -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Global Resets & Canvas Base --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #f7f9fa;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #111111;
+            padding: 50px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 50px;
+        }
+
+        /* Container Standardizing Layouts */
+        .framework-container {
+            width: 100%;
+            background-color: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.015);
+        }
+
+        /* ==========================================================================
+           CARD 1: 4 BEST USE CASES (Screenshot 2026-05-31 at 2.17.09 PM.png)
+           ========================================================================== */
+        .usecase-card {
+            max-width: 620px;
+            background-color: #fffbf7; /* Signature warm parchment background hint */
+            border: 1.5px solid #f68e7a;
+            padding: 24px;
+        }
+        .usecase-header-banner {
+            background-color: #ff6b53;
+            color: #ffffff;
+            font-size: 26px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px 0;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .usecase-header-circle-num {
+            background-color: #ffffff;
+            color: #ff6b53;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 800;
+        }
+        .usecase-list-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .usecase-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .usecase-badge-num {
+            background-color: #ff6b53;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 800;
+            width: 22px;
+            height: 22px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .usecase-content-area {
+            flex: 1;
+        }
+        .usecase-title-underlined {
+            font-size: 18px;
+            font-weight: 800;
+            color: #000000;
+            padding-bottom: 4px;
+            margin-bottom: 6px;
+            display: block;
+        }
+        /* Custom border colors matching the unique highlights in the screenshot */
+        .line-coral { border-bottom: 2.5px solid #f2725a; }
+        .line-orange { border-bottom: 2.5px solid #f5a623; }
+        .line-olive { border-bottom: 2.5px solid #7ea07a; }
+        .line-teal { border-bottom: 2.5px solid #009688; }
+        .line-red { border-bottom: 2.5px solid #f44336; }
+
+        .usecase-description {
+            font-size: 14.5px;
+            line-height: 1.4;
+            color: #333333;
+            font-weight: 500;
+        }
+
+        /* ==========================================================================
+           CARD 2: FREE PRICING MODULE (Screenshot 2026-05-31 at 2.17.33 PM.png)
+           ========================================================================== */
+        .pricing-free-card {
+            max-width: 320px;
+            padding: 30px 24px;
+            border-radius: 16px;
+            border: 1px solid #e2dadf;
+            border-top: 4px solid #b1365b; /* Top feature accent slice color */
+            text-align: center;
+            background-color: #ffffff;
+            box-shadow: 0 10px 30px rgba(177, 54, 91, 0.03);
+        }
+        .pricing-free-title {
+            font-family: 'Lora', Georgia, serif;
+            font-size: 44px;
+            font-weight: 500;
+            color: #000000;
+            margin-bottom: 12px;
+        }
+        .pricing-free-body {
+            font-size: 15px;
+            line-height: 1.4;
+            color: #222222;
+            font-weight: 500;
+        }
+
+        /* ==========================================================================
+           CARD 3: MODEL CAPABILITIES MATRIX (Screenshot 2026-05-31 at 2.18.53 PM.png)
+           ========================================================================== */
+        .matrix-card {
+            max-width: 900px;
+            background-color: #f7f4fc; /* Pale violet framework theme */
+            border: 1px solid #dfdaeb;
+            padding: 12px;
+        }
+        .matrix-table-wrapper {
+            background-color: #ffffff;
+            border: 1px solid #cbd0eb;
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .matrix-row {
+            display: grid;
+            grid-template-columns: 2.2fr 1fr 3fr;
+            align-items: center;
+            border-bottom: 1px solid #e6e9f5;
+            padding: 14px 16px;
+        }
+        .matrix-row:last-child {
+            border-bottom: none;
+        }
+        /* Grid Column Items Styling */
+        .matrix-cell-usecase {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #111111;
+        }
+        .matrix-blue-chevron {
+            width: 0;
+            height: 0;
+            border-top: 5px solid transparent;
+            border-bottom: 5px solid transparent;
+            border-left: 7px solid #1a237e;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .matrix-cell-model-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a237e; /* Bold tech blue */
+            text-align: left;
+        }
+        .matrix-cell-verdict {
+            font-size: 14px;
+            line-height: 1.4;
+            color: #333333;
+            font-weight: 500;
+        }
+
+        /* --- Responsive scaling rules --- */
+        @media (max-width: 768px) {
+            .matrix-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+                padding: 16px;
+            }
+            .matrix-cell-model-name {
+                padding-left: 17px;
+            }
+            .matrix-cell-verdict {
+                padding-left: 17px;
+                border-top: 1px dashed #efeff7;
+                padding-top: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==========================================
+       INFOGRAPHIC 1: 4 BEST USE CASES
+       ========================================== -->
+    <div class="framework-container usecase-card">
+        <div class="usecase-header-banner">
+            <span class="usecase-header-circle-num">4</span>
+            <span>Best Use Cases</span>
+        </div>
+        
+        <div class="usecase-list-stack">
+            <!-- Row 1 -->
+            <div class="usecase-row">
+                <span class="usecase-badge-num">1</span>
+                <div class="usecase-content-area">
+                    <span class="usecase-title-underlined line-coral">Pitch decks and presentations</span>
+                    <p class="usecase-description">Hand it a rough outline. Get a complete, on-brand deck in minutes.</p>
+                </div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="usecase-row">
+                <span class="usecase-badge-num">2</span>
+                <div class="usecase-content-area">
+                    <span class="usecase-title-underlined line-orange">Marketing visuals</span>
+                    <p class="usecase-description">Build landing pages, social assets, and campaign visuals yourself.</p>
+                </div>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="usecase-row">
+                <span class="usecase-badge-num">3</span>
+                <div class="usecase-content-area">
+                    <span class="usecase-title-underlined line-olive">Realistic prototypes</span>
+                    <p class="usecase-description">Turn a static mockup into a shareable, interactive prototype.</p>
+                </div>
+            </div>
+
+            <!-- Row 4 -->
+            <div class="usecase-row">
+                <span class="usecase-badge-num">4</span>
+                <div class="usecase-content-area">
+                    <span class="usecase-title-underlined line-teal">Product features</span>
+                    <p class="usecase-description">Sketch a feature flow in one conversation.</p>
+                </div>
+            </div>
+
+            <!-- Row 5 -->
+            <div class="usecase-row">
+                <span class="usecase-badge-num">5</span>
+                <div class="usecase-content-area">
+                    <span class="usecase-title-underlined line-red">Design options</span>
+                    <p class="usecase-description">Test multiple directions in the time it used to take to build one.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+       INFOGRAPHIC 2: FREE PRICING CARD
+       ========================================== -->
+    <div class="framework-container pricing-free-card">
+        <h1 class="pricing-free-title">Free</h1>
+        <p class="pricing-free-body">
+            Try before you commit, limited messages, enough to test but not enough to rely on
+        </p>
+    </div>
+
+
+    <!-- ==========================================
+       INFOGRAPHIC 3: MODEL SELECTION GRID MATRIX
+       ========================================== -->
+    <div class="framework-container matrix-card">
+        <div class="matrix-table-wrapper">
+            
+            <!-- Row Segment 1 -->
+            <div class="matrix-row">
+                <div class="matrix-cell-usecase">
+                    <span class="matrix-blue-chevron"></span>
+                    <span>Strategic decision, legal review, pitch deck</span>
+                </div>
+                <div class="matrix-cell-model-name">Opus 4.7</div>
+                <div class="matrix-cell-verdict">Stakes are high and 10 extra seconds of thinking is worth it</div>
+            </div>
+
+            <!-- Row Segment 2 -->
+            <div class="matrix-row">
+                <div class="matrix-cell-usecase">
+                    <span class="matrix-blue-chevron"></span>
+                    <span>Everyday writing, code, research, customer emails</span>
+                </div>
+                <div class="matrix-cell-model-name">Sonnet 4.6</div>
+                <div class="matrix-cell-verdict">Your daily driver, default here unless you have a reason not to</div>
+            </div>
+
+            <!-- Row Segment 3 -->
+            <div class="matrix-row">
+                <div class="matrix-cell-usecase">
+                    <span class="matrix-blue-chevron"></span>
+                    <span>Classification, tagging, high-volume automations</span>
+                </div>
+                <div class="matrix-cell-model-name">Haiku 4.5</div>
+                <div class="matrix-cell-verdict">You're running the task thousands of times so speed and cost matter most</div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,17 @@
+/* Generated header template styles for hdr-c-17-badge-number */
+.hdr.hdr-c-17 {
+  padding: clamp(20px, 4vw, 36px);
+  max-width: min(960px, 100%);
+  margin: 0 auto;
+}
+
+.hdr.hdr-c-17 [data-type="container"] {
+  width: 100%;
+}
+
+.hdr.hdr-c-17 .hdr-stack,
+.hdr.hdr-c-17 .hdr-floating-icon-wrap,
+.hdr.hdr-c-17 .hdr-magazine {
+  align-items: center;
+  text-align: center;
+}

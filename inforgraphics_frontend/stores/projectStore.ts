@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { infographicApi } from "@/lib/api/client";
+import { hydrateProjectToHtmlCanvas } from "@/lib/agentsV2/hydrateProjectToHtmlCanvas";
 import type {
   CanvasPreset,
   ContentPlan,
@@ -32,11 +33,23 @@ type ProjectState = {
     tone?: string;
     bullets?: string[];
   }) => Promise<void>;
+  generateDesign: (brief: {
+    topic: string;
+    audience?: string;
+    tone?: string;
+    bullets?: string[];
+  }) => Promise<void>;
+  recompose: () => Promise<void>;
+  /** @deprecated Use recompose */
   recompile: () => Promise<void>;
   setCanvasPreset: (preset: CanvasPreset) => Promise<void>;
   toggleSection: (sectionId: string, enabled: boolean) => Promise<void>;
   moveSection: (sectionId: string, direction: "up" | "down") => Promise<void>;
-  updateBlockText: (sectionId: string, blockId: string, text: string) => Promise<void>;
+  updateSectionContentField: (
+    sectionId: string,
+    field: string,
+    value: string
+  ) => Promise<void>;
 };
 
 export const useProjectStore = create<ProjectState>((set, get) => ({
@@ -92,6 +105,11 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
     try {
       const { project } = await infographicApi.getProject(id);
       set({ activeProject: project, loading: false });
+      if (project.composedDocument && project.postDesign) {
+        void hydrateProjectToHtmlCanvas(project).catch(() => {
+          /* optional */
+        });
+      }
     } catch (e) {
       set({
         error: e instanceof Error ? e.message : "Failed to load project",
@@ -105,23 +123,40 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
     if (!activeProject) return;
     set({ loading: true, error: null });
     try {
-      const { compiledLayout } = await infographicApi.compile({
-        contentPlan: plan,
-        sectionOrder,
-        canvasPreset: activeProject.canvasPreset,
-      });
       const { project } = await infographicApi.updateProject(activeProject.id, {
         contentPlan: plan,
         sectionOrder,
         title: plan.title,
       });
       set({
-        activeProject: { ...project, compiledLayout },
+        activeProject: project,
         loading: false,
       });
     } catch (e) {
       set({
         error: e instanceof Error ? e.message : "Failed to update plan",
+        loading: false,
+      });
+    }
+  },
+
+  generateDesign: async (brief) => {
+    const { activeProject } = get();
+    if (!activeProject) return;
+    set({ loading: true, error: null });
+    try {
+      const result = await infographicApi.generateDesign(activeProject.id, brief);
+      set((s) => ({
+        activeProject: result.project,
+        projects: s.projects.map((p) =>
+          p.id === result.project.id ? result.project : p
+        ),
+        loading: false,
+      }));
+      await hydrateProjectToHtmlCanvas(result.project);
+    } catch (e) {
+      set({
+        error: e instanceof Error ? e.message : "Failed to generate design",
         loading: false,
       });
     }
@@ -146,27 +181,34 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
     }
   },
 
-  recompile: async () => {
+  recompose: async () => {
     const { activeProject } = get();
-    if (!activeProject) return;
+    if (!activeProject?.contentPlan) return;
     set({ loading: true, error: null });
     try {
-      const { project } = await infographicApi.recompile(activeProject.id);
+      const { project } = await infographicApi.recompose(activeProject.id);
       set((s) => ({
         activeProject: project,
         projects: s.projects.map((p) => (p.id === project.id ? project : p)),
         loading: false,
       }));
+      if (project.composedDocument && project.postDesign) {
+        await hydrateProjectToHtmlCanvas(project);
+      }
     } catch (e) {
       set({
-        error: e instanceof Error ? e.message : "Failed to recompile",
+        error: e instanceof Error ? e.message : "Failed to recompose design",
         loading: false,
       });
     }
   },
 
+  recompile: async () => {
+    await get().recompose();
+  },
+
   setCanvasPreset: async (preset) => {
-    const { activeProject, recompile } = get();
+    const { activeProject, recompose } = get();
     if (!activeProject) return;
     set({ loading: true, error: null });
     try {
@@ -174,7 +216,7 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
         canvasPreset: preset,
       });
       set({ activeProject: project, loading: false });
-      if (project.contentPlan) await recompile();
+      if (project.contentPlan) await recompose();
     } catch (e) {
       set({
         error: e instanceof Error ? e.message : "Failed to update canvas",
@@ -211,7 +253,11 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
     await updateContentPlan(activeProject.contentPlan, order);
   },
 
-  updateBlockText: async (sectionId, blockId, text) => {
+  updateSectionContentField: async (
+    sectionId: string,
+    field: string,
+    value: string
+  ) => {
     const { activeProject, updateContentPlan } = get();
     if (!activeProject?.contentPlan) return;
     const plan = {
@@ -220,9 +266,7 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
         section.id === sectionId
           ? {
               ...section,
-              blocks: section.blocks.map((b) =>
-                b.id === blockId ? { ...b, text } : b
-              ),
+              content: { ...section.content, [field]: value },
             }
           : section
       ),

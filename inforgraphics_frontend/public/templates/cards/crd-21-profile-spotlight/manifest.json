@@ -1,0 +1,36 @@
+{
+  "id": "crd-21-profile-spotlight",
+  "version": 1,
+  "group": "21",
+  "name": "Profile Spotlight",
+  "description": "Compact profile hero with icon, title, and body (card_template6.html #2).",
+  "status": "active",
+  "sourceRef": "card_template6.html#profile-spotlight",
+  "slots": {
+    "required": [
+      "headerTitle",
+      "bodyText"
+    ],
+    "optional": [
+      "headerIcon"
+    ]
+  },
+  "layout": {
+    "accent": "sage",
+    "infoFormat": "profile_spotlight"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "profile",
+    "hero",
+    "spotlight",
+    "compact"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

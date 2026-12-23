@@ -1,0 +1,53 @@
+{
+  "id": "diag-02-funnel-layers",
+  "version": 1,
+  "group": "2",
+  "name": "Funnel Layers",
+  "description": "Tapered funnel layers with wedge labels and supporting body copy. Extensible via layers[] array.",
+  "status": "active",
+  "sourceRef": "diagram_library#funnel-layers",
+  "slots": {
+    "required": [],
+    "optional": [
+      "title",
+      "subtitle"
+    ]
+  },
+  "repeatable": {
+    "layers": {
+      "min": 2,
+      "max": 7,
+      "itemSlots": {
+        "required": [
+          "number",
+          "title",
+          "body"
+        ],
+        "optional": [
+          "subtitle",
+          "tone"
+        ]
+      }
+    }
+  },
+  "layout": {
+    "accent": "sage",
+    "diagramType": "funnel_layers",
+    "diagramCategory": "structural",
+    "renderMode": "css"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "funnel",
+    "layers",
+    "process",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

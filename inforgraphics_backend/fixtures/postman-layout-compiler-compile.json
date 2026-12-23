@@ -1,0 +1,195 @@
+{
+  "handoff": {
+    "schemaVersion": 1,
+    "thinkingTrace": {
+      "realMessage": "AI layout engines are transforming LinkedIn marketing strategies.",
+      "coreInsight": "Leveraging AI can enhance content presentation on LinkedIn.",
+      "memorySentence": "AI layout engines revolutionize LinkedIn marketing strategies.",
+      "memorySentenceRole": "Viewer must remember: \"AI layout engines revolutionize LinkedIn marketing strategies.\" within 3 seconds.",
+      "eyeFlow": "hook (hero title) → context (subtitle) → proof (hero-stats KPIs) → closure (footer body)",
+      "primaryIntent": "inform",
+      "storyStructure": {
+        "primaryPattern": "statistical",
+        "hybridPatterns": []
+      },
+      "designDecisions": {
+        "palette": "The combination of blue tones and modern fonts conveys trust and innovation.",
+        "fonts": "Headline/body pairing (Lora + Ubuntu) for hierarchy and readability.",
+        "iconCollection": "Consistent iconography for a modern and professional look.",
+        "layoutStory": "Primary pattern \"statistical\": hero hook + proof stats + footer closure."
+      }
+    },
+    "compilerGuidance": {
+      "memorySentenceRole": "Viewer must remember: \"AI layout engines revolutionize LinkedIn marketing strategies.\" within 3 seconds.",
+      "eyeFlow": "hook (hero title) → context (subtitle) → proof (hero-stats KPIs) → closure (footer body)",
+      "designDecisions": {
+        "palette": "The combination of blue tones and modern fonts conveys trust and innovation.",
+        "fonts": "Headline/body pairing (Lora + Ubuntu) for hierarchy and readability.",
+        "iconCollection": "Consistent iconography for a modern and professional look.",
+        "layoutStory": "Primary pattern \"statistical\": hero hook + proof stats + footer closure."
+      }
+    },
+    "canvasPreset": "linkedin_1_1",
+    "title": "Transform Your LinkedIn Strategy with AI",
+    "designSystem": {
+      "colorPresetId": "corporate-corporate-blue-light",
+      "colorPresetName": "Corporate Blue Light",
+      "fontComboId": "lora-ubuntu",
+      "fontComboLabel": "Lora + Ubuntu",
+      "emotionRationale": "The combination of blue tones and modern fonts conveys trust and innovation."
+    },
+    "globalGridPlan": {
+      "columns": 12,
+      "rows": 24,
+      "gutter": 24,
+      "safeArea": {
+        "top": 20,
+        "right": 20,
+        "bottom": 20,
+        "left": 20
+      },
+      "rowBudgetSum": 24,
+      "spacingDensity": "balanced"
+    },
+    "narrativeFlow": [
+      {
+        "order": 1,
+        "role": "hook",
+        "sectionId": "hero"
+      },
+      {
+        "order": 2,
+        "role": "closure",
+        "sectionId": "footer"
+      }
+    ],
+    "sections": [
+      {
+        "id": "hero",
+        "sectionKey": "hero",
+        "layoutPatternId": "hero_title_subtitle_stats",
+        "narrativeRole": "hook",
+        "sectionPurpose": "Hook zone: deliver the memory sentence and immediate proof.",
+        "rowBudgetRationale": "14 rows: title band + subtitle band + nested stats (approx 6+4+4).",
+        "rowSpanHint": 14,
+        "notesForAgent2": "Center title/subtitle in upper hero; nest stats at bottom third. Eye enters at title, then subtitle, then KPIs.",
+        "blocks": [
+          {
+            "blockId": "hero-title",
+            "blockType": "header_block",
+            "priority": "L1",
+            "textRole": "title",
+            "content": "Transform Your LinkedIn Strategy with AI",
+            "blockPurpose": "Primary hook: stop the scroll with the headline promise."
+          },
+          {
+            "blockId": "hero-subtitle",
+            "blockType": "text_block",
+            "priority": "L2",
+            "textRole": "subtitle",
+            "content": "Discover how AI layout engines can enhance your marketing efforts on LinkedIn.",
+            "blockPurpose": "Context line: clarify the headline without adding a second story."
+          }
+        ],
+        "nestedSections": [
+          {
+            "id": "hero-stats",
+            "sectionKey": "stats",
+            "layoutPatternId": "stats_row_cards",
+            "narrativeRole": "proof",
+            "sectionPurpose": "Proof band: three KPIs that validate the memory sentence.",
+            "rowBudgetRationale": "4 rows: single horizontal stat row inside hero (icon/value/label per card).",
+            "rowSpanHint": 4,
+            "notesForAgent2": "Place three equal stat cards in one row at the bottom of hero; do not compete with title.",
+            "blocks": [
+              {
+                "blockId": "hero-stats-title",
+                "blockType": "header_block",
+                "priority": "L1",
+                "textRole": "title",
+                "content": "Overview",
+                "blockPurpose": "Primary hook: stop the scroll with the headline promise."
+              },
+              {
+                "blockId": "stat-1",
+                "blockType": "kpi_block",
+                "priority": "L2",
+                "textRole": "stat",
+                "content": {
+                  "value": "2×",
+                  "label": "Increased engagement"
+                },
+                "blockPurpose": "Proof metric: 2× Increased engagement — supports the memory sentence.",
+                "supportsMemorySentence": true,
+                "iconSemantic": {
+                  "prefix": "material-symbols",
+                  "name": "trending_up"
+                },
+                "notesForAgent2": "Stat card: icon top, value center, label bottom; equal width with siblings."
+              },
+              {
+                "blockId": "stat-2",
+                "blockType": "kpi_block",
+                "priority": "L2",
+                "textRole": "stat",
+                "content": {
+                  "value": "50%",
+                  "label": "Faster content creation"
+                },
+                "blockPurpose": "Proof metric: 50% Faster content creation — supports the memory sentence.",
+                "supportsMemorySentence": false,
+                "iconSemantic": {
+                  "prefix": "material-symbols",
+                  "name": "speed"
+                },
+                "notesForAgent2": "Stat card: icon top, value center, label bottom; equal width with siblings."
+              },
+              {
+                "blockId": "stat-3",
+                "blockType": "kpi_block",
+                "priority": "L2",
+                "textRole": "stat",
+                "content": {
+                  "value": "3×",
+                  "label": "Higher conversion rates"
+                },
+                "blockPurpose": "Proof metric: 3× Higher conversion rates — supports the memory sentence.",
+                "supportsMemorySentence": false,
+                "iconSemantic": {
+                  "prefix": "material-symbols",
+                  "name": "check_circle"
+                },
+                "notesForAgent2": "Stat card: icon top, value center, label bottom; equal width with siblings."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "footer",
+        "sectionKey": "footer",
+        "layoutPatternId": "footer_body",
+        "narrativeRole": "closure",
+        "sectionPurpose": "Closure zone: reinforce takeaway without visual competition.",
+        "rowBudgetRationale": "10 rows: breathing room + justified body for calm closure.",
+        "rowSpanHint": 10,
+        "notesForAgent2": "Lower canvas: body text centered or justified; no icons; quiet visual weight.",
+        "blocks": [
+          {
+            "blockId": "footer-body",
+            "blockType": "text_block",
+            "priority": "L3",
+            "textRole": "body",
+            "content": "Embrace the future of marketing with AI-driven design solutions.",
+            "blockPurpose": "Closure: resolve the story without competing with hero proof."
+          }
+        ]
+      }
+    ],
+    "iconCollectionLock": {
+      "prefix": "material-symbols",
+      "rationale": "Consistent iconography for a modern and professional look."
+    },
+    "chatSummary": "This infographic highlights how AI layout engines can enhance LinkedIn marketing strategies, featuring key statistics on engagement and efficiency."
+  }
+}

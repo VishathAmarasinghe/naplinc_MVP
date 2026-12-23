@@ -1,0 +1,5 @@
+{
+  "description": "Hero with title and subtitle only (no nested stats)",
+  "title": { "rowStart": 2, "rowSpan": 4 },
+  "subtitle": { "rowStart": 6, "rowSpan": 3 }
+}

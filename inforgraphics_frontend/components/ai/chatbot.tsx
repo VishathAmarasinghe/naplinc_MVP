@@ -1,34 +1,24 @@
-"use client"
+"use client";
 
-import type { ToolUIPart } from "ai"
-import { CheckIcon, GlobeIcon, MicIcon } from "lucide-react"
-import { nanoid } from "nanoid"
-import { useCallback, useState } from "react"
-import { toast } from "sonner"
+import { CheckIcon, GlobeIcon, MicIcon } from "lucide-react";
+import { nanoid } from "nanoid";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { toast } from "sonner";
 import {
   Attachment,
   AttachmentPreview,
   AttachmentRemove,
   Attachments,
-} from "@/components/ai/attachments"
+} from "@/components/ai/attachments";
 import {
   Conversation,
   ConversationContent,
   ConversationScrollButton,
-} from "@/components/ai/conversation"
-
-
+} from "@/components/ai/conversation";
 import {
   Message,
-  MessageBranch,
-  MessageBranchContent,
-  MessageBranchNext,
-  MessageBranchPage,
-  MessageBranchPrevious,
-  MessageBranchSelector,
   MessageContent,
-  MessageResponse,
-} from "@/components/ai/message"
+} from "@/components/ai/message";
 import {
   ModelSelector,
   ModelSelectorContent,
@@ -41,7 +31,7 @@ import {
   ModelSelectorLogoGroup,
   ModelSelectorName,
   ModelSelectorTrigger,
-} from "@/components/ai/model-selector"
+} from "@/components/ai/model-selector";
 import {
   PromptInput,
   PromptInputActionAddAttachments,
@@ -57,253 +47,58 @@ import {
   PromptInputTextarea,
   PromptInputTools,
   usePromptInputAttachments,
-} from "@/components/ai/prompt-input"
-import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/components/ai/reasoning"
-import { Source, Sources, SourcesContent, SourcesTrigger } from "@/components/ai/sources"
-import { Suggestion, Suggestions } from "@/components/ai/suggestion"
+} from "@/components/ai/prompt-input";
+import { Suggestion, Suggestions } from "@/components/ai/suggestion";
+import { DesignCreationMessage } from "@/components/infographics/generation/DesignCreationMessage";
+import { StrategyInterviewMessage } from "@/components/infographics/generation/StrategyInterviewMessage";
+import { briefFromChat } from "@/lib/agentsV2/briefFromChat";
+import type { CanvasPreset } from "@/types/layoutDocument";
+import { useGenerationSessionStore } from "@/stores/generationSessionStore";
+import { useStrategySessionStore } from "@/stores/strategySessionStore";
 
-interface MessageType {
-  key: string
-  from: "user" | "assistant"
-  sources?: { href: string; title: string }[]
-  versions: {
-    id: string
-    content: string
-  }[]
-  reasoning?: {
-    content: string
-    duration: number
-  }
-  tools?: {
-    name: string
-    description: string
-    status: ToolUIPart["state"]
-    parameters: Record<string, unknown>
-    result: string | undefined
-    error: string | undefined
-  }[]
-}
-
-const initialMessages: MessageType[] = [
-  {
-    key: nanoid(),
-    from: "user",
-    versions: [
-      {
-        id: nanoid(),
-        content: "Can you explain how to use React hooks effectively?",
-      },
-    ],
-  },
-  {
-    key: nanoid(),
-    from: "assistant",
-    sources: [
-      {
-        href: "https://react.dev/reference/react",
-        title: "React Documentation",
-      },
-      {
-        href: "https://react.dev/reference/react-dom",
-        title: "React DOM Documentation",
-      },
-    ],
-    versions: [
-      {
-        id: nanoid(),
-        content: `# React Hooks Best Practices
-
-React hooks are a powerful feature that let you use state and other React features without writing classes. Here are some tips for using them effectively:
-
-## Rules of Hooks
-
-1. **Only call hooks at the top level** of your component or custom hooks
-2. **Don't call hooks inside loops, conditions, or nested functions**
-
-## Common Hooks
-
-- **useState**: For local component state
-- **useEffect**: For side effects like data fetching
-- **useContext**: For consuming context
-- **useReducer**: For complex state logic
-- **useCallback**: For memoizing functions
-- **useMemo**: For memoizing values
-
-## Example of useState and useEffect
-
-\`\`\`jsx
-function ProfilePage({ userId }) {
-  const [user, setUser] = useState(null);
-
-  useEffect(() => {
-    // This runs after render and when userId changes
-    fetchUser(userId).then(userData => {
-      setUser(userData);
-    });
-  }, [userId]);
-
-  return user ? <Profile user={user} /> : <Loading />;
-}
-\`\`\`
-
-Would you like me to explain any specific hook in more detail?`,
-      },
-    ],
-  },
-  {
-    key: nanoid(),
-    from: "user",
-    versions: [
-      {
-        id: nanoid(),
-        content:
-          "Yes, could you explain useCallback and useMemo in more detail? When should I use one over the other?",
-      },
-      {
-        id: nanoid(),
-        content:
-          "I'm particularly interested in understanding the performance implications of useCallback and useMemo. Could you break down when each is most appropriate?",
-      },
-      {
-        id: nanoid(),
-        content:
-          "Thanks for the overview! Could you dive deeper into the specific use cases where useCallback and useMemo make the biggest difference in React applications?",
-      },
-    ],
-  },
-  {
-    key: nanoid(),
-    from: "assistant",
-    reasoning: {
-      content: `The user is asking for a detailed explanation of useCallback and useMemo. I should provide a clear and concise explanation of each hook's purpose and how they differ.
-
-The useCallback hook is used to memoize functions to prevent unnecessary re-renders of child components that receive functions as props.
-
-The useMemo hook is used to memoize values to avoid expensive recalculations on every render.
-
-Both hooks help with performance optimization, but they serve different purposes.`,
-      duration: 10,
-    },
-    versions: [
-      {
-        id: nanoid(),
-        content: `## useCallback vs useMemo
-
-Both hooks help with performance optimization, but they serve different purposes:
-
-### useCallback
-
-\`useCallback\` memoizes **functions** to prevent unnecessary re-renders of child components that receive functions as props.
-
-\`\`\`jsx
-// Without useCallback - a new function is created on every render
-const handleClick = () => {
-  console.log(count);
-};
-
-// With useCallback - the function is only recreated when dependencies change
-const handleClick = useCallback(() => {
-  console.log(count);
-}, [count]);
-\`\`\`
-
-### useMemo
-
-\`useMemo\` memoizes **values** to avoid expensive recalculations on every render.
-
-\`\`\`jsx
-// Without useMemo - expensive calculation runs on every render
-const sortedList = expensiveSort(items);
-
-// With useMemo - calculation only runs when items change
-const sortedList = useMemo(() => expensiveSort(items), [items]);
-\`\`\`
-
-### When to use which?
-
-- Use **useCallback** when:
-  - Passing callbacks to optimized child components that rely on reference equality
-  - Working with event handlers that you pass to child components
-
-- Use **useMemo** when:
-  - You have computationally expensive calculations
-  - You want to avoid recreating objects that are used as dependencies for other hooks
-
-### Performance Note
-
-Don't overuse these hooks! They come with their own overhead. Only use them when you have identified a genuine performance issue.`,
-      },
-    ],
-  },
-]
+type ChatMessage =
+  | { key: string; from: "user"; content: string }
+  | {
+      key: string;
+      from: "assistant";
+      runId: string;
+      turnId?: string;
+      isWelcome?: boolean;
+      isDesign?: boolean;
+    };
 
 const models = [
-  {
-    id: "gpt-4o",
-    name: "GPT-4o",
-    chef: "OpenAI",
-    chefSlug: "openai",
-    providers: ["openai", "azure"],
-  },
   {
     id: "gpt-4o-mini",
     name: "GPT-4o Mini",
     chef: "OpenAI",
     chefSlug: "openai",
-    providers: ["openai", "azure"],
+    providers: ["openai"],
   },
-  {
-    id: "claude-opus-4-20250514",
-    name: "Claude 4 Opus",
-    chef: "Anthropic",
-    chefSlug: "anthropic",
-    providers: ["anthropic", "azure", "google", "amazon-bedrock"],
-  },
-  {
-    id: "claude-sonnet-4-20250514",
-    name: "Claude 4 Sonnet",
-    chef: "Anthropic",
-    chefSlug: "anthropic",
-    providers: ["anthropic", "azure", "google", "amazon-bedrock"],
-  },
-  {
-    id: "gemini-2.0-flash-exp",
-    name: "Gemini 2.0 Flash",
-    chef: "Google",
-    chefSlug: "google",
-    providers: ["google"],
-  },
-]
+];
 
 const suggestions = [
-  "What are the latest trends in AI?",
-  "How does machine learning work?",
-  "Explain quantum computing",
-  "Best practices for React development",
-  "Tell me about TypeScript benefits",
-  "How to optimize database queries?",
-  "What is the difference between SQL and NoSQL?",
-  "Explain cloud computing basics",
-]
+  "Create a LinkedIn infographic about AI productivity with 3 KPI stats",
+  "Design a comparison infographic: remote work vs office work",
+  "Build an educational layout explaining how solar panels work",
+  "Make a stats-heavy infographic on global renewable energy growth",
+];
 
-const mockResponses = [
-  "That's a great question! Let me help you understand this concept better. The key thing to remember is that proper implementation requires careful consideration of the underlying principles and best practices in the field.",
-  "I'd be happy to explain this topic in detail. From my understanding, there are several important factors to consider when approaching this problem. Let me break it down step by step for you.",
-  "This is an interesting topic that comes up frequently. The solution typically involves understanding the core concepts and applying them in the right context. Here's what I recommend...",
-  "Great choice of topic! This is something that many developers encounter. The approach I'd suggest is to start with the fundamentals and then build up to more complex scenarios.",
-  "That's definitely worth exploring. From what I can see, the best way to handle this is to consider both the theoretical aspects and practical implementation details.",
-]
+function PlainMessageText({ children }: { children: ReactNode }) {
+  return (
+    <p className="whitespace-pre-wrap text-sm leading-relaxed [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+      {children}
+    </p>
+  );
+}
 
 const PromptInputAttachmentsDisplay = () => {
-  const attachments = usePromptInputAttachments()
-
-  if (attachments.files.length === 0) {
-    return null
-  }
+  const attachments = usePromptInputAttachments();
+  if (attachments.files.length === 0) return null;
 
   return (
     <Attachments variant="inline">
-      {attachments.files.map(attachment => (
+      {attachments.files.map((attachment) => (
         <Attachment
           data={attachment}
           key={attachment.id}
@@ -314,181 +109,274 @@ const PromptInputAttachmentsDisplay = () => {
         </Attachment>
       ))}
     </Attachments>
-  )
-}
+  );
+};
 
-export function ChatbotDemo(props?: { topic?: string; goal?: string }) {
-  const [model, setModel] = useState<string>(models[0].id)
-  const [modelSelectorOpen, setModelSelectorOpen] = useState(false)
-  const [text, setText] = useState<string>("")
-  const [useWebSearch, setUseWebSearch] = useState<boolean>(false)
-  const [useMicrophone, setUseMicrophone] = useState<boolean>(false)
-  const [status, setStatus] = useState<"submitted" | "streaming" | "ready" | "error">("ready")
-  const [messages, setMessages] = useState<MessageType[]>(initialMessages)
-  const contextTopic = props?.topic?.trim()
-  const contextGoal = props?.goal?.trim()
+export function ChatbotDemo(props?: {
+  topic?: string;
+  goal?: string;
+  canvasPreset?: CanvasPreset;
+}) {
+  const [model, setModel] = useState(models[0].id);
+  const [modelSelectorOpen, setModelSelectorOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [useWebSearch, setUseWebSearch] = useState(false);
+  const [useMicrophone, setUseMicrophone] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      key: nanoid(),
+      from: "assistant",
+      runId: "welcome",
+      isWelcome: true,
+    },
+  ]);
+  const [lastUserText, setLastUserText] = useState("");
 
-  const selectedModelData = models.find(m => m.id === model)
+  const phase = useGenerationSessionStore((s) => s.phase);
+  const initRunTracking = useGenerationSessionStore((s) => s.initRunTracking);
+  const ingestStreamEvent = useGenerationSessionStore((s) => s.ingestStreamEvent);
+  const cancelRun = useGenerationSessionStore((s) => s.cancelRun);
+  const strategyPhase = useStrategySessionStore((s) => s.phase);
+  const streamingTurnId = useStrategySessionStore((s) => s.streamingTurnId);
+  const sendInterviewMessage = useStrategySessionStore((s) => s.sendInterviewMessage);
+  const cancelStrategy = useStrategySessionStore((s) => s.cancelSession);
+  const startApproveAndDesign = useStrategySessionStore(
+    (s) => s.startApproveAndDesign
+  );
+  const requestStructureReconfigure = useStrategySessionStore(
+    (s) => s.requestStructureReconfigure
+  );
+  const clearReconfigureRequested = useStrategySessionStore(
+    (s) => s.clearReconfigureRequested
+  );
+  const reconfigureRequested = useStrategySessionStore((s) => s.reconfigureRequested);
+  const pendingWireframeTurnId = useStrategySessionStore((s) => s.pendingWireframeTurnId);
 
-  const streamResponse = useCallback(async (messageId: string, content: string) => {
-    setStatus("streaming")
+  const canvasPreset = props?.canvasPreset ?? "linkedin_1_1";
+  const contextTopic = props?.topic?.trim();
+  const contextGoal = props?.goal?.trim();
+  const selectedModelData = models.find((m) => m.id === model);
 
-    const words = content.split(" ")
-    let currentContent = ""
+  const isStreaming =
+    strategyPhase === "interview" ||
+    strategyPhase === "design" ||
+    (phase !== "idle" && phase !== "done" && phase !== "error");
 
-    for (let i = 0; i < words.length; i++) {
-      currentContent += (i > 0 ? " " : "") + words[i]
+  const submitStatus: "submitted" | "streaming" | "ready" | "error" =
+    phase === "error"
+      ? "error"
+      : isStreaming
+        ? "streaming"
+        : phase === "done"
+          ? "ready"
+          : "ready";
 
-      setMessages(prev =>
-        prev.map(msg => {
-          if (msg.versions.some(v => v.id === messageId)) {
-            return {
-              ...msg,
-              versions: msg.versions.map(v =>
-                v.id === messageId ? { ...v, content: currentContent } : v,
-              ),
+  useEffect(() => {
+    return () => {
+      cancelRun();
+      cancelStrategy();
+    };
+  }, [cancelRun, cancelStrategy]);
+
+  const runPipeline = useCallback(
+    (rawText: string) => {
+      const prefix =
+        contextTopic && contextGoal
+          ? `[Plan: ${contextTopic} | Goal: ${contextGoal}] `
+          : contextTopic
+            ? `[Plan: ${contextTopic}] `
+            : "";
+      const fullText = prefix + rawText;
+      const brief = briefFromChat(fullText, canvasPreset);
+      if (!brief) return;
+
+      setLastUserText(fullText);
+      const runId = nanoid();
+      initRunTracking(brief, runId);
+      const turnId = sendInterviewMessage(brief, fullText, {
+        onPipelineEvent: (event) => ingestStreamEvent(runId, event),
+        onTurnComplete: () => {
+          if (useGenerationSessionStore.getState().phase !== "error") {
+            const locked = useStrategySessionStore.getState().blueprintLocked;
+            if (!locked) {
+              useGenerationSessionStore.setState({ phase: "idle" });
             }
           }
-          return msg
-        }),
-      )
+        },
+      });
 
-      await new Promise(resolve => setTimeout(resolve, Math.random() * 100 + 50))
-    }
-
-    setStatus("ready")
-  }, [])
-
-  const addUserMessage = useCallback(
-    (content: string) => {
-      const userMessage: MessageType = {
-        key: `user-${Date.now()}`,
-        from: "user",
-        versions: [
-          {
-            id: `user-${Date.now()}`,
-            content,
-          },
-        ],
-      }
-
-      setMessages(prev => [...prev, userMessage])
-
-      setTimeout(() => {
-        const assistantMessageId = `assistant-${Date.now()}`
-        const randomResponse = mockResponses[Math.floor(Math.random() * mockResponses.length)]
-
-        const assistantMessage: MessageType = {
-          key: `assistant-${Date.now()}`,
-          from: "assistant",
-          versions: [
-            {
-              id: assistantMessageId,
-              content: "",
-            },
-          ],
-        }
-
-        setMessages(prev => [...prev, assistantMessage])
-        streamResponse(assistantMessageId, randomResponse)
-      }, 500)
+      setMessages((prev) => [
+        ...prev,
+        { key: nanoid(), from: "user", content: fullText },
+        { key: nanoid(), from: "assistant", runId, turnId },
+      ]);
     },
-    [streamResponse],
-  )
+    [
+      canvasPreset,
+      contextGoal,
+      contextTopic,
+      initRunTracking,
+      ingestStreamEvent,
+      sendInterviewMessage,
+    ]
+  );
 
   const handleSubmit = (message: PromptInputMessage) => {
-    const hasText = Boolean(message.text)
-    const hasAttachments = Boolean(message.files?.length)
-
-    if (!(hasText || hasAttachments)) {
-      return
-    }
-
-    setStatus("submitted")
+    const hasText = Boolean(message.text?.trim());
+    const hasAttachments = Boolean(message.files?.length);
+    if (!(hasText || hasAttachments) || isStreaming) return;
 
     if (message.files?.length) {
       toast.success("Files attached", {
-        description: `${message.files.length} file(s) attached to message`,
-      })
+        description: `${message.files.length} file(s) attached (not sent to agent in v1)`,
+      });
     }
 
-    const prefix =
-      contextTopic && contextGoal
-        ? `[Plan: ${contextTopic} | Goal: ${contextGoal}] `
-        : contextTopic
-          ? `[Plan: ${contextTopic}] `
-          : ""
-    addUserMessage(prefix + (message.text || "Sent with attachments"))
-    setText("")
-  }
+    if (hasText) {
+      clearReconfigureRequested();
+      runPipeline(message.text!.trim());
+    }
+    setText("");
+  };
 
   const handleSuggestionClick = (suggestion: string) => {
-    setStatus("submitted")
-    addUserMessage(suggestion)
-  }
+    if (isStreaming) return;
+    runPipeline(suggestion);
+  };
+
+  const handleRegenerate = () => {
+    if (!lastUserText || isStreaming) return;
+    runPipeline(lastUserText.replace(/^(\[Plan:[^\]]+\]\s*)+/i, "").trim() || lastUserText);
+  };
+
+  const hasUserMessages = messages.some((message) => message.from === "user");
+  const awaitingStructureDecision = Boolean(pendingWireframeTurnId);
+
+  const handleApproveStructure = useCallback(
+    (structureTurnId: string, runId: string) => {
+      useGenerationSessionStore.setState({
+        phase: "compose",
+        scaffoldReady: false,
+      });
+
+      const designTurnId = startApproveAndDesign(structureTurnId, {
+        onPipelineEvent: (event) => ingestStreamEvent(runId, event),
+        onComplete: () => {
+          if (useGenerationSessionStore.getState().phase !== "error") {
+            useGenerationSessionStore.setState({ phase: "done", scaffoldReady: true });
+          }
+        },
+      });
+
+      if (!designTurnId) {
+        toast.error("No active session", {
+          description: "Start a conversation before approving the structure.",
+        });
+        return;
+      }
+    },
+    [ingestStreamEvent, startApproveAndDesign]
+  );
+
+  const handleReconfigureStructure = useCallback(
+    (turnId: string) => {
+      requestStructureReconfigure(turnId);
+    },
+    [requestStructureReconfigure]
+  );
 
   return (
     <div className="naplinc-chatbot-surface flex h-full min-h-0 flex-col overflow-hidden">
       <Conversation className="min-h-0 flex-1 border-b border-border">
         <ConversationContent>
-          {messages.map(({ versions, ...message }) => (
-            <MessageBranch defaultBranch={0} key={message.key}>
-              <MessageBranchContent>
-                {versions.map(version => (
-                  <Message from={message.from} key={`${message.key}-${version.id}`}>
-                    <div>
-                      {message.sources?.length && (
-                        <Sources>
-                          <SourcesTrigger count={message.sources.length} />
-                          <SourcesContent>
-                            {message.sources.map(source => (
-                              <Source href={source.href} key={source.href} title={source.title} />
-                            ))}
-                          </SourcesContent>
-                        </Sources>
-                      )}
-                      {message.reasoning && (
-                        <Reasoning duration={message.reasoning.duration}>
-                          <ReasoningTrigger />
-                          <ReasoningContent>{message.reasoning.content}</ReasoningContent>
-                        </Reasoning>
-                      )}
-                      <MessageContent>
-                        <MessageResponse>{version.content}</MessageResponse>
-                      </MessageContent>
-                    </div>
-                  </Message>
-                ))}
-              </MessageBranchContent>
-              {versions.length > 1 && (
-                <MessageBranchSelector from={message.from}>
-                  <MessageBranchPrevious />
-                  <MessageBranchPage />
-                  <MessageBranchNext />
-                </MessageBranchSelector>
-              )}
-            </MessageBranch>
+          {messages.map((message) => (
+            <Message from={message.from} key={message.key}>
+              <MessageContent>
+                {message.from === "user" ? (
+                  <PlainMessageText>{message.content}</PlainMessageText>
+                ) : message.isWelcome ? (
+                  <PlainMessageText>
+                    Describe your infographic. I will ask a few focused questions, agree on
+                    structure with you, then generate on the canvas when you approve.
+                  </PlainMessageText>
+                ) : message.isDesign && message.turnId ? (
+                  <DesignCreationMessage
+                    turnId={message.turnId}
+                    isStreaming={
+                      strategyPhase === "design" &&
+                      isStreaming &&
+                      message.turnId === streamingTurnId
+                    }
+                  />
+                ) : message.turnId ? (
+                  <StrategyInterviewMessage
+                    turnId={message.turnId}
+                    runId={message.runId}
+                    isStreaming={
+                      strategyPhase === "interview" &&
+                      isStreaming &&
+                      message.turnId === streamingTurnId
+                    }
+                    onRegenerate={handleRegenerate}
+                    onApproveStructure={() =>
+                      handleApproveStructure(message.turnId!, message.runId)
+                    }
+                    onReconfigureStructure={() =>
+                      handleReconfigureStructure(message.turnId!)
+                    }
+                  />
+                ) : (
+                  <StrategyInterviewMessage
+                    turnId={message.runId}
+                    runId={message.runId}
+                    isStreaming={
+                      strategyPhase === "interview" &&
+                      isStreaming &&
+                      message.runId === streamingTurnId
+                    }
+                    onRegenerate={handleRegenerate}
+                    onApproveStructure={() =>
+                      handleApproveStructure(message.runId, message.runId)
+                    }
+                    onReconfigureStructure={() =>
+                      handleReconfigureStructure(message.runId)
+                    }
+                  />
+                )}
+              </MessageContent>
+            </Message>
           ))}
         </ConversationContent>
         <ConversationScrollButton />
       </Conversation>
       <div className="shrink-0 space-y-4 pt-4">
-        <Suggestions className="px-4">
-          {suggestions.map(suggestion => (
-            <Suggestion
-              key={suggestion}
-              onClick={() => handleSuggestionClick(suggestion)}
-              suggestion={suggestion}
-            />
-          ))}
-        </Suggestions>
+        {!hasUserMessages ? (
+          <Suggestions className="px-4">
+            {suggestions.map((suggestion) => (
+              <Suggestion
+                key={suggestion}
+                onClick={() => handleSuggestionClick(suggestion)}
+                suggestion={suggestion}
+              />
+            ))}
+          </Suggestions>
+        ) : null}
         <div className="w-full px-4 pb-4">
           <PromptInput globalDrop multiple onSubmit={handleSubmit}>
             <PromptInputHeader>
               <PromptInputAttachmentsDisplay />
             </PromptInputHeader>
             <PromptInputBody>
-              <PromptInputTextarea onChange={event => setText(event.target.value)} value={text} />
+              <PromptInputTextarea
+                className="min-h-28 max-h-96 resize-y"
+                placeholder={
+                  reconfigureRequested || awaitingStructureDecision
+                    ? "Describe what to change in the structure — sections, layout, emphasis…"
+                    : "Describe your infographic in detail — topic, audience, sections, stats, tone…"
+                }
+                onChange={(event) => setText(event.target.value)}
+                value={text}
+              />
             </PromptInputBody>
             <PromptInputFooter>
               <PromptInputTools>
@@ -527,23 +415,23 @@ export function ChatbotDemo(props?: { topic?: string; goal?: string }) {
                     <ModelSelectorInput placeholder="Search models..." />
                     <ModelSelectorList>
                       <ModelSelectorEmpty>No models found.</ModelSelectorEmpty>
-                      {["OpenAI", "Anthropic", "Google"].map(chef => (
+                      {["OpenAI"].map((chef) => (
                         <ModelSelectorGroup heading={chef} key={chef}>
                           {models
-                            .filter(m => m.chef === chef)
-                            .map(m => (
+                            .filter((m) => m.chef === chef)
+                            .map((m) => (
                               <ModelSelectorItem
                                 key={m.id}
                                 onSelect={() => {
-                                  setModel(m.id)
-                                  setModelSelectorOpen(false)
+                                  setModel(m.id);
+                                  setModelSelectorOpen(false);
                                 }}
                                 value={m.id}
                               >
                                 <ModelSelectorLogo provider={m.chefSlug} />
                                 <ModelSelectorName>{m.name}</ModelSelectorName>
                                 <ModelSelectorLogoGroup>
-                                  {m.providers.map(provider => (
+                                  {m.providers.map((provider) => (
                                     <ModelSelectorLogo key={provider} provider={provider} />
                                   ))}
                                 </ModelSelectorLogoGroup>
@@ -561,15 +449,15 @@ export function ChatbotDemo(props?: { topic?: string; goal?: string }) {
                 </ModelSelector>
               </PromptInputTools>
               <PromptInputSubmit
-                disabled={!(text.trim() || status) || status === "streaming"}
-                status={status}
+                disabled={!text.trim() || isStreaming}
+                status={submitStatus}
               />
             </PromptInputFooter>
           </PromptInput>
         </div>
       </div>
     </div>
-  )
+  );
 }
 
-export default ChatbotDemo
+export default ChatbotDemo;

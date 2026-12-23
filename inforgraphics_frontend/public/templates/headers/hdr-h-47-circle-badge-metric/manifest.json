@@ -1,0 +1,39 @@
+{
+  "id": "hdr-h-47-circle-badge-metric",
+  "version": 1,
+  "group": "H",
+  "name": "Circle Badge Metric",
+  "description": "Circle metric with label and optional title.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "metric",
+      "label"
+    ],
+    "optional": [
+      "title"
+    ]
+  },
+  "layout": {
+    "structure": "split",
+    "iconPosition": "start",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "circle",
+    "metric",
+    "badge"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

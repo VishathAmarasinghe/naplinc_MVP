@@ -7,6 +7,10 @@ export type {
 } from "./runContentStrategist";
 export { createContentStrategistAgent } from "./agent";
 export { buildFallbackStrategistHandoff } from "./fallback";
-export { userBriefSchema, strategistHandoffSchema } from "./schemas/strategistHandoff.schema";
+export {
+  userBriefSchema,
+  strategistHandoffSchema,
+  compilerGuidanceSchema,
+} from "./schemas/strategistHandoff.schema";
 export type { UserBrief, StrategistHandoff } from "./types";
 export { loadContentStrategistSystemPrompt } from "./prompts/loadSystemPrompt";

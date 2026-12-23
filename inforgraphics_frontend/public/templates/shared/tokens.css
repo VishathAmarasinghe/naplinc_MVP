@@ -1,0 +1,20 @@
+:root {
+  --bg: #f6efe5;
+  --ink: #1f2328;
+  --muted: rgba(31, 35, 40, 0.78);
+  --accent: #2563eb;
+  --stroke: rgba(31, 35, 40, 0.22);
+  --stroke-soft: rgba(31, 35, 40, 0.12);
+
+  --hdr-display-size: clamp(48px, 7.5vw, 72px);
+  --hdr-title-size: clamp(32px, 5vw, 48px);
+  --hdr-subtitle-size: clamp(16px, 2.5vw, 22px);
+  --hdr-label-size: 12px;
+  --hdr-metric-size: clamp(56px, 9vw, 88px);
+  --hdr-gap: 12px;
+  --hdr-padding-block: 8px;
+  --hdr-highlight-bg: color-mix(in srgb, var(--accent) 18%, transparent);
+  --hdr-highlight-text: var(--accent);
+  --hdr-section-gap: 24px;
+  --hdr-artboard-padding: 34px 38px 28px;
+}

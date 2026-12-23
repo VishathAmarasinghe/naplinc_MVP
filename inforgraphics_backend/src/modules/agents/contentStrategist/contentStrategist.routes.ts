@@ -20,6 +20,7 @@ router.post("/run", async (req, res, next) => {
     const brief = userBriefSchema.parse(req.body);
     const result = await runContentStrategist(brief);
     res.json({
+      contentPlan: result.contentPlan,
       handoff: result.handoff,
       chatSummary: result.chatSummary,
       warning: result.warning,

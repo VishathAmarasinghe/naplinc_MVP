@@ -1,0 +1,21 @@
+{
+  "description": "2-4 feature cards in a row: icon top, title, short body",
+  "card": {
+    "type": "card",
+    "card": { "variant": "outline", "semantic": "feature", "layout": "vertical" },
+    "children": [
+      {
+        "type": "component",
+        "component": { "kind": "icon" }
+      },
+      {
+        "type": "component",
+        "component": { "kind": "text", "role": "label" }
+      },
+      {
+        "type": "component",
+        "component": { "kind": "text", "role": "body" }
+      }
+    ]
+  }
+}

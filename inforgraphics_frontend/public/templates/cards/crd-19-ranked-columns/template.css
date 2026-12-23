@@ -1,0 +1,4 @@
+/* Card template: crd-19-ranked-columns */
+.crd.crd-19 {
+  max-width: min(100%, 960px);
+}

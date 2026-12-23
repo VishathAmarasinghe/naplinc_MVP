@@ -1,0 +1,45 @@
+.hdr-highlight {
+  margin: 0;
+  display: inline-block;
+  font-size: var(--hdr-title-size);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--hdr-highlight-text);
+  background: var(--hdr-highlight-bg);
+  padding: 4px 12px;
+  border-radius: 6px;
+}
+
+.hdr-highlight--gradient {
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 40%, var(--ink)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding: 0;
+}
+
+.hdr-highlight--underline {
+  background: none;
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+  color: var(--accent);
+}
+
+.hdr-highlight--outline {
+  background: none;
+  padding: 4px 8px;
+  border: 2px solid var(--accent);
+  color: var(--accent);
+}
+
+.hdr-highlight-box {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: var(--hdr-highlight-bg);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}

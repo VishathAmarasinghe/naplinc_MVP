@@ -1,6 +1,24 @@
 import { getCanvasSpec } from "../../config/canvasPresets";
 import type { CanvasPreset } from "../../types/canvas";
-import type { ContentPlan, ContentSection } from "../../types/contentPlan";
+import type { ContentPlan } from "../../types/contentPlan";
+import type {
+  LegacyContentPlan,
+  ContentSection as LegacyContentSection,
+} from "../../types/legacyContentPlan";
+
+function isLegacyContentPlan(
+  plan: ContentPlan | LegacyContentPlan
+): plan is LegacyContentPlan {
+  return (
+    typeof plan === "object" &&
+    plan !== null &&
+    "schemaVersion" in plan &&
+    plan.schemaVersion === 1 &&
+    Array.isArray(plan.sections) &&
+    plan.sections.length > 0 &&
+    "blocks" in plan.sections[0]
+  );
+}
 import type { CompiledLayout } from "../../types/layoutTree";
 import { getSectionRowWeight, renderSectionArchetype } from "./archetypes";
 
@@ -10,9 +28,12 @@ export type CompileInput = {
   canvasPreset: CanvasPreset;
 };
 
-function orderSections(plan: ContentPlan, sectionOrder: string[]): ContentSection[] {
+function orderSections(
+  plan: LegacyContentPlan,
+  sectionOrder: string[]
+): LegacyContentSection[] {
   const byId = new Map(plan.sections.map((s) => [s.id, s]));
-  const ordered: ContentSection[] = [];
+  const ordered: LegacyContentSection[] = [];
   for (const id of sectionOrder) {
     const section = byId.get(id);
     if (section) ordered.push(section);
@@ -26,6 +47,20 @@ function orderSections(plan: ContentPlan, sectionOrder: string[]): ContentSectio
 export function compileLayout(input: CompileInput): CompiledLayout {
   const spec = getCanvasSpec(input.canvasPreset);
   const warnings: string[] = [];
+
+  if (!isLegacyContentPlan(input.contentPlan)) {
+    return {
+      schemaVersion: 1,
+      canvasPreset: input.canvasPreset,
+      widthPx: spec.widthPx,
+      heightPx: spec.heightPx,
+      nodes: [],
+      warnings: [
+        "ContentPlan v2 uses the agents iframe pipeline; legacy grid recompile is not available.",
+      ],
+    };
+  }
+
   const sections = orderSections(input.contentPlan, input.sectionOrder);
 
   const contentLeft = spec.safeArea.left;
@@ -63,6 +98,7 @@ export function compileLayout(input: CompileInput): CompiledLayout {
 
   if (sections.length === 0) {
     warnings.push("No sections to compile");
+    const legacyPlan = input.contentPlan as LegacyContentPlan;
     nodes.push({
       id: "stub-title",
       kind: "text" as const,
@@ -73,7 +109,10 @@ export function compileLayout(input: CompileInput): CompiledLayout {
         height: 80,
       },
       styles: { fontSize: 36, fontWeight: 700, textAlign: "center", color: "#6044D2" },
-      renderPayload: { text: input.contentPlan.title || "Untitled infographic", role: "title" },
+      renderPayload: {
+        text: legacyPlan.title || "Untitled infographic",
+        role: "title",
+      },
     });
   }
 

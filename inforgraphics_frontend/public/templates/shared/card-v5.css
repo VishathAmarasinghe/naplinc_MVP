@@ -1,0 +1,309 @@
+/* Card v5 — from card_template5.html, tokenized + repeatable subcard layouts */
+
+.crd-v5 {
+  width: 100%;
+  max-width: min(100%, 860px);
+  border-radius: 14px;
+  padding: 20px;
+  background: var(--bg);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--ink) 2%, transparent);
+}
+
+/* crd-17 Ship grid */
+.crd--ship-grid {
+  background: color-mix(in srgb, var(--crd-teal) 8%, var(--bg));
+  border: 2px solid color-mix(in srgb, var(--crd-teal) 35%, transparent);
+}
+
+.crd-ship-banner {
+  background: color-mix(in srgb, var(--crd-teal) 45%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--crd-teal) 40%, transparent);
+  color: var(--ink);
+  font-size: clamp(18px, 3vw, 24px);
+  font-weight: 700;
+  text-align: center;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+  letter-spacing: 0.3px;
+}
+
+.crd-ship-intro {
+  font-size: clamp(14px, 2vw, 16px);
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 20px;
+  padding-left: 4px;
+}
+
+.crd-ship-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 30px;
+  row-gap: 24px;
+  padding: 0 4px 10px;
+}
+
+.crd-ship-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.crd-ship-item[data-span="full"] {
+  grid-column: 1 / -1;
+}
+
+.crd-ship-icon {
+  width: 36px;
+  height: 36px;
+  background: color-mix(in srgb, var(--crd-teal) 30%, var(--bg));
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid color-mix(in srgb, var(--crd-teal) 35%, transparent);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.crd-ship-icon:empty::before {
+  content: "◆";
+  font-size: 14px;
+  color: color-mix(in srgb, var(--crd-teal) 70%, var(--ink));
+}
+
+.crd-ship-body {
+  font-size: clamp(13px, 1.8vw, 14px);
+  line-height: 1.35;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* crd-18 Brand setup list */
+.crd--brand-setup {
+  background: color-mix(in srgb, var(--sage) 10%, var(--bg));
+  border: 2px solid color-mix(in srgb, var(--sage) 35%, transparent);
+}
+
+.crd-brand-banner {
+  background: color-mix(in srgb, var(--sage) 55%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--sage) 45%, transparent);
+  color: var(--ink);
+  font-size: clamp(18px, 3vw, 24px);
+  font-weight: 700;
+  text-align: center;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+  letter-spacing: 0.5px;
+}
+
+.crd-brand-intro {
+  font-size: clamp(14px, 2vw, 16px);
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 14px;
+  padding-left: 4px;
+}
+
+.crd-brand-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.crd-brand-row {
+  border-bottom: 1px solid color-mix(in srgb, var(--sage) 25%, transparent);
+  padding-bottom: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.crd-brand-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.crd-brand-icon {
+  width: 36px;
+  height: 36px;
+  background: color-mix(in srgb, var(--sage) 30%, var(--bg));
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid color-mix(in srgb, var(--sage) 35%, transparent);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.crd-brand-icon:empty::before {
+  content: "◆";
+  font-size: 14px;
+  color: color-mix(in srgb, var(--sage) 65%, var(--ink));
+}
+
+.crd-brand-title-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.crd-brand-num {
+  background: color-mix(in srgb, var(--sage) 55%, var(--bg));
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.crd-brand-title {
+  font-weight: 700;
+  color: var(--ink);
+  font-size: clamp(13px, 2vw, 15px);
+}
+
+.crd-brand-body {
+  font-size: clamp(13px, 1.8vw, 14px);
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* crd-19 Ranked columns */
+.crd--ranked-columns {
+  max-width: min(100%, 960px);
+  background: color-mix(in srgb, var(--coral) 6%, var(--bg));
+  border: 2px solid color-mix(in srgb, var(--coral) 28%, transparent);
+  padding: 16px;
+}
+
+.crd-ranked-banner {
+  background: color-mix(in srgb, var(--coral) 35%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--coral) 30%, transparent);
+  color: var(--ink);
+  font-size: clamp(16px, 2.5vw, 20px);
+  font-weight: 700;
+  text-align: center;
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  letter-spacing: 0.3px;
+}
+
+.crd-ranked-intro {
+  font-size: clamp(14px, 2vw, 16px);
+  text-align: center;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 20px;
+}
+
+.crd-ranked-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.crd-ranked-col {
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--coral) 22%, transparent);
+  border-radius: 6px;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 290px;
+}
+
+.crd-ranked-col-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.crd-ranked-num {
+  background: color-mix(in srgb, var(--coral) 35%, var(--bg));
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.crd-ranked-title {
+  font-weight: 700;
+  font-size: clamp(11px, 1.5vw, 13px);
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.crd-ranked-desc {
+  font-style: italic;
+  font-size: clamp(11px, 1.4vw, 12px);
+  line-height: 1.4;
+  color: var(--ink);
+  flex: 1;
+  margin-bottom: 12px;
+}
+
+.crd-ranked-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid color-mix(in srgb, var(--coral) 12%, transparent);
+  padding-top: 4px;
+}
+
+.crd-stars {
+  display: flex;
+  gap: 1px;
+  color: color-mix(in srgb, var(--orange) 85%, var(--ink));
+  font-size: 12px;
+  letter-spacing: -1px;
+}
+
+.crd-score {
+  font-size: 13px;
+  font-weight: 800;
+  color: color-mix(in srgb, var(--coral) 75%, var(--ink));
+}
+
+@media (max-width: 800px) {
+  .crd-ship-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .crd-ranked-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .crd-ranked-col {
+    min-height: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .crd-ranked-grid {
+    grid-template-columns: 1fr;
+  }
+}

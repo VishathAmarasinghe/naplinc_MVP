@@ -1,0 +1,37 @@
+{
+  "id": "hdr-f-33-two-column",
+  "version": 1,
+  "group": "F",
+  "name": "Two Column",
+  "description": "Two-column title and subtitle composition.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "title",
+      "subtitle"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "two-column",
+    "iconPosition": "none",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "columns",
+    "layout",
+    "editorial"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

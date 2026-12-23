@@ -1,0 +1,45 @@
+{
+  "id": "crd-25-capability-matrix",
+  "version": 1,
+  "group": "25",
+  "name": "Capability Matrix",
+  "description": "Three-column use-case / model / verdict matrix rows (card_template7.html #3). Extensible via rows[] array.",
+  "status": "active",
+  "sourceRef": "card_template7.html#capability-matrix",
+  "slots": {
+    "required": [],
+    "optional": []
+  },
+  "repeatable": {
+    "rows": {
+      "min": 2,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "usecase",
+          "model",
+          "verdict"
+        ],
+        "optional": []
+      }
+    }
+  },
+  "layout": {
+    "accent": "teal",
+    "infoFormat": "capability_matrix"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "matrix",
+    "comparison",
+    "models",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

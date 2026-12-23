@@ -12,6 +12,8 @@ import { useLayoutSessionStore } from "@/stores/layoutSessionStore";
 import { CardPresetsPanel } from "./CardPresetsPanel";
 import { ColorPalettePanel } from "./color-palette/ColorPalettePanel";
 import { IconLibraryPanel } from "./IconLibraryPanel";
+import { RegenerateDesignButton } from "./RegenerateDesignButton";
+import { StoryArchetypeBadge } from "./StoryArchetypeBadge";
 import { TextSettingsPanel } from "./text-settings/TextSettingsPanel";
 import { useDesignThemeStore } from "@/stores/designThemeStore";
 import { Input } from "@/components/ui/input";
@@ -44,7 +46,7 @@ export function LayoutSettingsSidebar() {
   }, [loadFixture]);
 
   return (
-    <aside className="flex h-full w-[min(100vw,320px)] shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
+    <aside className="flex h-full w-[min(100vw,280px)] shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
       <div className="flex items-center gap-2 border-b border-sidebar-border px-4 py-3">
         <LayoutGrid className="h-5 w-5 shrink-0 text-sidebar-primary" />
         <div className="min-w-0">
@@ -79,10 +81,14 @@ export function LayoutSettingsSidebar() {
           </div>
 
           <SidebarSection title="Canvas" defaultOpen>
-            <LinkedInPostTypeSelector
-              value={layoutDocument.meta.canvasPreset}
-              onChange={setCanvasPreset}
-            />
+          <StoryArchetypeBadge />
+
+          <RegenerateDesignButton />
+
+          <LinkedInPostTypeSelector
+            value={layoutDocument.meta.canvasPreset}
+            onChange={setCanvasPreset}
+          />
             <p className="text-[10px] text-muted-foreground">
               {layoutDocument.canvas.widthPx} × {layoutDocument.canvas.heightPx}px
             </p>

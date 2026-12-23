@@ -1,0 +1,38 @@
+{
+  "id": "ftr-e-02-glass-card",
+  "version": 1,
+  "group": "E",
+  "name": "Glass Card",
+  "description": "Floating glass card closure with headline and CTA.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "headline",
+      "cta"
+    ],
+    "optional": [
+      "ctaUrl"
+    ]
+  },
+  "layout": {
+    "structure": "stack",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "glass",
+    "premium",
+    "cta"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

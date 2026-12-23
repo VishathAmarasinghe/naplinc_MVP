@@ -1,0 +1,115 @@
+{
+  "version": 2,
+  "archetypeId": "feature_list",
+  "memorySentence": "Why startups fail",
+  "coreInsight": "Brief fits a \"Hero + feature highlights + closure\" narrative — structure sections freely from the topic. Use layoutIntent to describe columns, alignment, and visual rhythm per section. User provided 2",
+  "priorityOrder": [
+    "hero_header",
+    "body_1",
+    "body_2",
+    "footer_cta"
+  ],
+  "sections": [
+    {
+      "id": "hero_header",
+      "purpose": "Capture attention with the main topic",
+      "narrativeRole": "hook",
+      "rowSpanHint": 8,
+      "blocks": [
+        {
+          "type": "text",
+          "role": "title",
+          "content": "Why startups fail",
+          "blockPurpose": "Capture attention with the main topic"
+        },
+        {
+          "type": "text",
+          "role": "subtitle",
+          "content": "Founders",
+          "blockPurpose": "Capture attention with the main topic"
+        }
+      ],
+      "notesForAgent2": "Full width centered title with optional highlight word and subtitle beneath"
+    },
+    {
+      "id": "body_1",
+      "purpose": "Expand on: Cash flow",
+      "narrativeRole": "insight",
+      "rowSpanHint": 6,
+      "blocks": [
+        {
+          "type": "text",
+          "role": "title",
+          "content": "Cash flow",
+          "blockPurpose": "Expand on: Cash flow"
+        },
+        {
+          "type": "text",
+          "role": "body",
+          "content": "Cash flow",
+          "blockPurpose": "Expand on: Cash flow"
+        },
+        {
+          "type": "list_item",
+          "content": "Cash flow — ",
+          "blockPurpose": "Expand on: Cash flow"
+        }
+      ],
+      "notesForAgent2": "Full-width row with a card containing title and short body text Use clear hierarchy and comfortable spacing"
+    },
+    {
+      "id": "body_2",
+      "purpose": "Expand on: No market need",
+      "narrativeRole": "insight",
+      "rowSpanHint": 6,
+      "blocks": [
+        {
+          "type": "text",
+          "role": "title",
+          "content": "No market need",
+          "blockPurpose": "Expand on: No market need"
+        },
+        {
+          "type": "text",
+          "role": "body",
+          "content": "No market need",
+          "blockPurpose": "Expand on: No market need"
+        },
+        {
+          "type": "list_item",
+          "content": "No market need — ",
+          "blockPurpose": "Expand on: No market need"
+        }
+      ],
+      "notesForAgent2": "Two equal columns comparing points related to the topic Use clear hierarchy and comfortable spacing"
+    },
+    {
+      "id": "footer_cta",
+      "purpose": "Drive a clear next step",
+      "narrativeRole": "closure",
+      "rowSpanHint": 4,
+      "blocks": [
+        {
+          "type": "text",
+          "role": "label",
+          "content": "Follow for more breakdowns like this",
+          "blockPurpose": "Drive a clear next step"
+        }
+      ],
+      "notesForAgent2": "Full-width footer with headline, primary CTA line, and optional follow prompt"
+    }
+  ],
+  "designIntent": {
+    "paletteCategory": "corporate",
+    "fontCategory": "modern",
+    "colorPresetId": "corporate-corporate-dark-trust",
+    "fontComboId": "arvo-roboto",
+    "iconTheme": "material-symbols"
+  },
+  "icons": {},
+  "meta": {
+    "canvasPreset": "linkedin_4_5",
+    "chatSummary": "Fallback content plan for “Why startups fail” with 2 body section(s).",
+    "routeGuidance": "Header → body rows top to bottom → footer CTA"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "crd-12-app-integration-list",
+  "version": 1,
+  "group": "12",
+  "name": "App Integration List",
+  "description": "Logo + index + name + badge + description rows (card_template3.html #2). Extensible via apps[] array.",
+  "status": "active",
+  "sourceRef": "card_template3.html#app-integration-list",
+  "slots": {
+    "required": [],
+    "optional": [
+      "headerTitle"
+    ]
+  },
+  "repeatable": {
+    "apps": {
+      "min": 1,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "number",
+          "name",
+          "badge",
+          "body"
+        ],
+        "optional": [
+          "icon"
+        ]
+      }
+    }
+  },
+  "layout": {
+    "accent": "teal",
+    "infoFormat": "app_integration_list"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "apps",
+    "integrations",
+    "list",
+    "repeatable",
+    "icons"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

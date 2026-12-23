@@ -38,6 +38,19 @@ const typographyHintsSchema = z
   })
   .passthrough();
 
+const designDecisionsSchema = z.object({
+  palette: z.string().min(1),
+  fonts: z.string().min(1),
+  iconCollection: z.string().min(1),
+  layoutStory: z.string().min(1),
+});
+
+export const compilerGuidanceSchema = z.object({
+  memorySentenceRole: z.string().min(1),
+  eyeFlow: z.string().min(1),
+  designDecisions: designDecisionsSchema,
+});
+
 const iconSemanticSchema = z.object({
   prefix: z.string().min(1),
   name: z.string().min(1),
@@ -57,6 +70,8 @@ const blockSchema = z.object({
   priority: prioritySchema.optional(),
   textRole: textRoleSchema.optional(),
   content: blockContentSchema,
+  blockPurpose: z.string().min(1),
+  supportsMemorySentence: z.boolean().optional(),
   typographyHints: typographyHintsSchema.optional(),
   iconSemantic: iconSemanticSchema.optional(),
   cardVariantHint: z
@@ -71,10 +86,12 @@ const sectionSchema: z.ZodTypeAny = z.lazy(() =>
     sectionKey: z.string().min(1),
     sectionType: z.string().optional(),
     layoutPatternId: z.string().min(1),
-    narrativeRole: z.string().optional(),
+    narrativeRole: z.string().min(1),
+    sectionPurpose: z.string().min(1),
+    rowBudgetRationale: z.string().min(1),
     rowSpanHint: z.number().int().min(1).max(24),
     priority: prioritySchema.optional(),
-    notesForAgent2: z.string().optional(),
+    notesForAgent2: z.string().min(1),
     blocks: z.array(blockSchema),
     nestedSections: z.array(sectionSchema).optional(),
   })
@@ -89,15 +106,27 @@ export const strategistHandoffSchema = z
       realMessage: z.string().min(1),
       coreInsight: z.string().min(1),
       memorySentence: z.string().min(1).max(120),
+      memorySentenceRole: z.string().min(1).optional(),
+      eyeFlow: z.string().min(1).optional(),
       primaryIntent: intentSchema,
       secondaryIntent: intentSchema.optional(),
       assumptions: z.array(z.string()).optional(),
       storyStructure: z.object({
         primaryPattern: z.string().min(1),
+        archetypeId: z
+          .enum([
+            "announcement_stats",
+            "feature_list",
+            "syllabus_breakdown",
+            "comparison_split",
+          ])
+          .optional(),
         hybridPatterns: z.array(z.string()).optional(),
       }),
       cognitiveLoadNotes: z.string().optional(),
+      designDecisions: designDecisionsSchema.optional(),
     }),
+    compilerGuidance: compilerGuidanceSchema,
     canvasPreset: canvasPresetSchema,
     title: z.string().min(1).max(120),
     designSystem: z.object({

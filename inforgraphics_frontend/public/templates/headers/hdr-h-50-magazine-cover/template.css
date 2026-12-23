@@ -1,0 +1,17 @@
+/* Generated header template styles for hdr-h-50-magazine-cover */
+.hdr.hdr-h-50 {
+  padding: clamp(20px, 4vw, 36px);
+  max-width: min(960px, 100%);
+  margin: 0 auto;
+}
+
+.hdr.hdr-h-50 [data-type="container"] {
+  width: 100%;
+}
+
+.hdr.hdr-h-50 .hdr-stack,
+.hdr.hdr-h-50 .hdr-floating-icon-wrap,
+.hdr.hdr-h-50 .hdr-magazine {
+  align-items: flex-start;
+  text-align: left;
+}

@@ -1,0 +1,1312 @@
+{
+  "schemaVersion": 1,
+  "section": "card",
+  "source": "cards_templates1.html,card_template2.html,card_template3.html,card_template4.html,card_template5.html,card_template6.html,card_template7.html,card_template8.html,card_template9.html,card_template10.html,card_template11.html",
+  "templates": [
+    {
+      "id": "crd-01-stat-list",
+      "group": "1",
+      "name": "Stat List Card",
+      "description": "Header band plus numbered insight rows with title and body (Type 1).",
+      "tags": [
+        "statistics",
+        "list",
+        "numbered",
+        "insights"
+      ],
+      "requiredSlots": [
+        "headerTitle",
+        "item1Number",
+        "item1Title",
+        "item1Body",
+        "item2Number",
+        "item2Title",
+        "item2Body",
+        "item3Number",
+        "item3Title",
+        "item3Body"
+      ],
+      "optionalSlots": [],
+      "accent": "sage",
+      "infoFormat": "stat_list",
+      "sourceType": 1,
+      "status": "active"
+    },
+    {
+      "id": "crd-02-rules-list",
+      "group": "2",
+      "name": "Rules List Card",
+      "description": "Coral-accent rules card with numbered title + body rows (Type 2).",
+      "tags": [
+        "rules",
+        "list",
+        "numbered",
+        "guidelines"
+      ],
+      "requiredSlots": [
+        "headerTitle",
+        "item1Number",
+        "item1Title",
+        "item1Body",
+        "item2Number",
+        "item2Title",
+        "item2Body"
+      ],
+      "optionalSlots": [],
+      "accent": "coral",
+      "infoFormat": "stat_list",
+      "sourceType": 2,
+      "status": "active"
+    },
+    {
+      "id": "crd-03-ranking-table",
+      "group": "3",
+      "name": "Ranking Table Card",
+      "description": "Teal header with two-column ranking table and percentage values (Type 3).",
+      "tags": [
+        "table",
+        "ranking",
+        "percent",
+        "comparison"
+      ],
+      "requiredSlots": [
+        "headerTitle",
+        "col1Header",
+        "col2Header",
+        "row1Label",
+        "row1Value",
+        "row2Label",
+        "row2Value",
+        "row3Label",
+        "row3Value"
+      ],
+      "optionalSlots": [],
+      "accent": "teal",
+      "infoFormat": "ranking_table",
+      "sourceType": 3,
+      "status": "active"
+    },
+    {
+      "id": "crd-04-lottery-list",
+      "group": "4",
+      "name": "Lottery List Card",
+      "description": "Numbered circular badges with single-line labels (Type 4).",
+      "tags": [
+        "list",
+        "numbered",
+        "compact",
+        "percentages"
+      ],
+      "requiredSlots": [
+        "headerTitle",
+        "item1Number",
+        "item1Text",
+        "item2Number",
+        "item2Text",
+        "item3Number",
+        "item3Text"
+      ],
+      "optionalSlots": [],
+      "accent": "sage",
+      "infoFormat": "lottery_list",
+      "sourceType": 4,
+      "status": "active"
+    },
+    {
+      "id": "crd-05-formula-grid",
+      "group": "5",
+      "name": "Formula Grid Card",
+      "description": "2×2 concept grid with full-width formula row (Type 5).",
+      "tags": [
+        "grid",
+        "formula",
+        "framework",
+        "process"
+      ],
+      "requiredSlots": [
+        "headerTitle",
+        "cell1",
+        "cell2",
+        "cell3",
+        "cell4",
+        "formula"
+      ],
+      "optionalSlots": [],
+      "accent": "orange",
+      "infoFormat": "formula_grid",
+      "sourceType": 5,
+      "status": "active"
+    },
+    {
+      "id": "crd-06-feature-row",
+      "group": "6",
+      "name": "Feature Row Card",
+      "description": "Three equal feature tiles in a horizontal row (Type 6).",
+      "tags": [
+        "feature",
+        "grid",
+        "row",
+        "multipliers"
+      ],
+      "requiredSlots": [
+        "headerTitle",
+        "feature1",
+        "feature2",
+        "feature3"
+      ],
+      "optionalSlots": [],
+      "accent": "orange",
+      "infoFormat": "feature_row",
+      "sourceType": 6,
+      "status": "active"
+    },
+    {
+      "id": "crd-07-process-steps",
+      "group": "7",
+      "name": "Process Steps Card",
+      "description": "Four numbered process steps in a row (Type 7).",
+      "tags": [
+        "process",
+        "steps",
+        "workflow",
+        "numbered"
+      ],
+      "requiredSlots": [
+        "headerTitle",
+        "step1Number",
+        "step1Text",
+        "step2Number",
+        "step2Text",
+        "step3Number",
+        "step3Text",
+        "step4Number",
+        "step4Text"
+      ],
+      "optionalSlots": [],
+      "accent": "coral",
+      "infoFormat": "process_steps",
+      "sourceType": 7,
+      "status": "active"
+    },
+    {
+      "id": "crd-08-comment-multipliers",
+      "group": "8",
+      "name": "Comment Multipliers",
+      "description": "Three pastel feature tiles with replaceable star icon and body copy (card_template2.html #1).",
+      "tags": [
+        "feature",
+        "icon",
+        "comments",
+        "three-column",
+        "multipliers"
+      ],
+      "requiredSlots": [
+        "headerTitle",
+        "feature1Body",
+        "feature2Body",
+        "feature3Body"
+      ],
+      "optionalSlots": [
+        "feature1Icon",
+        "feature2Icon",
+        "feature3Icon"
+      ],
+      "accent": "orange",
+      "infoFormat": "feature_icon_spotlight",
+      "sourceType": 8,
+      "status": "active"
+    },
+    {
+      "id": "crd-09-outlier-post",
+      "group": "9",
+      "name": "Outlier Post Steps",
+      "description": "Four process columns with top badge, bold title, and body (card_template2.html #2).",
+      "tags": [
+        "process",
+        "steps",
+        "outlier",
+        "workflow",
+        "education"
+      ],
+      "requiredSlots": [
+        "headerTitle",
+        "step1Number",
+        "step1Title",
+        "step1Body",
+        "step2Number",
+        "step2Title",
+        "step2Body",
+        "step3Number",
+        "step3Title",
+        "step3Body",
+        "step4Number",
+        "step4Title",
+        "step4Body"
+      ],
+      "optionalSlots": [],
+      "accent": "coral",
+      "infoFormat": "process_top_badge",
+      "sourceType": 9,
+      "status": "active"
+    },
+    {
+      "id": "crd-10-state-linkedin",
+      "group": "10",
+      "name": "State Of LinkedIn",
+      "description": "Green header card with left replaceable gutter icons and numbered stat rows (card_template2.html #3).",
+      "tags": [
+        "statistics",
+        "icon",
+        "gutter",
+        "linkedin",
+        "insights"
+      ],
+      "requiredSlots": [
+        "headerTitle",
+        "item1GutterIcon",
+        "item1Number",
+        "item1Lead",
+        "item1Body",
+        "item2GutterIcon",
+        "item2Number",
+        "item2Lead",
+        "item2Body",
+        "item3GutterIcon",
+        "item3Number",
+        "item3Lead",
+        "item3Body",
+        "item4GutterIcon",
+        "item4Number",
+        "item4Lead",
+        "item4Body",
+        "item5GutterIcon",
+        "item5Number",
+        "item5Lead",
+        "item5Body"
+      ],
+      "optionalSlots": [],
+      "accent": "sage",
+      "infoFormat": "stat_icon_gutter",
+      "sourceType": 10,
+      "status": "active"
+    },
+    {
+      "id": "crd-11-timeline-workflow",
+      "group": "11",
+      "name": "Timeline Workflow",
+      "description": "Horizontal timeline with dashed connector, icon circles, and stacked title/body subcards (card_template3.html #1). Extensible via nodes[] array.",
+      "tags": [
+        "timeline",
+        "workflow",
+        "process",
+        "repeatable",
+        "icons"
+      ],
+      "requiredSlots": [],
+      "optionalSlots": [
+        "headerTitle"
+      ],
+      "repeatable": {
+        "nodes": {
+          "min": 2,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "title",
+              "body"
+            ],
+            "optional": [
+              "icon"
+            ]
+          }
+        }
+      },
+      "accent": "coral",
+      "infoFormat": "timeline_workflow",
+      "sourceType": 11,
+      "status": "active"
+    },
+    {
+      "id": "crd-12-app-integration-list",
+      "group": "12",
+      "name": "App Integration List",
+      "description": "Logo + index + name + badge + description rows (card_template3.html #2). Extensible via apps[] array.",
+      "tags": [
+        "apps",
+        "integrations",
+        "list",
+        "repeatable",
+        "icons"
+      ],
+      "requiredSlots": [],
+      "optionalSlots": [
+        "headerTitle"
+      ],
+      "repeatable": {
+        "apps": {
+          "min": 1,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "number",
+              "name",
+              "badge",
+              "body"
+            ],
+            "optional": [
+              "icon"
+            ]
+          }
+        }
+      },
+      "accent": "teal",
+      "infoFormat": "app_integration_list",
+      "sourceType": 12,
+      "status": "active"
+    },
+    {
+      "id": "crd-13-ai-citation-rules",
+      "group": "13",
+      "name": "AI Citation Rules",
+      "description": "Forest-green header with gradient rule subcards (card_template3.html #3). Extensible via rules[] array.",
+      "tags": [
+        "rules",
+        "citation",
+        "ai",
+        "repeatable",
+        "gradient"
+      ],
+      "requiredSlots": [
+        "headerTitle"
+      ],
+      "optionalSlots": [],
+      "repeatable": {
+        "rules": {
+          "min": 2,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "number",
+              "title",
+              "body"
+            ],
+            "optional": []
+          }
+        }
+      },
+      "accent": "forest",
+      "infoFormat": "citation_rules",
+      "sourceType": 13,
+      "status": "active"
+    },
+    {
+      "id": "crd-14-significance-list",
+      "group": "14",
+      "name": "Significance List",
+      "description": "Warm banner header, intro text, and icon rows with title + body (card_template4.html #1). Extensible via items[] array.",
+      "tags": [
+        "significance",
+        "insights",
+        "icons",
+        "repeatable",
+        "framework"
+      ],
+      "requiredSlots": [
+        "headerTitle"
+      ],
+      "optionalSlots": [
+        "introText"
+      ],
+      "repeatable": {
+        "items": {
+          "min": 2,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "title",
+              "body"
+            ],
+            "optional": [
+              "icon"
+            ]
+          }
+        }
+      },
+      "accent": "orange",
+      "infoFormat": "significance_list",
+      "sourceType": 14,
+      "status": "active"
+    },
+    {
+      "id": "crd-15-perspective-split",
+      "group": "15",
+      "name": "Perspective Split",
+      "description": "Side label with two-column comparison cells and tone bullets (card_template4.html #2). Extensible via items[] array.",
+      "tags": [
+        "perspective",
+        "comparison",
+        "split",
+        "repeatable"
+      ],
+      "requiredSlots": [
+        "labelText"
+      ],
+      "optionalSlots": [],
+      "repeatable": {
+        "items": {
+          "min": 2,
+          "max": 4,
+          "itemSlots": {
+            "required": [
+              "body"
+            ],
+            "optional": [
+              "tone"
+            ]
+          }
+        }
+      },
+      "accent": "sage",
+      "infoFormat": "perspective_split",
+      "sourceType": 15,
+      "status": "active"
+    },
+    {
+      "id": "crd-16-before-after-workflow",
+      "group": "16",
+      "name": "Before After Workflow",
+      "description": "Side-by-side before/after panels with status badges and chevron separator (card_template4.html #3).",
+      "tags": [
+        "before-after",
+        "workflow",
+        "comparison",
+        "transformation"
+      ],
+      "requiredSlots": [
+        "beforeTitle",
+        "beforeBadge",
+        "beforeBody",
+        "afterTitle",
+        "afterBadge",
+        "afterBody"
+      ],
+      "optionalSlots": [],
+      "accent": "sage",
+      "infoFormat": "before_after",
+      "sourceType": 16,
+      "status": "active"
+    },
+    {
+      "id": "crd-17-ship-grid",
+      "group": "17",
+      "name": "Ship Grid",
+      "description": "Blue banner with 2-column icon grid of shippable outputs (card_template5.html #1). Extensible via items[] array.",
+      "tags": [
+        "ship",
+        "grid",
+        "outputs",
+        "icons",
+        "repeatable"
+      ],
+      "requiredSlots": [
+        "headerTitle"
+      ],
+      "optionalSlots": [
+        "introText"
+      ],
+      "repeatable": {
+        "items": {
+          "min": 2,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "body"
+            ],
+            "optional": [
+              "icon",
+              "span"
+            ]
+          }
+        }
+      },
+      "accent": "teal",
+      "infoFormat": "ship_grid",
+      "sourceType": 17,
+      "status": "active"
+    },
+    {
+      "id": "crd-18-brand-setup-list",
+      "group": "18",
+      "name": "Brand Setup List",
+      "description": "Lime banner with numbered brand-guideline setup rows (card_template5.html #2). Extensible via items[] array.",
+      "tags": [
+        "brand",
+        "guidelines",
+        "setup",
+        "numbered",
+        "repeatable"
+      ],
+      "requiredSlots": [
+        "headerTitle"
+      ],
+      "optionalSlots": [
+        "introText"
+      ],
+      "repeatable": {
+        "items": {
+          "min": 2,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "number",
+              "title",
+              "body"
+            ],
+            "optional": [
+              "icon"
+            ]
+          }
+        }
+      },
+      "accent": "sage",
+      "infoFormat": "brand_setup_list",
+      "sourceType": 18,
+      "status": "active"
+    },
+    {
+      "id": "crd-19-ranked-columns",
+      "group": "19",
+      "name": "Ranked Columns",
+      "description": "Purple banner with ranked use-case columns, stars, and scores (card_template5.html #3). Extensible via columns[] array.",
+      "tags": [
+        "ranked",
+        "columns",
+        "stars",
+        "scores",
+        "repeatable"
+      ],
+      "requiredSlots": [
+        "headerTitle"
+      ],
+      "optionalSlots": [
+        "introText"
+      ],
+      "repeatable": {
+        "columns": {
+          "min": 2,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "number",
+              "title",
+              "body",
+              "stars",
+              "score"
+            ],
+            "optional": []
+          }
+        }
+      },
+      "accent": "coral",
+      "infoFormat": "ranked_columns",
+      "sourceType": 19,
+      "status": "active"
+    },
+    {
+      "id": "crd-20-dept-module",
+      "group": "20",
+      "name": "Dept Module",
+      "description": "Compact dept card with badge, use-when block, and direct-report rows (card_template6.html #1). Extensible via reports[] array.",
+      "tags": [
+        "dept",
+        "module",
+        "org-chart",
+        "repeatable",
+        "compact"
+      ],
+      "requiredSlots": [
+        "badgeText",
+        "title",
+        "description",
+        "useWhenText"
+      ],
+      "optionalSlots": [
+        "useWhenLabel",
+        "reportsDividerLabel"
+      ],
+      "repeatable": {
+        "reports": {
+          "min": 1,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "title",
+              "body"
+            ],
+            "optional": [
+              "icon"
+            ]
+          }
+        }
+      },
+      "accent": "sage",
+      "infoFormat": "dept_module",
+      "sourceType": 20,
+      "status": "active"
+    },
+    {
+      "id": "crd-21-profile-spotlight",
+      "group": "21",
+      "name": "Profile Spotlight",
+      "description": "Compact profile hero with icon, title, and body (card_template6.html #2).",
+      "tags": [
+        "profile",
+        "hero",
+        "spotlight",
+        "compact"
+      ],
+      "requiredSlots": [
+        "headerTitle",
+        "bodyText"
+      ],
+      "optionalSlots": [
+        "headerIcon"
+      ],
+      "accent": "sage",
+      "infoFormat": "profile_spotlight",
+      "sourceType": 21,
+      "status": "active"
+    },
+    {
+      "id": "crd-22-inside-split",
+      "group": "22",
+      "name": "Inside Split",
+      "description": "Banner with hero panel and checklist rows (card_template6.html #3). Extensible via items[] array.",
+      "tags": [
+        "inside",
+        "split",
+        "checklist",
+        "repeatable",
+        "toc"
+      ],
+      "requiredSlots": [
+        "headerTitle",
+        "heroNumber",
+        "heroTitle"
+      ],
+      "optionalSlots": [
+        "heroIcon"
+      ],
+      "repeatable": {
+        "items": {
+          "min": 1,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "label"
+            ],
+            "optional": []
+          }
+        }
+      },
+      "accent": "orange",
+      "infoFormat": "inside_split",
+      "sourceType": 22,
+      "status": "active"
+    },
+    {
+      "id": "crd-23-usecase-list",
+      "group": "23",
+      "name": "Use Case List",
+      "description": "Coral banner with count badge and numbered use-case rows with tone underlines (card_template7.html #1). Extensible via items[] array.",
+      "tags": [
+        "use-cases",
+        "numbered",
+        "repeatable",
+        "underlined"
+      ],
+      "requiredSlots": [
+        "headerBadge",
+        "headerTitle"
+      ],
+      "optionalSlots": [],
+      "repeatable": {
+        "items": {
+          "min": 2,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "number",
+              "title",
+              "body"
+            ],
+            "optional": [
+              "tone"
+            ]
+          }
+        }
+      },
+      "accent": "coral",
+      "infoFormat": "usecase_list",
+      "sourceType": 23,
+      "status": "active"
+    },
+    {
+      "id": "crd-24-pricing-spotlight",
+      "group": "24",
+      "name": "Pricing Spotlight",
+      "description": "Compact centered pricing tier card with accent top border (card_template7.html #2).",
+      "tags": [
+        "pricing",
+        "tier",
+        "spotlight",
+        "compact"
+      ],
+      "requiredSlots": [
+        "headerTitle",
+        "bodyText"
+      ],
+      "optionalSlots": [],
+      "accent": "coral",
+      "infoFormat": "pricing_spotlight",
+      "sourceType": 24,
+      "status": "active"
+    },
+    {
+      "id": "crd-25-capability-matrix",
+      "group": "25",
+      "name": "Capability Matrix",
+      "description": "Three-column use-case / model / verdict matrix rows (card_template7.html #3). Extensible via rows[] array.",
+      "tags": [
+        "matrix",
+        "comparison",
+        "models",
+        "repeatable"
+      ],
+      "requiredSlots": [],
+      "optionalSlots": [],
+      "repeatable": {
+        "rows": {
+          "min": 2,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "usecase",
+              "model",
+              "verdict"
+            ],
+            "optional": []
+          }
+        }
+      },
+      "accent": "teal",
+      "infoFormat": "capability_matrix",
+      "sourceType": 25,
+      "status": "active"
+    },
+    {
+      "id": "crd-26-learning-directory",
+      "group": "26",
+      "name": "Learning Directory",
+      "description": "Directory index rows with number pill, title, body, link, and icon badge (card_template8.html #1). Extensible via entries[] array.",
+      "tags": [
+        "directory",
+        "index",
+        "links",
+        "repeatable",
+        "resources"
+      ],
+      "requiredSlots": [],
+      "optionalSlots": [],
+      "repeatable": {
+        "entries": {
+          "min": 2,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "number",
+              "title",
+              "body",
+              "linkUrl"
+            ],
+            "optional": [
+              "icon",
+              "tone"
+            ]
+          }
+        }
+      },
+      "accent": "sage",
+      "infoFormat": "learning_directory",
+      "sourceType": 26,
+      "status": "active"
+    },
+    {
+      "id": "crd-27-status-panel",
+      "group": "27",
+      "name": "Status Panel",
+      "description": "Numbered header strip with positive/negative status action boxes (card_template8.html #2). Extensible via items[] array.",
+      "tags": [
+        "status",
+        "do-dont",
+        "panel",
+        "repeatable"
+      ],
+      "requiredSlots": [
+        "headerBadge",
+        "headerTitle"
+      ],
+      "optionalSlots": [],
+      "repeatable": {
+        "items": {
+          "min": 2,
+          "max": 6,
+          "itemSlots": {
+            "required": [
+              "badge",
+              "body"
+            ],
+            "optional": [
+              "tone"
+            ]
+          }
+        }
+      },
+      "accent": "coral",
+      "infoFormat": "status_panel",
+      "sourceType": 27,
+      "status": "active"
+    },
+    {
+      "id": "crd-28-citation-blueprint",
+      "group": "28",
+      "name": "Citation Blueprint",
+      "description": "Timed action blueprint with steps, tool logos, and footer note (card_template8.html #3). Extensible via steps[] and tools[] arrays.",
+      "tags": [
+        "blueprint",
+        "citation",
+        "steps",
+        "tools",
+        "repeatable"
+      ],
+      "requiredSlots": [
+        "headerTitle",
+        "timeBadge",
+        "introText",
+        "footerText"
+      ],
+      "optionalSlots": [
+        "toolsSectionTitle"
+      ],
+      "repeatable": {
+        "steps": {
+          "min": 2,
+          "max": 6,
+          "itemSlots": {
+            "required": [
+              "duration",
+              "body"
+            ],
+            "optional": []
+          }
+        },
+        "tools": {
+          "min": 2,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "iconText",
+              "label"
+            ],
+            "optional": [
+              "tone"
+            ]
+          }
+        }
+      },
+      "accent": "teal",
+      "infoFormat": "citation_blueprint",
+      "sourceType": 28,
+      "status": "active"
+    },
+    {
+      "id": "crd-29-biz-model-split",
+      "group": "29",
+      "name": "Business Model Split",
+      "description": "Two-column business model panels with checklist rows (card_template9.html #1). Extensible via panels[] array.",
+      "tags": [
+        "business-model",
+        "split",
+        "checklist",
+        "repeatable"
+      ],
+      "requiredSlots": [
+        "headerTitle"
+      ],
+      "optionalSlots": [],
+      "repeatable": {
+        "panels": {
+          "min": 2,
+          "max": 4,
+          "itemSlots": {
+            "required": [
+              "title",
+              "row1Label",
+              "row1Body",
+              "row2Label",
+              "row2Body",
+              "row3Label",
+              "row3Body"
+            ],
+            "optional": []
+          }
+        }
+      },
+      "accent": "orange",
+      "infoFormat": "biz_model_split",
+      "sourceType": 29,
+      "status": "active"
+    },
+    {
+      "id": "crd-30-roadmap-timeline",
+      "group": "30",
+      "name": "Roadmap Timeline",
+      "description": "Green banner with horizontal roadmap step nodes (card_template9.html #2). Extensible via nodes[] array.",
+      "tags": [
+        "roadmap",
+        "timeline",
+        "steps",
+        "repeatable"
+      ],
+      "requiredSlots": [
+        "headerTitle"
+      ],
+      "optionalSlots": [],
+      "repeatable": {
+        "nodes": {
+          "min": 2,
+          "max": 6,
+          "itemSlots": {
+            "required": [
+              "stepLabel",
+              "stageBadge",
+              "title",
+              "body"
+            ],
+            "optional": []
+          }
+        }
+      },
+      "accent": "sage",
+      "infoFormat": "roadmap_timeline",
+      "sourceType": 30,
+      "status": "active"
+    },
+    {
+      "id": "crd-31-model-selection",
+      "group": "31",
+      "name": "Model Selection",
+      "description": "Compact model picker card with icon, description, and replace callout (card_template10.html #1).",
+      "tags": [
+        "model",
+        "selection",
+        "compact",
+        "callout"
+      ],
+      "requiredSlots": [
+        "headerBadge",
+        "headerTitle",
+        "description",
+        "replaceLabel",
+        "replaceBody"
+      ],
+      "optionalSlots": [
+        "headerIcon"
+      ],
+      "accent": "coral",
+      "infoFormat": "model_selection",
+      "sourceType": 31,
+      "status": "active"
+    },
+    {
+      "id": "crd-32-funnel-pyramid",
+      "group": "32",
+      "name": "Funnel Pyramid",
+      "description": "Seven-layer funnel with checklist grid and wedge labels (card_template10.html #2). Extensible via layers[] array.",
+      "tags": [
+        "funnel",
+        "pyramid",
+        "layers",
+        "checklist",
+        "repeatable"
+      ],
+      "requiredSlots": [],
+      "optionalSlots": [],
+      "repeatable": {
+        "layers": {
+          "min": 2,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "number",
+              "title",
+              "subtitle",
+              "check1",
+              "check2",
+              "check3",
+              "check4",
+              "check5"
+            ],
+            "optional": [
+              "tone",
+              "check6",
+              "check5Span"
+            ]
+          }
+        }
+      },
+      "accent": "sage",
+      "infoFormat": "funnel_pyramid",
+      "sourceType": 32,
+      "status": "active"
+    },
+    {
+      "id": "crd-33-io-matrix",
+      "group": "33",
+      "name": "Input Output Matrix",
+      "description": "Side-by-side inputs and outputs columns with arrow channel (card_template10.html #3). Extensible via inputs[] and outputs[] arrays.",
+      "tags": [
+        "inputs",
+        "outputs",
+        "matrix",
+        "repeatable"
+      ],
+      "requiredSlots": [
+        "inputsTitle",
+        "outputsTitle"
+      ],
+      "optionalSlots": [],
+      "repeatable": {
+        "inputs": {
+          "min": 2,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "number",
+              "title",
+              "body"
+            ],
+            "optional": [
+              "icon"
+            ]
+          }
+        },
+        "outputs": {
+          "min": 2,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "title",
+              "body"
+            ],
+            "optional": []
+          }
+        }
+      },
+      "accent": "sage",
+      "infoFormat": "io_matrix",
+      "sourceType": 33,
+      "status": "active"
+    },
+    {
+      "id": "crd-34-seo-comparison",
+      "group": "34",
+      "name": "SEO Comparison Grid",
+      "description": "Three-column SEO vs AEO vs GEO comparison with mock preview and metric rows (card_template10.html #4). Extensible via columns[] array.",
+      "tags": [
+        "seo",
+        "aeo",
+        "geo",
+        "comparison",
+        "repeatable"
+      ],
+      "requiredSlots": [],
+      "optionalSlots": [],
+      "repeatable": {
+        "columns": {
+          "min": 2,
+          "max": 4,
+          "itemSlots": {
+            "required": [
+              "acronym",
+              "subtitle",
+              "searchQuery",
+              "previewText",
+              "formula",
+              "howItWorks1",
+              "howItWorks2",
+              "pros1",
+              "pros2",
+              "cons1",
+              "cons2"
+            ],
+            "optional": [
+              "tone"
+            ]
+          }
+        }
+      },
+      "accent": "teal",
+      "infoFormat": "seo_comparison",
+      "sourceType": 34,
+      "status": "active"
+    },
+    {
+      "id": "crd-35-domain-metrics",
+      "group": "35",
+      "name": "Domain Metrics",
+      "description": "Source domain performance rows with bar chart and percentage (card_template11.html #1). Extensible via rows[] array.",
+      "tags": [
+        "metrics",
+        "domains",
+        "bar-chart",
+        "repeatable"
+      ],
+      "requiredSlots": [],
+      "optionalSlots": [],
+      "repeatable": {
+        "rows": {
+          "min": 2,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "name",
+              "barWidth",
+              "value"
+            ],
+            "optional": [
+              "icon",
+              "tone"
+            ]
+          }
+        }
+      },
+      "accent": "sage",
+      "infoFormat": "domain_metrics",
+      "sourceType": 35,
+      "status": "active"
+    },
+    {
+      "id": "crd-36-dual-track",
+      "group": "36",
+      "name": "Dual Track Strategy",
+      "description": "Global badge with two strategy track columns and checklist items (card_template11.html #2). Extensible via tracks[] array.",
+      "tags": [
+        "strategy",
+        "dual-track",
+        "comparison",
+        "repeatable"
+      ],
+      "requiredSlots": [
+        "globalBadge"
+      ],
+      "optionalSlots": [],
+      "repeatable": {
+        "tracks": {
+          "min": 2,
+          "max": 4,
+          "itemSlots": {
+            "required": [
+              "title",
+              "description",
+              "triggerTitle",
+              "item1",
+              "item2",
+              "item3",
+              "footerMetric"
+            ],
+            "optional": [
+              "tone",
+              "item4"
+            ]
+          }
+        }
+      },
+      "accent": "sage",
+      "infoFormat": "dual_track",
+      "sourceType": 36,
+      "status": "active"
+    },
+    {
+      "id": "crd-37-audit-sheet",
+      "group": "37",
+      "name": "Audit Sheet",
+      "description": "Technical audit panel with warnings, checklist, and score bands (card_template11.html #3). Extensible via warningsLeft[], warningsRight[], checks[], scoreBands[] arrays.",
+      "tags": [
+        "audit",
+        "checklist",
+        "warnings",
+        "score",
+        "repeatable"
+      ],
+      "requiredSlots": [
+        "headerBadge",
+        "headerTitle",
+        "headerSubtitle",
+        "scoreOutputLabel"
+      ],
+      "optionalSlots": [
+        "scoreValue"
+      ],
+      "repeatable": {
+        "warningsLeft": {
+          "min": 1,
+          "max": 4,
+          "itemSlots": {
+            "required": [
+              "body"
+            ],
+            "optional": []
+          }
+        },
+        "warningsRight": {
+          "min": 1,
+          "max": 4,
+          "itemSlots": {
+            "required": [
+              "body"
+            ],
+            "optional": []
+          }
+        },
+        "checks": {
+          "min": 2,
+          "max": 8,
+          "itemSlots": {
+            "required": [
+              "body"
+            ],
+            "optional": []
+          }
+        },
+        "scoreBands": {
+          "min": 2,
+          "max": 4,
+          "itemSlots": {
+            "required": [
+              "score",
+              "label"
+            ],
+            "optional": [
+              "tone"
+            ]
+          }
+        }
+      },
+      "accent": "sage",
+      "infoFormat": "audit_sheet",
+      "sourceType": 37,
+      "status": "active"
+    }
+  ]
+}

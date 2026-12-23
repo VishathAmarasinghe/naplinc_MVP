@@ -1,0 +1,37 @@
+{
+  "id": "hdr-e-27-question-subtitle",
+  "version": 1,
+  "group": "E",
+  "name": "Question + Subtitle",
+  "description": "Question heading with a clarifying subtitle.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "title",
+      "subtitle"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "iconPosition": "none",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "question",
+    "subtitle",
+    "education"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

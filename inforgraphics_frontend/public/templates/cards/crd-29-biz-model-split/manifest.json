@@ -1,0 +1,51 @@
+{
+  "id": "crd-29-biz-model-split",
+  "version": 1,
+  "group": "29",
+  "name": "Business Model Split",
+  "description": "Two-column business model panels with checklist rows (card_template9.html #1). Extensible via panels[] array.",
+  "status": "active",
+  "sourceRef": "card_template9.html#biz-model-split",
+  "slots": {
+    "required": [
+      "headerTitle"
+    ],
+    "optional": []
+  },
+  "repeatable": {
+    "panels": {
+      "min": 2,
+      "max": 4,
+      "itemSlots": {
+        "required": [
+          "title",
+          "row1Label",
+          "row1Body",
+          "row2Label",
+          "row2Body",
+          "row3Label",
+          "row3Body"
+        ],
+        "optional": []
+      }
+    }
+  },
+  "layout": {
+    "accent": "orange",
+    "infoFormat": "biz_model_split"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "business-model",
+    "split",
+    "checklist",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "ftr-b-01-pill-cta",
+  "version": 1,
+  "group": "B",
+  "name": "Pill CTA",
+  "description": "Accent pill button with CTA text.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "cta"
+    ],
+    "optional": [
+      "ctaUrl"
+    ]
+  },
+  "layout": {
+    "structure": "inline",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "cta",
+    "pill",
+    "conversion"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

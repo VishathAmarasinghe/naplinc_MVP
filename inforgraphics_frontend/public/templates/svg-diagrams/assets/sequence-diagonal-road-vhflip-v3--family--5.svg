@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="792" height="492">
+    <g id="sequence-diagonal-road-vhflip-v3--family--5" data-resize="horizontal:HUG;vertical:HUG" data-constraints="horizontal:MIN;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-stack="layoutMode:VERTICAL;padding:0 0 0 0;gap:24;primary:MIN;counter:CENTER" data-position="x:0;y:0;w:0;h:0">
+        <path id="tx-cb-title" fill="#ff00001a" d="M0 0 L792 0 L792 24 L0 24 L0 0 Z" data-constraints="horizontal:MIN;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="w:792;h:24" data-entity-classes="Title">
+
+        </path>
+        <g id="content-group" transform="translate(0, 48)" data-resize="horizontal:FIXED;vertical:HUG_ALL_CONTENT" data-position="w:792;h:0">
+            <g id="body" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:792;h:444">
+                <g id="lines" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:12;w:792;h:312" transform="translate(0, 12)">
+                    <g id="g-0" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:792;h:312">
+                        <path id="Subtract" fill="#f0f0f0" d="M 792 312 L 714 286 L 714 272.0385 L 684 254.718 L 660.6307 268.2102 L 570 238 L 570 224.0385 L 540 206.718 L 516.6307 220.2102 L 426 190 L 426 176.0385 L 396 158.718 L 372.6307 172.2102 L 276 140 L 276 128.04 L 246 110.72 L 224.8287 122.9429 L 138 94 L 138 79.9109 L 108 62.5904 L 84.4907 76.1636 L 0 48 L 0 0 L 792 264 L 792 312 Z" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:792;h:312"/>
+                        <path id="Line_" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 792 264 L 0 0" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:792;h:264"/>
+                        <path id="Vector" transform="translate(18, 30)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 774 258 L 756 252 M 738 246 L 720 240 M 702 234 L 684 228 M 666 222 L 648 216 M 630 210 L 612 204 M 594 198 L 576 192 M 558 186 L 540 180 M 522 174 L 504 168 M 486 162 L 468 156 M 450 150 L 432 144 M 414 138 L 396 132 M 378 126 L 360 120 M 342 114 L 324 108 M 306 102 L 288 96 M 270 90 L 252 84 M 234 78 L 216 72 M 198 66 L 180 60 M 162 54 L 144 48 M 126 42 L 108 36 M 90 30 L 72 24 M 54 18 L 36 12 M 18 6 L 0 0" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:18;y:30;w:774;h:258"/>
+                        <path id="Subtract_1" transform="translate(0, 48)" fill="none" stroke="#484848" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 792 264 L 714 238 M 0 0 L 84.6783 28.2261 M 660.7444 220.2481 L 570 190 M 516.7592 172.2531 L 426 142 M 372.7302 124.2434 L 276 92 M 224.8287 74.9429 L 138 46" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:48;w:792;h:264"/>
+                    </g>
+                    <g id="g-1" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:654;y:254.719;w:60;h:69.282" transform="translate(654, 254.71875)">
+                        <g id="cu_Polygon" data-constraints="horizontal:CENTER;vertical:CENTER;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:60;h:69.282">
+                            <path id="Polygon" fill="#fefbdb" d="M 30 69.282 L 0 51.9615 L 0 17.3205 L 30 0 L 60 17.3205 L 60 51.9615 L 30 69.282 Z"/>
+                            <path id="Polygon_1" fill="none" stroke="#d1bd08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 30 69.282 L 0 51.9615 L 0 17.3205 L 30 0 L 60 17.3205 L 60 51.9615 L 30 69.282 Z"/>
+                        </g>
+                    </g>
+                    <g id="g-2" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:510;y:206.719;w:60;h:69.282" transform="translate(510, 206.71875)">
+                        <g id="cu_Polygon_1" data-constraints="horizontal:CENTER;vertical:CENTER;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:60;h:69.282">
+                            <path id="Polygon_2" fill="#fef2e6" d="M 30 69.282 L 0 51.9615 L 0 17.3205 L 30 0 L 60 17.3205 L 60 51.9615 L 30 69.282 Z"/>
+                            <path id="Polygon_3" fill="none" stroke="#db8333" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 30 69.282 L 0 51.9615 L 0 17.3205 L 30 0 L 60 17.3205 L 60 51.9615 L 30 69.282 Z"/>
+                        </g>
+                    </g>
+                    <g id="g-3" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:366;y:158.719;w:60;h:69.282" transform="translate(366, 158.71875)">
+                        <g id="cu_Polygon_2" data-constraints="horizontal:CENTER;vertical:CENTER;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:60;h:69.282">
+                            <path id="Polygon_4" fill="#ffedeb" d="M 30 69.282 L 0 51.9615 L 0 17.3205 L 30 0 L 60 17.3205 L 60 51.9615 L 30 69.282 Z"/>
+                            <path id="Polygon_5" fill="none" stroke="#df5e59" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 30 69.282 L 0 51.9615 L 0 17.3205 L 30 0 L 60 17.3205 L 60 51.9615 L 30 69.282 Z"/>
+                        </g>
+                    </g>
+                    <g id="g-4" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:216;y:110.721;w:60;h:69.280" transform="translate(216, 110.720703125)">
+                        <g id="cu_Polygon_3" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:60;h:69.280">
+                            <path id="Polygon_6" fill="#feecf7" d="M 30 69.28 L 0 51.96 L 0 17.32 L 30 0 L 60 17.32 L 60 51.96 L 30 69.28 Z"/>
+                            <path id="Polygon_7" fill="none" stroke="#d95da7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 30 69.28 L 0 51.96 L 0 17.32 L 30 0 L 60 17.32 L 60 51.96 L 30 69.28 Z"/>
+                        </g>
+                    </g>
+                    <g id="g-5" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:78;y:62.719;w:60;h:69.282" transform="translate(78, 62.71875)">
+                        <g id="cu_Polygon_4" data-constraints="horizontal:CENTER;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:60;h:69.282">
+                            <path id="Polygon_8" fill="#faf0ff" d="M 30 69.282 L 0 51.9615 L 0 17.3205 L 30 0 L 60 17.3205 L 60 51.9615 L 30 69.282 Z"/>
+                            <path id="Polygon_9" fill="none" stroke="#b960e2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 30 69.282 L 0 51.9615 L 0 17.3205 L 30 0 L 60 17.3205 L 60 51.9615 L 30 69.282 Z"/>
+                        </g>
+                    </g>
+                </g>
+                <g id="ic-cc-5" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:90;y:91;w:36;h:36" fill="#33de7b1a" transform="translate(90, 91)">
+                    <g id="icon" data-constraints="horizontal:CENTER;vertical:CENTER;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:3.500;y:3.500;w:28.500;h:28.500" transform="translate(3.5, 3.5)">
+                        <path id="icon_1" transform="translate(4.5, 2.75)" fill="none" stroke="#b960e2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="1.5" d="M 18.9999 23.75 C 12.6589 20.0109 6.3333 16.2464 0 12.4946 C 3.6439 10.4609 9.5266 7.215 13.7817 4.8712 C 16.8004 3.2085 19 1.9997 19 1.9997 L 18.9999 23.75 Z M 0 12.4946 C 3.8986 8.3629 7.7254 4.1647 11.5878 0 C 12.3175 1.624 13.0214 3.261 13.7817 4.8712" data-constraints="horizontal:CENTER;vertical:CENTER;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:4.500;y:2.750;w:19;h:23.750"/>
+                    </g>
+                </g>
+                <g id="ic-cc-4" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:228;y:139;w:36;h:36" fill="#33de7b1a" transform="translate(228, 139)">
+                    <g id="icon_2" data-constraints="horizontal:CENTER;vertical:CENTER;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:3.500;y:3.500;w:28.500;h:28.500" transform="translate(3.5, 3.5)">
+                        <path id="icon_3" transform="translate(4.5, 2.75)" fill="none" stroke="#d95da7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="1.5" d="M 18.9999 23.75 C 12.6589 20.0109 6.3333 16.2464 0 12.4946 C 3.6439 10.4609 9.5266 7.215 13.7817 4.8712 C 16.8004 3.2085 19 1.9997 19 1.9997 L 18.9999 23.75 Z M 0 12.4946 C 3.8986 8.3629 7.7254 4.1647 11.5878 0 C 12.3175 1.624 13.0214 3.261 13.7817 4.8712" data-constraints="horizontal:CENTER;vertical:CENTER;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:4.500;y:2.750;w:19;h:23.750"/>
+                    </g>
+                </g>
+                <g id="ic-cc-3" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:378;y:187;w:36;h:36" fill="#33de7b1a" transform="translate(378, 187)">
+                    <g id="icon_4" data-constraints="horizontal:CENTER;vertical:CENTER;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:3.500;y:3.500;w:28.500;h:28.500" transform="translate(3.5, 3.5)">
+                        <path id="icon_5" transform="translate(4.5, 2.75)" fill="none" stroke="#df5e59" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="1.5" d="M 18.9999 23.75 C 12.6589 20.0109 6.3333 16.2464 0 12.4946 C 3.6439 10.4609 9.5266 7.215 13.7817 4.8712 C 16.8004 3.2085 19 1.9997 19 1.9997 L 18.9999 23.75 Z M 0 12.4946 C 3.8986 8.3629 7.7254 4.1647 11.5878 0 C 12.3175 1.624 13.0214 3.261 13.7817 4.8712" data-constraints="horizontal:CENTER;vertical:CENTER;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:4.500;y:2.750;w:19;h:23.750"/>
+                    </g>
+                </g>
+                <g id="ic-cc-2" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:522;y:235;w:36;h:36" fill="#33de7b1a" transform="translate(522, 235)">
+                    <g id="icon_6" data-constraints="horizontal:CENTER;vertical:CENTER;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:3.500;y:3.500;w:28.500;h:28.500" transform="translate(3.5, 3.5)">
+                        <path id="icon_7" transform="translate(4.5, 2.75)" fill="none" stroke="#db8333" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="1.5" d="M 18.9999 23.75 C 12.6589 20.0109 6.3333 16.2464 0 12.4946 C 3.6439 10.4609 9.5266 7.215 13.7817 4.8712 C 16.8004 3.2085 19 1.9997 19 1.9997 L 18.9999 23.75 Z M 0 12.4946 C 3.8986 8.3629 7.7254 4.1647 11.5878 0 C 12.3175 1.624 13.0214 3.261 13.7817 4.8712" data-constraints="horizontal:CENTER;vertical:CENTER;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:4.500;y:2.750;w:19;h:23.750"/>
+                    </g>
+                </g>
+                <g id="ic-cc-1" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:666;y:283;w:36;h:36" fill="#33de7b1a" transform="translate(666, 283)">
+                    <g id="icon_8" data-constraints="horizontal:CENTER;vertical:CENTER;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:3.500;y:3.500;w:28.500;h:28.500" transform="translate(3.5, 3.5)">
+                        <path id="icon_9" transform="translate(4.5, 2.75)" fill="none" stroke="#d1bd08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="1.5" d="M 18.9999 23.75 C 12.6589 20.0109 6.3333 16.2464 0 12.4946 C 3.6439 10.4609 9.5266 7.215 13.7817 4.8712 C 16.8004 3.2085 19 1.9997 19 1.9997 L 18.9999 23.75 Z M 0 12.4946 C 3.8986 8.3629 7.7254 4.1647 11.5878 0 C 12.3175 1.624 13.0214 3.261 13.7817 4.8712" data-constraints="horizontal:CENTER;vertical:CENTER;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:4.500;y:2.750;w:19;h:23.750"/>
+                    </g>
+                </g>
+                <g id="text" data-resize="horizontal:FIXED;vertical:HUG" data-constraints="horizontal:MAX;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-stack="layoutMode:VERTICAL;padding:0 0 0 0;gap:12;primary:MAX;counter:CENTER" data-position="x:36;y:168;w:144;h:60" transform="translate(36, 168)">
+                    <g id="tx-cb-5" data-entity-classes="DescTitle" data-resize="horizontal:FIXED;vertical:FIXED" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:STRETCH" data-position="x:0;y:0;w:144;h:24">
+                        <rect id="bg-tx-cb-5" x="0" y="0" width="144" height="24" fill="#ff00001a" data-background="true"/>
+                        <text id="Label" data-constraints="horizontal:SCALE;vertical:SCALE;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:144;h:24" fill="#484848" font-size="20" font-family="Roboto" font-weight="700" text-anchor="middle" x="72" alignment-baseline="baseline" y="24" data-align="horizontal:CENTER;vertical:BOTTOM"/>
+                    </g>
+                    <g id="tx-cb-5-desc" data-entity-classes="Description" data-resize="horizontal:FIXED;vertical:FIXED" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:STRETCH" data-position="x:0;y:36;w:144;h:24" transform="translate(0, 36)">
+                        <rect id="bg-tx-cb-5-desc" x="0" y="0" width="144" height="24" fill="#ff00001a" data-background="true"/>
+                        <text id="Label_1" data-constraints="horizontal:SCALE;vertical:SCALE;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:144;h:24" fill="#484848" font-size="15" font-family="Roboto" font-weight="400" text-anchor="middle" x="72" alignment-baseline="baseline" y="24" data-align="horizontal:CENTER;vertical:BOTTOM"/>
+                    </g>
+                </g>
+                <g id="text_1" data-resize="horizontal:FIXED;vertical:HUG" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-stack="layoutMode:VERTICAL;padding:0 0 0 0;gap:12;primary:MAX;counter:CENTER" data-position="x:180;y:0;w:144;h:60" transform="translate(180, 0)">
+                    <g id="tx-cb-4" data-entity-classes="DescTitle" data-resize="horizontal:FIXED;vertical:FIXED" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:STRETCH" data-position="x:0;y:0;w:144;h:24">
+                        <rect id="bg-tx-cb-4" x="0" y="0" width="144" height="24" fill="#ff00001a" data-background="true"/>
+                        <text id="Label_2" data-constraints="horizontal:SCALE;vertical:SCALE;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:144;h:24" fill="#484848" font-size="20" font-family="Roboto" font-weight="700" text-anchor="middle" x="72" alignment-baseline="baseline" y="24" data-align="horizontal:CENTER;vertical:BOTTOM"/>
+                    </g>
+                    <g id="tx-cb-4-desc" data-entity-classes="Description" data-resize="horizontal:FIXED;vertical:FIXED" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:STRETCH" data-position="x:0;y:36;w:144;h:24" transform="translate(0, 36)">
+                        <rect id="bg-tx-cb-4-desc" x="0" y="0" width="144" height="24" fill="#ff00001a" data-background="true"/>
+                        <text id="Label_3" data-constraints="horizontal:SCALE;vertical:SCALE;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:144;h:24" fill="#484848" font-size="15" font-family="Roboto" font-weight="400" text-anchor="middle" x="72" alignment-baseline="baseline" y="24" data-align="horizontal:CENTER;vertical:BOTTOM"/>
+                    </g>
+                </g>
+                <g id="text_2" data-resize="horizontal:FIXED;vertical:HUG" data-constraints="horizontal:MAX;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-stack="layoutMode:VERTICAL;padding:0 0 0 0;gap:12;primary:MAX;counter:CENTER" data-position="x:324;y:264;w:144;h:60" transform="translate(324, 264)">
+                    <g id="tx-cb-3" data-entity-classes="DescTitle" data-resize="horizontal:FIXED;vertical:FIXED" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:STRETCH" data-position="x:0;y:0;w:144;h:24">
+                        <rect id="bg-tx-cb-3" x="0" y="0" width="144" height="24" fill="#ff00001a" data-background="true"/>
+                        <text id="Label_4" data-constraints="horizontal:SCALE;vertical:SCALE;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:144;h:24" fill="#484848" font-size="20" font-family="Roboto" font-weight="700" text-anchor="middle" x="72" alignment-baseline="baseline" y="24" data-align="horizontal:CENTER;vertical:BOTTOM"/>
+                    </g>
+                    <g id="tx-cb-3-desc" data-entity-classes="Description" data-resize="horizontal:FIXED;vertical:FIXED" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:STRETCH" data-position="x:0;y:36;w:144;h:24" transform="translate(0, 36)">
+                        <rect id="bg-tx-cb-3-desc" x="0" y="0" width="144" height="24" fill="#ff00001a" data-background="true"/>
+                        <text id="Label_5" data-constraints="horizontal:SCALE;vertical:SCALE;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:144;h:24" fill="#484848" font-size="15" font-family="Roboto" font-weight="400" text-anchor="middle" x="72" alignment-baseline="baseline" y="24" data-align="horizontal:CENTER;vertical:BOTTOM"/>
+                    </g>
+                </g>
+                <g id="text_3" data-resize="horizontal:FIXED;vertical:HUG" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-stack="layoutMode:VERTICAL;padding:0 0 0 0;gap:12;primary:MAX;counter:CENTER" data-position="x:468;y:96;w:144;h:60" transform="translate(468, 96)">
+                    <g id="tx-cb-2" data-entity-classes="DescTitle" data-resize="horizontal:FIXED;vertical:FIXED" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:STRETCH" data-position="x:0;y:0;w:144;h:24">
+                        <rect id="bg-tx-cb-2" x="0" y="0" width="144" height="24" fill="#ff00001a" data-background="true"/>
+                        <text id="Label_6" data-constraints="horizontal:SCALE;vertical:SCALE;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:144;h:24" fill="#484848" font-size="20" font-family="Roboto" font-weight="700" text-anchor="middle" x="72" alignment-baseline="baseline" y="24" data-align="horizontal:CENTER;vertical:BOTTOM"/>
+                    </g>
+                    <g id="tx-cb-2-desc" data-entity-classes="Description" data-resize="horizontal:FIXED;vertical:FIXED" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:STRETCH" data-position="x:0;y:36;w:144;h:24" transform="translate(0, 36)">
+                        <rect id="bg-tx-cb-2-desc" x="0" y="0" width="144" height="24" fill="#ff00001a" data-background="true"/>
+                        <text id="Label_7" data-constraints="horizontal:SCALE;vertical:SCALE;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:144;h:24" fill="#484848" font-size="15" font-family="Roboto" font-weight="400" text-anchor="middle" x="72" alignment-baseline="baseline" y="24" data-align="horizontal:CENTER;vertical:BOTTOM"/>
+                    </g>
+                </g>
+                <g id="text_4" data-resize="horizontal:FIXED;vertical:HUG" data-constraints="horizontal:MAX;vertical:MIN;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-stack="layoutMode:VERTICAL;padding:0 0 0 0;gap:12;primary:MAX;counter:CENTER" data-position="x:612;y:360;w:144;h:60" transform="translate(612, 360)">
+                    <g id="tx-cb-1" data-entity-classes="DescTitle" data-resize="horizontal:FIXED;vertical:FIXED" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:STRETCH" data-position="x:0;y:0;w:144;h:24">
+                        <rect id="bg-tx-cb-1" x="0" y="0" width="144" height="24" fill="#ff00001a" data-background="true"/>
+                        <text id="Label_8" data-constraints="horizontal:SCALE;vertical:SCALE;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:144;h:24" fill="#484848" font-size="20" font-family="Roboto" font-weight="700" text-anchor="middle" x="72" alignment-baseline="baseline" y="24" data-align="horizontal:CENTER;vertical:BOTTOM"/>
+                    </g>
+                    <g id="tx-cb-1-desc" data-entity-classes="Description" data-resize="horizontal:FIXED;vertical:FIXED" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:STRETCH" data-position="x:0;y:36;w:144;h:24" transform="translate(0, 36)">
+                        <rect id="bg-tx-cb-1-desc" x="0" y="0" width="144" height="24" fill="#ff00001a" data-background="true"/>
+                        <text id="Label_9" data-constraints="horizontal:SCALE;vertical:SCALE;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:0;y:0;w:144;h:24" fill="#484848" font-size="15" font-family="Roboto" font-weight="400" text-anchor="middle" x="72" alignment-baseline="baseline" y="24" data-align="horizontal:CENTER;vertical:BOTTOM"/>
+                    </g>
+                </g>
+                <rect id="bt-cc-remove-5" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:96;y:144;w:24;h:24" fill="#1ac6ff33" transform="translate(96, 144)" width="24" height="24" rx="0" ry="0"/>
+                <rect id="bt-cc-remove-4" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:240;y:60;w:24;h:24" fill="#1ac6ff33" transform="translate(240, 60)" width="24" height="24" rx="0" ry="0"/>
+                <rect id="bt-cc-remove-3" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:384;y:240;w:24;h:24" fill="#1ac6ff33" transform="translate(384, 240)" width="24" height="24" rx="0" ry="0"/>
+                <rect id="bt-cc-remove-2" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:528;y:156;w:24;h:24" fill="#1ac6ff33" transform="translate(528, 156)" width="24" height="24" rx="0" ry="0"/>
+                <rect id="bt-cc-remove-1" data-constraints="horizontal:MAX;vertical:MAX;layoutPositioning:AUTO;layoutGrow:0;layoutAlign:INHERIT" data-position="x:672;y:336;w:24;h:24" fill="#1ac6ff33" transform="translate(672, 336)" width="24" height="24" rx="0" ry="0"/>
+            </g>
+        </g>
+    </g>
+</svg>

@@ -1,0 +1,61 @@
+{
+  "id": "crd-33-io-matrix",
+  "version": 1,
+  "group": "33",
+  "name": "Input Output Matrix",
+  "description": "Side-by-side inputs and outputs columns with arrow channel (card_template10.html #3). Extensible via inputs[] and outputs[] arrays.",
+  "status": "active",
+  "sourceRef": "card_template10.html#io-matrix",
+  "slots": {
+    "required": [
+      "inputsTitle",
+      "outputsTitle"
+    ],
+    "optional": []
+  },
+  "repeatable": {
+    "inputs": {
+      "min": 2,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "number",
+          "title",
+          "body"
+        ],
+        "optional": [
+          "icon"
+        ]
+      }
+    },
+    "outputs": {
+      "min": 2,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "title",
+          "body"
+        ],
+        "optional": []
+      }
+    }
+  },
+  "layout": {
+    "accent": "sage",
+    "infoFormat": "io_matrix"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "inputs",
+    "outputs",
+    "matrix",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

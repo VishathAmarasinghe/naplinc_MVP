@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Skills Every Founder Needs</title>
+    <style>
+        :root {
+            --bg-main: #fcfbfa;
+            --text-dark: #0f2d22;
+            --text-muted: #555555;
+            --primary-green: #0a704c;
+            --mint-light: #d1f7e9;
+            --mint-box: #e8fbf4;
+            --orange-light: #fef0cd;
+            --orange-box: #fff9eb;
+            --red-accent: #e06666;
+            --yellow-col: #fef8dd;
+            --blue-col: #e3f2fd;
+            --orange-col: #fbe9e7;
+            --pink-col: #fce4ec;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: var(--text-dark);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .infographic-container {
+            background-color: var(--bg-main);
+            width: 1000px;
+            max-width: 100%;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        /* --- HEADER SECTION --- */
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--text-dark);
+            font-family: Georgia, serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header h1 span {
+            color: var(--primary-green);
+        }
+
+        .logo-placeholder {
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, #ff6b6b 40%, transparent 45%);
+            border: 2px dashed #ff6b6b;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .header p {
+            font-size: 20px;
+            font-style: italic;
+            color: var(--primary-green);
+            margin-top: 8px;
+            font-family: Georgia, serif;
+        }
+
+        /* --- TOP SPLIT SECTION --- */
+        .top-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .panel {
+            border: 1px solid #cccccc;
+            border-radius: 6px;
+            padding: 15px;
+            background-color: white;
+        }
+
+        .panel-heading {
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .panel-left .panel-heading {
+            background-color: #a3f7d2;
+            color: var(--text-dark);
+        }
+
+        .panel-right .panel-heading {
+            background-color: #fdd87f;
+            color: var(--text-dark);
+        }
+
+        .panel-desc {
+            font-size: 13.5px;
+            line-height: 1.4;
+            margin-bottom: 15px;
+        }
+
+        /* Comparison Row */
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .comp-box {
+            border-radius: 4px;
+            padding: 12px;
+            font-size: 12.5px;
+            min-height: 110px;
+        }
+
+        .comp-box strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .box-without {
+            background-color: #fff0f0;
+            border: 1px solid #ffccd0;
+        }
+
+        .box-with {
+            background-color: var(--mint-box);
+            border: 1px solid #bcf0da;
+        }
+
+        .arrows-mid {
+            font-weight: bold;
+            color: var(--primary-green);
+            font-size: 18px;
+        }
+
+        .think-box {
+            background-color: var(--mint-box);
+            border: 1px solid #bcf0da;
+            border-radius: 4px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .circle-arrow {
+            width: 36px;
+            height: 36px;
+            background-color: var(--primary-green);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .think-text {
+            font-size: 13px;
+        }
+
+        .think-tag {
+            background-color: #10b981;
+            color: white;
+            padding: 2px 6px;
+            font-weight: bold;
+            font-size: 11px;
+            border-radius: 3px;
+            display: inline-block;
+            margin-bottom: 4px;
+        }
+
+        /* Step List */
+        .step-list {
+            list-style: none;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 10px;
+            font-size: 12.5px;
+            position: relative;
+        }
+
+        .step-num {
+            background-color: #fef0cd;
+            border: 1px solid #fdd87f;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+
+        .step-content strong {
+            display: block;
+            color: #000;
+        }
+
+        .step-content p {
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* --- MIDDLE BANNER --- */
+        .middle-banner {
+            background-color: var(--primary-green);
+            color: white;
+            text-align: center;
+            padding: 12px;
+            font-weight: bold;
+            font-size: 18px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            letter-spacing: 0.5px;
+        }
+
+        .middle-banner span {
+            background-color: white;
+            color: var(--primary-green);
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 16px;
+            margin-left: 10px;
+        }
+
+        /* --- COLUMN TRACK ROADMAP --- */
+        .roadmap-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            position: relative;
+        }
+
+        /* Horizontal Timeline Line spanning across columns */
+        .roadmap-grid::before {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: 2%;
+            width: 96%;
+            height: 2px;
+            background-color: var(--primary-green);
+            z-index: 1;
+        }
+
+        /* Arrowhead at the end of the line */
+        .roadmap-grid::after {
+            content: '➔';
+            position: absolute;
+            top: -24px;
+            right: 0;
+            color: var(--primary-green);
+            font-size: 14px;
+            z-index: 1;
+        }
+
+        .column-track {
+            border-radius: 6px;
+            padding: 15px;
+            border-top: 4px solid transparent;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            position: relative;
+        }
+
+        /* Custom vertical line flags connecting to main top timeline */
+        .column-track::before {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: 20px;
+            width: 2px;
+            height: 15px;
+            z-index: 1;
+        }
+
+        .col-1 { background-color: var(--yellow-col); border-color: #fbc02d; }
+        .col-1::before { background-color: #fbc02d; }
+        .col-2 { background-color: var(--blue-col); border-color: #29b6f6; }
+        .col-2::before { background-color: #29b6f6; }
+        .col-3 { background-color: var(--orange-col); border-color: #ff7043; }
+        .col-3::before { background-color: #ff7043; }
+        .col-4 { background-color: var(--pink-col); border-color: #ec407a; }
+        .col-4::before { background-color: #ec407a; }
+
+        .col-header {
+            margin-bottom: 5px;
+        }
+
+        .col-num {
+            font-size: 24px;
+            font-weight: bold;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .col-title {
+            font-size: 18px;
+            font-weight: bold;
+            font-family: Georgia, serif;
+            line-height: 1.2;
+        }
+
+        .col-subtitle {
+            font-size: 12px;
+            font-style: italic;
+            color: var(--text-muted);
+            margin-top: 5px;
+            line-height: 1.3;
+        }
+
+        /* Card styles inside columns */
+        .card {
+            background-color: white;
+            border-radius: 6px;
+            padding: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+            font-size: 12px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .card-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .card-title {
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .card-time {
+            padding: 2px 6px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 11px;
+        }
+
+        .col-1 .card-time { background-color: #fff59d; color: #f57f17; }
+        .col-2 .card-time { background-color: #b3e5fc; color: #01579b; }
+        .col-3 .card-time { background-color: #ffccbc; color: #d84315; }
+        .col-4 .card-time { background-color: #f8bbd0; color: #880e4f; }
+
+        .card-desc {
+            color: #333;
+            line-height: 1.3;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+
+        .trigger-box {
+            border-top: 1px dashed #ccc;
+            padding-top: 6px;
+        }
+
+        .trigger-tag {
+            font-size: 9px;
+            font-weight: bold;
+            color: white;
+            padding: 1px 4px;
+            border-radius: 2px;
+            display: inline-block;
+            margin-bottom: 4px;
+        }
+
+        .col-1 .trigger-tag { background-color: #afb42b; }
+        .col-2 .trigger-tag { background-color: #0288d1; }
+        .col-3 .trigger-tag { background-color: #e64a19; }
+        .col-4 .trigger-tag { background-color: #c2185b; }
+
+        .trigger-text {
+            font-family: monospace;
+            color: #555;
+            font-size: 11px;
+        }
+
+        /* --- FOOTER BANNER --- */
+        .footer-banner {
+            background-color: var(--text-dark);
+            color: #a3f7d2;
+            text-align: center;
+            padding: 12px;
+            font-size: 13px;
+            border-radius: 4px;
+            margin-top: 30px;
+        }
+
+        .footer-banner a {
+            color: white;
+            text-decoration: underline;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="infographic-container">
+    
+    <!-- HEADER -->
+    <div class="header">
+        <h1><div class="logo-placeholder"></div> Claude Skills Every <span>Founder Needs</span></h1>
+        <p>The founder operating system, mapped to the four workstreams that run your week.</p>
+    </div>
+
+    <!-- TOP TWO PANELS -->
+    <div class="top-grid">
+        <!-- WHAT IS A CLAUDE SKILL -->
+        <div class="panel panel-left">
+            <div class="panel-heading">WHAT IS A CLAUDE SKILL</div>
+            <p class="panel-desc">Most people use Claude like a search engine, type a question, get an answer, start from scratch next time. Skills change that completely.</p>
+            
+            <div class="comparison-container">
+                <div class="comp-box box-without">
+                    <strong>❌ WITHOUT SKILLS</strong>
+                    You re-explain your role, your tone, your context every session. Claude starts from zero on every prompt.
+                </div>
+                <div class="arrows-mid">≫≫</div>
+                <div class="comp-box box-with">
+                    <strong> Wait, let's look at the document...  WITH SKILLS</strong>
+                    Claude auto-loads exactly what it needs for each task, your tone, your rules, your workflow, with no briefing.
+                </div>
+            </div>
+
+            <div class="think-box">
+                <div class="circle-arrow">➔</div>
+                <div class="think-text">
+                    <span class="think-tag">THINK OF IT THIS WAY:</span><br>
+                    • Prompting = briefing a new hire every morning<br>
+                    • Skills = a trained teammate who already knows the job
+                </div>
+            </div>
+        </div>
+
+        <!-- HOW TO SET UP A SKILL -->
+        <div class="panel panel-right">
+            <div class="panel-heading">HOW TO SET UP A SKILL</div>
+            <ul class="step-list">
+                <li class="step-item">
+                    <div class="step-num">1</div>
+                    <div class="step-content">
+                        <strong>Identify a recurring task</strong>
+                        <p>Every Skill has three parts. Get all three right and Claude executes without hand-holding.</p>
+                    </div>
+                </li>
+                <li class="step-item">
+                    <div class="step-num">2</div>
+                    <div class="step-content">
+                        <strong>Open your terminal</strong>
+                        <p>Navigate to ~/.claude/skills/ and create the folder if it doesn't exist yet on your machine.</p>
+                    </div>
+                </li>
+                <li class="step-item">
+                    <div class="step-num">3</div>
+                    <div class="step-content">
+                        <strong>Create a SKILL.md file</strong>
+                        <p>Name it clearly, e.g. linkedin-writer.md, so Claude knows what it does at a glance.</p>
+                    </div>
+                </li>
+                <li class="step-item">
+                    <div class="step-num">4</div>
+                    <div class="step-content">
+                        <strong>Write the three components</strong>
+                        <p>Role, Rules, Trigger in plain English, no code needed, just describe the job and when it fires.</p>
+                    </div>
+                </li>
+                <li class="step-item">
+                    <div class="step-num">5</div>
+                    <div class="step-content">
+                        <strong>Test it immediately</strong>
+                        <p>Run your first real task through it, refine based on what Claude gets wrong or misses.</p>
+                    </div>
+                </li>
+                <li class="step-item">
+                    <div class="step-num">6</div>
+                    <div class="step-content">
+                        <strong>Build your Skill library</strong>
+                        <p>One Skill per task, the more you build, the less briefing you do, your weeks get shorter fast.</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- MIDDLE SEPARATOR BANNER -->
+    <div class="middle-banner">
+        THE 4 WORKSTREAMS <span>12 SKILLS EVERY FOUNDER SHOULD BUILD</span>
+    </div>
+
+    <!-- BOTTOM COLUMN TRACK ROADMAP -->
+    <div class="roadmap-grid">
+        
+        <!-- COLUMN 1 -->
+        <div class="column-track col-1">
+            <div class="col-header">
+                <span class="col-num">1</span>
+                <span class="col-title">Content & Brand</span>
+                <div class="col-subtitle">Posts, newsletters, threads, written in your voice every time.</div>
+            </div>
+
+            <!-- Card 1 -->
+            <div class="card">
+                <div class="card-meta">
+                    <span class="card-title">linkedin-writer.md</span>
+                    <span class="card-time">30➔3 min</span>
+                </div>
+                <p class="card-desc">LinkedIn posts in your voice, with your hooks, structure and banned phrases applied automatically.</p>
+                <div class="trigger-box">
+                    <span class="trigger-tag">TRIGGER:</span>
+                    <div class="trigger-text">"Write a LinkedIn post about..."</div>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="card">
+                <div class="card-meta">
+                    <span class="card-title">newsletter-drafter.md</span>
+                    <span class="card-time">2hr➔20 min</span>
+                </div>
+                <p class="card-desc">Full newsletter from one sentence, your standard sections, your sign-off, ready to edit.</p>
+                <div class="trigger-box">
+                    <span class="trigger-tag">TRIGGER:</span>
+                    <div class="trigger-text">"Draft this week's newsletter"</div>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="card">
+                <div class="card-meta">
+                    <span class="card-title">x-article.md</span>
+                    <span class="card-time">45➔5 min</span>
+                </div>
+                <p class="card-desc">Long-form X articles with your story patterns, real numbers, contrarian angles already structured.</p>
+                <div class="trigger-box">
+                    <span class="trigger-tag">TRIGGER:</span>
+                    <div class="trigger-text">"Turn this into an X article"</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLUMN 2 -->
+        <div class="column-track col-2">
+            <div class="col-header">
+                <span class="col-num">2</span>
+                <span class="col-title">Sales & Outbound</span>
+                <div class="col-subtitle">Cold outreach, follow-ups, deal flow that runs without you rewriting from scratch.</div>
+            </div>
+
+            <!-- Card 1 -->
+            <div class="card">
+                <div class="card-meta">
+                    <span class="card-title">cold-outbound.md</span>
+                    <span class="card-time">20➔2 min</span>
+                </div>
+                <p class="card-desc">Personalised cold emails using your offer language and your follow-up cadence.</p>
+                <div class="trigger-box">
+                    <span class="trigger-tag">TRIGGER:</span>
+                    <div class="trigger-text">"Write a cold email to..."</div>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="card">
+                <div class="card-meta">
+                    <span class="card-title">follow-up.md</span>
+                    <span class="card-time">15➔1 min</span>
+                </div>
+                <p class="card-desc">Follow-ups that reference the last touchpoint, match your tone, suggest a clear next step.</p>
+                <div class="trigger-box">
+                    <span class="trigger-tag">TRIGGER:</span>
+                    <div class="trigger-text">"Follow up with..."</div>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="card">
+                <div class="card-meta">
+                    <span class="card-title">partnership-pitch.md</span>
+                    <span class="card-time">30➔3 min</span>
+                </div>
+                <p class="card-desc">Partnership outreach with your positioning, your asks, written for the founders you want to work with.</p>
+                <div class="trigger-box">
+                    <span class="trigger-tag">TRIGGER:</span>
+                    <div class="trigger-text">"Pitch a partnership to..."</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLUMN 3 -->
+        <div class="column-track col-3">
+            <div class="col-header">
+                <span class="col-num">3</span>
+                <span class="col-title">Operations</span>
+                <div class="col-subtitle">The weekly admin that eats your time, automated to your standards.</div>
+            </div>
+
+            <!-- Card 1 -->
+            <div class="card">
+                <div class="card-meta">
+                    <span class="card-title">weekly-review.md</span>
+                    <span class="card-time">60➔5 min</span>
+                </div>
+                <p class="card-desc">Pulls your Calendar, Slack, Notion, summarises wins, blockers, focus for next week.</p>
+                <div class="trigger-box">
+                    <span class="trigger-tag">TRIGGER:</span>
+                    <div class="trigger-text">"Run my weekly review"</div>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="card">
+                <div class="card-meta">
+                    <span class="card-title">hire-brief.md</span>
+                    <span class="card-time">2hr➔15 min</span>
+                </div>
+                <p class="card-desc">Job specs and scorecards in your hiring framework, with the questions you actually ask.</p>
+                <div class="trigger-box">
+                    <span class="trigger-tag">TRIGGER:</span>
+                    <div class="trigger-text">"Draft a hire brief for..."</div>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="card">
+                <div class="card-meta">
+                    <span class="card-title">team-1on1-prep.md</span>
+                    <span class="card-time">40➔4 min</span>
+                </div>
+                <p class="card-desc">Pulls notes per report, agendas, blockers, ready for back-to-back 1:1s in 5 minutes.</p>
+                <div class="trigger-box">
+                    <span class="trigger-tag">TRIGGER:</span>
+                    <div class="trigger-text">"Prep my 1:1s for tomorrow"</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLUMN 4 -->
+        <div class="column-track col-4">
+            <div class="col-header">
+                <span class="col-num">4</span>
+                <span class="col-title">Strategy & Investing</span>
+                <div class="col-subtitle">Research, analysis and updates structured around your investment lens.</div>
+            </div>
+
+            <!-- Card 1 -->
+            <div class="card">
+                <div class="card-meta">
+                    <span class="card-title">investor-update.md</span>
+                    <span class="card-time">90➔10 min</span>
+                </div>
+                <p class="card-desc">Monthly update with your sections, metrics, asks, written the way you'd write it yourself.</p>
+                <div class="trigger-box">
+                    <span class="trigger-tag">TRIGGER:</span>
+                    <div class="trigger-text">"Write the monthly investor update"</div>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="card">
+                <div class="card-meta">
+                    <span class="card-title">company-analysis.md</span>
+                    <span class="card-time">4hr➔20 min</span>
+                </div>
+                <p class="card-desc">Researches a company across web, filings, founder background, summarised through your lens.</p>
+                <div class="trigger-box">
+                    <span class="trigger-tag">TRIGGER:</span>
+                    <div class="trigger-text">"Analyse [company name]"</div>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="card">
+                <div class="card-meta">
+                    <span class="card-title">deal-memo.md</span>
+                    <span class="card-time">3hr➔30 min</span>
+                </div>
+                <p class="card-desc">Investment memos for portfolio decisions, structured by your criteria, ready for review.</p>
+                <div class="trigger-box">
+                    <span class="trigger-tag">TRIGGER:</span>
+                    <div class="trigger-text">"Write a deal memo for..."</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer-banner">
+        Download this high-res sheet from my newsletter Step by Step. Join 400,000 people and subscribe here: <a href="https://chris-donnelly.co.uk" target="_blank">chris-donnelly.co.uk</a>
+    </div>
+
+</div>
+
+</body>
+</html>

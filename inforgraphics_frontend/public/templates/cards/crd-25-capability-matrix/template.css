@@ -1,0 +1,4 @@
+/* Card template: crd-25-capability-matrix */
+.crd.crd-25 {
+  max-width: min(100%, 900px);
+}

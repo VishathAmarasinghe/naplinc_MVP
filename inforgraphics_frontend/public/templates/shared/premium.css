@@ -1,0 +1,115 @@
+.hdr-floating-icon-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.hdr-floating-icon {
+  font-size: clamp(40px, 7vw, 64px);
+  line-height: 1;
+  filter: drop-shadow(0 8px 16px color-mix(in srgb, var(--accent) 25%, transparent));
+}
+
+.hdr-accent-rail {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.hdr-accent-rail__line {
+  width: 4px;
+  border-radius: 4px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.hdr-side-badge-wrap {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.hdr-side-badge {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: var(--hdr-label-size);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hdr-glass-card {
+  padding: 24px 28px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 32px color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.hdr-dark-hero {
+  padding: 28px 32px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.hdr-dark-hero .hdr-title,
+.hdr-dark-hero .hdr-subtitle,
+.hdr-dark-hero .hdr-lead {
+  color: var(--bg);
+}
+
+.hdr-dark-hero .hdr-highlight {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.hdr-spotlight {
+  text-align: center;
+}
+
+.hdr-spotlight .hdr-highlight {
+  font-size: clamp(36px, 6vw, 56px);
+  display: block;
+  margin: 8px 0;
+}
+
+.hdr-circle-metric {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--accent);
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.hdr-timeline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--hdr-title-size);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.hdr-timeline__arrow {
+  color: var(--accent);
+  font-weight: 900;
+}
+
+.hdr-magazine {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}

@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design Strategy Infographics - Part 4</title>
+    <!-- Google Fonts for authentic typography reproduction -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@1,400;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Global Setup & Reset --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #111111;
+            padding: 50px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 60px;
+        }
+
+        /* --- Base Canvas Panels --- */
+        .canvas-card {
+            width: 100%;
+            max-width: 860px;
+            border-radius: 14px;
+            padding: 20px;
+            background-color: #ffffff;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.02);
+        }
+
+        /* ==========================================
+           CARD 1: WORK YOU CAN ACTUALLY SHIP (BLUE)
+           ========================================== */
+        .ship-card {
+            background-color: #f4fcff;
+            border: 2px solid #a3e3f7;
+        }
+        .ship-banner {
+            background-color: #9ce6fc;
+            border: 1px solid #7cd6f2;
+            color: #000000;
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            letter-spacing: 0.3px;
+        }
+        .ship-sub-intro {
+            font-size: 16px;
+            font-weight: 500;
+            color: #222222;
+            margin-bottom: 20px;
+            padding-left: 4px;
+        }
+        .ship-grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 30px;
+            row-gap: 24px;
+            padding: 0 4px 10px 4px;
+        }
+        .ship-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+        .ship-icon-box {
+            width: 36px;
+            height: 36px;
+            background-color: #bceeff;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 1px solid #99def4;
+        }
+        .ship-icon-box svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: #1a6b85;
+            stroke-width: 2;
+        }
+        .ship-body-text {
+            font-size: 14px;
+            line-height: 1.35;
+            color: #333333;
+        }
+        .ship-body-text strong {
+            display: inline;
+            color: #000000;
+            font-weight: 700;
+        }
+
+        /* ==========================================
+           CARD 2: SET IT UP WITH BRAND GUIDELINES (LIME)
+           ========================================== */
+        .brand-card {
+            background-color: #fafdf0;
+            border: 2px solid #dae7a6;
+        }
+        .brand-banner {
+            background-color: #e1f57a;
+            border: 1px solid #cbdc64;
+            color: #000000;
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+        }
+        .brand-rows-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 14px;
+        }
+        .brand-row-item {
+            border-bottom: 1px solid #edf4cf;
+            padding-bottom: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+        .brand-row-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .brand-icon-box {
+            width: 36px;
+            height: 36px;
+            background-color: #eef7b5;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 1px solid #dbe893;
+        }
+        .brand-icon-box svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: #596614;
+            stroke-width: 2;
+        }
+        .brand-content-area {
+            font-size: 14px;
+            line-height: 1.4;
+            color: #333333;
+        }
+        .brand-title-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 3px;
+        }
+        .brand-num-badge {
+            background-color: #cbdc64;
+            color: #000000;
+            font-size: 11px;
+            font-weight: 800;
+            width: 18px;
+            height: 18px;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .brand-title-text {
+            font-weight: 700;
+            color: #000000;
+            font-size: 15px;
+        }
+
+        /* ==========================================
+           CARD 3: THE 6 USE CASES RANKED (PURPLE)
+           ========================================== */
+        .ranked-card {
+            max-width: 960px;
+            background-color: #f8f6fc;
+            border: 2px solid #c9beed;
+            padding: 16px;
+        }
+        .ranked-banner {
+            background-color: #beaeeb;
+            border: 1px solid #a895e0;
+            color: #000000;
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            letter-spacing: 0.3px;
+        }
+        .ranked-intro {
+            font-size: 16px;
+            text-align: center;
+            font-weight: 600;
+            color: #111111;
+            margin-bottom: 20px;
+        }
+        .ranked-columns-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+        }
+        .column-box {
+            background-color: #ffffff;
+            border: 1px solid #dcd5f2;
+            border-radius: 6px;
+            padding: 12px 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 290px;
+        }
+        .column-header-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+        .column-badge-num {
+            background-color: #beaeeb;
+            color: #000000;
+            font-size: 11px;
+            font-weight: 800;
+            width: 16px;
+            height: 16px;
+            border-radius: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .column-title-text {
+            font-weight: 700;
+            font-size: 13px;
+            line-height: 1.2;
+            color: #000000;
+        }
+        .column-desc-body {
+            font-family: 'Merriweather', Georgia, serif;
+            font-style: italic;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #222222;
+            flex: 1;
+            margin-bottom: 12px;
+        }
+        .column-footer-score {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px fill #f0edf9;
+            padding-top: 4px;
+        }
+        .stars-row {
+            display: flex;
+            gap: 1px;
+            color: #f5a623;
+            font-size: 12px;
+        }
+        .star-empty {
+            color: #e0dbe3;
+        }
+        .score-fraction {
+            font-size: 13px;
+            font-weight: 800;
+            color: #382572;
+        }
+
+        /* --- Responsive scaling media handles --- */
+        @media (max-width: 800px) {
+            .ship-grid-layout { grid-template-columns: 1fr; }
+            .ranked-columns-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .column-box { min-height: auto; }
+        }
+        @media (max-width: 480px) {
+            .ranked-columns-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==========================================
+       INFOGRAPHIC 1: WORK YOU CAN ACTUALLY SHIP (Screenshot 2026-05-31 at 2.11.43 PM.jpg)
+       ========================================== -->
+    <div class="canvas-card ship-card">
+        <div class="ship-banner">WORK YOU CAN ACTUALLY SHIP WITH DESIGN</div>
+        <div class="ship-sub-intro">Outputs founders can produce right now.</div>
+        
+        <div class="ship-grid-layout">
+            
+            <!-- Block 1 -->
+            <div class="ship-item">
+                <div class="ship-icon-box">
+                    <svg viewBox="0 0 24 24"><path d="M3 3v18h18M18.5 8.5L13.5 13.5L10.5 10.5L6 15"/></svg>
+                </div>
+                <div class="ship-body-text">
+                    <strong>Investor pitch deck in under an hour.</strong> Paste rough notes, get a full VC-style deck with speaker notes, unit economics, and animated slides.
+                </div>
+            </div>
+
+            <!-- Block 2 -->
+            <div class="ship-item">
+                <div class="ship-icon-box">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                </div>
+                <div class="ship-body-text">
+                    <strong>Landing page for a new product or offer.</strong> Hero, features, testimonials, pricing, FAQ. One prompt, first draft in 5 minutes, ready to ship same day.
+                </div>
+            </div>
+
+            <!-- Block 3 -->
+            <div class="ship-item">
+                <div class="ship-icon-box">
+                    <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+                </div>
+                <div class="ship-body-text">
+                    <strong>Mobile app MVP before hiring a dev.</strong> Validate the idea with working screens. Show it to customers, get feedback, then build what they actually want.
+                </div>
+            </div>
+
+            <!-- Block 4 -->
+            <div class="ship-item">
+                <div class="ship-icon-box">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 11h18M3 16h18M8 3v18"/></svg>
+                </div>
+                <div class="ship-body-text">
+                    <strong>Internal dashboards and tools.</strong> Reporting dashboards, admin panels, team wikis. The stuff you'd normally pay a developer £5k to build.
+                </div>
+            </div>
+
+            <!-- Block 5 (Full row layout item inside grid) -->
+            <div class="ship-item" style="grid-column: 1 / -1;">
+                <div class="ship-icon-box">
+                    <svg viewBox="0 0 24 24"><path d="M12 22C17.52 22 22 17.52 22 12S17.52 2 12 2 2 6.48 2 12s4.48 10 12 10z"/><circle cx="7.5" cy="10.5" r="1.5"/><circle cx="11.5" cy="7.5" r="1.5"/><circle cx="16.5" cy="11.5" r="1.5"/></svg>
+                </div>
+                <div class="ship-body-text">
+                    <strong>Content and social assets.</strong> Infographics, carousels, newsletter templates, one-pagers. The daily output of a brand team, done in minutes.
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+       INFOGRAPHIC 2: SET IT UP WITH YOUR BRAND GUIDELINES (Screenshot 2026-05-31 at 2.11.51 PM.jpg)
+       ========================================== -->
+    <div class="canvas-card brand-card">
+        <div class="brand-banner">SET IT UP WITH YOUR BRAND GUIDELINES</div>
+        <div class="ship-sub-intro">Design without context gives you generic output. Ground it in your brand before the first prompt.</div>
+        
+        <div class="brand-rows-stack">
+            
+            <!-- Row 1 -->
+            <div class="brand-row-item">
+                <div class="brand-icon-box">
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                </div>
+                <div class="brand-content-area">
+                    <div class="brand-title-line">
+                        <span class="brand-num-badge">1</span>
+                        <span class="brand-title-text">Upload your Figma file or UI kit.</span>
+                    </div>
+                    <div>Drag the file straight in. Design will pull colours, type, and components to ground every output.</div>
+                </div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="brand-row-item">
+                <div class="brand-icon-box">
+                    <svg viewBox="0 0 24 24"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h6v6h-6z"/></svg>
+                </div>
+                <div class="brand-content-area">
+                    <div class="brand-title-line">
+                        <span class="brand-num-badge">2</span>
+                        <span class="brand-title-text">Drop in screenshots of your current site.</span>
+                    </div>
+                    <div>If you don't have a Figma, 3-4 screenshots of your homepage, product pages, and emails give it enough to match your look.</div>
+                </div>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="brand-row-item">
+                <div class="brand-icon-box">
+                    <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                </div>
+                <div class="brand-content-area">
+                    <div class="brand-title-line">
+                        <span class="brand-num-badge">3</span>
+                        <span class="brand-title-text">Paste a reference site or competitor.</span>
+                    </div>
+                    <div>"Make this feel like stripe.com but warmer" works better than describing the aesthetic in words. Show, don't tell.</div>
+                </div>
+            </div>
+
+            <!-- Row 4 -->
+            <div class="brand-row-item">
+                <div class="brand-icon-box">
+                    <svg viewBox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V5a2 2 0 00-2-2H5a2 2 0 00-2 2v6"/></svg>
+                </div>
+                <div class="brand-content-area">
+                    <div class="brand-title-line">
+                        <span class="brand-num-badge">4</span>
+                        <span class="brand-title-text">Build a Design System project once.</span>
+                    </div>
+                    <div>Feed it your brand, let it generate tokens for colour, type, spacing, radius. Reuse it across every project after.</div>
+                </div>
+            </div>
+
+            <!-- Row 5 -->
+            <div class="brand-row-item">
+                <div class="brand-icon-box">
+                    <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M8 22h8"/></svg>
+                </div>
+                <div class="brand-content-area">
+                    <div class="brand-title-line">
+                        <span class="brand-num-badge">5</span>
+                        <span class="brand-title-text">Add your brand voice rules.</span>
+                    </div>
+                    <div>Forbidden words, tone guidelines, spelling preferences. Copy is as much of the design as the visuals.</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+       INFOGRAPHIC 3: THE 6 USE CASES RANKED (Screenshot 2026-05-31 at 2.11.58 PM.png)
+       ========================================== -->
+    <div class="canvas-card ranked-card">
+        <div class="ranked-banner">THE 6 USE CASES, RANKED BY HOW GOOD DESIGN IS</div>
+        <div class="ranked-intro">I've tested every feature. Here's the honest ranking, because not all of them are ready yet.</div>
+        
+        <div class="ranked-columns-grid">
+            
+            <!-- Col 1 -->
+            <div class="column-box">
+                <div>
+                    <div class="column-header-row">
+                        <span class="column-badge-num">1</span>
+                        <span class="column-title-text">Wireframes & Prototypes</span>
+                    </div>
+                    <div class="column-desc-body">Best in class. The clarifying questions alone will make you a better product manager. 3 distinct directions in 4 minutes, push the winner to hi-fi. This is the killer use case.</div>
+                </div>
+                <div class="column-footer-score">
+                    <div class="stars-row">★★★★★</div>
+                    <div class="score-fraction">10/10</div>
+                </div>
+            </div>
+
+            <!-- Col 2 -->
+            <div class="column-box">
+                <div>
+                    <div class="column-header-row">
+                        <span class="column-badge-num">2</span>
+                        <span class="column-title-text">Pitch Decks & Slides</span>
+                    </div>
+                    <div class="column-desc-body">Unreal. Hand it a rough idea, get a fully structured Sequoia-style deck back with speaker notes, scientific backing, LTV CAC maths, and animated transitions. Better than most agencies would produce in a week.</div>
+                </div>
+                <div class="column-footer-score">
+                    <div class="stars-row">★★★★★</div>
+                    <div class="score-fraction">9/10</div>
+                </div>
+            </div>
+
+            <!-- Col 3 -->
+            <div class="column-box">
+                <div>
+                    <div class="column-header-row">
+                        <span class="column-badge-num">3</span>
+                        <span class="column-title-text">Landing Pages & Marketing Sites</span>
+                    </div>
+                    <div class="column-desc-body">Excellent for v1 landing pages, hero sections, and conversion-focused layouts. Copy needs a pass, design hits 80-90% first try. Paste a reference site, tell it what to change, done.</div>
+                </div>
+                <div class="column-footer-score">
+                    <div class="stars-row">★★★★<span class="star-empty">★</span></div>
+                    <div class="score-fraction">8/10</div>
+                </div>
+            </div>
+
+            <!-- Col 4 -->
+            <div class="column-box">
+                <div>
+                    <div class="column-header-row">
+                        <span class="column-badge-num">4</span>
+                        <span class="column-title-text">Mobile App Designs</span>
+                    </div>
+                    <div class="column-desc-body">Genuinely good, builds play testing in so it screenshots and fixes its own work. Some overlapping text issues, but a clear MVP in 4 minutes. Worth using before you hire a designer.</div>
+                </div>
+                <div class="column-footer-score">
+                    <div class="stars-row">★★★★<span class="star-empty">★</span></div>
+                    <div class="score-fraction">7/10</div>
+                </div>
+            </div>
+
+            <!-- Col 5 -->
+            <div class="column-box">
+                <div>
+                    <div class="column-header-row">
+                        <span class="column-badge-num">5</span>
+                        <span class="column-title-text">Design Systems</span>
+                    </div>
+                    <div class="column-desc-body">Useful if you upload a Figma kit to ground it, painful if you start from scratch. Burns tokens fast, takes 10+ minutes, worth doing once and reusing forever.</div>
+                </div>
+                <div class="column-footer-score">
+                    <div class="stars-row">★★★<span class="star-empty">★★</span></div>
+                    <div class="score-fraction">6/10</div>
+                </div>
+            </div>
+
+            <!-- Col 6 -->
+            <div class="column-box">
+                <div>
+                    <div class="column-header-row">
+                        <span class="column-badge-num">6</span>
+                        <span class="column-title-text">Animated Videos</span>
+                    </div>
+                    <div class="column-desc-body">Not there yet. Code-rendered "videos" feel more like animated web pages than commercials. Can't export cleanly. Use a dedicated AI video tool instead.</div>
+                </div>
+                <div class="column-footer-score">
+                    <div class="stars-row">★★<span class="star-empty">★★★</span></div>
+                    <div class="score-fraction">4/10</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

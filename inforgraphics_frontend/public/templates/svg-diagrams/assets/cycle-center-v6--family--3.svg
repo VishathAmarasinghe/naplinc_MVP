@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="492">
+    <g id="main_body">
+        <g id="tx-cb-title" data-entity-classes="Title">
+            <path id="rect_title" fill="#ff00001a" d="M0 0 L660 0 L660 24 L0 24 L0 0"/>
+            <text id="text_title" fill="#484848" transform="translate(330, 16)" font-size="20" font-family="Roboto" font-weight="700"/>
+        </g>
+        <g id="cycle-center-v6--family--3" transform="translate(0, 72)">
+            <g id="lines">
+                <g id="g-3">
+                    <rect id="cr-small-3" stroke="#3cc583" fill="#e7fbf2" stroke-width="2" stroke-linejoin="round" transform="translate(169.29296875, 300)" width="72" height="72" rx="36" ry="36"/>
+                    <g id="ar-with-terminator" data-entity-classes="Arrow">
+                        <path id="line" marker-start="url(#arrow)" data-entity-classes="Arrow" transform="translate(236, 373.08984375)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 0 C 25.2248 21.7551 58.0762 34.9097 94 34.9097 C 129.9238 34.9097 162.7752 21.7551 188 0"/>
+                    </g>
+                </g>
+                <g id="g-2">
+                    <rect id="cr-small-2" stroke="#93c332" fill="#f2fae1" stroke-width="2" stroke-linejoin="round" transform="translate(418.7080078125, 300)" width="72" height="72" rx="36" ry="36"/>
+                    <g id="ar-with-terminator_1" data-entity-classes="Arrow">
+                        <path id="line_1" marker-start="url(#arrow)" data-entity-classes="Arrow" transform="translate(377.5, 128.01953125)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 93.9729 162.9818 C 95.6319 154.236 96.5 145.2103 96.5 135.9818 C 96.5 73.0966 56.1903 19.6263 0 0"/>
+                    </g>
+                </g>
+                <g id="g-1">
+                    <rect id="cr-small-1" stroke="#d1bd08" fill="#fefbdb" stroke-width="2" stroke-linejoin="round" transform="translate(294, 84)" width="72" height="72" rx="36" ry="36"/>
+                    <g id="ar-with-terminator_2" data-entity-classes="Arrow">
+                        <path id="line_2" marker-start="url(#arrow)" data-entity-classes="Arrow" transform="translate(186, 128.0155792236328)" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 96.5 0 C 40.3097 19.6263 0 73.0966 0 135.9818 C 0 145.2103 0.8681 154.236 2.5271 162.9818"/>
+                    </g>
+                </g>
+            </g>
+            <rect id="bt-cc-remove-1" fill="#1ac6ff33" transform="translate(318, 144)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-2" fill="#1ac6ff33" transform="matrix(1, -1.1102230246251565e-16, 1.1102230246251565e-16, 1, 411.53076171875, 306)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-3" fill="#1ac6ff33" transform="translate(224.46875, 306)" width="24" height="24" rx="0" ry="0"/>
+            <path id="ic-cc-3" transform="translate(181.29296875, 312)" fill="#33de7b1a" d="M 0 0 L 48 0 L 48 48 L 0 48 L 0 0 Z"/>
+            <path id="ic-cc-2" transform="matrix(1, -1.1102230246251565e-16, 1.1102230246251565e-16, 1, 430.7080078125, 312)" fill="#33de7b1a" d="M 0 0 L 48 0 L 48 48 L 0 48 L 0 0 Z"/>
+            <path id="ic-cc-1" transform="matrix(1, 1.7151245100058819e-15, -1.7151245100058819e-15, 1, 306, 96)" fill="#33de7b1a" d="M 0 0 L 48 0 L 48 48 L 0 48 L 0 0 Z"/>
+            <g id="tx-lt-2" transform="translate(504, 336)">
+                <rect id="bg-tx-lt-2" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="start" alignment-baseline="hanging" data-align="horizontal:LEFT;vertical:TOP"/>
+            </g>
+            <g id="tx-rt-3" transform="translate(12, 336)">
+                <rect id="bg-tx-rt-3" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label_1" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="end" x="144" alignment-baseline="hanging" data-align="horizontal:RIGHT;vertical:TOP"/>
+            </g>
+            <g id="tx-cb-1" transform="translate(258, 0)">
+                <rect id="bg-tx-cb-1" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label_2" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="middle" x="72" alignment-baseline="baseline" y="72" data-align="horizontal:CENTER;vertical:BOTTOM"/>
+            </g>
+            <rect id="bt-cc-add-2" fill="#1ac6ff33" transform="translate(443.03515625, 180)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-1" fill="#1ac6ff33" transform="translate(193.29296875, 180)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-3" fill="#1ac6ff33" transform="translate(318, 396)" width="24" height="24" rx="0" ry="0"/>
+            <g id="g-0">
+                <ellipse id="cr-big" stroke="#bcbcbc" fill="#f6f6f6" stroke-width="2" stroke-linejoin="round" transform="translate(246, 180)" cx="84" cy="84" rx="84" ry="84"/>
+            </g>
+            <path id="tx-cc-0" transform="translate(270.001953125, 276.01171875)" fill="#ff00001a" d="M 0 0 L 119.998 0 L 119.998 48 L 0 48 L 0 0 Z"/>
+            <path id="ic-cc-0" transform="translate(300, 204)" fill="#33de7b1a" d="M 0 0 L 60 0 L 60 60 L 0 60 L 0 0 Z"/>
+        </g>
+    </g>
+    <defs >
+        <marker id="arrow" viewBox="-13 -13 26 26" refX="0" refY="0" markerWidth="13" markerHeight="13" markerUnits="strokeWidth" orient="auto-start-reverse">
+            <path d="M -8 -6.5 L -1.5 0 L -8 6.5" stroke="#666666" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        </marker>
+    </defs>
+</svg>

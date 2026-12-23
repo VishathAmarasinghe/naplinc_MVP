@@ -61,7 +61,7 @@ export function tryParseHandoffFromAssistantText(raw: string): StrategistHandoff
   return null;
 }
 
-/** Reads finalize_strategist_handoff tool output from agent message history. */
+/** Reads legacy finalize_strategist_handoff tool output from agent message history. */
 export function extractHandoffFromMessages(
   messages: BaseMessage[]
 ): StrategistHandoff | null {

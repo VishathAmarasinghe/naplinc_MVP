@@ -1,0 +1,4 @@
+/* Card template: crd-27-status-panel */
+.crd.crd-27 {
+  max-width: min(100%, 440px);
+}

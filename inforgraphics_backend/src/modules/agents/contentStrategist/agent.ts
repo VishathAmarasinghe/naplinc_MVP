@@ -1,6 +1,7 @@
 import { ChatOpenAI } from "@langchain/openai";
 import { createAgent } from "langchain";
 import { env } from "../../../config/env";
+import { buildChatOpenAIConfig } from "../../../lib/llm";
 import { createContentStrategistDeps } from "./deps";
 import {
   buildContentStrategistUserMessage,
@@ -17,17 +18,18 @@ export type CreateContentStrategistAgentParams = {
 };
 
 export function createContentStrategistAgent(params: CreateContentStrategistAgentParams) {
-  const runContext = createEmptyRunContext();
+  const runContext = createEmptyRunContext(params.brief);
   const deps = createContentStrategistDeps(runContext);
   const tools = createContentStrategistTools(deps);
   const systemPrompt = loadContentStrategistSystemPrompt();
 
-  const model = new ChatOpenAI({
-    apiKey: env.OPENAI_API_KEY,
-    model: params.model ?? env.LLM_MODEL,
-    temperature: params.temperature ?? 0.35,
-    modelKwargs: { parallel_tool_calls: false },
-  });
+  const model = new ChatOpenAI(
+    buildChatOpenAIConfig({
+      model: params.model ?? env.LLM_MODEL,
+      temperature: params.temperature ?? env.CONTENT_STRATEGIST_TEMPERATURE,
+      modelKwargs: { parallel_tool_calls: false },
+    })
+  );
 
   const agent = createAgent({
     model,

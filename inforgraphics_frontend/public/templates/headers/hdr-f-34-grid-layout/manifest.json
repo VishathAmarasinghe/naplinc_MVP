@@ -1,0 +1,38 @@
+{
+  "id": "hdr-f-34-grid-layout",
+  "version": 1,
+  "group": "F",
+  "name": "Grid Layout",
+  "description": "Grid header with title, metric, and icon.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "title",
+      "metric",
+      "icon"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "grid",
+    "iconPosition": "end",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "grid",
+    "metric",
+    "icon"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

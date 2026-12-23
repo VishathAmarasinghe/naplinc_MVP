@@ -1,0 +1,4 @@
+/* Card template: crd-32-funnel-pyramid */
+.crd.crd-32 {
+  max-width: min(100%, 820px);
+}

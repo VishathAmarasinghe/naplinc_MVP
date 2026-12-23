@@ -11,8 +11,13 @@ import type { IconDefinition } from "@/types/iconStyles";
 import type { CanvasPreset, LayoutDocument, SafeArea } from "@/types/layoutDocument";
 import type { RenderDocument } from "@/types/renderDocument";
 import { CANVAS_DISPLAY } from "@/lib/constants/canvas";
-import { useDesignFontStore } from "@/stores/designFontStore";
-import { useDesignThemeStore } from "@/stores/designThemeStore";
+import {
+  applyLayoutDesignSystemFromDocument,
+  applyLayoutDesignSystemToStores,
+  buildLayoutDesignSystemFromStores,
+  getCompileDesignFromDocument,
+  patchLayoutDocumentDesignSystem,
+} from "@/lib/layout/layoutDesignSystem";
 
 type LayoutSessionState = {
   layoutDocument: LayoutDocument;
@@ -38,26 +43,28 @@ type LayoutSessionState = {
   setGridGutter: (gutter: number) => void;
   setGridRows: (rows: number) => void;
   recompile: () => void;
+  syncDesignSystemToDocument: () => void;
   insertIcon: (icon: IconDefinition) => void;
 };
 
-function buildCompileOptions(debugSections: boolean): CompileOptions {
-  const themeState = useDesignThemeStore.getState();
-  const fontState = useDesignFontStore.getState();
+function buildCompileOptions(
+  doc: LayoutDocument,
+  debugSections: boolean
+): CompileOptions {
+  const { designTheme, designFonts } = getCompileDesignFromDocument(doc);
   return {
     debugSections,
-    designTheme: themeState.tokens,
-    designFonts: {
-      headingFontFamily: fontState.headingFontFamily,
-      headingFontWeight: fontState.headingFontWeight,
-      bodyFontFamily: fontState.bodyFontFamily,
-      bodyFontWeight: fontState.bodyFontWeight,
-    },
+    designTheme,
+    designFonts,
   };
 }
 
 function compile(doc: LayoutDocument, debugSections: boolean): RenderDocument {
-  return compileLayoutDocument(doc, buildCompileOptions(debugSections));
+  return compileLayoutDocument(doc, buildCompileOptions(doc, debugSections));
+}
+
+function withSyncedDesignSystem(doc: LayoutDocument): LayoutDocument {
+  return patchLayoutDocumentDesignSystem(doc, buildLayoutDesignSystemFromStores());
 }
 
 export const useLayoutSessionStore = create<LayoutSessionState>((set, get) => {
@@ -88,9 +95,13 @@ export const useLayoutSessionStore = create<LayoutSessionState>((set, get) => {
     setChatOpen: (open) => set({ chatOpen: open }),
 
     setLayoutDocument: (doc) => {
+      if (doc.meta.designSystem) {
+        applyLayoutDesignSystemToStores(doc.meta.designSystem);
+      }
+      const synced = doc.meta.designSystem ? doc : withSyncedDesignSystem(doc);
       set({
-        layoutDocument: doc,
-        renderDocument: compile(doc, get().showSectionDebug),
+        layoutDocument: synced,
+        renderDocument: compile(synced, get().showSectionDebug),
       });
     },
 
@@ -98,9 +109,11 @@ export const useLayoutSessionStore = create<LayoutSessionState>((set, get) => {
       const res = await fetch("/fixtures/layout-document.sample.json");
       if (!res.ok) throw new Error("Failed to load fixture");
       const doc = (await res.json()) as LayoutDocument;
+      await applyLayoutDesignSystemFromDocument(doc);
+      const synced = doc.meta.designSystem ? doc : withSyncedDesignSystem(doc);
       set({
-        layoutDocument: doc,
-        renderDocument: compile(doc, get().showSectionDebug),
+        layoutDocument: synced,
+        renderDocument: compile(synced, get().showSectionDebug),
       });
     },
 
@@ -188,6 +201,14 @@ export const useLayoutSessionStore = create<LayoutSessionState>((set, get) => {
     recompile: () => {
       const doc = get().layoutDocument;
       set({
+        renderDocument: compile(doc, get().showSectionDebug),
+      });
+    },
+
+    syncDesignSystemToDocument: () => {
+      const doc = withSyncedDesignSystem(get().layoutDocument);
+      set({
+        layoutDocument: doc,
         renderDocument: compile(doc, get().showSectionDebug),
       });
     },

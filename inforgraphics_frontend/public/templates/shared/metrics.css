@@ -1,0 +1,46 @@
+.hdr-metric-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hdr-metric-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.hdr-metric-growth {
+  font-size: var(--hdr-title-size);
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.hdr-metric-arrow {
+  font-size: var(--hdr-subtitle-size);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.hdr-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: var(--hdr-label-size);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.hdr-ranking-label {
+  font-size: var(--hdr-label-size);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}

@@ -1,0 +1,4 @@
+/* Card template: crd-09-outlier-post */
+.crd.crd-09 {
+  max-width: min(100%, 800px);
+}

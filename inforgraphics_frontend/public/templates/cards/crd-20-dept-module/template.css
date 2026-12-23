@@ -1,0 +1,4 @@
+/* Card template: crd-20-dept-module */
+.crd.crd-20 {
+  max-width: min(100%, 420px);
+}

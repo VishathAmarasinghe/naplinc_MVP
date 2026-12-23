@@ -1,0 +1,35 @@
+{
+  "id": "ftr-d-05-disclaimer",
+  "version": 1,
+  "group": "D",
+  "name": "Disclaimer",
+  "description": "Legal or compliance disclaimer text.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "disclaimer"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 88,
+    "linkedin_4_5": 96
+  },
+  "tags": [
+    "disclaimer",
+    "legal",
+    "quiet"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

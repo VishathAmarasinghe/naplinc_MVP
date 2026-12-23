@@ -1,0 +1,4 @@
+/* Card template: crd-33-io-matrix */
+.crd.crd-33 {
+  max-width: min(100%, 900px);
+}

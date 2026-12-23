@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "title": "Claude Skills Every Founder Needs",
+  "archetypeId": "announcement_stats",
+  "intent": {
+    "goal": "educate",
+    "audience": "Founders",
+    "depth": "tactical",
+    "style": "minimal_clean",
+    "coreMessage": "Claude Skills Every Founder Needs"
+  },
+  "narrativeFlow": [
+    "hero_header",
+    "body_context",
+    "body_compare",
+    "footer_cta"
+  ],
+  "sections": [
+    {
+      "id": "hero_header",
+      "role": "hook",
+      "purpose": "Capture attention with the main topic",
+      "visualPattern": "hero_statement",
+      "priority": "critical",
+      "densityTarget": "low",
+      "canvasHeightPct": 12,
+      "components": [
+        {
+          "type": "hero_statement",
+          "count": 1,
+          "structure": [
+            "bold_claim",
+            "support_line"
+          ]
+        }
+      ],
+      "layoutRules": [
+        "center aligned",
+        "max 2 lines headline"
+      ],
+      "constraints": {
+        "maxLines": 3,
+        "mustInclude": [],
+        "mustAvoid": [
+          "long paragraphs",
+          "multi-idea sentences"
+        ]
+      },
+      "visualIntent": {
+        "focus": "single_point",
+        "readingFlow": "top_down"
+      }
+    },
+    {
+      "id": "body_context",
+      "role": "proof",
+      "purpose": "Explain why this topic matters now",
+      "visualPattern": "framework_blocks",
+      "priority": "high",
+      "densityTarget": "medium",
+      "canvasHeightPct": 39,
+      "components": [
+        {
+          "type": "feature",
+          "count": 3,
+          "structure": [
+            "title",
+            "description"
+          ]
+        }
+      ],
+      "layoutRules": [
+        "clear hierarchy",
+        "no long paragraphs"
+      ],
+      "constraints": {
+        "mustInclude": [],
+        "mustAvoid": [
+          "long paragraphs",
+          "multi-idea sentences"
+        ]
+      },
+      "visualIntent": {
+        "focus": "hierarchical",
+        "readingFlow": "top_down"
+      }
+    },
+    {
+      "id": "body_compare",
+      "role": "comparison",
+      "purpose": "Contrast recommended vs discouraged actions",
+      "visualPattern": "two_column_comparison",
+      "priority": "high",
+      "densityTarget": "medium",
+      "canvasHeightPct": 39,
+      "components": [
+        {
+          "type": "comparison",
+          "count": 2,
+          "structure": [
+            "left_column",
+            "right_column"
+          ]
+        }
+      ],
+      "layoutRules": [
+        "equal column width",
+        "max 3 bullets per side",
+        "center divider"
+      ],
+      "constraints": {
+        "maxItems": 3,
+        "mustInclude": [],
+        "mustAvoid": [
+          "long paragraphs",
+          "multi-idea sentences"
+        ]
+      },
+      "visualIntent": {
+        "focus": "split",
+        "readingFlow": "top_down"
+      }
+    },
+    {
+      "id": "footer_cta",
+      "role": "closing",
+      "purpose": "Drive a clear next step",
+      "visualPattern": "footer_cta",
+      "priority": "medium",
+      "densityTarget": "low",
+      "canvasHeightPct": 10,
+      "components": [
+        {
+          "type": "footer_cta",
+          "count": 1,
+          "structure": [
+            "headline",
+            "cta_line"
+          ]
+        }
+      ],
+      "layoutRules": [
+        "full width",
+        "single primary CTA"
+      ],
+      "constraints": {
+        "mustInclude": [],
+        "mustAvoid": [
+          "long paragraphs",
+          "multi-idea sentences"
+        ]
+      },
+      "visualIntent": {
+        "focus": "hierarchical",
+        "readingFlow": "top_down"
+      }
+    }
+  ],
+  "budget": {
+    "canvasPreset": "linkedin_4_5",
+    "distribution": {
+      "hook": 12,
+      "body": 78,
+      "cta": 10
+    },
+    "densityStrategy": "bottom_heavy"
+  },
+  "approval": {
+    "status": "locked",
+    "iterations": 0,
+    "userOverrides": []
+  },
+  "memorySentence": "Claude Skills Every Founder Needs",
+  "chatSummary": "Fallback content plan for “Claude Skills Every Founder Needs” with 2 body section(s)."
+}

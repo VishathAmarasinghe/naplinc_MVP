@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 
 export function PlanReviewPanel() {
   const activeProject = useProjectStore((s) => s.activeProject);
-  const recompile = useProjectStore((s) => s.recompile);
+  const recompose = useProjectStore((s) => s.recompose);
   const loading = useProjectStore((s) => s.loading);
 
   if (!activeProject?.contentPlan) {
@@ -35,17 +35,15 @@ export function PlanReviewPanel() {
           size="sm"
           variant="outline"
           disabled={loading}
-          onClick={() => recompile()}
+          onClick={() => recompose()}
         >
-          Recompile
+          Recompose
         </Button>
       </div>
-      {activeProject.compiledLayout?.warnings?.length ? (
-        <ul className="text-[10px] text-amber-600 dark:text-amber-400">
-          {activeProject.compiledLayout.warnings.map((w) => (
-            <li key={w}>{w}</li>
-          ))}
-        </ul>
+      {activeProject.postDesign?.chatSummary ? (
+        <p className="text-[10px] text-muted-foreground">
+          {activeProject.postDesign.chatSummary}
+        </p>
       ) : null}
       <div className="flex max-h-[320px] flex-col gap-2 overflow-y-auto pr-1">
         {orderedSections.map((section, i) =>

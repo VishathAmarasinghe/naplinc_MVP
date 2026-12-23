@@ -1,0 +1,36 @@
+{
+  "id": "hdr-e-26-question-only",
+  "version": 1,
+  "group": "E",
+  "name": "Question Only",
+  "description": "Single bold question headline.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "title"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "iconPosition": "none",
+    "alignment": "center"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "question",
+    "hook",
+    "minimal"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

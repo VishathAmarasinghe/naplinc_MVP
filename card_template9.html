@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strategic Frameworks - Part 8</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Global Setup & Workspace Canvas --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #111111;
+            padding: 50px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 60px;
+        }
+
+        .framework-canvas {
+            width: 100%;
+            background-color: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            overflow: hidden;
+        }
+
+        /* ==========================================================================
+           CARD 1: CHOOSE A BUSINESS MODEL (Screenshot 2026-05-31 at 2.21.56 PM.jpg)
+           ========================================================================== */
+        .biz-model-card {
+            max-width: 820px;
+            background-color: #fcfbf7; /* Classic warm tint background */
+            border: 1.5px solid #dccfba;
+            padding: 24px;
+        }
+        .biz-header-banner {
+            background-color: #fbe3a2;
+            border: 1px solid #ecc674;
+            color: #000000;
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+            padding: 12px 0;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+        .biz-split-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .biz-panel-box {
+            background-color: #ffffff;
+            border: 1px solid #ebdcb9;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .biz-panel-box h3 {
+            font-size: 18px;
+            font-weight: 800;
+            color: #000000;
+            margin-bottom: 14px;
+            border-bottom: 2px solid #fbe3a2;
+            padding-bottom: 4px;
+            display: inline-block;
+        }
+        .biz-checklist-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .biz-check-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            font-size: 14.5px;
+            line-height: 1.4;
+            color: #222222;
+        }
+        .biz-check-row strong {
+            color: #000000;
+            font-weight: 700;
+        }
+        .biz-checkbox-indicator {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            background-color: #fbe6b5;
+            border: 1px solid #ecc974;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #664d14;
+            font-size: 11px;
+            font-weight: 800;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        /* ==========================================================================
+           CARD 2: THE ROAD TO $10K/MONTH (Screenshot 2026-05-31 at 2.22.41 PM.png)
+           ========================================================================== */
+        .roadmap-card {
+            max-width: 840px;
+            background-color: #f5fbf7; /* Light sage framework background tint */
+            border: 1.5px solid #bce6cc;
+            padding: 24px 20px;
+        }
+        .roadmap-header-banner {
+            background-color: #3b8e5c;
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 800;
+            text-align: center;
+            padding: 12px 0;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+            margin-bottom: 24px;
+            text-transform: uppercase;
+        }
+        /* Linear Progress Timeline Train Layout */
+        .roadmap-timeline-track {
+            display: flex;
+            align-items: stretch;
+            gap: 10px;
+        }
+        .roadmap-step-node {
+            flex: 1;
+            background-color: #ffffff;
+            border: 1px solid #a4dfbd;
+            border-top: 5px solid #3b8e5c; /* Standout color coding bar */
+            border-radius: 4px;
+            padding: 14px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .roadmap-node-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 800;
+            color: #3b8e5c;
+            letter-spacing: 0.3px;
+        }
+        .roadmap-stage-badge {
+            background-color: #e2f9eb;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+        }
+        .roadmap-node-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #000000;
+            line-height: 1.25;
+        }
+        .roadmap-node-desc {
+            font-size: 12.5px;
+            line-height: 1.35;
+            color: #333333;
+            font-weight: 500;
+        }
+
+        /* --- Viewport Media Optimization Breakpoints --- */
+        @media (max-width: 768px) {
+            .biz-split-columns {
+                grid-template-columns: 1fr;
+            }
+            .roadmap-timeline-track {
+                flex-direction: column;
+                gap: 14px;
+            }
+            .roadmap-step-node {
+                border-top: none;
+                border-left: 5px solid #3b8e5c;
+                padding: 14px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="framework-canvas biz-model-card">
+        <div class="biz-header-banner">Choose A Business Model</div>
+        
+        <div class="biz-split-columns">
+            
+            <div class="biz-panel-box">
+                <h3>1. Digital Products</h3>
+                <div class="biz-checklist-stack">
+                    <div class="biz-check-row">
+                        <span class="biz-checkbox-indicator">✓</span>
+                        <div><strong>What:</strong> Ebooks, templates, checklists, or video courses.</div>
+                    </div>
+                    <div class="biz-check-row">
+                        <span class="biz-checkbox-indicator">✓</span>
+                        <div><strong>Pros:</strong> 100% profit margins, infinite scale, build it once and sell forever.</div>
+                    </div>
+                    <div class="biz-check-row">
+                        <span class="biz-checkbox-indicator">✓</span>
+                        <div><strong>Cons:</strong> Requires traffic and high trust to convert cold audiences.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="biz-panel-box">
+                <h3>2. High-Ticket Services</h3>
+                <div class="biz-checklist-stack">
+                    <div class="biz-check-row">
+                        <span class="biz-checkbox-indicator">✓</span>
+                        <div><strong>What:</strong> Consulting, coaching, or freelance execution.</div>
+                    </div>
+                    <div class="biz-check-row">
+                        <span class="biz-checkbox-indicator">✓</span>
+                        <div><strong>Pros:</strong> Need very few clients to hit income goals, fast feedback loops.</div>
+                    </div>
+                    <div class="biz-check-row">
+                        <span class="biz-checkbox-indicator">✓</span>
+                        <div><strong>Cons:</strong> Trading time for money, difficult to scale without a team.</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="framework-canvas roadmap-card">
+        <div class="roadmap-header-banner">The Road To $10k/Month</div>
+        
+        <div class="roadmap-timeline-track">
+            
+            <div class="roadmap-step-node">
+                <div class="roadmap-node-meta">
+                    <span>STEP 01</span>
+                    <span class="roadmap-stage-badge">FOUNDATION</span>
+                </div>
+                <div class="roadmap-node-title">Choose Niche</div>
+                <div class="roadmap-node-desc">Pick one specific industry problem you can realistically solve over the next 6 months.</div>
+            </div>
+
+            <div class="roadmap-step-node">
+                <div class="roadmap-node-meta">
+                    <span>STEP 02</span>
+                    <span class="roadmap-stage-badge">OFFER</span>
+                </div>
+                <div class="roadmap-node-title">Build Asset</div>
+                <div class="roadmap-node-desc">Create a minimum viable version of your resource, landing page, or service package.</div>
+            </div>
+
+            <div class="roadmap-step-node">
+                <div class="roadmap-node-meta">
+                    <span>STEP 03</span>
+                    <span class="roadmap-stage-badge">LAUNCH</span>
+                </div>
+                <div class="roadmap-node-title">Get 3 Clients</div>
+                <div class="roadmap-node-desc">Work with your first clients manually to dial in your delivery tracking and case studies.</div>
+            </div>
+
+            <div class="roadmap-step-node">
+                <div class="roadmap-node-meta">
+                    <span>STEP 04</span>
+                    <span class="roadmap-stage-badge">SCALE</span>
+                </div>
+                <div class="roadmap-node-title">Automate System</div>
+                <div class="roadmap-node-desc">Build out operational software flows, outsourcing patterns, and product ecosystems.</div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

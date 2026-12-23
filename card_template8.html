@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strategic Frameworks - Part 7</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Global Resets & Layout Infrastructure --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #f3f5f8;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #111111;
+            padding: 50px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 60px;
+        }
+
+        /* Standardized Card Container Modules */
+        .infographic-canvas {
+            width: 100%;
+            background-color: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            overflow: hidden;
+        }
+
+        /* ==========================================================================
+           CARD 1: AI LEARNING DIRECTORY INDEX (Screenshot 2026-05-31 at 2.21.06 PM.jpg)
+           ========================================================================== */
+        .directory-card {
+            max-width: 820px;
+            background-color: #ffffff;
+            padding: 10px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        .directory-row {
+            display: grid;
+            grid-template-columns: 50px 1fr 60px;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 0;
+            border-bottom: 1px dashed #d1d9e0;
+        }
+        .directory-row:last-child {
+            border-bottom: none;
+        }
+        /* Numeric Pill Highlights */
+        .directory-num-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1.5px solid #111111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Lora', Georgia, serif;
+            font-size: 20px;
+            font-style: italic;
+            font-weight: 500;
+        }
+        /* Distinct Row Color Sets */
+        .dir-bg-1 { background-color: #d1f2be; }
+        .dir-bg-2 { background-color: #fce3a6; }
+        .dir-bg-3 { background-color: #aae1f4; }
+        .dir-bg-4 { background-color: #cfc2f2; }
+        
+        .directory-mid-content h3 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: #111111;
+            margin-bottom: 2px;
+        }
+        .directory-mid-content p {
+            font-family: 'Lora', Georgia, serif;
+            font-style: italic;
+            font-size: 15px;
+            line-height: 1.4;
+            color: #333333;
+            margin-bottom: 4px;
+        }
+        .directory-link-trace {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12.5px;
+            color: #0d6847; /* Professional forest slate tint for references */
+            text-decoration: underline;
+            font-weight: 600;
+        }
+        .directory-link-trace svg {
+            width: 11px;
+            height: 11px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+        }
+        /* Right Hand Vector Graphics Box */
+        .directory-right-badge {
+            width: 46px;
+            height: 46px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #111111;
+        }
+        .dir-badge-1 { background-color: #ebf9e6; border-color: #9cd484; }
+        .dir-badge-2 { background-color: #fff7e6; border-color: #ebd096; }
+        .dir-badge-3 { background-color: #edf9fe; border-color: #9ed5ea; }
+        .dir-badge-4 { background-color: #f5f2fd; border-color: #beaded; }
+
+        .directory-right-badge svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: #222222;
+            stroke-width: 1.5;
+        }
+
+        /* ==========================================================================
+           CARD 2: PHOTOS = STATUS PANEL (Screenshot 2026-05-31 at 2.20.48 PM.png)
+           ========================================================================== */
+        .status-card {
+            max-width: 440px;
+            background-color: #fbf5ee; /* Cream background signature tint */
+            border: 2px solid #e27d73;
+            padding: 20px;
+        }
+        .status-title-strip {
+            background-color: #e27d73;
+            color: #ffffff;
+            font-size: 26px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            letter-spacing: -0.3px;
+        }
+        .status-header-num {
+            font-family: 'Lora', Georgia, serif;
+            font-style: italic;
+            font-weight: 400;
+            border-bottom: 2px solid #ffffff;
+            line-height: 1.1;
+        }
+        .status-rows-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .status-action-box {
+            border: 1px solid #e1d8cf;
+            border-radius: 6px;
+            padding: 14px 16px 14px 48px;
+            position: relative;
+            font-size: 18px;
+            line-height: 1.35;
+            color: #111111;
+        }
+        .status-action-box strong {
+            font-weight: 800;
+        }
+        .box-negative { background-color: #f4ded9; border-color: #e2bebd; }
+        .box-positive { background-color: #eae9df; border-color: #cbcaa9; }
+        
+        /* Floating Indicator Checkboxes */
+        .status-indicator-dot {
+            position: absolute;
+            left: 12px;
+            top: 14px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 800;
+        }
+        .dot-red { background-color: #c05c52; }
+        .dot-green { background-color: #6a8264; }
+
+        /* ==========================================================================
+           CARD 3: GET CITED EVERYWHERE BLUEPRINT (Screenshot 2026-05-31 at 2.20.37 PM.png)
+           ========================================================================== */
+        .blueprint-card {
+            max-width: 480px;
+            background-color: #f4fcff;
+            border: 2px solid #9ce6fc;
+            padding: 16px;
+        }
+        .blueprint-main-header {
+            background-color: #9ce6fc;
+            color: #000000;
+            padding: 10px 14px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .blueprint-title-main {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+        .blueprint-time-badge {
+            background-color: #ffffff;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 2px 10px;
+            border-radius: 12px;
+            border: 1px solid #7cd6f2;
+        }
+        .blueprint-italic-sub {
+            font-family: 'Lora', Georgia, serif;
+            font-style: italic;
+            font-size: 18px;
+            text-align: center;
+            color: #111111;
+            margin-bottom: 20px;
+        }
+        /* Step Process Row Items */
+        .blueprint-timeline-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            border-bottom: 1px dotted #99def4;
+            padding-bottom: 16px;
+            margin-bottom: 14px;
+        }
+        .blueprint-step-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .blueprint-mini-pill {
+            background-color: #e0f7ff;
+            border: 1px solid #7cd6f2;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 6px;
+            border-radius: 4px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .blueprint-play-arrow {
+            width: 0;
+            height: 0;
+            border-top: 5px solid transparent;
+            border-bottom: 5px solid transparent;
+            border-left: 7px solid #235d70;
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+        .blueprint-step-desc {
+            font-size: 13.5px;
+            line-height: 1.35;
+            color: #222222;
+        }
+        /* Tools Integration Section Grid */
+        .blueprint-tools-section-title {
+            font-size: 13px;
+            font-weight: 800;
+            text-align: center;
+            color: #000000;
+            letter-spacing: 0.5px;
+            background-color: #bceeff;
+            padding: 3px 0;
+            margin-bottom: 16px;
+        }
+        .blueprint-tools-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            justify-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .blueprint-tool-logo-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #333333;
+        }
+        .blueprint-tool-square {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 18px;
+        }
+        /* Color matching social properties */
+        .bg-reddit { background-color: #ff4500; }
+        .bg-quora { background-color: #aa2200; }
+        .bg-g2 { background-color: #ff4e00; }
+        .bg-linkedin { background-color: #0077b5; }
+        
+        /* Bottom Footer Notification Card */
+        .blueprint-footer-note {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            background-color: #ffffff;
+            border: 1px solid #d0f0fc;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 13.5px;
+            line-height: 1.35;
+            color: #222222;
+        }
+        .blueprint-footer-icon {
+            width: 22px;
+            height: 22px;
+            background-color: #222222;
+            clip-path: polygon(0% 0%, 100% 0%, 100% 70%, 70% 100%, 0% 100%);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        /* --- Responsive Media Viewport Triggers --- */
+        @media (max-width: 600px) {
+            .directory-row { grid-template-columns: 40px 1fr; }
+            .directory-right-badge { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="infographic-canvas directory-card">
+        
+        <div class="directory-row">
+            <div class="directory-num-circle dir-bg-1">1</div>
+            <div class="directory-mid-content">
+                <h3>Claude 101</h3>
+                <p>Learn how to use Claude for everyday work tasks.</p>
+                <span class="directory-link-trace"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>https://anthropic.skilljar.com/claude-101</span>
+            </div>
+            <div class="directory-right-badge dir-badge-1">
+                <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            </div>
+        </div>
+
+        <div class="directory-row">
+            <div class="directory-num-circle dir-bg-2">2</div>
+            <div class="directory-mid-content">
+                <h3>Introduction To Claude Cowork</h3>
+                <p>Learn to work alongside Claude on your real files and projects.</p>
+                <span class="directory-link-trace"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>https://anthropic.skilljar.com/introduction-to-claude-cowork</span>
+            </div>
+            <div class="directory-right-badge dir-badge-2">
+                <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            </div>
+        </div>
+
+        <div class="directory-row">
+            <div class="directory-num-circle dir-bg-3">3</div>
+            <div class="directory-mid-content">
+                <h3>The Complete Guide To Building Claude Skills</h3>
+                <p>Learn how to create Skills for specific tasks or workflows.</p>
+                <span class="directory-link-trace"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>https://resources.anthropic.com/hubfs/The-Complete-Guide-to-Building-Skill-for-Claude.pdf</span>
+            </div>
+            <div class="directory-right-badge dir-badge-3">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            </div>
+        </div>
+
+        <div class="directory-row">
+            <div class="directory-num-circle dir-bg-4">4</div>
+            <div class="directory-mid-content">
+                <h3>Getting Started With Perplexity</h3>
+                <p>Get started with Perplexity for AI-powered fast and trustworthy research.</p>
+                <span class="directory-link-trace"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>https://www.perplexity.ai/hub/getting-started</span>
+            </div>
+            <div class="directory-right-badge dir-badge-4">
+                <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="infographic-canvas status-card">
+        <div class="status-title-strip">
+            <span class="status-header-num">1</span>
+            <span>Photos = Status</span>
+        </div>
+        
+        <div class="status-rows-container">
+            <div class="status-action-box box-negative">
+                <div class="status-indicator-dot dot-red">✕</div>
+                Excessive selfies signal low status.
+            </div>
+            
+            <div class="status-action-box box-positive">
+                <div class="status-indicator-dot dot-green">✓</div>
+                <strong>Authority pics</strong> (e.g. on stage) and <strong>throwback pics</strong> build credibility.
+            </div>
+        </div>
+    </div>
+
+
+    <div class="infographic-canvas blueprint-card">
+        <div class="blueprint-main-header">
+            <span class="blueprint-title-main">GET CITED EVERYWHERE</span>
+            <span class="blueprint-time-badge">15 MIN</span>
+        </div>
+        
+        <div class="blueprint-italic-sub">Citations are the new backlinks</div>
+        
+        <div class="blueprint-timeline-stack">
+            
+            <div class="blueprint-step-row">
+                <span class="blueprint-mini-pill">5 min</span>
+                <span class="blueprint-play-arrow"></span>
+                <p class="blueprint-step-desc">Find 2 active threads on Reddit or Quora where buyers are asking your category question, reply with genuine value, brand mention secondary</p>
+            </div>
+
+            <div class="blueprint-step-row">
+                <span class="blueprint-mini-pill">5 min</span>
+                <span class="blueprint-play-arrow"></span>
+                <p class="blueprint-step-desc">Update your G2, Capterra or relevant review platform listing, AI pulls heavily from review sites for recommendations</p>
+            </div>
+
+            <div class="blueprint-step-row">
+                <span class="blueprint-mini-pill">5 min</span>
+                <span class="blueprint-play-arrow"></span>
+                <p class="blueprint-step-desc">Repost or repurpose one of your own pieces as a LinkedIn post or YouTube comment, AI scans your full digital footprint, not just your website</p>
+            </div>
+
+        </div>
+
+        <div class="blueprint-tools-section-title">TOOLS:</div>
+        <div class="blueprint-tools-grid">
+            <div class="blueprint-tool-logo-wrapper">
+                <div class="blueprint-tool-square bg-reddit">r/</div>
+                <span>Reddit</span>
+            </div>
+            <div class="blueprint-tool-logo-wrapper">
+                <div class="blueprint-tool-square bg-quora">Q</div>
+                <span>Quora</span>
+            </div>
+            <div class="blueprint-tool-logo-wrapper">
+                <div class="blueprint-tool-square bg-g2">G₂</div>
+                <span>G2 / Capterra</span>
+            </div>
+            <div class="blueprint-tool-logo-wrapper">
+                <div class="blueprint-tool-square bg-linkedin">in</div>
+                <span>LinkedIn</span>
+            </div>
+        </div>
+
+        <div class="blueprint-footer-note">
+            <div class="blueprint-footer-icon"></div>
+            <div>Searchable tracks every citation you earn so you know what's landing, but the relationships and replies are yours.</div>
+        </div>
+
+    </div>
+
+</body>
+</html>

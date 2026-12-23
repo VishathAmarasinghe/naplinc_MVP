@@ -1,0 +1,37 @@
+{
+  "id": "hdr-g-40-pill-label-title",
+  "version": 1,
+  "group": "G",
+  "name": "Pill Label + Title",
+  "description": "Pill category label with title.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "category",
+      "title"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "stack",
+    "iconPosition": "none",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "pill",
+    "category",
+    "title"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

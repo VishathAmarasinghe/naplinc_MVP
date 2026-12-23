@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="588">
+    <g id="main_body">
+        <g id="tx-cb-title" data-entity-classes="Title">
+            <path id="rect_title" fill="#ff00001a" d="M0 0 L720 0 L720 24 L0 24 L0 0"/>
+        </g>
+        <g id="cycle3-title-v3--family--5" transform="translate(0, 72)">
+            <g id="lines">
+                <g id="g-5">
+                    <g id="cu_arrow-5">
+                        <path id="arrow-5" transform="translate(168.724609375, 22.61328125)" fill="#faf0ff" d="M 97.6701 183.918 C 98.2996 181.2011 99.0522 178.4886 99.931 175.7869 C 109.8126 145.4076 133.4056 123.3209 161.6285 114.1502 L 169.0286 136.9878 L 207.6117 61.4143 L 124.6401 0 L 132.034 22.8185 C 75.5884 41.1599 28.4023 85.3335 8.6391 146.0919 C 4.1431 159.9139 1.2997 173.8768 0 187.7668 L 59.2288 145.4692 L 97.6701 183.918 Z"/>
+                        <path id="arrow-5_1" transform="translate(168.724609375, 22.61328125)" fill="none" stroke="#b960e2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 97.6701 183.918 C 98.2996 181.2011 99.0522 178.4886 99.931 175.7869 C 109.8126 145.4076 133.4056 123.3209 161.6285 114.1502 L 169.0286 136.9878 L 207.6117 61.4143 L 124.6401 0 L 132.034 22.8185 C 75.5884 41.1599 28.4023 85.3335 8.6391 146.0919 C 4.1431 159.9139 1.2997 173.8768 0 187.7668 L 59.2288 145.4692 L 97.6701 183.918 Z"/>
+                    </g>
+                </g>
+                <g id="g-4">
+                    <g id="cu_arrow-4">
+                        <path id="arrow-4" transform="translate(143.9482421875, 168.08203125)" fill="#feecf7" d="M 140.0093 236.3484 L 118.1118 166.9796 L 166.5473 142.3202 C 137.5572 124.9374 119.964 93.435 119.9739 60.0035 L 144 60.0058 L 84.0058 0 L 0 59.9918 L 23.948 59.9941 C 23.9255 135.2599 68.5144 205.6369 140.0093 236.3484 Z"/>
+                        <path id="arrow-4_1" transform="translate(143.9482421875, 168.08203125)" fill="none" stroke="#d95da7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 140.0093 236.3484 L 118.1118 166.9796 L 166.5473 142.3202 C 137.5572 124.9374 119.964 93.435 119.9739 60.0035 L 144 60.0058 L 84.0058 0 L 0 59.9918 L 23.948 59.9941 C 23.9255 135.2599 68.5144 205.6369 140.0093 236.3484 Z"/>
+                    </g>
+                </g>
+                <g id="g-3">
+                    <g id="cu_arrow-3">
+                        <path id="arrow-3" transform="translate(262.060546875, 296.5625)" fill="#ffedeb" d="M 169.4609 57.6312 L 160.9362 3.9446 C 136.3322 25.3255 101.4473 33.6398 68.193 22.823 L 75.6168 0 L 0 38.498 L 31.0743 136.9378 L 38.498 114.1149 C 113.7392 138.589 193.1544 114.0935 242.2501 58.1899 L 169.4609 57.6312 Z"/>
+                        <path id="arrow-3_1" transform="translate(262.060546875, 296.5625)" fill="none" stroke="#df5e59" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 169.4609 57.6312 L 160.9362 3.9446 C 136.3322 25.3255 101.4473 33.6398 68.193 22.823 L 75.6168 0 L 0 38.498 L 31.0743 136.9378 L 38.498 114.1149 C 113.7392 138.589 193.1544 114.0935 242.2501 58.1899 L 169.4609 57.6312 Z"/>
+                    </g>
+                </g>
+                <g id="g-2">
+                    <g id="cu_arrow-2">
+                        <path id="arrow-2" transform="translate(418.2138671875, 130.03125)" fill="#fef2e6" d="M 13.3069 224.1627 L 0 140.3598 L 19.443 154.4742 C 25.2 146.5403 29.83 137.5826 33.0258 127.7576 C 40.4908 104.8079 38.8441 81.0816 30.0791 60.4939 L 83.786 68.9904 L 106.8057 0 C 134.0228 45.8565 142.1087 102.7574 124.3177 157.4526 C 117.9259 177.1028 108.6658 195.0183 97.1518 210.8863 L 116.5317 224.955 L 13.3069 224.1627 Z"/>
+                        <path id="arrow-2_1" transform="translate(418.2138671875, 130.03125)" fill="none" stroke="#db8333" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 13.3069 224.1627 L 0 140.3598 L 19.443 154.4742 C 25.2 146.5403 29.83 137.5826 33.0258 127.7576 C 40.4908 104.8079 38.8441 81.0816 30.0791 60.4939 L 83.786 68.9904 L 106.8057 0 C 134.0228 45.8565 142.1087 102.7574 124.3177 157.4526 C 117.9259 177.1028 108.6658 195.0183 97.1518 210.8863 L 116.5317 224.955 L 13.3069 224.1627 Z"/>
+                    </g>
+                </g>
+                <g id="g-1">
+                    <g id="cu_arrow-1">
+                        <path id="arrow-1" transform="translate(317.849609375, 36.04296875)" fill="#fefbdb" d="M 0 4.6933 C 32.5543 -2.6537 67.4482 -1.6041 101.4879 9.4681 C 141.5664 22.5047 174.4284 47.4734 197.4199 79.1612 L 216.8227 65.0589 L 184.15 162.9797 L 100.3394 149.7208 L 119.7589 135.6065 C 108.2631 119.7626 91.8321 107.2783 71.7929 100.76 C 59.1375 96.6435 46.2458 95.2978 33.7746 96.3885 L 58.4867 47.9843 L 0 4.6933 Z"/>
+                        <path id="arrow-1_1" transform="translate(317.849609375, 36.04296875)" fill="none" stroke="#d1bd08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-miterlimit="4" d="M 0 4.6933 C 32.5543 -2.6537 67.4482 -1.6041 101.4879 9.4681 C 141.5664 22.5047 174.4284 47.4734 197.4199 79.1612 L 216.8227 65.0589 L 184.15 162.9797 L 100.3394 149.7208 L 119.7589 135.6065 C 108.2631 119.7626 91.8321 107.2783 71.7929 100.76 C 59.1375 96.6435 46.2458 95.2978 33.7746 96.3885 L 58.4867 47.9843 L 0 4.6933 Z"/>
+                    </g>
+                </g>
+            </g>
+            <g id="tx-rb-5" transform="translate(60, 12)">
+                <rect id="bg-tx-rb-5" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="end" x="144" alignment-baseline="baseline" y="72" data-align="horizontal:RIGHT;vertical:BOTTOM"/>
+            </g>
+            <g id="tx-rt-4" transform="translate(0, 252)">
+                <rect id="bg-tx-rt-4" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label_1" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="end" x="144" alignment-baseline="hanging" data-align="horizontal:RIGHT;vertical:TOP"/>
+            </g>
+            <g id="tx-ct-3" transform="translate(288, 444)">
+                <rect id="bg-tx-ct-3" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label_2" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="middle" x="72" alignment-baseline="hanging" data-align="horizontal:CENTER;vertical:TOP"/>
+            </g>
+            <g id="tx-lt-2" transform="translate(576, 252)">
+                <rect id="bg-tx-lt-2" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label_3" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="start" alignment-baseline="hanging" data-align="horizontal:LEFT;vertical:TOP"/>
+            </g>
+            <g id="tx-lb-1" transform="translate(516, 12)">
+                <rect id="bg-tx-lb-1" x="0" y="0" width="144" height="72" fill="#ff00001a" data-background="true"/>
+                <text id="Label_4" fill="#484848" font-size="20" font-family="Roboto" font-weight="400" text-anchor="start" alignment-baseline="baseline" y="72" data-align="horizontal:LEFT;vertical:BOTTOM"/>
+            </g>
+            <path id="ic-cc-5" transform="matrix(1, 1.224648970167536e-16, -1.224648970167536e-16, 1, 252, 84)" fill="#33de7b1a" d="M 0 0 L 48 0 L 48 48 L 0 48 L 0 0 Z"/>
+            <path id="ic-cc-4" transform="matrix(1, 1.224648970167536e-16, -1.224648970167536e-16, 1, 198, 240)" fill="#33de7b1a" d="M 0 0 L 48 0 L 48 48 L 0 48 L 0 0 Z"/>
+            <path id="ic-cc-3" transform="matrix(1, 1.224648970167536e-16, -1.224648970167536e-16, 1, 336, 348)" fill="#33de7b1a" d="M 0 0 L 48 0 L 48 48 L 0 48 L 0 0 Z"/>
+            <path id="ic-cc-2" transform="matrix(1, 1.224648970167536e-16, -1.224648970167536e-16, 1, 474, 240)" fill="#33de7b1a" d="M 0 0 L 48 0 L 48 48 L 0 48 L 0 0 Z"/>
+            <path id="ic-cc-1" transform="matrix(1, 1.224648970167536e-16, -1.224648970167536e-16, 1, 420, 84)" fill="#33de7b1a" d="M 0 0 L 48 0 L 48 48 L 0 48 L 0 0 Z"/>
+            <rect id="bt-cc-add-5" fill="#1ac6ff33" transform="matrix(1, 1.224648970167536e-16, -1.224648970167536e-16, 1, 216, 156)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-4" fill="#1ac6ff33" transform="matrix(1, 1.224648970167536e-16, -1.224648970167536e-16, 1, 252, 324)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-3" fill="#1ac6ff33" transform="matrix(1, 1.224648970167536e-16, -1.224648970167536e-16, 1, 420, 336)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-2" fill="#1ac6ff33" transform="matrix(1, 1.224648970167536e-16, -1.224648970167536e-16, 1, 492, 180)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-add-1" fill="#1ac6ff33" transform="matrix(1, 1.224648970167536e-16, -1.224648970167536e-16, 1, 360, 72)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-5" fill="#1ac6ff33" transform="matrix(1, 1.224648970167536e-16, -1.224648970167536e-16, 1, 216, 72)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-4" fill="#1ac6ff33" transform="matrix(1, 1.224648970167536e-16, -1.224648970167536e-16, 1, 162, 252)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-3" fill="#1ac6ff33" transform="matrix(1, 1.224648970167536e-16, -1.224648970167536e-16, 1, 348, 408)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-2" fill="#1ac6ff33" transform="matrix(1, 1.224648970167536e-16, -1.224648970167536e-16, 1, 534, 252)" width="24" height="24" rx="0" ry="0"/>
+            <rect id="bt-cc-remove-1" fill="#1ac6ff33" transform="matrix(1, 1.224648970167536e-16, -1.224648970167536e-16, 1, 480, 72)" width="24" height="24" rx="0" ry="0"/>
+        </g>
+    </g>
+</svg>

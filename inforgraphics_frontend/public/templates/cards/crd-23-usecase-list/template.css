@@ -1,0 +1,4 @@
+/* Card template: crd-23-usecase-list */
+.crd.crd-23 {
+  max-width: min(100%, 620px);
+}

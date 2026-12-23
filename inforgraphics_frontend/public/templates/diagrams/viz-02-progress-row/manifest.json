@@ -1,0 +1,53 @@
+{
+  "id": "viz-02-progress-row",
+  "version": 1,
+  "group": "5",
+  "name": "Progress Row",
+  "description": "Compact progress bars with label and value. Bar width computed from numeric values.",
+  "status": "active",
+  "sourceRef": "diagram_library#progress-row",
+  "slots": {
+    "required": [],
+    "optional": [
+      "title"
+    ]
+  },
+  "repeatable": {
+    "items": {
+      "min": 2,
+      "max": 8,
+      "itemSlots": {
+        "required": [
+          "label",
+          "value"
+        ],
+        "optional": [
+          "tone"
+        ]
+      }
+    }
+  },
+  "computedFields": [
+    "barWidth"
+  ],
+  "layout": {
+    "accent": "coral",
+    "diagramType": "progress_row",
+    "diagramCategory": "chart",
+    "renderMode": "css"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "tags": [
+    "chart",
+    "progress",
+    "metrics",
+    "repeatable"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}

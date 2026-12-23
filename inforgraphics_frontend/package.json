@@ -3,18 +3,30 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3001",
+    "dev": "next dev -p 3001 --webpack",
+    "dev:turbo": "next dev -p 3001 --turbo",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "templates:headers:generate": "node scripts/generate-header-templates.mjs",
+    "templates:headers:validate": "node scripts/validate-header-catalog.mjs",
+    "templates:footers:generate": "node scripts/generate-footer-templates.mjs",
+    "templates:footers:validate": "node scripts/validate-footer-catalog.mjs",
+    "templates:cards:generate": "node scripts/generate-card-templates.mjs",
+    "templates:cards:validate": "node scripts/validate-card-catalog.mjs",
+    "templates:diagrams:generate": "node scripts/generate-diagram-templates.mjs",
+    "templates:diagrams:validate": "node scripts/validate-diagram-catalog.mjs",
+    "templates:svg-diagrams:import": "node scripts/import-svg-diagram-catalog.mjs",
+    "templates:svg-diagrams:validate": "node scripts/validate-svg-diagram-catalog.mjs",
+    "test:agents-v2-ui": "npx tsx lib/agentsV2/runUiTests.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
-    "ai": "^6.0.190",
+    "ai": "^6.0.204",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
-    "lucide-react": "^1.16.0",
+    "lucide-react": "^1.18.0",
     "nanoid": "^5.1.11",
     "next": "16.2.6",
     "next-themes": "^0.4.6",
@@ -37,6 +49,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.6",
     "tailwindcss": "^4",
+    "tsx": "^4.19.4",
     "typescript": "^5"
   }
 }

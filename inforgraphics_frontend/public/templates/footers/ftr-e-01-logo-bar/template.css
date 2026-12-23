@@ -1,0 +1,19 @@
+/* Generated footer template styles for ftr-e-01-logo-bar */
+.ftr.ftr-e-01 {
+  padding-block: var(--ftr-padding-block);
+  max-width: min(960px, 100%);
+  margin-inline: auto;
+}
+
+.ftr.ftr-e-01 [data-type="container"] {
+  width: 100%;
+}
+
+.ftr.ftr-e-01 .ftr-stack,
+.ftr.ftr-e-01 .ftr-split-row,
+.ftr.ftr-e-01 .ftr-triple-row {
+  align-items: flex-start;
+  text-align: left;
+}
+
+

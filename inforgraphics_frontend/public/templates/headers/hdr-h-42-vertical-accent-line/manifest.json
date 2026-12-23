@@ -1,0 +1,37 @@
+{
+  "id": "hdr-h-42-vertical-accent-line",
+  "version": 1,
+  "group": "H",
+  "name": "Vertical Accent Line",
+  "description": "Accent rail with title and subtitle content.",
+  "status": "active",
+  "slots": {
+    "required": [
+      "title",
+      "subtitle"
+    ],
+    "optional": []
+  },
+  "layout": {
+    "structure": "accent-rail",
+    "iconPosition": "none",
+    "alignment": "start"
+  },
+  "supportsPresets": [
+    "linkedin_1_1",
+    "linkedin_4_5"
+  ],
+  "estimatedHeightPx": {
+    "linkedin_1_1": 140,
+    "linkedin_4_5": 170
+  },
+  "tags": [
+    "accent",
+    "rail",
+    "editorial"
+  ],
+  "files": {
+    "html": "template.html",
+    "css": "template.css"
+  }
+}
