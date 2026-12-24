@@ -24,26 +24,33 @@ function isIsoBmff(buf: Buffer): boolean {
   return buf.length >= 12 && buf.toString('latin1', 4, 8) === 'ftyp';
 }
 
+/** `maxSide`: also the kept picture is made this small. `maxPixels`: a small file can unpack to a picture that fills the memory. */
+export type UploadLimits = { maxSide?: number; maxPixels?: number };
+
 /**
  * Checks and normalises an uploaded image: size first, then format (JPEG, PNG or WebP), then a full decode.
  * The original is re-encoded upright with no metadata (EXIF and GPS removed); the preview fits in 2160×2160.
  */
-export async function processUpload(buf: Buffer): Promise<ProcessedUpload> {
+export async function processUpload(buf: Buffer, { maxSide, maxPixels }: UploadLimits = {}): Promise<ProcessedUpload> {
   if (buf.length > UPLOAD_MAX_BYTES) throw new UploadError('too_large');
   if (isIsoBmff(buf)) throw new UploadError('unsupported');
   let format: string | undefined;
+  let pixels = 0;
   try {
-    format = (await sharp(buf).metadata()).format;
+    const head = await sharp(buf).metadata();
+    format = head.format;
+    pixels = head.width * head.height;
   } catch {
     throw new UploadError('corrupt');
   }
   if (!format) throw new UploadError('corrupt');
   if (!(format in FORMATS)) throw new UploadError('unsupported');
+  if (maxPixels && pixels > maxPixels) throw new UploadError('too_large');
   const f = FORMATS[format as keyof typeof FORMATS];
   try {
     // failOn 'warning' turns truncated or damaged files into errors instead of grey patches.
     const input = () => sharp(buf, { failOn: 'warning' }).rotate();
-    const { data: original, info } = await input().toFormat(format as keyof typeof FORMATS).toBuffer({ resolveWithObject: true });
+    const { data: original, info } = await (maxSide ? input().resize(maxSide, maxSide, { fit: 'inside', withoutEnlargement: true }) : input()).toFormat(format as keyof typeof FORMATS).toBuffer({ resolveWithObject: true });
     const preview = await input()
       .resize(PREVIEW_MAX_PX, PREVIEW_MAX_PX, { fit: 'inside', withoutEnlargement: true })
       .toFormat(format as keyof typeof FORMATS)

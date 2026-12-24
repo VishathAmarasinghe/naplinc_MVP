@@ -70,7 +70,7 @@ export function numberOps(before: Design, after: Design, isStep: (pageId: string
       const inFooter = footer || node.name === PAGE_FOOTER_NAME;
       const text = wordsOf(node.runs);
       const set = (to: string): Operation[] => (to === text ? [] : [{ op: 'setRuns', id: node.id, runs: [{ ...node.runs![0]!, text: to }], counted: true }]);
-      if (text && isPageNumber(text, old) && (inFooter || /\D/.test(text))) return set(pageNumberFor(text, i + 1, now.length));
+      if (text && isPageNumber(text, old) && (inFooter || node.brand === 'page' || /\D/.test(text))) return set(pageNumberFor(text, i + 1, now.length));
       if (text && a && !inFooter && isStepNumber(text, a)) return b ? set(stepNumberFor(text, b)) : [];
       return (node.children ?? []).flatMap((c) => visit(c, inFooter));
     };
@@ -102,10 +102,10 @@ export type SlidePlan = { ok: true; ops: Operation[]; design: Design; open: stri
 
 const isFooter = (n: Node) => n.name === PAGE_FOOTER_NAME;
 
-/** A slide with nothing on it but what all slides have: the background, the footer, and parts linked over all inner slides. */
+/** A slide with nothing on it but what all slides have: the background, the footer, the brand, and parts linked over all inner slides. */
 function emptyPage(model: Page, as: string, inner: Page[]): Page {
   const everywhere = (n: Node) => !!n.link && inner.length > 1 && inner.every((p) => (p.root.children ?? []).some((c) => c.link === n.link));
-  const { page } = copyPage({ ...model, root: { ...model.root, children: (model.root.children ?? []).filter((n) => isFooter(n) || everywhere(n)) } }, as);
+  const { page } = copyPage({ ...model, root: { ...model.root, children: (model.root.children ?? []).filter((n) => isFooter(n) || !!n.brand || everywhere(n)) } }, as);
   const { locked: _locked, pinned: _pinned, ...root } = page.root as ElementNode;
   return { id: page.id, ...(page.role ? { role: 'content' as const } : {}), ...(page.textTone ? { textTone: page.textTone } : {}), background: page.background, ...(page.tokens ? { tokens: page.tokens } : {}), ...(page.fonts ? { fonts: page.fonts } : {}), root };
 }

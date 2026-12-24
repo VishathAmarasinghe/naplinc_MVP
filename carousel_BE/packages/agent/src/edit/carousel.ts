@@ -1,6 +1,6 @@
 import { deepEqual, isPageNumber, isStepNumber, stepAmong, subtreeHasLock } from '@vb/ops';
 import {
-  PAGE_FOOTER_NAME, StorylineSchema, StorySlideSchema, StyleSheetSchema, walkNodes,
+  isBrandPart, PAGE_FOOTER_NAME, StorylineSchema, StorySlideSchema, StyleSheetSchema, walkNodes,
   type CopyText, type Design, type Node, type Operation, type Page, type SlideJob, type Storyline, type StorySlide, type StyleSheet,
 } from '@vb/schema';
 import { z } from 'zod';
@@ -53,7 +53,7 @@ export type PageText = { id: string; role: string | undefined; text: string; loc
 export function textsOf(page: Page): PageText[] {
   const visit = (node: Node): PageText[] => {
     const n = node as Texty;
-    if (n.name === PAGE_FOOTER_NAME || n.name === 'Footer' || n.name === 'Signature' || n.role === 'decoration' || n.role === 'brand' || n.hidden) return [];
+    if (n.name === PAGE_FOOTER_NAME || n.name === 'Footer' || n.name === 'Signature' || n.role === 'decoration' || isBrandPart(n) || n.hidden) return [];
     if (n.role === 'headline' && n.children?.length) {
       const parts = [...walkNodes(n)] as Texty[];
       const text = parts.map(own).filter(Boolean).join(' ');

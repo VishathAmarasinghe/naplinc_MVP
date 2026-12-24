@@ -7,6 +7,7 @@ import { settleGestures } from './gestures';
 import { newPartId } from './ids';
 import { said } from './look';
 import { idOf, isText } from './pick';
+import { groundOf, readsOnGround } from './room';
 import { activeDoc, elementFor, redraw } from './slides';
 import { edit, learn, learnIcons, nodeOf, notify, pageNow, select, useCarousel } from './store';
 import { startTyping, stopTyping } from './typing';
@@ -23,10 +24,11 @@ const SHEET = { title: ['title', 'coverTitle'], subtitle: ['item', 'body'], body
 const WORDS = { title: 'Add a title', subtitle: 'Add a subtitle', body: 'Add some text' };
 
 /** The colour most words on this slide have, so that new ones can be read on its background. */
-export function inkHere(): string {
+export function inkHere(doc: Document | null = activeDoc()): string {
   const count = new Map<string, number>();
-  for (const el of Array.from(activeDoc()?.querySelectorAll('[data-vb-id]') ?? [])) {
-    if (!isText(el) || el.closest('svg')) continue;
+  const ground = doc && groundOf(doc);
+  for (const el of Array.from(doc?.querySelectorAll('[data-vb-id]') ?? [])) {
+    if (!isText(el) || el.closest('svg') || !readsOnGround(el, ground)) continue;
     const color = said(idOf(el), 'color');
     if (color) count.set(color, (count.get(color) ?? 0) + (el.textContent?.length ?? 0));
   }
@@ -111,7 +113,7 @@ export async function uploadPicture(file: File): Promise<Asset | null> {
   const { loaded } = useCarousel.getState();
   if (!loaded) return null;
   try {
-    const asset = await api.upload(loaded.projectId, file.type === 'image/svg+xml' ? await painted(file) : file);
+    const asset = await api.upload(loaded.projectId, await pictureFile(file));
     if (useCarousel.getState().loaded?.projectId !== loaded.projectId) return null;
     learn({ assets: { [asset.id]: asset } });
     return asset;
@@ -120,6 +122,9 @@ export async function uploadPicture(file: File): Promise<Asset | null> {
     return null;
   }
 }
+
+/** What can be sent as a picture. */
+export const pictureFile = async (file: File): Promise<File> => (file.type === 'image/svg+xml' ? painted(file) : file);
 
 /** An SVG drawing as a picture: it can hold anything, so only what it shows is taken. Large enough to stay sharp. */
 async function painted(file: File): Promise<File> {

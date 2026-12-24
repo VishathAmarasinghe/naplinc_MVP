@@ -11,7 +11,8 @@ import { loadBrand, type Design } from '@vb/schema';
 import { FileStore } from '@vb/store';
 import { loadTemplate, templateToDesign } from '@vb/templates';
 
-const TEMPLATES = ['dark-tape-labels', 'winding-road-map'];
+/** The first two are tested in every way; the others only where a test is about all templates. */
+const FIRST = ['dark-tape-labels', 'winding-road-map'];
 const MARK = '.test-workspace';
 
 const out = resolve(process.argv[2] ?? '');
@@ -40,10 +41,13 @@ const brand = loadBrand(JSON.parse(await readFile(join(real, 'brand.json'), 'utf
 const ctx: RenderCtx = { brand, icon: () => undefined, assetUrl: (id) => id, assets: {}, filesBaseUrl: '/files', mode: 'export' };
 const same = (() => ({ percent: 0, diffPixels: 0 })) as unknown as typeof pixelDiff;
 const blank = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==', 'base64');
-for (const slug of TEMPLATES) {
+const others = (await readdir(resolve('templates'), { withFileTypes: true })).filter((d) => d.isDirectory() && !FIRST.includes(d.name)).map((d) => d.name).sort();
+for (const slug of [...FIRST, ...others]) {
   const t = await loadTemplate(resolve('templates'), slug);
   const { design } = await templateToDesign(t, { ctx, brand, screenshot: async () => blank, diff: same, iconSearch: () => null, assetIds: new Set(), author: { name: 'Test Person', handle: '@test' } });
   const meta = await store.createProject({ name: `Template ${slug}`, design });
+  // As a carousel that was made with this name has it.
+  await store.writeProjectFile(meta.id, 'source/look.json', JSON.stringify({ name: 'Test Person', handle: '@test' }));
   made.push({ id: meta.id, name: meta.name, from: slug });
 }
 await writeFile(join(out, 'made.json'), JSON.stringify(made, null, 2));

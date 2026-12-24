@@ -6,7 +6,7 @@ export function nodeKind(node: Node): NodeKind {
   return ((node as { type?: NodeKind }).type ?? 'element');
 }
 
-const COMMON = [/^(name|role|move|angle|hidden|pinned|group|link|over)$/, /^move\.(x|y)$/, /^position\.(x|y|w|h|z)$/];
+const COMMON = [/^(name|role|move|angle|hidden|pinned|group|link|over|brand)$/, /^move\.(x|y)$/, /^position\.(x|y|w|h|z)$/];
 const BY_KIND: Record<NodeKind, RegExp[]> = {
   element: [/^(list|anchor|filling)$/, /^style\.[a-z-]+$/, /^attrs\.[A-Za-z-]+$/],
   image: [/^(asset|frame(\.(w|h|shape))?|focus(\.(x|y))?|zoom|flip|filters(\.(brightness|contrast|saturation))?|tint|fade)$/],

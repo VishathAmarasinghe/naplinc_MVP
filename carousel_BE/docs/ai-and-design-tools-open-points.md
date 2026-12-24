@@ -17,6 +17,13 @@ Step A gave the user palettes, patterns, gradients, textures, decorations, linke
 
 What works already: when the user changes colours, fonts or a background by hand, the style sheet changes too, so the agents go on with the new look.
 
+Added with step B (2026-12-24):
+
+| # | Point | Today | What is needed |
+|---|---|---|---|
+| 12 | The photo of the brand | The agents use the name, handle, logo, colours and fonts, but do not draw the photo. One click adds it afterwards | Give the photo to the designer as it gets the logo; paid run |
+| 13 | An agent that draws a slide again | The photo and the signs the user added on that slide are lost | Keep the marked parts when a slide is drawn again; paid run to check |
+
 ## 2. What the AI can still change against the user's wish
 
 | # | Point | Today | What is needed |
@@ -35,5 +42,5 @@ What works already: when the user changes colours, fonts or a background by hand
 ## 4. Recommended order
 
 1. **Now, free:** 7, 8 and 9.
-2. **With the paid run that phase 3 needs anyway:** 1 to 5 together, so that one run tests all of them. The OpenAI account needs credits first.
+2. **With the paid run that phase 3 needs anyway:** 1 to 5, 12 and 13 together, so that one run tests all of them. The OpenAI account needs credits first.
 3. **With the chat:** 6.

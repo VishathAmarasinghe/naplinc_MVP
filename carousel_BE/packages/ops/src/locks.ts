@@ -18,7 +18,7 @@ export function fieldMatches(field: string, lock: string): boolean {
 }
 
 /** How the editor handles a part, not how it looks: setting one of these is no hand edit the agent must keep. */
-const EDITOR_FIELDS = new Set(['name', 'hidden', 'pinned', 'group', 'anchor', 'link', 'over']);
+const EDITOR_FIELDS = new Set(['name', 'hidden', 'pinned', 'group', 'anchor', 'link', 'over', 'brand']);
 export const isEditorField = (field: string): boolean => EDITOR_FIELDS.has(field);
 
 /**

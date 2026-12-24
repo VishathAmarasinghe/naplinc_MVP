@@ -24,7 +24,7 @@ const Placement = z.object({ parentId: Id, afterId: AfterId }).strict();
 const SetOp = z.object({ op: z.literal('set'), id: Id, path: z.string().min(1), value: z.unknown(), expect: z.unknown() }).strict();
 const SetRunsOp = z.object({
   op: z.literal('setRuns'), id: Id, runs: z.array(RunSchema), expect: z.array(RunSchema).optional(),
-  /** A page or step number that code counted: no hand edit, so it locks nothing. */
+  /** Written by code: a page or step number it counted, or the user's name from their brand. No hand edit, so it locks nothing. */
   counted: z.literal(true).optional(),
 }).strict();
 const InsertOp = z.object({

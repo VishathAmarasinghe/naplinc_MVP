@@ -8,7 +8,8 @@ import type { BrandKit } from '@vb/schema';
 import { NotFoundError, PathError, type Storage } from '@vb/store';
 import type { TemplateIndex } from '@vb/templates';
 import { assetRoutes } from './routes/assets.ts';
-import { brandRoutes } from './routes/brand.ts';
+import { ownPagesOnly } from './guard.ts';
+import { brandRoutes, projectBrandRoutes } from './routes/brand.ts';
 import { chatRoutes } from './routes/chat.ts';
 import { checkRoutes } from './routes/check.ts';
 import { exportRoutes } from './routes/export.ts';
@@ -30,8 +31,10 @@ export function createApp(input: AppDeps): Hono {
   // Block data is checked against the block registry unless a test passes its own validator.
   const deps: AppDeps = { ...input, validateBlock: input.validateBlock ?? validateBlockData };
   const app = new Hono();
+  app.use('/api/*', ownPagesOnly);
   app.route('/api/projects', projectRoutes(deps));
   app.route('/api/projects', assetRoutes(deps));
+  app.route('/api/projects', projectBrandRoutes(deps));
   app.route('/api/projects', sourceRoutes(deps));
   app.route('/api/projects', runRoutes(deps.store));
   app.route('/api/projects', conceptRoutes(deps.store));

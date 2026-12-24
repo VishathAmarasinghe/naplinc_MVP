@@ -245,7 +245,7 @@ export class FileStore implements Storage {
   async saveAsset(
     id: string,
     files: { original: Buffer; preview: Buffer; ext: 'jpg' | 'png' | 'webp' },
-    meta: Pick<Asset, 'mime' | 'width' | 'height' | 'brightness' | 'rights' | 'prompt' | 'alt'>,
+    meta: Pick<Asset, 'mime' | 'width' | 'height' | 'brightness' | 'rights' | 'prompt' | 'alt' | 'from'>,
   ): Promise<Asset> {
     return this.assetLock.run(id, () => this.writeAsset(id, files, meta));
   }
@@ -257,7 +257,7 @@ export class FileStore implements Storage {
     const asset = AssetSchema.parse({
       id: assetId, file: `${assetId}.${files.ext}`, preview: `${assetId}.preview.${files.ext}`,
       mime: meta.mime, width: meta.width, height: meta.height, brightness: meta.brightness, createdAt: new Date().toISOString(),
-      ...(meta.rights ? { rights: meta.rights } : {}), ...(meta.prompt ? { prompt: meta.prompt } : {}), ...(meta.alt ? { alt: meta.alt } : {}),
+      ...(meta.rights ? { rights: meta.rights } : {}), ...(meta.prompt ? { prompt: meta.prompt } : {}), ...(meta.alt ? { alt: meta.alt } : {}), ...(meta.from ? { from: meta.from } : {}),
     });
     await writeFileAtomic(this.file(id, `assets/${asset.file}`), files.original);
     await writeFileAtomic(this.file(id, `assets/${asset.preview}`), files.preview);

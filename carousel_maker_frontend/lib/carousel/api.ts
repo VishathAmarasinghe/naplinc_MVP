@@ -1,4 +1,4 @@
-import type { Asset, BrandKit, Design, OpBatch, OpResult, PaletteColors, ProjectMeta, SkippedOp } from '@vb/schema';
+import type { Asset, BrandKit, BrandPicture, OwnBrand, OwnBrandInput, Design, OpBatch, OpResult, PaletteColors, ProjectMeta, SkippedOp } from '@vb/schema';
 
 /** An answer that is not a success. `status` 0: the server could not be reached. */
 export class ApiError extends Error {
@@ -31,7 +31,7 @@ export type ProjectState = 'making' | 'waiting' | 'stopped' | 'empty' | 'ready';
 export type ProjectInfo = ProjectMeta & { updatedAt: string; state: ProjectState; slides: number; cover: string | null };
 /** Lines of the carousel's own style sheet that parts snap to. */
 export type SheetLines = { margin: number; titleTop: number; /** Text sizes by job (`title`, `body`, …). */ sizes?: Record<string, number> };
-export type ProjectBundle = { meta: ProjectMeta; design: Design; assets: Record<string, Asset>; sheet: SheetLines | null; /** Pages that are numbered steps. */ steps: string[] };
+export type ProjectBundle = { meta: ProjectMeta; design: Design; assets: Record<string, Asset>; sheet: SheetLines | null; /** Pages that are numbered steps. */ steps: string[]; /** The name and handle it was made with. */ signed: { name: string; handle: string } };
 export type Version = { version: number; at: string; author: 'user' | 'agent'; label?: string };
 export type Saved = { meta: ProjectMeta; design: Design };
 export type StaleBody = { error: 'stale'; latest: Design; meta: ProjectMeta };
@@ -63,5 +63,12 @@ export const api = {
   removePalette: (slug: string) => request<OwnPalette[]>('DELETE', `/api/palettes/${encodeURIComponent(slug)}`),
   findIcons: (q: string) => request<{ name: string }[]>('GET', `/api/icons/search?q=${encodeURIComponent(q)}&limit=48`),
   brand: () => request<BrandKit>('GET', '/api/brand'),
+  ownBrand: () => request<OwnBrand>('GET', '/api/brand/kit'),
+  saveOwnBrand: (input: OwnBrandInput) => request<OwnBrand>('PUT', '/api/brand/kit', input),
+  uploadBrandPicture: (which: BrandPicture, file: File) => { const form = new FormData(); form.append('file', file); return request<OwnBrand>('POST', `/api/brand/kit/${which}`, form); },
+  removeBrandPicture: (which: BrandPicture) => request<OwnBrand>('DELETE', `/api/brand/kit/${which}`),
+  brandPictureUrl: (file: string) => `/files/brand/${encodeURIComponent(file)}`,
+  /** The photo or logo of the brand as a picture of this carousel. */
+  brandAsset: (id: string, which: BrandPicture) => request<Asset>('POST', `${p(id)}/brand/${which}`),
   iconSvgs: (names: string[]) => request<Record<string, string>>('GET', `/api/icons/svg?names=${names.map(encodeURIComponent).join(',')}`),
 };

@@ -1,5 +1,7 @@
 import { processUpload } from '@vb/assets';
-import { LookChoicesSchema, TEMPLATE_AUTHOR, type Concept, type LookChoices } from '@vb/schema';
+import { signedAs } from '@vb/ops';
+import { firstBrand, LookChoicesSchema, paletteProblem, signature, TEMPLATE_AUTHOR, type Concept, type LookChoices } from '@vb/schema';
+import { brandKit } from '@vb/store';
 import { z } from 'zod';
 import type { Runtime } from './runtime.ts';
 
@@ -15,10 +17,18 @@ export function runtimeWith(rt: Runtime, look: LookChoices | undefined): Runtime
   return { ...rt, brand: { ...rt.brand, name: look.name ?? rt.brand.name, handle: look.handle ?? (look.name === undefined ? rt.brand.handle : '') }, ...(look.logo ? { logo: look.logo } : {}) };
 }
 
-/** The choices a saved carousel was made with. */
+/** The choices a carousel was made with. */
+export async function madeLook(store: Runtime['store'], projectId: string): Promise<LookChoices | undefined> {
+  const buf = await store.readProjectFile(projectId, LOOK_FILE);
+  if (!buf) return undefined;
+  try { return LookChoicesSchema.safeParse(JSON.parse(buf.toString('utf8'))).data; } catch { return undefined; }
+}
+
+/** The same as they are now: a name that was changed on the slides holds for everything drawn later. */
 export async function savedLook(rt: Runtime, projectId: string): Promise<LookChoices | undefined> {
-  const buf = await rt.store.readProjectFile(projectId, LOOK_FILE);
-  return buf ? LookChoicesSchema.safeParse(JSON.parse(buf.toString('utf8'))).data : undefined;
+  const [look, design] = await Promise.all([madeLook(rt.store, projectId), rt.store.loadDesign(projectId).catch(() => null)]);
+  const now = design && signedAs(design);
+  return now ? { ...look, ...now } : look;
 }
 
 /** The same for a saved carousel. */
@@ -34,8 +44,25 @@ export async function saidOnTemplates(rt: Runtime, text: string): Promise<Pick<L
   return { ...(only ? { templates: 'only' as const } : {}), ...(named ? { template: named.slug } : {}) };
 }
 
+/** What the user did not say for this carousel comes from their own brand: name and handle, colours, fonts, and the logo of a company. */
+async function withOwnBrand(rt: Runtime, projectId: string, look: LookChoices | undefined): Promise<LookChoices | undefined> {
+  const kit = brandKit(rt.store, firstBrand(rt.brand));
+  const own = await kit.read();
+  if (!own.revision) return look;
+  const by = signature(own);
+  const mine = look?.name === undefined && look?.handle === undefined && !!by.name;
+  const logo = mine && !look?.logo && (!own.words.name || !own.words.company) ? await kit.assetIn(projectId, 'logo') : null;
+  return {
+    ...(own.colors && !paletteProblem(own.colors) ? { colors: own.colors } : {}), ...(own.fonts ? { fonts: own.fonts } : {}),
+    ...look,
+    ...(mine ? by : {}), ...(logo ? { logo: { asset: logo.id, width: logo.width, height: logo.height } } : {}),
+  };
+}
+
 /** The choices as the run works with them: without a logo of their own, the one of the brand becomes an asset of the project. */
-export async function settleLook(rt: Runtime, projectId: string, look: LookChoices | undefined): Promise<LookChoices | undefined> {
+export async function settleLook(rt: Runtime, projectId: string, said: LookChoices | undefined): Promise<LookChoices | undefined> {
+  // A brand that cannot be read must not stop a carousel.
+  const look = await withOwnBrand(rt, projectId, said).catch((e: unknown) => { console.warn('[brand]', e instanceof Error ? e.message : e); return said; });
   let next = look;
   if (!look?.logo && look?.name === undefined && rt.brand.logo) {
     const file = await rt.store.readWorkspaceFile(rt.brand.logo);

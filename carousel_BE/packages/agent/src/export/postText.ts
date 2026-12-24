@@ -1,4 +1,4 @@
-import { FOOTER_NAME, PAGE_FOOTER_NAME, StorylineSchema, type Design, type Node, type Storyline } from '@vb/schema';
+import { FOOTER_NAME, isBrandPart, PAGE_FOOTER_NAME, StorylineSchema, type Design, type Node, type Storyline } from '@vb/schema';
 import { readSlides } from '../edit/carousel.ts';
 import type { Runtime } from '../runtime.ts';
 
@@ -24,7 +24,7 @@ export async function readPostText(rt: Runtime, projectId: string): Promise<stri
 }
 
 const wordsOf = (n: Node): string[] => {
-  if (n.name === PAGE_FOOTER_NAME || n.name === FOOTER_NAME || n.name === 'Signature' || n.role === 'decoration' || n.role === 'brand' || n.hidden) return [];
+  if (n.name === PAGE_FOOTER_NAME || n.name === FOOTER_NAME || n.name === 'Signature' || n.role === 'decoration' || isBrandPart(n) || n.hidden) return [];
   const x = n as Node & { runs?: { text: string }[]; children?: Node[] };
   const own = Array.isArray(x.runs) ? x.runs.map((r) => r.text).join('').replace(/\s+/g, ' ').trim() : '';
   return [...(own ? [own] : []), ...(x.children ?? []).flatMap(wordsOf)];

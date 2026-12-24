@@ -74,6 +74,8 @@ export const AssetSchema = z.object({
   /** A generated picture: the prompt it was made from, and what it shows. */
   prompt: z.string().optional(),
   alt: z.string().optional(),
+  /** The picture of the user's brand this is a copy of: it is copied only once. */
+  from: z.string().optional(),
 }).strict();
 export type Asset = z.infer<typeof AssetSchema>;
 

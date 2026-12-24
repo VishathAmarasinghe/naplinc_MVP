@@ -36,7 +36,7 @@ export function copiesOf(design: Design, link: string | undefined): { pageId: st
 const kind = (n: Node) => ('tag' in n ? n.tag : n.type);
 const SHARED = new Set<Operation['op']>(['set', 'setRuns', 'delete', 'scale']);
 /** What belongs to one slide only. */
-const OWN = /^(link|group|name|pinned|hidden)$/;
+const OWN = /^(link|group|name|pinned|hidden|brand)$/;
 
 /** `here`: linked parts that are changed on this slide only. */
 export function spread(design: Design, ops: Operation[], here: (id: string) => boolean): Operation[] {
@@ -45,6 +45,8 @@ export function spread(design: Design, ops: Operation[], here: (id: string) => b
     if (!('id' in op) || !SHARED.has(op.op) || (op.op === 'set' && OWN.test(op.path))) return [op];
     const hit = linkedAround(design, op.id);
     if (!hit) return [op];
+    // A page number is another one on every slide, though it is one part.
+    if (op.op === 'setRuns' && (op.counted || hit.root.brand === 'page')) return [op];
     if (here(hit.root.id)) {
       if (apart.has(hit.root.id) || op.op === 'delete') return [op];
       apart.add(hit.root.id);

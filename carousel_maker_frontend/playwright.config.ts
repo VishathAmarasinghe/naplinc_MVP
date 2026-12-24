@@ -16,6 +16,11 @@ export default defineConfig({
   use: { baseURL: `http://127.0.0.1:${web}`, viewport: { width: 1440, height: 900 },
     // Without gliding a slide is where it will stay as soon as it is open.
     contextOptions: { reducedMotion: 'reduce' } },
+  // The brand is one for the whole server: the tests that change it run alone, after all others.
+  projects: [
+    { name: 'editor', testIgnore: /brand-kit/ },
+    { name: 'brand-kit', testMatch: /brand-kit/, dependencies: ['editor'] },
+  ],
   // With E2E_REUSE=1 servers that already run on these ports are used: for running the tests in parts.
   webServer: [
     {

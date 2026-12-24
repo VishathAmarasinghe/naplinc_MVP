@@ -16,6 +16,8 @@ export * from './agent.ts';
 export * from './run.ts';
 export * from './template.ts';
 export * from './look.ts';
+export * from './brandParts.ts';
+export * from './ownBrand.ts';
 export * from './scenario.ts';
 export * from './measurement.ts';
 export * from './models.ts';

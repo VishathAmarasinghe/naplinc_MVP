@@ -20,6 +20,7 @@ import { notify, pageNow, tokensNow, useCarousel } from '@/lib/carousel/store';
 import { useUi } from '@/lib/carousel/ui';
 import { addLayer, addPictureBehind, alternate, change, changeLayer, looks, moveLayer, pointing, recolor, removeLayer, setRoleFont, surpriseMe } from '@/lib/carousel/whole';
 import { cn } from '@/lib/utils';
+import { BrandSection } from './brand-section';
 import { Choice, Slide } from './fields';
 import { ColorButton, GradientFields, LayerPicture, PatternFields, patternPicture, PictureButton, readyPattern, Some, Strength } from './filling';
 
@@ -38,7 +39,7 @@ export function DesignTab() {
       <Choice label="What changes" value={scope} options={SCOPES} onValue={(v) => useUi.setState({ scope: v })} />
       <HardToRead />
       <Accordion multiple value={sections} onValueChange={(v) => useUi.setState({ sections: v as string[] })}>
-        {([['colours', 'Colours', Colours], ['fonts', 'Fonts', Fonts], ['background', 'Background', Background], ['decorations', 'Decorations', Decorations]] as const).map(([key, name, Part]) => (
+        {([['colours', 'Colours', Colours], ['fonts', 'Fonts', Fonts], ['background', 'Background', Background], ['decorations', 'Decorations', Decorations], ['brand', 'Brand', BrandSection]] as const).map(([key, name, Part]) => (
           <AccordionItem key={key} value={key}>
             <AccordionTrigger>{name}</AccordionTrigger>
             <AccordionContent><div className="space-y-4 pb-3"><Part /></div></AccordionContent>

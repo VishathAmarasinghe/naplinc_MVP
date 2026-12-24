@@ -3,6 +3,9 @@ import { expect, type APIRequestContext, type Browser, type Page } from '@playwr
 /** What `carousel_BE/scripts/test-workspace.ts` makes. Fixed here, because tests are listed before the servers start. */
 export const projects = (): { name: string }[] => ['Real 1', 'Real 2', 'Real 3', 'Real 4', 'Real 5', 'Template dark-tape-labels', 'Template winding-road-map'].map((name) => ({ name }));
 
+/** One carousel of every template. */
+export const templates = (): { name: string }[] => ['beige-line-art', 'black-mono-terminal', 'bold-giant-number', 'burgundy-serif-story', 'dark-neon-glow', 'dark-tape-labels', 'forest-paired-cards', 'grid-paper-tall-caps', 'lilac-soft-arcs', 'lime-boxed-words', 'navy-data-charts', 'pink-retro-windows', 'purple-ribbon-round', 'sky-dot-counts', 'split-two-sides', 'sunrise-warm-blur', 'white-blue-curves', 'winding-road-map'].map((slug) => ({ name: `Template ${slug}` }));
+
 /** A copy of one of them for one test, so that tests do not disturb each other. */
 export async function copyOf(request: APIRequestContext, name: string): Promise<string> {
   const list = await (await request.get('/api/projects')).json() as { id: string; name: string }[];

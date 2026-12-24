@@ -4,6 +4,7 @@ import type { BrandKit } from './brand.ts';
 import { themeTokens } from './brand.ts';
 import { DesignFontsSchema } from './fonts.ts';
 import { type Hex, isHex } from './color.ts';
+import { BRAND_PARTS, type BrandPartKind } from './brandParts.ts';
 import { FADES, PATTERN_SLUGS, TEXTURE_SLUGS } from './patterns.ts';
 import { BLOCK_NAMES, CANVAS, FILTER_RANGE, FOOTER_NOTE_MAX_CHARS, MAX_NAME, MAX_PAGES, NODE_ROLES, ZOOM_RANGE } from './constants.ts';
 
@@ -96,6 +97,8 @@ const baseShape = {
    * renderer draws the rest, so both halves always fit. For parts directly on the slide. false: the user turned it off.
    */
   over: z.boolean().optional(),
+  /** The part of the user's brand this part shows (ownBrand.ts), so that a new name or photo finds it. */
+  brand: z.enum(BRAND_PARTS).optional(),
 };
 
 type BaseNode = {
@@ -111,6 +114,7 @@ type BaseNode = {
   group?: string;
   link?: string;
   over?: boolean;
+  brand?: BrandPartKind;
 };
 
 export const LIST_KINDS = ['bullet', 'number'] as const;

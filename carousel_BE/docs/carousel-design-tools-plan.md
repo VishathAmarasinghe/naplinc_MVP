@@ -1,6 +1,6 @@
 # Design tools: build a carousel by hand, fast
 
-*Written 2026-12-24 after a look through every left panel of carouselmaker.co. **Status: step A commanded by the owner and built 2026-12-24 (result in section 8). Steps B and C wait for the owner's command.** Belongs to `carousel-frontend-plan.md`; it would replace the first point of phase 4 there.*
+*Written 2026-12-24 after a look through every left panel of carouselmaker.co. **Status: step A commanded by the owner and built 2026-12-24 (result in section 8). Step B commanded and built 2026-12-24 (result in section 9). Step C waits for the owner's command.** Belongs to `carousel-frontend-plan.md`; it would replace the first point of phase 4 there.*
 
 ## 1. The goal
 
@@ -178,3 +178,37 @@ Built with the recommendations of section 7: own patterns only, and a click goes
 - "Your palettes" is one list for the whole server until there is a login.
 - The home page gets slow when many carousels have no preview picture yet and the server is busy: copying and renaming wait behind the previews (3.7 s instead of 0.5 s measured). This was so before step A.
 - The layer of a part is changed on the slide it stands on, not from the slide where its other half shows.
+
+## 9. Result of step B (2026-12-24)
+
+**What is there**
+
+- **Design tab, Brand**: photo, name, handle; logo, company, website. Saved once on the server and used by every new carousel. "Save and use here" also changes the open carousel.
+- **The line already on the slides changes**, whoever drew it, as one undo step. Longer words get a little smaller if they must; when they still have no room, a line of our own takes over in a free place. If there is none, a notice names the slides.
+- **Another name on an older carousel**: the panel says so and offers "Put my brand on it". Nothing changes by itself.
+- **You, company, both or none**, for the first, middle and last slides, or for only the open slide. A slide without a line gets one in the look of the carousel, in a free place.
+- **Signs**: swipe sign, page number, and icons for like, comment, repost and save (off at the start). Plain, round, soft or sharp; filled or outline. Everything is an ordinary part: it can be moved, sized and coloured like any other.
+- **Your colours and fonts**: keep those of the open carousel, use them in one click.
+- **The agents** start with the name, handle, logo, colours and fonts of the brand. Brand words need no approval before the export, unless they contain a figure such as "40%".
+
+**Security**
+
+- Names are checked on the server: one line, at most 40 characters (website 60), no hidden or direction-changing characters. They are always written as text, never as HTML.
+- Pictures are read and written again by the server, so nothing but the picture stays; there are limits for bytes and pixels, and an SVG is turned into a PNG in the browser first.
+- Only the photo and logo in use can be fetched from the brand folder. Other websites open in the same browser cannot change anything on the server.
+- Two tabs: the second one is told that the brand changed, and does not write over it.
+
+**How it was tested**: no paid run.
+
+- *A change of name or photo is right on all slides*: `e2e/brand.spec.ts` does it on all 5 real carousels and all 18 templates, with a long name and a photo and then with a short name. On every slide the old name is gone, and the new one is inside the slide, readable, and not covered by other words. The export equals the canvas (fewer than 0.05% of the pixels differ), and undo brings the old design back.
+- First, middle and last slides and the signs: on 7 of them. The form, a second tab and wrong input: `e2e/brand-kit.spec.ts`, with the real server.
+- All 96 browser tests, 1,228 backend tests and 26 frontend tests pass.
+- Once, one browser test found that a click on "Put my brand on it" had done nothing. It did not happen again in 160 repeats and in the full run. The likely reason is the development server, which was loading changed code at that moment; this is not proven.
+
+**Limits, on purpose or still open**
+
+- The agents do not draw the photo. After an AI run one click on "Put my brand on it" adds it. When an agent draws a slide again, the photo on that slide has to be put back the same way.
+- Words that were made smaller for a long name do not grow again for a short one, except by undo.
+- The place found for a new line is free, but it is not always the most beautiful one. It can be moved.
+- On a slide with a picture or gradient behind it, it is not known whether new words can be read; the list "hard to read" says so afterwards.
+- One brand for the whole server until there is a login.

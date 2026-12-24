@@ -1,4 +1,5 @@
 export { createRuntime, DEFAULT_PROMPTS_DIR, type Runtime, type RuntimeOptions } from './runtime.ts';
+export { madeLook } from './look.ts';
 export { serverRenderCtx, measureDesign, layoutCheck, SERVER_FILES_BASE } from './renderCtx.ts';
 export {
   createModelClient, BudgetExceededError, ModelOutputError, ModelUnavailableError, RunBudget,

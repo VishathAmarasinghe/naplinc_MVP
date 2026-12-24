@@ -12,7 +12,7 @@ import type { Gap, Guide } from './snap';
 import type { StyleCopy } from './style';
 import { useUi } from './ui';
 
-type Loaded = { projectId: string; assets: Record<string, Asset>; brand: BrandKit; sheet: SheetLines | null; ctx: RenderCtx; steps: string[]; icons: Record<string, string> };
+type Loaded = { projectId: string; assets: Record<string, Asset>; brand: BrandKit; sheet: SheetLines | null; ctx: RenderCtx; steps: string[]; signed: ProjectBundle['signed']; icons: Record<string, string> };
 export type Problem = { kind: 'missing' | 'failed'; text: string };
 
 type State = {
@@ -152,7 +152,7 @@ export async function openProject(id: string): Promise<void> {
   closeProject();
   const turn = ++opening;
   try {
-    const [{ meta, design, assets, sheet, steps }, brand] = await Promise.all([api.getProject(id), api.brand()]);
+    const [{ meta, design, assets, sheet, steps, signed }, brand] = await Promise.all([api.getProject(id), api.brand()]);
     const names = collectIconNames(design);
     const icons = names.length ? await api.iconSvgs(names) : {};
     if (turn !== opening) return;
@@ -164,7 +164,7 @@ export async function openProject(id: string): Promise<void> {
     const place = readPlace(id);
     const { view } = saver;
     const pageId = view.design.pages.some((p) => p.id === place.pageId) ? place.pageId! : view.design.pages[0]!.id;
-    set({ loaded: { projectId: id, assets, brand, sheet, steps: steps ?? [], icons, ctx: makeCtx(id, brand, assets, icons) }, view, problem: null, pageId, zoom: place.zoom ?? null, ...NOTHING });
+    set({ loaded: { projectId: id, assets, brand, sheet, steps: steps ?? [], signed, icons, ctx: makeCtx(id, brand, assets, icons) }, view, problem: null, pageId, zoom: place.zoom ?? null, ...NOTHING });
   } catch (e) {
     if (turn !== opening) return;
     const missing = e instanceof ApiError && (e.status === 404 || e.status === 400);
