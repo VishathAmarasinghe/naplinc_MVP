@@ -77,6 +77,7 @@ export const AssetSchema = z.object({
 }).strict();
 export type Asset = z.infer<typeof AssetSchema>;
 
+export const BIN_DAYS = 30;
 export const ProjectMetaSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]{1,64}$/),
   name: z.string().min(1),
@@ -85,5 +86,9 @@ export const ProjectMetaSchema = z.object({
   latest: z.number().int().min(1),
   undo: z.array(z.number().int().min(1)),
   redo: z.array(z.number().int().min(1)),
+  /** The last change to the slides or the name; missing in projects made before it was kept. */
+  updatedAt: z.string().optional(),
+  /** In the bin since then. It is removed for good after BIN_DAYS. */
+  deletedAt: z.string().optional(),
 }).strict();
 export type ProjectMeta = z.infer<typeof ProjectMetaSchema>;

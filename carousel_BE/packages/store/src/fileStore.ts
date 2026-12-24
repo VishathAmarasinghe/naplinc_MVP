@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { mkdir, readdir } from 'node:fs/promises';
+import { cp, mkdir, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { AssetSchema, DesignSchema, ProjectMetaSchema, type Asset, type Design, type OpsLogEntry, type ProjectMeta } from '@vb/schema';
 import { appendLine, readIfExists, writeFileAtomic, writeJsonAtomic } from './atomic.ts';
@@ -32,7 +32,7 @@ export class FileStore implements Storage {
     await writeJsonAtomic(this.file(meta.id, 'project.json'), meta);
   }
 
-  async listProjects(): Promise<ProjectMeta[]> {
+  async listProjects(opts: { bin?: boolean } = {}): Promise<ProjectMeta[]> {
     let names: string[];
     try {
       names = await readdir(join(this.root, 'projects'));
@@ -44,9 +44,11 @@ export class FileStore implements Storage {
     for (const name of names) {
       const buf = /^[a-z0-9-]{1,64}$/.test(name) ? await readIfExists(join(this.root, 'projects', name, 'project.json')) : null;
       const parsed = buf ? ProjectMetaSchema.safeParse(JSON.parse(buf.toString())) : null;
-      if (parsed?.success) metas.push(parsed.data);
+      if (!parsed?.success || !!parsed.data.deletedAt !== !!opts.bin) continue;
+      const meta = parsed.data;
+      metas.push(meta.updatedAt ? meta : { ...meta, updatedAt: (await this.versionInfo(meta.id, meta.head))?.at || meta.createdAt });
     }
-    return metas.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id));
+    return metas.sort((a, b) => b.updatedAt!.localeCompare(a.updatedAt!) || a.id.localeCompare(b.id));
   }
 
   async createProject(input: { name: string; design: Design }): Promise<ProjectMeta> {
@@ -60,9 +62,38 @@ export class FileStore implements Storage {
     await writeJsonAtomic(this.file(id, `versions/${versionFile(1)}`), design);
     await writeJsonAtomic(this.file(id, `versions/${versionMetaFile(1)}`), { version: 1, at, author: 'user', label: 'Created' } satisfies VersionInfo);
     await writeJsonAtomic(this.file(id, 'design.json'), design);
-    const meta: ProjectMeta = { id, name: input.name, createdAt: at, head: 1, latest: 1, undo: [], redo: [] };
+    const meta: ProjectMeta = { id, name: input.name, createdAt: at, head: 1, latest: 1, undo: [], redo: [], updatedAt: at };
     await this.writeMeta(meta);
     return meta;
+  }
+
+  private async changeMeta(id: string, change: (meta: ProjectMeta) => ProjectMeta): Promise<ProjectMeta> {
+    const next = ProjectMetaSchema.parse(change(await this.getProject(id)));
+    await this.writeMeta(next);
+    return next;
+  }
+
+  renameProject(id: string, name: string): Promise<ProjectMeta> {
+    return this.changeMeta(id, (m) => ({ ...m, name, updatedAt: new Date().toISOString() }));
+  }
+
+  async copyProject(id: string, name: string): Promise<ProjectMeta> {
+    const design = await this.loadDesign(id);
+    const copy = await this.createProject({ name, design });
+    for (const dir of ['assets', 'source']) {
+      await cp(this.file(id, dir), this.file(copy.id, dir), { recursive: true }).catch((e: NodeJS.ErrnoException) => { if (e.code !== 'ENOENT') throw e; });
+    }
+    return copy;
+  }
+
+  binProject(id: string, inBin: boolean): Promise<ProjectMeta> {
+    return this.changeMeta(id, ({ deletedAt, ...m }) => (inBin ? { ...m, deletedAt: deletedAt ?? new Date().toISOString() } : m));
+  }
+
+  async emptyBin(before: Date): Promise<string[]> {
+    const old = (await this.listProjects({ bin: true })).filter((m) => new Date(m.deletedAt!).getTime() < before.getTime());
+    for (const m of old) await rm(this.projectDir(m.id), { recursive: true, force: true });
+    return old.map((m) => m.id);
   }
 
   private async versionNumbers(id: string): Promise<number[]> {
@@ -95,15 +126,15 @@ export class FileStore implements Storage {
     return this.loadVersion(id, meta.head);
   }
 
-  async saveVersion(id: string, design: Design, opts: { author: 'user' | 'agent'; label?: string }): Promise<ProjectMeta> {
+  async saveVersion(id: string, design: Design, opts: { author: 'user' | 'agent'; label?: string; batchId?: string }): Promise<ProjectMeta> {
     const meta = await this.getProject(id);
     const n = meta.latest + 1;
     const saved = DesignSchema.parse({ ...structuredClone(design), version: n });
-    const info: VersionInfo = { version: n, at: new Date().toISOString(), author: opts.author, ...(opts.label ? { label: opts.label } : {}) };
+    const info: VersionInfo = { version: n, at: new Date().toISOString(), author: opts.author, ...(opts.label ? { label: opts.label } : {}), ...(opts.batchId ? { batchId: opts.batchId } : {}) };
     await writeJsonAtomic(this.file(id, `versions/${versionFile(n)}`), saved);
     await writeJsonAtomic(this.file(id, `versions/${versionMetaFile(n)}`), info);
     await writeJsonAtomic(this.file(id, 'design.json'), saved);
-    const next: ProjectMeta = { ...meta, head: n, latest: n, undo: [...meta.undo, meta.head], redo: [] };
+    const next: ProjectMeta = { ...meta, head: n, latest: n, undo: [...meta.undo, meta.head], redo: [], updatedAt: info.at };
     await this.writeMeta(next);
     return next;
   }
@@ -115,7 +146,7 @@ export class FileStore implements Storage {
     if (target === undefined) return null;
     const design = await this.loadVersion(id, target);
     const other = from === 'undo' ? 'redo' : 'undo';
-    const next: ProjectMeta = { ...meta, head: target, [from]: stack, [other]: [...meta[other], meta.head] };
+    const next: ProjectMeta = { ...meta, head: target, [from]: stack, [other]: [...meta[other], meta.head], updatedAt: new Date().toISOString() };
     await writeJsonAtomic(this.file(id, 'design.json'), design);
     await this.writeMeta(next);
     return { meta: next, design };
@@ -134,10 +165,14 @@ export class FileStore implements Storage {
     const out: VersionInfo[] = [];
     for (const n of await this.versionNumbers(id)) {
       if (n > meta.latest) continue; // orphan from an interrupted save
-      const buf = await readIfExists(this.file(id, `versions/${versionMetaFile(n)}`));
-      out.push(buf ? (JSON.parse(buf.toString()) as VersionInfo) : { version: n, at: '', author: 'user' });
+      out.push((await this.versionInfo(id, n)) ?? { version: n, at: '', author: 'user' });
     }
     return out;
+  }
+
+  async versionInfo(id: string, n: number): Promise<VersionInfo | null> {
+    const buf = await readIfExists(this.file(id, `versions/${versionMetaFile(n)}`));
+    return buf ? (JSON.parse(buf.toString()) as VersionInfo) : null;
   }
 
   async restoreVersion(id: string, n: number): Promise<{ meta: ProjectMeta; design: Design }> {

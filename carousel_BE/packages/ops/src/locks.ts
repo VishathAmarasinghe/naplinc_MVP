@@ -17,8 +17,15 @@ export function fieldMatches(field: string, lock: string): boolean {
   return field === lock || field.startsWith(lock + '.') || lock.startsWith(field + '.');
 }
 
+/**
+ * Every field that decides where a part stands. They count as one lock: a part the user placed by `move` must not be moved
+ * back by the agent through `left`, or the other way round.
+ */
+const PLACEMENT = /^(position|move)(\.|$)|^style\.(left|top|right|bottom|transform|margin(-(left|top|right|bottom))?)$|^attrs\.(x|y|x1|y1|x2|y2|cx|cy|dx|dy|transform)$/;
+export const isPlacement = (field: string): boolean => PLACEMENT.test(field);
+
 export function isLocked(node: Node, field: string): boolean {
-  return (node.locked ?? []).some((lock) => fieldMatches(field, lock));
+  return (node.locked ?? []).some((lock) => fieldMatches(field, lock) || (isPlacement(field) && isPlacement(lock)));
 }
 
 export function subtreeHasLock(node: Node): boolean {

@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bagOfWordsEmbed, checkLangfuse, createRuntime, fakeChatFactoryFromFile, generateTool, type FakeRouteModule, recoverRuns, registerAgentTool, startLangfuse, stopLangfuse } from '@vb/agent';
 import { pixelDiff } from '@vb/measure/node';
+import { BIN_DAYS } from '@vb/schema';
 import { indexSettings, startTemplateIndex } from '@vb/templates';
 import { createApp } from './app.ts';
 import { loadEnv } from './env.ts';
@@ -35,6 +36,8 @@ const runtime = await createRuntime({
 // Runs the last server left mid-step become stopped and can continue; ones waiting on the user come back as interrupted.
 const recovered = await recoverRuns(runtime);
 if (recovered.interrupted || recovered.stopped) console.warn(`[server] runs after restart: ${recovered.interrupted} waiting on the user, ${recovered.stopped} stopped (they can continue)`);
+const removed = await runtime.store.emptyBin(new Date(Date.now() - BIN_DAYS * 86_400_000));
+if (removed.length) console.log(`[server] ${removed.length} carousels were in the bin for over ${BIN_DAYS} days and are removed: ${removed.join(', ')}`);
 registerAgentTool(generateTool);
 // The template search index follows templates/*/info.json (docs/template-index.md); the server runs without it too.
 const templates = fakeModel ? undefined : startTemplateIndex(indexSettings(process.cwd()), { brand, measurer: runtime.measurer, diff: pixelDiff });

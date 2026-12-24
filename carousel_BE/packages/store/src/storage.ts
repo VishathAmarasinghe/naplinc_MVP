@@ -14,19 +14,28 @@ export class NotFoundError extends Error {
   }
 }
 
-export type VersionInfo = { version: number; at: string; author: 'user' | 'agent'; label?: string };
+export type VersionInfo = { version: number; at: string; author: 'user' | 'agent'; label?: string; batchId?: string };
 
 /** The only writer of files. Every method validates project ids and relative paths. */
 export interface Storage {
   root: string;
-  listProjects(): Promise<ProjectMeta[]>;
+  /** The last edited first, each with its `updatedAt`. Without the bin, unless `bin` asks for it alone. */
+  listProjects(opts?: { bin?: boolean }): Promise<ProjectMeta[]>;
   createProject(input: { name: string; design: Design }): Promise<ProjectMeta>;
   getProject(id: string): Promise<ProjectMeta>;
+  renameProject(id: string, name: string): Promise<ProjectMeta>;
+  /** The carousel as it is now, with its pictures and sources; without its versions, runs and chat. */
+  copyProject(id: string, name: string): Promise<ProjectMeta>;
+  /** Puts a project into the bin or takes it out. */
+  binProject(id: string, inBin: boolean): Promise<ProjectMeta>;
+  /** Removes what has been in the bin since before `before` for good; gives the ids. */
+  emptyBin(before: Date): Promise<string[]>;
   loadDesign(id: string): Promise<Design>;
-  saveVersion(id: string, design: Design, opts: { author: 'user' | 'agent'; label?: string }): Promise<ProjectMeta>;
+  saveVersion(id: string, design: Design, opts: { author: 'user' | 'agent'; label?: string; batchId?: string }): Promise<ProjectMeta>;
   undo(id: string): Promise<{ meta: ProjectMeta; design: Design } | null>;
   redo(id: string): Promise<{ meta: ProjectMeta; design: Design } | null>;
   listVersions(id: string): Promise<VersionInfo[]>;
+  versionInfo(id: string, n: number): Promise<VersionInfo | null>;
   loadVersion(id: string, n: number): Promise<Design>;
   restoreVersion(id: string, n: number): Promise<{ meta: ProjectMeta; design: Design }>;
   appendOps(id: string, entry: OpsLogEntry): Promise<void>;

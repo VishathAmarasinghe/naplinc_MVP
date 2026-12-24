@@ -1,5 +1,5 @@
 import { getBlock } from '@vb/blocks';
-import { walkNodes, type Design, type Node } from '@vb/schema';
+import { catalogFont, walkNodes, type Design, type ElementNode, type Node } from '@vb/schema';
 import { renderBackground } from './background.ts';
 import type { RenderCtx } from './context.ts';
 import { renderNode, type NodeEnv } from './nodes/index.ts';
@@ -7,6 +7,19 @@ import { renderShell } from './shell.ts';
 import { pageTextTone, toneVars } from './tone.ts';
 
 export class RenderError extends Error {}
+
+/** Hosted fonts that single parts of a page name in their own style, beside the fonts of the four jobs. Sorted. */
+export function partFamilies(root: Node): string[] {
+  const out = new Set<string>();
+  for (const n of walkNodes(root)) {
+    const { style, attrs } = n as ElementNode;
+    for (const value of [style?.['font-family'], attrs?.['font-family']]) {
+      const family = /^\s*['"]?([A-Za-z0-9][A-Za-z0-9 ]*)/.exec(value ?? '')?.[1]?.trim();
+      if (family && catalogFont(family)) out.add(family);
+    }
+  }
+  return sorted(out);
+}
 
 /** One page of a design as a complete HTML document. Pure: the same input gives the same string. */
 export function renderPage(design: Design, pageId: string, ctx: RenderCtx): string {
@@ -17,6 +30,7 @@ export function renderPage(design: Design, pageId: string, ctx: RenderCtx): stri
     ctx,
     tokens: design.tokens,
     ...(design.fonts ? { fonts: design.fonts } : {}),
+    families: partFamilies(page.root),
     pageId,
     toneVars: toneVars(pageTextTone(page, ctx.assets, design.tokens), ctx.brand),
     backgroundHtml: renderBackground(page.background, env),

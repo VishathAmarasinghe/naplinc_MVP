@@ -42,7 +42,7 @@ export { judgeTexts, acceptClaim, claimCheck, claimNote, readClaimReport, CLAIMS
 export { claimTexts, claimsKey, type ClaimText } from './nodes/claimTexts.ts';
 export { currentClaims, exportDesign, PDF_MAX_BYTES, type ExportedFile, type ExportFormat, type ExportResult } from './export/exportDesign.ts';
 export { POST_TEXT_FILE, readPostText } from './export/postText.ts';
-export { measuredProblems, namedProblems, problemLine } from './review/problems.ts';
+export { measuredProblems, namedProblems, problemLine, STYLE_FILE } from './review/problems.ts';
 export { generateTool, toRunInput } from './tools/generate.ts';
 export type { RunInput } from './nodes/ingest.ts';
 export { textInventory } from './tools/textInventory.ts';

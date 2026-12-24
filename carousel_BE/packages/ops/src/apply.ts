@@ -6,7 +6,7 @@ import {
 import type { ZodError } from 'zod';
 import { allocId, bumpNextId } from './ids.ts';
 import { combineInverses, deepEqual } from './inverse.ts';
-import { isLocked, subtreeHasLock, touchedField } from './locks.ts';
+import { isLocked, isPlacement, subtreeHasLock, touchedField } from './locks.ts';
 import { getAt, isAllowedPath, nodeKind, setAt } from './paths.ts';
 import { findNode, findPage, isElement, isInSubtree, prevSiblingId, subtreeIds, walk, type NodeHit } from './tree.ts';
 
@@ -119,9 +119,10 @@ function autoLock(d: Design, op: Operation): void {
     return;
   }
   if (!['set', 'setRuns', 'blockItem', 'move', 'free', 'attach'].includes(op.op)) return;
-  const field = touchedField(op);
+  const touched = touchedField(op);
   const hit = 'id' in op ? findNode(d, op.id) : null;
-  if (!field || !hit) return;
+  if (!touched || !hit) return;
+  const field = isPlacement(touched) ? 'position' : touched;
   const locked = hit.node.locked ?? [];
   if (!locked.includes(field)) hit.node.locked = [...locked, field];
 }
@@ -197,6 +198,9 @@ function validateBlockData(node: BlockNode, opts: ApplyOptions): void {
   const msg = opts.validateBlock?.(node.block, node.data);
   if (msg) fail('invalid', msg);
 }
+
+/** What a part's own style says about its place: a free part stands on page coordinates, and its own style would win over them. */
+const OWN_PLACE = ['position', 'left', 'top', 'right', 'bottom', 'width', 'margin', 'margin-left', 'margin-top', 'margin-right', 'margin-bottom'];
 
 type Exec = { inverse: Operation[]; recorded: Operation };
 
@@ -317,7 +321,14 @@ function execute(d: Design, op: Operation, opts: ApplyOptions): Exec {
       }
       node.position = { ...clone(op.position), home: clone(home) };
       const added: string[] = [];
+      const dropped: [string, string][] = [];
       if (isElement(node)) {
+        for (const k of op.position.h === undefined ? OWN_PLACE : [...OWN_PLACE, 'height']) {
+          const old = node.style?.[k];
+          if (old === undefined) continue;
+          dropped.push([k, old]);
+          delete node.style![k];
+        }
         for (const [k, v] of Object.entries(op.inherited)) {
           if (node.style?.[k] === undefined) {
             node.style = { ...(node.style ?? {}), [k]: v };
@@ -328,6 +339,7 @@ function execute(d: Design, op: Operation, opts: ApplyOptions): Exec {
       return done([
         { op: 'attach', id: op.id },
         ...added.map((k): Operation => ({ op: 'set', id: op.id, path: `style.${k}`, value: undefined })),
+        ...dropped.map(([k, value]): Operation => ({ op: 'set', id: op.id, path: `style.${k}`, value })),
       ]);
     }
 

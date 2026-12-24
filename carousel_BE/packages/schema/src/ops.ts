@@ -118,13 +118,15 @@ export const OpBatchSchema = z.object({
   author: z.enum(['user', 'agent']),
   ops: z.array(z.unknown()).min(1),       // each op is validated by apply, so one bad op is reported, not the whole body
   label: z.string().max(200).optional(),
+  /** Made by the sender. A batch sent again after a lost answer has the same one and is not applied twice. */
+  batchId: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/).optional(),
 }).strict();
-export type OpBatch = { baseVersion: number; author: 'user' | 'agent'; ops: Operation[]; label?: string };
+export type OpBatch = { baseVersion: number; author: 'user' | 'agent'; ops: Operation[]; label?: string; batchId?: string };
 
 export type SkipReason = 'locked' | 'missing' | 'invalid' | 'conflict';
 export type SkippedOp = { op: Operation; reason: SkipReason; message: string };
 export type OpResult = { version: number; applied: Operation[]; skipped: SkippedOp[]; entryId: string | null };
 export type OpsLogEntry = {
-  id: string; version: number; baseVersion: number; author: 'user' | 'agent'; at: string; label?: string;
+  id: string; version: number; baseVersion: number; author: 'user' | 'agent'; at: string; label?: string; batchId?: string;
   ops: Operation[]; applied: Operation[]; skipped: SkippedOp[]; inverse: Operation[];
 };

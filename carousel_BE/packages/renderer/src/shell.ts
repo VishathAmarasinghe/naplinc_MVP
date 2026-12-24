@@ -13,10 +13,10 @@ export const fontStack = (family: string) => `'${family}',sans-serif`;
 const roleStack = (family: string) => `'${family}',${catalogFont(family)?.generic ?? 'sans-serif'}`;
 
 /** One `@font-face` per family and weight, brand fonts first, files named the fontsource way. The browser loads only the ones used. */
-export function fontFaceCss(brand: BrandKit, filesBaseUrl: string, fonts?: DesignFonts): string {
+export function fontFaceCss(brand: BrandKit, filesBaseUrl: string, fonts?: DesignFonts, families: string[] = []): string {
   const seen = new Set<string>();
   const faces: string[] = [];
-  const chosen = Object.values(fonts ?? {}).filter((f) => f !== undefined).map((f) => ({ family: f.family, weights: catalogFont(f.family)?.weights ?? [] }));
+  const chosen = [...Object.values(fonts ?? {}).filter((f) => f !== undefined).map((f) => f.family), ...families].map((family) => ({ family, weights: catalogFont(family)?.weights ?? [] }));
   for (const font of [...Object.values(brand.fonts), ...chosen]) {
     const slug = fontSlug(font.family);
     for (const weight of font.weights) {
@@ -50,12 +50,12 @@ function baseCss(brand: BrandKit, fonts?: DesignFonts): string {
 }
 
 export function renderShell(args: {
-  ctx: RenderCtx; tokens: Record<string, Hex>; fonts?: DesignFonts; pageId: string; toneVars: string; backgroundHtml: string; bodyHtml: string;
+  ctx: RenderCtx; tokens: Record<string, Hex>; fonts?: DesignFonts; /** Hosted fonts single parts name themselves. */ families?: string[]; pageId: string; toneVars: string; backgroundHtml: string; bodyHtml: string;
 }): string {
-  const { ctx, tokens, fonts, pageId, toneVars, backgroundHtml, bodyHtml } = args;
+  const { ctx, tokens, fonts, families, pageId, toneVars, backgroundHtml, bodyHtml } = args;
   const box = `position:relative;width:${CANVAS.w}px;height:${CANVAS.h}px;overflow:hidden`;
   const style = [box, tokensCss(tokens), toneVars].filter((p) => p !== '').join(';');
   return '<!doctype html><html><head><meta charset="utf-8">'
-    + `<style>${baseCss(ctx.brand, fonts)}${fontFaceCss(ctx.brand, ctx.filesBaseUrl, fonts)}</style>`
+    + `<style>${baseCss(ctx.brand, fonts)}${fontFaceCss(ctx.brand, ctx.filesBaseUrl, fonts, families)}</style>`
     + `</head><body><div data-vb-page="${escapeAttr(pageId)}" style="${escapeAttr(style)}">${backgroundHtml}${bodyHtml}</div></body></html>`;
 }

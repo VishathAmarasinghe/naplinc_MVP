@@ -1,36 +1,24 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Carousel Maker
 
-## Getting Started
-
-First, run the development server:
+The screen for making and editing LinkedIn carousels. It works with the backend in `../carousel_BE`; the plan is in `../carousel_BE/docs/carousel-frontend-plan.md`.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+(cd ../carousel_BE && npm run dev)   # port 5520
+npm run dev -- -p 3001               # http://localhost:3001
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The browser only talks to this app. `/api` and `/files` are passed on to the backend at `CAROUSEL_BE_URL` (default `http://127.0.0.1:5520`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `/` your carousels, `/c/<id>` one carousel.
+- `lib/carousel`: saving (`saver.ts`), moving (`mover.ts`), stretching (`sizer.ts`), typing (`typing.ts`), selecting (`pick.ts`), helping lines (`snap.ts`).
+- Slides are drawn by the backend's own renderer (`@vb/renderer`), so the canvas shows what the export gives.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tests
 
-## Learn More
+```bash
+npm test                              # saving, text runs, helping lines
+npm run test:e2e                      # in a real browser, about 5 minutes
+npm run test:e2e -- edit projects     # the short part, under a minute
+```
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The browser tests start their own servers (ports 5531 and 3178) with copies of the real carousels in a temporary folder. They cost nothing. Do not edit files here while they run: the page reloads and the test fails.

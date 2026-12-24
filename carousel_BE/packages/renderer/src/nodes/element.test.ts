@@ -33,9 +33,14 @@ describe('element nodes', () => {
 
   test('move combines with existing transform', () => {
     const n: ElementNode = { id: 'n51', tag: 'div', style: { transform: 'rotate(2deg)', color: '$ink' }, move: { x: -40, y: 0 }, children: [] };
-    expect(renderNode(n, env)).toBe('<div data-vb-id="n51" style="transform:rotate(2deg) translate(-40px, 0px);color:var(--ink)"></div>');
+    expect(renderNode(n, env)).toBe('<div data-vb-id="n51" style="transform:translate(-40px, 0px) rotate(2deg);color:var(--ink)"></div>');
     const m: ElementNode = { id: 'n52', tag: 'div', move: { x: 5, y: 6 } };
     expect(renderNode(m, env)).toBe('<div data-vb-id="n52" style="transform:translate(5px, 6px)"></div>');
+  });
+
+  test('move of a drawn shape keeps its own transform', () => {
+    const n: ElementNode = { id: 'n56', tag: 'g', attrs: { transform: 'rotate(8 40 40)' }, move: { x: 5, y: 6 } };
+    expect(renderNode(n, env)).toBe('<g data-vb-id="n56" transform="translate(5 6) rotate(8 40 40)"></g>');
   });
 
   test('root node is forced to the page box before its own style', () => {

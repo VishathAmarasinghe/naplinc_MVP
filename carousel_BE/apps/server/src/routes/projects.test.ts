@@ -65,6 +65,69 @@ describe('projects API', () => {
     expect(log[0]!.inverse).toHaveLength(1);
   });
 
+  test('the same batch sent twice is applied once, also on an old base', async () => {
+    const { id } = await create();
+    const node = { id: 'n900', tag: 'p', runs: [{ text: 'New' }] };
+    const batch = { baseVersion: 1, author: 'user', batchId: 'batch-0001', ops: [{ op: 'insert', parentId: 'n1', node }] };
+    const first = (await (await json('POST', `/api/projects/${id}/ops`, batch)).json()) as { version: number; meta: ProjectMeta };
+    expect(first.meta.head).toBe(2);
+    await ops(id, 2, [{ op: 'set', id: 'n2', path: 'style.color', value: '$ink' }]);
+    const again = await json('POST', `/api/projects/${id}/ops`, batch);
+    expect(again.status).toBe(200);
+    expect(await again.json()).toMatchObject({ version: 2, repeated: true, meta: { head: 3 }, design: { version: 3 } });
+    // The server stopped after the version was written and before its log line.
+    await writeFile(join(root, 'projects', id, 'ops.jsonl'), '');
+    const third = { baseVersion: 3, author: 'user', batchId: 'batch-0003', ops: [{ op: 'set', id: 'n2', path: 'style.color', value: '$accent' }] };
+    await json('POST', `/api/projects/${id}/ops`, third);
+    await writeFile(join(root, 'projects', id, 'ops.jsonl'), '');
+    expect(await (await json('POST', `/api/projects/${id}/ops`, third)).json()).toMatchObject({ repeated: true, meta: { head: 4 } });
+  });
+
+  test('undo sent twice from the same version undoes one step', async () => {
+    const { id } = await create();
+    await ops(id, 1, [{ op: 'set', id: 'n2', path: 'style.color', value: '$ink' }]);
+    await ops(id, 2, [{ op: 'set', id: 'n2', path: 'style.color', value: '$accent' }]);
+    expect((await json('POST', `/api/projects/${id}/undo`, { from: 3 })).status).toBe(200);
+    const again = await json('POST', `/api/projects/${id}/undo`, { from: 3 });
+    expect(again.status).toBe(409);
+    expect(await again.json()).toMatchObject({ error: 'stale', meta: { head: 2 }, latest: { version: 2 } });
+  });
+
+  test('the list has the last edited first, with state and slides', async () => {
+    const a = await create({ name: 'First' });
+    const b = await create();
+    await new Promise((r) => setTimeout(r, 5));
+    await ops(a.id, 1, [{ op: 'set', id: 'n1', path: 'style.gap', value: '40px' }]);
+    const list = (await (await app.request('/api/projects')).json()) as (ProjectMeta & { state: string; slides: number; cover: string | null })[];
+    expect(list.map((p) => [p.id, p.state, p.cover !== null])).toEqual([[a.id, 'empty', false], [b.id, 'ready', true]]);
+    expect(list[1]!.slides).toBe(sampleJson.pages.length);
+  });
+
+  test('rename, copy, bin and back', async () => {
+    const { id } = await create();
+    expect(await (await json('PATCH', `/api/projects/${id}`, { name: 'Better name' })).json()).toMatchObject({ id, name: 'Better name' });
+    expect((await json('PATCH', `/api/projects/${id}`, { name: ' ' })).status).toBe(400);
+    await mkdir(join(root, 'projects', id, 'source'), { recursive: true });
+    await writeFile(join(root, 'projects', id, 'source', 'style.json'), JSON.stringify({ margin: 72, title: { top: 130 } }));
+    const copy = (await (await json('POST', `/api/projects/${id}/copy`)).json()) as ProjectMeta;
+    expect(copy).toMatchObject({ name: 'Better name (copy)', head: 1 });
+    expect(await (await app.request(`/api/projects/${copy.id}`)).json()).toMatchObject({ sheet: { margin: 72, titleTop: 130 }, design: { pages: (await getDesign(id)).pages } });
+
+    expect((await json('DELETE', `/api/projects/${id}`)).status).toBe(200);
+    const ids = async (q = '') => ((await (await app.request(`/api/projects${q}`)).json()) as ProjectMeta[]).map((p) => p.id);
+    expect(await ids()).toEqual([copy.id]);
+    expect(await ids('?bin=1')).toEqual([id]);
+    await json('POST', `/api/projects/${id}/unbin`);
+    expect(await ids('?bin=1')).toEqual([]);
+    expect((await ids()).sort()).toEqual([copy.id, id].sort());
+
+    const store = new FileStore(root);
+    await store.binProject(id, true);
+    expect(await store.emptyBin(new Date(Date.now() - 1000))).toEqual([]);
+    expect(await store.emptyBin(new Date(Date.now() + 1000))).toEqual([id]);
+    expect(await ids()).toEqual([copy.id]);
+  });
+
   test('ops invalid for a user batch -> 400 with skipped', async () => {
     const { id } = await create();
     const res = await ops(id, 1, [{ op: 'delete', id: 'n999' }]);

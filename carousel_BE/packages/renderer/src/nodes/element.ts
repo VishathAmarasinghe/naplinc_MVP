@@ -11,10 +11,17 @@ const VOID_TAGS = new Set(['br']);
 export function renderElement(node: ElementNode, env: NodeEnv, renderChild: (n: Node) => string): string {
   const isSvg = SVG_TAGS.has(node.tag);
   let attrs = '';
+  let placed = node;
   if (isSvg) {
-    for (const [name, value] of Object.entries(node.attrs ?? {})) attrs += ` ${name}="${escapeAttr(resolveValue(value))}"`;
+    let own = node.attrs ?? {};
+    // CSS transforms replace the transform attribute, so a shape that has one takes its `move` there.
+    if (node.move && own.transform && !node.style?.transform) {
+      own = { ...own, transform: `translate(${node.move.x} ${node.move.y}) ${own.transform}` };
+      placed = { ...node, move: undefined };
+    }
+    for (const [name, value] of Object.entries(own)) attrs += ` ${name}="${escapeAttr(resolveValue(value))}"`;
   }
-  const open = `<${node.tag}${idAttrs(node)}${styleAttr(nodeCss(node, env, node.style))}${attrs}>`;
+  const open = `<${node.tag}${idAttrs(node)}${styleAttr(nodeCss(placed, env, node.style))}${attrs}>`;
   if (VOID_TAGS.has(node.tag)) return open;
   let inner = '';
   if (node.runs) inner = node.tag === 'text' ? plainRuns(node.runs) : renderRuns(node.runs);

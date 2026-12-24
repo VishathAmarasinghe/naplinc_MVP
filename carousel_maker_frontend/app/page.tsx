@@ -1,5 +1,5 @@
-import { EditorShell } from '@/components/editor/editor-shell';
+import { Projects } from '@/components/carousel/projects';
 
 export default function Home() {
-  return <EditorShell />;
+  return <Projects />;
 }

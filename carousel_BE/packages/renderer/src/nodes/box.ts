@@ -15,12 +15,12 @@ function forcedLayout(node: Node, env: NodeEnv): Record<string, string> {
   };
 }
 
-/** The node's final inline CSS: forced layout first, then its own style with `move` appended to any transform. */
+/** The node's final inline CSS: forced layout first, then its own style. `move` comes before any transform, so a turned part moves straight. */
 export function nodeCss(node: Node, env: NodeEnv, own: Record<string, string> | undefined): string {
   let style = own;
   if (node.move) {
     const shift = `translate(${node.move.x}px, ${node.move.y}px)`;
-    style = { ...own, transform: own?.['transform'] ? `${own['transform']} ${shift}` : shift };
+    style = { ...own, transform: own?.['transform'] ? `${shift} ${own['transform']}` : shift };
   }
   return styleToCss(style, forcedLayout(node, env));
 }

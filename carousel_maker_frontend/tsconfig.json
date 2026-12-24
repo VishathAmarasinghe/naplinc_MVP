@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
-    "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "target": "ES2022",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -19,8 +23,26 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
-    }
+      "@/*": [
+        "./*"
+      ],
+      "@vb/schema": [
+        "../carousel_BE/packages/schema/src/index.ts"
+      ],
+      "@vb/renderer": [
+        "../carousel_BE/packages/renderer/src/index.ts"
+      ],
+      "@vb/ops": [
+        "../carousel_BE/packages/ops/src/index.ts"
+      ],
+      "@vb/blocks": [
+        "../carousel_BE/packages/blocks/src/index.ts"
+      ],
+      "@vb/measure/dom": [
+        "../carousel_BE/packages/measure/src/dom/index.ts"
+      ]
+    },
+    "allowImportingTsExtensions": true
   },
   "include": [
     "next-env.d.ts",
@@ -28,7 +50,11 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "**/*.mts"
+    "**/*.mts",
+    ".next-test/types/**/*.ts",
+    ".next-test/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules"
+  ]
 }
