@@ -2,9 +2,9 @@ import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import { activeRun, readSlides, serverRenderCtx, slidesAfter, stoppedRun } from '@vb/agent';
 import { toJpeg } from '@vb/assets';
-import { deepEqual } from '@vb/ops';
+import { deepEqual, sheetAfter } from '@vb/ops';
 import { renderPage } from '@vb/renderer';
-import { DesignSchema, newDesign, OpBatchSchema, type Design, type OpBatch, type Operation, type ProjectMeta } from '@vb/schema';
+import { DesignSchema, newDesign, OpBatchSchema, StyleSheetSchema, type Design, type OpBatch, type Operation, type ProjectMeta } from '@vb/schema';
 import { applyBatch, NotFoundError, withProjectLock, type ApplyBatchResult, type Storage } from '@vb/store';
 import { BadRequest, type AppDeps } from '../app.ts';
 
@@ -40,6 +40,21 @@ async function sheetLines(store: Storage, id: string): Promise<{ margin: number;
     return sheet.success ? { margin: sheet.data.margin, titleTop: sheet.data.title.top, ...(sheet.data.sizes ? { sizes: sheet.data.sizes } : {}) } : null;
   } catch {
     return null;
+  }
+}
+
+const LOOK_OPS = new Set<Operation['op']>(['connect', 'setPalette', 'setTheme', 'setToken', 'setFont', 'setBackground']);
+/** The style sheet that goes with a new look, so that the agents do not draw on with the old colours. */
+async function styleSheetAfter(store: Storage, id: string, before: Design, after: Design, applied: Operation[]): Promise<string | undefined> {
+  if (!applied.some((o) => LOOK_OPS.has(o.op))) return undefined;
+  const buf = await store.readSide(id, 'styles');
+  if (!buf) return undefined;
+  try {
+    const sheet = StyleSheetSchema.safeParse(JSON.parse(buf.toString('utf8')));
+    const next = sheet.success ? sheetAfter(sheet.data, before, after) : null;
+    return next ? JSON.stringify(next, null, 2) : undefined;
+  } catch {
+    return undefined; // a sheet that cannot be read is left alone
   }
 }
 
@@ -150,9 +165,9 @@ export function projectRoutes(deps: AppDeps): Hono {
     const id = c.req.param('id');
     await store.getProject(id);
     const batch = OpBatchSchema.parse(await body(c)) as OpBatch;
-    const sides = async ({ applied }: { applied: Operation[] }) => {
-      const slides = await slidesAfter({ store }, id, applied);
-      return slides === undefined ? undefined : { slides };
+    const sides = async ({ before, design, applied }: { before: Design; design: Design; applied: Operation[] }) => {
+      const [slides, styles] = await Promise.all([slidesAfter({ store }, id, applied), styleSheetAfter(store, id, before, design, applied)]);
+      return slides === undefined && styles === undefined ? undefined : { ...(slides === undefined ? {} : { slides }), ...(styles === undefined ? {} : { styles }) };
     };
     return batchResponse(c, await applyBatch(store, id, batch, { ...blockOpts, sides }));
   });

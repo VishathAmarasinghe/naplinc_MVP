@@ -1,0 +1,61 @@
+import { findNode, walk } from '@vb/ops';
+import type { Design, ElementNode, Node, Operation } from '@vb/schema';
+
+/**
+ * A part that is the same on several slides stands on each of them, and the copies have the same link. What is changed on one
+ * is changed on all, or this one is let go and stays different from then on.
+ */
+
+type Hit = { pageId: string; root: Node; path: number[] };
+
+/** The linked part that a node is or is in, with the way from there to the node. */
+export function linkedAround(design: Design, id: string): Hit | null {
+  const visit = (n: Node, at: { root: Node; path: number[] } | null): { root: Node; path: number[] } | null => {
+    const here = at ?? (n.link ? { root: n, path: [] } : null);
+    if (n.id === id) return here;
+    for (const [i, c] of ((n as ElementNode).children ?? []).entries()) {
+      const found = visit(c, here && { root: here.root, path: [...here.path, i] });
+      if (found) return found;
+      if (c.id === id) return null;
+    }
+    return null;
+  };
+  const page = findNode(design, id)?.page;
+  const hit = page && visit(page.root, null);
+  return hit ? { pageId: page.id, ...hit } : null;
+}
+
+/** Every copy of a linked part, in the order of the slides. */
+export function copiesOf(design: Design, link: string | undefined): { pageId: string; node: Node }[] {
+  if (!link) return [];
+  const out: { pageId: string; node: Node }[] = [];
+  walk(design, (node, { page }) => { if (node.link === link) out.push({ pageId: page.id, node }); });
+  return out;
+}
+
+const kind = (n: Node) => ('tag' in n ? n.tag : n.type);
+const SHARED = new Set<Operation['op']>(['set', 'setRuns', 'delete', 'scale']);
+/** What belongs to one slide only. */
+const OWN = /^(link|group|name|pinned|hidden)$/;
+
+/** `here`: linked parts that are changed on this slide only. */
+export function spread(design: Design, ops: Operation[], here: (id: string) => boolean): Operation[] {
+  const apart = new Set<string>();
+  return ops.flatMap((op): Operation[] => {
+    if (!('id' in op) || !SHARED.has(op.op) || (op.op === 'set' && OWN.test(op.path))) return [op];
+    const hit = linkedAround(design, op.id);
+    if (!hit) return [op];
+    if (here(hit.root.id)) {
+      if (apart.has(hit.root.id) || op.op === 'delete') return [op];
+      apart.add(hit.root.id);
+      return [{ op: 'set', id: hit.root.id, path: 'link', value: undefined }, op];
+    }
+    const others = copiesOf(design, hit.root.link).filter((c) => c.node.id !== hit.root.id).flatMap(({ node }) => {
+      let n: Node | undefined = node;
+      let mine: Node | undefined = hit.root;
+      for (const i of hit.path) { n = (n as ElementNode | undefined)?.children?.[i]; mine = (mine as ElementNode).children?.[i]; }
+      return n && mine && kind(n) === kind(mine) ? [n.id] : [];
+    });
+    return [op, ...others.map((id) => ({ ...op, id }) as Operation)];
+  });
+}

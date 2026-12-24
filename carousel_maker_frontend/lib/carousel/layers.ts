@@ -4,7 +4,7 @@ import type { Node, Operation } from '@vb/schema';
 import { boxOf, isDrawn, touches, type Box } from './geometry';
 import { isElementNode, kindOf } from './part';
 import { elementFor, nameAll, redraw } from './slides';
-import { chainNow, closeEdit, discardEdit, edit, notify, pageNow } from './store';
+import { chainNow, closeEdit, design, discardEdit, edit, homeOf, notify, pageNow } from './store';
 
 /** What lies over what. Parts of one box are ordered among each other; what is inside a part goes with it. */
 
@@ -49,6 +49,8 @@ export function shiftLayer(id: string, step: Step): void {
   const order = siblings(id);
   const at = order.findIndex((x) => x.id === id);
   if (at < 0) return;
+  const home = homeOf(id);
+  if (home && home.id !== pageNow()?.id) { notify(`This part stands on slide ${design()!.pages.indexOf(home) + 1}. Change its layer there.`); return; }
   toLayer(id, target(order.map((x) => ({ id: x.id, box: boxOf(x.el) })), id, step));
 }
 

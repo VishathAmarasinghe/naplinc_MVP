@@ -1,4 +1,4 @@
-import type { Asset, BrandKit, Design, OpBatch, OpResult, ProjectMeta, SkippedOp } from '@vb/schema';
+import type { Asset, BrandKit, Design, OpBatch, OpResult, PaletteColors, ProjectMeta, SkippedOp } from '@vb/schema';
 
 /** An answer that is not a success. `status` 0: the server could not be reached. */
 export class ApiError extends Error {
@@ -37,6 +37,10 @@ export type Saved = { meta: ProjectMeta; design: Design };
 export type StaleBody = { error: 'stale'; latest: Design; meta: ProjectMeta };
 export type RefusedBody = { error: 'invalid'; skipped: SkippedOp[] };
 
+/** `use`: a colour that reads there; null when only a calmer ground helps. */
+export type HardToRead = { pageId: string; nodeId: string; name: string; message: string; ratio?: number; use: string | null };
+export type OwnPalette = { slug: string; name: string; colors: PaletteColors };
+
 const p = (id: string) => `/api/projects/${encodeURIComponent(id)}`;
 
 export const api = {
@@ -53,6 +57,10 @@ export const api = {
   versionPicture: (id: string, n: number) => `${p(id)}/versions/${n}/picture`,
   restore: (id: string, n: number) => request<Saved>('POST', `${p(id)}/versions/${n}/restore`),
   upload: (id: string, file: File) => { const form = new FormData(); form.append('file', file); return request<Asset>('POST', `${p(id)}/assets`, form); },
+  reading: (id: string) => request<{ version: number; texts: HardToRead[] }>('POST', `${p(id)}/reading`, {}),
+  palettes: () => request<OwnPalette[]>('GET', '/api/palettes'),
+  savePalette: (name: string, colors: PaletteColors) => request<OwnPalette[]>('POST', '/api/palettes', { name, colors }),
+  removePalette: (slug: string) => request<OwnPalette[]>('DELETE', `/api/palettes/${encodeURIComponent(slug)}`),
   findIcons: (q: string) => request<{ name: string }[]>('GET', `/api/icons/search?q=${encodeURIComponent(q)}&limit=48`),
   brand: () => request<BrandKit>('GET', '/api/brand'),
   iconSvgs: (names: string[]) => request<Record<string, string>>('GET', `/api/icons/svg?names=${names.map(encodeURIComponent).join(',')}`),

@@ -1,4 +1,4 @@
-export { runLayoutChecks, checkOverflow, checkMargins, checkTextSize, checkOverlap, checkLineThrough, checkFooterClear, checkContrastEstimate, checkWordsOnPicture, checkWordPixels, pageColor, hasImageLayer, hasPicture, type PictureShots } from './layout.ts';
+export { runLayoutChecks, checkOverflow, checkMargins, checkTextSize, checkOverlap, checkLineThrough, checkFooterClear, checkContrastEstimate, checkWordsOnPicture, readableOn, checkWordPixels, pageColor, hasImageLayer, hasPicture, type PictureShots } from './layout.ts';
 export { autoFit, fitIssues, isFitIssue, type AutoFitArgs, type AutoFitResult } from './autofit.ts';
 export { runDesignChecks, checkSquashed, checkWidows, checkAlignment, checkTypeScale } from './design.ts';
 export { parseNumbers, sameNumber, type ParsedNumber, type NumberLike, type NumberUnit } from './numbers.ts';

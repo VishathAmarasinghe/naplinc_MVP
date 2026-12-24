@@ -6,6 +6,7 @@ import {
 import type { ZodError } from 'zod';
 import { allocId, bumpNextId } from './ids.ts';
 import { combineInverses, deepEqual } from './inverse.ts';
+import { connectOps } from './connect.ts';
 import { copyPage } from './copy.ts';
 import { isEditorField, isLocked, isPlacement, subtreeHasLock, touchedField } from './locks.ts';
 import { getAt, isAllowedPath, nodeKind, setAt } from './paths.ts';
@@ -542,7 +543,20 @@ function execute(d: Design, op: Operation, opts: ApplyOptions): Exec {
         const removed = syncFooterNote(d, page, op.footerNote ?? null, op.noteId);
         if (removed) inverse.noteId = removed;
       }
+      for (const key of ['tokens', 'fonts'] as const) {
+        if (!has(op, key)) continue;
+        (inverse as Record<string, unknown>)[key] = clone(page[key]) ?? null;
+        const value = op[key];
+        if (value) (page as Record<string, unknown>)[key] = clone(value);
+        else delete page[key];
+      }
       return done([inverse]);
+    }
+
+    case 'connect': {
+      const inverse: Operation[] = [];
+      for (const page of [...d.pages]) for (const one of connectOps(d, page)) inverse.unshift(...execute(d, one, opts).inverse.map((x) => (x.op === 'setRuns' ? { ...x, counted: true as const } : x)));
+      return done(inverse);
     }
 
     case 'setFormat': {

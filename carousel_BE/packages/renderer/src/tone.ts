@@ -12,13 +12,15 @@ function lum(color: string, tokens: Record<string, Hex>): number {
 /** Estimated brightness (0–1) of the background, walking its layers bottom to top. */
 export function estimateBrightness(layers: BackgroundLayer[], assets: Assets, tokens: Record<string, Hex>): number {
   let b = 0;
+  const over = (value: number, strength = 1) => { b = b * (1 - strength) + value * strength; };
   for (const layer of layers) {
+    if (layer.off) continue;
     switch (layer.type) {
-      case 'solid': b = lum(layer.color, tokens); break;
-      case 'gradient': b = (lum(layer.from, tokens) + lum(layer.to, tokens)) / 2; break;
-      case 'dots': break;
-      case 'image': { const a = assets[layer.asset]; if (a) b = a.brightness; break; }
-      case 'overlay': b = b * (1 - layer.opacity) + lum(layer.color, tokens) * layer.opacity; break;
+      case 'solid': case 'overlay': over(lum(layer.color, tokens), layer.opacity); break;
+      case 'gradient': { const all = [layer.from, ...(layer.via ?? []).map((s) => s.color), layer.to]; over(all.reduce((sum, c) => sum + lum(c, tokens), 0) / all.length, layer.opacity); break; }
+      // Thin marks on the ground change its brightness little.
+      case 'dots': case 'pattern': case 'texture': break;
+      case 'image': { const a = assets[layer.asset]; if (a) over(a.brightness, layer.opacity); break; }
     }
   }
   return b;
@@ -30,7 +32,7 @@ export function estimateBrightness(layers: BackgroundLayer[], assets: Assets, to
  */
 export function pageTextTone(page: Page, assets: Assets, tokens: Record<string, Hex>): 'light' | 'dark' | null {
   if (page.textTone === 'light' || page.textTone === 'dark') return page.textTone;
-  if (!page.background.some((l) => l.type === 'image')) return null;
+  if (!page.background.some((l) => l.type === 'image' && !l.off)) return null;
   return estimateBrightness(page.background, assets, tokens) < 0.5 ? 'light' : 'dark';
 }
 

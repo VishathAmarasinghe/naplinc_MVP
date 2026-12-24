@@ -7,6 +7,7 @@ import type { LivePart } from './part';
 import { Sizer, handlesFor, type Handle, type Handles } from './sizer';
 import { linesOf, snap, type Lines, type Snapped } from './snap';
 import { asFrame, elementFor, livePart, nameAll, neighbours, redraw, refreshFrame } from './slides';
+import { goesOver } from './over';
 import { closeEdit, discardEdit, edit, isPinned, nodeOf, useCarousel, useLive } from './store';
 
 /** Moving, stretching, turning and nudging what is selected. One gesture is one undo step. */
@@ -71,7 +72,7 @@ export function startMove(ids: string[], key?: string): boolean {
       const seen = <T extends { axis: 'x' | 'y' }>(list: T[]) => (only ? list.filter((g) => g.axis === only) : list);
       show(parts, { guides: seen(s.guides), gaps: seen(s.gaps) });
     },
-    ops: () => movers.flatMap((m) => m.ops()),
+    ops: () => goesOver(parts, movers.flatMap((m) => m.ops())),
   };
   return true;
 }
@@ -110,7 +111,7 @@ export function startSize(ids: string[], handle: Handle): boolean {
       sizer.to(to, shift);
       show([part], { guides });
     },
-    ops: () => sizer.ops(),
+    ops: () => goesOver([part], sizer.ops()),
   };
   return true;
 }
@@ -183,7 +184,7 @@ export function startTurn(id: string, from: Point): boolean {
       t.to(norm(angle));
       show([part]);
     },
-    ops: () => t.ops(),
+    ops: () => goesOver([part], t.ops()),
   };
   return true;
 }
@@ -240,7 +241,7 @@ export function endNudge(): void {
   nudge = null;
   if (!n) return;
   clearTimeout(n.timer);
-  finish(n.pageId, () => edit(n.movers.flatMap((m) => m.ops()), { label: `Move ${nameAll(n.ids)}` }));
+  finish(n.pageId, () => edit(goesOver(n.movers.map((m) => m.part), n.movers.flatMap((m) => m.ops())), { label: `Move ${nameAll(n.ids)}` }));
 }
 
 /** One change of place or size without a pointer: typed numbers, aligning, copies. `key`: joins the edit begun with it. */

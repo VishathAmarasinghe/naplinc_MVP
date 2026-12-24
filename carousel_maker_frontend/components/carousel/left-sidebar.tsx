@@ -1,12 +1,12 @@
 'use client';
 
-import { FONT_ROLES, resolveFonts, type Anchor, type ElementNode, type ImageNode } from '@vb/schema';
+import { type Anchor, type ElementNode, type ImageNode } from '@vb/schema';
 import {
   AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignHorizontalSpaceAround, AlignStartHorizontal, AlignStartVertical, AlignVerticalSpaceAround,
   ArrowLeft, FoldVertical, MoveDown, MoveUp, PanelLeftClose, Sparkles,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import { ThemeToggle } from '@/components/app-shell/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -14,7 +14,7 @@ import { backToPlace, isShifted } from '@/lib/carousel/actions';
 import { align, spread, type Edge } from '@/lib/carousel/align';
 import { around } from '@/lib/carousel/geometry';
 import { handlesOf, placeAt, sizeTo, turnTo } from '@/lib/carousel/gestures';
-import { setField, swatches } from '@/lib/carousel/look';
+import { setField } from '@/lib/carousel/look';
 import { nameAll } from '@/lib/carousel/slides';
 import { isPinned, nodeOf, useCarousel, useLive } from '@/lib/carousel/store';
 import { styleKind } from '@/lib/carousel/style';
@@ -22,6 +22,8 @@ import { boxLook, setPadding, setRadius } from '@/lib/carousel/surface';
 import { selectionKey, useUi, type Tab } from '@/lib/carousel/ui';
 import { cn } from '@/lib/utils';
 import { AddTab } from './add-tab';
+import { DesignTab } from './design-tab';
+import { OnSlides } from './on-slides';
 import { Choice, NumberField, Slide, Title, Tool } from './fields';
 import { LayersList } from './layers-list';
 
@@ -56,29 +58,6 @@ export function LeftSidebar({ onFold }: { onFold: () => void }) {
       </div>
       <ScrollArea className="min-h-0 flex-1"><div className="p-4">{tab === 'part' ? <PartTab /> : tab === 'add' ? <AddTab /> : <DesignTab />}</div></ScrollArea>
     </aside>
-  );
-}
-
-function DesignTab() {
-  const design = useCarousel((s) => s.view?.design);
-  const brand = useCarousel((s) => s.loaded?.brand);
-  const colors = useMemo(() => (design ? swatches(design).own : []), [design]);
-  if (!design || !brand) return null;
-  const fonts = resolveFonts(design.fonts, brand);
-  return (
-    <div className="space-y-6">
-      <section className="space-y-3">
-        <Title>Colours</Title>
-        <div className="flex flex-wrap gap-2">{colors.map((c) => <span key={c.value} title={`${c.name} ${c.color}`} className="size-8 rounded-lg border border-border" style={{ backgroundColor: c.color }} />)}</div>
-      </section>
-      <section className="space-y-3">
-        <Title>Fonts</Title>
-        <dl className="space-y-1.5 text-sm">
-          {FONT_ROLES.map((r) => <div key={r} className="flex justify-between gap-3"><dt className="capitalize text-muted-foreground">{r}</dt><dd className="truncate">{fonts[r].family}</dd></div>)}
-        </dl>
-      </section>
-      <p className="text-xs leading-relaxed text-muted-foreground">Select a text on the slide to change its font or colour. Changing them for the whole carousel comes later.</p>
-    </div>
   );
 }
 
@@ -147,6 +126,7 @@ function PartFields({ ids }: { ids: string[] }) {
           </div>
         </section>
       )}
+      {id && !locked ? <OnSlides id={id} /> : null}
       {id && !locked && text && kind === 'text' && look ? (
         <section className="space-y-2">
           <Title>When words are added</Title>

@@ -4,7 +4,7 @@ import {
   type BackgroundLayer, type Claim, type Node, type Page, type Run,
 } from './design.ts';
 import type { Hex } from './color.ts';
-import { FONT_ROLES, FontChoiceSchema, type FontChoice, type FontRole } from './fonts.ts';
+import { DesignFontsSchema, FONT_ROLES, FontChoiceSchema, type DesignFonts, type FontChoice, type FontRole } from './fonts.ts';
 import { PaletteColorsSchema, type PaletteColors } from './palettes.ts';
 import { FOOTER_NOTE_MAX_CHARS } from './constants.ts';
 
@@ -71,7 +71,14 @@ const SetPageOp = z.object({
   textTone: z.enum(['auto', 'light', 'dark']).nullable().optional(),     // null removes
   footerNote: z.string().min(1).max(FOOTER_NOTE_MAX_CHARS).nullable().optional(), // null removes; the footer is redrawn
   noteId: Id.optional(),            // inverse: reuse the footer note's id
+  tokens: z.record(HexSchema).nullable().optional(),       // colours only this slide has; null removes
+  fonts: DesignFontsSchema.nullable().optional(),          // fonts only this slide has; null removes
 }).strict();
+/**
+ * Writes the names of palette colours and fonts where a slide has their fixed values (`#5B4BDB` that is the accent), so that
+ * the slide follows when they change. Nothing looks different after it. It is no hand edit and locks nothing.
+ */
+const ConnectOp = z.object({ op: z.literal('connect') }).strict();
 const SetFormatOp = z.object({ op: z.literal('setFormat'), kind: z.enum(['single', 'carousel']) }).strict();
 const BlockItemOp = z.object({
   op: z.literal('blockItem'), id: Id,
@@ -85,7 +92,7 @@ const SetClaimsOp = z.object({ op: z.literal('setClaims'), claims: z.array(Claim
 
 export const OperationSchema = z.discriminatedUnion('op', [
   SetOp, SetRunsOp, InsertOp, DeleteOp, MoveOp, FreeOp, AttachOp, ScaleOp, ReplaceOp, SetTokenOp, SetThemeOp, SetPaletteOp, SetFontOp, LockOp, UnlockOp,
-  AddPageOp, DuplicatePageOp, DeletePageOp, MovePageOp, SetBackgroundOp, SetPageOp, SetFormatOp, BlockItemOp, SetClaimsOp,
+  AddPageOp, DuplicatePageOp, DeletePageOp, MovePageOp, SetBackgroundOp, SetPageOp, SetFormatOp, BlockItemOp, SetClaimsOp, ConnectOp,
 ]);
 
 type Placed = { parentId: string; afterId: string | null };
@@ -118,8 +125,9 @@ export type Operation =
   | { op: 'setBackground'; pageId: string; layers: BackgroundLayer[] }
   | {
     op: 'setPage'; pageId: string; role?: 'cover' | 'content' | 'closing' | null; textTone?: 'auto' | 'light' | 'dark' | null;
-    footerNote?: string | null; noteId?: string;
+    footerNote?: string | null; noteId?: string; tokens?: Record<string, Hex> | null; fonts?: DesignFonts | null;
   }
+  | { op: 'connect' }
   | { op: 'setFormat'; kind: 'single' | 'carousel' }
   | { op: 'blockItem'; id: string; path?: string; action: 'add' | 'remove' | 'move'; itemId?: string; item?: Record<string, unknown>; afterId?: string | null }
   | { op: 'setClaims'; claims: Claim[] };

@@ -164,6 +164,8 @@ export function measurePage(pageId: string, doc?: Document): DomPageMeasurement 
   const nodes: DomMeasuredNode[] = [];
   const nodeOf = new Map<Element, DomMeasuredNode>();
   for (const el of Array.from(pageEl.querySelectorAll<HTMLElement>('[data-vb-id],[data-vb-item]'))) {
+    // The other half of a part that stands on the slide beside this one.
+    if (el.closest('[data-vb-over]')) continue;
     const cs = win.getComputedStyle(el);
     if (cs.visibility === 'hidden') continue;
     const r = el.getBoundingClientRect();

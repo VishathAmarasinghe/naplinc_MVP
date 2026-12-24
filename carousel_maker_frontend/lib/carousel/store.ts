@@ -2,13 +2,15 @@
 
 import { chainOf, findNode, findPage } from '@vb/ops';
 import { collectAssetIds, collectIconNames, type RenderCtx } from '@vb/renderer';
-import { walkNodes, type Asset, type BrandKit, type Design, type Node, type Operation, type Page } from '@vb/schema';
+import { pageTokens, walkNodes, type Asset, type BrandKit, type Design, type Node, type Operation, type Page } from '@vb/schema';
 import { create } from 'zustand';
 import { api, ApiError, type ProjectBundle, type SheetLines } from './api';
 import type { Box, Frame } from './geometry';
+import { linkedAround, spread } from './links';
 import { newId, Saver, type SaverView } from './saver';
 import type { Gap, Guide } from './snap';
 import type { StyleCopy } from './style';
+import { useUi } from './ui';
 
 type Loaded = { projectId: string; assets: Record<string, Asset>; brand: BrandKit; sheet: SheetLines | null; ctx: RenderCtx; steps: string[]; icons: Record<string, string> };
 export type Problem = { kind: 'missing' | 'failed'; text: string };
@@ -216,7 +218,13 @@ export const connectionIsBack = (): void => saver?.retryNow();
 
 // ---------- editing ----------
 
-export const edit = (ops: Operation[], opts?: Parameters<Saver['edit']>[1]): boolean => saver?.edit(ops, opts) ?? false;
+/** `raw`: these operations say themselves what happens to the linked copies of a part; otherwise all copies follow. */
+export function edit(ops: Operation[], opts: Parameters<Saver['edit']>[1] & { raw?: boolean } = {}): boolean {
+  const { raw, ...rest } = opts;
+  const d = design();
+  const { here } = useUi.getState();
+  return !!d && (saver?.edit(raw ? ops : spread(d, ops, (id) => id === here), rest) ?? false);
+}
 export const closeEdit = (key?: string): void => saver?.close(key);
 export const discardEdit = (key: string): void => saver?.discard(key);
 export const undo = (): void => saver?.undo();
@@ -230,8 +238,14 @@ export const design = (): Design | null => get().view?.design ?? null;
 export const nodeOf = (id: string | null): Node | null => { const d = design(); return (id && d && findNode(d, id)?.node) || null; };
 
 export const pageNow = (): Page | null => { const [d, id] = [design(), get().pageId]; return (d && id && findPage(d, id)?.page) || null; };
-/** The part and everything around it on the open slide, from the inside out. */
-export const chainNow = (id: string): Node[] => { const page = pageNow(); return page ? chainOf(page.root, id) : []; };
+/** The part and everything around it on its slide, from the inside out. */
+export const chainNow = (id: string): Node[] => { const page = homeOf(id); return page ? chainOf(page.root, id) : []; };
+/** The slide a part stands on. Another one than the open slide when only its other half is seen here. */
+export const homeOf = (id: string): Page | null => { const d = design(); return (d && findNode(d, id)?.page) || null; };
+/** The colours the open slide is drawn with, or the slide of a part. */
+export const tokensNow = (id?: string): Design['tokens'] => { const d = design(); return d ? pageTokens(d, (id ? homeOf(id) : null) ?? pageNow() ?? undefined) : {}; };
+/** The linked part a part is or is in. */
+export const linkOf = (id: string): Node | null => { const d = design(); return (d && linkedAround(d, id)?.root) || null; };
 /** Locked by the user, by itself or with the group it is in. */
 export const isPinned = (id: string | null): boolean => !!id && chainNow(id).some((n) => n.pinned);
 
@@ -245,6 +259,8 @@ export function choose(ids: string[]): void {
   const next = outermost(ids);
   if (!ground && next.length === chosen.length && next.every((id, i) => chosen[i] === id)) return;
   const selection = next.length === 1 ? next[0]! : null;
+  // "Only here" was said about the part that was selected.
+  if (useUi.getState().here && !next.some((id) => linkOf(id)?.id === useUi.getState().here)) useUi.setState({ here: null });
   set({ chosen: next, selection, ground: false, ...(cropping && cropping !== selection ? { cropping: null } : {}) });
 }
 export const select = (id: string | null): void => choose(id ? [id] : []);

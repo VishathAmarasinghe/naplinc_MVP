@@ -73,7 +73,7 @@ export function above(doc: Document, id: string): string | null {
 export function selectable(design: Design, pageId: string, doc: Document): string[] {
   if (!design.pages.some((x) => x.id === pageId)) return [];
   const root = rootOf(doc);
-  return root ? Array.from(root.querySelectorAll(PART)).filter((el) => !el.closest('defs') && !el.hasAttribute('data-vb-spacer')).map(idOf) : [];
+  return root ? Array.from(root.querySelectorAll(PART)).filter((el) => !el.closest('defs') && !el.closest('[data-vb-over]') && !el.hasAttribute('data-vb-spacer')).map(idOf) : [];
 }
 
 /** As large as the slide: dragging over empty space is not meant for it. */

@@ -14,6 +14,12 @@ type Ui = {
   /** The colour of the background is being chosen. */
   groundOpen: boolean;
   history: boolean;
+  /** What a click in the Design tab changes: every slide, or the open one. */
+  scope: 'all' | 'one';
+  /** The linked part that is changed on this slide only. */
+  here: string | null;
+  /** The open parts of the Design tab. */
+  sections: string[];
 };
-export const useUi = create<Ui>()(() => ({ left: null, chat: null, tab: null, margins: false, groundOpen: false, history: false }));
+export const useUi = create<Ui>()(() => ({ left: null, chat: null, tab: null, margins: false, groundOpen: false, history: false, scope: 'all', here: null, sections: ['colours'] }));
 export const selectionKey = (chosen: string[]): string => chosen.join(' ');

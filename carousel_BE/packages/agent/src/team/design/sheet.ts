@@ -56,8 +56,9 @@ function grounds(layers: BackgroundLayer[], tokens: Record<string, Hex>): Hex[] 
   const hex = (c: string): Hex | null => (c.startsWith('$') ? tokens[c.slice(1)] ?? null : (c as Hex));
   let out: Hex[] = [];
   for (const l of layers) {
+    if (l.off) continue;
     if (l.type === 'solid') out = [hex(l.color)].flatMap((x) => x ?? []);
-    else if (l.type === 'gradient') out = [hex(l.from), hex(l.to)].flatMap((x) => x ?? []);
+    else if (l.type === 'gradient') out = [l.from, ...(l.via ?? []).map((x) => x.color), l.to].map(hex).flatMap((x) => x ?? []);
     else if (l.type === 'overlay') { const c = hex(l.color); if (c) out = out.map((b) => mix(b, c, l.opacity)); }
   }
   return out;
@@ -248,6 +249,8 @@ const layerText = (l: BackgroundLayer): string => {
     case 'solid': return `solid ${l.color}`;
     case 'gradient': return `gradient ${l.angle}° ${l.from} to ${l.to}`;
     case 'dots': return `dots ${l.color}, ${l.gap}px apart, ${l.opacity}`;
+    case 'pattern': return `pattern ${l.pattern} ${l.color} ${l.opacity}`;
+    case 'texture': return `texture ${l.texture} ${l.color} ${l.opacity}`;
     case 'overlay': return `overlay ${l.color} ${l.opacity}`;
     case 'image': return `picture ${l.asset}`;
   }

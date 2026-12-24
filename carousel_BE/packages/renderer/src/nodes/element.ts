@@ -1,6 +1,7 @@
 import { ALLOW, type ElementNode, type Node } from '@vb/schema';
 import { resolveValue } from '../css.ts';
 import { escapeAttr } from '../escape.ts';
+import { fillingDefs, fillingStyle, shapeFilling } from '../fill.ts';
 import { idAttrs, nodeCss, styleAttr } from './box.ts';
 import { plainRuns, renderList, renderRuns } from './runs.ts';
 import type { NodeEnv } from './types.ts';
@@ -21,10 +22,13 @@ export function renderElement(node: ElementNode, env: NodeEnv, renderChild: (n: 
     }
     for (const [name, value] of Object.entries(own)) attrs += ` ${name}="${escapeAttr(resolveValue(value))}"`;
   }
-  const open = `<${node.tag}${idAttrs(node)}${styleAttr(nodeCss(placed, env, node.style))}${attrs}>`;
+  const style = node.filling ? { ...node.style, ...(isSvg ? shapeFilling(node) : fillingStyle(node.filling, env.tokens)) } : node.style;
+  const open = `<${node.tag}${idAttrs(node)}${styleAttr(nodeCss(placed, env, style))}${attrs}>`;
   if (VOID_TAGS.has(node.tag)) return open;
   let inner = '';
   if (node.runs) inner = node.tag === 'text' ? plainRuns(node.runs) : node.list ? renderList(node.runs, node.list, node.style?.['text-align']) : renderRuns(node.runs);
   else for (const child of node.children ?? []) inner += renderChild(child);
+  if (node.tag === 'svg') inner += fillingDefs(node);
+  if (env.around) inner = env.around.before + inner + env.around.after;
   return `${open}${inner}</${node.tag}>`;
 }

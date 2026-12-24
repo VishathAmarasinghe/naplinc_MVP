@@ -14,6 +14,7 @@ import { checkRoutes } from './routes/check.ts';
 import { exportRoutes } from './routes/export.ts';
 import { fileRoutes } from './routes/files.ts';
 import { iconRoutes } from './routes/icons.ts';
+import { paletteRoutes } from './routes/palettes.ts';
 import { projectRoutes } from './routes/projects.ts';
 import { sourceRoutes } from './routes/sources.ts';
 import { conceptRoutes } from './routes/concepts.ts';
@@ -44,6 +45,7 @@ export function createApp(input: AppDeps): Hono {
   }
   app.route('/api/brand', brandRoutes(deps));
   app.route('/api/themes', themeRoutes());
+  app.route('/api/palettes', paletteRoutes(deps.store));
   if (deps.templates) app.route('/api/templates', templateRoutes(deps.templates));
   app.route('/api/icons', iconRoutes(deps.icons ?? emptyIconIndex));
   app.route('/files', fileRoutes(deps));

@@ -1,5 +1,5 @@
-import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
-import { boxes, copyOf, drag, openCarousel, openSlide, saved } from './kit';
+import { expect, test, type Page } from '@playwright/test';
+import { boxes, copyOf, differs, drag, openCarousel, openSlide, saved } from './kit';
 
 /** Plan phase 2, "done when": a slide can be rebuilt by hand, the picture of the export equals the canvas, and any mix of edits can be taken back. */
 
@@ -8,44 +8,6 @@ type D = { pages: { id: string; root: { id: string; children?: unknown[] } }[] }
 const design = (page: Page): Promise<D> => page.evaluate(() => window.__carousel.state().view.design as unknown as D);
 const chosen = (page: Page) => page.evaluate(() => window.__carousel.state().chosen);
 const notices = (page: Page) => page.evaluate(() => window.__carousel.state().notices.map((n) => n.text));
-
-/** The PNG files of the export; every text is accepted as it is, because no model checks them here. */
-async function exported(request: APIRequestContext, id: string): Promise<string[]> {
-  for (let i = 0; i < 3; i++) {
-    const res = await request.post(`/api/projects/${id}/export`, { data: { format: 'png' } });
-    const body = await res.json() as { files?: { url: string }[]; error?: string; report?: { texts: { partId: string; verdict: string; accepted: boolean }[] } };
-    if (res.ok()) return body.files!.map((f) => f.url);
-    expect(body.error, JSON.stringify(body)).toBe('claims_open');
-    for (const t of body.report!.texts) if (!t.accepted && t.verdict !== 'supported') await request.post(`/api/projects/${id}/claims/accept`, { data: { partId: t.partId, accept: true } });
-  }
-  throw new Error('the export stays closed');
-}
-
-/** The canvas of every slide in its own size against its exported PNG: the largest share of pixels that differ clearly. */
-async function differs(page: Page, request: APIRequestContext, browser: Browser, baseURL: string, id: string): Promise<number> {
-  await saved(page);
-  const files = await exported(request, id);
-  const slides = await page.evaluate(() => window.__carousel.state().view.design.pages.map((p) => `<!doctype html>${(document.querySelector(`[data-slide="${p.id}"] iframe`) as HTMLIFrameElement).contentDocument!.documentElement.outerHTML}`));
-  expect(files).toHaveLength(slides.length);
-  const shot = await browser.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
-  await shot.goto(`${baseURL}/api/brand`); // so that the paths of fonts and pictures are right
-  let worst = 0;
-  for (const [i, html] of slides.entries()) {
-    await shot.setContent(html, { waitUntil: 'load' });
-    await shot.evaluate(() => document.fonts.ready.then(() => undefined));
-    const [own, png] = [await shot.screenshot(), await (await request.get(files[i]!)).body()];
-    worst = Math.max(worst, await shot.evaluate(async ([a, b]) => {
-      const read = async (s: string) => { const g = new Image(); g.src = `data:image/png;base64,${s}`; await g.decode(); const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d')!; x.drawImage(g, 0, 0); return { data: x.getImageData(0, 0, 1080, 1350).data, w: g.naturalWidth, h: g.naturalHeight }; };
-      const [p, q] = [await read(a!), await read(b!)];
-      if (q.w !== 1080 || q.h !== 1350) throw new Error(`the export is ${q.w} × ${q.h}`);
-      let n = 0;
-      for (let k = 0; k < p.data.length; k += 4) if (Math.abs(p.data[k]! - q.data[k]!) + Math.abs(p.data[k + 1]! - q.data[k + 1]!) + Math.abs(p.data[k + 2]! - q.data[k + 2]!) > 30) n++;
-      return n / (1080 * 1350);
-    }, [own.toString('base64'), png.toString('base64')]));
-  }
-  await shot.close();
-  return worst;
-}
 
 test('a slide is rebuilt by hand, without the chat, and the exported picture is the canvas', async ({ page, request, browser, baseURL }) => {
   test.setTimeout(90_000);

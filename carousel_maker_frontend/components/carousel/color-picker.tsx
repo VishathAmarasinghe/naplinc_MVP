@@ -3,13 +3,15 @@
 import { useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { swatches, type Swatch } from '@/lib/carousel/look';
-import { useCarousel } from '@/lib/carousel/store';
+import { tokensNow, useCarousel } from '@/lib/carousel/store';
 import { cn } from '@/lib/utils';
 
 /** First the colours of the carousel, then the ones on its slides, then any other. */
 export function ColorPicker({ now, onPick, onNone }: { now: string; onPick: (value: string) => void; /** Offers to take the colour away. */ onNone?: () => void }) {
   const design = useCarousel((s) => s.view?.design);
-  const { own, used } = useMemo(() => (design ? swatches(design) : { own: [], used: [] }), [design]);
+  const pageId = useCarousel((s) => s.pageId);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the colours are those of the open slide
+  const { own, used } = useMemo(() => (design ? swatches(design, tokensNow()) : { own: [], used: [] }), [design, pageId]);
   const [code, setCode] = useState(now);
   const valid = /^#[0-9a-f]{6}$/i.test(code);
   const row = (title: string, list: Swatch[]) => list.length ? (

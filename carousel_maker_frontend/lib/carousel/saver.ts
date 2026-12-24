@@ -50,11 +50,27 @@ export function newId(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** A later `set` of the same field replaces the earlier one. */
+/** What an operation sets, when a later one that sets the same makes it needless. */
+function target(op: Operation): string | null {
+  switch (op.op) {
+    case 'set': return `set ${op.id} ${op.path}`;
+    case 'setRuns': return `runs ${op.id}`;
+    case 'setBackground': return `ground ${op.pageId}`;
+    case 'setPage': return `page ${op.pageId} ${Object.keys(op).sort().join()}`;
+    case 'setPalette': case 'setTheme': return 'colours';
+    case 'setFont': return `font ${op.role}`;
+    case 'connect': return 'connect';
+    default: return null;
+  }
+}
+/** A later operation that sets the same replaces the earlier one. */
 export function mergeOps(before: Operation[], next: Operation[]): Operation[] {
   const out = [...before];
   for (const op of next) {
-    const i = out.findIndex((o) => (o.op === 'set' && op.op === 'set' && o.id === op.id && o.path === op.path) || (o.op === 'setRuns' && op.op === 'setRuns' && o.id === op.id));
+    const what = target(op);
+    // Connecting comes before the colours change, or it would not find them.
+    if (what === 'connect' && out.some((o) => o.op === 'connect')) continue;
+    const i = what === null ? -1 : out.findIndex((o) => target(o) === what);
     if (i >= 0) out.splice(i, 1);
     out.push(op);
   }

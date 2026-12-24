@@ -2,14 +2,14 @@
 
 import type { ElementNode, IconNode, ImageNode, Run } from '@vb/schema';
 import {
-  AlignCenter, AlignLeft, AlignRight, Baseline, Bold, CaseUpper, Check, ChevronDown, Crop, FlipHorizontal2, Group, Highlighter, ImageUp, Italic, List, ListOrdered, Lock, Minus, PaintBucket, PaintRoller, Plus,
+  AlignCenter, AlignLeft, AlignRight, Baseline, Blend, Bold, CaseUpper, Check, ChevronDown, Crop, FlipHorizontal2, Group, Highlighter, ImageUp, Italic, Link2, List, ListOrdered, Lock, Minus, PaintBucket, PaintRoller, Plus,
   Shapes, SlidersHorizontal, Square, SquareDashedBottom, SquareRoundCorner, Strikethrough, Trash2, Underline, Undo2, Ungroup, WholeWord,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { backToPlace, deleteParts, group, isGroup, isShifted, setBackground, setPinned, ungroup } from '@/lib/carousel/actions';
-import { learnIcons, isPinned, nodeOf, notify, pageNow, useCarousel, useLive } from '@/lib/carousel/store';
+import { learnIcons, isPinned, linkOf, nodeOf, notify, pageNow, tokensNow, useCarousel, useLive } from '@/lib/carousel/store';
 import { startCropping, stopCropping } from '@/lib/carousel/crop';
 import { fieldFor, fontOptions, hasLine, lookOf, setColor, setField, setLook, setWhole, toggleLine, type LookNow } from '@/lib/carousel/look';
 import { pickPictureFor } from '@/lib/carousel/menu';
@@ -18,9 +18,11 @@ import { nameAll, nameOf } from '@/lib/carousel/slides';
 import { startPainting, styleKind } from '@/lib/carousel/style';
 import { boxLook, drawnColors, setBorder, setDrawnColor, setFill, setIconColor, setRadius, setStroke, strokeOf } from '@/lib/carousel/surface';
 import { setList, styleOfWords, styleWords } from '@/lib/carousel/typing';
-import { useUi } from '@/lib/carousel/ui';
+import { selectionKey, useUi } from '@/lib/carousel/ui';
 import { cn } from '@/lib/utils';
+import { slidesOf, fillTarget, fillingOf, setFilling, canMirror, mirror } from '@/lib/carousel/decorate';
 import { ColorPicker } from './color-picker';
+import { FillingChoice } from './filling';
 import { Line, Slide, Tool, tool } from './fields';
 import { IconSearch } from './icon-search';
 
@@ -87,6 +89,7 @@ function PartTools({ id }: { id: string }) {
   if (!node || !look) return null;
   const kind = kindOf(node);
   const style = styleKind(id);
+  const linked = linkOf(id);
   const see = Math.round((1 - look.opacity) * 100);
   return (
     <>
@@ -94,6 +97,9 @@ function PartTools({ id }: { id: string }) {
         <><span className="max-w-40 truncate px-2 text-xs text-muted-foreground">{nameOf(id)}</span><Line /></>
       )}
       {kind === 'image' ? <PictureTools id={id} node={node as ImageNode} /> : kind === 'icon' ? <IconTools id={id} node={node as IconNode} /> : style === 'shape' ? <BoxTools id={id} /> : style !== 'text' ? <DrawingTools id={id} /> : null}
+      {style !== 'text' && fillTarget(id) ? <Pop label="Gradient or pattern" icon={<Blend />} className="max-h-[70vh] w-72 overflow-y-auto" on={!!fillingOf(id)}><FillingChoice value={fillingOf(id)} onValue={(f, slider) => setFilling(id, f, slider)} /></Pop> : null}
+      {canMirror(id) ? <Tool label="Mirror" onClick={() => mirror(id)}><FlipHorizontal2 /></Tool> : null}
+      {linked ? <button type="button" title="A change is made on all of them. Choose “only here” under Part." className={cn(tool(), 'px-2 text-xs')} onClick={() => useUi.setState({ tab: { tab: 'part', for: selectionKey([id]) } })}><Link2 />{slidesOf(linked.id).length} slides</button> : null}
       <Line />
       {kind === 'element' ? (
         <Pop label="Transparency" icon={<SquareDashedBottom />} className="w-56">
@@ -137,7 +143,7 @@ function DrawingTools({ id }: { id: string }) {
 }
 
 function IconTools({ id, node }: { id: string; node: IconNode }) {
-  const tokens = useCarousel((s) => s.view!.design.tokens);
+  const tokens = tokensNow();
   const color = node.color.startsWith('$') ? tokens[node.color.slice(1)] ?? '#000000' : node.color;
   const replace = async (name: string) => { try { await learnIcons([name]); setField(id, 'icon', name, 'Replace icon'); } catch { notify('The icon could not be loaded.'); } };
   return (
@@ -151,7 +157,7 @@ function IconTools({ id, node }: { id: string; node: IconNode }) {
 const PLAIN = { brightness: 100, contrast: 100, saturation: 100 };
 function PictureTools({ id, node }: { id: string; node: ImageNode }) {
   const f = node.filters ?? PLAIN;
-  const tokens = useCarousel((s) => s.view!.design.tokens);
+  const tokens = tokensNow();
   const tint = node.tint && (node.tint.color.startsWith('$') ? tokens[node.tint.color.slice(1)] : node.tint.color);
   const filter = (key: keyof typeof PLAIN, name: string) => <Slide label={name} min={0} max={200} value={f[key]} show={`${Math.round(f[key])}%`} onChange={(v) => setField(id, 'filters', { ...f, [key]: v }, `Change ${name.toLowerCase()}`, true)} />;
   return (
@@ -186,7 +192,7 @@ function CropTools({ id }: { id: string }) {
 function GroundTools() {
   const open = useUi((s) => s.groundOpen);
   const margins = useUi((s) => s.margins);
-  const tokens = useCarousel((s) => s.view!.design.tokens);
+  const tokens = tokensNow();
   const page = pageNow();
   if (!page) return null;
   const at = page.background.findIndex((l) => l.type === 'solid');
@@ -224,7 +230,7 @@ function TextTools({ id, look }: { id: string; look: LookNow }) {
   const bold = words ? styleOfWords(id, 'bold') === true || look.weight >= 600 : look.weight >= 600;
   const italic = words ? styleOfWords(id, 'italic') === true : look.italic;
   const wordColor = words ? styleOfWords(id, 'color') : undefined;
-  const real = (c: string) => (c.startsWith('$') ? design.tokens[c.slice(1)] ?? look.color : c);
+  const real = (c: string) => (c.startsWith('$') ? tokensNow(id)[c.slice(1)] ?? look.color : c);
   const color = wordColor ? real(wordColor) : look.color;
   const size = Math.round(look.size * 10) / 10;
   const setSize = (v: number) => { if (v >= 6 && v <= 600) setLook(id, { 'font-size': fieldFor(id, 'font-size').startsWith('attrs') ? String(v) : `${v}px` }, 'Change text size', 'size'); };

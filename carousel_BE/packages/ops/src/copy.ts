@@ -75,6 +75,7 @@ export function copyNode(node: Node, as: string, claims: Claim[] = []): { node: 
   };
   strip(copy);
   delete copy.group;
+  delete copy.link;
   const ids = new Map([[node.id, as]]);
   copy.id = as;
   renew(copy, named(as), ids, true);

@@ -109,10 +109,10 @@ export function fontOptions(design: Design, brand: BrandKit, weight: number): Fo
 
 export type Swatch = { value: string; color: string; name: string };
 
-export function swatches(design: Design): { own: Swatch[]; used: Swatch[] } {
+export function swatches(design: Design, tokens: Design['tokens'] = design.tokens): { own: Swatch[]; used: Swatch[] } {
   const byColor = new Map<string, Swatch>();
-  for (const name of ['ink', 'accent', 'accent2', 'bg', 'ink-muted', 'on-accent', 'panel', ...Object.keys(design.tokens)]) {
-    const color = design.tokens[name]?.toUpperCase();
+  for (const name of ['ink', 'accent', 'accent2', 'bg', 'ink-muted', 'on-accent', 'panel', ...Object.keys(tokens)]) {
+    const color = tokens[name]?.toUpperCase();
     if (color && !byColor.has(color)) byColor.set(color, { value: `$${name}`, color, name: name.replace('-', ' ') });
   }
   const used = new Set<string>();

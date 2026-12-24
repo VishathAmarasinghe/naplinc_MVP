@@ -39,6 +39,7 @@ export { designHash } from './graph/designHash.ts';
 export { pickConceptPayload } from './graph/interrupts.ts';
 export type { GraphState, BranchState, BranchStatus } from './graph/types.ts';
 export { checkNodeV1 } from './nodes/check.ts';
+export { readingCheck, type HardToRead } from './review/reading.ts';
 export { judgeTexts, acceptClaim, claimCheck, claimNote, readClaimReport, CLAIMS_FILE, type ClaimCheckArgs } from './nodes/claimCheck.ts';
 export { claimTexts, claimsKey, type ClaimText } from './nodes/claimTexts.ts';
 export { currentClaims, exportDesign, PDF_MAX_BYTES, type ExportedFile, type ExportFormat, type ExportResult } from './export/exportDesign.ts';

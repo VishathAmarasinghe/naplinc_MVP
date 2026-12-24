@@ -8,3 +8,5 @@ export { describeOp, describeSkipped } from './describe.ts';
 export { copyNode, copyPage } from './copy.ts';
 export { scaleNode, scaleProblem, scaleCss } from './scale.ts';
 export { isPageNumber, isStepNumber, numberOps, orderOps, pageNumberFor, planSlides, stepAmong, type SlideChange, type SlidePlan, type Step } from './slides.ts';
+export { connectLayers, connectOps, fixedColors, recolorOps, sheetAfter } from './connect.ts';
+export { alternateOf, alternateOps, backgroundOps, fontOps, lookTrial, paletteOps, type Scope } from './look.ts';

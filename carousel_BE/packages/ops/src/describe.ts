@@ -23,7 +23,7 @@ function describeMove(name: string, value: unknown): string {
   return `Shifted ${name} ${parts.join(' and ')} ${y ? 'from' : 'of'} its place`;
 }
 
-const SWITCHES: Record<string, [string, string]> = { hidden: ['Hid', 'Showed'], pinned: ['Locked', 'Unlocked'], group: ['Grouped', 'Ungrouped'] };
+const SWITCHES: Record<string, [string, string]> = { hidden: ['Hid', 'Showed'], pinned: ['Locked', 'Unlocked'], group: ['Grouped', 'Ungrouped'], link: ['Linked', 'Unlinked'] };
 
 /** One plain line per operation, naming the part: 'Set Headline font-size to 96px'. */
 export function describeOp(op: Operation, design: Design): string {
@@ -53,7 +53,10 @@ export function describeOp(op: Operation, design: Design): string {
     case 'deletePage': return `Deleted ${pageName(design, op.pageId)}`;
     case 'movePage': return `Moved ${pageName(design, op.pageId)}`;
     case 'setBackground': return `Changed the background of ${pageName(design, op.pageId)}`;
+    case 'connect': return 'Connected fixed colours with the palette';
     case 'setPage':
+      if (op.tokens !== undefined) return `Changed the colours of ${pageName(design, op.pageId)}`;
+      if (op.fonts !== undefined) return `Changed the fonts of ${pageName(design, op.pageId)}`;
       if (op.footerNote !== undefined && op.role === undefined && op.textTone === undefined) {
         return op.footerNote ? `Set the footer note of ${pageName(design, op.pageId)} to "${op.footerNote}"` : `Removed the footer note of ${pageName(design, op.pageId)}`;
       }

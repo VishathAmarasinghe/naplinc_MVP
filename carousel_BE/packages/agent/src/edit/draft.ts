@@ -143,6 +143,7 @@ export function touchedPages(design: Design, ops: Operation[]): string[] {
         out.add(op.pageId);
         break;
       case 'setClaims': break;
+      case 'connect': design.pages.forEach((p) => out.add(p.id)); break;
       default: { const p = pageOf(op.id); if (p) out.add(p); }
     }
   }

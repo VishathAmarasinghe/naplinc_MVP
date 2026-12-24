@@ -5,7 +5,7 @@ import { walkNodes } from '@vb/schema';
 import { hex, setField, setLook } from './look';
 import { isElementNode } from './part';
 import { elementFor, nameOf } from './slides';
-import { design, edit, nodeOf } from './store';
+import { design, edit, nodeOf, tokensNow } from './store';
 
 /** Boxes and drawings: their fill, border, corners, spacing and the colours in them. */
 
@@ -42,9 +42,9 @@ type Place = { id: string; path: string };
 export type DrawnColor = { color: string; places: Place[] };
 const PAINT = ['fill', 'stroke', 'stop-color', 'color'];
 
-const shown = (value: string, d: Design): string | null => {
+const shown = (value: string, tokens: Design['tokens']): string | null => {
   const token = /^(?:\$|var\(--)([a-z][\w-]*)\)?$/i.exec(value.trim());
-  const v = token ? d.tokens[token[1]!] : value.trim();
+  const v = token ? tokens[token[1]!] : value.trim();
   return v && /^#[0-9a-f]{6}$/i.test(v) ? v.toUpperCase() : null;
 };
 
@@ -52,11 +52,12 @@ export function drawnColors(id: string): DrawnColor[] {
   const [d, node] = [design(), nodeOf(id)];
   if (!d || !node) return [];
   const out = new Map<string, Place[]>();
+  const tokens = tokensNow(id);
   for (const n of walkNodes(node)) {
     if (!isElementNode(n)) continue;
     for (const [group, values] of [['style', n.style], ['attrs', n.attrs]] as const) {
       for (const k of PAINT) {
-        const color = values?.[k] && shown(values[k], d);
+        const color = values?.[k] && shown(values[k], tokens);
         if (color) out.set(color, [...(out.get(color) ?? []), { id: n.id, path: `${group}.${k}` }]);
       }
     }

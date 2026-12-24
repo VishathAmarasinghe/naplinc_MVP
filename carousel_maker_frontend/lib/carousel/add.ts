@@ -111,7 +111,7 @@ export async function uploadPicture(file: File): Promise<Asset | null> {
   const { loaded } = useCarousel.getState();
   if (!loaded) return null;
   try {
-    const asset = await api.upload(loaded.projectId, file);
+    const asset = await api.upload(loaded.projectId, file.type === 'image/svg+xml' ? await painted(file) : file);
     if (useCarousel.getState().loaded?.projectId !== loaded.projectId) return null;
     learn({ assets: { [asset.id]: asset } });
     return asset;
@@ -121,11 +121,37 @@ export async function uploadPicture(file: File): Promise<Asset | null> {
   }
 }
 
+/** An SVG drawing as a picture: it can hold anything, so only what it shows is taken. Large enough to stay sharp. */
+async function painted(file: File): Promise<File> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const [w, h] = [img.naturalWidth || 512, img.naturalHeight || 512];
+    const k = 1600 / Math.max(w, h);
+    const canvas = Object.assign(document.createElement('canvas'), { width: Math.round(w * k), height: Math.round(h * k) });
+    canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));
+    if (!blob) throw new Error('empty');
+    return new File([blob], file.name.replace(/\.svg$/i, '.png'), { type: 'image/png' });
+  } catch {
+    throw new ApiError(400, { message: `“${file.name}” could not be read as a drawing.` });
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** An emoji as a part: a text, so it is sharp in any size. */
+export function addEmoji(emoji: string): void {
+  insert({ id: newPartId(), tag: 'p', name: 'Emoji', role: 'decoration', runs: [{ text: emoji }], style: { ...placed(220, 220), margin: '0', 'font-size': '180px', 'line-height': '1.2', 'text-align': 'center' } }, 'Add emoji');
+}
+
 /** Opens the file dialog of the computer; null when it is closed without a choice. */
 export const chooseFile = (): Promise<File | null> => new Promise((done) => {
   const input = document.createElement('input');
   input.type = 'file';
-  input.accept = 'image/png,image/jpeg,image/webp';
+  input.accept = 'image/png,image/jpeg,image/webp,image/svg+xml';
   input.onchange = () => done(input.files?.[0] ?? null);
   input.oncancel = () => done(null);
   input.click();

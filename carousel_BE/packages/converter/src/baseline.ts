@@ -52,7 +52,7 @@ export function hydrateBaseline(sanitisedHtml: string, args: {
   return renderShell({
     ctx: args.ctx, tokens: args.tokens, ...(args.fonts ? { fonts: args.fonts } : {}), pageId: args.pageId,
     toneVars: toneVars(pageTextTone(page, args.ctx.assets, args.tokens), args.ctx.brand),
-    backgroundHtml: renderBackground(args.background, { ...env, isRoot: false }),
+    backgroundHtml: renderBackground(args.background, env),
     bodyHtml: body,
   });
 }

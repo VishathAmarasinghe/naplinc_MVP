@@ -17,8 +17,9 @@ export function deleteParts(ids: string[]): void {
   const free = ids.filter((id) => nodeOf(id) && !isPinned(id));
   if (!free.length) return;
   const label = `Delete ${nameAll(free)}`;
-  choose(ids.filter((id) => !free.includes(id)));
+  // Deleted first: what "only here" was said about counts as long as it is selected.
   edit(free.map((id): Operation => ({ op: 'delete', id })), { label });
+  choose(ids.filter((id) => !free.includes(id)));
 }
 
 /** Shifted by hand from the place that its row, stack or line gives it. */

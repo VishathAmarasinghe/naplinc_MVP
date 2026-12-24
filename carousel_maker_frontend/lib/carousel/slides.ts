@@ -1,11 +1,12 @@
 'use client';
 
 import { renderPage } from '@vb/renderer';
+import type { Design } from '@vb/schema';
 import { around, frameOf, boxOf, unionOf, type Box, type Frame, type Point } from './geometry';
 import { morphPage } from './morph';
 import { LivePart } from './part';
 import { elementOf, idOf, parentPart } from './pick';
-import { nodeOf, useCarousel, useLive } from './store';
+import { nodeOf, tokensNow, useCarousel, useLive } from './store';
 
 /** The slides on the screen, each a document of its own, drawn by the backend's renderer. */
 
@@ -50,6 +51,14 @@ export function redraw(pageId: string, force = false): void {
   useLive.setState((s) => ({ drawn: s.drawn + 1 }));
 }
 
+/** A slide as it would be in another design, until it is drawn again. */
+export function showTrial(pageId: string, trial: Design): void {
+  const [doc, { loaded }] = [docs.get(pageId), useCarousel.getState()];
+  if (!doc || !loaded || useLive.getState().busy || !trial.pages.some((p) => p.id === pageId)) return;
+  morphPage(doc, renderPage(trial, pageId, loaded.ctx));
+  shown.delete(doc);
+}
+
 export const docOf = (pageId: string | null): Document | null => (pageId && docs.get(pageId)) || null;
 export const activeDoc = (): Document | null => docOf(useCarousel.getState().pageId);
 export const elementFor = (id: string | null): Element | null => { const doc = activeDoc(); return id && doc ? elementOf(doc, id) : null; };
@@ -64,7 +73,7 @@ export function refreshFrame(): void {
 /** A part to be changed live, or null when it is not on the open slide. */
 export function livePart(id: string): LivePart | null {
   const [el, node, { view, loaded }] = [elementFor(id), nodeOf(id), useCarousel.getState()];
-  return el && node && view && loaded ? new LivePart(el, node, loaded.ctx, view.design.tokens) : null;
+  return el && node && view && loaded ? new LivePart(el, node, loaded.ctx, tokensNow(id)) : null;
 }
 
 /** Boxes of the other parts that these can line up with: those beside them, and the boxes around them. */

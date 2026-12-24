@@ -102,11 +102,12 @@ export type SlidePlan = { ok: true; ops: Operation[]; design: Design; open: stri
 
 const isFooter = (n: Node) => n.name === PAGE_FOOTER_NAME;
 
-/** A slide with nothing on it but the background and the footer its neighbours have. */
-function emptyPage(model: Page, as: string): Page {
-  const { page } = copyPage({ ...model, root: { ...model.root, children: (model.root.children ?? []).filter(isFooter) } }, as);
+/** A slide with nothing on it but what all slides have: the background, the footer, and parts linked over all inner slides. */
+function emptyPage(model: Page, as: string, inner: Page[]): Page {
+  const everywhere = (n: Node) => !!n.link && inner.length > 1 && inner.every((p) => (p.root.children ?? []).some((c) => c.link === n.link));
+  const { page } = copyPage({ ...model, root: { ...model.root, children: (model.root.children ?? []).filter((n) => isFooter(n) || everywhere(n)) } }, as);
   const { locked: _locked, pinned: _pinned, ...root } = page.root as ElementNode;
-  return { id: page.id, ...(page.role ? { role: 'content' as const } : {}), ...(page.textTone ? { textTone: page.textTone } : {}), background: page.background, root };
+  return { id: page.id, ...(page.role ? { role: 'content' as const } : {}), ...(page.textTone ? { textTone: page.textTone } : {}), background: page.background, ...(page.tokens ? { tokens: page.tokens } : {}), ...(page.fonts ? { fonts: page.fonts } : {}), root };
 }
 
 /** One change of the slides as operations, with the numbers put right; or why it cannot be. `open`: the slide to show then. */
@@ -132,7 +133,7 @@ export function planSlides(design: Design, change: SlideChange, isStep: (pageId:
     case 'add': {
       const inner = design.pages.slice(1, -1);
       const model = inner.find((p) => p.id === change.afterId) ?? (before ? inner.at(-1) : inner[0]) ?? design.pages[at]!;
-      ops = [{ op: 'addPage', afterId: before ? order[at - 1]! : change.afterId, page: emptyPage(model, change.as) }];
+      ops = [{ op: 'addPage', afterId: before ? order[at - 1]! : change.afterId, page: emptyPage(model, change.as, inner) }];
       madeFrom[change.as] = model.id;
       open = change.as;
       break;

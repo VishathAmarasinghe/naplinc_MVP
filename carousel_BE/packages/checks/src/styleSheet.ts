@@ -169,7 +169,11 @@ export function applyStyleSheet(design: Design, sheet: StyleSheet): { design: De
 
 /** Background layers with their own colours following the new ones; names of colours follow by themselves. */
 export const retoneLayers = (layers: BackgroundLayer[], from: StyleSheet['tokens'], to: StyleSheet['tokens']): BackgroundLayer[] =>
-  layers.map((l) => Object.fromEntries(Object.entries(l).map(([k, v]) => [k, typeof v === 'string' && isHex(v) ? retone(v.toUpperCase() as Hex, from, to) : v])) as typeof l);
+  layers.map((l) => {
+    const tone = <T,>(v: T): T => (typeof v === 'string' && isHex(v) ? retone(v.toUpperCase() as Hex, from, to) as T : v);
+    const next = Object.fromEntries(Object.entries(l).map(([k, v]) => [k, tone(v)])) as typeof l;
+    return next.type === 'gradient' && next.via ? { ...next, via: next.via.map((s) => ({ ...s, color: tone(s.color) })) } : next;
+  });
 
 /**
  * The carousel in a new style sheet: the same words, drawings and places; colours, fonts, sizes, corners and lines follow the
