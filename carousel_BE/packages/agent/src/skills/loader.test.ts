@@ -6,16 +6,16 @@ import { SKILLS_DIR } from '../../test/helpers.ts';
 import { createSkillLoader } from './loader.ts';
 
 describe('skill loader', () => {
-  test('skill loader reads front matter and body; list() has the seven skills; unknown name throws', () => {
+  test('skill loader reads front matter and body; list() has the six skills; unknown name throws', () => {
     const skills = createSkillLoader(SKILLS_DIR);
-    expect(skills.list().map((s) => s.name).sort()).toEqual(['art-direction', 'carousel-design', 'design-review', 'footer-types', 'middle-types', 'social-post-design', 'title-types']);
+    expect(skills.list().map((s) => s.name).sort()).toEqual(['art-direction', 'carousel-design', 'design-review', 'footer-types', 'middle-types', 'title-types']);
     // Not offered to today's chat agent, which lists the on-demand skills.
     expect(skills.load('art-direction').core).toBe(true);
-    const core = skills.load('social-post-design');
-    expect(core).toMatchObject({ name: 'social-post-design', version: '2', core: true });
+    const core = skills.load('design-review');
+    expect(core).toMatchObject({ name: 'design-review', version: '6', core: true });
     expect(core.description.length).toBeGreaterThan(10);
     expect(core.body).not.toMatch(/^---/);
-    expect(core.body).toContain('{{typeScale}}');
+    expect(core.body).toContain('## Score six areas');
     expect(skills.load('design-review').core).toBe(true);
     expect(skills.load('carousel-design').core).toBe(false);
     expect(() => skills.load('nope')).toThrow('Unknown skill "nope"');

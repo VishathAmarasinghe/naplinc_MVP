@@ -4,19 +4,22 @@ import { SqliteSaver } from '@langchain/langgraph-checkpoint-sqlite';
 import { TEAM_LIMITS, type RunEvent } from '@vb/schema';
 import { finalizeNode } from '../graph/finalize.ts';
 import { budgetFor, emitter, ingestStep, step, type GraphOptions } from '../graph/steps.ts';
-import { pickConceptNode, sourceLabel, type InterruptValue, type ResumeValue } from '../graph/interrupts.ts';
+import { sourceLabel, type InterruptValue, type ResumeValue } from '../graph/interrupts.ts';
 import { RunStoppedError } from '../graph/stop.ts';
 import { claimCheckNode } from '../nodes/claimCheck.ts';
 import { platformFor } from '../prompts/vars.ts';
+import { runtimeWith } from '../look.ts';
 import type { Runtime } from '../runtime.ts';
 import { briefOf } from './copy.ts';
 import { diffStoryline, editStoryline, wholeWords } from './storyline.ts';
+import { plainPostText, POST_TEXT_FILE } from '../export/postText.ts';
 import { saveSources, userSource } from './content/sources.ts';
 import { contentTurn } from './content/turn.ts';
 import { saveStorylineFiles } from './content/words.ts';
 import { directionsTurn } from './design/turn.ts';
 import { draftNode, gatherSlides, newWordsNode, polishNode, slideNode, slidesToDraw } from './draft.ts';
 import { afterPickText, ANSWER_LABEL, approvedMessage, changeText, COMMENT_LABEL, commentMessage, handoverText } from './messages.ts';
+import { pickNode } from './mix.ts';
 import { TeamAnnotation, type TeamState, type TeamUpdate } from './state.ts';
 
 /** The hand-over as the designer receives it, for people to read. */
@@ -95,7 +98,7 @@ function adoptWordsNode(rt: Runtime) {
     const brief = briefOf(wholeWords(w.storyline), s.input, platformFor(rt, s.input.platform).slug);
     const write = (file: string, data: unknown) => rt.store.writeProjectFile(s.projectId, file, JSON.stringify(data, null, 2));
     await Promise.all([
-      saveStorylineFiles({ rt, projectId: s.projectId }, w), write('source/brief.json', brief), write('source/facts.json', { facts: w.facts, dropped: w.dropped, conflicts: w.conflicts }),
+      saveStorylineFiles({ rt, projectId: s.projectId }, w), rt.store.writeProjectFile(s.projectId, POST_TEXT_FILE, `${w.storyline.postText || plainPostText(w.storyline)}\n`), write('source/brief.json', brief), write('source/facts.json', { facts: w.facts, dropped: w.dropped, conflicts: w.conflicts }),
       saveSources({ rt, projectId: s.projectId }, w.sources),
     ]);
     return {
@@ -141,9 +144,11 @@ const nextSlides = (s: TeamState) => {
  * saved, so a stopped run goes on where it was.
  */
 export function buildTeamGraph(rt: Runtime, opts: GraphOptions = {}) {
+  /** The runtime with this carousel's own name, handle and logo. */
+  const own = (s: TeamState) => runtimeWith(rt, s.input.look);
   const content = async (s: TeamState, config: LangGraphRunnableConfig): Promise<TeamUpdate> =>
     contentTurn({
-      rt, projectId: s.projectId, runId: s.runId, input: s.input, mode: s.mode, scenarioAnswer: s.scenarioAnswer, emit: emitter(config), fetch: opts.fetch,
+      rt: own(s), projectId: s.projectId, runId: s.runId, input: s.input, mode: s.mode, scenarioAnswer: s.scenarioAnswer, emit: emitter(config), fetch: opts.fetch,
       stage: 'words', askLimit: TEAM_LIMITS.questionsBeforeDrafts,
     }, s, budgetFor(s), config);
   const directions = async (s: TeamState, config: LangGraphRunnableConfig): Promise<TeamUpdate> => {
@@ -151,7 +156,7 @@ export function buildTeamGraph(rt: Runtime, opts: GraphOptions = {}) {
     const t0 = Date.now();
     emit({ type: 'step_started', node: 'directions', label: s.concepts.length ? 'Planning three more looks' : 'Planning three looks' });
     try {
-      return await directionsTurn({ rt, s, emit }, budgetFor(s), config);
+      return await directionsTurn({ rt: own(s), s, emit }, budgetFor(s), config);
     } catch (err) {
       // "Three more" failing must not cost the user the drafts already made: back to the picker with an error.
       if (isGraphBubbleUp(err) || err instanceof RunStoppedError || config.signal?.aborted || !s.concepts.length) throw err;
@@ -168,15 +173,15 @@ export function buildTeamGraph(rt: Runtime, opts: GraphOptions = {}) {
     .addNode('approve_copy', approveCopyNode(rt))
     .addNode('directions', directions)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    .addNode('draft', ((s: Sent, config: LangGraphRunnableConfig) => draftNode(rt, opts, s, s.sendConceptId, budgetFor(s), config)) as any)
-    .addNode('pick_concept', pickConceptNode)
+    .addNode('draft', ((s: Sent, config: LangGraphRunnableConfig) => draftNode(own(s), opts, s, s.sendConceptId, budgetFor(s), config)) as any)
+    .addNode('pick_concept', pickNode)
     .addNode('ask_after_pick', askAfterPickNode(rt))
-    .addNode('slide', ((s: Sent, config: LangGraphRunnableConfig) => slideNode(rt, opts, s, s.sendConceptId, s.sendSlideId!, budgetFor(s), config)) as any)
-    .addNode('new_words', (s: TeamState, config: LangGraphRunnableConfig) => newWordsNode(rt, opts, s, s.chosenConceptId!, budgetFor(s), config))
+    .addNode('slide', ((s: Sent, config: LangGraphRunnableConfig) => slideNode(own(s), opts, s, s.sendConceptId, s.sendSlideId!, budgetFor(s), config)) as any)
+    .addNode('new_words', (s: TeamState, config: LangGraphRunnableConfig) => newWordsNode(own(s), opts, s, s.chosenConceptId!, budgetFor(s), config))
     // The slides of a round meet here: an edge of a slide itself would not know of the others.
     .addNode('slides_done', () => ({}))
-    .addNode('gather_slides', (s: TeamState, config: LangGraphRunnableConfig) => gatherSlides(rt, s, s.chosenConceptId!, emitter(config)))
-    .addNode('polish', (s: TeamState, config: LangGraphRunnableConfig) => polishNode(rt, opts, s, s.chosenConceptId!, budgetFor(s), config))
+    .addNode('gather_slides', (s: TeamState, config: LangGraphRunnableConfig) => gatherSlides(own(s), s, s.chosenConceptId!, emitter(config)))
+    .addNode('polish', (s: TeamState, config: LangGraphRunnableConfig) => polishNode(own(s), opts, s, s.chosenConceptId!, budgetFor(s), config))
     .addNode('adopt_words', adoptWordsNode(rt))
     .addNode('finalize', step('finalize', 'Saving the design', async (s, _budget, config) => {
       const out = await finalizeNode(rt, s, emitter(config));

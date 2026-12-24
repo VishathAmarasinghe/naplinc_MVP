@@ -3,6 +3,7 @@ import brandJson from '../../../../workspace/brand.json' with { type: 'json' };
 import { FakeToolTurn, readChat, type FakeResponse } from '@vb/agent';
 import { loadBrand, type RunEvent } from '@vb/schema';
 import { closeSharedMeasurer, testEnv, type TestEnv } from '../../../../packages/agent/test/helpers.ts';
+import { testLibrary } from '../../../../packages/agent/test/templates.ts';
 import { createApp } from '../app.ts';
 
 afterAll(closeSharedMeasurer);
@@ -79,4 +80,19 @@ test('shots route serves a saved PNG and rejects "../x.png"; the list route read
   expect(ok.headers.get('content-type')).toBe('image/png');
   expect((await app.request(`/api/projects/${env.projectId}/runs/r1/shots/..%2Fx.png`)).status).toBe(400);
   expect((await app.request(`/api/projects/${env.projectId}/runs/r1/shots/2-p9.png`)).status).toBe(404);
+}));
+
+test('the user\'s choices about the look are checked before anything is paid', () => withApp([], async (env, app) => {
+  env.rt.templates = testLibrary();
+  const look = async (l: object) => {
+    const res = await post(app, { projectId: env.projectId, message: 'A carousel about taps', selection: null, format: 'carousel', look: l });
+    return [res.status, ((await res.json()) as { message?: string }).message];
+  };
+  expect(await look({ template: 'no-such-one' })).toEqual([400, 'There is no template "no-such-one"']);
+  expect(await look({ template: 'beige-line-art', templates: 'none' })).toEqual([400, expect.stringContaining('choose one of the two')]);
+  expect(await look({ logo: 'a9' })).toEqual([400, 'There is no uploaded picture "a9" in this project']);
+  expect((await look({ colors: { bg: '#FFFFFF', ink: '#EEEEEE', accent: '#FF0000' } }))[0]).toBe(400);
+  expect((await look({ fonts: { heading: { family: 'Comic Sans', weight: 400 } } }))[0]).toBe(400);
+  expect(env.fake.calls).toHaveLength(0);
+  expect(await readChat(env.rt.store, env.projectId)).toEqual([]);
 }));

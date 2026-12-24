@@ -85,7 +85,7 @@ describe('run, scenario, measurement and models schemas', () => {
   test('a node may set its own timeoutMs (vb4 P1.3): design steps 150 s, writing and research 120 s, reviews 90 s', () => {
     const m = ModelsConfigSchema.parse(modelsJson);
     const timeout = (node: string) => { const step = m.nodes[node]!; return typeof step === 'string' ? undefined : step.timeoutMs; };
-    for (const node of ['design_agent', 'restyle']) expect(timeout(node), node).toBe(150000);
+    for (const node of ['design_agent']) expect(timeout(node), node).toBe(150000);
     for (const node of ['content_agent', 'research']) expect(timeout(node), node).toBe(120000);
     expect(timeout('design_review')).toBe(90000);
     // v4-p1: three claim checks hit the 60 s default (a carousel's 34 texts); on the cheap tier, 90 s
@@ -96,12 +96,12 @@ describe('run, scenario, measurement and models schemas', () => {
 
   test('workspace/models.json parses and routes every node to a tier', () => {
     const m = ModelsConfigSchema.parse(modelsJson);
-    for (const node of ['content_agent', 'research', 'design_agent', 'image_brief', 'restyle', 'chat_agent', 'claim_check', 'design_review']) {
+    for (const node of ['content_agent', 'research', 'design_agent', 'image_brief', 'chat_agent', 'claim_check', 'design_review']) {
       const step = m.nodes[node]!;
       expect(m.tiers[typeof step === 'string' ? step : step.tier], node).toBeTruthy();
     }
     // Nothing left over from steps that are gone, one model for all, and search with its price.
-    expect(Object.keys(m.nodes)).toHaveLength(8);
+    expect(Object.keys(m.nodes)).toHaveLength(7);
     expect(new Set(Object.values(m.tiers).map((x) => x.model))).toEqual(new Set(['gpt-6-luna']));
     expect(m.search).toMatchObject({ enabled: true, usdPerCall: 0.01 });
   });

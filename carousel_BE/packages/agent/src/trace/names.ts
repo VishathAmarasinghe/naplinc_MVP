@@ -41,7 +41,6 @@ const CALLS: Record<string, string> = {
   research: 'search-web',
   image_brief: 'write-image-prompt',
   make_image: 'generate-image',
-  restyle: 'generate-restyle',
   chat_agent: 'decide-next-step',
   claim_check: 'judge-claims',
   design_review: 'judge-edit',

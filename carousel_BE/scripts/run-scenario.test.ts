@@ -21,7 +21,7 @@ async function workspace() {
   await Promise.all([scenario('X1', 4), scenario('X2', 6)]);
   const once = [['save_facts', facts()], ['save_storyline', words()], ['message_designer', { message: LETTER }]].map(([name, args]) => ({ toolCalls: [{ name, args }] }));
   const fake = join(dir, 'fake.json');
-  const ids = ['c1', 'h1', 't1', 'l1', 'l2', 'st', 'cl'];
+  const ids = ['c1', 'h1', 't1', 'l1', 'l2', 'st', 'cl', 'post'];
   await writeFile(fake, JSON.stringify({ queue: [...once, ...once], routes: [{ when: 'You check the words of one carousel', json: { texts: ids.map((partId) => ({ partId, reason: 'ok', verdict: 'framing', suggestion: null })), missingItems: [], mustIncludeMissing: [] } }] }));
   const lines: string[] = [];
   const cli = (...argv: string[]) => runScenarioCli([...argv, '--storyline'], { workspace: dir, print: (l) => lines.push(l), fakeFile: fake, measurer: fakeMeasurer() });

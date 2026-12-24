@@ -12,6 +12,7 @@ export * from './styleSheet.ts';
 export * from './agent.ts';
 export * from './run.ts';
 export * from './template.ts';
+export * from './look.ts';
 export * from './scenario.ts';
 export * from './measurement.ts';
 export * from './models.ts';

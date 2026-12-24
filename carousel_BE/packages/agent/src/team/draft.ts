@@ -16,9 +16,11 @@ import { judgedAgain, pageForContent, pictureOf, versionDir } from './design/pag
 import { currentOf, DESIGN_AGENT, forSlide, lookSlides, newWork, slideKey, type DesignCtx, type DesignWork, type DraftRecord, type DraftStop, type SlideRecord } from './design/state.ts';
 import { carouselPicture, versionsKey } from './design/tools/carousel.ts';
 import { designSystem, designTools, directionText, draftTask, polishTask, slideTask, STOPPED } from './design/turn.ts';
+import { coverToRedraw, redrawTask } from './mix.ts';
 import { inTurn } from './queue.ts';
+import { templatesForTask } from './design/templates.ts';
 import { designSkills, skillsReadIn } from './design/tools/skills.ts';
-import { boardsInView, type TalkMessage } from './history.ts';
+import { boardsInView, type ImageRef, type TalkMessage } from './history.ts';
 import { agentTurn } from './loop.ts';
 import { backgroundText, designerMessageText, lastFrom, nextMessageId, noReplyText, replyText, storylineText } from './messages.ts';
 import type { DraftTalk, DraftWords, TeamState, TeamUpdate } from './state.ts';
@@ -121,7 +123,7 @@ function draftGraph(env: Env) {
         sent: (w) => w.outbox?.text ?? (w.versions.length ? { submitted: w.submitted, slides: w.slides.map((id) => ({ id, version: w.current[id] ?? null, blocked: currentOf(w, id)?.blocked })) } : null),
         userCanEnd: env.stage === 'polish',
       }, { talk: [...d.designTalk, ...(d.inbox ? [d.inbox] : [])], work: { ...d.work, outbox: null } }, config);
-      const done = { designTalk: out.talk, work: out.work, steps: d.steps + out.steps, ms: d.ms + Date.now() - t0, costs: out.costs, inbox: null };
+      const done = { designTalk: out.talk, work: out.work, steps: d.steps + out.steps, ms: d.ms + Date.now() - t0 - out.waited, costs: out.costs, inbox: null };
       const outbox = out.stopped === 'done' && !out.work.submitted ? out.work.outbox : null;
       if (!outbox) return { ...done, stopped: out.stopped, next: 'done' };
       const message: TeamMessage = { id: nextMessageId(d.messages), from: 'design', to: 'content', replyTo: lastFrom(d.messages, 'content')?.id ?? null, text: outbox.text };
@@ -232,7 +234,7 @@ export async function draftNode(rt: Runtime, opts: GraphOptions, s: TeamState, c
 /** The slides still to be drawn for the picked look: those never tried, or that failed and may be tried again. */
 export function slidesToDraw(s: TeamState, conceptId: string): string[] {
   const story = s.talks[conceptId]!.words.storyline;
-  return story.slides.slice(2).map((x) => x.id).filter((id) => {
+  return story.slides.filter((x, i) => i > 1 || coverToRedraw(s, x.id)).map((x) => x.id).filter((id) => {
     const r = s.slides[slideKey(conceptId, id)];
     return !r || (r.current === null && r.tries < TEAM_LIMITS.slideTries && r.stopped !== 'cost');
   });
@@ -243,7 +245,7 @@ export function slidesToDraw(s: TeamState, conceptId: string): string[] {
  * the content agent's message, the style sheet, the storyline and the pictures of the first two slides. At most TEAM_LIMITS.slidesAtOnce are drawn at a time. It never
  * throws for a bad slide: one that leaves nothing is recorded as failed, and tried again alone.
  */
-export async function slideNode(rt: Runtime, opts: GraphOptions, s: TeamState, conceptId: string, slideId: string, budget: RunBudget, config: LangGraphRunnableConfig): Promise<TeamUpdate> {
+export async function slideNode(rt: Runtime, opts: GraphOptions, s: TeamState, conceptId: string, slideId: string, budget: RunBudget, config: LangGraphRunnableConfig, /** What the user wants of a slide of the finished carousel, and that slide as it is. */ change: { text: string; image: ImageRef | null } | null = null): Promise<TeamUpdate> {
   return inTurn(s.runId, TEAM_LIMITS.slidesAtOnce, config.signal, async () => {
     const emit = emitterOf(config);
     const concept = s.concepts.find((c) => c.id === conceptId)!;
@@ -257,24 +259,30 @@ export async function slideNode(rt: Runtime, opts: GraphOptions, s: TeamState, c
     emit({ type: 'step_started', node: 'slide', branch: conceptId, label: `Drawing ${name.toLowerCase()} of ${words.storyline.slides.length}${before ? ' again' : ''}` });
     return observe(TEAM_SLIDE, 'chain', () => ({ input: { concept: conceptId, slide: slideId, plan: concept.style!.slides.find((x) => x.slideId === slideId) }, metadata: { concept: conceptId, slide: slideId } }), async (o) => {
       const [cover, model] = lookSlides(ctx.s);
-      const base = versionDir(conceptId, 1, currentOf(look, model)!.n);
+      const base = versionDir(conceptId, forSlide(ctx, model).slide.index, currentOf(look, model)!.n);
+      const from = coverToRedraw(s, slideId);
       const work = newWork({
         concepts: s.concepts, conceptId, stage: 'slide', slides: [slideId], drawLimit: TEAM_LIMITS.slideDraws,
-        // The first two slides come along as they are: the footer is copied from the second.
-        versions: look.versions, current: look.current,
+        // The first two slides come along as they are: the footer is copied from the second. A cover that is redrawn starts anew.
+        versions: look.versions, current: Object.fromEntries(Object.entries(look.current).filter(([id]) => id !== slideId)),
       });
+      const redraw = from ? await redrawTask(rt, s, from, concept) : null;
       const task = await slideTask(ctx, work, concept, {
-        slideId, background: backgroundText(lastFrom(s.messages, 'content')?.text ?? null, { input: s.input, sources: words.sources }), storyline: storylineText(words.storyline, words.facts), again: before?.failure ?? '', model: await modelHtml(ctx, look, base),
+        slideId, background: backgroundText(lastFrom(s.messages, 'content')?.text ?? null, { input: s.input, sources: words.sources }), storyline: storylineText(words.storyline, words.facts), again: before?.failure ?? '', model: await modelHtml(ctx, look, base), redraw: redraw?.text ?? '', change: change?.text ?? '',
       });
-      const images = [cover, model].map((id) => ({ ...pictureOf(forSlide(ctx, id), conceptId, currentOf(look, id)!.n), pin: true as const }));
+      const images = [
+        redraw?.image ?? pictureOf(forSlide(ctx, cover), conceptId, currentOf(look, cover)!.n), pictureOf(forSlide(ctx, model), conceptId, currentOf(look, model)!.n), ...(change?.image ? [change.image] : []),
+      ].map((i) => ({ ...i, pin: true as const }));
       const out = await runDraft(env, {
         designTalk: [], contentTalk: [], words, messages: [], work, inbox: { role: 'user', text: task, images }, next: 'designer', steps: 0, ms: 0, stopped: null, failure: '', costs: [],
       }, config);
-      const best = bestVersion(out.work, slideId);
+      // Only what was drawn now: a cover to redraw has the versions of its look already.
+      const fresh = out.work.versions.filter((v) => v.slideId === slideId && !look.versions.includes(v) && !look.versions.some((x) => x.slideId === slideId && x.n === v.n));
+      const best = bestVersion({ versions: fresh, current: out.work.current }, slideId);
       const failure = best ? '' : reasonOf(out) || 'the designer stopped';
       const record: SlideRecord = {
-        conceptId, slideId, versions: out.work.versions.filter((v) => v.slideId === slideId), current: best?.n ?? null, draws: (before?.draws ?? 0) + out.work.draws, pictures: [...(before?.pictures ?? []), ...out.work.pictures],
-        tries: (before?.tries ?? 0) + 1, failure, stopped: out.stopped ?? 'steps', lastReview: out.work.lastReview,
+        conceptId, slideId, versions: fresh, current: best?.n ?? null, draws: (before?.draws ?? 0) + out.work.draws, pictures: [...(before?.pictures ?? []), ...out.work.pictures],
+        tries: (before?.tries ?? 0) + 1, failure, stopped: out.stopped ?? 'steps', lastReview: out.work.lastReview, open: out.work.findings,
       };
       emit({ type: 'step_done', node: 'slide', branch: conceptId, label: name, ms: Date.now() - t0 });
       o.update(() => ({ output: { version: record.current, tries: record.tries, stopped: record.stopped, failure, blocked: best?.blocked ?? [] }, ...(best ? {} : { level: 'WARNING' as const, statusMessage: failure }) }));
@@ -303,20 +311,28 @@ export async function gatherSlides(rt: Runtime, s: TeamState, conceptId: string,
   const draft = s.drafts[conceptId]!;
   const ctx = designCtx({ rt, s, emit }, talk.words);
   const all = talk.words.storyline.slides;
-  const records = all.slice(2).map((x) => s.slides[slideKey(conceptId, x.id)]!);
+  const records = all.filter((x, i) => i > 1 || coverToRedraw(s, x.id)).map((x) => s.slides[slideKey(conceptId, x.id)]!);
   let work: DesignWork = {
     ...talk.work, slides: all.map((x) => x.id), versions: [...talk.work.versions, ...records.flatMap((r) => r.versions)],
     current: { ...talk.work.current, ...Object.fromEntries(records.flatMap((r) => (r.current === null ? [] : [[r.slideId, r.current]]))) },
     draws: talk.work.draws + records.reduce((a, r) => a + r.draws, 0), pictures: [...talk.work.pictures, ...records.flatMap((r) => r.pictures)],
   };
   const errors: RunError[] = [];
-  for (const r of records.filter((x) => x.current === null)) {
+  const failed = records.filter((x) => x.current === null);
+  for (const r of failed) {
+    if (coverToRedraw(s, r.slideId)) {
+      // The look has a cover of its own: better that one than a plain page.
+      const error: RunError = { node: 'slide', branch: conceptId, message: `The cover of ${s.coverOf} could not be redrawn for these slides (${r.failure}). The carousel keeps its own cover.`, retryable: false };
+      emit({ type: 'error', error });
+      errors.push(error);
+      continue;
+    }
     work = await plainSlide(ctx, work, r.slideId);
     const error: RunError = { node: 'slide', branch: conceptId, message: `${slideName(talk.words.storyline, r.slideId)} could not be designed (${r.failure}). Its words are set plainly in the style of the carousel.`, retryable: false };
     emit({ type: 'error', error });
     errors.push(error);
   }
-  return { talks: { [conceptId]: { ...talk, work } }, drafts: { [conceptId]: { ...draft, plain: records.filter((x) => x.current === null).map((x) => x.slideId) } }, ...(errors.length ? { errors } : {}) };
+  return { talks: { [conceptId]: { ...talk, work } }, drafts: { [conceptId]: { ...draft, plain: failed.filter((x) => !coverToRedraw(s, x.slideId)).map((x) => x.slideId) } }, ...(errors.length ? { errors } : {}) };
 }
 
 /**
@@ -340,7 +356,8 @@ function slideNotes(s: TeamState, conceptId: string, story: Storyline): string[]
     const r = s.slides[slideKey(conceptId, x.id)];
     if (!r || r.current === null) return [];
     const said = [...new Set([r.versions.find((v) => v.n === r.current)?.review ?? '', r.lastReview].map((t) => t.trim()).filter(Boolean))];
-    return said.length ? [`- ${x.id}: ${said.join(' ')}`] : [];
+    const open = r.open?.length ? ` Another designer still saw: ${r.open.join(' ')}` : '';
+    return said.length || open ? [`- ${x.id}: ${said.join(' ')}${open}`] : [];
   });
 }
 
@@ -360,9 +377,10 @@ export async function polishNode(rt: Runtime, opts: GraphOptions, s: TeamState, 
   const t0 = Date.now();
   emit({ type: 'polish_started', branch: conceptId });
   emit({ type: 'step_started', node: 'polish', branch: conceptId, label: `Reviewing all ${words.storyline.slides.length} slides together` });
-  const taken: DesignWork = { ...talk.work, stage: 'polish', drawLimit: talk.work.draws + TEAM_LIMITS.polishDraws, submitted: false, gapAsked: talk.work.slides, lookedAgain: true, outbox: null, sentBack: false };
+  const taken: DesignWork = { ...talk.work, stage: 'polish', drawLimit: talk.work.draws + TEAM_LIMITS.polishDraws, submitted: false, gapAsked: talk.work.slides, critiques: 0, critiqued: '', findings: [], earlier: [], outbox: null, sentBack: false };
   const work: DesignWork = { ...taken, versions: await judgedAgain(ctx, taken), seen: versionsKey(taken) };
   const task = polishTask(ctx, work, concept, {
+    templates: await templatesForTask(ctx, concept.style!),
     picked: s.mode !== 'batch', plain: draft.plain, notes: slideNotes(s, conceptId, words.storyline), exchangesLeft: TEAM_LIMITS.exchanges - work.exchanges, news: after?.news ?? null,
     unasked: talk.words.pendingQuestion && !after?.message ? talk.words.pendingQuestion.question : null,
   });

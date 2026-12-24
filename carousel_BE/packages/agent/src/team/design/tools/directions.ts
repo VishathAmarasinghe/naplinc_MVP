@@ -4,7 +4,9 @@ import { sheetsAlike, toSheet } from '../sheet.ts';
 import { clipWireframe, conceptsDiffer, nextNumber, settleConcepts, type ConceptRules } from '../directionRules.ts';
 import { headlinesOf, isPartOf } from '../../copy.ts';
 import type { TeamTool, ToolAnswer } from '../../loop.ts';
+import { recentLooks } from '../../../look.ts';
 import { picturesLeft } from '../pictures.ts';
+import { loadTemplates, lookOf, mayUseTemplates, measuredTitleTop, mixProblems, notTheirs, originOf, styleWith } from '../templates.ts';
 import { forSlide, lookSlides, type DesignCtx, type DesignWork } from '../state.ts';
 
 const IDEA_MAX_CHARS = 120;
@@ -15,15 +17,30 @@ const MIN_POST_TYPES = 2;
  * The directions in today's concept shape, so the checks, the picker, the reports and the score sheet read them unchanged.
  * `first`: the number of the first id; "three more" goes on after the ones shown.
  */
-function toConcepts(ctx: DesignCtx, args: PlanDirectionsArgs, copy: CopySheet, first: number): { concepts: Concept[]; problems: string[] } {
+async function toConcepts(ctx: DesignCtx, args: PlanDirectionsArgs, copy: CopySheet, first: number): Promise<{ concepts: Concept[]; problems: string[] }> {
+  const look = lookOf(ctx);
+  const allowed = mayUseTemplates(ctx);
+  const loaded = await loadTemplates(ctx, args.directions.flatMap((d) => [d.origin.leader, ...d.origin.lenders.map((l) => l.from)]));
+  const origins = args.directions.map((d, i) => ({ id: `c${first + i}`, ...originOf(d, `c${first + i}`, { loaded, allowed }) }));
+  const mixed = mixProblems(origins, look, await recentLooks(ctx.rt));
+  // What code settles these to when the tries run out: one look is always the agent's own.
+  if (look.templates !== 'only' && !origins.some((x) => x.origin.way === 'own')) {
+    const last = [...origins].reverse().find((x) => x.origin.leader !== look.template) ?? origins.at(-1);
+    if (last) last.origin = { way: 'own', leader: null, lenders: [], why: '' };
+  }
+  const tops = new Map(await Promise.all([...new Set(origins.flatMap((x) => x.origin.leader ?? []))].map(async (n) => [n, await measuredTitleTop(ctx, loaded.get(n)!)] as const)));
   const heads = new Map(headlinesOf(copy).map((h) => [h.id, h.text]));
-  const problems: string[] = [];
+  const problems: string[] = [...origins.flatMap((x) => x.problems), ...mixed];
   const platform = platformFor(ctx.rt, ctx.s.input.platform);
   const concepts = args.directions.map((d, i): Concept => {
     const id = `c${first + i}`;
     const headline = heads.get(d.headlineId.replace(/[[\]\s]/g, '')) ?? copy.headline.text;
-    const { sheet, problems: found } = toSheet(d.style, { id, brand: ctx.rt.brand, storyline: ctx.s.storyline!, platform, coverTitle: headline });
-    problems.push(...found.map((x) => `${id}: ${x}`));
+    const { origin } = origins[i]!;
+    const leader = origin.leader ? loaded.get(origin.leader)! : null;
+    const { sheet, problems: found } = toSheet(styleWith(d.style, leader, look, leader ? tops.get(leader.slug) ?? null : null), {
+      id, brand: ctx.rt.brand, storyline: ctx.s.storyline!, platform, coverTitle: headline, origin, given: { body: !!leader || !!look.fonts?.body, repeats: !!leader },
+    });
+    problems.push(...found.filter(notTheirs(leader, look)).map((x) => `${id}: ${x}`));
     return {
       id, strategy: d.strategy, idea: d.idea.trim().slice(0, IDEA_MAX_CHARS) || d.mainVisual.trim().slice(0, IDEA_MAX_CHARS) || `Direction ${i + 1}`,
       headline,
@@ -74,14 +91,18 @@ export async function settleDirections(ctx: DesignCtx, attempt: Concept[]): Prom
   return concepts;
 }
 
+const SENT_TO_SEARCH = 2;
+
 export function planDirectionsTool(ctx: DesignCtx, promptVersion: string): TeamTool<PlanDirectionsArgs, DesignWork> {
   return {
     name: 'plan_directions',
-    description: 'Plan three different looks for the approved storyline, the strongest first, each with its style sheet. Used once, before anything is drawn. Think of the idea that runs through all slides first, then the main visual of the cover, then the style. You get the reasons when they are too alike or cannot be made.',
+    description: 'Plan three different looks for the approved storyline, the strongest first, each with its style sheet. Used once, before anything is drawn, and after you looked through the templates. Think of the idea that runs through all slides first, then the main visual of the cover, then the style. You get the reasons when they are too alike or cannot be made.',
     schema: PlanDirectionsArgsSchema,
     label: () => 'Planning three looks',
     run: async (args, w, { budget }) => {
       if (w.concepts.length) return { text: 'The looks are planned already. Draw the one you were given with draw_page.' };
+      // The library is there for ideas in every carousel; not looking costs no try. Twice, then the run goes on without.
+      if (mayUseTemplates(ctx) && !w.searched && w.sentToSearch < SENT_TO_SEARCH) return { text: 'Not planned yet: look through the templates first. Search with find_templates, for a style that suits this subject or for single slides that solve what yours have to do, then plan with what you saw.', patch: { sentToSearch: w.sentToSearch + 1 } };
       // A refused try ends the turn when it was the last: reading moodboards takes steps, never tries.
       const tries = w.planTries + 1;
       const last = tries >= TEAM_LIMITS.directionSteps;
@@ -90,8 +111,8 @@ export function planDirectionsTool(ctx: DesignCtx, promptVersion: string): TeamT
       const { rt, s } = ctx;
       const first = nextNumber(s.concepts);
       const { copy } = forSlide(ctx, lookSlides(s)[0]).s;
-      const { concepts, problems: sheetProblems } = toConcepts(ctx, args, copy, first);
-      const problems = [...ownProblems(args, copy, first), ...sheetProblems, ...sheetsAlike(concepts.map((c) => ({ id: c.id, sheet: c.style! })), rt.brand)];
+      const { concepts, problems: sheetProblems } = await toConcepts(ctx, args, copy, first);
+      const problems = [...ownProblems(args, copy, first), ...sheetProblems, ...sheetsAlike(concepts.map((c) => ({ id: c.id, sheet: c.style! })), rt.brand, lookOf(ctx))];
       const call = { runId: s.runId, projectId: s.projectId, node: 'design_agent', promptVersion, budget };
       // The user approved the headline, however long it is: its length is no longer a question here.
       const judged = concepts.map((c) => ({ ...c, headline: c.headline.split(/\s+/).slice(0, HEADLINE_MAX_WORDS).join(' ') }));

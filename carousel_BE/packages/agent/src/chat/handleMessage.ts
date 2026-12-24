@@ -6,15 +6,18 @@ import { ModelUnavailableError, RunBudget } from '../models/budget.ts';
 import { claimCheck, claimNote } from '../nodes/claimCheck.ts';
 import { claimsKey } from '../nodes/claimTexts.ts';
 import { mayNameProblem, measuredProblems, namedProblems, problemLine } from '../review/problems.ts';
+import { projectRuntime } from '../look.ts';
 import type { Runtime } from '../runtime.ts';
 import { observe, observeRun } from '../trace/langfuse.ts';
 import { stepName } from '../trace/names.ts';
 import { agentTools } from '../tools/registry.ts';
 import type { EventSink, LoopState } from '../tools/types.ts';
-import { activeRun, resumeRun } from '../graph/runs.ts';
+import { activeRun, ResumeError, resumeRun, type ResumeValue } from '../graph/runs.ts';
+import { OutOfCreditsError } from '../graph/stop.ts';
 import { BUSY_REPLY, replyForRun } from '../tools/generate.ts';
 import { runLogSink, writeRunMetrics } from '../metrics/metrics.ts';
 import { appendChat, readChat } from './chatLog.ts';
+import { pickFromText } from './pickText.ts';
 import { shortcut, type ChatInput } from './shortcuts.ts';
 
 export type { ChatInput } from './shortcuts.ts';
@@ -67,6 +70,18 @@ async function checkWords(rt: Runtime, input: ChatInput, before: Design, budget:
   return claimNote(report);
 }
 
+const PICK_REPLY = 'Three looks are waiting. Say which one you like ("look 2"), mix two ("the cover of 1 with the slides of 3"), or ask for "three more". You can change anything once the carousel is made.';
+
+async function pickInChat(rt: Runtime, runId: string, choice: ResumeValue, projectId: string, sink: EventSink): Promise<string> {
+  try {
+    const { status } = await resumeRun(rt, runId, choice, sink);
+    return await replyForRun(rt, projectId, runId, status);
+  } catch (e) {
+    if (e instanceof ResumeError) return `That look cannot be used. ${PICK_REPLY}`;
+    throw e;
+  }
+}
+
 /** Split a reply into small chunks for message_delta events. */
 const chunks = (text: string) => text.match(/[\s\S]{1,80}(\s|$)|[\s\S]{1,80}/g) ?? [text];
 
@@ -99,6 +114,10 @@ async function answerMessage(rt: Runtime, input: ChatInput, sink: EventSink): Pr
       if (waiting.interrupt?.kind === 'question') {
         const { status } = await resumeRun(rt, waiting.runId, { kind: 'question', answer: input.message }, sink);
         reply = await replyForRun(rt, input.projectId, waiting.runId, status);
+      } else if (waiting.interrupt?.kind === 'pick_concept') {
+        // "Look 2", "three more", "the cover of 1 with the slides of 3" answer the card; other words wait for it.
+        const choice = pickFromText(input.message);
+        reply = choice ? await pickInChat(rt, waiting.runId, choice, input.projectId, sink) : PICK_REPLY;
       } else reply = BUSY_REPLY;
     } else if (cut?.kind === 'undo') {
       const restored = await withProjectLock(rt.store, input.projectId, () => rt.store.undo(input.projectId));
@@ -111,14 +130,14 @@ async function answerMessage(rt: Runtime, input: ChatInput, sink: EventSink): Pr
       if (!tool) reply = NOT_YET;
       else {
         const state: LoopState = {
-          rt, projectId: input.projectId, runId: input.runId, message: input.message, platform: input.platform, files: input.files, slides: input.slides, research: input.research,
+          rt, projectId: input.projectId, runId: input.runId, message: input.message, platform: input.platform, files: input.files, slides: input.slides, research: input.research, look: input.look,
           draft: new Draft(rt, input.projectId, design), sink: out, budget, screenshots: 0, skipped: [], polishing: false,
         };
         reply = (await tool.run(tool.schema.parse({}), state)).text;
       }
     } else {
       const { problems, summary } = await problemsFor(rt, input, design);
-      const r = await runAgent(rt, {
+      const r = await runAgent(await projectRuntime(rt, input.projectId), {
         projectId: input.projectId, runId: input.runId, message: input.message, platform: input.platform, selection: input.selection,
         recentChat, lastCheckSummary: summary, problems, design, sink: out, budget,
       });
@@ -134,7 +153,7 @@ async function answerMessage(rt: Runtime, input: ChatInput, sink: EventSink): Pr
     answer.error = err instanceof Error ? err.message : String(err);
     const unavailable = err instanceof ModelUnavailableError;
     if (!unavailable) console.error('[chat]', err);
-    out.emit({ type: 'error', error: { node: 'chat', message: unavailable ? 'The model did not respond; try again' : 'Something went wrong; nothing was changed', retryable: unavailable } });
+    out.emit({ type: 'error', error: { node: 'chat', message: err instanceof OutOfCreditsError ? 'The OpenAI account has no credits left; nothing was changed' : unavailable ? 'The model did not respond; try again' : 'Something went wrong; nothing was changed', retryable: unavailable } });
   }
   out.emit({ type: 'cost_update', totalUsd: budget.totalUsd });
   out.emit({ type: 'done' });

@@ -71,6 +71,7 @@ const CopyEditBody = z.object({ id: z.string().min(1).max(40), text: z.string().
 const ResumeBody: z.ZodType<ResumeValue> = z.union([
   z.object({ kind: z.literal('question'), answer: z.string().max(2000).nullable() }).strict(),
   z.object({ kind: z.literal('pick_concept'), action: z.literal('pick'), conceptId: z.string().regex(/^c\d{1,3}$/), designHash: z.string().regex(/^[0-9a-f]{64}$/).optional() }).strict(),
+  z.object({ kind: z.literal('pick_concept'), action: z.literal('mix'), conceptId: z.string().regex(/^c\d{1,3}$/), coverOf: z.string().regex(/^c\d{1,3}$/) }).strict(),
   z.object({ kind: z.literal('pick_concept'), action: z.literal('more') }).strict(),
   z.object({ kind: z.literal('approve_copy'), action: z.literal('approve'), version: z.number().int().min(1), edits: z.array(CopyEditBody).max(40) }).strict(),
   z.object({ kind: z.literal('approve_copy'), action: z.literal('change'), version: z.number().int().min(1), edits: z.array(CopyEditBody).max(40), comment: z.string().max(2000) }).strict(),

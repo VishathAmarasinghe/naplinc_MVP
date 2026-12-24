@@ -1245,6 +1245,250 @@
       ]
     },
     {
+      "id": "15e088f5-6023-4c57-8e59-cef8414890de",
+      "slug": "forest-paired-cards",
+      "name": "Forest Paired Cards",
+      "status": "ready_to_publish",
+      "check": {
+        "ok": true,
+        "hash": "6311b91097a65eb7",
+        "problems": []
+      },
+      "family": "forest-paired-cards",
+      "version": 1,
+      "rights": "own",
+      "theme": {
+        "colors": {
+          "bg": "#143A2E",
+          "ink": "#FBF4E4",
+          "accent": "#F2B544",
+          "accent2": "#E9825B"
+        },
+        "fonts": {
+          "heading": {
+            "family": "Fraunces",
+            "weight": 600
+          },
+          "body": {
+            "family": "Work Sans",
+            "weight": 400
+          },
+          "secondary": {
+            "family": "Work Sans",
+            "weight": 600
+          }
+        }
+      },
+      "embed": {
+        "fits": "Compares two options fairly: a table of questions with ticks and crosses for both, one situation written in both ways on two overlapping cards, and a slide that says who should choose which. Ends with a clear verdict.",
+        "style": "Two paper cards on a deep solid colour, one quiet and one bright, slightly turned and overlapping. Soft serif titles, plain sans text, round tick and cross marks, no pictures.",
+        "useCases": "This or that decisions, product and plan comparisons, build or buy, hire or outsource, old way against new way, pros and cons, buying guides.",
+        "feel": "Calm, fair and grown-up, like advice from a friend who tried both. For people who have to decide."
+      },
+      "metadata": {
+        "styleTags": [
+          "editorial",
+          "minimal"
+        ],
+        "useCaseTags": [
+          "comparisons",
+          "buying-guides",
+          "decisions",
+          "pros-and-cons"
+        ],
+        "colorFamily": [
+          "green",
+          "cream",
+          "amber"
+        ],
+        "colorMood": "deep forest green, cream cards, amber for the better answer",
+        "canRecolor": true
+      },
+      "filters": {
+        "contentShapes": [
+          "comparison",
+          "myth-vs-fact"
+        ],
+        "slides": {
+          "min": 4,
+          "max": 8
+        },
+        "needsPhoto": false,
+        "needsIllustration": false
+      },
+      "agentNotes": {
+        "avoidWhen": "There are not two real options to set side by side.",
+        "keep": "The same option always on the same card: quiet for A, bright for B.",
+        "watchOut": "Set every tick and cross from the facts, never to make one side win. Draw fewer rows when there are fewer questions."
+      },
+      "preview": "forest-paired-cards/previews/all.png",
+      "slides": [
+        {
+          "id": "start",
+          "html": "forest-paired-cards/start.html",
+          "use": "Cover: the two options as two cards",
+          "slots": {
+            "Kicker": {
+              "max": 34
+            },
+            "Headline": {
+              "max": 36
+            },
+            "Option A": {
+              "max": 14
+            },
+            "Option B": {
+              "max": 14
+            },
+            "Swipe text": {
+              "max": 14
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 24,
+              "author": "handle"
+            }
+          },
+          "kind": "start",
+          "preview": "forest-paired-cards/previews/start.png"
+        },
+        {
+          "id": "middle-table",
+          "html": "forest-paired-cards/middle-table.html",
+          "use": "Four questions answered with a tick or a cross for both",
+          "slots": {
+            "Title": {
+              "max": 44
+            },
+            "A title": {
+              "max": 10
+            },
+            "B title": {
+              "max": 10
+            },
+            "Question 1": {
+              "max": 40
+            },
+            "Question 2": {
+              "max": 40
+            },
+            "Question 3": {
+              "max": 40
+            },
+            "Question 4": {
+              "max": 40
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 24,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "forest-paired-cards/previews/middle-table.png"
+        },
+        {
+          "id": "middle-cards",
+          "html": "forest-paired-cards/middle-cards.html",
+          "use": "One thing in both ways, on two cards",
+          "slots": {
+            "Title": {
+              "max": 44
+            },
+            "A label": {
+              "max": 20
+            },
+            "A text": {
+              "max": 62
+            },
+            "B label": {
+              "max": 20
+            },
+            "B text": {
+              "max": 62
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 24,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "forest-paired-cards/previews/middle-cards.png"
+        },
+        {
+          "id": "middle-choose",
+          "html": "forest-paired-cards/middle-choose.html",
+          "use": "Who should choose which",
+          "slots": {
+            "Title": {
+              "max": 40
+            },
+            "A title": {
+              "max": 26
+            },
+            "A text": {
+              "max": 90
+            },
+            "B title": {
+              "max": 26
+            },
+            "B text": {
+              "max": 90
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 24,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "forest-paired-cards/previews/middle-choose.png"
+        },
+        {
+          "id": "end",
+          "html": "forest-paired-cards/end.html",
+          "use": "The verdict in one sentence",
+          "slots": {
+            "Kicker": {
+              "max": 30
+            },
+            "Headline": {
+              "max": 46
+            },
+            "Body": {
+              "max": 80
+            },
+            "Action text": {
+              "max": 28
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 24,
+              "author": "handle"
+            }
+          },
+          "kind": "end",
+          "preview": "forest-paired-cards/previews/end.png"
+        }
+      ]
+    },
+    {
       "id": "d23504b9-b052-478c-90d9-7b4f4d81e065",
       "slug": "grid-paper-tall-caps",
       "name": "Grid Paper Tall Caps",
@@ -2489,6 +2733,248 @@
           },
           "kind": "end",
           "preview": "purple-ribbon-round/previews/end.png"
+        }
+      ]
+    },
+    {
+      "id": "d1ef19a9-399c-41b4-a420-584e058143be",
+      "slug": "sky-dot-counts",
+      "name": "Sky Dot Counts",
+      "status": "ready_to_publish",
+      "check": {
+        "ok": true,
+        "hash": "860a5a8605d038ef",
+        "problems": []
+      },
+      "family": "sky-dot-counts",
+      "version": 1,
+      "rights": "own",
+      "theme": {
+        "colors": {
+          "bg": "#DDEBF7",
+          "ink": "#14213D",
+          "accent": "#F2502E",
+          "accent2": "#2F6FDE"
+        },
+        "fonts": {
+          "heading": {
+            "family": "Rubik",
+            "weight": 700
+          },
+          "body": {
+            "family": "Rubik",
+            "weight": 400
+          },
+          "secondary": {
+            "family": "Rubik",
+            "weight": 500
+          }
+        }
+      },
+      "embed": {
+        "fits": "Makes a number countable: a hundred dots with some of them coloured, two circles whose size shows how much bigger one amount is, and three shares as rings. One figure or one comparison of amounts per slide.",
+        "style": "Friendly information graphics. Round dots, circles and thick rings in two flat colours on a pale plain background, rounded heavy type, wide empty space, no frames and no lines.",
+        "useCases": "Survey results, \"x out of 100 people\" facts, before and after amounts, budgets, health, education and customer research explained to everyone.",
+        "feel": "Clear, light and approachable, like a good museum label. For people who do not like reading charts."
+      },
+      "metadata": {
+        "styleTags": [
+          "data-led",
+          "minimal",
+          "playful"
+        ],
+        "useCaseTags": [
+          "survey-results",
+          "market-research",
+          "education",
+          "explainer"
+        ],
+        "colorFamily": [
+          "light-blue",
+          "orange",
+          "blue"
+        ],
+        "colorMood": "pale sky blue, dark navy type, warm orange for what counts",
+        "canRecolor": true
+      },
+      "filters": {
+        "contentShapes": [
+          "data",
+          "comparison"
+        ],
+        "slides": {
+          "min": 4,
+          "max": 8
+        },
+        "needsPhoto": false,
+        "needsIllustration": false
+      },
+      "agentNotes": {
+        "avoidWhen": "There are no real numbers, or a slide would need more than three of them.",
+        "keep": "Dots and circles that can be counted or compared, one accent for what matters, the source line.",
+        "watchOut": "Redraw every dot, circle and ring from the real values: colour exactly as many dots as the number says, and let the area of a circle, not its width, follow the amount. Never invent numbers or a source."
+      },
+      "preview": "sky-dot-counts/previews/all.png",
+      "slides": [
+        {
+          "id": "start",
+          "html": "sky-dot-counts/start.html",
+          "use": "Cover: the question, with a field of dots",
+          "slots": {
+            "Kicker": {
+              "max": 34
+            },
+            "Headline": {
+              "max": 48
+            },
+            "Swipe text": {
+              "max": 14
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 24,
+              "author": "handle"
+            }
+          },
+          "kind": "start",
+          "preview": "sky-dot-counts/previews/start.png"
+        },
+        {
+          "id": "middle-dots",
+          "html": "sky-dot-counts/middle-dots.html",
+          "use": "So many out of a hundred, as dots",
+          "slots": {
+            "Big number": {
+              "max": 4
+            },
+            "Of text": {
+              "max": 12
+            },
+            "Title": {
+              "max": 48
+            },
+            "Source": {
+              "max": 50
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 24,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "sky-dot-counts/previews/middle-dots.png"
+        },
+        {
+          "id": "middle-circles",
+          "html": "sky-dot-counts/middle-circles.html",
+          "use": "Two amounts as circles of different size",
+          "slots": {
+            "Title": {
+              "max": 48
+            },
+            "Small amount": {
+              "max": 5
+            },
+            "Small label": {
+              "max": 18
+            },
+            "Large amount": {
+              "max": 5
+            },
+            "Large label": {
+              "max": 22
+            },
+            "Body": {
+              "max": 90
+            },
+            "Source": {
+              "max": 50
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 24,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "sky-dot-counts/previews/middle-circles.png"
+        },
+        {
+          "id": "middle-rings",
+          "html": "sky-dot-counts/middle-rings.html",
+          "use": "Three shares as rings, each with its meaning",
+          "slots": {
+            "Title": {
+              "max": 44
+            },
+            "Share 1": {
+              "max": 4
+            },
+            "Meaning 1": {
+              "max": 44
+            },
+            "Share 2": {
+              "max": 4
+            },
+            "Meaning 2": {
+              "max": 44
+            },
+            "Share 3": {
+              "max": 4
+            },
+            "Meaning 3": {
+              "max": 44
+            },
+            "Source": {
+              "max": 50
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 24,
+              "author": "handle"
+            }
+          },
+          "kind": "middle",
+          "preview": "sky-dot-counts/previews/middle-rings.png"
+        },
+        {
+          "id": "end",
+          "html": "sky-dot-counts/end.html",
+          "use": "What follows from the numbers",
+          "slots": {
+            "Headline": {
+              "max": 52
+            },
+            "Body": {
+              "max": 100
+            },
+            "Action text": {
+              "max": 32
+            },
+            "Author": {
+              "max": 28,
+              "author": "name"
+            },
+            "Handle": {
+              "max": 24,
+              "author": "handle"
+            }
+          },
+          "kind": "end",
+          "preview": "sky-dot-counts/previews/end.png"
         }
       ]
     },

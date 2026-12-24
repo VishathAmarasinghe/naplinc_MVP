@@ -1,10 +1,11 @@
 import { iconCandidates } from '@vb/assets';
 import { describeOp, describeSkipped, findNode } from '@vb/ops';
 import { ApplyEditArgsSchema, FOOTER_MANAGED, FOOTER_ZONE, ICON_CANDIDATES, type ApplyEditArgs, type Design, type LlmOp } from '@vb/schema';
+import { footerOps } from '../edit/carousel.ts';
 import { touchedPages } from '../edit/draft.ts';
 import { toOperations } from '../edit/toOperations.ts';
 import { untrusted } from '../prompts/untrusted.ts';
-import { problemLine } from '../review/problems.ts';
+import { problemLine, styleSheetOf } from '../review/problems.ts';
 import { textOutput, type AgentTool } from './types.ts';
 
 export const POLISH_KEEPS_TEXT = 'Polish keeps the text as it is';
@@ -54,6 +55,9 @@ function dropsHighlight(op: LlmOp, design: Design, message: string): string | nu
   return `keeps the highlight on "${marked.join('", "')}": give the highlighted words their mark again (mark "accent" or "primary"); only the user can ask to remove a highlight`;
 }
 
+/** "Only on slide 4": then the footer of the other slides stays as it is. */
+const ONE_SLIDE_ONLY = /\b(only|just)\b[^.?!]*\b(slide|page|this|here)\b|\b(slide|page) \d+ only\b/i;
+
 const section = (title: string, lines: string[]) => (lines.length ? `${title}:\n${lines.map((l) => `- ${l}`).join('\n')}` : '');
 
 export const applyEditTool: AgentTool<ApplyEditArgs> = {
@@ -86,9 +90,15 @@ export const applyEditTool: AgentTool<ApplyEditArgs> = {
       ].filter(Boolean).join('\n'));
     }
     s.skipped.push(...out.skipped);
+    // One footer for all slides between the cover and the closing: code copies the change, the agent edits it once.
+    const sheet = out.applied.length && !ONE_SLIDE_ONLY.test(s.message) ? await styleSheetOf(s.rt, s.projectId, s.draft.design, s.draft.sheet) : null;
+    const footer = sheet ? footerOps(before, s.draft.design, sheet) : null;
+    if (footer?.ops.length) s.draft.apply(footer.ops);
     const roles = out.applied.length ? await s.draft.newRoleProblems(before, out.applied) : [];
     const text = [
       section('Applied', out.applied.map((op) => describeOp(op, before))),
+      footer?.ops.length ? `The footer changed on ${footer.from}: code copied it to the other slides between the cover and the closing, each with its own page number.` : '',
+      footer?.held.length ? `The user edited the footer of ${footer.held.join(', ')} by hand: left as it is.` : '',
       section('Skipped', out.skipped.map((k) => describeSkipped(k, before))),
       section('Invalid', invalid.map((i) => `${JSON.stringify(i.op)}: ${i.reason}`)),
       section('Warning, roleConsistency: texts of one role now differ in size or weight. Change the rest of the role too, unless the user asked for this one part only',

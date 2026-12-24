@@ -1,4 +1,4 @@
-import type { Source } from '@vb/schema';
+import type { LookChoices, Source } from '@vb/schema';
 import type { Runtime } from '../runtime.ts';
 import { fetchPage, type FetchOptions } from '../sources/fetchSource.ts';
 import { splitParagraphs } from '../sources/paragraphs.ts';
@@ -12,6 +12,8 @@ export type RunInput = {
   extraSources?: { kind: 'notes' | 'link' | 'file'; text?: string; url?: string; file?: string; label?: string }[];
   /** Web search: when the agent needs it (default), or never. */
   research?: 'auto' | 'off';
+  /** What the user decided about the look: templates, colours, fonts, name, handle, logo. */
+  look?: LookChoices;
 };
 
 type Part = { kind: 'notes' | 'link' | 'idea' | 'file'; text?: string; url?: string; file?: string; label?: string };

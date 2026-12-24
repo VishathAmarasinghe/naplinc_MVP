@@ -53,7 +53,7 @@ test('three looks, two drawn slides, a hard look, a finished carousel: measured 
     expect(seen).toContain('Nothing blocks it.');
     expect(seen).toMatch(/n10002 .*Headline.* · x 64–1016, y 80–/);
     expect(seen).toContain('image_url');
-    expect(read(4)).toContain('Not yet: one hard look first.');
+    expect(read(4)).toContain('Not yet: another designer looked at');
     const b = s.branches.c1!;
     expect(b).toMatchObject({ status: 'ready', concept: { id: 'c1' } });
     expect(b.reason).toBeUndefined();
@@ -105,7 +105,7 @@ test('required words hidden in a background drawing do not count, and a sample n
 test('a large empty area is questioned once, then accepted with a reason', async () => {
   const html = tapPage().replace(/<svg.*<\/svg>\n/, '').replace('top:520px', 'top:980px').replace('top:820px', 'top:1060px');
   await designed([plan(), cover(), draw({ html }), submit(), submit(`${REVIEW} The space above the proof is deliberate: it is the silence of the closed tap.`)], ({ s, read }) => {
-    expect(read(4)).toMatch(/Not yet: one hard look first\.[\s\S]*Also: .*px empty between/);
+    expect(read(4)).toMatch(/Not yet: another designer looked at[\s\S]*Also: .*px empty between/);
     expect(s.branches.c1!.status).toBe('ready');
     expect(s.drafts.c1!.versions[1]).toMatchObject({ blocked: [], gap: expect.stringContaining('px empty') as string });
   }, { real: true });
@@ -136,7 +136,7 @@ test('out of steps: the last version that nothing blocks is used, not the last o
 test('a slide that cannot be used, a review that says nothing, a slide of somebody else and a drawing too many are answered; nothing ends the look', async () => {
   await designed([
     cover(), plan(), submit(), draw({ slideId: 'p3' }), draw({ html: ' ' }), draw({ html: '<script>1</script>' }), cover(), draw({ layout: 'three columns' }), draw(), draw({ review: 'Fine.' }),
-    ...Array.from({ length: TEAM_LIMITS.fullDraws - 1 }, () => draw({ review: REVIEW })), submit(),
+    ...Array.from({ length: TEAM_LIMITS.fullDraws - 1 }, () => draw({ review: REVIEW })), submit(), submit(),
   ], ({ s, read }) => {
     expect(read(1)).toContain('Plan the three directions first');
     expect(read(3)).toContain('Not yet: p1, p2 are not drawn yet.');
@@ -215,7 +215,7 @@ test('edits may give plain values; a flat background is named; no reference post
     expect(read(3)).toContain('The background is one flat colour');
     expect(read(4)).toContain('Done:');
     expect(JSON.stringify(await json(t, 'concepts/c1/slides/2/versions/2/design.json'))).toContain('-2px');
-    expect(read(5)).toContain('Not yet: one hard look first.');
+    expect(read(5)).toContain('Not yet: another designer looked at');
     expect(await t.rt.store.readProjectFile(t.projectId, 'concepts/c1/slides/2/versions/2/compare.png')).toBeNull();
     expect(await t.rt.store.readProjectFile(t.projectId, 'source/references/a.png')).toBeNull();
   }, { workspace });
@@ -265,8 +265,8 @@ test('three directions with one kind of background are refused; an unused lower 
   const low = tapPage().replace('top:1120px', 'top:700px').replace(/<svg.*<\/svg>\n/, '').replace('top:520px', 'top:420px').replace('top:820px', 'top:560px');
   await designed([plan([glow, glow, glow]), plan(), cover(), draw({ html: low }), submit(), draw({ review: REVIEW }), submit(), submit()], ({ s, read }) => {
     expect(read(1)).toContain('each direction needs another kind of background (now light, light, light)');
-    expect(read(5)).toMatch(/p2, version 1:[\s\S]*px of the usable area is empty above the footer \(at most 48px\) Use the height: make the main visual or the words larger/);
-    expect(read(7)).toContain('Not yet: one hard look first.');
+    expect(read(5)).toMatch(/p2, version 1:[\s\S]*px of the usable area is empty above the footer \(at most 72px\) Use the height: make the main visual or the words larger/);
+    expect(read(7)).toContain('Not yet: another designer looked at');
     expect(s.drafts.c1).toMatchObject({ submitted: true, draws: 5 });
     expect(s.drafts.c1!.versions.filter((v) => v.slideId === 'p2').map((v) => v.blocked.length > 0)).toEqual([true, false]);
   }, { real: true });

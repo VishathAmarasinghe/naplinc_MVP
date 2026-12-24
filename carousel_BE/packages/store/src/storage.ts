@@ -41,5 +41,7 @@ export interface Storage {
   readProjectFile(id: string, rel: string): Promise<Buffer | null>;
   appendProjectLine(id: string, rel: string, value: unknown): Promise<void>;
   readWorkspaceFile(rel: string): Promise<Buffer | null>;
+  /** For what belongs to the user and not to one project (their recent looks). */
+  writeWorkspaceFile(rel: string, data: string | Buffer): Promise<void>;
   resolveFile(rel: string): string;
 }

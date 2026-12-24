@@ -11,7 +11,7 @@ import { runLogSink, writeRunMetrics } from '../metrics/metrics.ts';
 import type { EventSink } from '../tools/types.ts';
 import { budgetFor, forgetBudget, restoreBudget } from './steps.ts';
 import { ResumeError, validateResume, type InterruptKind, type InterruptValue, type ResumeValue } from './interrupts.ts';
-import { askWrapUp, clearWrapUp, isStreaming, openSwitch, stopRun } from './stop.ts';
+import { askWrapUp, clearWrapUp, isStreaming, openSwitch, OutOfCreditsError, stopRun } from './stop.ts';
 import type { GraphState } from './types.ts';
 
 export { ResumeError, type ResumeValue } from './interrupts.ts';
@@ -158,11 +158,14 @@ async function driveOnce(rt: Runtime, graph: TeamGraph, input: unknown, record: 
   } catch (err) {
     if (abort.signal.aborted) return await cancelled();
     const message = err instanceof Error ? err.message : String(err);
-    console.error('[graph]', err);
-    sink.emit({ type: 'error', error: { node: 'graph', message, retryable: false } });
+    const noCredits = err instanceof OutOfCreditsError;
+    if (!noCredits) console.error('[graph]', err);
+    sink.emit({ type: 'error', error: { node: 'graph', message, retryable: noCredits } });
     forgetBudget(record.runId);
-    await setStatus(rt, sink, record, 'failed');
-    return 'failed';
+    // Stopped, not failed: continueRun takes it up from its last saved step.
+    const status: RunStatus = noCredits ? 'stopped' : 'failed';
+    await setStatus(rt, sink, record, status);
+    return status;
   } finally {
     abort.close();
     clearWrapUp(record.runId);

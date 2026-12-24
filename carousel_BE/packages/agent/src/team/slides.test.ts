@@ -169,6 +169,23 @@ test('a server stop while the other slides are drawn: finished ones stay, the re
   } finally { error.mockRestore(); await t.cleanup(); }
 });
 
+test('no credits left while the slides are drawn: the run stops and says so, no slide is set plainly, and with credits it goes on (paid run C2, 2026-12-24)', async () => {
+  const empty = () => Object.assign(new Error('429 You have no credits remaining. Add credits to continue using the API'), { status: 429 });
+  const t = await teamEnv(WORDS, { scripts: scriptRoute({ 'slide:p3': [empty()], 'slide:p4': [empty()] }) });
+  try {
+    const { runId, status } = await start(t);
+    expect(status).toBe('stopped');
+    expect(t.events.filter((e) => e.type === 'error').at(-1)).toMatchObject({ error: { message: expect.stringContaining('no credits left'), retryable: true } });
+    expect((await readRunRecord(t.rt.store, t.projectId, runId))!.status).toBe('stopped');
+    const again = await teamEnv([], { workspace: t.root, scripts: scriptRoute({}) });
+    try {
+      expect((await continueRun(again.rt, runId, again.sink)).status).toBe('done');
+      expect(callsIn(again, 'draft', 'c1')).toHaveLength(0);
+      expect((await stateOf(again, runId)).drafts.c1).toMatchObject({ plain: [], polish: { submitted: true } });
+    } finally { await again.cleanup(); }
+  } finally { await t.cleanup(); }
+});
+
 test('a server stop in the final review: it goes on where it was, and no slide is drawn or paid again', async () => {
   const scripts = scriptRoute({ 'polish:c1': [see(), draw({ slideId: 'p3', review: REVIEW }), submit(), submit()] });
   const t = await teamEnv(WORDS, { scripts });
@@ -226,7 +243,7 @@ test('a step slide shows its number, counted by code; a plain slide has it by it
   try {
     const { runId } = await start(t);
     const draft = callsIn(t, 'draft', 'c1').map((m) => said(m.slice(-2)));
-    expect(draft[0]).toContain('It is step 1 of 2: show the number');
+    expect(draft[0]).toContain('It is step 1 of 2: show "Step 1" once, as a small label of its own above the title');
     expect(draft[2]).toContain('The slide does not show that it is step 1 of 2');
     expect(draft[3]).not.toContain('does not show that it is step');
     const s = await stateOf(t, runId);

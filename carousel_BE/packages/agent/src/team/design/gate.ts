@@ -1,4 +1,4 @@
-import { LARGEST_GAP_ERROR_PX, walkNodes, type CheckItem, type CheckReport, type CopySheet, type Design, type Node } from '@vb/schema';
+import { isFilledPage, LARGEST_GAP_ERROR_PX, walkNodes, type CheckItem, type CheckReport, type CopySheet, type Design, type Node } from '@vb/schema';
 import { withoutListNumbers } from '../../nodes/claimCheck.ts';
 import { claimTexts, type ClaimText } from '../../nodes/claimTexts.ts';
 import { measuredValue } from '../../review/problems.ts';
@@ -14,10 +14,13 @@ const BLOCKING = new Set<CheckItem['check']>([
   'overflow', 'overlap', 'groupOverlap', 'lineThrough', 'margin', 'squashed', 'textSize', 'contrast', 'schema', 'emptyRows',
   // Against the style sheet of the carousel.
   'consistency',
+  // Grey bars in place of writing (docs/carousel-plan.md phase 3): on five of seven slides in the paid run of 2026-12-24.
+  'bareLines',
   // The lower part of the page left empty (owner, 2026-12-22: it was on most pages while it was only asked about).
   'fill',
 ]);
-const FILL_HOW = ' Use the height: make the main visual or the words larger, spread the parts over the page, or move the last part down. Never add words or decoration only to fill it.';
+const FILL_HOW = ' Use the height: make the main visual or the words larger, spread the parts over the page, or, when a box holds the last text, make the box longer and its content larger, with 40px free inside below it. Never push a text onto the edge of its box, and never add words or decoration only to fill it.';
+const BARE_HOW = ' Write there: approved texts of the kind "example" are made for it, under a small label "Example". Without such words, ask the content agent for them, or draw the thing so that it needs no writing: larger, closer, or by its parts, each with its name.';
 /**
  * Not said: the approved words cover the first two, and the converter's list the third. The footer zone is kept free for
  * a footer code draws; the design agent draws its own (footer.ts). The sizes come from the style sheet.
@@ -99,11 +102,13 @@ export function wordProblems(design: Design, copy: CopySheet, at?: SlideAt): { b
 
 export function judgePage(design: Design, report: CheckReport, copy: CopySheet, at?: SlideAt): Judgement {
   const words = wordProblems(design, copy, at);
-  const blocks = (i: CheckItem) => i.severity === 'error' && (BLOCKING.has(i.check) || i.check === 'sanitise');
+  // The space of a filled slide is its template's composition, checked when the template was made: said, not blocked.
+  const composed = design.pages.every(isFilledPage);
+  const blocks = (i: CheckItem) => i.severity === 'error' && (BLOCKING.has(i.check) || i.check === 'sanitise') && !(composed && i.check === 'fill');
   // Asked about once on submit: a hole between parts. The lower part of the page left unused blocks (BLOCKING).
   const gap = report.items.find((i) => i.check === 'largestGap' && (i.measured?.px ?? 0) > LARGEST_GAP_ERROR_PX);
   return {
-    blocked: [...report.items.filter(blocks).map((i) => line(i) + (i.check === 'fill' ? FILL_HOW : '')), ...words.blocked],
+    blocked: [...report.items.filter(blocks).map((i) => line(i) + (i.check === 'fill' ? FILL_HOW : i.check === 'bareLines' ? BARE_HOW : '')), ...words.blocked],
     info: report.items.filter((i) => !blocks(i) && !SAID_ELSEWHERE.has(i.check)).map(line),
     gap: gap ? line(gap) : null,
     added: words.added,

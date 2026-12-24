@@ -49,7 +49,7 @@ describe('designReview', () => {
       expect(msgs[0]).toBeInstanceOf(SystemMessage);
       const system = String(msgs[0]!.content);
       expect(system).toContain('# Reviewing a design');
-      expect(system).toContain('# Designing a social post');
+      expect(system).toContain('### How a carousel is read');
       // {{context}}: an edit review names the mode and the user's request (as data)
       expect(system).toContain('Mode: edit');
       expect(system).toContain('The user asked: <untrusted_source id="request">Make the title stand out more</untrusted_source>');
@@ -72,7 +72,7 @@ describe('designReview', () => {
       const shots = (await env.rt.store.readProjectFile(env.projectId, 'runs/r1/shots.jsonl'))!.toString().trim().split('\n').map((l) => JSON.parse(l));
       expect(shots.map((s) => s.name)).toEqual(['review-1-p1.png', 'review-1-p11.png']);
       const trace = (await env.rt.store.readProjectFile(env.projectId, 'runs/r1/trace.jsonl'))!.toString().trim().split('\n').map((l) => JSON.parse(l));
-      expect(trace[0]).toMatchObject({ node: 'design_review', promptVersion: '3+design-review@4+social-post-design@2' });
+      expect(trace[0]).toMatchObject({ node: 'design_review', promptVersion: '8+design-review@6+carousel-design@4' });
     } finally { await env.cleanup(); }
   }, 60000);
 

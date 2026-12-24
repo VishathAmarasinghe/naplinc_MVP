@@ -3,8 +3,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createIconIndex, emptyIconIndex, type IconIndex } from '@vb/assets';
 import { createMeasurer, type Measurer } from '@vb/measure/node';
-import { DEFAULT_PLATFORMS, loadBrand, ModelsConfigSchema, PlatformsSchema, type BrandKit, type ModelsConfig, type Platforms } from '@vb/schema';
+import { DEFAULT_PLATFORMS, loadBrand, ModelsConfigSchema, PlatformsSchema, type BrandKit, type LogoAsset, type ModelsConfig, type Platforms } from '@vb/schema';
 import { FileStore, type Storage } from '@vb/store';
+import type { TemplateLibrary } from '@vb/templates';
 import type { ImageImpl } from './models/image.ts';
 import type { SearchImpl } from './models/search.ts';
 import { createModelClient, type ChatFactory, type ModelClient } from './models/client.ts';
@@ -32,6 +33,10 @@ export type Runtime = {
   prompts: PromptLoader;
   skills: SkillLoader;
   workspace: string;
+  /** The carousel templates and their search. Missing: every look is the agent's own. The server sets it once the index runs. */
+  templates?: TemplateLibrary;
+  /** The logo of the carousel being made or changed, an asset of its project (look.ts). */
+  logo?: LogoAsset;
 };
 
 export type RuntimeOptions = {
@@ -53,6 +58,7 @@ export type RuntimeOptions = {
   imageImpl?: ImageImpl;
   /** Tests search the web without OpenAI. */
   searchImpl?: SearchImpl;
+  templates?: TemplateLibrary;
 };
 
 /** Everything the agent needs, created once by the server. */
@@ -71,5 +77,5 @@ export async function createRuntime(opts: RuntimeOptions): Promise<Runtime> {
   const prompts = createPromptLoader(opts.promptsDir ?? DEFAULT_PROMPTS_DIR);
   const skills = createSkillLoader(opts.skillsDir ?? DEFAULT_SKILLS_DIR);
   const measurer = opts.measurer ?? (await createMeasurer({ filesRoot: opts.workspace }));
-  return { storylineOnly: opts.storylineOnly ?? false, store, brand, platforms, icons, measurer, models, modelsConfig: config, prompts, skills, workspace: opts.workspace };
+  return { storylineOnly: opts.storylineOnly ?? false, store, brand, platforms, icons, measurer, models, modelsConfig: config, prompts, skills, workspace: opts.workspace, ...(opts.templates ? { templates: opts.templates } : {}) };
 }

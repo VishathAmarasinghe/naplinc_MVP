@@ -3,7 +3,8 @@ import { dirname } from 'node:path';
 import { buildCatalog, type Studio } from './build.ts';
 import { openaiEmbedder, type Embedder } from './embed.ts';
 import { qdrantStore, type VectorStore } from './qdrant.ts';
-import { findTemplates, type FindResult, type FindTemplates } from './search.ts';
+import { templateLibrary, type TemplateLibrary } from './library.ts';
+import { findSlides, findTemplates, type FindResult, type FindTemplates } from './search.ts';
 import type { IndexSettings } from './settings.ts';
 import { syncIndex, type SyncResult } from './sync.ts';
 
@@ -12,6 +13,8 @@ export type TemplateIndex = {
   sync(): Promise<SyncReport>;
   find(query: FindTemplates): Promise<FindResult>;
   last(): SyncReport | null;
+  /** What the design agent works with. */
+  library: TemplateLibrary;
   settings: Pick<IndexSettings, 'catalog' | 'collection' | 'embeddingModel'>;
   close(): void;
 };
@@ -76,9 +79,11 @@ export function startTemplateIndex(settings: IndexSettings, studio: Studio, over
   }
   void sync().then((r) => { if (r.ok) log(`index "${settings.collection}" holds ${r.actions.filter((a) => a.kind !== 'delete').length} templates${watcher ? '; watching for changes' : ''}`); });
 
+  const deps = { catalog: settings.catalog, store, embedder };
+  const find = (query: FindTemplates) => findTemplates(query, deps);
   return {
-    sync, last: () => last,
-    find: (query) => findTemplates(query, { catalog: settings.catalog, store, embedder }),
+    sync, last: () => last, find,
+    library: templateLibrary(settings.catalog, { find, findSlides: (what) => findSlides(what, deps) }),
     settings: { catalog: settings.catalog, collection: settings.collection, embeddingModel: settings.embeddingModel },
     close: () => { closed = true; clearTimeout(retry); clearTimeout(settle); watcher?.close(); },
   };

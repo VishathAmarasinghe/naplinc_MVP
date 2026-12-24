@@ -1,5 +1,5 @@
 import {
-  BALANCED_LAYOUTS, BIG_STATEMENT_BALANCE, FILL_MAX_GAP, FOOTER_NAME, FOOTER_ZONE, HEADLINE_MAX_WORDS, HOLLOW_MAX_RUN, HOLLOW_MIN_COVER, LARGEST_GAP_ERROR_PX,
+  BALANCED_LAYOUTS, BARE_LINES_MIN, BIG_STATEMENT_BALANCE, FILL_MAX_GAP, FOOTER_NAME, FOOTER_ZONE, HEADLINE_MAX_WORDS, HOLLOW_MAX_RUN, HOLLOW_MIN_COVER, LARGEST_GAP_ERROR_PX,
   LARGEST_GAP_MAX, MIN_BODY_PX, PANEL_MIN_H, SVG_CARD_MIN_W, TEXT_ROLES, THIN_LINE_PX, TYPE_RATIO_MIN, USABLE_AREA,
   type CheckItem, type Design, type MeasuredNode, type Node, type Page, type PageMeasurement,
 } from '@vb/schema';
@@ -246,6 +246,23 @@ export function checkHollowPanels(m: PageMeasurement, mode: CheckMode, pageBg?: 
       { px: px(run), percent }));
   }
   return items;
+}
+
+/**
+ * Bars or strokes that stand where writing should be (measured as `bareLines`): in the paid runs of 2026-12-24 most
+ * documents were drawn like this and said nothing. Three lines or more: two may be an equals sign. Error on generation,
+ * warning on edits, where the user may never have asked about the drawing.
+ */
+export function checkBareLines(m: PageMeasurement, mode: CheckMode): CheckItem[] {
+  const lines = m.bareLines ?? [];
+  const count = lines.reduce((a, l) => a + l.count, 0);
+  if (count < BARE_LINES_MIN) return [];
+  const some = lines.slice(0, 4).map((l) => l.id).join(', ');
+  const { id } = lines[0]!;
+  return [{
+    check: 'bareLines', severity: mode === 'generation' ? 'error' : 'warning', pageId: m.pageId, nodeId: id, nodeName: m.nodes.find((n) => n.id === id)?.name ?? `drawing ${id}`,
+    message: `${count} bare lines stand where a reader expects writing (${some}${lines.length > 4 ? ` and ${lines.length - 4} more` : ''}): a document nobody wrote says nothing`,
+  }];
 }
 
 /** Laid-out groups do not cross each other. Free (absolutely placed) parts may sit over a group on purpose. */
@@ -585,6 +602,7 @@ export function runCompositionChecks(design: Design, pageId: string, m: PageMeas
     ...checkFill(m, opts.mode, space),
     ...checkLargestGap(m, opts.mode, space),
     ...checkHollowPanels(m, opts.mode, space.pageBg),
+    ...checkBareLines(m, opts.mode),
     ...checkEmptyRows(m, opts.mode),
     ...checkTypeRatio(m),
     ...checkWordBudget(design, pageId, opts.maxWords, opts.strictWords === true && opts.mode === 'generation'),

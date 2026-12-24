@@ -1,5 +1,5 @@
 import type { CompositionOpts } from '@vb/checks';
-import { checkId, DesignReviewLlmSchema, REVIEW_MIN_AVG, REVIEW_MIN_SCORE, type CheckItem, type CostEntry, type Design, type DesignFinding, type DesignReviewScores } from '@vb/schema';
+import { checkId, DesignReviewLlmSchema, REVIEW_MIN_AVG, REVIEW_MIN_SCORE, type CheckItem, type CostEntry, type Design, type DesignFinding, type DesignReviewScores, type StyleSheet } from '@vb/schema';
 import type { RunBudget } from '../models/budget.ts';
 import type { CallCtx } from '../models/client.ts';
 import type { ImagePart } from '../models/messages.ts';
@@ -24,6 +24,8 @@ export type DesignReviewArgs = {
   context?: ReviewContext;
   /** Problems the request asked to fix that a fresh check still finds: any of them fails the review. */
   stillOpen?: CheckItem[];
+  /** The style sheet of a restyle that is not saved yet. */
+  sheet?: StyleSheet | null;
 };
 export type DesignReviewResult = {
   passed: boolean; scores: DesignReviewScores; findings: DesignFinding[]; summary: string;
@@ -100,7 +102,7 @@ export async function designReview(rt: Runtime, args: DesignReviewArgs): Promise
     images.push({ png, detail: 'high', caption: id });
   }
 
-  checks.push(...roleWarnings(Object.fromEntries(pageIds.map((id) => [id, measured[id]!.m])), args.design, await styleSheetOf(rt, args.projectId, args.design)));
+  checks.push(...roleWarnings(Object.fromEntries(pageIds.map((id) => [id, measured[id]!.m])), args.design, await styleSheetOf(rt, args.projectId, args.design, args.sheet)));
 
   const isNew = (c: CheckItem) => !before.has(checkId(c));
   const all = checks.filter((c) => c.severity === 'error');
@@ -110,7 +112,7 @@ export async function designReview(rt: Runtime, args: DesignReviewArgs): Promise
 
   const prompt = rt.prompts.load('design_review');
   const review = skillText(rt, 'design-review');
-  const design = skillText(rt, 'social-post-design');
+  const design = skillText(rt, 'carousel-design');
   const context = reviewContext(args.context ?? { request: args.request });
   const system = assertFilled(rt.prompts.fill(prompt.text, { reviewSkill: review.text, designSkill: design.text, context }), 'design_review prompt');
   const user = [

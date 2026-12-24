@@ -99,7 +99,7 @@ export async function plainSlide(ctx: DesignCtx, w: DesignWork, slideId: string)
   const texts = [...copy.texts, ...(copy.callToAction ? [{ text: copy.callToAction, kind: 'item' }] : [])];
   const html = plainHtml(sheet, { title: copy.headline.text, texts: [...(at.slide.step ? [{ text: `Step ${at.slide.step.n}`, kind: 'label' }] : []), ...texts], role: at.slide.role }, background.ink);
   const layout = at.slide.role === 'cover' ? COVER_LAYOUT : at.slide.role === 'closing' ? CLOSING_LAYOUT : planned?.layout ?? sheet.layouts[0]!.name;
-  const a = await drawVersion(ctx, w, { slideId, review: '', layoutPlan: 'plain: the words only', layout, background: background.name, html });
+  const a = await drawVersion(ctx, w, { slideId, review: '', outcome: 'first', expect: '', goals: [], layoutPlan: 'plain: the words only', layout, background: background.name, html });
   if (!a.patch?.versions) throw new Error(`${slideId}: ${a.text}`);
   return { ...w, ...a.patch };
 }

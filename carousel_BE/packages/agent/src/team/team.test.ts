@@ -57,7 +57,7 @@ test('from the notes to checked words, the card, and a full hand-over', async ()
     // Every paid call is in the run's total: three of the content agent, one of the claim check, the design agent's, and
     // the claim check of the saved page.
     const trace = await readTrace(t.rt.store, t.projectId, runId);
-    expect(trace.map((x) => x.node).filter((n) => n !== 'design_agent')).toEqual(['content_agent', 'content_agent', 'claim_check', 'content_agent', 'claim_check']);
+    expect(trace.map((x) => x.node).filter((n) => n !== 'design_agent' && n !== 'design_review')).toEqual(['content_agent', 'content_agent', 'claim_check', 'content_agent', 'claim_check']);
     expect(trace.map((x) => x.node).slice(0, 4)).not.toContain('design_agent');
     expect((await readRunMetrics(t.rt.store, t.projectId, runId))!.costUsd).toBeCloseTo(trace.reduce((a, x) => a + x.usd, 0), 9);
   } finally { await t.cleanup(); }
@@ -375,6 +375,7 @@ test('the first save gives the titles back once as one list; a second save goes 
   try {
     await start(t);
     expect(read(t, 2)).toContain('1. Do you know your main tap?\n2. One tap feeds three places\n3. We shut the valve for a day\n4. Find yours before the next holiday\nThe cover promises: What the main tap decides');
+    expect(read(t, 2)).toContain('look into the pictures: slide 2, slide 3 have no sample words');
     expect(read(t, 3)).toContain('Write to the designer with message_designer now.');
     expect(read(t, 3)).not.toContain('Now read only the titles');
     expect(card(t)).toMatchObject({ storyline: { version: 2 } });

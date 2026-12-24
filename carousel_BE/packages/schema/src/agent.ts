@@ -134,7 +134,7 @@ export const CHECK_KINDS = [
   'schema', 'sanitise', 'overflow', 'margin', 'textSize', 'overlap', 'contrast', 'claim', 'similarity', 'roundTrip', 'export', 'consistency',
   'squashed', 'widow', 'alignment', 'typeScale', 'footerClear',
   'groupOverlap', 'fill', 'largestGap', 'roleConsistency', 'typeRatio', 'wordBudget', 'mustInclude',
-  'lineThrough', 'pageRepeat', 'coverItems', 'emptyRows', 'hollowPanel', 'restatesHeadline', 'repeatedLabel',
+  'lineThrough', 'pageRepeat', 'coverItems', 'emptyRows', 'hollowPanel', 'restatesHeadline', 'repeatedLabel', 'bareLines',
 ] as const;
 
 export const CheckItemSchema = z.object({

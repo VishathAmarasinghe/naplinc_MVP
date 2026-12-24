@@ -1,14 +1,14 @@
 ---
 name: carousel-design
 description: How the slides of a carousel work together: cover, rhythm, layouts, what repeats and what changes, closing. Load it before changing structure, titles or layout across several slides.
-version: 3
-date: 2026-12-23
+version: 4
+date: 2026-12-24
 core: false
 ---
 ### How a carousel is read
 One hand swipes, one slide at a time. The cover is judged alone in a feed; every other slide is judged against the one before it. So two things are true at once: **what repeats must repeat exactly, and what changes must change visibly.**
 
-- **Repeats:** the title's place, size and font; the margins; the footer; the colours; the line width, corners and way of drawing. A title that jumps by 20 px looks like a mistake.
+- **Repeats:** the title's place, size and font; the step number's place, size and form; the margins; the footer; the colours; the line width, corners and way of drawing. A title that jumps by 20 px looks like a mistake.
 - **Changes:** what is drawn, how the space under the title is divided, the size of the main visual, sometimes the background.
 
 ### The cover
@@ -29,7 +29,7 @@ It makes one promise and shows one strong picture of it. The title is short and 
 
 - **Rhythm.** Put a full slide after a calm one, a close-up after an overview. Two neighbours with the same layout need a clearly different drawing; three in a row are dull. A second background belongs where the story turns, not on every other slide.
 - **One thread.** The strongest carousels carry one object, line or character through the slides, and it changes with the story: the tap closes, the pile grows, the route goes on. It says "one piece" better than any frame.
-- Steps use the same frame and a different drawing, and each shows its number in the same place and form: the reader always knows how far they are.
+- Steps use the same frame and a different drawing, and each shows its number once, in a small label above the title, at the same height on every slide: the reader always knows how far they are.
 
 ### The closing
 It answers the cover: the same object at rest, solved or turned round. One large statement, and the action when there is one. It is not a summary, and it has no sign to swipe on.

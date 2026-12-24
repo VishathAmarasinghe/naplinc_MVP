@@ -36,7 +36,7 @@ export const words = ({ slide, ...over }: Partial<SaveStorylineArgs> & { slide?:
       showable: [{ what: 'A bucket filling up over the day', labelIds: [], factIds: ['f2'], note: '' }] },
     { id: 'p4', job: 'closing', message: 'Go and look for yours tonight.', note: '', title: title('cl', 'Find yours before the next holiday'), texts: [], groups: [], showable: [] },
   ],
-  callToAction: null, mustInclude: ['40 litres'], priorities: 'The one tap first. The litres may be small.', ...over,
+  callToAction: null, postText: 'Do you know where your main tap is?\n\nWe closed ours for a day. The slides show what happened.', mustInclude: ['40 litres'], priorities: 'The one tap first. The litres may be small.', ...over,
 });
 
 export const facts = (over: Partial<SaveFactsArgs> = {}): SaveFactsArgs => ({
@@ -86,7 +86,7 @@ export const directions = (over: Partial<PlanDirectionsArgs['directions'][number
     { idea: 'A garden bed before and after the closed day', postType: 'comparison', strategy: 'contrast', family: 'split', style: style({ theme: 'accent', fonts: heading('Montserrat', 800) }), material: 'icons', mainVisual: 'Two halves, one wet and one dry, with one icon each' },
   ] as const).map((d, i) => ({
     ...d, headlineId: 'c1', whatItExplains: 'Everything hangs on one tap', backgroundKind: (['flat', 'light', 'colour-field'] as const)[i]!, textDesign: 'title 136, broken after "know"',
-    markedWords: 'main tap', imageBrief: null, wireframe: `+----+\n| ${i} |\n+----+`, ...over[i],
+    markedWords: 'main tap', imageBrief: null, origin: { way: 'own' as const, leader: '', lenders: [], why: 'the idea needs a drawing of its own' }, wireframe: `+----+\n| ${i} |\n+----+`, ...over[i],
   })),
 });
 
@@ -110,9 +110,9 @@ export const REVIEW = 'The tap leads and the two places are easy to find. The pr
 export const plan = (over?: Parameters<typeof directions>[0]) => turn('plan_directions', directions(over));
 const LAYOUTS: Record<string, string> = { p1: 'cover', p2: 'picture under', p3: 'text and picture', p4: 'closing' };
 /** Draws a slide: slide 2 unless the test names another. */
-export const draw = ({ slideId = 'p2', ...over }: Partial<DrawPageArgs> = {}) => turn('draw_page', { slideId, review: '', layoutPlan: 'headline, tap, proof', layout: LAYOUTS[slideId] ?? 'cover', background: 'A', html: pageOf(slideId), ...over });
+export const draw = ({ slideId = 'p2', ...over }: Partial<DrawPageArgs> = {}) => turn('draw_page', { slideId, review: '', outcome: 'first', expect: 'The tap leads and the places are found at once', goals: ['says that one tap feeds everything'], layoutPlan: 'headline, tap, proof', layout: LAYOUTS[slideId] ?? 'cover', background: 'A', html: pageOf(slideId), ...over });
 export const cover = (over: Partial<DrawPageArgs> = {}) => draw({ slideId: 'p1', ...over });
-export const edit = (ops: EditPageArgs['ops'], review = REVIEW, slideId = 'p2') => turn('edit_page', { slideId, review, summary: 'Improve the page', ops });
+export const edit = (ops: EditPageArgs['ops'], review = REVIEW, slideId = 'p2') => turn('edit_page', { slideId, review, outcome: 'better', expect: 'The proof line stands out', summary: 'Improve the page', ops });
 export const submit = (review = REVIEW) => turn('submit_design', { review });
 export const goBack = (version: number, slideId = 'p2') => turn('go_back', { slideId, version, review: REVIEW });
 export const see = () => turn('see_carousel', { lookFor: 'do they belong together' });
@@ -129,7 +129,7 @@ export function stageOf(m: BaseMessage[]): { stage: Stage; concept: string | nul
     const t = textOf(x);
     const polish = /Final review of direction (c\d+)/.exec(t);
     if (polish) return { stage: 'polish', concept: polish[1]! };
-    const slide = /Draw (\w+), slide \d+ of \d+, of the look the user picked[^]*?Direction (c\d+):/.exec(t);
+    const slide = /Draw (\w+), slide \d+ of \d+, of the look the user picked[^]*?Direction (c\d+|edit-[\w-]+):/.exec(t);
     if (slide) return { stage: 'slide', concept: slide[2]!, slide: slide[1]! };
     const draft = /Now make this one direction[^]*?Direction (c\d+):/.exec(t);
     if (draft) return { stage: 'draft', concept: draft[1]! };
@@ -181,6 +181,16 @@ export function scriptRoute(scripts: Record<string, FakeResponse[]>): FakeRoute 
   return route;
 }
 
+/** The other designer: finds one thing in a new look or slide, and nothing the second time or in the final review. */
+export const FINDING = 'The tap floats: nothing shows what it feeds';
+export const reviewerRoute: FakeRoute = (m) => {
+  if (!said(m.slice(0, 1)).includes('# Reviewing a design') || !said(m).includes('Mode: make')) return undefined;
+  const page = /(p\d+) \((?:cover|content|closing)\): /.exec(said(m.slice(1)))?.[1] ?? 'p2';
+  const pass = said(m).includes('Your earlier findings') || said(m).includes('Stage: the whole carousel');
+  const n = pass ? 4 : 3;
+  return { slides: [{ pageId: page, drawing: 'thing', besideReference: 'equal', why: 'The tap is large.', fix: 'Run its pipes to the places.' }], character: 'not_asked', scores: { hierarchy: n, focus: n, balance: n, typography: n, spacing: n, polish: n }, summary: pass ? 'It holds together.' : 'Tidy, but the drawing says little.', findings: pass ? [] : [{ priority: 'P1', pageId: page, partId: null, problem: FINDING, fix: 'Run its pipes to the places.', needsUser: false }] };
+};
+
 export const both = (...routes: FakeRoute[]): FakeRoute => (m) => { for (const r of routes) { const a = r(m); if (a !== undefined) return a; } return undefined; };
 
 export type TeamEnv = TestEnv & { sink: { emit(e: RunEvent): void } };
@@ -192,7 +202,7 @@ export async function teamEnv(queue: FakeResponse[], opts: {
   scripts?: FakeRoute;
   searchImpl?: SearchImpl;
 } = {}): Promise<TeamEnv> {
-  const e = await testEnv({ responses: queue, ...(opts.searchImpl ? { searchImpl: opts.searchImpl } : {}), ...(opts.ownFiles ? { ownFiles: true } : { measurer: opts.measurer ?? fakeMeasurer() }), ...(opts.image ? { image: opts.image } : {}), route: both(opts.route ?? claimRoute(), ...(opts.scripts ? [opts.scripts] : []), designerRoute(opts.designer === 'queue')), ...(opts.workspace ? { workspace: opts.workspace } : {}), ...(opts.design ? { design: opts.design } : {}) });
+  const e = await testEnv({ responses: queue, ...(opts.searchImpl ? { searchImpl: opts.searchImpl } : {}), ...(opts.ownFiles ? { ownFiles: true } : { measurer: opts.measurer ?? fakeMeasurer() }), ...(opts.image ? { image: opts.image } : {}), route: both(opts.route ?? claimRoute(), reviewerRoute, ...(opts.scripts ? [opts.scripts] : []), designerRoute(opts.designer === 'queue')), ...(opts.workspace ? { workspace: opts.workspace } : {}), ...(opts.design ? { design: opts.design } : {}) });
   return { ...e, sink: { emit: (ev) => { e.events.push(ev); } } };
 }
 /** The model calls of the content agent, without the claim check's. */

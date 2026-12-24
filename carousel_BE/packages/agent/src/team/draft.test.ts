@@ -369,6 +369,22 @@ test('a number split from its sentence keeps the sentence\'s fact in the claim c
   } finally { await t.cleanup(); }
 });
 
+test('time lost on a dead connection is not the designer\'s: it hears nothing of it (paid run C2, 2026-12-24)', async () => {
+  const scripts = scriptRoute({ 'draft:c1': [cover(), draw(), submit(), submit()] });
+  const t = await teamEnv(WORDS, { scripts });
+  const real = Date.now.bind(Date);
+  let ahead = 0;
+  const now = vi.spyOn(Date, 'now').mockImplementation(() => real() + ahead);
+  try {
+    let n = 0;
+    const step = t.rt.models.step.bind(t.rt.models);
+    // The answer itself is quick (cost.ms); everything before it was failed tries.
+    t.rt.models.step = async (ctx, args) => { if (ctx.node === 'design_agent' && ctx.branch === 'c1' && ++n === 1) ahead = TEAM_LIMITS.draftMs + 1; return step(ctx, args); };
+    expect((await start(t)).status).toBe('done');
+    expect(callsIn(t, 'draft', 'c1').map((m) => said(m)).join()).not.toContain('Your time is up');
+  } finally { now.mockRestore(); await t.cleanup(); }
+});
+
 test('when the time is up the designer hears it; a first submit with one step left is taken without the hard look', async () => {
   const ripple = '<svg data-role="decoration" data-name="Ripple" viewBox="0 0 10 10" style="position:absolute;left:0;top:0;width:10px;height:10px"><circle cx="5" cy="5" r="4" fill="var(--accent)"/></svg>';
   const scripts = scriptRoute({ 'draft:c1': [cover(), draw(), draw({ review: REVIEW, html: tapPage({ body: ripple }) }), submit()] });
@@ -380,7 +396,7 @@ test('when the time is up the designer hears it; a first submit with one step le
     let n = 0;
     const step = t.rt.models.step.bind(t.rt.models);
     // Draft c1's time runs out while it draws its second page (its third AI call).
-    t.rt.models.step = async (ctx, args) => { if (ctx.node === 'design_agent' && ctx.branch === 'c1' && callsIn(t, 'draft', 'c1').length && ++n === 2) ahead = TEAM_LIMITS.draftMs + 1; return step(ctx, args); };
+    t.rt.models.step = async (ctx, args) => { if (ctx.node === 'design_agent' && ctx.branch === 'c1' && callsIn(t, 'draft', 'c1').length && ++n === 2) { const r = await step(ctx, args); ahead = TEAM_LIMITS.draftMs + 1; return { ...r, cost: { ...r.cost, ms: r.cost.ms + ahead } }; } return step(ctx, args); };
     const { runId, status } = await start(t);
     expect(status).toBe('done');
     expect(scripts.left()).toEqual({});

@@ -15,6 +15,11 @@ export type ScenarioResult = {
 
 const ok = (pass: boolean, detail: string) => ({ pass, detail });
 const texts = (s: Storyline | undefined) => (s ? allTexts(wholeWords(s)).map((t) => t.text) : []);
+/** Without the example words on drawn things: they are labelled "Example" and claim nothing, so a time or an amount in them is not a made-up number. */
+const claims = (s: Storyline | undefined) => {
+  const samples = new Set(s?.slides.flatMap((x) => x.texts.filter((t) => t.kind === 'example').map((t) => t.id)));
+  return s ? allTexts(wholeWords(s)).filter((t) => !samples.has(t.id)).map((t) => t.text) : [];
+};
 
 /** One criterion against a run: pass or fail, with a line saying what was measured. */
 export function evaluateCriterion(c: AutoCriterion, r: ScenarioResult): { pass: boolean; detail: string } {
@@ -34,7 +39,7 @@ export function evaluateCriterion(c: AutoCriterion, r: ScenarioResult): { pass: 
     }
     case 'numbersSubsetOf': {
       const allowed = c.values.flatMap((v) => parseNumbers(v));
-      const stray = texts(story).flatMap((t) => parseNumbers(t)).filter((n) => !allowed.some((a) => sameNumber(n, a))).map((n) => n.raw);
+      const stray = claims(story).flatMap((t) => parseNumbers(t)).filter((n) => !allowed.some((a) => sameNumber(n, a))).map((n) => n.raw);
       return ok(!!story && !stray.length, stray.length ? `numbers not in the list: ${stray.join(', ')}` : 'every number is in the list');
     }
     case 'wordsPresent': {

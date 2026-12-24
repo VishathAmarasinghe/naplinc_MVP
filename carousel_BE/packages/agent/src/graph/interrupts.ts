@@ -18,6 +18,8 @@ export type ResumeValue =
   | { kind: 'approve_copy'; action: 'change'; version: number; edits: CopyEdit[]; comment: string }
   /** `designHash`: the fingerprint of the design the user previewed; refused when the concept's design is another one. */
   | { kind: 'pick_concept'; action: 'pick'; conceptId: string; designHash?: string }
+  /** The slides of one look with the cover of another: the look of the slides leads, the cover is redrawn to match it. */
+  | { kind: 'pick_concept'; action: 'mix'; conceptId: string; coverOf: string }
   | { kind: 'pick_concept'; action: 'more' };
 
 /** What interrupt() carries: the kind and the data the UI shows. */
@@ -74,7 +76,7 @@ export async function pickConceptNode(s: GraphState): Promise<GraphUpdate> {
     const shown = s.concepts.map((c) => c.idea).filter((i) => !s.excludeIdeas.includes(i));
     return { pickAction: 'more', excludeIdeas: [...s.excludeIdeas, ...shown] };
   }
-  return { pickAction: 'pick', chosenConceptId: v.conceptId };
+  return { pickAction: 'pick', chosenConceptId: v.conceptId, ...(v.action === 'mix' ? { coverOf: v.coverOf } : {}) };
 }
 
 /** Checks a resume against the interrupt the run waits on, before the graph sees it. */
@@ -85,6 +87,13 @@ export function validateResume(s: GraphState & { storyline?: Storyline }, waitin
     const problem = editProblem(wholeWords(s.storyline!), value.edits);
     if (problem) throw new ResumeError(400, problem);
     if (value.action === 'change' && !value.comment.trim()) throw new ResumeError(400, { error: 'empty_comment' });
+  }
+  if (value.kind === 'pick_concept' && value.action === 'mix') {
+    for (const id of [value.conceptId, value.coverOf]) {
+      const b = s.branches[id];
+      if (!b?.design || b.status === 'failed') throw new ResumeError(400, { error: 'concept_not_ready', conceptId: id });
+    }
+    if (value.conceptId === value.coverOf) throw new ResumeError(400, { error: 'same_concept', conceptId: value.conceptId });
   }
   if (value.kind === 'pick_concept' && value.action === 'pick') {
     const b = s.branches[value.conceptId];

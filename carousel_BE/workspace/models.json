@@ -46,10 +46,9 @@
     "design_agent": { "tier": "strong", "timeoutMs": 150000 },
     "research": { "tier": "cheap", "timeoutMs": 120000 },
     "image_brief": "cheap",
-    "restyle": { "tier": "strong", "timeoutMs": 150000 },
     "chat_agent": { "tier": "cheap", "effort": "medium" },
     "claim_check": { "tier": "cheap", "timeoutMs": 90000 },
-    "design_review": { "tier": "vision", "timeoutMs": 90000 }
+    "design_review": { "tier": "vision", "effort": "medium", "timeoutMs": 90000 }
   },
   "checkedAt": "2026-12-23"
 }

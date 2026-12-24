@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { DEFAULT_PLATFORMS, SLIDE_LIMITS, StorylineSchema, type Fact, type SaveStorylineArgs } from '@vb/schema';
 import { tapSlide, text, title, words } from '../../test/team.ts';
-import { alike, diffStoryline, editStoryline, nextStoryline, pageWords, storyClaimTexts, storyCounts, storyProblems, sameSlidesProblems, stepOf, structureProblems, wholeWords } from './storyline.ts';
+import { alike, diffStoryline, editStoryline, nextStoryline, pageWords, storyClaimTexts, storyCounts, storyProblems, sameSlidesProblems, stepOf, structureProblems, wholeWords, withoutSamples } from './storyline.ts';
 
 const fact = (id: string, quote: string, over: Partial<Fact> = {}): Fact => ({ id, claim: quote, quote, sourceId: 's1', paragraphId: 'p1', numbers: [], approved: true, ...over });
 const FACTS = [fact('f1', 'One tap feeds the kitchen, the bath and the garden.'), fact('f2', 'We closed it for a day and saved 40 litres.'), fact('f3', 'It saved 90 litres.', { approved: false, conflictsWith: ['f2'] })];
@@ -149,6 +149,16 @@ test('the user\'s edits reach their slide, and stay theirs when the agent saves 
 test('the claim check knows the slide of each text, and what a count such as "2 steps" may count', () => {
   const s = story({ callToAction: 'Look tonight' });
   expect(storyClaimTexts(s).map((t) => [t.partId, t.name])).toContainEqual(['t1', 'slide 2, point: item']);
-  expect(storyClaimTexts(s).at(-1)).toMatchObject({ partId: 'callToAction', pageId: 'p4' });
+  expect(storyClaimTexts(s).slice(-2)).toMatchObject([{ partId: 'callToAction', pageId: 'p4' }, { partId: 'post', name: 'the text of the post' }]);
   expect(storyCounts(s)).toEqual([2]);
+});
+
+test('pictures without sample words are named: not on a data slide, and not when somebody wrote what stands in them', () => {
+  expect(withoutSamples(story()).map((x) => x.id)).toEqual(['p2', 'p3']);
+  const a = withSlide(2, { texts: [text('e1', '08:10 Bucket under the tap', { kind: 'example' })] });
+  a.slides[1]!.job = 'data';
+  expect(withoutSamples(nextStoryline(a, null))).toEqual([]);
+  // A sample may say the number of the title again: it is what stands on the thing.
+  const twice = withSlide(2, { title: title('st', 'We saved 40 litres', { factIds: ['f2'] }), texts: [text('e1', '40 litres in the bucket', { kind: 'example' })] });
+  expect(storyProblems(nextStoryline(twice, null), ctx).join()).not.toContain('again');
 });

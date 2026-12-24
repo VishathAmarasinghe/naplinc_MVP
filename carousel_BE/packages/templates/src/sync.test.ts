@@ -2,7 +2,8 @@ import { cp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { buildCatalog } from './build.ts';
-import { findTemplates } from './search.ts';
+import { templateLibrary } from './library.ts';
+import { findSlides, findTemplates } from './search.ts';
 import { startTemplateIndex, type TemplateIndex } from './service.ts';
 import { syncIndex } from './sync.ts';
 import { fakeEmbedder, fakeStudio, memoryStore, tempTemplates } from './testkit.ts';
@@ -28,7 +29,9 @@ describe('the index follows the status', () => {
     const info = await s.read('one');
     expect(info.id).toMatch(UUID);
     expect(info.index).toMatchObject({ state: 'indexed' });
-    expect([...s.store.points.keys()]).toEqual([info.id]);
+    expect(s.store.templates()).toEqual([info.id]);
+    // Each of its five slides has an entry of its own, found by what it is for.
+    expect([...s.store.points.values()].filter((p) => p.payload.kind === 'slide').map((p) => [p.payload.template, p.payload.slide])).toEqual(['start', 'middle-step', 'middle-list', 'middle-quote', 'end'].map((id) => [info.id, id]));
   });
 
   test('a second run changes nothing: no embedding, no file written, no check repeated', async () => {
@@ -105,7 +108,7 @@ describe('nothing is lost by accident', () => {
     await s.run();
     await rm(join(s.root, 'one'), { recursive: true });
     await expect(s.run()).rejects.toThrow('the index was left as it is');
-    expect(s.store.points.size).toBe(1);
+    expect(s.store.templates().length).toBe(1);
   });
 
   test('a copied folder does not take the original\'s place', async () => {
@@ -124,14 +127,14 @@ describe('nothing is lost by accident', () => {
     await s.edit('one', (i) => { i.status = 'reindex'; });
     s.embedder.fail = true;
     expect((await s.run()).errors).toEqual(['one: refused']);
-    expect(s.store.points.size).toBe(1);
+    expect(s.store.templates().length).toBe(1);
     expect((await s.read('one')).status).toBe('reindex');
   });
 
   test('a dry run only lists', async () => {
     const s = await setup('one');
     expect((await s.run({ dryRun: true })).kinds).toEqual({ one: 'add' });
-    expect(s.store.points.size).toBe(0);
+    expect(s.store.templates().length).toBe(0);
     expect((await s.read('one')).index).toBeUndefined();
   });
 });
@@ -145,6 +148,35 @@ describe('find', () => {
     await s.run();
     const r = await findTemplates(query, { catalog: s.file, store: s.store, embedder: s.embedder });
     expect(r.found.map((f) => f.template.slug).sort()).toEqual(['four', expect.any(String)]);
+  });
+
+  test('single slides are found from any template, at most one of a family; a slide taken out of a template leaves the index', async () => {
+    const s = await setup('one', 'two');
+    await s.run();
+    const deps = { catalog: s.file, store: s.store, embedder: s.embedder };
+    expect((await findSlides('one numbered step', deps)).map((f) => [f.template.slug, f.slide.id])).toEqual([['one', 'start'], ['two', 'start']]);
+    expect(s.embedder.calls.at(-1)).toEqual(['one numbered step']);
+    await s.edit('one', (i) => { i.slides.middle = i.slides.middle.slice(0, 1); });
+    expect((await s.run()).kinds).toEqual({ one: 'replace', two: 'same' });
+    expect(s.store.points.size).toBe(2 + 3 + 5);
+    await s.edit('one', (i) => { i.status = 'removed'; });
+    await s.run();
+    expect(s.store.points.size).toBe(1 + 5);
+    s.store.down = true;
+    await expect(findSlides('one numbered step', deps)).rejects.toThrow('Qdrant');
+  });
+
+  test('the library knows published templates only', async () => {
+    const s = await setup('one', 'two');
+    await s.edit('two', (i) => { i.status = 'draft'; });
+    await s.run();
+    const lib = templateLibrary(s.file, { find: async () => ({ ranked: true, found: [] }), findSlides: async () => [] });
+    expect((await lib.list()).map((t) => t.slug)).toEqual(['one']);
+    expect((await lib.load('one'))!.html.start).toContain('data-name="Headline"');
+    expect(await lib.load('two')).toBeNull();
+    expect(await lib.load('../one')).toBeNull();
+    expect(await lib.preview('one', 'middle-step')).toBeInstanceOf(Buffer);
+    expect(await lib.preview('one', '../../secret')).toBeNull();
   });
 
   test('without the index, every template that can work is offered, unranked', async () => {
@@ -165,13 +197,13 @@ describe('the service', () => {
   test('saving a new status is enough', async () => {
     const s = await setup('one');
     index = startTemplateIndex({ catalog: s.file, qdrantUrl: '', collection: 'x', embeddingModel: 'fake', watch: true }, s.studio, { store: s.store, embedder: s.embedder, log: () => undefined });
-    await vi.waitFor(() => expect(s.store.points.size).toBe(1), 5000);
+    await vi.waitFor(() => expect(s.store.templates().length).toBe(1), 5000);
     await vi.waitFor(async () => expect((await s.read('one')).index?.state).toBe('indexed'), 5000);
     await s.edit('one', (i) => { i.status = 'removed'; });
-    await vi.waitFor(() => expect(s.store.points.size).toBe(0), 8000);
+    await vi.waitFor(() => expect(s.store.templates().length).toBe(0), 8000);
     await s.edit('one', (i) => { i.status = 'reindex'; });
     await vi.waitFor(async () => expect((await s.read('one')).status).toBe('ready_to_publish'), 8000);
-    expect(s.store.points.size).toBe(1);
+    expect(s.store.templates().length).toBe(1);
   }, 25_000);
 
   test('Qdrant being down is reported, and the next sync repairs it', async () => {
@@ -181,6 +213,6 @@ describe('the service', () => {
     expect(await index.sync()).toMatchObject({ ok: false, errors: ['Qdrant does not answer'] });
     s.store.down = false;
     expect(await index.sync()).toMatchObject({ ok: true });
-    expect(s.store.points.size).toBe(1);
+    expect(s.store.templates().length).toBe(1);
   });
 });

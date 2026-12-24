@@ -9,9 +9,20 @@ const switches = new Map<string, AbortController>();
 
 /** Thrown inside a node when its run was stopped: the step fails, nothing of it is saved, and a continue runs it again. */
 export class RunStoppedError extends Error {
-  constructor(readonly runId: string) {
-    super(`run ${runId} was stopped`);
+  constructor(readonly runId: string, message = `run ${runId} was stopped`) {
+    super(message);
     this.name = 'RunStoppedError';
+  }
+}
+
+/**
+ * The OpenAI account has no money left. It ends the run like a stop, so nothing is drawn plainly or skipped for it, and a
+ * continue goes on from the last saved step once there are credits (paid run C2, 2026-12-24: it went on and said "done").
+ */
+export class OutOfCreditsError extends RunStoppedError {
+  constructor(runId: string) {
+    super(runId, 'The OpenAI account has no credits left. Add credits, then continue: everything finished so far is saved.');
+    this.name = 'OutOfCreditsError';
   }
 }
 

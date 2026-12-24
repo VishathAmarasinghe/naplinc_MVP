@@ -2,6 +2,7 @@ import type { LangGraphRunnableConfig } from '@langchain/langgraph';
 import { COST_CAP_USD, type RunEvent } from '@vb/schema';
 import { RunBudget } from '../models/budget.ts';
 import { ingest } from '../nodes/ingest.ts';
+import { saidOnTemplates, settleLook } from '../look.ts';
 import type { Runtime } from '../runtime.ts';
 import { FetchError, type FetchOptions } from '../sources/fetchSource.ts';
 import { observe, readable } from '../trace/langfuse.ts';
@@ -71,7 +72,11 @@ export function step(node: string, label: string, fn: (s: GraphState, budget: Ru
 /** Reads the user's input into sources; a link that cannot be read ends the run with needs_text. */
 export const ingestStep = (rt: Runtime, opts: GraphOptions) => step('ingest', 'Reading the source', async (s) => {
   try {
-    return { sources: await ingest(rt, s.input, { projectId: s.projectId, runId: s.runId }, opts.fetch) };
+    // Only a request is read for wishes; pasted notes and documents may speak of templates for another reason.
+    const said = s.input.kind === 'idea' ? await saidOnTemplates(rt, s.input.text ?? '') : {};
+    const chosen = { ...said, ...s.input.look };
+    const look = await settleLook(rt, s.projectId, Object.keys(chosen).length ? chosen : undefined);
+    return { sources: await ingest(rt, s.input, { projectId: s.projectId, runId: s.runId }, opts.fetch), ...(look ? { input: { ...s.input, look } } : {}) };
   } catch (err) {
     if (!(err instanceof FetchError)) throw err;
     return { halt: 'needs_text', errors: [{ node: 'ingest', message: `could not read the page (${err.reason})`, retryable: false }] };

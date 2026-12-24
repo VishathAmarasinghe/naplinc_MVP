@@ -210,22 +210,25 @@ test('structured: a failing check() goes through the one repair call with its me
 
 describe('timeouts per node (vb4 P1.3)', () => {
   const timedOut = () => Object.assign(new Error('Request timed out.'), { name: 'TimeoutError' });
+  const offline = () => new Error('Connection error.', { cause: Object.assign(new Error('x'), { code: 'ECONNRESET' }) });
+  /** Each request takes its whole time before it fails: a timeout after no time at all is a connection that never opened. */
+  const slowly = (answers: (Error | object)[]) => new FakeChatModel(answers, { delay: () => 60_000 });
 
   test('a node\'s timeoutMs reaches its chat model; one model per model, effort and timeout', async () => {
     const tiers: { model: string; reasoningEffort?: string; timeoutMs: number }[] = [];
     const fake = new FakeChatModel([{ ok: true }, { ok: true }, { ok: true }, { ok: true }]);
     const c = createModelClient({ config, trace: sink().s, chatFactory: (t) => { tiers.push(t); return fake; } });
-    for (const node of ['content_agent', 'restyle', 'design_agent', 'design_review']) await c.structured(ctx({ node }), { schema: Ok, schemaName: 'ok', system: 's', user: 'u' });
-    expect(tiers.map((t) => [t.reasoningEffort, t.timeoutMs])).toEqual([['medium', 120000], ['medium', 150000], ['low', 90000]]);
+    for (const node of ['content_agent', 'design_agent', 'design_review']) await c.structured(ctx({ node }), { schema: Ok, schemaName: 'ok', system: 's', user: 'u' });
+    expect(tiers.map((t) => [t.reasoningEffort, t.timeoutMs])).toEqual([['medium', 120000], ['medium', 150000], ['medium', 90000]]);
   });
 
   test('a timeout on a long node is retried once, not twice, and every attempt is traced as a timeout', async () => {
     vi.useFakeTimers();
     const { entries, s } = sink();
-    const fake = new FakeChatModel([timedOut(), timedOut(), { ok: true }]);
+    const fake = new FakeChatModel([timedOut(), timedOut(), { ok: true }], { delay: () => 150_000 });
     const p = client(fake, s).structured(ctx({ node: 'design_agent' }), { schema: Ok, schemaName: 'ok', system: 's', user: 'u' });
     const done = expect(p).rejects.toBeInstanceOf(ModelUnavailableError);
-    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(400_000);
     await done;
     expect(fake.calls).toHaveLength(2);
     expect(entries.map((e) => [e.attempt, e.timeout])).toEqual([[1, true], [2, true]]);
@@ -233,14 +236,38 @@ describe('timeouts per node (vb4 P1.3)', () => {
 
   test('short nodes keep two retries on a timeout; long nodes keep two on 429 and 5xx', async () => {
     vi.useFakeTimers();
-    const short = new FakeChatModel([timedOut(), timedOut(), { ok: true }]);
+    const short = slowly([timedOut(), timedOut(), { ok: true }]);
     const p1 = client(short).structured(ctx({ node: 'chat_agent' }), { schema: Ok, schemaName: 'ok', system: 's', user: 'u' });
     const long = new FakeChatModel([rate(), Object.assign(new Error('bad gateway'), { status: 502 }), { ok: true }]);
     const p2 = client(long).structured(ctx({ node: 'design_agent' }), { schema: Ok, schemaName: 'ok', system: 's', user: 'u' });
-    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(200_000);
     await expect(p1).resolves.toMatchObject({ data: { ok: true } });
     await expect(p2).resolves.toMatchObject({ data: { ok: true } });
     expect([short.calls.length, long.calls.length]).toEqual([3, 3]);
+  });
+
+  test('a server error before it does not use up the retry of a slow answer (paid run C2, 2026-12-24)', async () => {
+    vi.useFakeTimers();
+    const fake = new FakeChatModel([Object.assign(new Error('520'), { status: 520 }), timedOut(), { ok: true }], { delay: () => 150_000 });
+    const p = client(fake).structured(ctx({ node: 'design_agent' }), { schema: Ok, schemaName: 'ok', system: 's', user: 'u' });
+    await vi.advanceTimersByTimeAsync(600_000);
+    await expect(p).resolves.toMatchObject({ data: { ok: true } });
+  });
+
+  test('a lost connection is waited out for three minutes and counts as no try, also when it is reported as a quick timeout (paid run C2, 2026-12-24)', async () => {
+    vi.useFakeTimers();
+    const ask = (fake: FakeChatModel) => client(fake).structured(ctx({ node: 'design_agent' }), { schema: Ok, schemaName: 'ok', system: 's', user: 'u' });
+    const back = new FakeChatModel([offline(), ...Array.from({ length: 8 }, timedOut), rate(), rate(), { ok: true }], { delay: () => 10_000 });
+    const p = ask(back);
+    await vi.advanceTimersByTimeAsync(300_000);
+    await expect(p).resolves.toMatchObject({ data: { ok: true } });
+    const never = new FakeChatModel(Array.from({ length: 60 }, offline));
+    const t0 = Date.now();
+    let took = 0;
+    const gone = expect(ask(never).catch((e: unknown) => { took = Date.now() - t0; throw e; })).rejects.toBeInstanceOf(ModelUnavailableError);
+    await vi.advanceTimersByTimeAsync(300_000);
+    await gone;
+    expect(took).toBe(180_000);
   });
 
   test('an error that is not a timeout is not traced as one', async () => {

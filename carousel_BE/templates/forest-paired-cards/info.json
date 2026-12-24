@@ -1,0 +1,233 @@
+{
+  "id": "15e088f5-6023-4c57-8e59-cef8414890de",
+  "status": "ready_to_publish",
+  "name": "Forest Paired Cards",
+  "family": "forest-paired-cards",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#143A2E",
+      "ink": "#FBF4E4",
+      "accent": "#F2B544",
+      "accent2": "#E9825B"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Fraunces",
+        "weight": 600
+      },
+      "secondary": {
+        "family": "Work Sans",
+        "weight": 600
+      },
+      "body": {
+        "family": "Work Sans",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "Compares two options fairly: a table of questions with ticks and crosses for both, one situation written in both ways on two overlapping cards, and a slide that says who should choose which. Ends with a clear verdict.",
+    "style": "Two paper cards on a deep solid colour, one quiet and one bright, slightly turned and overlapping. Soft serif titles, plain sans text, round tick and cross marks, no pictures.",
+    "useCases": "This or that decisions, product and plan comparisons, build or buy, hire or outsource, old way against new way, pros and cons, buying guides.",
+    "feel": "Calm, fair and grown-up, like advice from a friend who tried both. For people who have to decide."
+  },
+  "metadata": {
+    "styleTags": [
+      "editorial",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "comparisons",
+      "buying-guides",
+      "decisions",
+      "pros-and-cons"
+    ],
+    "colorFamily": [
+      "green",
+      "cream",
+      "amber"
+    ],
+    "colorMood": "deep forest green, cream cards, amber for the better answer",
+    "canRecolor": true
+  },
+  "filters": {
+    "contentShapes": [
+      "comparison",
+      "myth-vs-fact"
+    ],
+    "slides": {
+      "min": 4,
+      "max": 8
+    },
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There are not two real options to set side by side.",
+    "keep": "The same option always on the same card: quiet for A, bright for B.",
+    "watchOut": "Set every tick and cross from the facts, never to make one side win. Draw fewer rows when there are fewer questions."
+  },
+  "slides": {
+    "start": {
+      "id": "start",
+      "html": "start.html",
+      "use": "Cover: the two options as two cards",
+      "slots": {
+        "Kicker": {
+          "max": 34
+        },
+        "Headline": {
+          "max": 36
+        },
+        "Option A": {
+          "max": 14
+        },
+        "Option B": {
+          "max": 14
+        },
+        "Swipe text": {
+          "max": 14
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 24,
+          "author": "handle"
+        }
+      }
+    },
+    "middle": [
+      {
+        "id": "middle-table",
+        "html": "middle-table.html",
+        "use": "Four questions answered with a tick or a cross for both",
+        "slots": {
+          "Title": {
+            "max": 44
+          },
+          "A title": {
+            "max": 10
+          },
+          "B title": {
+            "max": 10
+          },
+          "Question 1": {
+            "max": 40
+          },
+          "Question 2": {
+            "max": 40
+          },
+          "Question 3": {
+            "max": 40
+          },
+          "Question 4": {
+            "max": 40
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 24,
+            "author": "handle"
+          }
+        }
+      },
+      {
+        "id": "middle-cards",
+        "html": "middle-cards.html",
+        "use": "One thing in both ways, on two cards",
+        "slots": {
+          "Title": {
+            "max": 44
+          },
+          "A label": {
+            "max": 20
+          },
+          "A text": {
+            "max": 62
+          },
+          "B label": {
+            "max": 20
+          },
+          "B text": {
+            "max": 62
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 24,
+            "author": "handle"
+          }
+        }
+      },
+      {
+        "id": "middle-choose",
+        "html": "middle-choose.html",
+        "use": "Who should choose which",
+        "slots": {
+          "Title": {
+            "max": 40
+          },
+          "A title": {
+            "max": 26
+          },
+          "A text": {
+            "max": 90
+          },
+          "B title": {
+            "max": 26
+          },
+          "B text": {
+            "max": 90
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 24,
+            "author": "handle"
+          }
+        }
+      }
+    ],
+    "end": {
+      "id": "end",
+      "html": "end.html",
+      "use": "The verdict in one sentence",
+      "slots": {
+        "Kicker": {
+          "max": 30
+        },
+        "Headline": {
+          "max": 46
+        },
+        "Body": {
+          "max": 80
+        },
+        "Action text": {
+          "max": 28
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 24,
+          "author": "handle"
+        }
+      }
+    }
+  },
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-24T03:40:19.595Z"
+  }
+}

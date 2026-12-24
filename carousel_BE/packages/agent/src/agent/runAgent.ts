@@ -12,7 +12,8 @@ import { observe } from '../trace/langfuse.ts';
 import { dataUri } from '../models/messages.ts';
 import { agentTools, toolSpecs } from '../tools/registry.ts';
 import type { LoopState } from '../tools/types.ts';
-import { brandVars, onDemandSkillList, onDemandSkills, skillText } from '../skills/fill.ts';
+import { brandVars, onDemandSkillList, onDemandSkills } from '../skills/fill.ts';
+import { chatVars, readBrief } from './context.ts';
 import { buildRequestMessage, type AgentInput } from './context.ts';
 import { trimImages } from './images.ts';
 import { ReviewGate } from './reviewGate.ts';
@@ -33,9 +34,8 @@ export async function runAgent(rt: Runtime, input: AgentInput): Promise<AgentRes
 
 async function editLoop(rt: Runtime, input: AgentInput): Promise<AgentResult> {
   const prompt = rt.prompts.load('chat_agent');
-  const design = skillText(rt, 'social-post-design');
-  const system = assertFilled(rt.prompts.fill(prompt.text, { ...brandVars(rt.brand), skillList: onDemandSkillList(rt), designSkill: design.text }), 'chat_agent prompt');
-  const ctx: CallCtx = { runId: input.runId, projectId: input.projectId, node: 'chat_agent', promptVersion: `${prompt.version}+${design.tag}`, budget: input.budget };
+  const system = assertFilled(rt.prompts.fill(prompt.text, { ...brandVars(rt.brand), skillList: onDemandSkillList(rt), ...chatVars() }), 'chat_agent prompt');
+  const ctx: CallCtx = { runId: input.runId, projectId: input.projectId, node: 'chat_agent', promptVersion: prompt.version, budget: input.budget };
   const state: LoopState = {
     rt, projectId: input.projectId, runId: input.runId, message: input.message, platform: input.platform,
     draft: new Draft(rt, input.projectId, input.design), sink: input.sink, budget: input.budget, screenshots: 0, skipped: [], polishing: false, problems: input.problems ?? [],
@@ -43,7 +43,7 @@ async function editLoop(rt: Runtime, input: AgentInput): Promise<AgentResult> {
   const hasOnDemand = onDemandSkills(rt).length > 0;
   const tools = agentTools().filter((t) => hasOnDemand || t.name !== 'load_skill');
   const byName = new Map(tools.map((t) => [t.name as string, t]));
-  const messages: AgentMessage[] = [{ role: 'user', text: buildRequestMessage(input), images: [] }];
+  const messages: AgentMessage[] = [{ role: 'user', text: buildRequestMessage(input, await readBrief(rt, input)), images: [] }];
   let label: string | null = null;
   let steps = 0;
   let stepLimit = AGENT_MAX_STEPS;
@@ -127,7 +127,7 @@ async function editLoop(rt: Runtime, input: AgentInput): Promise<AgentResult> {
             o.update(() => ({ output: r.image ? { text: r.text, image: dataUri(r.image.png) } : r.text }));
             return r;
           });
-          if (tool.name === 'apply_edit' && label === null) label = (parsed.data as { summary: string }).summary || null;
+          if (label === null) label = (parsed.data as { summary?: string }).summary || null;
           text = out.text;
           if (out.image) images.push(out.image);
           if (out.endTurn) {

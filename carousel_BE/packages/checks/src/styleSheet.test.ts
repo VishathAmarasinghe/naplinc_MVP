@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Design, MeasuredNode, Node, PageMeasurement, StyleSheet } from '@vb/schema';
-import { applyStyleSheet, checkStyleSheet, sheetTone, sheetTypeScale } from './styleSheet.ts';
+import { applyStyleSheet, checkStyleSheet, restyleDesign, sheetTone, sheetTypeScale, turnsOver } from './styleSheet.ts';
 
 const font = { family: 'Outfit', weight: 700 };
 const sheet: StyleSheet = {
@@ -89,4 +89,26 @@ test('labels in a drawing are large enough to read on a phone; the footer and so
   const footer = { id: 'f', tag: 'div', name: 'Page footer', style: {}, children: [text('a', 'label', { 'font-size': '40px' }), text('b', 'number', { 'font-size': '42px' })] } as unknown as Node;
   expect(applied('content', footer).nodes[0]!.children.map((c) => c.style['font-size'])).toEqual(['26px', '26px']);
   expect(applied('content', text('s', 'source')).nodes[0]!.style['font-size']).toBe('26px');
+});
+
+describe('the same slides in a new style sheet', () => {
+  const box = (style: Record<string, string>) => ({ id: 'b', tag: 'div', style, children: [] }) as unknown as Node;
+  const restyled = (to: Partial<StyleSheet>, ...nodes: Node[]) => (restyleDesign(design(['content'], nodes), sheet, { ...sheet, ...to } as StyleSheet).pages[0]!.root as unknown as Styled).children;
+
+  test('sizes, lines and corners that were the sheet\'s follow; what was drawn differently on purpose stays', () => {
+    const [title, own, deco] = restyled({ sizes: { ...sheet.sizes, title: 70 } }, text('a', 'headline', { 'font-size': '90px' }), text('c', 'body', { 'font-size': '32px' }), text('d', 'decoration', { 'font-size': '700px' }));
+    expect([title, own, deco].map((n) => n!.style['font-size'])).toEqual(['70px', '32px', '700px']);
+    const boxes = restyled({ corner: 0, line: 2 }, box({ 'border-radius': '24px', 'border-top': '6px solid var(--ink)' }), box({ 'border-radius': '50%' }));
+    expect(boxes.map((n) => n.style['border-radius'])).toEqual(['0px', '50%']);
+    expect(boxes[0]!.style['border-top']).toBe('2px solid var(--ink)');
+  });
+
+  test('a mixed shade keeps its place between the colours; from dark to light, black and white change places', () => {
+    const tokens = { ...sheet.tokens, bg: '#FFFFFF', ink: '#000000' } as StyleSheet['tokens'];
+    expect(turnsOver(sheet.tokens, tokens)).toBe(true);
+    expect(turnsOver(sheet.tokens, sheet.tokens)).toBe(false);
+    const [accent, ground] = restyled({ tokens: { ...tokens, accent: '#00AA00' } }, box({ background: '#FF0000' }), box({ background: '#101010' }));
+    expect(accent!.style.background!.toUpperCase()).toMatch(/00AA00|VAR\(--ACCENT\)/);
+    expect(ground!.style.background!.toUpperCase()).toMatch(/FFFFFF|VAR\(--BG\)/);
+  });
 });

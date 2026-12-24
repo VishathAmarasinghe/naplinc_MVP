@@ -47,7 +47,7 @@ test('a model that cannot answer does not let an export through', () => withApp(
 }));
 
 test('bad input: an unknown format is 400, an unknown project 404', () => withApp([], async (post, env) => {
-  expect((await post('export', { format: 'pdf' })).status).toBe(400);
+  expect((await post('export', { format: 'gif' })).status).toBe(400);
   const app = createApp({ store: env.rt.store, brand: loadBrand(brandJson), runtime: env.rt });
   expect((await app.request('/api/projects/nope-123456/claims', { method: 'POST' })).status).toBe(404);
 }));

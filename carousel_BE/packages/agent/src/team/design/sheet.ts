@@ -1,8 +1,8 @@
-import { sheetTypeScale } from '@vb/checks';
+import { retoneLayers, sheetTypeScale, turnsOver } from '@vb/checks';
 import {
   BACKGROUND_NAMES, CANVAS, CLOSING_LAYOUT, COVER_LAYOUT, FONT_PAIRS, FONT_ROLES, MIN_CONTRAST, SHEET_LIMITS, SHEET_SIZE_NAMES, SHEET_SIZES,
-  catalogFont, contrastRatio, fontProblem, isHex, mix, paletteProblem, paletteTokens, StyleSheetSchema, themeTokens,
-  type BackgroundLayer, type BrandKit, type FontChoice, type Hex, type Platform, type SheetBackground, type Storyline, type StyleLlm, type StyleSheet,
+  catalogFont, contrastRatio, fontLock, fontProblem, isHex, mix, paletteProblem, paletteTokens, StyleSheetSchema, themeTokens,
+  type BackgroundLayer, type BrandKit, type FontChoice, type Hex, type LookChoices, type Platform, type RestyleArgs, type SheetBackground, type SheetOrigin, type Storyline, type StyleLlm, type StyleSheet,
 } from '@vb/schema';
 import { clipWireframe } from './directionRules.ts';
 import { layerColour, toBackground } from './draftPage.ts';
@@ -37,12 +37,12 @@ function colours(raw: StyleLlm, brand: BrandKit, id: string, problems: string[])
 
 const nearestWeight = (family: string, weight: number): number => catalogFont(family)!.weights.reduce((a, w) => (Math.abs(w - weight) < Math.abs(a - weight) ? w : a));
 
-function fonts(raw: StyleLlm, brand: BrandKit, problems: string[]): StyleSheet['fonts'] {
+function fonts(raw: StyleLlm, brand: BrandKit, problems: string[], bodyGiven: boolean): StyleSheet['fonts'] {
   const readable = bodyFonts(brand);
   const of = (role: (typeof FONT_ROLES)[number], fallback: FontChoice): FontChoice => {
     const f = { family: flat(raw.fonts[role].family), weight: Math.round(raw.fonts[role].weight) };
     if (!catalogFont(f.family)) { problems.push(`fonts.${role}: ${fontProblem(f)}`); return fallback; }
-    if (role === 'body' && !readable.has(f.family)) { problems.push(`fonts.body: "${f.family}" is made for titles and hard to read small`); return fallback; }
+    if (role === 'body' && !bodyGiven && !readable.has(f.family)) { problems.push(`fonts.body: "${f.family}" is made for titles and hard to read small`); return fallback; }
     // The wrong weight of a font that exists is put right without a word: there is only one sensible answer.
     return { family: f.family, weight: nearestWeight(f.family, f.weight) };
   };
@@ -105,7 +105,7 @@ function fitting(texts: string[], size: number, lowest: number, width: number, m
  * A look's style sheet from what the designer wrote. It always works: what cannot be used is replaced by the nearest thing
  * that can, and named in `problems`, so the designer can choose better while it has tries left.
  */
-export function toSheet(raw: StyleLlm, at: { id: string; brand: BrandKit; storyline: Storyline; platform: Pick<Platform, 'minBody'>; coverTitle: string }): { sheet: StyleSheet; problems: string[] } {
+export function toSheet(raw: StyleLlm, at: { id: string; brand: BrandKit; storyline: Storyline; platform: Pick<Platform, 'minBody'>; coverTitle: string; origin?: SheetOrigin; /** Fonts and layouts come from a template, or from the user. */ given?: { body?: boolean; repeats?: boolean } }): { sheet: StyleSheet; problems: string[] } {
   const problems: string[] = [];
   const { theme, tokens } = colours(raw, at.brand, at.id, problems);
   const sizes = Object.fromEntries(SHEET_SIZE_NAMES.map((n) => {
@@ -154,23 +154,87 @@ export function toSheet(raw: StyleLlm, at: { id: string; brand: BrandKit; storyl
   });
   const row = SHEET_LIMITS.layoutInARow;
   const run = slides.findIndex((_, i) => i >= row && slides.slice(i - row, i + 1).every((x) => x.layout === slides[i]!.layout));
-  if (run >= 0) problems.push(`slides: more than ${row} slides in a row have the layout "${slides[run]!.layout}"; change one`);
+  // A template often has one slide to repeat for every point: the drawing on it is what changes.
+  if (run >= 0 && !at.given?.repeats) problems.push(`slides: more than ${row} slides in a row have the layout "${slides[run]!.layout}"; change one`);
 
   const sheet = StyleSheetSchema.parse({
-    version: 1, mood: flat(raw.mood), theme, tokens, fonts: fonts(raw, at.brand, problems), sizes, margin,
+    version: 1, mood: flat(raw.mood), theme, tokens, fonts: fonts(raw, at.brand, problems, !!at.given?.body), sizes, margin,
     title: { align: raw.titleAlign, top: clamp(raw.titleTop, SHEET_LIMITS.titleTop) }, line: clamp(raw.lineWidth, SHEET_LIMITS.line), corner: clamp(raw.corner, SHEET_LIMITS.corner),
     drawing: flat(raw.drawing), pictures: /^none\.?$/i.test(flat(raw.pictures)) ? '' : flat(raw.pictures), footer: /^none\.?$/i.test(flat(raw.footer)) ? '' : flat(raw.footer),
-    backgrounds: ground, closing: flat(raw.closing), layouts, slides,
+    backgrounds: ground, closing: flat(raw.closing), layouts, slides, ...(at.origin ? { origin: at.origin } : {}),
   } satisfies StyleSheet);
   return { sheet, problems };
 }
 
+const SOFT_SHADE = 0.07;
+/**
+ * The sheet with what the user wants changed. Unlike a new look it is not repaired silently: what cannot be is said, and
+ * nothing changes. Colours and fonts the user set by hand stay (`locked`: token names, and "font-<role>").
+ */
+export function restyledSheet(now: StyleSheet, args: RestyleArgs, at: { brand: BrandKit; locked: string[]; titles: string[]; coverTitle: string }): { sheet: StyleSheet; problems: string[]; notes: string[] } {
+  const problems: string[] = [];
+  const notes: string[] = [];
+  let { theme, tokens } = now;
+  if (args.theme !== null && !at.brand.themes[args.theme]) problems.push(`There is no theme "${args.theme}": use ${Object.keys(at.brand.themes).join(', ')}, or colors.`);
+  else if (args.theme !== null) [theme, tokens] = [args.theme, themeTokens(at.brand, args.theme)];
+  const wanted = Object.entries(args.colors ?? {}).flatMap(([k, v]) => (v === null ? [] : [[k, v.trim().toUpperCase()] as const]));
+  if (wanted.length) {
+    const bad = wanted.filter(([, v]) => !isHex(v)).map(([k]) => k);
+    const own = { ...Object.fromEntries((['bg', 'ink', 'accent', 'accent2'] as const).flatMap((k) => (tokens[k] ? [[k, tokens[k]!]] : []))), ...Object.fromEntries(wanted) } as Parameters<typeof paletteTokens>[0];
+    const hard = bad.length ? `${bad.join(', ')} must be six-digit hex colours` : paletteProblem(own);
+    if (hard) problems.push(`Colours: ${hard}.`);
+    else [theme, tokens] = [`${OWN_THEME}-edit`, { ...tokens, ...paletteTokens(own) }];
+  }
+  if (turnsOver(now.tokens, tokens)) {
+    // The deeper shade of a dark ground is a quiet one; a quarter of black on a light ground is mud.
+    const soft = now.tokens.bg && tokens.ink && contrastRatio(tokens.bg!, '#000000') > contrastRatio(tokens.bg!, '#FFFFFF') ? '-dark' : '-light';
+    tokens = { ...tokens, ...Object.fromEntries((['bg', 'panel'] as const).flatMap((t) => (tokens[`${t}${soft}`] && tokens[t] ? [[`${t}${soft}`, mix(tokens[t]!, tokens.ink!, SOFT_SHADE)]] : []))) };
+  }
+  const kept = at.locked.filter((t) => now.tokens[t] && tokens[t] !== now.tokens[t]);
+  if (kept.length) { tokens = { ...tokens, ...Object.fromEntries(kept.map((t) => [t, now.tokens[t]!])) }; notes.push(`The user chose ${kept.join(', ')} by hand: kept.`); }
+
+  const fonts = { ...now.fonts };
+  for (const role of FONT_ROLES) {
+    const f = args.fonts?.[role];
+    if (!f) continue;
+    if (at.locked.includes(fontLock(role))) notes.push(`The user chose the ${role} font by hand: kept.`);
+    else if (!catalogFont(flat(f.family))) problems.push(`Font for ${role}: ${fontProblem({ family: flat(f.family), weight: Math.round(f.weight) })}.`);
+    else fonts[role] = { family: flat(f.family), weight: nearestWeight(flat(f.family), f.weight) };
+  }
+
+  const sizes = { ...now.sizes };
+  for (const n of SHEET_SIZE_NAMES) {
+    const v = args.sizes?.[n];
+    if (v === null || v === undefined) continue;
+    sizes[n] = clamp(v, SHEET_SIZES[n]);
+    if (sizes[n] !== Math.round(v)) notes.push(`sizes.${n} can be ${SHEET_SIZES[n].join(' to ')}px: ${sizes[n]} is used.`);
+  }
+  if (args.sizes) {
+    if (sizes.item <= sizes.body || sizes.title <= sizes.item || sizes.coverTitle < sizes.title) problems.push(`Sizes must fall from coverTitle to title, item and body (now ${sizes.coverTitle}, ${sizes.title}, ${sizes.item}, ${sizes.body}).`);
+    const width = CANVAS.w - 2 * now.margin;
+    const fit = (n: 'title' | 'coverTitle', texts: string[], max: number) => {
+      if (sizes[n] <= now.sizes[n]) return;
+      const to = Math.max(now.sizes[n], fitting(texts, sizes[n], SHEET_SIZES[n][0], width, max));
+      if (to !== sizes[n]) { notes.push(`sizes.${n}: ${to}px is the largest at which the longest title still fits.`); sizes[n] = to; }
+    };
+    fit('title', at.titles, SHEET_LIMITS.titleLines);
+    fit('coverTitle', [at.coverTitle], SHEET_LIMITS.coverLines);
+  }
+  const sheet: StyleSheet = {
+    ...now, theme, tokens, fonts, sizes, backgrounds: theme === now.theme && tokens === now.tokens ? now.backgrounds : now.backgrounds.map((b) => ({ ...b, layers: retoneLayers(b.layers, now.tokens, tokens) })),
+    line: args.line === null ? now.line : clamp(args.line, SHEET_LIMITS.line), corner: args.corner === null ? now.corner : clamp(args.corner, SHEET_LIMITS.corner),
+  };
+  for (const b of sheet.backgrounds) if (!reads(b, tokens)) problems.push(`The words on background ${b.name} (${b.ink} ${tokens[b.ink]}) do not reach a contrast of ${MIN_CONTRAST}:1 with these colours.`);
+  return { sheet, problems, notes };
+}
+
 /** What the looks of one set must not share: then the user chooses between looks, not between details. */
-export function sheetsAlike(sheets: { id: string; sheet: StyleSheet }[], brand: BrandKit): string[] {
+export function sheetsAlike(sheets: { id: string; sheet: StyleSheet }[], brand: BrandKit, look: LookChoices = {}): string[] {
   const out: string[] = [];
   const families = sheets.map((x) => x.sheet.fonts.heading.family);
-  if (new Set(families).size < families.length) out.push(`each look needs another font for its titles (now ${families.join(', ')})`);
-  if (!sheets.some((x) => brand.themes[x.sheet.theme])) out.push(`at least one look uses the brand's colours: a theme of ${Object.keys(brand.themes).join(', ')}`);
+  if (!look.fonts?.heading && new Set(families).size < families.length) out.push(`each look needs another font for its titles (now ${families.join(', ')})`);
+  // Not when the user chose the colours, or wants templates only: those bring their own.
+  if (!look.colors && look.templates !== 'only' && !sheets.some((x) => brand.themes[x.sheet.theme])) out.push(`at least one look uses the brand's colours: a theme of ${Object.keys(brand.themes).join(', ')}`);
   return out;
 }
 
@@ -204,6 +268,7 @@ export function sheetText(s: StyleSheet): string {
     ...s.backgrounds.map((b) => `Background ${b.name}: ${b.layers.map(layerText).join(', ')}; words in var(--${b.ink}).${b.use ? ` ${b.use}` : ''}`),
     ...s.layouts.map((l) => `Layout "${l.name}": ${l.use}\n${l.sketch}`),
     ...(s.closing ? [`Closing: ${s.closing}`] : []),
+    ...(s.origin && s.origin.way !== 'own' ? [`Made from: ${s.origin.leader ? `the template "${s.origin.leader}" leads` : 'your own design leads'}${s.origin.lenders.length ? `; borrowed: ${s.origin.lenders.map((l) => `${l.part} (${l.from}${l.slide ? `, ${l.slide}` : ''}: ${l.why})`).join('; ')}` : ''}${s.origin.coverFrom ? `; the cover is the one of look ${s.origin.coverFrom}, redrawn in this style as the user asked` : ''}.${s.origin.why ? ` ${s.origin.why}` : ''}`] : []),
     `Slides: ${s.slides.map((x) => `${x.slideId} "${x.layout}" on ${x.background}${x.visual ? `: ${x.visual}` : ''}`).join('; ')}`,
   ].join('\n');
 }

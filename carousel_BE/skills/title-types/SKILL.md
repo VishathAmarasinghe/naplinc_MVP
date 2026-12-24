@@ -1,8 +1,8 @@
 ---
 name: title-types
 description: Moodboard of 24 ways to build the title of a slide (headline, subtitle, label, icon or picture around it), centred, left-aligned or with something extra. One picture comes with it.
-version: 2
-date: 2026-12-23
+version: 3
+date: 2026-12-24
 core: false
 agent: design-agent
 ---
@@ -25,4 +25,4 @@ Mixes are welcome: a small label above with a two-colour title, an accent bar wi
 9 Title only. 10 Title and subtitle. 11 Small label above. 12 Icon on the left. 13 Icon above. 14 Icon on the right. 15 Accent bar beside the title. 16 Big number first: the count of a list ("7 habits") as the largest thing.
 
 ### With something extra
-17 Title left, subtitle right, split by a thin line. 18 Logo and tag on top: brand and a topic tag above the title. 19 Highlighted word: a marker behind the key word. 20 Key message strip: one short approved line in a filled bar under the title. 21 Topic row under the title: the parts of the slide named in a row between two lines. 22 Sticky note: a short approved line on a note beside the title. 23 Picture on the right: the title shares the top with a scene. 24 Full picture behind: the title sits on a calm part of a picture or illustration.
+17 Title left, subtitle right, split by a thin line. 18 Logo and tag on top: brand and a topic tag above the title. 19 Highlighted word: a marker behind the key word, only in a title of one line; in a longer title the marker covers the lines beside it, so colour the word. 20 Key message strip: one short approved line in a filled bar under the title. 21 Topic row under the title: the parts of the slide named in a row between two lines. 22 Sticky note: a short approved line on a note beside the title. 23 Picture on the right: the title shares the top with a scene. 24 Full picture behind: the title sits on a calm part of a picture or illustration.

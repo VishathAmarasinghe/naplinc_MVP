@@ -1,8 +1,8 @@
 ---
 name: art-direction
 description: Taste and technique for a 1080x1350 slide whose main visual explains the idea and whose words support it.
-version: 5
-date: 2026-12-23
+version: 6
+date: 2026-12-24
 core: true
 ---
 ### The main visual
@@ -23,8 +23,8 @@ Finish a drawing: one light direction, two or three tones per shape, equal line 
 ### Rules of thumb
 - Give the main visual its space first, then place the words around it. Let the two meet: a line from a word to a part, a shape running behind the headline.
 - One alignment axis. Related parts stand closer than unrelated ones.
-- Mark the words that carry the message, in one place per slide: in the accent colour, with a marker behind them, or on a scale of their own.
-- At most one small label above the headline, and only when it tells the reader the topic.
+- Mark the words that carry the message, in one place per slide: in the accent colour, on a scale of their own, or, in a title of one line, with a filled band behind them.
+- At most one small label above the headline, and only when it tells the reader the topic or the step.
 - Choose the colours for the subject, not from habit.
 - Say a number once. When the headline has it, the main visual shows something else: what it is made of, what it changes, who it is.
 
@@ -47,7 +47,7 @@ The background comes from the idea, like the main visual. Ask what this subject'
 - **A card** needs its own drawing, state or example inside. No box around two lines of text, no box stretched to fill the page.
 - **An interface panel** needs real words that make the point. No grey bars, no fake buttons.
 - **An icon per item** when each has its own meaning, large enough to read.
-- **Numbers on items** only when the order matters.
+- **Numbers on items** only when the order matters, and never the slide's own step number a second time.
 - Never: a closing line that says the headline again, emoji as icons, everything the same size.
 
 ### Techniques
@@ -66,9 +66,9 @@ Soft glow behind the main visual:
 ```html
 <div data-role="decoration" data-name="Glow" style="position:absolute;left:240px;top:420px;width:840px;height:840px;background:radial-gradient(circle at 50% 50%, var(--accent2) 0%, transparent 68%);opacity:0.5"></div>
 ```
-Marker behind the words that count:
+A band behind words, only in a title of one line:
 ```html
-<h1 data-role="headline" data-name="Headline" style="position:absolute;left:64px;top:96px;width:900px;font-size:96px;font-weight:800;line-height:1.15;letter-spacing:-2px;color:var(--ink)">The oven<br><span data-mark="primary">wastes an hour</span><br>a day</h1>
+<h1 data-role="headline" data-name="Headline" style="position:absolute;left:64px;top:96px;width:952px;font-size:72px;font-weight:800;line-height:1.3;letter-spacing:-2px;color:var(--ink)">The oven <span data-mark="primary">wastes an hour</span></h1>
 ```
 Hub with curved lines, drawn from the centre outwards, words on top in HTML:
 ```html

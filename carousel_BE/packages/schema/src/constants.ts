@@ -18,6 +18,8 @@ export const MODEL_RETRIES = 2;
 export const MODEL_TIMEOUT_MS = 60000;
 /** A step with its own, longer timeout (models.json `timeoutMs`) retries a timeout this many times: a second long wait rarely helps (vb4 P1.3). */
 export const LONG_STEP_TIMEOUT_RETRIES = 1;
+/** A lost connection costs nothing, so it is waited out this long: in the paid run of 2026-12-24 two minutes without network cost three slides their drawing. */
+export const LOST_CONNECTION_WAIT_MS = 3 * 60_000;
 export const FETCH_TIMEOUT_MS = 10000;
 export const FETCH_MAX_BYTES = 2 * 1024 * 1024;
 /** Reports and studies on the web are often long PDFs. At most FILE_MAX_BYTES, which holds for every document. */
@@ -73,8 +75,8 @@ export const FOOTER_ZONE = { top: 1206, bottom: 1286 } as const;
 export const USABLE_AREA = { left: 64, right: 1016, top: 64, bottom: 1206 } as const;
 /** Composition checks (SYSTEM-CHANGES §4): the lowest group ends within this of the footer zone; no gap between groups over it. */
 export const FILL_MAX_GAP = 96;
-/** The same for the design agent's pages (owner, 2026-12-22): the lower part of the page is used, and code puts the source beside the brand. */
-export const TEAM_FILL_MAX_GAP = 48;
+/** The same for the design agent's pages (owner, 2026-12-22): the lower part of the page is used. It was 48, and words were pushed onto the lower edge of their box to reach it (paid run C2, 2026-12-24). */
+export const TEAM_FILL_MAX_GAP = 72;
 export const LARGEST_GAP_MAX = 96;
 /** Big statement: the space above and below it may differ by at most this share of the larger one. */
 export const BIG_STATEMENT_BALANCE = 0.25;
@@ -88,6 +90,8 @@ export const LARGEST_GAP_ERROR_PX = Math.round(LARGEST_GAP_ERROR_SHARE * (USABLE
 export const BALANCED_LAYOUTS = ['hero-number', 'type-poster'] as const;
 /** A drawn box this thin (a rule, rail or connector) is a line, not content. */
 export const THIN_LINE_PX = 12;
+/** From this many bare lines on, a drawing shows writing nobody wrote (checkBareLines). */
+export const BARE_LINES_MIN = 3;
 /** A panel (own background or border) taller than this counts as content only where its content is, and is checked for hollowness. */
 export const PANEL_MIN_H = 200;
 /** An SVG rectangle taller than PANEL_MIN_H and at least this wide is a card drawn in SVG: it counts only where its content is (vb4 P3.2). */

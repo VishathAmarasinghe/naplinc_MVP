@@ -43,6 +43,18 @@ Name a folder by its look, not its topic. Templates that look alike get the same
 
 The check also fills every slot to its limit and measures the slide. With another font a long text can still run over: run the layout checks again after a font change.
 
+## How the design agent uses them
+
+A look is made in one of four ways: its own design, one template, a mix (one template leads, at most two lend a part), or a template's look with own slides. The designer has three tools:
+
+| Tool | What it does |
+| --- | --- |
+| `find_templates` | Searches whole templates or single slides; without the index it lists all |
+| `read_template` | Shows pictures and HTML of a template's slides |
+| `fill_template` | Puts the approved words into the slots of one slide. Too long: refused with both lengths, never made smaller |
+
+Where a look came from is saved as `origin` in `source/style.json`.
+
 ## The templates
 
 | Folder | Look | Best for |
@@ -63,5 +75,7 @@ The check also fills every slot to its limit and measures the slide. With anothe
 | `black-mono-terminal` | Black and white, monospace, terminal | Developer tips |
 | `dark-neon-glow` | Near-black, violet and teal glow | AI, software |
 | `sunrise-warm-blur` | Cream with orange light, wide letters | Copywriting, weak to strong |
+| `sky-dot-counts` | Pale blue, countable dots, circles and rings | "x out of 100", amounts, shares |
+| `forest-paired-cards` | Deep green, two overlapping paper cards | This or that, pros and cons |
 
 All layouts and drawings are our own. Canva's style categories were looked at for direction only; nothing was copied from it.

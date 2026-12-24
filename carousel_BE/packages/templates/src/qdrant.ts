@@ -5,22 +5,28 @@ export const ASPECTS = { fits: 0.4, style: 0.3, useCases: 0.15, feel: 0.15 } as 
 export type Aspect = keyof typeof ASPECTS;
 export const ASPECT_NAMES = Object.keys(ASPECTS) as Aspect[];
 
-export type Vectors = Record<Aspect, number[]>;
+/** A template has all four; a slide only `fits`: how it looks is its template's matter. */
+export type Vectors = { fits: number[] } & Partial<Record<Aspect, number[]>>;
 export type Payload = {
+  /** What the entry is: a whole template, or one slide of it (`template` is then its template's id). */
+  kind: 'template' | 'slide'; template?: string; slide?: string;
   slug: string; name: string; version: number;
   contentShapes: string[]; slidesMin: number; slidesMax: number;
   needsPhoto: boolean; needsIllustration: boolean; canRecolor: boolean;
   styleTags: string[]; useCaseTags: string[]; colorFamily: string[];
-  texts: Record<Aspect, string>;
+  texts: { fits: string } & Partial<Record<Aspect, string>>;
   /** What the vectors and the other fields were made from. */
   embedHash: string; fieldsHash: string;
 };
-export type SearchFilter = { contentShape?: string; slides?: number; hasPhoto?: boolean; mustRecolor?: boolean; colorFamily?: string[] };
+export type SearchFilter = { kind: Payload['kind']; contentShape?: string; slides?: number; hasPhoto?: boolean; mustRecolor?: boolean; colorFamily?: string[] };
+
+export type Point = { id: string; vectors: Vectors; payload: Payload };
 
 export interface VectorStore {
-  /** Every template in the index; empty when the collection does not exist yet. */
+  /** Every entry in the index; empty when the collection does not exist yet. */
   list(): Promise<Map<string, Payload>>;
-  put(id: string, vectors: Vectors, payload: Payload): Promise<void>;
+  /** Adds or replaces entries together: a template and its slides. */
+  put(points: Point[]): Promise<void>;
   setPayload(id: string, payload: Payload): Promise<void>;
   remove(ids: string[]): Promise<void>;
   search(vectors: Vectors, filter: SearchFilter, limit: number): Promise<{ id: string; score: number }[]>;
@@ -59,7 +65,7 @@ export function qdrantStore({ qdrantUrl, qdrantKey, collection }: Pick<IndexSett
       await call('DELETE', base);
     }
     await call('PUT', base, { vectors: Object.fromEntries(ASPECT_NAMES.map((a) => [a, { size, distance: 'Cosine' }])) });
-    const fields = { contentShapes: 'keyword', colorFamily: 'keyword', slidesMin: 'integer', slidesMax: 'integer', needsPhoto: 'bool', canRecolor: 'bool' };
+    const fields = { kind: 'keyword', contentShapes: 'keyword', colorFamily: 'keyword', slidesMin: 'integer', slidesMax: 'integer', needsPhoto: 'bool', canRecolor: 'bool' };
     for (const [field_name, field_schema] of Object.entries(fields)) await call('PUT', `${base}/index?wait=true`, { field_name, field_schema });
   }
 
@@ -75,24 +81,29 @@ export function qdrantStore({ qdrantUrl, qdrantKey, collection }: Pick<IndexSett
       } while (offset);
       return out;
     },
-    async put(id, vector, payload) {
-      await ensure(vector.fits.length);
-      // Replaces the whole entry, vectors and fields, in one step: there is no moment without it.
-      await call('PUT', `${base}/points?wait=true`, { points: [{ id, vector, payload }] });
+    async put(points) {
+      if (!points.length) return;
+      await ensure(points[0]!.vectors.fits.length);
+      // Replaces the whole entries, vectors and fields, in one step: there is no moment without them.
+      await call('PUT', `${base}/points?wait=true`, { points: points.map(({ id, vectors: vector, payload }) => ({ id, vector, payload })) });
     },
     async setPayload(id, payload) { await call('PUT', `${base}/points/payload?wait=true`, { payload, points: [id] }); },
     async remove(ids) { if (ids.length) await call('POST', `${base}/points/delete?wait=true`, { points: ids }); },
     async search(vectors, f, limit) {
+      // The sides asked about share the whole score between them.
+      const sides = ASPECT_NAMES.filter((a) => vectors[a]);
+      const whole = sides.reduce((a, x) => a + ASPECTS[x], 0);
       const must = [
+        { key: 'kind', match: { value: f.kind } },
         ...(f.contentShape ? [{ key: 'contentShapes', match: { value: f.contentShape } }] : []),
         ...(f.slides ? [{ key: 'slidesMin', range: { lte: f.slides } }, { key: 'slidesMax', range: { gte: f.slides } }] : []),
         ...(f.hasPhoto === false ? [{ key: 'needsPhoto', match: { value: false } }] : []),
         ...(f.mustRecolor ? [{ key: 'canRecolor', match: { value: true } }] : []),
       ];
       const r = await call<{ points: { id: string; score: number }[] }>('POST', `${base}/points/query`, {
-        prefetch: ASPECT_NAMES.map((using) => ({ query: vectors[using], using, limit: ALL, params: { exact: true }, ...(must.length ? { filter: { must } } : {}) })),
+        prefetch: sides.map((using) => ({ query: vectors[using], using, limit: ALL, params: { exact: true }, filter: { must } })),
         query: { formula: { sum: [
-          ...ASPECT_NAMES.map((a, i) => ({ mult: [ASPECTS[a], `$score[${i}]`] })),
+          ...sides.map((a, i) => ({ mult: [ASPECTS[a] / whole, `$score[${i}]`] })),
           ...(f.colorFamily?.length ? [{ mult: [COLOR_BOOST, { key: 'colorFamily', match: { any: f.colorFamily } }] }] : []),
         ] } },
         limit,

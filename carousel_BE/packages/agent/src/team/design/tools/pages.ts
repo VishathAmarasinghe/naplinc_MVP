@@ -6,7 +6,8 @@ import {
   type DrawPageArgs, type EditPageArgs, type GoBackArgs, type LostItem,
 } from '@vb/schema';
 import { toOperations } from '../../../edit/toOperations.ts';
-import type { TeamTool } from '../../loop.ts';
+import type { TeamTool, ToolAnswer } from '../../loop.ts';
+import { progress, withOutcome } from '../progress.ts';
 import { wordsIn } from '../../messages.ts';
 import { drawVersion, editVersion, loadDesign, sharedParts, showVersion } from '../page.ts';
 import { currentOf, forSlide, versionOf, type DesignCtx, type DesignWork } from '../state.ts';
@@ -26,17 +27,20 @@ export const notYours = (w: DesignWork, slideId: string): string | null => {
   return w.slides.includes(slideId) ? null : `"${slideId}" is not a slide you work on now. Yours: ${w.slides.join(', ')}.`;
 };
 
+/** A new picture ends with where the work stands: what was tried, what is open, what is left. */
+const withProgress = (a: ToolAnswer<DesignWork>, w: DesignWork, left: number): ToolAnswer<DesignWork> => (a.patch ? { ...a, text: `${a.text}\n\n${progress({ ...w, ...a.patch }, left)}` } : a);
+
 export function drawPageTool(ctx: DesignCtx): TeamTool<DrawPageArgs, DesignWork> {
   return {
     name: 'draw_page',
     description: 'Draw one whole slide as HTML, in a layout and on a background of the style sheet. You get its picture, what blocks it, measurements, and the list of parts. Your task says how many drawings you have: one for each slide, and again only when the composition itself must change. For everything else use edit_page, which keeps what already works.',
     schema: DrawPageArgsSchema,
     label: (a) => `Drawing ${a.slideId}${a.review.trim() ? ' again' : ''}`,
-    run: async (args, w) => {
+    run: async (args, w, { left }) => {
       const early = notYours(w, args.slideId) ?? (currentOf(w, args.slideId) ? noReview(args.review) : null);
       if (early) return { text: early };
       if (w.draws >= w.drawLimit) return { text: `Not drawn: your drawings are used up. Improve what is there with edit_page, or go back to a better version.` };
-      return drawVersion(ctx, w, args);
+      return withProgress(await drawVersion(ctx, w, args), w, left);
     },
   };
 }
@@ -54,7 +58,7 @@ export function editPageTool(ctx: DesignCtx): TeamTool<EditPageArgs, DesignWork>
     ].join('\n'),
     schema: EditPageArgsSchema,
     label: (a) => a.summary.trim() || 'Improving the page',
-    run: async (args, w) => {
+    run: async (args, w, { left }) => {
       const now = currentOf(w, args.slideId);
       const early = notYours(w, args.slideId) ?? (now ? noReview(args.review) : notDrawn(args.slideId));
       if (early || !now) return { text: early! };
@@ -78,10 +82,10 @@ export function editPageTool(ctx: DesignCtx): TeamTool<EditPageArgs, DesignWork>
       const report = refused.length ? `Not done:\n${refused.map((r) => `- ${r}`).join('\n')}` : '';
       if (!out.applied.length) return { text: `Nothing changed; ${args.slideId} is still at version ${now.n}.${report ? `\n\n${report}` : ' No operation was given.'}` };
       const drawn = out.applied.find((op) => op.op === 'replace' || op.op === 'insert');
-      return editVersion(at, w, {
-        review: args.review, design: out.design, lost, note: [`Done:\n${out.applied.map((op) => `- ${describeOp(op, before)}`).join('\n')}`, report].filter(Boolean).join('\n\n'),
+      return withProgress(await editVersion(at, w, {
+        review: args.review, intent: args, design: out.design, lost, note: [`Done:\n${out.applied.map((op) => `- ${describeOp(op, before)}`).join('\n')}`, report].filter(Boolean).join('\n\n'),
         ...(drawn && 'node' in drawn ? { closeUp: drawn.node.id } : {}),
-      });
+      }), w, left);
     },
   };
 }
@@ -92,14 +96,16 @@ export function goBackTool(ctx: DesignCtx): TeamTool<GoBackArgs, DesignWork> {
     description: 'Return to an earlier version of a slide when the last changes made it worse. It comes back exactly as it was, and you go on from there.',
     schema: GoBackArgsSchema,
     label: (a) => `Going back to version ${a.version} of ${a.slideId}`,
-    run: async (args, w) => {
+    run: async (args, w, { left }) => {
       const early = notYours(w, args.slideId);
       if (early) return { text: early };
       const v = versionOf(w, args.slideId, args.version);
       const mine = w.versions.filter((x) => x.slideId === args.slideId);
       if (!v) return { text: mine.length ? `${args.slideId} has no version ${args.version}. Versions: ${mine.map((x) => x.n).join(', ')}.` : notDrawn(args.slideId) };
       if (v.n === w.current[args.slideId]) return { text: `${args.slideId} is at version ${v.n} already.` };
-      return showVersion(forSlide(ctx, args.slideId), w, v);
+      // Going back says it by itself: what it leaves was worse.
+      const seen: DesignWork = { ...w, versions: withOutcome(w, args.slideId, 'worse') };
+      return withProgress(await showVersion(forSlide(ctx, args.slideId), seen, versionOf(seen, args.slideId, args.version)!), seen, left);
     },
   };
 }

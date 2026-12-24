@@ -16,33 +16,10 @@ export function brandVars(brand: BrandKit): Record<string, string> {
   };
 }
 
-/** The skill's "## Avoid" section: from its heading up to the next heading of the same level (or the end). */
-const AVOID = /^## Avoid[^\n]*\n[\s\S]*?(?=^## |(?![\s\S]))/m;
-
-/** The bullets of a skill's Avoid section (vb4 P2.5: the one avoid-list), or '' when it has none. */
-export function avoidListOf(body: string): string {
-  const section = body.match(AVOID)?.[0] ?? '';
-  return section.split('\n').filter((l) => l.startsWith('- ')).join('\n');
-}
-
-/** The skill text without its Avoid section, for prompts that show `{{avoidList}}` themselves (the list appears once). */
-export function withoutAvoid(body: string): string {
-  return body.replace(AVOID, '');
-}
-
-/** `{{avoidList}}`: the Avoid section of the social-post-design skill, read for every prompt that names the tells. */
-export function avoidList(rt: Runtime): string {
-  return avoidListOf(rt.skills.load('social-post-design').body);
-}
-
-/**
- * A skill's body with the brand values filled in, and its `<name>@<version>` tag for traces. `withoutAvoidSection`
- * for a prompt that also has `{{avoidList}}`.
- */
-export function skillText(rt: Runtime, name: string, opts: { withoutAvoidSection?: boolean } = {}): { text: string; tag: string } {
+/** A skill's body with the brand values filled in, and its `<name>@<version>` tag for traces. */
+export function skillText(rt: Runtime, name: string): { text: string; tag: string } {
   const s = rt.skills.load(name);
-  const body = opts.withoutAvoidSection ? withoutAvoid(s.body) : s.body;
-  return { text: rt.prompts.fill(body, brandVars(rt.brand)), tag: `${s.name}@${s.version}` };
+  return { text: rt.prompts.fill(s.body, brandVars(rt.brand)), tag: `${s.name}@${s.version}` };
 }
 
 /** The skills an agent loads on demand: not core, and meant for it (`agent: null` is today's chat agent). */

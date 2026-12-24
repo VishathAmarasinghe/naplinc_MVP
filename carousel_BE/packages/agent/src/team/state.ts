@@ -62,6 +62,8 @@ export type TeamState = GraphState & {
   storyline?: Storyline; searched?: number; found?: string[]; copyOpen: string[]; copyChanges: CopyChange[]; copyAction?: 'approve' | 'change';
   judged?: Record<string, Verdict>; questions?: number; contentTalk: TalkMessage[]; designTalk: TalkMessage[]; messages: TeamMessage[]; drafts: Record<string, DraftRecord>;
   slides: Record<string, SlideRecord>;
+  /** Changing a finished carousel: the slide the new one is held to, when it is not the second. */
+  modelSlide?: string;
   talks: Record<string, DraftTalk>;
 };
 export type TeamUpdate = Partial<TeamState>;

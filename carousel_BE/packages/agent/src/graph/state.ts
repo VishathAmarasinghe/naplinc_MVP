@@ -26,6 +26,8 @@ export const GraphAnnotation = Annotation.Root({
   excludeIdeas: listOf<string>(),
   branches: Annotation<Record<string, BranchState>>({ reducer: (a, b) => ({ ...a, ...b }), default: () => ({}) }),
   chosenConceptId: last<string | undefined>(),
+  /** The look whose cover the user wants on the slides of the chosen one. */
+  coverOf: last<string | undefined>(),
   chosenConceptIds: last<string[] | undefined>(),
   pickAction: last<'pick' | 'more' | undefined>(),
   halt: last<'needs_text' | undefined>(),

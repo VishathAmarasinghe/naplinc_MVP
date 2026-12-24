@@ -1,0 +1,231 @@
+{
+  "id": "d1ef19a9-399c-41b4-a420-584e058143be",
+  "status": "ready_to_publish",
+  "name": "Sky Dot Counts",
+  "family": "sky-dot-counts",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#DDEBF7",
+      "ink": "#14213D",
+      "accent": "#F2502E",
+      "accent2": "#2F6FDE"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Rubik",
+        "weight": 700
+      },
+      "secondary": {
+        "family": "Rubik",
+        "weight": 500
+      },
+      "body": {
+        "family": "Rubik",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "Makes a number countable: a hundred dots with some of them coloured, two circles whose size shows how much bigger one amount is, and three shares as rings. One figure or one comparison of amounts per slide.",
+    "style": "Friendly information graphics. Round dots, circles and thick rings in two flat colours on a pale plain background, rounded heavy type, wide empty space, no frames and no lines.",
+    "useCases": "Survey results, \"x out of 100 people\" facts, before and after amounts, budgets, health, education and customer research explained to everyone.",
+    "feel": "Clear, light and approachable, like a good museum label. For people who do not like reading charts."
+  },
+  "metadata": {
+    "styleTags": [
+      "data-led",
+      "minimal",
+      "playful"
+    ],
+    "useCaseTags": [
+      "survey-results",
+      "market-research",
+      "education",
+      "explainer"
+    ],
+    "colorFamily": [
+      "light-blue",
+      "orange",
+      "blue"
+    ],
+    "colorMood": "pale sky blue, dark navy type, warm orange for what counts",
+    "canRecolor": true
+  },
+  "filters": {
+    "contentShapes": [
+      "data",
+      "comparison"
+    ],
+    "slides": {
+      "min": 4,
+      "max": 8
+    },
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There are no real numbers, or a slide would need more than three of them.",
+    "keep": "Dots and circles that can be counted or compared, one accent for what matters, the source line.",
+    "watchOut": "Redraw every dot, circle and ring from the real values: colour exactly as many dots as the number says, and let the area of a circle, not its width, follow the amount. Never invent numbers or a source."
+  },
+  "slides": {
+    "start": {
+      "id": "start",
+      "html": "start.html",
+      "use": "Cover: the question, with a field of dots",
+      "slots": {
+        "Kicker": {
+          "max": 34
+        },
+        "Headline": {
+          "max": 48
+        },
+        "Swipe text": {
+          "max": 14
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 24,
+          "author": "handle"
+        }
+      }
+    },
+    "middle": [
+      {
+        "id": "middle-dots",
+        "html": "middle-dots.html",
+        "use": "So many out of a hundred, as dots",
+        "slots": {
+          "Big number": {
+            "max": 4
+          },
+          "Of text": {
+            "max": 12
+          },
+          "Title": {
+            "max": 48
+          },
+          "Source": {
+            "max": 50
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 24,
+            "author": "handle"
+          }
+        }
+      },
+      {
+        "id": "middle-circles",
+        "html": "middle-circles.html",
+        "use": "Two amounts as circles of different size",
+        "slots": {
+          "Title": {
+            "max": 48
+          },
+          "Small amount": {
+            "max": 5
+          },
+          "Small label": {
+            "max": 18
+          },
+          "Large amount": {
+            "max": 5
+          },
+          "Large label": {
+            "max": 22
+          },
+          "Body": {
+            "max": 90
+          },
+          "Source": {
+            "max": 50
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 24,
+            "author": "handle"
+          }
+        }
+      },
+      {
+        "id": "middle-rings",
+        "html": "middle-rings.html",
+        "use": "Three shares as rings, each with its meaning",
+        "slots": {
+          "Title": {
+            "max": 44
+          },
+          "Share 1": {
+            "max": 4
+          },
+          "Meaning 1": {
+            "max": 44
+          },
+          "Share 2": {
+            "max": 4
+          },
+          "Meaning 2": {
+            "max": 44
+          },
+          "Share 3": {
+            "max": 4
+          },
+          "Meaning 3": {
+            "max": 44
+          },
+          "Source": {
+            "max": 50
+          },
+          "Author": {
+            "max": 28,
+            "author": "name"
+          },
+          "Handle": {
+            "max": 24,
+            "author": "handle"
+          }
+        }
+      }
+    ],
+    "end": {
+      "id": "end",
+      "html": "end.html",
+      "use": "What follows from the numbers",
+      "slots": {
+        "Headline": {
+          "max": 52
+        },
+        "Body": {
+          "max": 100
+        },
+        "Action text": {
+          "max": 32
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 24,
+          "author": "handle"
+        }
+      }
+    }
+  },
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-24T03:40:19.595Z"
+  }
+}

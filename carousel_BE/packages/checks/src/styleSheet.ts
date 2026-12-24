@@ -1,6 +1,6 @@
 import {
-  FONT_ROLES, hexToRgb, isHex, PAGE_FOOTER_NAME, rgbToHex, SHEET_SMALL_PX,
-  type CheckItem, type Design, type FontRole, type Hex, type MeasuredNode, type Node, type Page, type PageMeasurement, type Rgb, type SheetSize, type StyleSheet,
+  FONT_ROLES, hexToRgb, isFilledPage, isHex, PAGE_FOOTER_NAME, rgbToHex, SHEET_SMALL_PX,
+  type BackgroundLayer, type CheckItem, type Design, type FontRole, type Hex, type MeasuredNode, type Node, type Page, type PageMeasurement, type Rgb, type SheetSize, type StyleSheet,
 } from '@vb/schema';
 
 /**
@@ -36,21 +36,39 @@ const TONE_DISTANCE = 26;
 const BASE = ['bg', 'panel', 'ink', 'accent', 'accent2'] as const;
 const dist = (a: Rgb, b: Rgb) => Math.hypot(a.r - b.r, a.g - b.g, a.b - b.b);
 
-/** The colour itself when it is a tone of the sheet (a mix of two of its colours, or of one with black or white); else the nearest tone. */
-export function sheetTone(hex: Hex, tokens: StyleSheet['tokens']): Hex {
-  const p = hexToRgb(hex);
-  const colours = [...BASE.flatMap((t) => (tokens[t] ? [hexToRgb(tokens[t]!)] : [])), { r: 0, g: 0, b: 0 }, { r: 255, g: 255, b: 255 }];
-  let best = { at: p, d: Infinity };
+const ENDS = ['#000000', '#FFFFFF'] as const;
+const mixAt = (a: Rgb, b: Rgb, t: number): Rgb => ({ r: a.r + t * (b.r - a.r), g: a.g + t * (b.g - a.g), b: a.b + t * (b.b - a.b) });
+/** The mix of two colours that comes nearest: which two, how much of the second, and how far off it is. */
+function nearestMix(p: Rgb, colours: Rgb[]): { i: number; j: number; t: number; at: Rgb; d: number } {
+  let best = { i: 0, j: 0, t: 0, at: p, d: Infinity };
   for (let i = 0; i < colours.length; i++) for (let j = i; j < colours.length; j++) {
     const a = colours[i]!, b = colours[j]!;
     const [x, y, z] = [b.r - a.r, b.g - a.g, b.b - a.b];
     const len = x * x + y * y + z * z;
     const t = len ? Math.min(1, Math.max(0, ((p.r - a.r) * x + (p.g - a.g) * y + (p.b - a.b) * z) / len)) : 0;
-    const at = { r: a.r + t * x, g: a.g + t * y, b: a.b + t * z };
+    const at = mixAt(a, b, t);
     const d = dist(p, at);
-    if (d < best.d) best = { at, d };
+    if (d < best.d) best = { i, j, t, at, d };
   }
+  return best;
+}
+
+/** The colour itself when it is a tone of the sheet (a mix of two of its colours, or of one with black or white); else the nearest tone. */
+export function sheetTone(hex: Hex, tokens: StyleSheet['tokens']): Hex {
+  const best = nearestMix(hexToRgb(hex), [...BASE.flatMap((t) => (tokens[t] ? [hexToRgb(tokens[t]!)] : [])), ...ENDS.map(hexToRgb)]);
   return best.d <= TONE_DISTANCE ? hex : rgbToHex(best.at);
+}
+
+const isDark = (t: StyleSheet['tokens']) => { const l = (h: Hex | undefined) => { const c = hexToRgb(h ?? '#000000'); return 0.3 * c.r + 0.59 * c.g + 0.11 * c.b; }; return l(t.bg) < l(t.ink); };
+/** Whether the look turns from dark to light or back: then what lay deeper must not become a smudge. */
+export const turnsOver = (from: StyleSheet['tokens'], to: StyleSheet['tokens']): boolean => isDark(from) !== isDark(to);
+
+/** The same mix of the new colours: a shadow stays a shadow when the colours change. When dark turns light, black and white change places. */
+function retone(hex: Hex, from: StyleSheet['tokens'], to: StyleSheet['tokens']): Hex {
+  const both = BASE.filter((t) => from[t] && to[t]);
+  const m = nearestMix(hexToRgb(hex), [...both.map((t) => hexToRgb(from[t]!)), ...ENDS.map(hexToRgb)]);
+  const news = [...both.map((t) => hexToRgb(to[t]!)), ...(turnsOver(from, to) ? [...ENDS].reverse() : ENDS).map(hexToRgb)];
+  return rgbToHex(mixAt(news[m.i]!, news[m.j]!, m.t));
 }
 
 const HEX = /#[0-9a-f]{6}\b/gi;
@@ -131,11 +149,69 @@ export function applyStyleSheet(design: Design, sheet: StyleSheet): { design: De
     if (Array.isArray(n.children)) out.children = n.children.map((c) => visit(c, role, own ?? inherited, deco, job && SIZES[job] ? job : null, inFooter));
     return out as Node;
   };
-  const pages = design.pages.map((p, i) => ({ ...p, root: visit(p.root, pageRole(design, i), null, false, null, false) as Page['root'] }));
+  /** A slide filled from a template keeps its own sizes, corners and lines: its layout is made for them. Colours still follow. */
+  const recoloured = (node: Node): Node => {
+    const n = node as TextNode & { color?: string };
+    const each = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, recolour(v)]));
+    return {
+      ...n, ...(n.style ? { style: each(n.style) } : {}), ...(n.attrs ? { attrs: each(n.attrs) } : {}), ...(typeof n.color === 'string' && isHex(n.color) ? { color: tone(n.color) } : {}),
+      ...(n.children ? { children: n.children.map(recoloured) } : {}),
+    } as Node;
+  };
+  const pages = design.pages.map((p, i) => ({ ...p, root: isFilledPage(p) ? recoloured(p.root) as Page['root'] : visit(p.root, pageRole(design, i), null, false, null, false) as Page['root'] }));
   return {
     design: { ...design, theme: sheet.theme, tokens: sheet.tokens as Design['tokens'], fonts: sheet.fonts, pages },
     changed: [...sizes, ...[...colours].map(([a, b]) => `${a} is not a colour of the sheet: ${b} is used`), ...other],
   };
+}
+
+// ── A new sheet for a finished carousel ──────────────────────────────────────────────────────────────────────────
+
+/** Background layers with their own colours following the new ones; names of colours follow by themselves. */
+export const retoneLayers = (layers: BackgroundLayer[], from: StyleSheet['tokens'], to: StyleSheet['tokens']): BackgroundLayer[] =>
+  layers.map((l) => Object.fromEntries(Object.entries(l).map(([k, v]) => [k, typeof v === 'string' && isHex(v) ? retone(v.toUpperCase() as Hex, from, to) : v])) as typeof l);
+
+/**
+ * The carousel in a new style sheet: the same words, drawings and places; colours, fonts, sizes, corners and lines follow the
+ * new sheet by the job they had in the old one. A filled slide keeps its own sizes, as when it was made.
+ */
+export function restyleDesign(design: Design, from: StyleSheet, to: StyleSheet): Design {
+  const recolours = BASE.some((t) => from.tokens[t] !== to.tokens[t]);
+  const tone = (hex: string) => (recolours ? retone(hex.toUpperCase() as Hex, from.tokens, to.tokens) : hex);
+  const recolour = (v: string) => v.replace(HEX, tone).replace(RGBA, (m, r: string, g: string, b: string) => {
+    if (!recolours) return m;
+    const c = hexToRgb(tone(rgbToHex({ r: +r, g: +g, b: +b })) as Hex);
+    return `rgba(${c.r},${c.g},${c.b}`;
+  });
+  const scaled = (n: number, was: number, now: number) => { const f = [0.5, 1, 2].find((x) => Math.abs(n - was * x) < 1); return f === undefined ? n : Math.round(now * f * 10) / 10; };
+  const pxs = (v: string, was: number, now: number, factorMax: number) => v.replace(/(\d+(?:\.\d+)?)px/g, (m, n: string) => (Number(n) > was * factorMax ? m : `${scaled(Number(n), was, now)}px`));
+  const visit = (node: Node, role: Role, around: string | null, filled: boolean): Node => {
+    const n = node as TextNode & { color?: string };
+    const job = n.role ?? around;
+    const style = n.style ? Object.fromEntries(Object.entries(n.style).map(([k, v]) => {
+      const c = recolour(v);
+      if (filled) return [k, c];
+      if (/radius$/.test(k)) return [k, pxs(c, from.corner, to.corner, 1)];
+      if (/^border/.test(k)) return [k, pxs(c, from.line, to.line, 2)];
+      if (k === 'font-size' && px(v) !== null) {
+        const mine = SIZES[job ?? '']?.(role) ?? [];
+        const name = [...mine, ...(Object.keys(from.sizes) as SheetSize[])].find((s) => from.sizes[s] === px(v));
+        return [k, name ? `${to.sizes[name]}px` : c];
+      }
+      return [k, c];
+    })) : undefined;
+    const attrs = n.attrs ? Object.fromEntries(Object.entries(n.attrs).map(([k, v]) => [k, k === 'stroke-width' && !filled && /^\d+(\.\d+)?$/.test(v.trim()) ? String(scaled(Number(v), from.line, to.line)) : recolour(v)])) : undefined;
+    return {
+      ...n, ...(style ? { style } : {}), ...(attrs ? { attrs } : {}), ...(typeof n.color === 'string' && isHex(n.color) ? { color: tone(n.color) } : {}),
+      ...(n.runs ? { runs: n.runs.map((r) => { const c = (r as { color?: string }).color; return c && isHex(c) ? { ...r, color: tone(c) } : r; }) } : {}),
+      ...(n.children ? { children: n.children.map((c) => visit(c, role, job && SIZES[job] ? job : null, filled)) } : {}),
+    } as Node;
+  };
+  const pages = design.pages.map((p, i) => ({
+    ...p, root: visit(p.root, pageRole(design, i), null, isFilledPage(p)) as Page['root'],
+    background: recolours ? retoneLayers(p.background, from.tokens, to.tokens) : p.background,
+  }));
+  return applyStyleSheet({ ...design, pages }, to).design;
 }
 
 // ── Checking ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -160,6 +236,8 @@ export function checkStyleSheet(design: Design, ms: Record<string, PageMeasureme
     const least = sheet.sizes.label;
     const small = m.nodes.filter((n) => n.kind === 'text' && n.inSvg && !n.decoration && n.fontSizePx !== undefined && n.fontSizePx < least - 1)
       .map((n) => item(n, `The words "${n.name ?? 'Text'}" in the drawing come out at ${Math.round(n.fontSizePx!)}px; a label is at least ${least}px, or nobody reads it on a phone`, `Write it larger, or set it as HTML beside the part it names`));
+    // A filled slide's title stands where its template puts it.
+    if (isFilledPage(page)) return [];
     if (pageRole(design, i) !== 'content') return small;
     const heads = m.nodes.filter((n) => n.kind === 'text' && n.role === 'headline' && !n.decoration);
     const place = `x ${sheet.title.align === 'left' ? sheet.margin : 'centred on 540'}, y ${sheet.title.top}`;

@@ -40,6 +40,36 @@ export const CLOSING_LAYOUT = 'closing';
 const size = (n: SheetSize) => z.number().int().min(SHEET_SIZES[n][0]).max(SHEET_SIZES[n][1]);
 const within = ([lo, hi]: readonly [number, number]) => z.number().int().min(lo).max(hi);
 
+/**
+ * How a look is made (docs/carousel-plan.md 3.3): `own` is invented; `template` fills a template's slides; `template_look`
+ * takes a template's style and draws slides it does not have; `combined` has one design lead and others lend parts.
+ */
+export const LOOK_WAYS = ['own', 'template', 'template_look', 'combined'] as const;
+export type LookWay = (typeof LOOK_WAYS)[number];
+/** Designs that may lend parts to a look: with more, the result stops being one design. */
+export const LENDERS_MAX = 2;
+
+/** Where a look comes from: for the final review, for later edits, and for counting how often each way is chosen. */
+export const SheetOriginSchema = z.object({
+  way: z.enum(LOOK_WAYS),
+  /** The template that gives the style, by folder name; null for the agent's own design. */
+  leader: z.string().min(1).nullable(),
+  /** `from`: a template's folder name. `slide`: the slide the part is on. */
+  lenders: z.array(z.object({ from: z.string().min(1), slide: z.string(), part: z.string(), why: z.string() }).strict()).max(LENDERS_MAX),
+  why: z.string(),
+  /** The look whose cover the user wanted on these slides ("the cover of 1, the slides of 3"), redrawn to match. */
+  coverFrom: z.string().min(1).optional(),
+}).strict();
+export type SheetOrigin = z.infer<typeof SheetOriginSchema>;
+
+/**
+ * The root of a slide filled from a template carries this name and the template's slide. Its layout was made and checked
+ * with its own sizes and places, so the sheet gives it colours and fonts only.
+ */
+export const FILLED_PAGE = 'From template';
+export const filledPageName = (slug: string, slideId: string) => `${FILLED_PAGE} ${slug}/${slideId}`;
+export const isFilledPage = (page: { root: { name?: string | undefined } }): boolean => page.root.name?.startsWith(`${FILLED_PAGE} `) ?? false;
+
 export const SheetBackgroundSchema = z.object({
   name: z.enum(BACKGROUND_NAMES), use: z.string(), layers: z.array(BackgroundLayerSchema).min(1), ink: z.enum(BACKGROUND_INKS),
 }).strict();
@@ -63,5 +93,7 @@ export const StyleSheetSchema = z.object({
   layouts: z.array(z.object({ name: z.string().min(1), use: z.string(), sketch: z.string() }).strict()).min(SHEET_LIMITS.layoutsMin).max(SHEET_LIMITS.layoutsMax),
   /** Every slide between the cover and the closing: its layout, its background and what is drawn on it. */
   slides: z.array(z.object({ slideId: z.string().min(1), layout: z.string().min(1), background: z.enum(BACKGROUND_NAMES), visual: z.string() }).strict()),
+  /** Missing in carousels made before templates. */
+  origin: SheetOriginSchema.optional(),
 }).strict();
 export type StyleSheet = z.infer<typeof StyleSheetSchema>;

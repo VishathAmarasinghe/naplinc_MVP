@@ -5,6 +5,7 @@ import { CLOSING_LAYOUT, COVER_LAYOUT, DesignSchema, LAYOUT_PLAN_MAX_CHARS, TEAM
 import type { BranchState } from '../../graph/types.ts';
 import { designHash } from '../../graph/designHash.ts';
 import { checkNodeV1 } from '../../nodes/check.ts';
+import { foreignName } from '../../look.ts';
 import { claimTexts } from '../../nodes/claimTexts.ts';
 import { convertNode } from '../../nodes/convert.ts';
 import { measureDesign } from '../../renderCtx.ts';
@@ -12,8 +13,10 @@ import { outlineDesign, partLabel } from '../../tools/outline.ts';
 import type { ToolAnswer } from '../loop.ts';
 import type { ImageRef } from '../history.ts';
 import { draftHtml, layoutPlanText, present } from './draftPage.ts';
-import { footerPartIds, missingSource, modelFooterProblem, pageCopy, releaseFooterName, stampFooter } from './footer.ts';
+import { footerPartIds, logoHow, missingSource, modelFooterProblem, pageCopy, releaseFooterName, stampFooter } from './footer.ts';
 import { claimsOf, isWordLine, judgePage, markSources, notOnPage, spaceLines, type Judgement } from './gate.ts';
+import { characterOf, liftSignature } from './templates.ts';
+import { cleanGoals, goalsOf, lookFirst, withOutcome, type Intent } from './progress.ts';
 import { conceptOf, currentOf, forSlide, lookSlides, sheetOf, type DesignCtx, type DesignWork, type PageVersion, type SlideCtx } from './state.ts';
 
 /**
@@ -75,10 +78,25 @@ export async function withSharedFooter(ctx: SlideCtx, w: DesignWork, design: Des
   });
 }
 
+/** The user's logo is on the cover, or the look is not theirs. Other slides show it in the footer when the look has room there. */
+function missingLogo(ctx: SlideCtx, design: Design): string | null {
+  const { logo } = ctx.rt;
+  if (!logo || ctx.slide.role !== 'cover') return null;
+  return [...walkNodes(design.pages[0]!.root)].some((n) => 'type' in n && n.type === 'image' && n.asset === logo.asset) ? null
+    : `The user's logo is not on the cover: ${logoHow(logo)}`;
+}
+
+/** Texts that name the brand the templates were written for, in a carousel of somebody else. */
+function foreignNames(ctx: SlideCtx, design: Design): string[] {
+  const { copy } = ctx.s;
+  const approved = [copy.headline, ...copy.headlineOptions, ...copy.texts].map((t) => t.text).join(' ') + (copy.callToAction ?? '');
+  return claimTexts(design).flatMap((t) => foreignName(ctx.rt, t.text, approved) ?? []);
+}
+
 /** What blocks the slide and what the designer is told: the gate, against the approved words, the footer words and the sheet. */
 function judge(ctx: SlideCtx, w: DesignWork, design: Design, report: CheckReport): Judgement {
   const j = judgePage(design, report, pageCopy(ctx), ctx.slide);
-  const more = [missingSource(ctx, design), isModel(ctx) ? modelFooterProblem(design, sheetOf(w).footer) : null].flatMap((x) => x ?? []);
+  const more = [missingSource(ctx, design), isModel(ctx) ? modelFooterProblem(design, sheetOf(w).footer) : null, missingLogo(ctx, design), ...foreignNames(ctx, design)].flatMap((x) => x ?? []);
   return { ...j, blocked: [...j.blocked, ...more], added: j.added };
 }
 
@@ -113,12 +131,13 @@ const section = (title: string, lines: string[]) => (lines.length ? `${title}\n$
 const lostLine = (l: LostItem) => `${l.what} at ${l.where}: ${l.reason}`;
 
 /** What the designer reads about a version, beside its picture. */
-function describe(v: PageVersion, j: Pick<Judgement, 'info'>, w: DesignWork, design: Design, m: PageMeasurement | undefined, fresh: LostItem[], changed: string[] = []): string {
+function describe(v: PageVersion, goals: string[], j: Pick<Judgement, 'info'>, w: DesignWork, design: Design, m: PageMeasurement | undefined, fresh: LostItem[], keep: string | null, changed: string[] = []): string {
   const boxes = new Map((m?.nodes ?? []).filter((n) => !n.itemId).map((n) => [n.id, n.box]));
   const at = (id: string) => { const b = boxes.get(id); return b ? ` · x ${Math.round(b.x)}–${Math.round(b.x + b.w)}, y ${Math.round(b.y)}–${Math.round(b.y + b.h)}` : null; };
   const more = (xs: string[], max: number) => (xs.length > max ? [...xs.slice(0, max), `and ${xs.length - max} more`] : xs);
   return [
     `This is ${v.slideId}, version ${v.n}. Look at the picture before you read on.`,
+    lookFirst(v, goals, keep),
     v.blocked.length ? section('Blocked: it cannot be submitted until these are solved.', v.blocked) : 'Nothing blocks it.',
     v.blocked.some(isWordLine) ? askForWords(w) : '',
     section('Measured, for your judgement (not blocked):', more([...(flatBackground(design) ? [FLAT] : []), ...j.info], INFO_MAX)),
@@ -131,7 +150,7 @@ function describe(v: PageVersion, j: Pick<Judgement, 'info'>, w: DesignWork, des
 
 /** Checks, photographs and saves one version, and says how it went. `closeUp`: a part that was drawn new. */
 async function saveVersion(ctx: SlideCtx, w: DesignWork, made: {
-  by: PageVersion['by']; layout: string; background: string; review: string; from: number | null; design: Design; lost: LostItem[]; fresh: LostItem[]; overLimit?: boolean; roundTrip?: BranchState['roundTrip']; draft?: DesignDraft; closeUp?: string; note?: string;
+  by: PageVersion['by']; layout: string; background: string; review: string; from: number | null; design: Design; lost: LostItem[]; fresh: LostItem[]; overLimit?: boolean; roundTrip?: BranchState['roundTrip']; draft?: DesignDraft; closeUp?: string; note?: string; intent: Intent;
 }): Promise<{ version: PageVersion; answer: ToolAnswer<DesignWork> }> {
   const { rt, s } = ctx;
   const conceptId = w.conceptId!;
@@ -155,7 +174,8 @@ async function saveVersion(ctx: SlideCtx, w: DesignWork, made: {
     await write('page.html', draftHtml(made.draft.pages));
     await write('layout-plan.md', layoutPlanText(made.draft.pages));
   }
-  const version: PageVersion = { slideId: ctx.slide.id, n, layout: made.layout, background: made.background, by: made.by, from: made.from, review: made.review.trim(), blocked: j.blocked, gap: j.gap, added: j.added, lost: made.lost };
+  const version: PageVersion = { slideId: ctx.slide.id, n, layout: made.layout, background: made.background, by: made.by, from: made.from, review: made.review.trim(), blocked: j.blocked, gap: j.gap, added: j.added, lost: made.lost, expect: made.intent.expect.trim(), ...(cleanGoals(made.intent.goals).length ? { goals: cleanGoals(made.intent.goals) } : {}) };
+  const versions = [...withOutcome(w, ctx.slide.id, made.intent.outcome), version];
   const images: ImageRef[] = [];
   const box = made.closeUp ? m.nodes.find((x) => x.id === made.closeUp && !x.itemId)?.box : undefined;
   if (box && box.w * box.h < CLOSE_UP.maxShare * m.w * m.h) {
@@ -171,8 +191,8 @@ async function saveVersion(ctx: SlideCtx, w: DesignWork, made: {
   return {
     version,
     answer: {
-      text: [made.note ?? '', describe(version, j, w, design, m, made.fresh, styled.changed)].filter(Boolean).join('\n\n'), images,
-      patch: { versions: [...w.versions, version], current: { ...w.current, [ctx.slide.id]: n }, gapAsked: w.gapAsked.filter((x) => x !== ctx.slide.id) },
+      text: [made.note ?? '', describe(version, goalsOf({ versions }, ctx.slide.id), j, w, design, m, made.fresh, await characterOf(ctx, sheet), styled.changed)].filter(Boolean).join('\n\n'), images,
+      patch: { versions, current: { ...w.current, [ctx.slide.id]: n }, gapAsked: w.gapAsked.filter((x) => x !== ctx.slide.id) },
     },
   };
 }
@@ -192,7 +212,7 @@ function draftOf(ctx: SlideCtx, w: DesignWork, at: { html: string; layoutPlan: s
 }
 
 /** A whole slide from HTML. A slide that cannot be converted is an answer, not the end of the draft. */
-export async function drawVersion(base: DesignCtx, w: DesignWork, args: DrawPageArgs, by: PageVersion['by'] = 'draw'): Promise<ToolAnswer<DesignWork>> {
+export async function drawVersion(base: DesignCtx, w: DesignWork, args: DrawPageArgs, by: PageVersion['by'] = 'draw', opts: { /** The page is a slide of the template that leads the look. */ filled?: boolean } = {}): Promise<ToolAnswer<DesignWork>> {
   const ctx = forSlide(base, args.slideId);
   const { rt, s } = ctx;
   const sheet = sheetOf(w);
@@ -207,15 +227,15 @@ export async function drawVersion(base: DesignCtx, w: DesignWork, args: DrawPage
   const empty = converted.design && !claimTexts(converted.design).length;
   if (!converted.design || empty) return { text: `Not drawn: ${empty ? `the slide has no words after conversion (${converted.lost.slice(0, LOST_MAX).map(lostLine).join('; ') || 'no text element was found'})` : converted.reason ?? 'the slide could not be converted'}. ${currentOf(w, args.slideId) ? `${args.slideId} is still at version ${currentOf(w, args.slideId)!.n}. ` : ''}Correct the HTML and send the whole slide again. This did not count as a draw.` };
   const { answer } = await saveVersion(ctx, w, {
-    by, layout, background: args.background, review: args.review, from: null, design: converted.design, lost: converted.lost, fresh: converted.lost, roundTrip: converted.roundTrip, draft, ...(converted.overLimit ? { overLimit: true } : {}),
+    by, layout, background: args.background, review: args.review, intent: args, from: null, design: opts.filled && ctx.slide.role === 'content' ? await liftSignature(ctx, converted.design) : converted.design, lost: converted.lost, fresh: converted.lost, roundTrip: converted.roundTrip, draft, ...(converted.overLimit ? { overLimit: true } : {}),
   });
   return { ...answer, patch: { ...answer.patch, draws: w.draws + 1 } };
 }
 
 /** The current version of a slide after an edit. */
-export async function editVersion(ctx: SlideCtx, w: DesignWork, edit: { review: string; design: Design; lost: LostItem[]; closeUp?: string; note: string }): Promise<ToolAnswer<DesignWork>> {
+export async function editVersion(ctx: SlideCtx, w: DesignWork, edit: { review: string; intent: Intent; design: Design; lost: LostItem[]; closeUp?: string; note: string }): Promise<ToolAnswer<DesignWork>> {
   const from = currentOf(w, ctx.slide.id)!;
-  return (await saveVersion(ctx, w, { by: 'edit', layout: from.layout, background: from.background, review: edit.review, from: from.n, design: edit.design, lost: [...from.lost, ...edit.lost], fresh: edit.lost, note: edit.note, ...(edit.closeUp ? { closeUp: edit.closeUp } : {}) })).answer;
+  return (await saveVersion(ctx, w, { by: 'edit', layout: from.layout, background: from.background, review: edit.review, intent: edit.intent, from: from.n, design: edit.design, lost: [...from.lost, ...edit.lost], fresh: edit.lost, note: edit.note, ...(edit.closeUp ? { closeUp: edit.closeUp } : {}) })).answer;
 }
 
 /** Ids of parts the designer cannot change on this slide: the footer copied from the first content slide. */
@@ -229,7 +249,7 @@ export async function showVersion(ctx: SlideCtx, w: DesignWork, v: PageVersion):
   const pageId = design.pages[0]!.id;
   const m = (await measureDesign(ctx.rt, ctx.s.projectId, design, [pageId]))[pageId]!.m;
   const now = { ...v, blocked: j.blocked };
-  return { text: describe(now, j, w, design, m, []), images: [pictureOf(ctx, conceptId, v.n)], patch: { versions: w.versions.map((x) => (x === v ? now : x)), current: { ...w.current, [v.slideId]: v.n }, gapAsked: w.gapAsked.filter((x) => x !== v.slideId) } };
+  return { text: describe({ ...now, expect: '' }, goalsOf(w, v.slideId), j, w, design, m, [], await characterOf(ctx, sheetOf(w))), images: [pictureOf(ctx, conceptId, v.n)], patch: { versions: w.versions.map((x) => (x === v ? now : x)), current: { ...w.current, [v.slideId]: v.n }, gapAsked: w.gapAsked.filter((x) => x !== v.slideId) } };
 }
 
 /** One part of the page as the content agent reads it: what it is and the words in it. */

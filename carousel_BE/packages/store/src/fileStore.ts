@@ -210,6 +210,10 @@ export class FileStore implements Storage {
     return readIfExists(this.resolveFile(rel));
   }
 
+  async writeWorkspaceFile(rel: string, data: string | Buffer): Promise<void> {
+    await writeFileAtomic(this.resolveFile(rel), data);
+  }
+
   resolveFile(rel: string): string {
     return inside(this.root, rel);
   }

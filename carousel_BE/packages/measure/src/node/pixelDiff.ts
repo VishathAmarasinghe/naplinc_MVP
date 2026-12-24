@@ -32,7 +32,12 @@ const breathe = () => new Promise<void>((done) => { setImmediate(done); });
 /** PNGs of one size in rows on a plain ground, scaled down: one picture to compare them in. It lets other work in between two pictures. */
 export async function contactSheet(pngs: Buffer[], { columns, factor, gap, aspect, ground = 255 }: Sheet): Promise<Buffer> {
   const srcs: PNG[] = [];
-  for (const p of pngs) { srcs.push(PNG.sync.read(p)); await breathe(); }
+  for (const [i, p] of pngs.entries()) {
+    // The same picture twice is read once.
+    const same = pngs.findIndex((x) => x.equals(p));
+    srcs.push(same < i ? srcs[same]! : PNG.sync.read(p));
+    if (same === i) await breathe();
+  }
   const cols = Math.min(columns, srcs.length);
   const h = Math.floor(srcs[0]!.height / factor);
   const w = Math.max(...srcs.map((s) => Math.floor((s.width * h) / s.height)));
@@ -46,7 +51,8 @@ export async function contactSheet(pngs: Buffer[], { columns, factor, gap, aspec
     drawScaled(out, s, { x: left + (i % cols) * (w + gap), y: top + Math.floor(i / cols) * (h + gap), w: Math.floor((s.width * h) / s.height), h });
     await breathe();
   }
-  return PNG.sync.write(out, { deflateLevel: 4 });
+  // One filter for every row: trying all five for each took most of the time, and the pixels are the same.
+  return PNG.sync.write(out, { deflateLevel: 4, filterType: 2 });
 }
 
 /** Draws a picture into a box, each pixel the average of the ones it covers. */

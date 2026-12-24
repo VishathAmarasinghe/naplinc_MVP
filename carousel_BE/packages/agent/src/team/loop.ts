@@ -61,7 +61,7 @@ export type AgentTurn<W extends object> = {
 /** `user`: the user ended it (see userCanEnd). */
 export type TurnStop = 'done' | 'steps' | 'time' | 'cost' | 'user';
 /** `steps`: tool calls of this turn, also those before a pause or a crash. */
-export type TurnResult<W> = { talk: TalkMessage[]; work: W; stopped: TurnStop; costs: CostEntry[]; steps: number };
+export type TurnResult<W> = { talk: TalkMessage[]; work: W; stopped: TurnStop; costs: CostEntry[]; steps: number; /** Milliseconds spent on failed tries and waiting for the connection: not the agent's working time. */ waited: number };
 
 const append = <T>() => Annotation<T[]>({ reducer: (a, b) => a.concat(b), default: () => [] });
 
@@ -77,7 +77,9 @@ function loopGraph<W extends object>(t: AgentTurn<W>) {
     costs: append<CostEntry>(),
   });
   type State = typeof LoopState.State;
-  const began = Date.now();
+  // Moved forward by what was lost on failed tries, so an outage does not use up the agent's time.
+  let began = Date.now();
+  let waited = 0;
   const byName = new Map(t.tools.map((x) => [x.name, x]));
   const side = sideOf(t.agent);
   const where = t.branch ? { branch: t.branch } : {};
@@ -88,10 +90,15 @@ function loopGraph<W extends object>(t: AgentTurn<W>) {
     if (t.userCanEnd && wrapUpAsked(t.runId)) return { stopped: 'user' };
     const budget = t.budget.scope();
     try {
-      const { message } = await t.rt.models.step(
+      const messages = await loadTalk(t.rt.store, t.projectId, s.talk, AGENT_KEEP_IMAGES);
+      const asked = Date.now();
+      const { message, cost } = await t.rt.models.step(
         { runId: t.runId, projectId: t.projectId, node: t.node, ...(t.branch ? { branch: t.branch } : {}), promptVersion: t.promptVersion, budget },
-        { system: t.system, messages: await loadTalk(t.rt.store, t.projectId, s.talk, AGENT_KEEP_IMAGES), tools: t.tools.filter((x) => s.steps < t.maxSteps || x.name === t.final?.tool).map(({ name, description, schema }) => ({ name, description, schema })), keepThought: true },
+        { system: t.system, messages, tools: t.tools.filter((x) => s.steps < t.maxSteps || x.name === t.final?.tool).map(({ name, description, schema }) => ({ name, description, schema })), keepThought: true },
       );
+      const lost = Math.max(0, Date.now() - asked - cost.ms);
+      began += lost;
+      waited += lost;
       // What people follow in the app: the thinking and the choice, before the tool runs.
       const call = message.toolCalls[0];
       t.emit({
@@ -179,22 +186,24 @@ function loopGraph<W extends object>(t: AgentTurn<W>) {
   };
 
   // No checkpointer option: it uses the one of the run it is called in, so a turn continues where it stopped.
-  return new StateGraph(LoopState)
+  const graph = new StateGraph(LoopState)
     .addNode('think', think)
     .addNode('act', act)
     .addEdge(START, 'think')
     .addConditionalEdges('think', (s) => (s.stopped ? END : 'act'), ['act', END])
     .addConditionalEdges('act', (s) => (s.stopped ? END : 'think'), ['think', END])
     .compile();
+  return { graph, waited: () => waited };
 }
 
 /** Runs one turn on a conversation that ends with what the agent received. Call it before anything else in a graph node. */
 export async function agentTurn<W extends object>(t: AgentTurn<W>, start: { talk: TalkMessage[]; work: W }, config: LangGraphRunnableConfig): Promise<TurnResult<W>> {
   return observe(t.agent, 'agent', () => ({ input: lastReceived(start.talk), ...(t.branch ? { metadata: { concept: t.branch } } : {}) }), async (o) => {
-    const out = await loopGraph(t).invoke({ talk: start.talk, work: start.work, steps: 0, late: 0, stopped: null, costs: [] }, { ...config, recursionLimit: 2 * t.maxSteps + 7 });
+    const loop = loopGraph(t);
+    const out = await loop.graph.invoke({ talk: start.talk, work: start.work, steps: 0, late: 0, stopped: null, costs: [] }, { ...config, recursionLimit: 2 * t.maxSteps + 7 });
     const work = out.work as W;
     const stopped = out.stopped ?? 'steps';
     o.update(() => ({ output: t.sent(work) ?? `(no message: stopped at the ${stopped === 'cost' ? 'cost cap' : `${stopped === 'time' ? 'time' : 'step'} limit`})`, metadata: { stopped, steps: out.steps } }));
-    return { talk: out.talk, work, stopped, costs: out.costs, steps: out.steps };
+    return { talk: out.talk, work, stopped, costs: out.costs, steps: out.steps, waited: loop.waited() };
   });
 }

@@ -2,7 +2,7 @@ import { serve } from '@hono/node-server';
 import { access } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { bagOfWordsEmbed, checkLangfuse, createRuntime, fakeChatFactoryFromFile, generateTool, type FakeRouteModule, recoverRuns, registerAgentTool, restyleTool, startLangfuse, stopLangfuse } from '@vb/agent';
+import { bagOfWordsEmbed, checkLangfuse, createRuntime, fakeChatFactoryFromFile, generateTool, type FakeRouteModule, recoverRuns, registerAgentTool, startLangfuse, stopLangfuse } from '@vb/agent';
 import { pixelDiff } from '@vb/measure/node';
 import { indexSettings, startTemplateIndex } from '@vb/templates';
 import { createApp } from './app.ts';
@@ -36,9 +36,10 @@ const runtime = await createRuntime({
 const recovered = await recoverRuns(runtime);
 if (recovered.interrupted || recovered.stopped) console.warn(`[server] runs after restart: ${recovered.interrupted} waiting on the user, ${recovered.stopped} stopped (they can continue)`);
 registerAgentTool(generateTool);
-registerAgentTool(restyleTool);
 // The template search index follows templates/*/info.json (docs/template-index.md); the server runs without it too.
 const templates = fakeModel ? undefined : startTemplateIndex(indexSettings(process.cwd()), { brand, measurer: runtime.measurer, diff: pixelDiff });
+// The design agent searches the same index; a search that does not answer never stops a carousel.
+if (templates) runtime.templates = templates.library;
 const app = createApp({ store: runtime.store, brand, icons: runtime.icons, runtime, ...(templates ? { templates } : {}) });
 
 const shutdown = () => { templates?.close(); void Promise.allSettled([runtime.measurer.close(), stopLangfuse()]).finally(() => process.exit(0)); };

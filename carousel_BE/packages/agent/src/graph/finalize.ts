@@ -1,9 +1,12 @@
 import { withProjectLock } from '@vb/store';
 import type { RunEvent } from '@vb/schema';
+import { rememberLook } from '../look.ts';
 import type { Runtime } from '../runtime.ts';
 import type { GraphUpdate } from './state.ts';
 import type { GraphState } from './types.ts';
-import { CONCEPT_FILE, STYLE_FILE } from '../review/problems.ts';
+import type { Storyline } from '@vb/schema';
+import { saveSlides } from '../edit/carousel.ts';
+import { CONCEPT_FILE, STYLE_FILE, styleFileOf } from '../review/problems.ts';
 
 /** Saves the chosen concept as a new version of the project's design and tells the canvas. */
 export async function finalizeNode(rt: Runtime, s: GraphState, emit: (e: RunEvent) => void): Promise<GraphUpdate> {
@@ -17,11 +20,17 @@ export async function finalizeNode(rt: Runtime, s: GraphState, emit: (e: RunEven
   const meta = await withProjectLock(rt.store, s.projectId, () =>
     rt.store.saveVersion(s.projectId, b.design!, { author: 'agent', label: `Concept ${id}: ${b.concept.idea}` }));
   // Later edits judge the page by its family (a big statement may keep its space).
-  const { direction, idea, headline, strategy } = b.concept;
-  const saved = { id, ...(direction ? { family: direction.family, theme: direction.theme } : {}), strategy, idea, headline };
+  const { direction, idea, headline, strategy, mainVisual, style, ...rest } = b.concept;
+  const saved = { id, ...(direction ? { family: direction.family, theme: direction.theme } : {}), strategy, idea, headline, ...(mainVisual ? { mainVisual } : {}), ...(style ? { concept: { ...rest, direction, idea, headline, strategy, mainVisual } } : {}) };
   await rt.store.writeProjectFile(s.projectId, CONCEPT_FILE, JSON.stringify(saved, null, 2));
   // Later edits hold every slide to the style sheet of the carousel.
-  if (b.concept.style) await rt.store.writeProjectFile(s.projectId, STYLE_FILE, JSON.stringify(b.concept.style, null, 2));
+  if (style) for (const file of [STYLE_FILE, styleFileOf(meta.head)]) await rt.store.writeProjectFile(s.projectId, file, JSON.stringify(style, null, 2));
+  const { storyline } = s as GraphState & { storyline?: Storyline };
+  await saveSlides(rt, s.projectId, storyline ? Object.fromEntries(b.design.pages.flatMap((p, i) => {
+    const slide = storyline.slides[i];
+    return slide ? [[p.id, { slide, plan: style?.slides.find((x) => x.slideId === slide.id) ?? null }]] : [];
+  })) : {});
+  await rememberLook(rt, s.projectId, b.concept).catch((e: Error) => console.warn(`[look] not remembered: ${e.message}`));
   emit({ type: 'ops_applied', result: { version: meta.head, applied: [], skipped: [], entryId: null }, author: 'agent' });
   // What the build could not do (pages left out, a carousel kept as its cover) is told, not left in the state.
   emit({ type: 'message_delta', text: `Saved the carousel: ${b.design.pages.length} slides (version ${meta.head}).${b.reason ? ` Note: ${b.reason}.` : ''} Ask me for any changes.` });

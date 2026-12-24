@@ -7,8 +7,10 @@ import type { Runtime } from '../runtime.ts';
 
 /** The concept the design was made from, saved by finalize: edits judge the page by its family. */
 export const CONCEPT_FILE = 'source/concept.json';
-/** The style sheet its slides share. */
+/** The style sheet its slides share, as the carousel was made with it. */
 export const STYLE_FILE = 'source/style.json';
+/** The sheet from this version of the design on: undoing a new style brings back the sheet before it. */
+export const styleFileOf = (version: number) => `source/styles/${version}.json`;
 
 async function readJson<T>(rt: Runtime, projectId: string, rel: string): Promise<T | null> {
   const buf = await rt.store.readProjectFile(projectId, rel);
@@ -17,14 +19,26 @@ async function readJson<T>(rt: Runtime, projectId: string, rel: string): Promise
 }
 
 /**
+ * The style sheet of the carousel as it is now; null for a design made without one. Colours and fonts are read from the
+ * design itself, because the user may have changed them on the canvas. `pending`: the sheet of a change that is not saved yet.
+ */
+export async function styleSheetOf(rt: Runtime, projectId: string, design: Design, pending: StyleSheet | null = null): Promise<StyleSheet | null> {
+  let sheet = pending;
+  if (!sheet) {
+    const { head, undo } = await rt.store.getProject(projectId);
+    for (const v of [head, ...[...undo].reverse()]) {
+      const at = StyleSheetSchema.safeParse(await readJson<unknown>(rt, projectId, styleFileOf(v)));
+      if (at.success) { sheet = at.data; break; }
+    }
+    sheet ??= StyleSheetSchema.safeParse(await readJson<unknown>(rt, projectId, STYLE_FILE)).data ?? null;
+  }
+  return sheet && { ...sheet, theme: design.theme, tokens: design.tokens, fonts: { ...sheet.fonts, ...design.fonts } };
+}
+
+/**
  * How an edit's composition checks run: warnings where the user may want it (fill), the design's own family (a big
  * statement may keep its space) and the platform's word budget. A hand-made project has neither.
  */
-/** The style sheet of the saved carousel; null for a design made without one, or whose colours and fonts are no longer the sheet's (a restyle). */
-export async function styleSheetOf(rt: Runtime, projectId: string, design: Design): Promise<StyleSheet | null> {
-  const parsed = StyleSheetSchema.safeParse(await readJson<unknown>(rt, projectId, STYLE_FILE));
-  return parsed.success && parsed.data.theme === design.theme && design.fonts?.heading?.family === parsed.data.fonts.heading.family ? parsed.data : null;
-}
 
 export async function editCheckOpts(rt: Runtime, projectId: string): Promise<CompositionOpts> {
   const [concept, brief] = await Promise.all([readJson<{ family?: string }>(rt, projectId, CONCEPT_FILE), readJson<Brief>(rt, projectId, 'source/brief.json')]);
@@ -85,6 +99,7 @@ const KIND_WORDS: Partial<Record<CheckItem['check'], RegExp>> = {
   lineThrough: /\bline\b[^.?!]*\b(through|across|over|behind|cross\w*|touch\w*)\b/i,
   coverItems: /\bgives? (it|everything|the answers?) away\b|\bcover\b.*\b(list|items|every)/i,
   pageRepeat: /\brepeat|\bsame (page|text|list|content)\b|\bduplicat/i,
+  bareLines: /\b(bars?|lines?)\b[^.?!]*\b(instead of|in place of|no) (text|words|writing)\b|\bplaceholders?\b/i,
   emptyRows: /\bempty (rows?|steps?|items?)\b|\bmissing text\b|\bno text\b/i,
   typeRatio: /\bheadline\b.*\btoo small\b/i,
   wordBudget: /\btoo (many words|much text|wordy)\b/i,

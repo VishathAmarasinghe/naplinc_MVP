@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { RunStatus } from '@vb/schema';
+import type { LookChoices, RunStatus } from '@vb/schema';
 import { activeRun, readRunRecord, startRun } from '../graph/runs.ts';
 import type { RunInput } from '../nodes/ingest.ts';
 import type { Runtime } from '../runtime.ts';
@@ -12,12 +12,12 @@ const NOTES_MIN_WORDS = 40;
  * More than 40 words besides any URL → notes (pasted text keeps its links as text: after "paste the text instead" the
  * paste usually has some); otherwise a URL → link; otherwise an idea.
  */
-export function toRunInput(message: string, at: { platform?: string; files?: string[]; slides?: number; research?: 'auto' | 'off' } = {}): RunInput {
+export function toRunInput(message: string, at: { platform?: string; files?: string[]; slides?: number; research?: 'auto' | 'off'; look?: LookChoices } = {}): RunInput {
   const text = message.trim();
   const url = text.match(URL_RE)?.[0];
   const words = text.replace(new RegExp(URL_RE.source, 'gi'), ' ').split(/\s+/).filter(Boolean).length;
   const extra = {
-    ...(at.platform ? { platform: at.platform } : {}), ...(at.slides ? { slides: at.slides } : {}), ...(at.research ? { research: at.research } : {}),
+    ...(at.platform ? { platform: at.platform } : {}), ...(at.slides ? { slides: at.slides } : {}), ...(at.research ? { research: at.research } : {}), ...(at.look ? { look: at.look } : {}),
     ...(at.files?.length ? { extraSources: at.files.map((file) => ({ kind: 'file' as const, file })) } : {}),
   };
   if (words > NOTES_MIN_WORDS) return { kind: 'notes', text, ...extra };

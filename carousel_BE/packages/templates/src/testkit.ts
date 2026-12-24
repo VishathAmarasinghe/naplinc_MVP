@@ -8,7 +8,7 @@ import { loadBrand, type PageMeasurement } from '@vb/schema';
 import brandJson from '../../../workspace/brand.json' with { type: 'json' };
 import type { Studio } from './build.ts';
 import type { Embedder } from './embed.ts';
-import type { Payload, VectorStore, Vectors } from './qdrant.ts';
+import type { Payload, Point, SearchFilter, VectorStore, Vectors } from './qdrant.ts';
 
 export const brand = loadBrand(brandJson);
 const REAL = fileURLToPath(new URL('../../../templates', import.meta.url));
@@ -47,16 +47,18 @@ export function fakeEmbedder(model = 'fake'): Embedder & { calls: string[][]; fa
   return e;
 }
 
-export function memoryStore(): VectorStore & { points: Map<string, { vectors: Vectors; payload: Payload }>; down: boolean } {
+export function memoryStore(): VectorStore & { points: Map<string, { vectors: Vectors; payload: Payload }>; down: boolean; templates(): string[] } {
   const points = new Map<string, { vectors: Vectors; payload: Payload }>();
   const up = () => { if (s.down) throw new Error('Qdrant does not answer'); };
   const s = {
     points, down: false,
     list: async () => { up(); return new Map([...points].map(([id, p]) => [id, p.payload])); },
-    put: async (id: string, vectors: Vectors, payload: Payload) => { up(); points.set(id, { vectors, payload }); },
+    put: async (all: Point[]) => { up(); for (const { id, vectors, payload } of all) points.set(id, { vectors, payload }); },
     setPayload: async (id: string, payload: Payload) => { up(); points.get(id)!.payload = payload; },
     remove: async (ids: string[]) => { up(); ids.forEach((id) => points.delete(id)); },
-    search: async (_v: Vectors, _f: unknown, limit: number) => { up(); return [...points.keys()].slice(0, limit).map((id) => ({ id, score: 0.5 })); },
+    search: async (_v: Vectors, f: SearchFilter, limit: number) => { up(); return [...points].filter(([, p]) => p.payload.kind === f.kind).slice(0, limit).map(([id]) => ({ id, score: 0.5 })); },
+    /** The entries of whole templates. */
+    templates: () => [...points].filter(([, p]) => p.payload.kind === 'template').map(([id]) => id),
   };
   return s;
 }

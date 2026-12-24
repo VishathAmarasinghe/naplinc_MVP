@@ -1,5 +1,5 @@
 import { createIdGen, sourceLabel } from '@vb/converter';
-import { BACKGROUND_INKS, FOOTER_NAME, FOOTER_ZONE, PAGE_FOOTER_NAME, walkNodes, type CopySheet, type CopyText, type Design, type ElementNode, type Node, type SheetBackground } from '@vb/schema';
+import { BACKGROUND_INKS, FOOTER_NAME, FOOTER_ZONE, isFilledPage, PAGE_FOOTER_NAME, walkNodes, type CopySheet, type CopyText, type Design, type ElementNode, type LogoAsset, type Node, type SheetBackground } from '@vb/schema';
 import { claimsOf } from './gate.ts';
 import type { SlideCtx } from './state.ts';
 
@@ -46,6 +46,12 @@ export const approvedSourceLine = (copy: CopySheet): string | null => copy.texts
 /** The facts behind any of the approved words. */
 const copyFacts = (copy: CopySheet) => [...new Set([copy.headline, ...copy.headlineOptions, ...copy.texts].flatMap((t) => t.factIds))];
 
+/** How the user's logo is written. It is a picture of theirs: never redrawn, recoloured or cut. */
+export function logoHow(logo: LogoAsset): string {
+  const h = 56;
+  return `<div data-name="Logo" data-image="${logo.asset}" style="width:${Math.round((h * logo.width) / logo.height)}px;height:${h}px"></div>, always in these proportions (${logo.width}×${logo.height}). Never redraw, recolour or cut it. When it does not read on the background, stand it on a small panel.`;
+}
+
 export type FooterWords = {
   /** Extra allowed words, beside the approved ones. */
   texts: CopyText[];
@@ -70,7 +76,9 @@ export function footerWords(ctx: Pick<SlideCtx, 'rt' | 's'>): FooterWords {
   ];
   const sourceLine = approved ?? made;
   const named = texts.filter((t) => t.kind === 'small').map((t) => `"${t.text}"`);
+  const { logo } = ctx.rt;
   const task = [
+    logo ? `The user's logo goes on the cover, and into the footer when it fits: ${logoHow(logo)}` : '',
     `Words a footer may use besides the approved ones: ${named.join(', ')} and the page number.${made ? ` The source line is "${made}".` : ''}`,
     sourceLine ? `When the slide shows facts from a source, the source line ${approved ? `"${approved}" (approved words)` : `"${made}"`} must be readable on it, as a text of its own above the footer: the footer is copied to other slides, the source is not.` : '',
   ].filter(Boolean).join(' ');
@@ -128,7 +136,8 @@ export function modelFooterProblem(design: Design, planned: string): string | nu
   const f = footerGroup(design);
   if (!f) {
     if ([...walkNodes(design.pages[0]!.root)].some(isFooter)) return `The part "${AGENT_FOOTER_NAME}" stands inside another part, so it cannot be copied to the other slides: ${how}.`;
-    return planned ? `The footer of the style sheet is not on the slide (${planned}): ${how}. Code copies it to every other slide.` : null;
+    // Some slides of a template have no room for the row with the name; they are right without it.
+    return planned && !isFilledPage(design.pages[0]!) ? `The footer of the style sheet is not on the slide (${planned}): ${how}. Code copies it to every other slide.` : null;
   }
   if (f.style?.position !== 'absolute') return `The footer cannot be copied to the other slides as it is: ${how}.`;
   return [...walkNodes(f)].some((n) => n.role === 'source') ? 'The source line stands inside the footer, which is copied to every slide: make it a text of its own above the footer.' : null;
@@ -162,10 +171,11 @@ export function stampFooter(design: Design, model: { design: Design; index: numb
   return { ...design, nextId: ids.peek(), pages: [{ ...page, root: { ...page.root, children: [...others, footer] } }] };
 }
 
-const pageNumberFor = (text: string, n: number): string => {
-  const pad = (zero: string) => (zero || /^\s*0\d/.test(text) ? String(n).padStart(2, '0') : String(n));
+/** The same number text for another slide: "03 / 07" stays in its form. `total`: how many slides there are now. */
+export const pageNumberFor = (text: string, n: number, total?: number): string => {
+  const pad = (zero: string, v: number) => (zero || /^\s*0\d/.test(text) ? String(v).padStart(2, '0') : String(v));
   const m = PAGE_OF.exec(text);
-  if (m) return `${m[1]}${pad(m[2]!)}${m[4]}${m[5]}${m[6]}${m[7]}`;
+  if (m) return `${m[1]}${pad(m[2]!, n)}${m[4]}${total === undefined ? `${m[5]}${m[6]}` : pad(m[5]!, total)}${m[7]}`;
   const one = PAGE_ALONE.exec(text)!;
-  return `${one[1]}${pad(one[2]!)}${one[4]}`;
+  return `${one[1]}${pad(one[2]!, n)}${one[4]}`;
 };

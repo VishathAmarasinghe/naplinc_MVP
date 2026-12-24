@@ -1,8 +1,12 @@
 import { findNode } from '@vb/ops';
-import type { CheckItem, Design, Node } from '@vb/schema';
+import { CANVAS, FOOTER_ZONE, MAX_PAGES, MIN_SLIDES, STORYLINE_LIMITS, type CheckItem, type Design, type Fact, type Node, type StyleSheet } from '@vb/schema';
+import { readPostText } from '../export/postText.ts';
 import type { RunBudget } from '../models/budget.ts';
 import { untrusted } from '../prompts/untrusted.ts';
-import { problemLine } from '../review/problems.ts';
+import { problemLine, styleSheetOf } from '../review/problems.ts';
+import type { Runtime } from '../runtime.ts';
+import { sheetText } from '../team/design/sheet.ts';
+import { DRAWS_PER_MESSAGE } from '../tools/drawSlide.ts';
 import { outlineDesign } from '../tools/outline.ts';
 import type { EventSink } from '../tools/types.ts';
 
@@ -18,6 +22,18 @@ export type AgentInput = {
   design: Design; sink: EventSink; budget: RunBudget;
 };
 
+/** The numbers in chat_agent.md, from the code that holds to them. */
+export const chatVars = (): Record<string, string> => ({
+  width: String(CANVAS.w), height: String(CANVAS.h), footerTop: String(FOOTER_ZONE.top), minSlides: String(MIN_SLIDES), maxSlides: String(MAX_PAGES), draws: String(DRAWS_PER_MESSAGE), postChars: String(STORYLINE_LIMITS.postChars),
+});
+
+/** What the agent must know about the carousel besides its parts. */
+export type Brief = { sheet: StyleSheet | null; facts: Fact[]; postText: string; name: string };
+export async function readBrief(rt: Runtime, input: Pick<AgentInput, 'projectId' | 'design'>): Promise<Brief> {
+  const [sheet, facts, postText] = await Promise.all([styleSheetOf(rt, input.projectId, input.design), rt.store.readProjectFile(input.projectId, 'source/facts.json'), readPostText(rt, input.projectId)]);
+  return { sheet, facts: facts ? (JSON.parse(facts.toString('utf8')) as { facts: Fact[] }).facts.filter((f) => f.approved) : [], postText, name: [rt.brand.name, rt.brand.handle].filter(Boolean).join(', ') };
+}
+
 const describeNode = (n: Node) => [n.id, n.role ? `[${n.role}]` : '', n.name ? `"${n.name}"` : ''].filter(Boolean).join(' ');
 
 /**
@@ -25,7 +41,7 @@ const describeNode = (n: Node) => [n.id, n.role ? `[${n.role}]` : '', n.name ? `
  * recent chat, then the message last. The outline and the selected part are included up front so a simple edit
  * needs no read calls (each model call costs seconds).
  */
-export function buildRequestMessage(input: AgentInput): string {
+export function buildRequestMessage(input: AgentInput, brief: Brief | null = null): string {
   const sel = input.selection ? findNode(input.design, input.selection.nodeId) : null;
   const selection = sel
     ? untrusted(describeNode(sel.node) + (input.selection?.itemId ? ` item ${input.selection.itemId}` : ''), 'selection')
@@ -34,6 +50,10 @@ export function buildRequestMessage(input: AgentInput): string {
   const chat = input.recentChat.length ? untrusted(input.recentChat.map((m) => `${m.role}: ${m.text}`).join('\n'), 'chat') : 'none';
   return [
     `Design tokens: ${Object.keys(input.design.tokens).join(', ')}`,
+    ...(brief?.sheet ? [`Style sheet of the carousel:\n${untrusted(sheetText(brief.sheet), 'style')}`] : []),
+    ...(brief?.facts.length ? [`Approved facts:\n${untrusted(brief.facts.map((f) => `${f.id}: ${f.claim}`).join('\n'), 'facts')}`] : []),
+    ...(brief?.postText ? [`Text of the post:\n${untrusted(brief.postText, 'post')}`] : []),
+    ...(brief?.name ? [`The carousel is by: ${untrusted(brief.name, 'author')}`] : []),
     `Design outline:\n${untrusted(outlineDesign(input.design), 'design')}`,
     `Selection: ${selection}`,
     `Last check: ${input.lastCheckSummary ? untrusted(input.lastCheckSummary, 'checks') : 'none'}`,

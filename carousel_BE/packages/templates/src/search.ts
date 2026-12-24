@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { readCatalog, type CatalogEntry } from './build.ts';
 import type { Embedder } from './embed.ts';
 import { ASPECT_NAMES, type VectorStore, type Vectors } from './qdrant.ts';
-import { isLive } from './sync.ts';
+import { isLive, slidePointId } from './sync.ts';
 
 const Text = z.string().trim().min(3).max(500);
 
@@ -35,7 +35,7 @@ export async function findTemplates(query: FindTemplates, deps: { catalog: strin
   try {
     const v = await deps.embedder.embed(ASPECT_NAMES.map((a) => q[a]));
     const hits = await deps.store.search(Object.fromEntries(ASPECT_NAMES.map((a, i) => [a, v[i]!])) as Vectors, {
-      ...q.needs, mustRecolor: q.colors.useBrand, colorFamily: q.colors.useBrand ? [] : q.colors.family.map((c) => c.toLowerCase()),
+      kind: 'template', ...q.needs, mustRecolor: q.colors.useBrand, colorFamily: q.colors.useBrand ? [] : q.colors.family.map((c) => c.toLowerCase()),
     }, CANDIDATES);
     const families = new Set<string>();
     return { ranked: true, found: hits.flatMap((h) => {
@@ -52,4 +52,26 @@ export async function findTemplates(query: FindTemplates, deps: { catalog: strin
       && !(hasPhoto === false && t.filters.needsPhoto) && !(q.colors.useBrand && !t.metadata.canRecolor));
     return { ranked: false, found: fit.map((template) => ({ score: null, template })), problem: (e as Error).message };
   }
+}
+
+export type CatalogSlide = CatalogEntry['slides'][number];
+export type FoundSlide = { score: number; template: CatalogEntry; slide: CatalogSlide };
+
+/**
+ * Single slides by what they do for the reader ("a slide that compares two numbers"), from any template: to borrow from,
+ * also when no whole template fits. At most one from each family. Throws when the index cannot be asked.
+ */
+export async function findSlides(what: string, deps: { catalog: string; store: VectorStore; embedder: Embedder; limit?: number }): Promise<FoundSlide[]> {
+  const live = ((await readCatalog(deps.catalog))?.templates ?? []).filter(isLive);
+  const byPoint = new Map(live.flatMap((template) => template.slides.map((slide) => [slidePointId(template.id, slide.id), { template, slide }] as const)));
+  const [fits] = await deps.embedder.embed([what]);
+  const hits = await deps.store.search({ fits: fits! }, { kind: 'slide' }, CANDIDATES);
+  const families = new Set<string>();
+  return hits.flatMap((h) => {
+    const at = byPoint.get(h.id);
+    const family = at?.template.family ?? at?.template.id;
+    if (!at || !family || families.has(family)) return [];
+    families.add(family);
+    return [{ score: h.score, ...at }];
+  }).slice(0, deps.limit ?? 3);
 }

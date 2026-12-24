@@ -1,5 +1,5 @@
 import { findNode } from '@vb/ops';
-import type { Design } from '@vb/schema';
+import type { Design, LookChoices } from '@vb/schema';
 
 export type ChatInput = {
   projectId: string; message: string; selection: { nodeId: string; itemId?: string } | null;
@@ -10,6 +10,8 @@ export type ChatInput = {
   files?: string[];
   slides?: number;
   research?: 'auto' | 'off';
+  /** For a new carousel: what the user decided about its look. */
+  look?: LookChoices;
   /** Check ids of the problems the user clicked "Fix in chat" on. */
   problems?: string[];
 };

@@ -21,4 +21,18 @@ export const DesignReviewLlmSchema = z.object({
   summary: z.string(),
 }).strict();
 export type DesignReviewLlm = z.infer<typeof DesignReviewLlmSchema>;
+
+/** What the drawing of a slide is made of, and how the slide stands beside the reference: named before anything is scored. */
+export const MakeReviewLlmSchema = z.object({
+  slides: z.array(z.object({
+    pageId: z.string(),
+    drawing: z.enum(['thing', 'data', 'structure', 'placeholder', 'words_only']).describe('What the main visual is: a thing a person knows, data, a structure of boxes, dots and lines, a placeholder (blank fields, bars for words, empty boxes), or none beside the words.'),
+    besideReference: z.enum(['stronger', 'equal', 'weaker']).describe('Put beside the reference picture, or beside work a demanding studio posts when there is none.'),
+    why: z.string().describe('One sentence: what in the picture decides it.'),
+    fix: z.string().describe('The one change that would lift this slide most.'),
+  }).strict()).describe('Every slide you judge, in order.'),
+  character: z.enum(['kept', 'lost', 'not_asked']).describe('Whether the slides still have what makes the template of this look itself; not_asked when the message names no template.'),
+  ...DesignReviewLlmSchema.shape,
+}).strict();
+export type MakeReviewLlm = z.infer<typeof MakeReviewLlmSchema>;
 export type DesignReviewScores = DesignReviewLlm['scores'];

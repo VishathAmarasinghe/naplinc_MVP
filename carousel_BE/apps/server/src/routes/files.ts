@@ -6,7 +6,7 @@ const ALLOWED = [/^fonts\//, /^icons\//, /^projects\/[a-z0-9-]{1,64}\/(assets|ex
 
 const TYPES: Record<string, string> = {
   woff2: 'font/woff2', woff: 'font/woff', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
-  webp: 'image/webp', pdf: 'application/pdf', json: 'application/json',
+  webp: 'image/webp', pdf: 'application/pdf', zip: 'application/zip', txt: 'text/plain; charset=utf-8', json: 'application/json',
 };
 
 /** Static workspace files, limited to fonts, icons and project assets, exports and concepts. */

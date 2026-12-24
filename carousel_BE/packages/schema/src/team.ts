@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { BACKGROUND_KINDS, COMPOSITION_FAMILIES, CONCEPT_MATERIALS, CONTENT_SHAPES, POST_TYPES, STRATEGIES, WIREFRAME_MAX_COLS, WIREFRAME_MAX_LINES } from './constants.ts';
-import { BACKGROUND_INKS, BACKGROUND_NAMES, SHEET_LIMITS, SHEET_SIZES, type SheetSize } from './styleSheet.ts';
+import { BACKGROUND_INKS, BACKGROUND_NAMES, LENDERS_MAX, LOOK_WAYS, SHEET_LIMITS, SHEET_SIZES, type SheetSize } from './styleSheet.ts';
+import { TEMPLATE_CONTENT_SHAPES } from './template.ts';
 import { BackgroundLayerLlmSchema } from './llm/design.ts';
 import { LlmOpSchema } from './llm/edit.ts';
 
@@ -22,26 +23,32 @@ export const TEAM_LIMITS = {
   messageMinWords: 25,
   /** Tries of the design agent at three directions; then code settles what it can. Its planning turn has one step more per moodboard skill, to read them. */
   directionSteps: 3,
+  /** Steps more in that turn to look for templates and read them, when there are any; how many are shown for one search, and slides for one reading. */
+  templateSteps: 4,
+  templatesFound: 3,
+  templateSlides: 3,
   /** Tool calls of the design agent for one look (the cover and the first content slide), and how many of them may draw a whole slide. */
-  draftSteps: 14,
+  draftSteps: 18,
   fullDraws: 5,
   /** Time for one look; after it the agent is told to finish and has `lateSteps` steps left. A single page took 93 to 259 s. */
-  draftMs: 4 * 60_000,
+  draftMs: 6 * 60_000,
   lateSteps: 2,
   /** A review below this many words says nothing about the picture it looks at. */
   reviewMinWords: 12,
   /** Conversations of the designer with the content agent per design, the draft and its polish together. */
   exchanges: 3,
   /** After the pick, for each other slide: its tool calls, whole drawings and time; how many are drawn at once; and how often a slide that failed is tried in all. */
-  slideSteps: 7,
+  slideSteps: 10,
   slideDraws: 3,
-  slideMs: 2 * 60_000,
+  slideMs: 3.5 * 60_000,
   slidesAtOnce: 3,
   slideTries: 2,
   /** The final review of all slides together: its tool calls, whole drawings and time. */
-  polishSteps: 14,
+  polishSteps: 18,
   polishDraws: 3,
-  polishMs: 4 * 60_000,
+  polishMs: 6 * 60_000,
+  /** Rounds with the other designer, who sees the slides without knowing what was meant: at most this many before a stage ends. */
+  critiques: 2,
   /** Questions to the user after the pick: one the content agent noted during the draft, or one during the polish. */
   questionsAfterPick: 1,
   /** Parts of the page the designer can show the content agent with a message. */
@@ -61,7 +68,7 @@ export const SLIDE_LIMITS: Record<SlideJob, { words: number; texts: number }> = 
   cover: { words: 20, texts: 3 }, step: { words: 45, texts: 8 }, point: { words: 45, texts: 8 }, comparison: { words: 50, texts: 10 },
   data: { words: 40, texts: 8 }, story: { words: 55, texts: 6 }, closing: { words: 30, texts: 4 },
 };
-export const STORYLINE_LIMITS = { coverOptions: 2, lineChars: 140 } as const;
+export const STORYLINE_LIMITS = { coverOptions: 2, lineChars: 140, postChars: 1200 } as const;
 
 /** The web research of a run (docs/carousel-plan.md 3.1). */
 export const RESEARCH_LIMITS = {
@@ -124,6 +131,7 @@ const slideFields = () => ({
 /** Arguments of save_storyline: the whole carousel, every time. */
 export const SaveStorylineArgsSchema = z.object({
   ...storyFields(),
+  postText: z.string().describe(`The text of the post that the carousel is attached to, with line breaks, at most ${STORYLINE_LIMITS.postChars} characters.`),
   coverOptions: z.array(titleLlm()).describe(`Up to ${STORYLINE_LIMITS.coverOptions} other cover titles, each on a different pattern.`),
   slides: z.array(z.object({
     ...slideFields(), title: titleLlm(),
@@ -151,6 +159,8 @@ export const StorylineSchema = z.object({
   ...storyFields(), coverOptions: z.array(CopyTextSchema), slides: z.array(StorySlideSchema),
   /** The user wrote the call to action. */
   callToActionByUser: z.literal(true).optional(),
+  /** The text of the post it is attached to. Missing in carousels made before there was one. */
+  postText: z.string().optional(),
   version: z.number().int().min(1),
 }).strict();
 export type Storyline = z.infer<typeof StorylineSchema>;
@@ -210,6 +220,12 @@ export const MessageContentArgsSchema = z.object({
 export type MessageContentArgs = z.infer<typeof MessageContentArgsSchema>;
 
 const review = (what: string) => z.string().describe(what);
+/** What makes a change one step of thinking: how the last one turned out, and what this one should do. A fresh object each time: a shared one becomes a "$ref". */
+const intent = () => ({
+  outcome: z.enum(['first', 'better', 'same', 'worse']).describe('Look at the last picture of this slide: did the last change do what you expected? "first" when it is not drawn yet.'),
+  expect: z.string().describe('What the next picture must show after this change, in one line a stranger could check. Not how you do it.'),
+});
+const goals = () => z.array(z.string()).describe('2 to 4 things the picture of this slide must achieve, each something a stranger could see or say in two seconds, e.g. "says that one valve stops all water without reading the text". [] keeps the ones it has.');
 
 const range = ([lo, hi]: readonly [number, number]) => `${lo} to ${hi}`;
 const px = (n: SheetSize, what: string) => z.number().describe(`${what}: ${range(SHEET_SIZES[n])}.`);
@@ -249,6 +265,17 @@ const styleLlm = () => z.object({
 }).strict();
 export type StyleLlm = z.infer<ReturnType<typeof styleLlm>>;
 
+/** Where a look comes from (docs/carousel-plan.md 3.3). */
+const originLlm = () => z.object({
+  way: z.enum(LOOK_WAYS).describe('"own": your own design. "template": a template\'s slides, filled with these words. "template_look": a template\'s style, with slides of your own where it has none that fits. "combined": one design leads and others lend it parts.'),
+  leader: z.string().describe('The name of the template that gives the style, e.g. "beige-line-art"; "" when it is your own design.'),
+  lenders: z.array(z.object({
+    from: z.string().describe('The name of the template the part comes from.'), slide: z.string().describe('The slide it is on, e.g. "middle-step".'),
+    part: z.string().describe('What is borrowed: a layout, a chart, a shape, a way to mark words. Never its colours or fonts.'), why: z.string().describe('What it does better here than what the leader has.'),
+  }).strict()).describe(`Only with "combined": 1 to ${LENDERS_MAX} parts. Otherwise [].`),
+  why: z.string().describe('Why this way suits this storyline, in one sentence.'),
+}).strict();
+
 /** Arguments of plan_directions: three looks for the same words, each with its style sheet. */
 export const PlanDirectionsArgsSchema = z.object({
   directions: z.array(z.object({
@@ -265,10 +292,42 @@ export const PlanDirectionsArgsSchema = z.object({
     backgroundKind: z.enum(BACKGROUND_KINDS).describe('How the backgrounds are built; each look uses another kind.'),
     imageBrief: z.string().nullable().describe('With material "image": what the cover picture shows. Otherwise null.'),
     wireframe: z.string().describe(`The cover as a sketch in characters, ${sketch}.`),
-    style: styleLlm().describe('The style sheet: what every slide of this look shares.'),
+    origin: originLlm().describe('How this look is made.'),
+    style: styleLlm().describe('The style sheet: what every slide of this look shares. When a template leads, code takes its colours, fonts, sizes and margin; write yours anyway, for the case that it cannot be used.'),
   }).strict()).describe('Exactly three, the strongest first.'),
 }).strict();
 export type PlanDirectionsArgs = z.infer<typeof PlanDirectionsArgsSchema>;
+
+/** Arguments of find_templates: whole templates, or single slides to borrow from. */
+export const FindTemplatesArgsSchema = z.object({
+  what: z.enum(['templates', 'slides']).describe('"templates": whole ones, for the look of a carousel. "slides": single slides from any template, to fill or borrow a part from.'),
+  fits: z.string().describe('The shape of the content and what it does for the reader, without the topic: "five actions in order, each with a short explanation"; for slides "compares two numbers".'),
+  style: z.string().describe('What it should look like: style words, type, shapes, drawings. "" with "slides".'),
+  useCases: z.string().describe('The kind of post and field, e.g. "career advice for new managers". "" with "slides".'),
+  feel: z.string().describe('Mood, voice and reader. "" with "slides".'),
+  contentShape: z.enum(TEMPLATE_CONTENT_SHAPES).nullable().describe('Only templates made for this shape; null for any.'),
+}).strict();
+export type FindTemplatesArgs = z.infer<typeof FindTemplatesArgsSchema>;
+
+export const ReadTemplateArgsSchema = z.object({
+  template: z.string().describe('The name of the template, e.g. "beige-line-art".'),
+  slides: z.array(z.string()).describe(`Ids of up to ${TEAM_LIMITS.templateSlides} of its slides, e.g. "middle-step": you get their pictures and their HTML.`),
+}).strict();
+export type ReadTemplateArgs = z.infer<typeof ReadTemplateArgsSchema>;
+
+/** Arguments of fill_template: a template's slide with the words of one slide. */
+export const FillTemplateArgsSchema = z.object({
+  slideId: z.string().describe('The slide of the carousel, e.g. "p1".'),
+  review: z.string().describe('What you saw in the last picture and why you fill the slide again. "" for the first time.'),
+  ...intent(), goals: goals(),
+  template: z.string().describe('The name of the template.'),
+  templateSlide: z.string().describe('The slide of it that is filled, e.g. "middle-step".'),
+  layout: z.string().describe('"cover", "closing", or the name of the layout of the style sheet it uses.'),
+  slots: z.array(z.object({
+    slot: z.string().describe('The name of a place for words, as listed.'), text: z.string().describe('The approved words that go there, exactly.'),
+  }).strict()).describe('Every place that gets words. Places you leave out are taken off the slide. The name and the handle are filled in by code.'),
+}).strict();
+export type FillTemplateArgs = z.infer<typeof FillTemplateArgsSchema>;
 
 /** Arguments of the design agent's load_skill: one of its moodboard skills. */
 export const TeamLoadSkillArgsSchema = z.object({
@@ -282,6 +341,7 @@ const slideId = () => z.string().describe('The slide, e.g. "p1".');
 export const DrawPageArgsSchema = z.object({
   slideId: slideId(),
   review: review('What you saw in the last picture, what is wrong with it, and what this page does about it. "" for the first page.'),
+  ...intent(), goals: goals(),
   layoutPlan: z.string().describe('The main visual first, then each zone from top to bottom with its y-range, the size and line count of its text, and the sum. At most 1,000 characters.'),
   layout: z.string().describe('"cover", "closing", or the name of the layout of the style sheet it uses.'),
   background: z.enum(BACKGROUND_NAMES).describe('The background of the style sheet it stands on.'),
@@ -299,6 +359,7 @@ export type InsertHtmlOp = z.infer<typeof InsertHtmlOpSchema>;
 export const EditPageArgsSchema = z.object({
   slideId: slideId(),
   review: review('What you see in the last picture, what is wrong, what you change and why.'),
+  ...intent(),
   summary: z.string().describe('The change in one short line.'),
   ops: z.array(z.discriminatedUnion('op', [...LlmOpSchema.options, InsertHtmlOpSchema])),
 }).strict();

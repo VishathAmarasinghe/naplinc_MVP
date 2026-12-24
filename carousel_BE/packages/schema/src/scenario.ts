@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { MAX_PAGES, MIN_SLIDES } from './constants.ts';
 import { AutoCriterionSchema } from './criteria.ts';
+import { LookChoicesSchema } from './look.ts';
 
 /** A test carousel: what the user gives, what a person looks at, and what code checks. */
 export const ScenarioSchema = z.object({
@@ -12,6 +13,7 @@ export const ScenarioSchema = z.object({
     /** Platform slug from workspace/platforms.json (default linkedin). */
     platform: z.string().regex(/^[a-z][a-z0-9-]*$/).max(32).optional(),
     research: z.enum(['auto', 'off']).optional(),
+    look: LookChoicesSchema.optional(),
   }).strict(),
   /** The answer to the agent's first question. */
   answer: z.string().optional(),

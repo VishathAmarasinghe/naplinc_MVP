@@ -177,6 +177,6 @@ test('two agents: a moodboard read is its own tool step with fields to filter on
     expect(seen.slice(i, i + 4).map((x) => x.type)).toEqual(['text', 'image_url', 'text', 'image_url']);
     expect(thinks.some((p) => p.some((x) => x.text === '[image: p1, version 1, high]'))).toBe(true);
     // The prompt version names the skills the designer could read.
-    expect(metaOf(out.named('design-think')[0]!).promptVersion).toMatch(/\+middle-types@2\+title-types@2$/);
+    expect(metaOf(out.named('design-think')[0]!).promptVersion).toMatch(/\+middle-types@2\+title-types@3$/);
   } finally { await t.cleanup(); }
 });

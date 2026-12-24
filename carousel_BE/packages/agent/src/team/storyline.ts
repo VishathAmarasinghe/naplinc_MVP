@@ -10,6 +10,9 @@ import { allTexts, applyEdits, CTA_ID, diffCopy, flat, fold, keyNumbers, tags, w
  * views other parts work on: one slide's words for the designer's page, all of them as one list for cards and comparisons.
  */
 
+/** The id of the post text in the claim check. */
+export const POST_ID = 'post';
+
 const clip = (t: string) => (t.length > 60 ? `${t.slice(0, 59)}…` : t);
 const list = (xs: string[]) => xs.map((x) => x.trim()).filter(Boolean);
 
@@ -25,7 +28,7 @@ export function stepOf(s: Pick<Storyline, 'slides'>, id: string): { n: number; o
 
 /** All the words as one list: the cover's titles as the headline, then every slide in order. */
 export function wholeWords(s: Storyline): CopySheet {
-  const { promise: _promise, payoff: _payoff, coverOptions, slides, ...rest } = s;
+  const { promise: _promise, payoff: _payoff, postText: _post, coverOptions, slides, ...rest } = s;
   const [cover, ...others] = slides as [StorySlide, ...StorySlide[]];
   return {
     ...rest, headline: cover.title, headlineOptions: coverOptions,
@@ -36,7 +39,7 @@ export function wholeWords(s: Storyline): CopySheet {
 
 /** The words of one slide, as the designer's page is checked against them. */
 export function pageWords(s: Storyline, slideId: string): CopySheet {
-  const { promise: _promise, payoff: _payoff, coverOptions, slides, callToAction, callToActionByUser, ...rest } = s;
+  const { promise: _promise, payoff: _payoff, postText: _post, coverOptions, slides, callToAction, callToActionByUser, ...rest } = s;
   const slide = slides.find((x) => x.id === slideId);
   if (!slide) throw new Error(`There is no slide "${slideId}" in the storyline`);
   const cover = slide === slides[0];
@@ -76,7 +79,7 @@ export function nextStoryline(raw: SaveStorylineArgs, before: Storyline | null):
   const callToAction = raw.callToAction?.trim() ? flat(raw.callToAction) : null;
   return {
     audience: flat(raw.audience), coreMessage: flat(raw.coreMessage), angle: flat(raw.angle), tone: flat(raw.tone), contentShape: raw.contentShape,
-    topicTags: tags(raw.topicTags), promise: flat(raw.promise), payoff: flat(raw.payoff), priorities: raw.priorities.trim(),
+    topicTags: tags(raw.topicTags), promise: flat(raw.promise), payoff: flat(raw.payoff), priorities: raw.priorities.trim(), postText: raw.postText.trim(),
     mustInclude: [...new Set(list(raw.mustInclude))],
     callToAction, ...(callToAction && theirs.get(CTA_ID) === callToAction ? { callToActionByUser: true as const } : {}),
     coverOptions: raw.coverOptions.map((t) => text(t, 'headline', false)),
@@ -168,6 +171,8 @@ export function storyProblems(s: Storyline, ctx: { facts: Fact[]; platform: Plat
   if (s.coreMessage.length > max) out.push(`coreMessage has ${s.coreMessage.length} characters; the limit is ${max}.`);
   if (s.coverOptions.length > STORYLINE_LIMITS.coverOptions) out.push(`At most ${STORYLINE_LIMITS.coverOptions} coverOptions.`);
   if ((s.callToAction?.length ?? 0) > HOOK_MAX_CHARS) out.push(`callToAction has ${s.callToAction!.length} characters; the limit is ${HOOK_MAX_CHARS}.`);
+  if (s.postText === '') out.push('postText is empty: the carousel is posted with a text.');
+  if ((s.postText?.length ?? 0) > STORYLINE_LIMITS.postChars) out.push(`postText has ${s.postText!.length} characters; the limit is ${STORYLINE_LIMITS.postChars}.`);
   const titleLength = (t: CopyText) => {
     if (wordCount(t.text) > HEADLINE_MAX_WORDS) out.push(`Title ${t.id} has ${wordCount(t.text)} words; the limit is ${HEADLINE_MAX_WORDS}.`);
     if (t.text.length > HEADLINE_MAX_CHARS) out.push(`Title ${t.id} has ${t.text.length} characters; the limit is ${HEADLINE_MAX_CHARS}.`);
@@ -189,7 +194,7 @@ export function storyProblems(s: Storyline, ctx: { facts: Fact[]; platform: Plat
       if (t.text.length > COPY_LIMITS.textChars) out.push(`${t.id} has ${t.text.length} characters; the limit is ${COPY_LIMITS.textChars}. Shorten it, or split it into an item and a detail.`);
       if (t.kind === 'label' && wordCount(t.text) > COPY_LIMITS.labelWords) out.push(`Label ${t.id} has ${wordCount(t.text)} words; a label has 1 to ${COPY_LIMITS.labelWords}.`);
       if (t.kind === 'source' && wordCount(t.text) > COPY_LIMITS.sourceWords) out.push(`Source ${t.id} has ${wordCount(t.text)} words; the limit is ${COPY_LIMITS.sourceWords}. Name who published it and when. What else matters about it goes in the note.`);
-      const twice = t.kind === 'source' ? [] : [...keyNumbers(t.text)].filter((n) => inTitle.has(n));
+      const twice = t.kind === 'source' || t.kind === 'example' ? [] : [...keyNumbers(t.text)].filter((n) => inTitle.has(n));
       if (twice.length) out.push(`${t.id} says ${twice.join(', ')} again, which the title of ${at.toLowerCase()} already says. Say what the title leaves out, without the number.`);
     }
     [x.title, ...x.texts].forEach((t) => usable(t.factIds, t.id));
@@ -245,6 +250,10 @@ export function storyProblems(s: Storyline, ctx: { facts: Fact[]; platform: Plat
   return out;
 }
 
+/** Inner slides whose pictures have nothing to read in them: a designer who draws a document there can only draw grey lines. */
+export const withoutSamples = (s: Storyline): StorySlide[] =>
+  s.slides.slice(1, -1).filter((x) => x.job !== 'data' && x.showable.length > 0 && !x.texts.some((t) => t.kind === 'example'));
+
 /** The words as the claim check sees them, each with the slide it is on. The role is the kind, so a source line and example words get their own rules. */
 export function storyClaimTexts(s: Storyline): ClaimText[] {
   const text = (t: CopyText, slide: StorySlide): ClaimText => ({
@@ -254,6 +263,7 @@ export function storyClaimTexts(s: Storyline): ClaimText[] {
   return [
     ...s.slides.flatMap((x, i) => [x.title, ...(i ? [] : s.coverOptions), ...x.texts].map((t) => text(t, x))),
     ...(s.callToAction ? [{ partId: CTA_ID, pageId: last.id, name: 'call to action on the closing', role: 'small', text: s.callToAction, factIds: [], block: false }] : []),
+    ...(s.postText ? [{ partId: POST_ID, pageId: last.id, name: 'the text of the post', role: 'body', text: s.postText, factIds: s.slides.flatMap((x) => [x.title, ...x.texts].flatMap((t) => t.factIds)).filter((f, i, all) => all.indexOf(f) === i), block: false }] : []),
   ];
 }
 

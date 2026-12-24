@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  checkBodySize, checkCoverItems, checkEmptyRows, checkFill, checkGroupOverlap, checkHollowPanels, contentBands, checkLargestGap, checkMustInclude, checkPageRepeats, checkRepeatedLabel, checkRestatesHeadline, checkRoleConsistency, checkTypeRatio, checkWordBudget,
+  checkBareLines, checkBodySize, checkCoverItems, checkEmptyRows, checkFill, checkGroupOverlap, checkHollowPanels, contentBands, checkLargestGap, checkMustInclude, checkPageRepeats, checkRepeatedLabel, checkRestatesHeadline, checkRoleConsistency, checkTypeRatio, checkWordBudget,
   designWords, runCompositionChecks, topLevelGroups,
 } from './composition.ts';
 import type { Design } from '@vb/schema';
@@ -513,4 +513,11 @@ describe('diagram shapes (vb4 P3.2)', () => {
     expect(between(shape('Road', 264, 636, { drawn: 'stroke' }))).toEqual([636]);
     expect(between(shape('Card', 264, 636, { box: { x: 64, y: 264, w: 952, h: 636 } }))).toEqual([636]);
   });
+});
+
+test('three bare lines are an error while a slide is made and a warning after; two may be an equals sign', () => {
+  const of = (...counts: number[]) => ({ pageId: 'p1', w: 1080, h: 1350, nodes: [], fontsReady: true, bareLines: counts.map((count, i) => ({ id: `n${i}`, count })) });
+  expect(checkBareLines(of(2), 'generation')).toEqual([]);
+  expect(checkBareLines(of(2, 1), 'generation')).toEqual([expect.objectContaining({ check: 'bareLines', severity: 'error', nodeId: 'n0', message: expect.stringContaining('3 bare lines') })]);
+  expect(checkBareLines(of(2, 1), 'edit')[0]!.severity).toBe('warning');
 });

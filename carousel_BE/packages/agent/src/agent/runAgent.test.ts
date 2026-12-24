@@ -142,16 +142,16 @@ describe('runAgent', () => {
     expect((await env.rt.store.listVersions(env.projectId)).length).toBe(1);
   }), 60000);
 
-  test('chat_agent system prompt holds the social-post-design body and lists carousel-design; trace promptVersion is "7+social-post-design@2"', () => withEnv(['Hello.'], async (env) => {
+  test('chat_agent system prompt lists carousel-design and no core skill; the trace has its version', () => withEnv(['Hello.'], async (env) => {
     await run(env, { message: 'Hi' });
     const system = String(env.fake.calls[0]![0]!.content);
-    expect(system).toContain('# Designing a social post');
+    expect(system).toContain('You change one finished carousel');
     expect(system).not.toContain('{{');
-    expect(system).toContain(`${env.rt.brand.spacing.margin}px`);
+    expect(system).toContain(env.rt.brand.voice);
     expect(system).toMatch(/- carousel-design: \S/);
-    expect(system).not.toMatch(/- social-post-design:/);
+    expect(system).not.toMatch(/- design-review:/);
     const trace = (await env.rt.store.readProjectFile(env.projectId, 'runs/r1/trace.jsonl'))!.toString().trim().split('\n').map((l) => JSON.parse(l));
-    expect(trace[0]).toMatchObject({ node: 'chat_agent', promptVersion: '7+social-post-design@2' });
+    expect(trace[0]).toMatchObject({ node: 'chat_agent', promptVersion: '8' });
   }), 60000);
 });
 

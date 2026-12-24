@@ -4,7 +4,7 @@ import { tool } from '@langchain/core/tools';
 import { toJsonSchema } from '@langchain/core/utils/json_schema';
 import { ChatOpenAI, OpenAIEmbeddings } from '@langchain/openai';
 import type { z } from 'zod';
-import { IMAGE_SIZES, LONG_STEP_TIMEOUT_RETRIES, MODEL_RETRIES, MODEL_TIMEOUT_MS, type CostEntry, type ImageAspect, type ModelsConfig } from '@vb/schema';
+import { IMAGE_SIZES, LONG_STEP_TIMEOUT_RETRIES, LOST_CONNECTION_WAIT_MS, MODEL_RETRIES, MODEL_TIMEOUT_MS, type CostEntry, type ImageAspect, type ModelsConfig } from '@vb/schema';
 import { observe, type Attributes } from '../trace/langfuse.ts';
 import { callName } from '../trace/names.ts';
 import type { TraceSink } from '../trace/trace.ts';
@@ -13,7 +13,8 @@ import { costUsd, type TierConfig, type Usage } from './cost.ts';
 import { openAiImage, type ImageImpl } from './image.ts';
 import { assistantMessage, chatMessages, dataUri, humanMessage, textOf, thoughtOf, toLangChain, traceText, userTraceText, type AgentMessage, type ImagePart, type Thought, type ToolCall } from './messages.ts';
 import { jsonIn, openAiSearch, type FoundPage, type SearchImpl } from './search.ts';
-import { isRetryable, isTimeout, RETRY_DELAYS_MS, sleep } from './retry.ts';
+import { OutOfCreditsError, stopIfAsked } from '../graph/stop.ts';
+import { isLostConnection, isOutOfCredits, isRetryable, isTimeout, LOST_RETRY_MS, RETRY_DELAYS_MS, sleep } from './retry.ts';
 
 export { BudgetExceededError, ModelOutputError, ModelUnavailableError, RunBudget } from './budget.ts';
 export type { AgentMessage, ImagePart, Thought, ToolCall } from './messages.ts';
@@ -136,9 +137,12 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
   /**
    * One model call with retries; every attempt is traced. 429, 5xx and timeouts are retried MODEL_RETRIES times, except
    * that a step with a longer timeout than the default retries a timeout only LONG_STEP_TIMEOUT_RETRIES times, or
-   * `timeoutRetries` times when given.
+   * `timeoutRetries` times when given. A lost connection does not count as a try: it is waited out for LOST_CONNECTION_WAIT_MS.
    */
   async function call<R>(ctx: CallCtx, tier: TierConfig & { timeoutMs?: number; timeoutRetries?: number }, system: string, user: string, shown: Shown, fn: () => Promise<Attempt<R>>): Promise<{ output: R; usage: Usage; usd: number; ms: number }> {
+    // Counted apart: a server error must not use up the one retry of a slow answer (paid run C2, 2026-12-24).
+    const tries = { slow: 0, failed: 0 };
+    let lostSince: number | null = null;
     for (let attempt = 0; ; attempt++) {
       const started = Date.now();
       try {
@@ -170,10 +174,21 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
           model: tier.model, system, user, output: null, inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, usd: 0, ms,
           error: (err as Error).message, attempt: attempt + 1, ...(isTimeout(err) ? { timeout: true as const } : {}),
         });
+        if (isOutOfCredits(err)) throw new OutOfCreditsError(ctx.runId);
         if (!isRetryable(err)) throw err;
+        // Not for a picture (`timeoutRetries`): it may be paid already.
+        if (tier.timeoutRetries === undefined && isLostConnection(err, ms, tier.timeoutMs ?? MODEL_TIMEOUT_MS)) {
+          lostSince ??= Date.now();
+          if (Date.now() - lostSince >= LOST_CONNECTION_WAIT_MS) throw new ModelUnavailableError(`No connection to the model for ${Math.round((Date.now() - lostSince) / 1000)} s: ${(err as Error).message}`);
+          await sleep(LOST_RETRY_MS);
+          stopIfAsked(ctx.runId);
+          continue;
+        }
+        lostSince = null;
         const retries = isTimeout(err) && tier.timeoutRetries !== undefined ? tier.timeoutRetries : isTimeout(err) && (tier.timeoutMs ?? MODEL_TIMEOUT_MS) > MODEL_TIMEOUT_MS ? LONG_STEP_TIMEOUT_RETRIES : MODEL_RETRIES;
-        if (attempt >= retries) throw new ModelUnavailableError(`The model did not respond after ${attempt + 1} attempts: ${(err as Error).message}`);
-        await sleep(RETRY_DELAYS_MS[Math.min(attempt, RETRY_DELAYS_MS.length - 1)]!);
+        const kind = isTimeout(err) ? 'slow' : 'failed';
+        if (tries[kind] >= retries) throw new ModelUnavailableError(`The model did not respond after ${attempt + 1} attempts: ${(err as Error).message}`);
+        await sleep(RETRY_DELAYS_MS[Math.min(tries[kind]++, RETRY_DELAYS_MS.length - 1)]!);
       }
     }
   }

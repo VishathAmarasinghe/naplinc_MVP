@@ -20,7 +20,8 @@ import {
   bagOfWordsEmbed, createRuntime, failedEntry, fakeChatFactoryFromFile, formatBatchReport, formatScenarioRun, runScenario, scenarioEntry, startLangfuse, stopLangfuse, toRunInput,
   type BatchReport, type Runtime, type RuntimeOptions,
 } from '@vb/agent';
-import { loadDotEnv } from '@vb/templates';
+import { pixelDiff } from '@vb/measure/node';
+import { indexSettings, loadDotEnv, startTemplateIndex } from '@vb/templates';
 import { isPlaceholderBrand, ModelsConfigSchema, ScenarioSchema, type ModelsConfig, type Scenario } from '@vb/schema';
 
 type Measurer = Runtime['measurer'];
@@ -157,6 +158,9 @@ export async function runScenarioCli(argv: string[], opts: CliOptions = {}): Pro
   print(`${basename(modelsFile)}: ${Object.entries(tierModels(models)).map(([t, m]) => `${t} ${m}`).join(', ')}`);
   if (args.live) { const lf = startLangfuse(env); print(`Langfuse tracing ${lf.on ? `on (${lf.baseUrl})` : `off (${lf.reason})`}`); }
   const rt = await createRuntime(await runtimeOptions());
+  // Live runs that draw work with the templates, like the server; nothing is watched, a run is over soon.
+  const templates = args.live && !args.storyline ? startTemplateIndex({ ...indexSettings(ROOT), watch: false }, { brand: rt.brand, measurer: rt.measurer, diff: pixelDiff }) : null;
+  if (templates) rt.templates = templates.library;
   const out = label ? await reportDir(workspace, label) : null;
   const report: BatchReport = {
     version: 2, label: label ?? '', createdAt: new Date().toISOString(), live: args.live,
@@ -197,6 +201,7 @@ export async function runScenarioCli(argv: string[], opts: CliOptions = {}): Pro
     }
     return allPassed ? 0 : 1;
   } finally {
+    templates?.close();
     await close(rt);
     await stopLangfuse();
   }

@@ -1,6 +1,6 @@
 import { validateBlockData } from '@vb/blocks';
 import { apply, findNode, type ApplyOutcome } from '@vb/ops';
-import { checkId, type CheckItem, type Design, type Operation, type PageMeasurement } from '@vb/schema';
+import { checkId, type CheckItem, type Design, type Operation, type PageMeasurement, type StyleSheet } from '@vb/schema';
 import { layoutCheck, measureDesign } from '../renderCtx.ts';
 import { roleWarnings, styleSheetOf } from '../review/problems.ts';
 import type { Runtime } from '../runtime.ts';
@@ -13,6 +13,9 @@ export class Draft {
   private baseErrors = new Map<string, CheckItem[]>();
   private baseBoxes = new Map<string, PageMeasurement>();
 
+  /** The style sheet a restyle in this message gives the carousel; saved with the version. */
+  sheet: StyleSheet | null = null;
+
   constructor(private readonly rt: Runtime, readonly projectId: string, base: Design) {
     this._base = base;
     this._design = base;
@@ -24,11 +27,12 @@ export class Draft {
   get changed(): boolean { return this._ops.length > 0; }
 
   /** The state to go back to when a batch has to be undone (an edit that reached into the footer zone). */
-  snapshot(): { design: Design; ops: number } {
-    return { design: this._design, ops: this._ops.length };
+  snapshot(): { design: Design; ops: number; sheet: StyleSheet | null } {
+    return { design: this._design, ops: this._ops.length, sheet: this.sheet };
   }
 
-  restore(snap: { design: Design; ops: number }): void {
+  restore(snap: ReturnType<Draft['snapshot']>): void {
+    this.sheet = snap.sheet;
     this._design = snap.design;
     this._ops = this._ops.slice(0, snap.ops);
   }
@@ -62,7 +66,7 @@ export class Draft {
   async newRoleProblems(before: Design, ops: Operation[]): Promise<CheckItem[]> {
     if (!ops.some(canResizeText)) return [];
     const inconsistent = async (d: Design) =>
-      roleWarnings(Object.fromEntries(Object.entries(await measureDesign(this.rt, this.projectId, d)).map(([id, x]) => [id, x.m])), d, await styleSheetOf(this.rt, this.projectId, d));
+      roleWarnings(Object.fromEntries(Object.entries(await measureDesign(this.rt, this.projectId, d)).map(([id, x]) => [id, x.m])), d, await styleSheetOf(this.rt, this.projectId, d, this.sheet));
     const now = await inconsistent(this._design);
     if (!now.length) return [];
     const had = new Set((await inconsistent(before)).map(checkId));
@@ -74,7 +78,7 @@ export class Draft {
    * disappeared. Pages new to the draft count as moved; pages it deleted do not.
    */
   async moved(pageIds: string[]): Promise<string[]> {
-    if (!this.changed || this._ops.every(colourOnly)) return [];
+    if (!this.changed || this._ops.every((op) => colourOnly(op) || orderOnly(op))) return [];
     const ids = pageIds.filter((id) => this._design.pages.some((p) => p.id === id));
     if (!ids.length) return [];
     const missing = ids.filter((id) => !this.baseBoxes.has(id) && this._base.pages.some((p) => p.id === id));
@@ -97,12 +101,15 @@ export class Draft {
     this._base = design;
     this._design = design;
     this._ops = [];
+    this.sheet = null;
     this.baseErrors.clear();
     this.baseBoxes.clear();
   }
 }
 
 const MOVE_TOLERANCE_PX = 1;
+/** Slides in another order, and the numbers that follow from it: every slide looks as it did. */
+const orderOnly = (op: Operation) => op.op === 'movePage' || op.op === 'deletePage' || (op.op === 'setRuns' && /^\s*(step\s*)?\d{1,2}(\s*(\/|of|·|–|—|-)\s*\d{1,2})?\s*[.:)]?\s*$/i.test(op.runs.map((r) => r.text).join('')));
 const COLOUR_PATHS = new Set(['style.color', 'style.background-color', 'color', 'palette']);
 /** Ops that only recolour, so nothing can move: skip measuring (a theme colour touches every page). */
 const colourOnly = (op: Operation) => op.op === 'setToken' || op.op === 'setTheme' || op.op === 'setPalette' || (op.op === 'set' && COLOUR_PATHS.has(op.path));

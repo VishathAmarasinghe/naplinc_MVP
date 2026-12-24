@@ -44,6 +44,7 @@ export function storylineText(s: Storyline, facts: Fact[]): string {
       ...(x.note ? [`How it follows: ${x.note}`] : []),
     ]),
     ...(s.mustInclude.length ? ['', `Exactly as written: ${s.mustInclude.map((x) => `"${x}"`).join(', ')}`] : []),
+    ...(s.postText ? ['', `The text of the post it is attached to:\n${s.postText}`] : []),
     '', `What matters most: ${s.priorities}`,
     '', 'Facts behind the words:', ...(behind.length ? behind.map((f) => `- ${f.id}: ${f.claim} (quote: "${f.quote}")`) : ['(none)']),
   ].join('\n');

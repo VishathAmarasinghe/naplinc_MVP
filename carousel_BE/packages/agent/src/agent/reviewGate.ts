@@ -28,16 +28,17 @@ const FIX_HINTS: [CheckItem['check'], string][] = [
   ['squashed', 'a full flex container is squeezing the part: set its style.flex-shrink to "0", then make room by reducing gaps, margins or nearby sizes.'],
   ['overflow', 'text or a part is past the page edge or cut off: make the text box wider (style.width), step the size down the scale, or reduce gaps above it.'],
   ['margin', 'a part is inside the page margin: shift it with move.x / move.y or reduce what pushes it (gaps, sizes) so it sits inside the margin.'],
-  ['footerClear', 'content reaches into the footer, which code draws: shrink or tighten what is above so the part ends at y 1206 or higher; never move the footer.'],
+  ['footerClear', 'content reaches into the footer: shrink or tighten what is above so the part ends at y 1206 or higher; do not move the footer.'],
   ['groupOverlap', 'two groups cover each other: give the lower one room (reduce gaps or sizes above it) or remove the height, margin or move that pushes it over the other.'],
   ['overlap', 'two texts cover each other: make the text boxes narrower or smaller, or add a gap between them.'],
   ['lineThrough', 'a drawn line runs through words: end the line before the text, put the text beside it, or give the text a $bg background with padding.'],
   ['largestGap', 'an empty band splits the page: grow what is drawn on both sides into it (the next type step, bigger icons or images, more padding inside cards), or move the parts closer; a box stretched over the band does not count, only what it draws. Do not add content.'],
-  ['fill', 'content stops early: scale what is there first (the next type step, bigger icons or images, more padding inside cards) until the last drawn part ends near y 1206; a stretched box does not count, only what it draws. Never put anything in the footer.'],
+  ['fill', 'content stops early: scale what is there first (the next type step, bigger icons or images, more padding inside cards) until the last drawn part ends near y 1206; a stretched box does not count, only what it draws. Never put content in the footer.'],
   ['hollowPanel', 'a tall panel holds little: shrink the panel to its content (remove its height or flex) or enlarge its content (the next type step, a bigger icon); do not spread its parts apart.'],
   ['roleConsistency', 'texts of one role differ in size or weight: give every text of that role the same style.font-size and style.font-weight, on every page, unless the user asked for that one part only.'],
   ['contrast', 'the text is too close in colour to what is behind it: use the pair of the fill ($on-accent on $accent) or $ink on the page, not a lighter shade.'],
-  ['textSize', 'text is under the minimum size: raise style.font-size to at least the smallest step of the type scale and make room for it.'],
+  ['textSize', 'text is under the minimum size: raise style.font-size to at least the label size of the style sheet and make room for it.'],
+  ['bareLines', 'bars or lines stand in place of writing: write short real words there, or draw the thing without writing.'],
   ['emptyRows', 'rows of a list show a marker and no text: remove them, or write their text; never leave a row half done.'],
   ['coverItems', 'the cover lists what the other pages say: delete those texts from it and enlarge the headline and the visual.'],
   ['pageRepeat', 'two pages say the same: keep the text on one page and give the other its own message.'],
@@ -45,7 +46,7 @@ const FIX_HINTS: [CheckItem['check'], string][] = [
   ['repeatedLabel', 'the same label is used again and again: keep it once (or not at all) and let the items speak for themselves.'],
   ['widow', 'one word sits alone on the last line: change the text box width (style.width or style.max-width) so the break falls at a natural phrase.'],
   ['alignment', 'two edges almost line up: give them the same left edge, width or alignment so they line up exactly.'],
-  ['typeScale', 'use a size from the type scale for style.font-size.'],
+  ['typeScale', 'use a size of the style sheet for style.font-size.'],
 ];
 
 /** One how-to line per kind of measured problem present, old or new. */
@@ -105,7 +106,7 @@ export class ReviewGate {
       review = await observe('review-edit', 'evaluator', () => ({ input: { request: this.s.message, pages: toReview, round } }), async (o) => {
         const r = await designReview(this.s.rt, {
           projectId: this.s.projectId, runId: this.s.runId, base: draft.base, design: draft.design, pageIds: toReview,
-          request: this.s.message, budget: this.s.budget, round, stillOpen: this.stillOpen,
+          request: this.s.message, budget: this.s.budget, round, stillOpen: this.stillOpen, sheet: draft.sheet,
           context: { request: this.s.message, problemIds: (this.s.problems ?? []).map((c) => `${c.nodeId} (${c.check})`) },
         });
         o.update(() => ({ output: { passed: r.passed, scores: r.scores, findings: r.findings, summary: r.summary, errors: r.errors.map((c) => c.message) } }));

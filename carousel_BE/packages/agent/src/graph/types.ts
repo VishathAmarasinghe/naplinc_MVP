@@ -32,7 +32,7 @@ export type GraphState = {
   runId: string; projectId: string; mode: 'interactive' | 'batch'; input: RunInput; scenarioAnswer?: string | null;
   sources: Source[]; brief?: Brief; answer?: string | null; facts: Fact[]; conflicts: FactConflict[]; dropped: DroppedFact[];
   concepts: Concept[]; excludeIdeas: string[]; branches: Record<string, BranchState>;
-  chosenConceptId?: string; costs: CostEntry[]; errors: RunError[];
+  chosenConceptId?: string; coverOf?: string; costs: CostEntry[]; errors: RunError[];
   /** Batch mode: every concept with a design (ready or needs_fix), kept for scoring (finalize saves the first). */
   chosenConceptIds?: string[];
   /** The last answer at pick_concept, for routing. */

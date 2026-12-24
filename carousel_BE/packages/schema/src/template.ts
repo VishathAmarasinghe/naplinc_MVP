@@ -73,4 +73,7 @@ export const TemplateInfoSchema = z.object({
 }).strict();
 export type TemplateInfo = z.infer<typeof TemplateInfoSchema>;
 
+/** Whose carousel the sample words of a template belong to. No carousel of anybody else may show it. */
+export const TEMPLATE_AUTHOR = { name: 'Naplinc', handle: '@naplinc' } as const;
+
 export const templateSlides = (t: Pick<TemplateInfo, 'slides'>): TemplateSlide[] => [t.slides.start, ...t.slides.middle, t.slides.end];

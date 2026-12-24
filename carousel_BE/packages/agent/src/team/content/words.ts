@@ -5,7 +5,7 @@ import { platformFor } from '../../prompts/vars.ts';
 import { allTexts, codeVerdicts, verdictKey } from '../copy.ts';
 import type { TeamTool } from '../loop.ts';
 import { changeText, isThin, storylineDocument } from '../messages.ts';
-import { diffStoryline, nextStoryline, slideName, slideWords, storyClaimTexts, storyCounts, storyProblems, sameSlidesProblems, structureProblems, wholeWords, wordLimit } from '../storyline.ts';
+import { diffStoryline, nextStoryline, slideName, slideWords, storyClaimTexts, storyCounts, storyProblems, sameSlidesProblems, structureProblems, wholeWords, withoutSamples, wordLimit } from '../storyline.ts';
 import { wordsDir, type ContentCtx, type ContentWork } from './state.ts';
 
 /** The storyline of the run; a draft keeps its own in concepts/<id>/words/. */
@@ -50,6 +50,12 @@ async function checkClaims(ctx: ContentCtx, w: ContentWork, story: Storyline, bu
   return { flagged, unchecked, judged };
 }
 
+/** Asked once, with the titles: only the content agent may write the words that stand inside a drawn thing. */
+function samplesAsked(story: Storyline): string {
+  const bare = withoutSamples(story).map((x) => slideName(story, x.id).toLowerCase());
+  return bare.length ? `\nAnd look into the pictures: ${bare.join(', ')} ${bare.length === 1 ? 'has' : 'have'} no sample words. Whatever is written on the thing in the picture, a line in a log, a note, a message, only you can write; without it the designer draws empty boxes. Add 1 to 3 texts of the kind "example" where something is written, and leave a slide alone when its picture needs no writing.` : '';
+}
+
 export function saveStorylineTool(ctx: ContentCtx): TeamTool<SaveStorylineArgs, ContentWork> {
   return {
     name: 'save_storyline',
@@ -79,7 +85,7 @@ export function saveStorylineTool(ctx: ContentCtx): TeamTool<SaveStorylineArgs, 
         ctx.stage === 'words'
           // Read as one list, titles show what they hide inside the slides. Once, and only while a correction still fits.
           ? !w.storyline && left >= 3
-            ? `Now read only the titles, as a person who swipes:\n${story.slides.map((x, i) => `${i + 1}. ${x.title.text}`).join('\n')}\nThe cover promises: ${story.promise}\nIs there a title you would not say aloud to a friend, or a part of the promise that no slide keeps? Then correct exactly that and save once more. If not, write to the designer with message_designer now.`
+            ? `Now read only the titles, as a person who swipes:\n${story.slides.map((x, i) => `${i + 1}. ${x.title.text}`).join('\n')}\nThe cover promises: ${story.promise}\nIs there a title you would not say aloud to a friend, or a part of the promise that no slide keeps? ${samplesAsked(story)} Then correct exactly that and save once more. If not, write to the designer with message_designer now.`
             : 'Write to the designer with message_designer now.'
           : 'Now answer the designer with message_designer, and say what you changed and why.',
       ].join('\n\n');

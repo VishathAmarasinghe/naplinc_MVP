@@ -62,9 +62,13 @@ export class FakeChatModel extends BaseChatModel {
     return new AIMessage({ content: typeof r === 'string' ? r : JSON.stringify(r), usage_metadata });
   }
 
+  private async wait(messages: BaseMessage[]): Promise<void> {
+    const ms = this.delay?.(messages) ?? 0;
+    if (ms > 0) await new Promise((r) => setTimeout(r, ms));
+  }
+
   async _generate(messages: BaseMessage[]): Promise<ChatResult> {
-    const wait = this.delay?.(messages) ?? 0;
-    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    await this.wait(messages);
     const message = this.nextMessage(messages);
     return { generations: [{ text: typeof message.content === 'string' ? message.content : '', message }] };
   }
@@ -80,6 +84,7 @@ export class FakeChatModel extends BaseChatModel {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   override withStructuredOutput(): any {
     return RunnableLambda.from(async (input: BaseMessage[]) => {
+      await this.wait(input);
       const raw = this.nextMessage(input);
       let parsed: unknown = null;
       try { parsed = JSON.parse(String(raw.content)); } catch { parsed = null; }

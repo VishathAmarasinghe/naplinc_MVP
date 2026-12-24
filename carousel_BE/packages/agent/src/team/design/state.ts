@@ -1,4 +1,4 @@
-import { TEAM_LIMITS, type Concept, type CopyChange, type CopySheet, type LostItem, type Page, type RunEvent, type StyleSheet } from '@vb/schema';
+import { TEAM_LIMITS, type Concept, type CopyChange, type CopySheet, type DesignFinding, type LostItem, type Page, type RunEvent, type StyleSheet } from '@vb/schema';
 import { platformFor } from '../../prompts/vars.ts';
 import { briefOf } from '../copy.ts';
 import { pageWords, stepOf } from '../storyline.ts';
@@ -25,6 +25,10 @@ export type PageVersion = {
   /** The layout and the background of the style sheet it uses. */
   layout: string;
   background: string;
+  /** What the slide has to achieve, when it was written with this version; what this change should do; and how it turned out, as the designer said afterwards. */
+  goals?: string[];
+  expect?: string;
+  outcome?: 'better' | 'same' | 'worse';
   /** What the converter removed. An edit has its own list and the one of the version it came from. */
   lost: LostItem[];
 };
@@ -59,6 +63,8 @@ export type SlideRecord = {
   conceptId: string; slideId: string; versions: PageVersion[]; current: number | null; draws: number; pictures: string[];
   /** How often it was tried, and why the last try left no slide; '' when there is one. */
   tries: number; failure: string; stopped: DraftStop; lastReview: string;
+  /** What the other designer still saw when it was finished. */
+  open?: string[];
 };
 export const slideKey = (conceptId: string, slideId: string) => `${conceptId}/${slideId}`;
 
@@ -70,6 +76,9 @@ export type DesignWork = {
   attempt: Concept[] | null;
   /** Refused plan_directions calls so far (TEAM_LIMITS.directionSteps of them end the planning). */
   planTries: number;
+  /** Whether it looked through the templates, and how often it was sent to do so (docs/carousel-plan.md 3.3). */
+  searched: boolean;
+  sentToSearch: number;
   /** The direction being drawn; null while planning. */
   conceptId: string | null;
   /** The slides this stage may draw: two of a look, one after the pick, all in the final review. */
@@ -82,8 +91,11 @@ export type DesignWork = {
   gapAsked: string[];
   submitted: boolean;
   lastReview: string;
-  /** The one hard look before the first accepted submit: asked once per draft. */
-  lookedAgain: boolean;
+  /** Rounds with the other designer (critic.ts), the slides as it last saw them, and its points that were open then. */
+  critiques: number;
+  critiqued: string;
+  findings: string[];
+  earlier: DesignFinding[];
   /** The moodboard skills it read, and those whose pictures it was shown, in load order (the last ones stay in view). */
   skills: string[];
   boards: string[];
@@ -110,7 +122,7 @@ export const DESIGN_AGENT = 'design-agent';
 export type DesignCtx = { rt: Runtime; s: TeamState; emit(e: RunEvent): void };
 
 export const newWork = (over: Partial<DesignWork> = {}): DesignWork => ({
-  concepts: [], attempt: null, planTries: 0, conceptId: null, slides: [], versions: [], current: {}, draws: 0, gapAsked: [], seen: '', submitted: false, lastReview: '', lookedAgain: false, skills: [], boards: [], pictures: [],
+  concepts: [], attempt: null, planTries: 0, searched: false, sentToSearch: 0, conceptId: null, slides: [], versions: [], current: {}, draws: 0, gapAsked: [], seen: '', submitted: false, lastReview: '', critiques: 0, critiqued: '', findings: [], earlier: [], skills: [], boards: [], pictures: [],
   stage: 'draft', drawLimit: TEAM_LIMITS.fullDraws, exchanges: 0, sentBack: false, outbox: null, refusedSubmits: 0, ...over,
 });
 
@@ -138,4 +150,4 @@ export function forSlide(ctx: DesignCtx, slideId: string): SlideCtx {
   };
 }
 /** The slides of a look: the cover and the first content slide. The second one is the model the others are held to. */
-export const lookSlides = (s: Pick<TeamState, 'storyline'>): [string, string] => [s.storyline!.slides[0]!.id, s.storyline!.slides[1]!.id];
+export const lookSlides = (s: Pick<TeamState, 'storyline' | 'modelSlide'>): [string, string] => [s.storyline!.slides[0]!.id, s.modelSlide ?? s.storyline!.slides[1]!.id];
