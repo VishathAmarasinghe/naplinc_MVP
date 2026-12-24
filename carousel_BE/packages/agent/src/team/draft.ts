@@ -1,31 +1,33 @@
 import { Annotation, END, isGraphBubbleUp, START, StateGraph, type LangGraphRunnableConfig } from '@langchain/langgraph';
-import { TEAM_LIMITS, type Concept, type CostEntry, type RunEvent, type TeamMessage } from '@vb/schema';
+import { TEAM_LIMITS, type Concept, type CostEntry, type RunError, type RunEvent, type TeamMessage , type Storyline } from '@vb/schema';
 import { directionLine, thumbnailUrl } from '../graph/interrupts.ts';
 import { RunStoppedError } from '../graph/stop.ts';
 import type { GraphOptions } from '../graph/steps.ts';
 import type { BranchState } from '../graph/types.ts';
 import type { RunBudget } from '../models/budget.ts';
-import { platformFor } from '../prompts/vars.ts';
 import type { Runtime } from '../runtime.ts';
 import { observe } from '../trace/langfuse.ts';
-import { TEAM_DRAFT, TEAM_POLISH } from '../trace/names.ts';
-import { briefOf } from './copy.ts';
-import { designSlide, diffStoryline } from './storyline.ts';
+import { TEAM_DRAFT, TEAM_POLISH, TEAM_SLIDE } from '../trace/names.ts';
+import { diffStoryline, slideName } from './storyline.ts';
 import type { ContentCtx } from './content/state.ts';
 import { contentReply, type ContentReply } from './content/turn.ts';
-import { loadDesign, loadReport, pageForContent, versionDir } from './design/page.ts';
-import { DESIGN_AGENT, newWork, versionOf, type DesignCtx, type DesignWork, type DraftRecord, type DraftStop } from './design/state.ts';
-import { bestVersion, designSystem, designTools, directionText, draftTask, polishTask, STOPPED } from './design/turn.ts';
+import { assemble, atBest, bestVersion, plainSlide } from './design/carousel.ts';
+import { judgedAgain, pageForContent, pictureOf, versionDir } from './design/page.ts';
+import { currentOf, DESIGN_AGENT, forSlide, lookSlides, newWork, slideKey, type DesignCtx, type DesignWork, type DraftRecord, type DraftStop, type SlideRecord } from './design/state.ts';
+import { carouselPicture, versionsKey } from './design/tools/carousel.ts';
+import { designSystem, designTools, directionText, draftTask, polishTask, slideTask, STOPPED } from './design/turn.ts';
+import { inTurn } from './queue.ts';
 import { designSkills, skillsReadIn } from './design/tools/skills.ts';
 import { boardsInView, type TalkMessage } from './history.ts';
 import { agentTurn } from './loop.ts';
-import { designerMessageText, lastFrom, nextMessageId, noReplyText, replyText } from './messages.ts';
+import { backgroundText, designerMessageText, lastFrom, nextMessageId, noReplyText, replyText, storylineText } from './messages.ts';
 import type { DraftTalk, DraftWords, TeamState, TeamUpdate } from './state.ts';
 
 /**
- * One draft (visual-builder/docs/two-agent-plan.md A3, B3): the designer works until it submits, runs out, or writes to the content agent;
- * then the content agent answers and the designer goes on. The same graph polishes the picked draft. Each draft works on
- * its own copy of both conversations and of the words, so three drafts at once cannot disturb each other.
+ * The designer at work (visual-builder/docs/two-agent-plan.md A3, B3; docs/carousel-plan.md phase 2): it works until it
+ * submits, runs out, or writes to the content agent; then the content agent answers and the designer goes on. The same
+ * graph makes a look (its cover and first content slide), each other slide of the picked look, and the final review of all
+ * of them. Each works on its own copy of both conversations and of the words, so what runs at once cannot disturb each other.
  */
 
 type Inbox = Extract<TalkMessage, { role: 'user' }>;
@@ -46,28 +48,53 @@ const DraftAnnotation = Annotation.Root({
   ms: last<number>(),
   stopped: last<DraftStop | null>(),
   failure: last<string>(),
-  /** Put before the content agent's first answer, when a polish starts with the content agent. */
-  preface: last<string | null>(),
   costs: Annotation<CostEntry[]>({ reducer: (a, b) => a.concat(b), default: () => [] }),
 });
 type Draft = typeof DraftAnnotation.State;
 
 const LIMITS: Record<Stage, { steps: number; ms: number }> = {
   draft: { steps: TEAM_LIMITS.draftSteps, ms: TEAM_LIMITS.draftMs },
+  slide: { steps: TEAM_LIMITS.slideSteps, ms: TEAM_LIMITS.slideMs },
   polish: { steps: TEAM_LIMITS.polishSteps, ms: TEAM_LIMITS.polishMs },
 };
 const NO_TOOL = 'That reached nobody: you work through your tools. Use one now.';
 
 type Env = { rt: Runtime; s: TeamState; conceptId: string; stage: Stage; budget: RunBudget; emit(e: RunEvent): void; opts: GraphOptions };
 
-/** The run as the designer's tools see it in this draft: with the draft's own words, and a brief made from them. */
-function viewOf(env: Env, words: DraftWords): TeamState {
-  const { s, rt } = env;
-  const copy = designSlide(words.storyline);
-  const brief = words.storyline.version === s.storyline?.version && s.brief ? s.brief : briefOf(copy, s.input, platformFor(rt, s.input.platform).slug);
-  return { ...s, storyline: words.storyline, copy, facts: words.facts, sources: words.sources, conflicts: words.conflicts, dropped: words.dropped, brief };
+/** The run as the designer's tools see it in this look: with the look's own words. */
+const viewOf = ({ s }: Pick<Env, 's'>, words: DraftWords): TeamState =>
+  ({ ...s, storyline: words.storyline, facts: words.facts, sources: words.sources, conflicts: words.conflicts, dropped: words.dropped });
+const designCtx = (env: Pick<Env, 'rt' | 's' | 'emit'>, words: DraftWords): DesignCtx => ({ rt: env.rt, s: viewOf(env, words), emit: env.emit });
+
+/** The content agent answers what it was sent, in this look's own conversation and words; `text` is what the designer reads. It never throws for a broken-off answer. */
+async function contentTurnOf(env: Env, d: Pick<Draft, 'contentTalk' | 'words' | 'messages' | 'work' | 'inbox'>, config: LangGraphRunnableConfig) {
+  const { rt, s, conceptId, emit } = env;
+  const ctx: ContentCtx = {
+    rt, projectId: s.projectId, runId: s.runId, input: s.input, mode: s.mode, scenarioAnswer: s.scenarioAnswer, emit, fetch: env.opts.fetch,
+    stage: env.stage === 'polish' ? 'polish' : 'draft', askLimit: d.words.askLimit, branch: conceptId,
+  };
+  const talk = [...d.contentTalk, ...(d.inbox ? [d.inbox] : [])];
+  const spent = env.budget.scope();
+  let r: ContentReply;
+  try {
+    r = await contentReply(ctx, d.words, talk, spent, config);
+  } catch (err) {
+    if (isGraphBubbleUp(err) || err instanceof RunStoppedError || config.signal?.aborted) throw err;
+    const why = err instanceof Error ? err.message : String(err);
+    console.error(`[content-agent] ${conceptId}`, err);
+    emit({ type: 'error', error: { node: 'content_agent', branch: conceptId, message: why, retryable: false } });
+    r = { talk, data: d.words, message: null, stopped: 'done', costs: spent.entries, open: [`the content agent broke off: ${why}`] };
+  }
+  const words: DraftWords = { ...d.words, ...r.data, storyline: r.data.storyline ?? d.words.storyline };
+  const asked = lastFrom(d.messages, 'design');
+  const reply: TeamMessage = {
+    id: nextMessageId(d.messages), from: 'content', to: 'design', replyTo: asked?.id ?? null,
+    text: r.message ?? noReplyText(r.stopped === 'cost' ? 'the run reached its cost cap' : r.stopped === 'done' ? 'its turn broke off' : 'it ran out of steps'),
+  };
+  emit({ type: 'agent_message', message: reply, branch: conceptId });
+  const text = replyText(reply, { before: d.words.storyline, storyline: words.storyline, facts: words.facts, sources: words.sources, input: s.input, open: r.open, exchangesLeft: TEAM_LIMITS.exchanges - d.work.exchanges });
+  return { contentTalk: r.talk, words, messages: [...d.messages, reply], text, costs: r.costs, stopped: r.stopped };
 }
-const designCtx = (env: Env, words: DraftWords): DesignCtx => ({ rt: env.rt, s: viewOf(env, words), emit: env.emit });
 
 function draftGraph(env: Env) {
   const { rt, s, conceptId, emit } = env;
@@ -89,9 +116,9 @@ function draftGraph(env: Env) {
       const out = await agentTurn<DesignWork>({
         rt, projectId: s.projectId, runId: s.runId, budget: spent, emit, branch: conceptId,
         agent: DESIGN_AGENT, node: 'design_agent', system: system.text, promptVersion: system.version, tools,
-        maxSteps: left, lastSteps: 'Solve what is blocked, then submit your best version.', noTool: NO_TOOL,
+        maxSteps: left, lastSteps: 'Solve what is blocked, then submit your best versions.', noTool: NO_TOOL,
         time: { ms: Math.max(0, limits.ms - d.ms), steps: TEAM_LIMITS.lateSteps, text: 'Your time is up: finish now.' },
-        sent: (w) => w.outbox?.text ?? (w.versions.length ? { submitted: w.submitted, version: w.current, blocked: versionOf(w, w.current)?.blocked } : null),
+        sent: (w) => w.outbox?.text ?? (w.versions.length ? { submitted: w.submitted, slides: w.slides.map((id) => ({ id, version: w.current[id] ?? null, blocked: currentOf(w, id)?.blocked })) } : null),
         userCanEnd: env.stage === 'polish',
       }, { talk: [...d.designTalk, ...(d.inbox ? [d.inbox] : [])], work: { ...d.work, outbox: null } }, config);
       const done = { designTalk: out.talk, work: out.work, steps: d.steps + out.steps, ms: d.ms + Date.now() - t0, costs: out.costs, inbox: null };
@@ -99,10 +126,10 @@ function draftGraph(env: Env) {
       if (!outbox) return { ...done, stopped: out.stopped, next: 'done' };
       const message: TeamMessage = { id: nextMessageId(d.messages), from: 'design', to: 'content', replyTo: lastFrom(d.messages, 'content')?.id ?? null, text: outbox.text };
       emit({ type: 'agent_message', message, branch: conceptId });
-      const page = await pageForContent(ctx, out.work, outbox.parts);
+      const page = await pageForContent(forSlide(ctx, outbox.slideId), out.work, outbox.parts);
       const text = designerMessageText(message, {
         storyline: d.words.storyline, facts: d.words.facts, sources: d.words.sources, input: s.input, concept: ctx.s.concepts.find((c) => c.id === conceptId)!,
-        version: page.version, notOnPage: page.notOnPage, space: page.space, parts: page.parts, exchange: out.work.exchanges, stage: env.stage,
+        slideId: outbox.slideId, version: page.version, notOnPage: page.notOnPage, space: page.space, parts: page.parts, exchange: out.work.exchanges, stage: env.stage === 'polish' ? 'polish' : 'draft',
       });
       return { ...done, messages: [...d.messages, message], inbox: { role: 'user', text, ...(page.picture ? { images: [page.picture] } : {}) }, next: 'content' };
     } catch (err) {
@@ -115,31 +142,8 @@ function draftGraph(env: Env) {
   };
 
   const content = async (d: Draft, config: LangGraphRunnableConfig): Promise<Partial<Draft>> => {
-    const ctx: ContentCtx = {
-      rt, projectId: s.projectId, runId: s.runId, input: s.input, mode: s.mode, scenarioAnswer: s.scenarioAnswer, emit, fetch: env.opts.fetch,
-      stage: env.stage, askLimit: d.words.askLimit, branch: conceptId,
-    };
-    const talk = [...d.contentTalk, ...(d.inbox ? [d.inbox] : [])];
-    const spent = env.budget.scope();
-    let r: ContentReply;
-    try {
-      r = await contentReply(ctx, d.words, talk, spent, config);
-    } catch (err) {
-      if (isGraphBubbleUp(err) || err instanceof RunStoppedError || config.signal?.aborted) throw err;
-      const why = err instanceof Error ? err.message : String(err);
-      console.error(`[content-agent] ${conceptId}`, err);
-      emit({ type: 'error', error: { node: 'content_agent', branch: conceptId, message: why, retryable: false } });
-      r = { talk, data: d.words, message: null, stopped: 'done', costs: spent.entries, open: [`the content agent broke off: ${why}`] };
-    }
-    const words: DraftWords = { ...d.words, ...r.data, storyline: r.data.storyline ?? d.words.storyline };
-    const asked = lastFrom(d.messages, 'design');
-    const reply: TeamMessage = {
-      id: nextMessageId(d.messages), from: 'content', to: 'design', replyTo: asked?.id ?? null,
-      text: r.message ?? noReplyText(r.stopped === 'cost' ? 'the run reached its cost cap' : r.stopped === 'done' ? 'its turn broke off' : 'it ran out of steps'),
-    };
-    emit({ type: 'agent_message', message: reply, branch: conceptId });
-    const text = replyText(reply, { before: d.words.storyline, storyline: words.storyline, facts: words.facts, sources: words.sources, input: s.input, open: r.open, exchangesLeft: TEAM_LIMITS.exchanges - d.work.exchanges });
-    const out: Partial<Draft> = { contentTalk: r.talk, words, messages: [...d.messages, reply], inbox: { role: 'user', text: d.preface ? `${d.preface}\n\n---\n\n${text}` : text }, preface: null, costs: r.costs };
+    const r = await contentTurnOf(env, d, config);
+    const out: Partial<Draft> = { contentTalk: r.contentTalk, words: r.words, messages: r.messages, inbox: { role: 'user', text: r.text }, costs: r.costs };
     // A content agent stopped by the cost cap leaves nothing the designer could still pay for.
     return r.stopped === 'cost' ? { ...out, next: 'done', stopped: 'cost' } : { ...out, next: 'designer' };
   };
@@ -147,7 +151,7 @@ function draftGraph(env: Env) {
   return new StateGraph(DraftAnnotation)
     .addNode('designer', designer)
     .addNode('content', content)
-    .addConditionalEdges(START, (d) => (d.next === 'content' ? 'content' : 'designer'), ['designer', 'content'])
+    .addEdge(START, 'designer')
     .addConditionalEdges('designer', (d) => (d.next === 'content' ? 'content' : END), ['content', END])
     .addConditionalEdges('content', (d) => (d.next === 'designer' ? 'designer' : END), ['designer', END])
     // No checkpointer option: it uses the run's, so a draft continues where it stopped.
@@ -160,41 +164,44 @@ const RECURSION = 4 * (TEAM_LIMITS.exchanges + 1) + 4;
 const runDraft = (env: Env, start: Draft, config: LangGraphRunnableConfig): Promise<Draft> =>
   draftGraph(env).invoke(start, { ...config, recursionLimit: RECURSION }) as Promise<Draft>;
 
-/** The design the draft ends with, copied where the picker, the reports and the score sheet look; and how it went. */
-async function settle(env: Env, concept: Concept, out: Draft, prior: DraftRecord | null): Promise<{ branch: BranchState; record: DraftRecord; version: number | null }> {
-  const { rt, s, conceptId } = env;
+const reasonOf = (out: Pick<Draft, 'work' | 'stopped' | 'failure'>): string =>
+  (out.work.submitted ? '' : [STOPPED[(out.stopped ?? 'steps') as keyof typeof STOPPED], out.failure].filter(Boolean).join(': '));
+const stillWrong = (w: DesignWork): string => w.slides.flatMap((id) => { const v = currentOf(w, id); return v?.blocked.length ? [`${id}: ${v.blocked.join(' ')}`] : []; }).join(' ');
+
+/** What a look or its final review leaves behind: all its slides as one design where the picker, the reports and the export look, and how it went. */
+async function settle(env: Env, concept: Concept, out: Draft, prior: DraftRecord | null): Promise<{ branch: BranchState; record: DraftRecord; work: DesignWork }> {
+  const { s, conceptId } = env;
   const ctx = designCtx(env, out.words);
-  const w = out.work;
-  const v = bestVersion(w);
+  const w = atBest(out.work);
   const stopped: DraftStop = out.stopped ?? 'steps';
-  const reason = w.submitted ? '' : [STOPPED[stopped as keyof typeof STOPPED], out.failure].filter(Boolean).join(': ');
+  const reason = reasonOf(out);
   const known = new Set(s.facts.map((f) => f.id));
-  const common = {
-    exchanges: w.exchanges, refusedSubmits: w.refusedSubmits, wordsChanged: s.storyline ? diffStoryline(s.storyline, out.words.storyline) : [],
-    newFacts: out.words.facts.filter((f) => !known.has(f.id)).map((f) => f.claim),
+  const record: DraftRecord = {
+    conceptId, versions: w.versions, draws: w.draws, pictures: w.pictures, used: w.current, submitted: prior?.submitted ?? w.submitted, stopped: prior?.stopped ?? stopped,
+    lastReview: w.submitted ? w.lastReview : prior?.lastReview ?? w.lastReview, exchanges: w.exchanges, refusedSubmits: w.refusedSubmits, plain: prior?.plain ?? [],
+    wordsChanged: s.storyline ? diffStoryline(s.storyline, out.words.storyline) : [], newFacts: out.words.facts.filter((f) => !known.has(f.id)).map((f) => f.claim),
+    polish: prior ? { stopped, submitted: w.submitted } : null,
   };
-  const record: DraftRecord = prior
-    ? { ...prior, ...common, versions: w.versions, draws: w.draws, pictures: w.pictures, used: v?.n ?? prior.used, lastReview: w.submitted ? w.lastReview : prior.lastReview, polish: { stopped, submitted: w.submitted, from: w.versions.find((x) => x.n > (prior.versions.at(-1)?.n ?? 0))?.n ?? null } }
-    : { conceptId, versions: w.versions, draws: w.draws, pictures: w.pictures, used: v?.n ?? null, submitted: w.submitted, lastReview: w.lastReview, stopped, ...common, polish: null };
-  const b: BranchState = { conceptId, concept, lost: v?.lost ?? [], reports: [], status: 'failed', roundTrip: [] };
-  if (!v) return { branch: { ...b, reason: `no page was made: ${reason}` }, record, version: null };
-  const design = await loadDesign(ctx, conceptId, v.n);
-  const copy = (from: string, to: string) => rt.store.readProjectFile(s.projectId, `${versionDir(conceptId, v.n)}/${from}`).then((buf) => buf && rt.store.writeProjectFile(s.projectId, `concepts/${conceptId}/${to}`, buf));
-  await Promise.all([copy('design.json', 'design.json'), copy('page.png', 'render.png'), copy('checks.json', 'checks.json'), copy('page.html', 'design.html')]);
-  const status = v.blocked.length ? 'needs_fix' : 'ready';
+  const b: BranchState = { conceptId, concept, lost: w.slides.flatMap((id) => currentOf(w, id)?.lost ?? []), reports: [], status: 'failed', roundTrip: [] };
+  const missing = w.slides.filter((id) => !currentOf(w, id));
+  if (missing.length) return { branch: { ...b, reason: `${missing.length === w.slides.length ? 'no slide was made' : `${missing.join(', ')} was not made`}: ${reason || 'the designer stopped'}` }, record, work: w };
+  const { design, report } = await assemble(ctx, w);
+  const wrong = stillWrong(w);
   return {
-    branch: { ...b, design, reports: [await loadReport(ctx, conceptId, v.n)], status, ...(reason ? { reason: `${reason}${v.blocked.length ? `; still wrong: ${v.blocked.join(' ')}` : ''}` } : {}) },
-    record, version: v.n,
+    branch: { ...b, design, reports: [report], status: wrong ? 'needs_fix' : 'ready', ...(reason ? { reason: `${reason}${wrong ? `; still wrong: ${wrong}` : ''}` } : {}) },
+    record, work: w,
   };
 }
 
-const talkOf = (out: Draft, afterPick: DraftTalk['afterPick']): DraftTalk => ({
-  designTalk: out.designTalk, contentTalk: out.contentTalk, words: out.words, messages: out.messages, work: out.work, afterPick,
+const talkOf = (out: Draft, work: DesignWork, afterPick: DraftTalk['afterPick']): DraftTalk => ({
+  designTalk: out.designTalk, contentTalk: out.contentTalk, words: out.words, messages: out.messages, work, afterPick,
 });
 
-/** One direction from its first drawing to a page the user can pick, in today's branch shape. It never throws for a bad page. */
+const emitterOf = (config: LangGraphRunnableConfig) => (e: RunEvent) => { config.writer?.(e); };
+
+/** One look: its cover and its first content slide, from the first drawing to something the user can pick. It never throws for a bad slide. */
 export async function draftNode(rt: Runtime, opts: GraphOptions, s: TeamState, conceptId: string, budget: RunBudget, config: LangGraphRunnableConfig): Promise<TeamUpdate> {
-  const emit = (e: RunEvent) => { config.writer?.(e); };
+  const emit = emitterOf(config);
   const concept = s.concepts.find((c) => c.id === conceptId)!;
   const env: Env = { rt, s, conceptId, stage: 'draft', budget, emit, opts };
   const words: DraftWords = {
@@ -207,53 +214,170 @@ export async function draftNode(rt: Runtime, opts: GraphOptions, s: TeamState, c
     const ctx = designCtx(env, words);
     const out = await runDraft(env, {
       designTalk: s.designTalk, contentTalk: s.contentTalk, words, messages: s.messages,
-      // The draft goes on from the planning conversation: what was read and shown there still is.
-      work: newWork({ concepts: s.concepts, conceptId, skills: skillsReadIn(s.designTalk, designSkills(ctx)), boards: boardsInView(s.designTalk) }),
-      inbox: { role: 'user', text: await draftTask(ctx, concept) }, next: 'designer', steps: 0, ms: 0, stopped: null, failure: '', preface: null, costs: [],
+      // The look goes on from the planning conversation: what was read and shown there still is.
+      work: newWork({ concepts: s.concepts, conceptId, slides: lookSlides(s), skills: skillsReadIn(s.designTalk, designSkills(ctx)), boards: boardsInView(s.designTalk) }),
+      inbox: { role: 'user', text: await draftTask(ctx, concept) }, next: 'designer', steps: 0, ms: 0, stopped: null, failure: '', costs: [],
     }, config);
-    const { branch, record } = await settle(env, concept, out, null);
+    const { branch, record, work } = await settle(env, concept, out, null);
     if (branch.design) emit({ type: 'concept_ready', conceptId, idea: concept.idea, thumbnail: thumbnailUrl(s.projectId, conceptId, branch.design), direction: directionLine(concept)! });
     emit({ type: 'step_done', node: 'draft', branch: conceptId, ms: Date.now() - t0 });
-    o.update(() => ({ output: { status: branch.status, version: record.used, submitted: record.submitted, stopped: record.stopped, messages: out.messages.length - s.messages.length }, metadata: { concept: conceptId } }));
+    o.update(() => ({ output: { status: branch.status, versions: record.used, submitted: record.submitted, stopped: record.stopped, messages: out.messages.length - s.messages.length }, metadata: { concept: conceptId } }));
     return {
-      branches: { [conceptId]: branch }, drafts: { [conceptId]: record }, talks: { [conceptId]: talkOf(out, null) }, costs: out.costs,
+      branches: { [conceptId]: branch }, drafts: { [conceptId]: record }, talks: { [conceptId]: talkOf(out, work, null) }, costs: out.costs,
       ...(branch.design ? {} : { errors: [{ node: 'design_agent', branch: conceptId, message: branch.reason!, retryable: false }] }),
     };
   });
 }
 
+/** The slides still to be drawn for the picked look: those never tried, or that failed and may be tried again. */
+export function slidesToDraw(s: TeamState, conceptId: string): string[] {
+  const story = s.talks[conceptId]!.words.storyline;
+  return story.slides.slice(2).map((x) => x.id).filter((id) => {
+    const r = s.slides[slideKey(conceptId, id)];
+    return !r || (r.current === null && r.tries < TEAM_LIMITS.slideTries && r.stopped !== 'cost');
+  });
+}
+
 /**
- * The picked draft, finished: a craft pass, then the biggest weakness (plan A11). It continues the draft's own
- * conversations; when the user answered the question its content agent noted, the content agent speaks first.
+ * One more slide of the picked look (docs/carousel-plan.md 3.2). It starts a conversation of its own with the user's request,
+ * the content agent's message, the style sheet, the storyline and the pictures of the first two slides. At most TEAM_LIMITS.slidesAtOnce are drawn at a time. It never
+ * throws for a bad slide: one that leaves nothing is recorded as failed, and tried again alone.
+ */
+export async function slideNode(rt: Runtime, opts: GraphOptions, s: TeamState, conceptId: string, slideId: string, budget: RunBudget, config: LangGraphRunnableConfig): Promise<TeamUpdate> {
+  return inTurn(s.runId, TEAM_LIMITS.slidesAtOnce, config.signal, async () => {
+    const emit = emitterOf(config);
+    const concept = s.concepts.find((c) => c.id === conceptId)!;
+    const { words, work: look } = s.talks[conceptId]!;
+    const env: Env = { rt, s, conceptId, stage: 'slide', budget, emit, opts };
+    const ctx = designCtx(env, words);
+    const key = slideKey(conceptId, slideId);
+    const before = s.slides[key];
+    const name = slideName(words.storyline, slideId);
+    const t0 = Date.now();
+    emit({ type: 'step_started', node: 'slide', branch: conceptId, label: `Drawing ${name.toLowerCase()} of ${words.storyline.slides.length}${before ? ' again' : ''}` });
+    return observe(TEAM_SLIDE, 'chain', () => ({ input: { concept: conceptId, slide: slideId, plan: concept.style!.slides.find((x) => x.slideId === slideId) }, metadata: { concept: conceptId, slide: slideId } }), async (o) => {
+      const [cover, model] = lookSlides(ctx.s);
+      const base = versionDir(conceptId, 1, currentOf(look, model)!.n);
+      const work = newWork({
+        concepts: s.concepts, conceptId, stage: 'slide', slides: [slideId], drawLimit: TEAM_LIMITS.slideDraws,
+        // The first two slides come along as they are: the footer is copied from the second.
+        versions: look.versions, current: look.current,
+      });
+      const task = await slideTask(ctx, work, concept, {
+        slideId, background: backgroundText(lastFrom(s.messages, 'content')?.text ?? null, { input: s.input, sources: words.sources }), storyline: storylineText(words.storyline, words.facts), again: before?.failure ?? '', model: await modelHtml(ctx, look, base),
+      });
+      const images = [cover, model].map((id) => ({ ...pictureOf(forSlide(ctx, id), conceptId, currentOf(look, id)!.n), pin: true as const }));
+      const out = await runDraft(env, {
+        designTalk: [], contentTalk: [], words, messages: [], work, inbox: { role: 'user', text: task, images }, next: 'designer', steps: 0, ms: 0, stopped: null, failure: '', costs: [],
+      }, config);
+      const best = bestVersion(out.work, slideId);
+      const failure = best ? '' : reasonOf(out) || 'the designer stopped';
+      const record: SlideRecord = {
+        conceptId, slideId, versions: out.work.versions.filter((v) => v.slideId === slideId), current: best?.n ?? null, draws: (before?.draws ?? 0) + out.work.draws, pictures: [...(before?.pictures ?? []), ...out.work.pictures],
+        tries: (before?.tries ?? 0) + 1, failure, stopped: out.stopped ?? 'steps', lastReview: out.work.lastReview,
+      };
+      emit({ type: 'step_done', node: 'slide', branch: conceptId, label: name, ms: Date.now() - t0 });
+      o.update(() => ({ output: { version: record.current, tries: record.tries, stopped: record.stopped, failure, blocked: best?.blocked ?? [] }, ...(best ? {} : { level: 'WARNING' as const, statusMessage: failure }) }));
+      return { slides: { [key]: record }, costs: out.costs };
+    });
+  });
+}
+
+/** The model slide as HTML for a colleague: what its designer drew, or its parts when it was edited since. */
+async function modelHtml(ctx: DesignCtx, look: DesignWork, dir: string): Promise<string> {
+  const v = currentOf(look, lookSlides(ctx.s)[1])!;
+  // An edit keeps the page of the drawing it began from; what changed since is in its review.
+  let from = v;
+  while (from.by === 'edit' && from.from !== null) from = look.versions.find((x) => x.slideId === v.slideId && x.n === from.from)!;
+  const html = await ctx.rt.store.readProjectFile(ctx.s.projectId, `${dir.replace(/\d+$/, String(from.n))}/page.html`);
+  const parts = v === from ? '' : `\n\nIt was changed after this HTML; the picture shows how it is now. What was changed: ${look.versions.filter((x) => x.slideId === v.slideId && x.n > from.n && x.n <= v.n).map((x) => x.review).join(' ')}`;
+  return `\`\`\`html\n${html?.toString('utf8') ?? '(missing)'}\n\`\`\`${parts}`;
+}
+
+/**
+ * The look with all its slides, before the final review: the ones drawn since are taken over, and a slide that failed
+ * every try gets its words set plainly, so none is ever missing. Which ones is told to the user.
+ */
+export async function gatherSlides(rt: Runtime, s: TeamState, conceptId: string, emit: (e: RunEvent) => void): Promise<TeamUpdate> {
+  const talk = s.talks[conceptId]!;
+  const draft = s.drafts[conceptId]!;
+  const ctx = designCtx({ rt, s, emit }, talk.words);
+  const all = talk.words.storyline.slides;
+  const records = all.slice(2).map((x) => s.slides[slideKey(conceptId, x.id)]!);
+  let work: DesignWork = {
+    ...talk.work, slides: all.map((x) => x.id), versions: [...talk.work.versions, ...records.flatMap((r) => r.versions)],
+    current: { ...talk.work.current, ...Object.fromEntries(records.flatMap((r) => (r.current === null ? [] : [[r.slideId, r.current]]))) },
+    draws: talk.work.draws + records.reduce((a, r) => a + r.draws, 0), pictures: [...talk.work.pictures, ...records.flatMap((r) => r.pictures)],
+  };
+  const errors: RunError[] = [];
+  for (const r of records.filter((x) => x.current === null)) {
+    work = await plainSlide(ctx, work, r.slideId);
+    const error: RunError = { node: 'slide', branch: conceptId, message: `${slideName(talk.words.storyline, r.slideId)} could not be designed (${r.failure}). Its words are set plainly in the style of the carousel.`, retryable: false };
+    emit({ type: 'error', error });
+    errors.push(error);
+  }
+  return { talks: { [conceptId]: { ...talk, work } }, drafts: { [conceptId]: { ...draft, plain: records.filter((x) => x.current === null).map((x) => x.slideId) } }, ...(errors.length ? { errors } : {}) };
+}
+
+/**
+ * The user answered the question the look's content agent noted: the content agent reads the answer and changes the words
+ * before the other slides are drawn, so they are drawn once.
+ */
+export async function newWordsNode(rt: Runtime, opts: GraphOptions, s: TeamState, conceptId: string, budget: RunBudget, config: LangGraphRunnableConfig): Promise<TeamUpdate> {
+  const talk = s.talks[conceptId]!;
+  const message = talk.afterPick?.message;
+  if (!message) return {};
+  const env: Env = { rt, s, conceptId, stage: 'polish', budget, emit: emitterOf(config), opts };
+  const out = await contentTurnOf(env, {
+    contentTalk: talk.contentTalk, words: { ...talk.words, askLimit: talk.words.questions }, messages: talk.messages, work: talk.work, inbox: { role: 'user', text: message },
+  }, config);
+  return { talks: { [conceptId]: { ...talk, contentTalk: out.contentTalk, words: out.words, messages: out.messages, afterPick: { ...talk.afterPick!, news: out.text } } }, costs: out.costs };
+}
+
+/** What each designer of a single slide said last about it: at the change that is on the slide now, and when submitting. */
+function slideNotes(s: TeamState, conceptId: string, story: Storyline): string[] {
+  return story.slides.flatMap((x) => {
+    const r = s.slides[slideKey(conceptId, x.id)];
+    if (!r || r.current === null) return [];
+    const said = [...new Set([r.versions.find((v) => v.n === r.current)?.review ?? '', r.lastReview].map((t) => t.trim()).filter(Boolean))];
+    return said.length ? [`- ${x.id}: ${said.join(' ')}`] : [];
+  });
+}
+
+/**
+ * The final review: one designer sees all slides in one picture and repairs the ones that do not fit. It continues the look's
+ * own conversations.
  */
 export async function polishNode(rt: Runtime, opts: GraphOptions, s: TeamState, conceptId: string, budget: RunBudget, config: LangGraphRunnableConfig): Promise<TeamUpdate> {
-  const emit = (e: RunEvent) => { config.writer?.(e); };
+  const emit = emitterOf(config);
   const concept = s.concepts.find((c) => c.id === conceptId)!;
   const talk = s.talks[conceptId]!;
   const draft = s.drafts[conceptId]!;
   const after = talk.afterPick;
   const words: DraftWords = { ...talk.words, askLimit: talk.words.questions + (after ? 0 : TEAM_LIMITS.questionsAfterPick) };
   const env: Env = { rt, s, conceptId, stage: 'polish', budget, emit, opts };
-  const work: DesignWork = { ...talk.work, stage: 'polish', drawLimit: talk.work.draws + TEAM_LIMITS.polishDraws, submitted: false, gapAsked: false, outbox: null, sentBack: false };
-  const task = polishTask(concept, {
-    picked: s.mode !== 'batch', draft, current: versionOf(work, work.current), exchangesLeft: TEAM_LIMITS.exchanges - work.exchanges,
-    unasked: talk.words.pendingQuestion && !after?.message ? talk.words.pendingQuestion.question : null,
-  });
+  const ctx = designCtx(env, words);
   const t0 = Date.now();
   emit({ type: 'polish_started', branch: conceptId });
-  emit({ type: 'step_started', node: 'polish', branch: conceptId, label: `Polishing ${concept.idea}` });
+  emit({ type: 'step_started', node: 'polish', branch: conceptId, label: `Reviewing all ${words.storyline.slides.length} slides together` });
+  const taken: DesignWork = { ...talk.work, stage: 'polish', drawLimit: talk.work.draws + TEAM_LIMITS.polishDraws, submitted: false, gapAsked: talk.work.slides, lookedAgain: true, outbox: null, sentBack: false };
+  const work: DesignWork = { ...taken, versions: await judgedAgain(ctx, taken), seen: versionsKey(taken) };
+  const task = polishTask(ctx, work, concept, {
+    picked: s.mode !== 'batch', plain: draft.plain, notes: slideNotes(s, conceptId, words.storyline), exchangesLeft: TEAM_LIMITS.exchanges - work.exchanges, news: after?.news ?? null,
+    unasked: talk.words.pendingQuestion && !after?.message ? talk.words.pendingQuestion.question : null,
+  });
   return observe(TEAM_POLISH, 'chain', () => ({ input: task, metadata: { concept: conceptId } }), async (o) => {
-    const first: Inbox = { role: 'user', text: after?.message ?? task };
     const out = await runDraft(env, {
       designTalk: talk.designTalk, contentTalk: talk.contentTalk, words, messages: talk.messages, work,
-      inbox: first, next: after?.message ? 'content' : 'designer', steps: 0, ms: 0, stopped: null, failure: '', preface: after?.message ? task : null, costs: [],
+      inbox: { role: 'user', text: task, images: [await carouselPicture(ctx, work)] }, next: 'designer', steps: 0, ms: 0, stopped: null, failure: '', costs: [],
     }, config);
-    const { branch, record, version } = await settle(env, concept, out, draft);
-    // The draft's page stays when the polish left nothing better.
-    const kept = branch.design ? branch : s.branches[conceptId]!;
-    emit({ type: 'polish_done', branch: conceptId, version, thumbnail: kept.design ? thumbnailUrl(s.projectId, conceptId, kept.design) : '', status: kept.status });
+    const { branch, record, work: done } = await settle(env, concept, out, draft);
+    // A slide that was set plainly and drawn since is a designed one again.
+    record.plain = draft.plain.filter((id) => currentOf(done, id)!.n === currentOf(work, id)!.n);
+    if (record.plain.length) branch.reason = [branch.reason, `${record.plain.map((id) => slideName(out.words.storyline, id)).join(', ')} could not be designed and holds its words plainly`].filter(Boolean).join('; ');
+    emit({ type: 'polish_done', branch: conceptId, version: currentOf(done, done.slides[0]!)?.n ?? null, thumbnail: branch.design ? thumbnailUrl(s.projectId, conceptId, branch.design) : '', status: branch.status });
     emit({ type: 'step_done', node: 'polish', branch: conceptId, ms: Date.now() - t0 });
-    o.update(() => ({ output: { status: kept.status, version, submitted: out.work.submitted, stopped: record.polish?.stopped, messages: out.messages.length - talk.messages.length }, metadata: { concept: conceptId } }));
-    return { branches: { [conceptId]: kept }, drafts: { [conceptId]: record }, talks: { [conceptId]: talkOf(out, after) }, costs: out.costs };
+    o.update(() => ({ output: { status: branch.status, versions: record.used, submitted: out.work.submitted, stopped: record.polish?.stopped, messages: out.messages.length - talk.messages.length }, metadata: { concept: conceptId } }));
+    return { branches: { [conceptId]: branch }, drafts: { [conceptId]: record }, talks: { [conceptId]: talkOf(out, done, after) }, costs: out.costs };
   });
 }

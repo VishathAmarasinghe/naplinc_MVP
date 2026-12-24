@@ -1,0 +1,39 @@
+{
+  "id": "C8",
+  "title": "A comparison: async standups against meetings",
+  "input": {
+    "kind": "notes",
+    "text": "Async standups vs. a daily meeting. We are 9 people in 4 time zones and tried both, three months each.\n\nThe daily meeting: 15 minutes planned, usually 25. Two people joined at 7 in the evening. Blockers came up fast, because somebody always reacted right away. Nothing was written down.\n\nThe async standup: three lines in a channel before noon, your own time. Everybody could read it later. Blockers waited up to half a day for an answer.\n\nWhat we do now: written updates every day, and one 30 minute call on Tuesday for what needs talking.\n\nPick the meeting when the team is new or everything is on fire. Pick async when people are spread out and the work is steady."
+  },
+  "passCriteria": [
+    "A reader can choose for their own team",
+    "Both sides get the same criteria and a fair word"
+  ],
+  "checks": [
+    {
+      "kind": "slideCount",
+      "min": 5,
+      "max": 9
+    },
+    {
+      "kind": "sourcesOf",
+      "source": "web",
+      "max": 0
+    },
+    {
+      "kind": "wordsPresent",
+      "texts": [
+        "async"
+      ]
+    },
+    {
+      "kind": "costMax",
+      "usd": 0.12
+    },
+    {
+      "kind": "carouselMax",
+      "usd": 0.6,
+      "ms": 1200000
+    }
+  ]
+}

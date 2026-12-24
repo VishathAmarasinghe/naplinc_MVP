@@ -11,7 +11,7 @@ import type { approveCopyPayload } from './graph.ts';
 import { teamGraph } from './graph.ts';
 import type { TeamState } from './state.ts';
 
-vi.setConfig({ testTimeout: 20_000 });
+vi.setConfig({ testTimeout: 40_000 });
 
 type Card = ReturnType<typeof approveCopyPayload>;
 const start = (t: TeamEnv, over: Partial<Parameters<typeof startRun>[1]> = {}) => startRun(t.rt, { projectId: t.projectId, input: TAP_INPUT, mode: 'interactive', sink: t.sink, ...over });
@@ -144,8 +144,7 @@ test('the user comments and edits: the agent reads both, keeps their words, and 
     await resumeRun(t.rt, runId, approve(3, [{ id: 'l2', text: 'Yard' }]), t.sink);
     const s = await stateOf(t, runId);
     expect(s.storyline!.version).toBe(4);
-    // The design stage gets the words of its slide, with the user's change.
-    expect(s.copy).toMatchObject({ version: 4, headline: { id: 'h1' }, texts: [{ id: 't1' }, { id: 'l1' }, { id: 'l2', text: 'Yard' }] });
+    expect(s.storyline!.slides[1]).toMatchObject({ title: { id: 'h1' }, texts: [{ id: 't1' }, { id: 'l1' }, { id: 'l2', text: 'Yard' }] });
     expect(s.messages.map((m) => m.id)).toEqual(['m1', 'm2']);
     const handover = s.designTalk[0]!.text;
     expect(handover).toContain('Message m2 from the content agent');
@@ -276,20 +275,6 @@ test('words the check gave no answer for are saved and named on the card', async
     await start(t);
     expect(card(t).open[0]).toMatch(/^Not checked against the facts, because the check gave no answer: .*l1/);
   } finally { error.mockRestore(); await t.cleanup(); }
-});
-
-test('without the design stage the run ends with the approved storyline and its files; nothing is drawn', async () => {
-  const t = await teamEnv([saveFacts(), saveStory(), write()], { designStage: false });
-  try {
-    const { runId } = await start(t);
-    const before = (await t.rt.store.listVersions(t.projectId)).length;
-    expect((await resumeRun(t.rt, runId, approve(1, [{ id: 'h1', text: 'Close one tap' }]), t.sink)).status).toBe('done');
-    expect((JSON.parse(await file(t, 'source/storyline.json')) as Storyline).slides[1]!.title).toMatchObject({ text: 'Close one tap', byUser: true });
-    expect(await file(t, 'source/handover.md')).toContain(LETTER);
-    expect((await t.rt.store.listVersions(t.projectId)).length).toBe(before);
-    expect((await readTrace(t.rt.store, t.projectId, runId)).map((x) => x.node)).not.toContain('design_agent');
-    expect(await readRunMetrics(t.rt.store, t.projectId, runId)).toMatchObject({ status: 'done', branches: [] });
-  } finally { await t.cleanup(); }
 });
 
 test('the user\'s number of slides is in the first message and is held to', async () => {

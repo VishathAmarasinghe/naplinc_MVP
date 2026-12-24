@@ -48,7 +48,7 @@ test('every agent step shows its thinking, its tool with short arguments, and wh
 
     await resumeRun(t.rt, runId, approve, t.sink);
     const draws = only(t.events, 'agent_step').filter((e) => e.tool === 'draw_page');
-    expect(draws.map((e) => e.branch).sort()).toEqual(['c1', 'c2', 'c3']);
+    expect(draws.map((e) => e.branch).sort()).toEqual(['c1', 'c1', 'c2', 'c2', 'c3', 'c3']); // the cover and the first content slide of each look
     expect(draws[0]!.agent).toBe('design');
     expect(draws[0]!.args!.html).toMatch(/^\(\d+ characters of HTML\)$/);
     // A tool's answer is matched to its step by the call id, in the same draft.

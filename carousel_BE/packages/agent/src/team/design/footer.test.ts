@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'vitest';
 import type { BrandKit, CopySheet, Design, Fact, Node, Source } from '@vb/schema';
 import { tapSlide, text, title, words } from '../../../test/team.ts';
-import { designSlide, nextStoryline } from '../storyline.ts';
-import { AGENT_FOOTER_NAME, FOOTER_WORD_IDS, footerWords, missingSource, pageCopy, releaseFooterName } from './footer.ts';
+import { nextStoryline, pageWords } from '../storyline.ts';
+import { AGENT_FOOTER_NAME, FOOTER_WORD_IDS, footerWords, isPageNumber, isStepNumber, missingSource, modelFooterProblem, pageCopy, releaseFooterName, stampFooter } from './footer.ts';
 import { judgePage } from './gate.ts';
 
 const brand = (showSource = true) => ({ name: 'Naplinc', handle: '@naplinc', footer: { showBrand: true, showSource } }) as BrandKit;
 const fact = (id: string, sourceId: string): Fact => ({ id, claim: id, quote: id, sourceId, paragraphId: 'p1', numbers: [], approved: true });
 const link: Source = { id: 'web', kind: 'link', url: 'https://example.com/a', publisher: 'Water Board', publishedAt: '2026-03-02', role: 'original', paragraphs: [] };
 const notes: Source = { id: 'notes', kind: 'notes', role: 'original', paragraphs: [] };
-const sheet = (over: Parameters<typeof words>[0] = {}): CopySheet => designSlide(nextStoryline(words(over), null));
+const sheet = (over: Parameters<typeof words>[0] = {}): CopySheet => pageWords(nextStoryline(words(over), null), 'p2');
 const ctx = (copy: CopySheet, opts: { sources?: Source[]; showSource?: boolean } = {}) => ({
   rt: { brand: brand(opts.showSource) }, s: { copy, sources: opts.sources ?? [link], facts: [fact('f1', 'web'), fact('f2', 'web')] },
 }) as never;
@@ -23,17 +23,16 @@ describe('the footer is the design agent\'s: code gives the words and holds the 
   test('words a footer may use: the brand\'s name and handle, and a source line made from the linked sources when the words have none', () => {
     const w = footerWords(ctx(sheet()));
     expect(w.texts.map((t) => [t.id, t.text, t.kind, t.required])).toEqual([
-      [FOOTER_WORD_IDS.brand, 'Naplinc', 'small', false], [FOOTER_WORD_IDS.handle, '@naplinc', 'small', false], [FOOTER_WORD_IDS.source, 'Source: Water Board, Mar 2026', 'source', false],
+      [FOOTER_WORD_IDS.brand, 'Naplinc', 'small', false], [FOOTER_WORD_IDS.handle, '@naplinc', 'small', false], [FOOTER_WORD_IDS.swipe, 'Swipe', 'small', false], [FOOTER_WORD_IDS.source, 'Source: Water Board, Mar 2026', 'source', false],
     ]);
     expect(w.sourceLine).toBe('Source: Water Board, Mar 2026');
-    expect(w.task).toContain('code adds nothing below it. A footer, or none, is your choice.');
-    expect(w.task).toContain('"Naplinc", "@naplinc", and the source line "Source: Water Board, Mar 2026"');
+    expect(w.task).toContain('"Naplinc", "@naplinc", "Swipe" and the page number. The source line is "Source: Water Board, Mar 2026"');
   });
 
   test('the content agent\'s source line wins: no second one is made; with sources hidden by the brand, there is no source rule', () => {
     const copy = sheet({ slide: { texts: [...tapSlide().texts, text('s1', 'Source: our tap notes', { kind: 'source', required: false, factIds: ['f2'] })] } });
     const w = footerWords(ctx(copy));
-    expect(w.texts.map((t) => t.id)).toEqual([FOOTER_WORD_IDS.brand, FOOTER_WORD_IDS.handle]);
+    expect(w.texts.map((t) => t.id)).toEqual([FOOTER_WORD_IDS.brand, FOOTER_WORD_IDS.handle, FOOTER_WORD_IDS.swipe]);
     expect(w.sourceLine).toBe('Source: our tap notes');
     expect(w.task).toContain('the source line "Source: our tap notes" (approved words) must be readable');
     const hidden = footerWords(ctx(sheet(), { showSource: false }));
@@ -72,5 +71,48 @@ describe('the footer is the design agent\'s: code gives the words and holds the 
     expect(names).toEqual(['"name":"Page"', '"name":"Bottom"', `"name":"${AGENT_FOOTER_NAME}"`]);
     const none = page(p('One tap feeds three places'));
     expect(releaseFooterName(none)).toBe(none);
+  });
+});
+
+describe('one footer for every content slide', () => {
+  const at = { index: 1, total: 7 };
+  const bg = (name: 'A' | 'B', ink: 'ink' | 'on-accent') => ({ name, use: '', layers: [], ink });
+  const footer = (words: string, style: Record<string, string> = { position: 'absolute' }) => ({ id: `n${++n}`, tag: 'div', name: AGENT_FOOTER_NAME, style, children: [p('Naplinc', { style: { color: 'var(--ink)' } } as never), p(words, { style: { color: 'var(--accent)' } } as never)] }) as unknown as Node;
+  const last = (d: Design) => (d.pages[0]!.root as unknown as { children: (Node & { children?: (Node & { runs: { text: string }[]; style: Record<string, string> })[] })[] }).children.at(-1)!;
+
+  test('page numbers of this slide are allowed words, others are not', () => {
+    expect(['2/7', '02 / 07', '2 of 7', '2', '02'].map((t) => isPageNumber(t, at))).toEqual([true, true, true, true, true]);
+    expect(['3/7', '2/8', '3', '2 litres', '27'].map((t) => isPageNumber(t, at))).toEqual([false, false, false, false, false]);
+  });
+
+  test('the number of this slide\'s step is an allowed word, another number is not', () => {
+    const ok = (t: string) => isStepNumber(t, { n: 2, of: 5 });
+    expect(['2', '02', '2.', 'Step 2', 'STEP 2 of 5', '2/5'].map(ok)).toEqual([true, true, true, true, true, true]);
+    expect(['3', 'Step 3', '2/7', '2 litres', 'Step 2 saves 40%'].map(ok)).toEqual([false, false, false, false, false]);
+    expect(isStepNumber('2', null)).toBe(false);
+  });
+
+  test('the copy has its own ids and page number, and takes the text colour of another background', () => {
+    const model = { design: page(p('One'), footer('02 / 07')), index: 1 };
+    const target = { ...page(p('Two')), nextId: 900 } as Design;
+    const same = stampFooter(target, model, { index: 4, total: 7, background: bg('A', 'ink'), modelBackground: bg('A', 'ink') });
+    expect(last(same).children!.map((c) => [c.runs[0]!.text, c.style.color])).toEqual([['Naplinc', 'var(--ink)'], ['05 / 07', 'var(--accent)']]);
+    expect(new Set([last(same).id, ...last(same).children!.map((c) => c.id)]).size).toBe(3);
+    expect(same.nextId).toBe(903);
+    const other = stampFooter(target, model, { index: 4, total: 7, background: bg('B', 'on-accent'), modelBackground: bg('A', 'ink') });
+    expect(last(other).children!.map((c) => c.style.color)).toEqual(['var(--on-accent)', 'var(--on-accent)']);
+    // Stamped again it is replaced, not doubled; a model without one takes it away.
+    const twice = stampFooter(same, model, { index: 4, total: 7, background: bg('A', 'ink'), modelBackground: bg('A', 'ink') });
+    expect((twice.pages[0]!.root as unknown as { children: Node[] }).children.filter((x) => x.name === AGENT_FOOTER_NAME)).toHaveLength(1);
+    expect((stampFooter(same, { design: page(p('One')), index: 1 }, { index: 4, total: 7, background: bg('A', 'ink'), modelBackground: bg('A', 'ink') }).pages[0]!.root as unknown as { children: Node[] }).children).toHaveLength(1);
+  });
+
+  test('a footer that cannot be copied is named: missing, inside another part, in the flow, or holding the source', () => {
+    expect(modelFooterProblem(page(p('One')), '')).toBeNull();
+    expect(modelFooterProblem(page(p('One')), 'brand left')).toContain('The footer of the style sheet is not on the slide (brand left)');
+    expect(modelFooterProblem(page({ id: 'g', tag: 'div', name: 'Bottom', children: [footer('2/7')] } as unknown as Node), 'brand left')).toContain('stands inside another part');
+    expect(modelFooterProblem(page(footer('2/7', {})), 'brand left')).toContain('cannot be copied to the other slides as it is');
+    expect(modelFooterProblem(page({ id: 'f', tag: 'div', name: AGENT_FOOTER_NAME, style: { position: 'absolute' }, children: [p('Source: x', { role: 'source' })] } as unknown as Node), 'x')).toContain('The source line stands inside the footer');
+    expect(modelFooterProblem(page(p('One'), footer('2/7')), 'brand left')).toBeNull();
   });
 });

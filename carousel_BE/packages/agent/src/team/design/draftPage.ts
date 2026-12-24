@@ -46,7 +46,7 @@ export function conceptTheme(brand: BrandKit, concept: Pick<Concept, 'direction'
 
 /** Models sometimes write the string "null" or "" for an unused field. */
 export const present = (v: string | null): string | null => (v === null || v.trim() === '' || v.trim() === 'null' ? null : v);
-function colour(v: string | null): string | null {
+export function layerColour(v: string | null): string | null {
   if (!v) return null;
   const t = v.trim();
   const m = t.match(/^var\(--([\w-]+)\)$/);
@@ -69,11 +69,11 @@ function focusOf(v: string | null): { x: number; y: number } {
 export function toBackground(layers: BackgroundLayerLlm[]): BackgroundLayer[] {
   const out: BackgroundLayer[] = [];
   for (const l of layers) {
-    const candidate = l.type === 'solid' ? { type: 'solid', color: colour(l.color) }
-      : l.type === 'gradient' ? { type: 'gradient', angle: l.angle ?? 180, from: colour(l.from), to: colour(l.to) }
-        : l.type === 'dots' ? { type: 'dots', gap: l.gap, color: colour(l.color), opacity: l.opacity }
+    const candidate = l.type === 'solid' ? { type: 'solid', color: layerColour(l.color) }
+      : l.type === 'gradient' ? { type: 'gradient', angle: l.angle ?? 180, from: layerColour(l.from), to: layerColour(l.to) }
+        : l.type === 'dots' ? { type: 'dots', gap: l.gap, color: layerColour(l.color), opacity: l.opacity }
           : l.type === 'image' ? { type: 'image', asset: present(l.asset), focus: focusOf(l.focus) }
-            : { type: 'overlay', color: colour(l.color), opacity: l.opacity };
+            : { type: 'overlay', color: layerColour(l.color), opacity: l.opacity };
     const r = BackgroundLayerSchema.safeParse(candidate);
     if (r.success) out.push(r.data);
   }

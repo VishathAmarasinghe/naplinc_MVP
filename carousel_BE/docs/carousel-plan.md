@@ -1,6 +1,8 @@
 # Carousel maker: the plan in 4 phases
 
-*Written 2026-12-23 from a reading of the code in `carousel_BE/`. Status: approved 2026-12-23. Phase 1 is built on the branch `carousel/phase-1` and had two real runs of one idea ($0.17 together, 10 of 10 checks each). PDF reading and sharper writing rules came after them and are not yet run with the real model.*
+*Written 2026-12-23 from a reading of the code in `carousel_BE/`. Status: approved 2026-12-23. Phase 1 is built on the branch `carousel/phase-1` and had two real runs of one idea ($0.17 together, 10 of 10 checks each). PDF reading and sharper writing rules came after them and had three more runs. Phase 2 is built on the branch `carousel/phase-2` and had two real runs of the steps carousel (C2; $0.50 of $2, 15 of 15 checks each). Its "done when" is still open: the slides are complete and consistent, but the drawings are not good enough.*
+
+*Open in phase 2: real sample words from the content agent for drawn documents and forms; empty boxes and grey bars blocked; labels across the edge of a box blocked; step numbers placed by code; a bolder cover; a separate reviewer who sees every slide at full size; then the runs C2, C8, C4 and C6.*
 
 ## 1. The goal
 

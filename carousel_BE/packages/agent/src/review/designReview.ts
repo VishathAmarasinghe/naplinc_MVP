@@ -9,7 +9,7 @@ import { measureDesign } from '../renderCtx.ts';
 import type { Runtime } from '../runtime.ts';
 import { skillText } from '../skills/fill.ts';
 import { outlineDesign } from '../tools/outline.ts';
-import { editCheckOpts, heldByHand, pageProblems, roleWarnings } from './problems.ts';
+import { editCheckOpts, heldByHand, pageProblems, roleWarnings, styleSheetOf } from './problems.ts';
 
 /** Pages the review looks at per round. */
 export const REVIEW_MAX_PAGES = 3;
@@ -100,7 +100,7 @@ export async function designReview(rt: Runtime, args: DesignReviewArgs): Promise
     images.push({ png, detail: 'high', caption: id });
   }
 
-  checks.push(...roleWarnings(Object.fromEntries(pageIds.map((id) => [id, measured[id]!.m])), args.design));
+  checks.push(...roleWarnings(Object.fromEntries(pageIds.map((id) => [id, measured[id]!.m])), args.design, await styleSheetOf(rt, args.projectId, args.design)));
 
   const isNew = (c: CheckItem) => !before.has(checkId(c));
   const all = checks.filter((c) => c.severity === 'error');

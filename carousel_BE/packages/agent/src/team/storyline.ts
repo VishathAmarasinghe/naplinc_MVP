@@ -16,6 +16,13 @@ const list = (xs: string[]) => xs.map((x) => x.trim()).filter(Boolean);
 export const coverOf = (s: Storyline): StorySlide => s.slides[0]!;
 export const slideName = (s: Pick<Storyline, 'slides'>, id: string) => `Slide ${s.slides.findIndex((x) => x.id === id) + 1}`;
 
+/** Which step a slide is, of how many; null when it is none, or the only one. The slide shows this number. */
+export function stepOf(s: Pick<Storyline, 'slides'>, id: string): { n: number; of: number } | null {
+  const steps = s.slides.filter((x) => x.job === 'step');
+  const n = steps.findIndex((x) => x.id === id) + 1;
+  return n && steps.length > 1 ? { n, of: steps.length } : null;
+}
+
 /** All the words as one list: the cover's titles as the headline, then every slide in order. */
 export function wholeWords(s: Storyline): CopySheet {
   const { promise: _promise, payoff: _payoff, coverOptions, slides, ...rest } = s;
@@ -42,12 +49,6 @@ export function pageWords(s: Storyline, slideId: string): CopySheet {
     mustInclude: rest.mustInclude.filter((x) => said.includes(fold(x))),
   };
 }
-
-/**
- * The slide the design stage draws while it makes single pages: the first one with content. Phase 2 of
- * docs/carousel-plan.md draws the cover and this slide for every look, then all the others.
- */
-export const designSlide = (s: Storyline): CopySheet => pageWords(s, s.slides[1]!.id);
 
 export const diffStoryline = (before: Storyline, after: Storyline): CopyChange[] => diffCopy(wholeWords(before), wholeWords(after));
 
@@ -123,6 +124,12 @@ export function structureProblems(s: Storyline, slides?: number): string[] {
   });
   for (const k of ['audience', 'coreMessage', 'promise', 'payoff'] as const) if (!s[k]) out.push(`${k} needs words.`);
   return out;
+}
+
+/** What changed about the slides themselves, when only their words may change. */
+export function sameSlidesProblems(before: Storyline, after: Storyline): string[] {
+  const shape = (s: Storyline) => s.slides.map((x) => `${x.id} (${x.job})`).join(', ');
+  return shape(before) === shape(after) ? [] : [`The slides are being drawn: keep their number, order, ids and jobs as they are (${shape(before)}). Change only words.`];
 }
 
 const STOPWORDS = new Set('a an the of to in on at for from by with and or but is are was were be it its this that these those as than then so your you our we my i do does every each how why what'.split(' '));
@@ -210,6 +217,10 @@ export function storyProblems(s: Storyline, ctx: { facts: Fact[]; platform: Plat
       else if (alike(a.message, b.message)) out.push(`Slides ${i + 1} and ${j + 1} have the same message. Put them together, or give one a message of its own.`);
     }
   }
+  if (s.contentShape === 'steps' && !s.slides.some((x) => x.job === 'step')) out.push('contentShape is "steps", but no slide has the job "step". Give it to every slide that is one of the steps: the designer numbers them from it.');
+  // The call to action stands on the closing beside its texts: said twice there, one of the two has to go.
+  const twin = s.callToAction ? s.slides.at(-1)!.texts.find((t) => alike(t.text, s.callToAction!)) : undefined;
+  if (twin) out.push(`callToAction says the same as ${twin.id} on the closing ("${clip(twin.text)}"). Keep one: remove ${twin.id}, or let it say something new.`);
   const cover = s.slides[0];
   for (const t of cover?.texts ?? []) {
     const told = s.slides.findIndex((x, i) => i > 0 && x.job !== 'closing' && alike(t.text, x.title.text));
@@ -249,5 +260,5 @@ export function storyClaimTexts(s: Storyline): ClaimText[] {
 /** What a number such as "5 mistakes" may count: the point slides, the inner slides, and the items of the carousel. */
 export function storyCounts(s: Storyline): number[] {
   const inner = s.slides.slice(1, -1);
-  return [inner.filter((x) => x.job === 'point').length, inner.length, inner.flatMap((x) => x.texts).filter((t) => t.kind === 'item').length].filter((n) => n >= 2);
+  return [inner.filter((x) => x.job === 'step').length, inner.filter((x) => x.job === 'point').length, inner.length, inner.flatMap((x) => x.texts).filter((t) => t.kind === 'item').length].filter((n) => n >= 2);
 }

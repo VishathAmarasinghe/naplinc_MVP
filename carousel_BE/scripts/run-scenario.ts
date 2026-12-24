@@ -1,12 +1,13 @@
 /**
- * Runs scenarios in-process on new projects, from the input to the approved storyline, and prints it with each
+ * Runs scenarios in-process on new projects, from the input to the saved carousel, and prints the storyline with each
  * criterion's pass or fail, the cost and the time.
- * Usage: npm run scenarios -- <ids…> [--live] [--label <name>] [--max-usd <n>] [--models <file>] [--allow-placeholder-brand]
+ * Usage: npm run scenarios -- <ids…> [--live] [--label <name>] [--max-usd <n>] [--models <file>] [--storyline] [--allow-placeholder-brand]
  *        npm run storyline -- "<your idea>" --live
  *   ids: C1, a comma list (C1,C2), or a bare prefix (C = every C<n> scenario, in number order).
  *   --idea "<text>" runs your own idea or notes instead of a scenario.
+ *   --storyline ends each run with the approved storyline: nothing is drawn (`npm run storyline` sets it).
  *   --live calls OpenAI (costs money). Without it, VB_FAKE_MODEL=<script.json> must name a scripted fake model.
- *   --label writes a report to workspace/reports/<date>-<label>/ (report.json, report.md, one storyline per scenario); a
+ *   --label writes a report to workspace/reports/<date>-<label>/ (report.json, report.md, one storyline and one picture of all slides per scenario); a
  *     run of more than one scenario writes one too (label "batch").
  *   --max-usd starts no further scenario once the batch has spent that much (each run also has its own cost cap).
  *   --models runs on another models file than workspace/models.json: a path, or a file name in the workspace.
@@ -30,14 +31,14 @@ export type CliOptions = {
   /** Tests reuse a measurer; otherwise each runtime launches (and closes) its own. */
   measurer?: Measurer;
 };
-export type CliArgs = { ids: string[]; live: boolean; label: string | null; maxUsd: number | null; idea: string | null; models: string | null; allowPlaceholderBrand: boolean };
+export type CliArgs = { ids: string[]; live: boolean; label: string | null; maxUsd: number | null; idea: string | null; models: string | null; storyline: boolean; allowPlaceholderBrand: boolean };
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const USAGE = 'Usage: npx tsx scripts/run-scenario.ts <C1|C1,C2|C …|--idea "<text>"> [--live] [--label <name>] [--max-usd <n>] [--models <file>] [--allow-placeholder-brand]';
+const USAGE = 'Usage: npx tsx scripts/run-scenario.ts <C1|C1,C2|C …|--idea "<text>"> [--live] [--label <name>] [--max-usd <n>] [--models <file>] [--storyline] [--allow-placeholder-brand]';
 
 /** Ids and flags; a flag's value may follow it or come after "=". Throws on an unknown or incomplete flag. */
 export function parseCliArgs(argv: string[]): CliArgs {
-  const out: CliArgs = { ids: [], live: false, label: null, maxUsd: null, idea: null, models: null, allowPlaceholderBrand: false };
+  const out: CliArgs = { ids: [], live: false, label: null, maxUsd: null, idea: null, models: null, storyline: false, allowPlaceholderBrand: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (!a.startsWith('--')) { out.ids.push(...a.split(',').map((x) => x.trim()).filter(Boolean)); continue; }
@@ -48,6 +49,7 @@ export function parseCliArgs(argv: string[]): CliArgs {
       return v.trim();
     };
     if (flag === '--live') out.live = true;
+    else if (flag === '--storyline') out.storyline = true;
     else if (flag === '--allow-placeholder-brand') out.allowPlaceholderBrand = true;
     else if (flag === '--label') {
       const v = value();
@@ -145,13 +147,13 @@ export async function runScenarioCli(argv: string[], opts: CliOptions = {}): Pro
   const label = args.label ?? (scenarios.length > 1 ? 'batch' : null);
 
   const runtimeOptions = async (): Promise<RuntimeOptions> => ({
-    workspace, modelsFile,
+    workspace, modelsFile, storylineOnly: args.storyline,
     ...(opts.measurer ? { measurer: opts.measurer } : {}),
     ...(args.live ? { apiKey: env.OPENAI_API_KEY } : { chatFactory: await fakeChatFactoryFromFile(fakeFile!), embedImpl: bagOfWordsEmbed }),
   });
   const close = async (rt: Runtime) => { if (!opts.measurer) await rt.measurer.close(); };
 
-  print(`${args.live ? 'LIVE' : 'fake model'} · workspace ${workspace}${scenarios.length > 1 ? ` · ${scenarios.length} scenarios` : ''}`);
+  print(`${args.live ? 'LIVE' : 'fake model'}${args.storyline ? ' · storyline only' : ''} · workspace ${workspace}${scenarios.length > 1 ? ` · ${scenarios.length} scenarios` : ''}`);
   print(`${basename(modelsFile)}: ${Object.entries(tierModels(models)).map(([t, m]) => `${t} ${m}`).join(', ')}`);
   if (args.live) { const lf = startLangfuse(env); print(`Langfuse tracing ${lf.on ? `on (${lf.baseUrl})` : `off (${lf.reason})`}`); }
   const rt = await createRuntime(await runtimeOptions());
@@ -177,7 +179,7 @@ export async function runScenarioCli(argv: string[], opts: CliOptions = {}): Pro
         for (const line of formatScenarioRun(run)) print(line);
         spent += run.costUsd;
         if (!run.criteria.every((c) => c.pass)) allPassed = false;
-        if (out) report.scenarios.push(await scenarioEntry(scenario, run, out));
+        if (out) report.scenarios.push(await scenarioEntry(scenario, run, out, rt.store));
       } catch (e) {
         // One scenario that throws must not cost the batch the others.
         const message = e instanceof Error ? e.message : String(e);

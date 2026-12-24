@@ -18,6 +18,8 @@ export const DEFAULT_PROMPTS_DIR = fileURLToPath(new URL('../../../prompts', imp
 export const DEFAULT_SKILLS_DIR = fileURLToPath(new URL('../../../skills', import.meta.url));
 
 export type Runtime = {
+  /** See RuntimeOptions. */
+  storylineOnly: boolean;
   store: Storage;
   brand: BrandKit;
   /** workspace/platforms.json (built-in defaults when the file is missing). */
@@ -30,11 +32,11 @@ export type Runtime = {
   prompts: PromptLoader;
   skills: SkillLoader;
   workspace: string;
-  /** See RuntimeOptions. */
-  designStage: boolean;
 };
 
 export type RuntimeOptions = {
+  /** A run ends with the approved storyline, for cheap work on the words (`npm run storyline`). */
+  storylineOnly?: boolean;
   workspace: string;
   /** Another models file than the workspace's models.json (absolute path; scenario runs compare models with it). */
   modelsFile?: string;
@@ -51,11 +53,6 @@ export type RuntimeOptions = {
   imageImpl?: ImageImpl;
   /** Tests search the web without OpenAI. */
   searchImpl?: SearchImpl;
-  /**
-   * Goes on from the approved storyline to directions, drafts, the pick and the polish, for one slide. Off until phase 2 of
-   * docs/carousel-plan.md draws whole carousels.
-   */
-  designStage?: boolean;
 };
 
 /** Everything the agent needs, created once by the server. */
@@ -74,5 +71,5 @@ export async function createRuntime(opts: RuntimeOptions): Promise<Runtime> {
   const prompts = createPromptLoader(opts.promptsDir ?? DEFAULT_PROMPTS_DIR);
   const skills = createSkillLoader(opts.skillsDir ?? DEFAULT_SKILLS_DIR);
   const measurer = opts.measurer ?? (await createMeasurer({ filesRoot: opts.workspace }));
-  return { store, brand, platforms, icons, measurer, models, modelsConfig: config, prompts, skills, workspace: opts.workspace, designStage: opts.designStage ?? false };
+  return { storylineOnly: opts.storylineOnly ?? false, store, brand, platforms, icons, measurer, models, modelsConfig: config, prompts, skills, workspace: opts.workspace };
 }

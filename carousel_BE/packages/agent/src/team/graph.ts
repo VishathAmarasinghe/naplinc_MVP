@@ -10,12 +10,12 @@ import { claimCheckNode } from '../nodes/claimCheck.ts';
 import { platformFor } from '../prompts/vars.ts';
 import type { Runtime } from '../runtime.ts';
 import { briefOf } from './copy.ts';
-import { designSlide, diffStoryline, editStoryline, wholeWords } from './storyline.ts';
+import { diffStoryline, editStoryline, wholeWords } from './storyline.ts';
 import { saveSources, userSource } from './content/sources.ts';
 import { contentTurn } from './content/turn.ts';
 import { saveStorylineFiles } from './content/words.ts';
 import { directionsTurn } from './design/turn.ts';
-import { draftNode, polishNode } from './draft.ts';
+import { draftNode, gatherSlides, newWordsNode, polishNode, slideNode, slidesToDraw } from './draft.ts';
 import { afterPickText, ANSWER_LABEL, approvedMessage, changeText, COMMENT_LABEL, commentMessage, handoverText } from './messages.ts';
 import { TeamAnnotation, type TeamState, type TeamUpdate } from './state.ts';
 
@@ -52,21 +52,20 @@ function approveCopyNode(rt: Runtime) {
       await saveSources({ rt, projectId: s.projectId }, sources);
       return { copyAction: 'change', storyline, sources, contentTalk: [...s.contentTalk, { role: 'user', text: commentMessage(comment, said.id, changes) }] };
     }
-    const copy = designSlide(storyline);
     const platform = platformFor(rt, s.input.platform).slug;
     const handover = handoverText(s.messages.at(-1)!, { storyline, facts: s.facts, sources: s.sources, input: s.input, changes });
-    // The saved brief is about the whole carousel; the design stage works with the one of its slide.
-    await write('source/brief.json', JSON.stringify(briefOf(wholeWords(storyline), s.input, platform), null, 2));
+    const brief = briefOf(wholeWords(storyline), s.input, platform);
+    await write('source/brief.json', JSON.stringify(brief, null, 2));
     await write(HANDOVER_FILE, `${handover}\n`);
     return {
-      copyAction: 'approve', storyline, copy, copyChanges: changes, brief: briefOf(copy, s.input, platform),
+      copyAction: 'approve', storyline, copyChanges: changes, brief,
       contentTalk: [...s.contentTalk, { role: 'user', text: approvedMessage(storyline, changes) }],
       designTalk: [{ role: 'user', text: handover }],
     };
   };
 }
 
-/** The user answers the question the picked draft's content agent noted; its content agent then speaks first in the polish. */
+/** The user answers the question the picked draft's content agent noted; new-words lets its content agent read the answer. */
 function askAfterPickNode(rt: Runtime) {
   return async (s: TeamState): Promise<TeamUpdate> => {
     const id = s.chosenConceptId!;
@@ -100,18 +99,18 @@ function adoptWordsNode(rt: Runtime) {
       saveSources({ rt, projectId: s.projectId }, w.sources),
     ]);
     return {
-      storyline: w.storyline, copy: designSlide(w.storyline), searched: w.searched, found: w.found, facts: w.facts, sources: w.sources, conflicts: w.conflicts, dropped: w.dropped, judged: w.judged, questions: w.questions, brief,
+      storyline: w.storyline, searched: w.searched, found: w.found, facts: w.facts, sources: w.sources, conflicts: w.conflicts, dropped: w.dropped, judged: w.judged, questions: w.questions, brief,
       copyChanges: s.storyline ? diffStoryline(s.storyline, w.storyline) : [],
     };
   };
 }
 
-/** What changed on the way from the approved words to the saved post (plan A7, A8); null without a saved draft. */
+/** What changed on the way from the approved words to the saved carousel (plan A7, A8); null without a saved draft. */
 export function finalChanges(s: TeamState): Extract<RunEvent, { type: 'copy_changes' }> | null {
   const id = s.chosenConceptId;
   const d = id ? s.drafts[id] : undefined;
   if (!id || !d) return null;
-  return { type: 'copy_changes', branch: id, changes: s.copyChanges, newFacts: d.newFacts, labels: d.versions.find((v) => v.n === d.used)?.added ?? [] };
+  return { type: 'copy_changes', branch: id, changes: s.copyChanges, newFacts: d.newFacts, labels: [...new Set(d.versions.filter((v) => d.used[v.slideId] === v.n).flatMap((v) => v.added))] };
 }
 
 /** What the user is told after the save: the words that changed during design, new facts, and the designer's own labels (plan A7, A8). */
@@ -127,13 +126,19 @@ export function finalNote(s: TeamState): string | null {
 }
 
 const draftsToMake = (s: TeamState) => s.concepts.filter((c) => !s.branches[c.id]).map((c) => c.id);
-const toPolish = (s: TeamState) => (s.mode === 'batch' ? s.chosenConceptIds ?? [] : s.chosenConceptId ? [s.chosenConceptId] : []);
-type Sent = TeamState & { sendConceptId: string };
+type Sent = TeamState & { sendConceptId: string; sendSlideId?: string };
+/** The slides of the picked look that are still to be drawn, at the same time; none left: on to the final review. */
+const nextSlides = (s: TeamState) => {
+  const id = s.chosenConceptId!;
+  const left = slidesToDraw(s, id);
+  return left.length ? left.map((slide) => new Send('slide', { ...s, sendConceptId: id, sendSlideId: slide })) : 'gather_slides';
+};
 
 /**
- * The run of a carousel: its storyline and the user's approval. With RuntimeOptions.designStage it goes on: three directions, three drafts at once, the pick, the
- * polish, then saving and the claim check. In batch mode every shown draft is polished, so finished pages are compared
- * with finished pages; the first is saved.
+ * The run of a carousel: its storyline and the user's approval; three looks, each drawn as two slides at once; the pick; the
+ * other slides of the picked look, up to three at a time, a failed one again alone; the final review of all slides
+ * together; then saving and the claim check. In batch mode the first look that can be used is the picked one. Every step is
+ * saved, so a stopped run goes on where it was.
  */
 export function buildTeamGraph(rt: Runtime, opts: GraphOptions = {}) {
   const content = async (s: TeamState, config: LangGraphRunnableConfig): Promise<TeamUpdate> =>
@@ -144,13 +149,13 @@ export function buildTeamGraph(rt: Runtime, opts: GraphOptions = {}) {
   const directions = async (s: TeamState, config: LangGraphRunnableConfig): Promise<TeamUpdate> => {
     const emit = emitter(config);
     const t0 = Date.now();
-    emit({ type: 'step_started', node: 'directions', label: s.concepts.length ? 'Planning three more directions' : 'Planning three directions' });
+    emit({ type: 'step_started', node: 'directions', label: s.concepts.length ? 'Planning three more looks' : 'Planning three looks' });
     try {
       return await directionsTurn({ rt, s, emit }, budgetFor(s), config);
     } catch (err) {
       // "Three more" failing must not cost the user the drafts already made: back to the picker with an error.
       if (isGraphBubbleUp(err) || err instanceof RunStoppedError || config.signal?.aborted || !s.concepts.length) throw err;
-      const error = { node: 'directions', message: `Could not plan more directions: ${err instanceof Error ? err.message : String(err)}`, retryable: true };
+      const error = { node: 'directions', message: `Could not plan more looks: ${err instanceof Error ? err.message : String(err)}`, retryable: true };
       emit({ type: 'error', error });
       return { errors: [error] };
     } finally {
@@ -166,8 +171,12 @@ export function buildTeamGraph(rt: Runtime, opts: GraphOptions = {}) {
     .addNode('draft', ((s: Sent, config: LangGraphRunnableConfig) => draftNode(rt, opts, s, s.sendConceptId, budgetFor(s), config)) as any)
     .addNode('pick_concept', pickConceptNode)
     .addNode('ask_after_pick', askAfterPickNode(rt))
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    .addNode('polish', ((s: Sent, config: LangGraphRunnableConfig) => polishNode(rt, opts, s, s.sendConceptId, budgetFor(s), config)) as any)
+    .addNode('slide', ((s: Sent, config: LangGraphRunnableConfig) => slideNode(rt, opts, s, s.sendConceptId, s.sendSlideId!, budgetFor(s), config)) as any)
+    .addNode('new_words', (s: TeamState, config: LangGraphRunnableConfig) => newWordsNode(rt, opts, s, s.chosenConceptId!, budgetFor(s), config))
+    // The slides of a round meet here: an edge of a slide itself would not know of the others.
+    .addNode('slides_done', () => ({}))
+    .addNode('gather_slides', (s: TeamState, config: LangGraphRunnableConfig) => gatherSlides(rt, s, s.chosenConceptId!, emitter(config)))
+    .addNode('polish', (s: TeamState, config: LangGraphRunnableConfig) => polishNode(rt, opts, s, s.chosenConceptId!, budgetFor(s), config))
     .addNode('adopt_words', adoptWordsNode(rt))
     .addNode('finalize', step('finalize', 'Saving the design', async (s, _budget, config) => {
       const out = await finalizeNode(rt, s, emitter(config));
@@ -184,7 +193,7 @@ export function buildTeamGraph(rt: Runtime, opts: GraphOptions = {}) {
     .addEdge(START, 'ingest')
     .addConditionalEdges('ingest', (s) => (s.halt ? END : 'content'), ['content', END])
     .addEdge('content', 'approve_copy')
-    .addConditionalEdges('approve_copy', (s) => (s.copyAction === 'change' ? 'content' : rt.designStage ? 'directions' : END), ['content', 'directions', END])
+    .addConditionalEdges('approve_copy', (s) => (s.copyAction === 'change' ? 'content' : rt.storylineOnly ? END : 'directions'), ['content', 'directions', END])
     .addConditionalEdges('directions', (s) => {
       const ids = draftsToMake(s);
       return ids.length ? ids.map((id) => new Send('draft', { ...s, sendConceptId: id })) : 'pick_concept';
@@ -193,10 +202,14 @@ export function buildTeamGraph(rt: Runtime, opts: GraphOptions = {}) {
     .addConditionalEdges('pick_concept', (s) => {
       if (s.pickAction === 'more') return 'directions';
       if (s.mode !== 'batch' && s.chosenConceptId && s.talks[s.chosenConceptId]?.words.pendingQuestion) return 'ask_after_pick';
-      const ids = toPolish(s);
-      return ids.length ? ids.map((id) => new Send('polish', { ...s, sendConceptId: id })) : 'adopt_words';
-    }, ['directions', 'ask_after_pick', 'polish', 'adopt_words'])
-    .addConditionalEdges('ask_after_pick', (s) => toPolish(s).map((id) => new Send('polish', { ...s, sendConceptId: id })), ['polish'])
+      // No look could be used: saving says so.
+      return s.chosenConceptId ? nextSlides(s) : 'adopt_words';
+    }, ['directions', 'ask_after_pick', 'slide', 'gather_slides', 'adopt_words'])
+    .addEdge('ask_after_pick', 'new_words')
+    .addConditionalEdges('new_words', nextSlides, ['slide', 'gather_slides'])
+    .addEdge('slide', 'slides_done')
+    .addConditionalEdges('slides_done', nextSlides, ['slide', 'gather_slides'])
+    .addEdge('gather_slides', 'polish')
     .addEdge('polish', 'adopt_words')
     .addEdge('adopt_words', 'finalize')
     .addEdge('finalize', 'claim_check')

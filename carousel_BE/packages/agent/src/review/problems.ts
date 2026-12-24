@@ -1,12 +1,14 @@
-import { checkPageRepeats, checkRoleConsistency, runCompositionChecks, runDesignChecks, runLayoutChecks, type CompositionOpts } from '@vb/checks';
+import { checkPageRepeats, checkRoleConsistency, checkStyleSheet, runCompositionChecks, runDesignChecks, runLayoutChecks, type CompositionOpts } from '@vb/checks';
 import { findNode } from '@vb/ops';
-import { COMPOSITION_FAMILIES, checkId, walkNodes, type Brief, type CheckItem, type Design, type PageMeasurement } from '@vb/schema';
+import { COMPOSITION_FAMILIES, StyleSheetSchema, checkId, walkNodes, type Brief, type CheckItem, type Design, type PageMeasurement, type StyleSheet } from '@vb/schema';
 import { platformFor } from '../prompts/vars.ts';
 import { measureDesign } from '../renderCtx.ts';
 import type { Runtime } from '../runtime.ts';
 
 /** The concept the design was made from, saved by finalize: edits judge the page by its family. */
 export const CONCEPT_FILE = 'source/concept.json';
+/** The style sheet its slides share. */
+export const STYLE_FILE = 'source/style.json';
 
 async function readJson<T>(rt: Runtime, projectId: string, rel: string): Promise<T | null> {
   const buf = await rt.store.readProjectFile(projectId, rel);
@@ -18,6 +20,12 @@ async function readJson<T>(rt: Runtime, projectId: string, rel: string): Promise
  * How an edit's composition checks run: warnings where the user may want it (fill), the design's own family (a big
  * statement may keep its space) and the platform's word budget. A hand-made project has neither.
  */
+/** The style sheet of the saved carousel; null for a design made without one, or whose colours and fonts are no longer the sheet's (a restyle). */
+export async function styleSheetOf(rt: Runtime, projectId: string, design: Design): Promise<StyleSheet | null> {
+  const parsed = StyleSheetSchema.safeParse(await readJson<unknown>(rt, projectId, STYLE_FILE));
+  return parsed.success && parsed.data.theme === design.theme && design.fonts?.heading?.family === parsed.data.fonts.heading.family ? parsed.data : null;
+}
+
 export async function editCheckOpts(rt: Runtime, projectId: string): Promise<CompositionOpts> {
   const [concept, brief] = await Promise.all([readJson<{ family?: string }>(rt, projectId, CONCEPT_FILE), readJson<Brief>(rt, projectId, 'source/brief.json')]);
   const layout = COMPOSITION_FAMILIES.find((f) => f === concept?.family);
@@ -29,16 +37,19 @@ export function pageProblems(rt: Runtime, design: Design, pageId: string, m: Pag
   return [...runLayoutChecks(design, pageId, m, rt.brand), ...runDesignChecks(design, pageId, m, rt.brand), ...runCompositionChecks(design, pageId, m, opts)];
 }
 
-/** Role consistency on an edit is a warning: the user may have asked for that one part only. */
-export const roleWarnings = (ms: Record<string, PageMeasurement>, design: Design): CheckItem[] => checkRoleConsistency(ms, design).map((i) => ({ ...i, severity: 'warning' as const }));
+/**
+ * Consistency between slides on an edit is a warning: the user may have asked for that one part only. A carousel with a style
+ * sheet is held to it; one without, to the same size for the same role.
+ */
+export const roleWarnings = (ms: Record<string, PageMeasurement>, design: Design, sheet: StyleSheet | null = null): CheckItem[] => (sheet ? checkStyleSheet(design, ms, sheet) : checkRoleConsistency(ms, design)).map((i) => ({ ...i, severity: 'warning' as const }));
 
 /** A fresh measure of the design: every problem on these pages (all pages when omitted), in page order. */
 export async function measuredProblems(rt: Runtime, projectId: string, design: Design, pageIds?: string[]): Promise<CheckItem[]> {
   const ids = design.pages.map((p) => p.id).filter((id) => !pageIds?.length || pageIds.includes(id));
   if (!ids.length) return [];
-  const [measured, opts] = await Promise.all([measureDesign(rt, projectId, design, ids), editCheckOpts(rt, projectId)]);
+  const [measured, opts, sheet] = await Promise.all([measureDesign(rt, projectId, design, ids), editCheckOpts(rt, projectId), styleSheetOf(rt, projectId, design)]);
   const ms = Object.fromEntries(ids.map((id) => [id, measured[id]!.m]));
-  const role = [...roleWarnings(ms, design), ...checkPageRepeats(design, 'edit')];
+  const role = [...roleWarnings(ms, design, sheet), ...checkPageRepeats(design, 'edit')];
   return ids.flatMap((id) => [...pageProblems(rt, design, id, ms[id]!, opts), ...role.filter((i) => i.pageId === id)]);
 }
 

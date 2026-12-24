@@ -4,7 +4,7 @@ import {
 } from '@vb/schema';
 import type { RunInput } from '../nodes/ingest.ts';
 import { sourcesForPrompt } from '../nodes/sourceText.ts';
-import { diffStoryline } from './storyline.ts';
+import { diffStoryline, stepOf } from './storyline.ts';
 
 /**
  * What an agent receives. The agents write in their own words; code adds the basics that even a good colleague forgets
@@ -36,7 +36,7 @@ export function storylineText(s: Storyline, facts: Fact[]): string {
     `Audience: ${s.audience}`, `Core message: ${s.coreMessage}`, `Angle: ${s.angle}`, `Tone: ${s.tone}. Content shape: ${s.contentShape}.`,
     `The cover promises: ${s.promise}`, `The closing keeps it: ${s.payoff}`,
     ...s.slides.flatMap((x, i) => [
-      '', `### Slide ${i + 1} of ${s.slides.length} (${x.id}, ${x.job}): ${x.message}`,
+      '', `### Slide ${i + 1} of ${s.slides.length} (${x.id}, ${x.job}${((p) => (p ? ` ${p.n} of ${p.of}` : ''))(stepOf(s, x.id))}): ${x.message}`,
       line(x.title), ...(i ? [] : s.coverOptions.map((t) => `or ${line(t)}`)), ...x.texts.map(line),
       ...(x === s.slides.at(-1) && s.callToAction ? [`Call to action: "${s.callToAction}"${s.callToActionByUser ? ' (the user wrote this)' : ''}`] : []),
       ...x.groups.map((g) => `Belongs together, ${g.name}: ${g.textIds.join(', ')}${g.note ? ` — ${g.note}` : ''}`),
@@ -111,6 +111,14 @@ export function handoverText(m: TeamMessage, at: { storyline: Storyline; facts: 
   ].join('\n');
 }
 
+/** What the user asked for and what the content agent wrote at the hand-over, for a designer who was not in that conversation. */
+export function backgroundText(letter: string | null, at: { input: RunInput; sources: Source[] }): string {
+  return [
+    `## What the user asked for\n${untrusted(requestText(at.input, at.sources), 'user_request')}`,
+    ...(letter ? [`## What the content agent wrote to the designer\n${letter}`] : []),
+  ].join('\n\n');
+}
+
 /** The next message id of a conversation: ids go on over the hand-over, the drafts and the polish. */
 export const nextMessageId = (messages: TeamMessage[]) => `m${messages.length + 1}`;
 /** The last message one side sent: what the other side's next message answers. */
@@ -123,21 +131,21 @@ type Basics = { storyline: Storyline; facts: Fact[]; sources: Source[]; input: R
  * The picture of the version goes with it.
  */
 export function designerMessageText(m: TeamMessage, at: Basics & {
-  concept: Pick<Concept, 'id' | 'idea'>; version: number | null; notOnPage: string[]; space: string[]; parts: string[];
-  /** This conversation's number for this design. */
+  concept: Pick<Concept, 'id' | 'idea'>; slideId: string; version: number | null; notOnPage: string[]; space: string[]; parts: string[];
+  /** This conversation's number for this look. */
   exchange: number; stage: 'draft' | 'polish';
 }): string {
   return [
-    `Message ${m.id} from the designer, working on direction ${at.concept.id} ("${at.concept.idea}")${at.version ? `, at version ${at.version} (its picture is attached)` : ', before the first drawing'}:`,
+    `Message ${m.id} from the designer, working on direction ${at.concept.id} ("${at.concept.idea}"), about slide ${at.slideId}${at.version ? `, version ${at.version} (its picture is attached)` : ', before its first drawing'}:`,
     '', m.text, '',
     '---', 'Added automatically:', '',
     `## What the user asked for\n${untrusted(requestText(at.input, at.sources), 'user_request')}`, '',
     `## This draft's words (version ${at.storyline.version})\n${untrusted(storylineText(at.storyline, at.facts), 'approved_words')}`, '',
-    `## Not on the page yet\n${at.version === null ? 'Nothing is drawn yet.' : at.notOnPage.length ? bullets(at.notOnPage) : 'Every text is on the page.'}`, '',
+    `## Not on slide ${at.slideId} yet\n${at.version === null ? 'Nothing is drawn yet.' : at.notOnPage.length ? bullets(at.notOnPage) : 'Every text is on it.'}`, '',
     `## Measured empty areas\n${at.space.length ? bullets(at.space) : 'None measured.'}`,
     ...(at.parts.length ? ['', `## Parts the designer points to\n${at.parts.join('\n')}`] : []),
     '', '---',
-    `This is conversation ${at.exchange} of at most ${TEAM_LIMITS.exchanges} for this design. Answer with message_designer; you have ${TEAM_LIMITS.contentReplySteps} steps. New words count only once save_storyline accepts them, and they belong to this draft alone: the other drafts keep theirs.`,
+    `This is conversation ${at.exchange} of at most ${TEAM_LIMITS.exchanges} for this look. Answer with message_designer; you have ${TEAM_LIMITS.contentReplySteps} steps. New words count only once save_storyline accepts them, and they belong to this draft alone: the other drafts keep theirs. The slides stay the same in number, order and job: they are being drawn.`,
     at.stage === 'draft'
       ? 'Three drafts are made at once, so the user is asked nothing now. If only the user can supply what is missing, say so to the designer and how to do without it: it can be asked after the user picks a draft.'
       : 'The user picked this draft. If only the user can supply what is missing, you may ask them once.',
@@ -153,11 +161,11 @@ export function replyText(m: TeamMessage, at: Basics & { before: Storyline; open
     '---', 'Added automatically:', '',
     `## Changed in the words since your message\n${changes.length ? changeText(changes) : `Nothing: the words are as they were (version ${at.storyline.version}).`}`,
     ...(at.open.length ? ['', `## Proposed, but refused by the checks, so not in the words\n${bullets(at.open)}`] : []),
-    ...(changes.length ? ['', `## The words now (version ${at.storyline.version}): the page is checked against these\n${untrusted(storylineText(at.storyline, at.facts), 'approved_words')}`] : []),
+    ...(changes.length ? ['', `## The words now (version ${at.storyline.version}): the slides are checked against these\n${untrusted(storylineText(at.storyline, at.facts), 'approved_words')}`] : []),
     '', `## What the user asked for\n${untrusted(requestText(at.input, at.sources), 'user_request')}`,
     '', at.exchangesLeft > 0
-      ? `You can write to the content agent ${at.exchangesLeft} more time${at.exchangesLeft === 1 ? '' : 's'} for this design.`
-      : 'That was your last conversation with the content agent for this design: from now on, solve the page with these words.',
+      ? `You can write to the content agent ${at.exchangesLeft} more time${at.exchangesLeft === 1 ? '' : 's'} for this look.`
+      : 'That was your last conversation with the content agent for this look: from now on, solve the slides with these words.',
   ].join('\n');
 }
 
@@ -171,6 +179,6 @@ export function afterPickText(conceptId: string, question: string, answer: Sourc
     `The user picked direction ${conceptId}. While it was drafted you noted a question for them: "${question}"`,
     `They answered. The answer is saved as source ${answer.id}, so you can quote it:`,
     '', sourcesForPrompt([answer]), '',
-    `If it makes the carousel clearly better, save what you use as facts, save the storyline, and tell the designer what changed and why. If it changes nothing, tell the designer that, and why. You have ${TEAM_LIMITS.contentReplySteps} steps.`,
+    `If it makes the carousel clearly better, save what you use as facts, save the storyline, and tell the designer what changed and why. The slides stay the same in number, order and job. If it changes nothing, tell the designer that, and why. You have ${TEAM_LIMITS.contentReplySteps} steps.`,
   ].join('\n');
 }

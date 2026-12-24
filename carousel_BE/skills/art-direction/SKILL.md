@@ -1,17 +1,19 @@
 ---
 name: art-direction
-description: Taste and technique for a 1080x1350 post whose main visual explains the idea and whose words support it.
-version: 4
-date: 2026-12-22
+description: Taste and technique for a 1080x1350 slide whose main visual explains the idea and whose words support it.
+version: 5
+date: 2026-12-23
 core: true
 ---
 ### The main visual
-In a strong post a picture explains the idea and the words support it. Cover the words in your mind: does the drawing still say something about this topic? If it would fit any topic, find another.
+On a strong slide a picture explains the idea and the words support it. Cover the words in your mind: does the drawing still say something about this topic? If it would fit any topic, find another.
+
+The type of a look says what its slides are mostly made of; single slides may use another.
 
 | Type | Use it when | Main visual |
 |---|---|---|
 | statement | one surprising fact or opinion | one picture, panel or huge number, with the headline over a calm part |
-| explainer | how something works or fits together | a hub, flow, layers or tree, at least 40% of the page |
+| explainer | how something works or fits together | a hub, flow, layers or tree, at least 40% of the slide |
 | comparison | before and after, this or that | two sides that look different, not two equal lists |
 | proof | a product, a process, a real moment | a chat, form, log or code panel with the real words in it |
 | guide | 3 to 6 tips, steps or parts | one frame repeated with a different small drawing in each, or one shape that holds them all |
@@ -21,26 +23,26 @@ Finish a drawing: one light direction, two or three tones per shape, equal line 
 ### Rules of thumb
 - Give the main visual its space first, then place the words around it. Let the two meet: a line from a word to a part, a shape running behind the headline.
 - One alignment axis. Related parts stand closer than unrelated ones.
-- Mark the words that carry the message, in one place per page: in the accent colour, with a marker behind them, or on a scale of their own.
+- Mark the words that carry the message, in one place per slide: in the accent colour, with a marker behind them, or on a scale of their own.
 - At most one small label above the headline, and only when it tells the reader the topic.
-- Choose the theme for the subject, not from habit.
+- Choose the colours for the subject, not from habit.
 - Say a number once. When the headline has it, the main visual shows something else: what it is made of, what it changes, who it is.
 
 ### Backgrounds
-The background comes from the idea, like the main visual. Ask what this post's world looks like (a desk, a night sky, a page of a report, a warning sign) and what should draw the eye. Then choose one kind. Each of the three directions uses another; glows are one choice of eight, not the default.
+The background comes from the idea, like the main visual. Ask what this subject's world looks like (a desk, a night sky, a page of a report, a warning sign) and what should draw the eye. Then choose one kind. Each of the three looks uses another; glows are one choice of eight, not the default. In a style sheet the kind stays the same for every slide; a second background is a variation of it, such as the other colour of the same field.
 
 | Kind | What it is | Good for |
 |---|---|---|
 | flat | one colour, nothing else | type posters, a huge number: the type is the picture |
 | tonal-gradient | a `gradient` layer between two close tones, light where the eye starts | calm depth behind a panel or a list |
 | light | one or two soft glows behind the main visual or in a corner | night scenes, a focus that should shine |
-| colour-field | a large solid block of a second theme colour, cut by the page edge, holding the main visual | comparisons (two fields), posters, a strong frame |
+| colour-field | a large solid block of a second colour of the sheet, cut by the page edge, holding the main visual | comparisons (two fields), posters, a strong frame |
 | texture | a quiet `dots` layer, or a few thin lines or a grid | data, plans, technical subjects |
 | topic-shape | one huge shape from the topic, cropped, at 4–8% opacity | adding meaning without adding things |
 | stage | a large panel or card the main visual stands on, with a soft shadow | product panels, objects, proof |
-| picture | a generated picture that fades into the theme colour where the words stand | people, places, real objects |
+| picture | a generated picture that fades into the background colour where the words stand | people, places, real objects |
 
-**Contrast decides the colours.** The words sit on the calmest part of the background. Judge them against the lightest point behind them on a dark page, and the darkest on a light page, not against the average. A field of a second colour carries its own text colour (`on-accent` on `accent`, `on-accent2` on `accent2`). Never put two strong colours behind words, or a glow or shape edge under small text. On `light`, use pale tints; on `accent`, only `panel` and white. A field or picture that reaches the footer must leave the brand and the source readable there. Code measures contrast from the pixels: if a text is blocked, calm what is behind it before you change the text.
+**Contrast decides the colours.** The words sit on the calmest part of the background. Judge them against the lightest point behind them on a dark page, and the darkest on a light page, not against the average. A field of a second colour carries its own text colour (`on-accent` on `accent`, `on-accent2` on `accent2`). Never put two strong colours behind words, or a glow or shape edge under small text. A field or picture that reaches the footer must leave the footer readable there. Code measures contrast from the pixels: if a text is blocked, calm what is behind it before you change the text.
 ### When to use what others overuse
 - **A card** needs its own drawing, state or example inside. No box around two lines of text, no box stretched to fill the page.
 - **An interface panel** needs real words that make the point. No grey bars, no fake buttons.

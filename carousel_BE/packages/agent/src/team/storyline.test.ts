@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { DEFAULT_PLATFORMS, SLIDE_LIMITS, StorylineSchema, type Fact, type SaveStorylineArgs } from '@vb/schema';
 import { tapSlide, text, title, words } from '../../test/team.ts';
-import { alike, designSlide, diffStoryline, editStoryline, nextStoryline, pageWords, storyClaimTexts, storyCounts, storyProblems, structureProblems, wholeWords } from './storyline.ts';
+import { alike, diffStoryline, editStoryline, nextStoryline, pageWords, storyClaimTexts, storyCounts, storyProblems, sameSlidesProblems, stepOf, structureProblems, wholeWords } from './storyline.ts';
 
 const fact = (id: string, quote: string, over: Partial<Fact> = {}): Fact => ({ id, claim: quote, quote, sourceId: 's1', paragraphId: 'p1', numbers: [], approved: true, ...over });
 const FACTS = [fact('f1', 'One tap feeds the kitchen, the bath and the garden.'), fact('f2', 'We closed it for a day and saved 40 litres.'), fact('f3', 'It saved 90 litres.', { approved: false, conflictsWith: ['f2'] })];
@@ -98,6 +98,21 @@ describe('the checks of the story', () => {
   });
 });
 
+test('the call to action does not say again what another text of the closing says (paid run C2)', () => {
+  const closing = (over: object) => storyProblems(nextStoryline({ ...withSlide(3, over), callToAction: 'Use the five steps at your next incident review.' }, null), ctx);
+  expect(closing({ texts: [text('cx', 'Use these five steps at your next incident review.')] })).toEqual([expect.stringContaining('callToAction says the same as cx on the closing')]);
+  expect(closing({ texts: [text('cx', 'It takes ten minutes.')] })).toEqual([]);
+});
+
+test('steps are counted by code: a carousel of steps marks them, a single one has no number', () => {
+  const jobs = (...at: ('step' | 'point')[]) => { const a = words(); at.forEach((job, i) => { a.slides[i + 1]!.job = job; }); return a; };
+  const two = nextStoryline(jobs('step', 'step'), null);
+  expect(['p1', 'p2', 'p3', 'p4'].map((id) => stepOf(two, id))).toEqual([null, { n: 1, of: 2 }, { n: 2, of: 2 }, null]);
+  expect(stepOf(nextStoryline(jobs('point', 'step'), null), 'p3')).toBeNull();
+  expect(storyProblems(nextStoryline({ ...jobs('point', 'point'), contentShape: 'steps' }, null), ctx)).toEqual([expect.stringContaining('no slide has the job "step"')]);
+  expect(storyCounts(two)).toContain(2);
+});
+
 test('alike: the same content words in another order, not one shared word', () => {
   expect(alike('Sleep better with a dark room', 'A dark room, better sleep')).toBe(true);
   expect(alike('Close the tap at night', 'Paint the tap blue')).toBe(false);
@@ -107,9 +122,18 @@ test('alike: the same content words in another order, not one shared word', () =
 test('views: all words as one list, and the words of one slide with only its own must-haves', () => {
   const s = story({ callToAction: 'Look tonight', mustInclude: ['40 litres', 'main tap'] });
   expect(wholeWords(s)).toMatchObject({ headline: { id: 'c1', kind: 'headline' }, texts: [{ id: 'h1', kind: 'title' }, { id: 't1' }, { id: 'l1' }, { id: 'l2' }, { id: 'st' }, { id: 'cl' }] });
-  expect(designSlide(s)).toMatchObject({ headline: { id: 'h1', kind: 'headline' }, callToAction: null, mustInclude: ['40 litres'], coreMessage: s.slides[1]!.message });
+  expect(pageWords(s, 'p2')).toMatchObject({ headline: { id: 'h1', kind: 'headline' }, callToAction: null, mustInclude: ['40 litres'], coreMessage: s.slides[1]!.message });
   expect(pageWords(s, 'p4').callToAction).toBe('Look tonight');
   expect(() => pageWords(s, 'p9')).toThrow('There is no slide "p9"');
+});
+
+test('while slides are drawn only words may change: not the number, the order or the jobs of the slides', () => {
+  const before = story();
+  expect(sameSlidesProblems(before, nextStoryline(words({ slide: { title: title('h1', 'Close one tap') } }), before))).toEqual([]);
+  const [a, b, c, d] = words().slides;
+  for (const slides of [[a!, b!, d!], [a!, c!, b!, d!], [a!, { ...b!, job: 'story' as const }, c!, d!]]) {
+    expect(sameSlidesProblems(before, nextStoryline(words({ slides }), before))).toEqual([expect.stringContaining('keep their number, order, ids and jobs as they are (p1 (cover), p2 (point), p3 (story), p4 (closing))')]);
+  }
 });
 
 test('the user\'s edits reach their slide, and stay theirs when the agent saves the same words again', () => {

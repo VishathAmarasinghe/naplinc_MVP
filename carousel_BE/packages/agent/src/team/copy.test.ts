@@ -2,13 +2,13 @@ import { expect, test } from 'vitest';
 import { AskUserArgsSchema, BriefSchema, findOptionalFields, MessageArgsSchema, ReadSourceArgsSchema, ResearchArgsSchema, SaveFactsArgsSchema, SaveStorylineArgsSchema, type CopySheet, type Fact } from '@vb/schema';
 import { TAP_INPUT, tapSlide, text, title, words } from '../../test/team.ts';
 import { applyEdits, briefOf, codeVerdicts, compareWithPage, CTA_ID, diffCopy, editProblem, keyNumbers } from './copy.ts';
-import { designSlide, nextStoryline, storyClaimTexts, wholeWords } from './storyline.ts';
+import { nextStoryline, pageWords, storyClaimTexts, wholeWords } from './storyline.ts';
 
 const fact = (id: string, quote: string, over: Partial<Fact> = {}): Fact => ({ id, claim: quote, quote, sourceId: 's1', paragraphId: 'p1', numbers: [], approved: true, ...over });
 const FACTS = [fact('f1', 'One tap feeds the kitchen, the bath and the garden.'), fact('f2', 'We closed it for a day and saved 40 litres.')];
 const story = (over: Parameters<typeof words>[0] = {}) => nextStoryline(words(over), null);
 /** The words of slide 2, as the designer's page has them. */
-const sheet = (over: Parameters<typeof words>[0] = {}): CopySheet => designSlide(story(over));
+const sheet = (over: Parameters<typeof words>[0] = {}): CopySheet => pageWords(story(over), 'p2');
 
 test('the tool arguments have no optional fields (strict outputs)', () => {
   for (const s of [SaveStorylineArgsSchema, SaveFactsArgsSchema, ResearchArgsSchema, ReadSourceArgsSchema, AskUserArgsSchema, MessageArgsSchema]) expect(findOptionalFields(s)).toEqual([]);

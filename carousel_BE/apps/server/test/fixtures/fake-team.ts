@@ -1,11 +1,11 @@
 import type { AIMessage, BaseMessage } from '@langchain/core/messages';
 import type { FakeResponse } from '../../../../packages/agent/src/models/fake.ts';
-import { claimRoute, directions, facts, LETTER, REVIEW, said, stageOf, tapPage, title, turn, words } from '../../../../packages/agent/test/team.ts';
+import { claimRoute, directions, draw, facts, LETTER, pageOf, REVIEW, said, stageOf, tapPage, title, turn, words } from '../../../../packages/agent/test/team.ts';
 
 /**
  * The two agents for the e2e tests (VB_FAKE_ROUTES, plan phase 5): a content agent that saves the facts and the storyline and
- * writes to the designer; a designer that plans three directions, draws each draft, asks the content agent once in
- * draft 1, and submits; a polish slow enough to stop by hand. Every step carries a thinking summary, as the real model's do.
+ * writes to the designer; a designer that plans three looks, draws two slides of each, asks the content agent once in
+ * look 1, submits, and draws the other slides of the picked one; a final review slow enough to stop by hand. Every step carries a thinking summary, as the real model's do.
  */
 
 const isContent = (m: BaseMessage[]) => said(m.slice(0, 1)).includes('content strategist and editor of a small design studio');
@@ -24,8 +24,8 @@ export const ANSWER = 'Yes, keep the meaning and the exact litres: use "A closed
 /** Not a phrase of the prompts or skills (the art-direction skill has "One tap, three places" as an example). */
 export const SHORT_HEADLINE = 'Three places, one tap';
 
-/** The page of every draft: the approved headline (shorter after the user's comment), without a coloured mark, which fails contrast on one theme. */
-const pageFor = (m: BaseMessage[]) => tapPage({ headline: said(m).includes(SHORT_HEADLINE) ? SHORT_HEADLINE : 'One tap feeds three places' });
+/** The pages of every look; slide 2 has the approved headline (shorter after the user's comment), without a coloured mark, which fails contrast on one theme. */
+const pageFor = (m: BaseMessage[], slideId: string) => (slideId === 'p2' ? tapPage({ headline: said(m).includes(SHORT_HEADLINE) ? SHORT_HEADLINE : 'One tap feeds three places' }) : pageOf(slideId));
 
 function content(m: BaseMessage[]): FakeResponse {
   const last = [...m].reverse().find((x) => x.getType() === 'human');
@@ -43,19 +43,20 @@ function content(m: BaseMessage[]): FakeResponse {
 }
 
 function designer(m: BaseMessage[]): FakeResponse {
-  const { stage, concept } = stageOf(m);
+  const { stage, concept, slide } = stageOf(m);
   if (stage === 'directions') return turn('plan_directions', directions(), 'Three ways to show one tap feeding three places: a diagram, the number, and a before and after.');
   if (stage === 'polish') {
-    const calls = callsAfter(m, (t) => t.includes(`Polish direction ${concept}`));
+    const calls = callsAfter(m, (t) => t.includes(`Final review of direction ${concept}`));
     if (calls.filter((c) => c === 'find_icon').length < 6) return turn('find_icon', { query: 'water tap' }, 'A small icon beside each place could make the places quicker to find. Let me see what there is.');
-    return turn('submit_design', { review: REVIEW }, 'Nothing left that would make it clearer.');
+    return turn('submit_design', { review: REVIEW }, 'The slides belong together, and nothing left would make them clearer.');
   }
-  const calls = callsAfter(m, (t) => /Now make this one direction/.test(t));
-  if (!calls.includes('draw_page')) {
-    return turn('draw_page', { review: '', layoutPlan: 'headline, tap with pipes, the two places, proof', html: pageFor(m), background: [{ type: 'solid', color: '$bg', angle: null, from: null, to: null, gap: null, opacity: null, asset: null, focus: null }] },
-      `I start from the wireframe of ${concept}: the headline on top, the tap with its pipes, the places beside it, the proof last.`);
+  const calls = callsAfter(m, (t) => /Now make this one direction|of the look the user picked/.test(t));
+  const next = (stage === 'slide' ? [slide!] : ['p1', 'p2'])[calls.filter((c) => c === 'draw_page').length];
+  if (next) {
+    const made = draw({ slideId: next, html: pageFor(m, next) });
+    return turn('draw_page', made.calls[0]!.args, `I draw ${next} from the style sheet: the title in its place, one large drawing under it, the footer last.`);
   }
-  if (concept === 'c1' && !calls.includes('message_content')) return turn('message_content', { message: ASK, attachParts: [] }, 'The proof line is the weak part. Shorter words would let it sit beside the tap, but the words belong to the content agent.');
+  if (stage === 'draft' && concept === 'c1' && !calls.includes('message_content')) return turn('message_content', { slideId: 'p2', message: ASK, attachParts: [] }, 'The proof line is the weak part. Shorter words would let it sit beside the tap, but the words belong to the content agent.');
   return turn('submit_design', { review: REVIEW }, 'The page reads in two seconds and nothing is cut. I submit it.');
 }
 

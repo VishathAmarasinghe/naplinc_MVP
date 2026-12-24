@@ -119,8 +119,8 @@ export type ConceptMaterial = (typeof CONCEPT_MATERIALS)[number];
 export const ICON_SIZE_RANGE = [32, 480] as const;
 /** Icon search results the converter may choose from, so two meanings on a page do not end up as the same icon. */
 export const ICON_CANDIDATES = 3;
-/** Generated images (vb4 P3.3): at most this many per run, "three more" included; each also counts against the cost cap. */
-export const MAX_GENERATED_IMAGES = 2;
+/** Generated images: at most this many per carousel, "three more" included; each also counts against the cost cap. */
+export const MAX_GENERATED_IMAGES = 3;
 export const IMAGE_ASPECTS = ['square', 'portrait', 'landscape'] as const;
 export type ImageAspect = (typeof IMAGE_ASPECTS)[number];
 /** Pixels asked of the image model per aspect. */

@@ -8,6 +8,7 @@ export * from './palettes.ts';
 export * from './design.ts';
 export * from './footer.ts';
 export * from './ops.ts';
+export * from './styleSheet.ts';
 export * from './agent.ts';
 export * from './run.ts';
 export * from './template.ts';

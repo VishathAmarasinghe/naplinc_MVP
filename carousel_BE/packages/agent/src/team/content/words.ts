@@ -5,7 +5,7 @@ import { platformFor } from '../../prompts/vars.ts';
 import { allTexts, codeVerdicts, verdictKey } from '../copy.ts';
 import type { TeamTool } from '../loop.ts';
 import { changeText, isThin, storylineDocument } from '../messages.ts';
-import { diffStoryline, nextStoryline, slideName, slideWords, storyClaimTexts, storyCounts, storyProblems, structureProblems, wholeWords, wordLimit } from '../storyline.ts';
+import { diffStoryline, nextStoryline, slideName, slideWords, storyClaimTexts, storyCounts, storyProblems, sameSlidesProblems, structureProblems, wholeWords, wordLimit } from '../storyline.ts';
 import { wordsDir, type ContentCtx, type ContentWork } from './state.ts';
 
 /** The storyline of the run; a draft keeps its own in concepts/<id>/words/. */
@@ -59,6 +59,8 @@ export function saveStorylineTool(ctx: ContentCtx): TeamTool<SaveStorylineArgs, 
     run: async (args, w, { budget, left }) => {
       const story = nextStoryline(args, w.storyline);
       const broken = structureProblems(story, ctx.input.slides);
+      // Once slides are drawn from the storyline, a slide more or less would leave the drawings without their words.
+      if (ctx.stage !== 'words' && w.storyline) broken.push(...sameSlidesProblems(w.storyline, story));
       if (broken.length) return { text: `Not saved. The storyline does not fit together:\n${broken.map((x) => `- ${x}`).join('\n')}` };
       const platform = platformFor(ctx.rt, ctx.input.platform);
       const { flagged, unchecked, judged } = await checkClaims(ctx, w, story, budget);

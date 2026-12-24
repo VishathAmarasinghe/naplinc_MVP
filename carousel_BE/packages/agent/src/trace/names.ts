@@ -22,6 +22,8 @@ export const TEAM_FIRST_PART = 'until-approval';
 /** A draft of one direction, and the polish of a picked one: both sides of their conversation are inside. */
 export const TEAM_DRAFT = 'draft';
 export const TEAM_POLISH = 'polish';
+/** One more slide of the picked look, drawn after the pick. */
+export const TEAM_SLIDE = 'slide';
 /** A run that a server stop broke off, continued: the event and the part it starts. */
 export const TEAM_CONTINUE = { event: 'run-continued', part: 'after-restart' } as const;
 /** By the user's answer: the event that shows it, and the part of the run it starts. */

@@ -3,6 +3,7 @@ import {
   BLOCK_NAMES, COMPOSITION_FAMILIES, CONCEPT_MATERIALS, CONTENT_SHAPES, FOOTER_NOTE_MAX_CHARS, HEADLINE_MAX_CHARS, HOOK_MAX_CHARS, LAYOUT_PLAN_MAX_CHARS, MAX_PAGES, POST_TYPES, BACKGROUND_KINDS, STRATEGIES,
 } from './constants.ts';
 import { BackgroundLayerSchema, BlockNodeSchema, ClaimSchema, HexSchema } from './design.ts';
+import { StyleSheetSchema } from './styleSheet.ts';
 
 export const SourceSchema = z.object({
   id: z.string().min(1),
@@ -98,6 +99,8 @@ export const ConceptSchema = z.object({
   markedWords: z.string().optional(),
   /** The footer the design agent plans for this direction; it draws it itself. */
   footer: z.string().optional(),
+  /** What every slide of this look shares (styleSheet.ts). */
+  style: StyleSheetSchema.optional(),
 }).strict();
 export type Concept = z.infer<typeof ConceptSchema>;
 

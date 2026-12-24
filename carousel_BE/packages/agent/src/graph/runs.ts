@@ -1,5 +1,5 @@
 import { Command } from '@langchain/langgraph';
-import type { CopySheet, RunEvent, RunStatus } from '@vb/schema';
+import type { RunEvent, RunStatus, Storyline } from '@vb/schema';
 import type { Storage } from '@vb/store';
 import { newRunId } from '../chat/runRegistry.ts';
 import type { RunInput } from '../nodes/ingest.ts';
@@ -85,9 +85,9 @@ async function recordMetrics(rt: Runtime, graph: TeamGraph, runId: string, sink:
 /** What this part of the run gave the user: the card it waits on, or the concept that was saved. */
 async function runOutput(rt: Runtime, graph: TeamGraph, record: RunRecord, status: RunStatus): Promise<Record<string, unknown>> {
   if (status === 'interrupted') return { status, waitingFor: (await readRunRecord(rt.store, record.projectId, record.runId))?.interrupt };
-  const v = (await graph.getState(threadOf(record.runId))).values as Partial<GraphState> & { copy?: CopySheet };
+  const v = (await graph.getState(threadOf(record.runId))).values as Partial<GraphState> & { storyline?: Storyline };
   const saved = v.concepts?.find((c) => c.id === v.chosenConceptId);
-  return { status, ...(saved ? { savedConcept: saved } : v.copy ? { words: v.copy } : {}), ...(v.errors?.length ? { errors: readable(v.errors) } : {}) };
+  return { status, ...(saved ? { savedConcept: saved } : v.storyline ? { words: v.storyline } : {}), ...(v.errors?.length ? { errors: readable(v.errors) } : {}) };
 }
 
 /** How a part of a run shows in Langfuse; `event` is the user's answer that started it. */

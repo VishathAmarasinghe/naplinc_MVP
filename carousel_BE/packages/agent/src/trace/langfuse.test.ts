@@ -1,7 +1,7 @@
 import { InMemorySpanExporter, type ReadableSpan } from '@opentelemetry/sdk-trace-base';
 import { afterAll, afterEach, describe, expect, test, vi } from 'vitest';
 import { closeSharedMeasurer, testEnv } from '../../test/helpers.ts';
-import { draw, LETTER, plan, saveStory, saveFacts, scriptRoute, submit, TAP_INPUT, teamEnv, turn, write } from '../../test/team.ts';
+import { cover, draw, LETTER, plan, saveStory, saveFacts, scriptRoute, submit, TAP_INPUT, teamEnv, turn, write } from '../../test/team.ts';
 import { handleChatMessage } from '../chat/handleMessage.ts';
 import { forgetBudget } from '../graph/steps.ts';
 import { readRunRecord, resumeRun, startRun } from '../graph/runs.ts';
@@ -94,7 +94,7 @@ test('two agents: one trace per post, also over pauses and a restart, with both 
   // Draft c2 talks: the designer asks, the content agent answers, the designer goes on and finishes.
   const ask = 'The number stands alone at the top and the two places sit far below it, so the page reads as two posts. Could one short line tie the litres to the tap? About six words per line fit.';
   const answer = 'The litres are proof, not the point, so I would not add a line: keep the tap and its places together and let the number be small. Nothing in the words changed.';
-  const scripts = scriptRoute({ 'draft:c2': [draw(), turn('message_content', { message: ask, attachParts: [] }), submit(), submit()], 'content:c2': [write(answer)] });
+  const scripts = scriptRoute({ 'draft:c2': [cover(), draw(), turn('message_content', { slideId: 'p2', message: ask, attachParts: [] }), submit(), submit()], 'content:c2': [write(answer)] });
   const again = await teamEnv([saveFacts(), saveStory(), write(), saveStory(), write()], { workspace: t.root, scripts });
   try {
     const after = await traced(async () => {
@@ -113,10 +113,11 @@ test('two agents: one trace per post, also over pauses and a restart, with both 
     expect(spans.filter((s) => !name.has(s.parentSpanContext?.spanId ?? '')).map((s) => s.name)).toEqual(['make-carousel']);
     for (const n of ['until-approval', 'user-answered', 'after-answer', 'user-asked-for-change', 'after-comment', 'user-approved-words', 'after-approval', 'user-picked', 'after-pick']) expect(under(n), n).toEqual(['make-carousel']);
     expect(under('content-agent')).toEqual(['until-approval', 'after-answer', 'after-comment', 'draft']);
-    // Three drafts side by side after the approval, the polish of the picked one after the pick; the designer only inside them.
+    // Three looks side by side after the approval; the other slides of the picked one and the final review after the pick; the designer only inside them.
     expect(under('draft')).toEqual(['after-approval', 'after-approval', 'after-approval']);
+    expect(under('slide')).toEqual(['after-pick', 'after-pick']);
     expect(under('polish')).toEqual(['after-pick']);
-    expect(new Set(under('design-agent'))).toEqual(new Set(['after-approval', 'draft', 'polish']));
+    expect(new Set(under('design-agent'))).toEqual(new Set(['after-approval', 'draft', 'slide', 'polish']));
     for (const p of under('message_content')) expect(p).toBe('design-agent');
     // The message is on both sides: sent by the designer, received by the content agent; the answer the other way.
     const talked = after.named('content-agent').find((x) => after.attr(x, 'input').includes(ask))!;
@@ -153,7 +154,7 @@ test('two agents: one trace per post, also over pauses and a restart, with both 
 
 test('two agents: a moodboard read is its own tool step with fields to filter on, and every picture the designer sees is labelled', async () => {
   const load = (name: string) => turn('load_skill', { name });
-  const t = await teamEnv([saveFacts(), saveStory(), write(), load('middle-types'), plan(), load('middle-types'), load('nope'), draw(), submit(), submit()], { designer: 'queue' });
+  const t = await teamEnv([saveFacts(), saveStory(), write(), load('middle-types'), plan(), load('middle-types'), load('nope'), cover(), draw(), submit(), submit()], { designer: 'queue' });
   try {
     const out = await traced(async () => { expect((await startRun(t.rt, { projectId: t.projectId, input: TAP_INPUT, mode: 'batch', sink: t.sink })).status).toBe('done'); });
     const reads = out.named('load_skill');
@@ -162,7 +163,7 @@ test('two agents: a moodboard read is its own tool step with fields to filter on
     // Langfuse keeps each metadata field as an attribute of its own, its value as JSON.
     const metaOf = (x: (typeof out.spans)[number]) => Object.fromEntries(Object.entries(x.attributes).filter(([k]) => k.startsWith('langfuse.observation.metadata.')).map(([k, v]) => [k.slice('langfuse.observation.metadata.'.length), JSON.parse(String(v))]));
     const meta = reads.map(metaOf);
-    expect(meta[0]).toMatchObject({ skill: 'middle-types', version: '1', found: true, firstRead: true, boardsSent: 2, boardsInView: ['middle-types'] });
+    expect(meta[0]).toMatchObject({ skill: 'middle-types', version: '2', found: true, firstRead: true, boardsSent: 2, boardsInView: ['middle-types'] });
     expect(meta[1]).toMatchObject({ skill: 'middle-types', found: true, firstRead: false, boardsSent: 0, boardsInView: ['middle-types'], concept: 'c1' });
     expect(meta[2]).toMatchObject({ skill: 'nope', found: false });
     for (const m of meta) expect(m.toolCallId).toEqual(expect.any(String));
@@ -174,8 +175,8 @@ test('two agents: a moodboard read is its own tool step with fields to filter on
     const seen = thinks.find((p) => p.some((x) => x.text === '[image: middle-types moodboard 2, high]'))!;
     const i = seen.findIndex((x) => x.text === '[image: middle-types moodboard 1, high]');
     expect(seen.slice(i, i + 4).map((x) => x.type)).toEqual(['text', 'image_url', 'text', 'image_url']);
-    expect(thinks.some((p) => p.some((x) => x.text === '[image: version 1, high]'))).toBe(true);
+    expect(thinks.some((p) => p.some((x) => x.text === '[image: p1, version 1, high]'))).toBe(true);
     // The prompt version names the skills the designer could read.
-    expect(metaOf(out.named('design-think')[0]!).promptVersion).toMatch(/\+middle-types@1\+title-types@1$/);
+    expect(metaOf(out.named('design-think')[0]!).promptVersion).toMatch(/\+middle-types@2\+title-types@2$/);
   } finally { await t.cleanup(); }
 });

@@ -1,20 +1,20 @@
 ---
 name: middle-types
-description: Moodboard of 42 ways to build the middle of a post (the main visual and the content around it), sorted by what the content has to do. Two pictures come with it.
-version: 1
-date: 2026-12-22
+description: Moodboard of 42 ways to build the middle of a slide (the main visual and the content around it), sorted by what the content has to do. Two pictures come with it.
+version: 2
+date: 2026-12-23
 core: false
 agent: design-agent
 ---
 ### What this is
-Two moodboards of structures for the middle of a post: the part between the title and the footer, where the content and the main visual live. Board 1 arranges items (types 1–24), board 2 makes a point (types 25–42). Each tile has a number and a name, so you can say which ideas you took.
+Two moodboards of structures for the middle of a slide: the part between the title and the footer, where the content and the main visual live. Board 1 arranges items (types 1–24), board 2 makes a point (types 25–42). Each tile has a number and a name, so you can say which ideas you took.
 
-**These are references, not rules.** Use one type as it is, change it, combine two or three, or use none and invent your own. Nothing checks which type you chose. The choice is yours and comes from your reasoning about this post: what its content has to do and what would explain it best.
+**These are references, not rules.** Use one type as it is, change it, combine two or three, or use none and invent your own. Nothing checks which type you chose. The choice is yours and comes from your reasoning about this slide: what its content has to do and what would explain it best.
 
-**Take the structure, not the look.** The boards are drawn in one flat blue, orange and yellow style only to show the structure. Colours, shapes, type and depth come from the theme, the brand and the art direction, and a finished post has far more craft than a tile.
+**Take the structure, not the look.** The boards are drawn in one flat blue, orange and yellow style only to show the structure. Colours, shapes, type and depth come from the style sheet and the art direction, and a finished slide has far more craft than a tile.
 
 ### How to choose
-Start from what the content has to do, not from a type you like: separate items, sort them, compare them, put them in order, explain how parts work together, show a size or share, or land one message. Then ask which structure makes that visible in two seconds, and how this post can make it its own.
+Start from what the content has to do, not from a type you like: separate items, sort them, compare them, put them in order, explain how parts work together, show a size or share, or land one message. Then ask which structure makes that visible in two seconds, and how this slide can make it its own.
 
 Good mixes are often stronger than a type alone: a timeline whose stops are cards, a big number placed on a funnel, a centre with branches where each branch is an icon row, a before-and-after inside a phone screen, a checklist written on a sticky note. A type can also be the background idea: a winding route the whole page follows.
 
@@ -36,7 +36,7 @@ Good mixes are often stronger than a type alone: a timeline whose stops are card
 25 Centre and branches: one core with the things around it. 26 Flow: a process with a decision. 27 Layers: a stack where each level rests on the one below. 28 Labelled object: the parts of one thing, named. 29 Tree: a whole divided into parts and sub-parts. 30 Overlap: where two or three areas meet.
 
 **Numbers** (size, share and change)
-31 One big number: one figure carries the post. 32 Three numbers: a few figures, each with its meaning. 33 Bars: amounts compared. 34 Change over time: a trend with its key point. 35 Part of a whole: a share as a ring or a bar. 36 Counted people: a share of people made human.
+31 One big number: one figure carries the slide. 32 Three numbers: a few figures, each with its meaning. 33 Bars: amounts compared. 34 Change over time: a trend with its key point. 35 Part of a whole: a share as a ring or a bar. 36 Counted people: a share of people made human.
 
 **One message** (a single thing to remember)
 37 Big sentence: the words are the picture. 38 Quote and person: someone's words, with who said them. 39 One picture: a scene that carries the idea. 40 Chat: a conversation shows it. 41 Screen or code: a product, a log or code panel with the real words. 42 Question with choices: the reader is asked to pick.

@@ -15,7 +15,7 @@
     "test:live": "vitest run --config vitest.live.config.ts",
     "typecheck": "tsc -p tsconfig.json",
     "scenarios": "tsx scripts/run-scenario.ts",
-    "storyline": "tsx scripts/run-scenario.ts --idea",
+    "storyline": "tsx scripts/run-scenario.ts --storyline --idea",
     "templates": "tsx scripts/build-templates.ts",
     "templates:sync": "tsx scripts/sync-templates.ts",
     "qdrant": "docker compose up -d --wait",

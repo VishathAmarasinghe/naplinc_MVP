@@ -61,7 +61,7 @@ test('the content agent\'s tools have no references inside their schemas: OpenAI
     expect(JSON.stringify(toJsonSchema(t.schema)), t.name).not.toContain('"$ref"');
     expect(findOptionalFields(t.schema), t.name).toEqual([]);
   }
-  expect(design.map((t) => t.name)).toEqual(['plan_directions', 'draw_page', 'edit_page', 'go_back', 'find_icon', 'make_picture', 'load_skill', 'message_content', 'submit_design']);
+  expect(design.map((t) => t.name)).toEqual(['plan_directions', 'draw_page', 'edit_page', 'go_back', 'see_carousel', 'find_icon', 'make_picture', 'load_skill', 'message_content', 'submit_design']);
 });
 
 test('no prompt or skill the agents read speaks of what is gone: single posts, smart blocks, the old steps and tools', () => {
@@ -70,8 +70,8 @@ test('no prompt or skill the agents read speaks of what is gone: single posts, s
     ...readdirSync(SKILLS_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => join(SKILLS_DIR, d.name, 'SKILL.md')),
   ];
   expect(files.length).toBeGreaterThan(12);
-  // Rewritten with the design stage (phase 2) and chat editing (phase 3) of docs/carousel-plan.md; take each off this list then.
-  const later = ['design_agent.md', 'chat_agent.md', 'restyle.md', 'design_review.md', 'social-post-design/SKILL.md', 'design-review/SKILL.md', 'art-direction/SKILL.md', 'footer-types/SKILL.md', 'middle-types/SKILL.md', 'title-types/SKILL.md', 'carousel-design/SKILL.md'];
+  // Rewritten with chat editing (phase 3) of docs/carousel-plan.md; take each off this list then.
+  const later = ['chat_agent.md', 'restyle.md', 'design_review.md', 'social-post-design/SKILL.md', 'design-review/SKILL.md'];
   const gone = [/\bsave_copy\b/, /single[- ]post/i, /social post\b/i, /smart[- ]block/i, /block catalogue/i, /\bblockJson\b/, /numberedList|bigStat/, /cannot search the web/i, /\bEngine\b/];
   for (const f of files) {
     const text = readFileSync(f, 'utf8').replace(/^<!--.*-->/, '');

@@ -43,7 +43,7 @@ test('a run survives server restarts at the storyline and at the picker; "Use th
     expect(cards).toMatchObject({ kind: 'pick_concept', data: { concepts: [{ id: 'c1' }, { id: 'c2' }, { id: 'c3' }] } });
     expect((await app.request(cards.data.concepts![0]!.thumbnail)).status).toBe(200);
     const preview = (await (await app.request(`/api/projects/${first.projectId}/concepts/c2`)).json()) as { concept: { id: string }; design: { pages: unknown[] }; designHash: string };
-    expect(preview).toMatchObject({ concept: { id: 'c2' }, design: { pages: { length: 1 } }, designHash: expect.stringMatching(/^[0-9a-f]{64}$/) });
+    expect(preview).toMatchObject({ concept: { id: 'c2' }, design: { pages: { length: 2 } }, designHash: expect.stringMatching(/^[0-9a-f]{64}$/) });
     expect((await app.request(`/api/projects/${first.projectId}/concepts/c9`)).status).toBe(404);
     const pick = (designHash: string) => resume({ kind: 'pick_concept', action: 'pick', conceptId: 'c2', designHash });
     const other = await pick('f'.repeat(64));
@@ -51,7 +51,7 @@ test('a run survives server restarts at the storyline and at the picker; "Use th
     const done = parseSse(await (await pick(preview.designHash)).text());
     expect(done.at(-1)).toMatchObject({ type: 'run_status', status: 'done' });
     expect(await active(app)).toEqual({ run: null, stopped: null });
-    expect((await envs.at(-1)!.rt.store.loadDesign(first.projectId)).pages[0]!.root.children!.length).toBeGreaterThan(0);
+    expect((await envs.at(-1)!.rt.store.loadDesign(first.projectId)).pages.map((p) => p.root.children!.length > 0)).toEqual([true, true, true, true]);
   } finally { for (const e of envs.reverse()) await e.cleanup().catch(() => {}); }
 });
 

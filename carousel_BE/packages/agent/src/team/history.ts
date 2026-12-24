@@ -10,6 +10,8 @@ export type ImageRef = {
   /** Path inside the project. */ file: string; detail: ImagePart['detail']; caption: string;
   /** The skill this moodboard belongs to: boards stay in view by skill, apart from the screenshots. */
   board?: string;
+  /** Always in view: the slides a new slide has to match. */
+  pin?: true;
 };
 export type TalkMessage =
   | { role: 'user'; text: string; images?: ImageRef[] }
@@ -19,7 +21,7 @@ export type TalkMessage =
 /**
  * The conversation for the model call: the last `keep` screenshots are read from disk, older ones (and any that are gone)
  * become a note in their message. Moodboards are counted apart, so loading one never pushes the page out of view: the
- * boards of the last `keepBoards` skills loaded stay, an older copy of a board loaded again goes.
+ * boards of the last `keepBoards` skills loaded stay, an older copy of a board loaded again goes. Pinned pictures always stay.
  */
 export async function loadTalk(store: Storage, projectId: string, talk: TalkMessage[], keep: number, keepBoards = TEAM_KEEP_BOARDS): Promise<AgentMessage[]> {
   let left = keep;
@@ -29,7 +31,7 @@ export async function loadTalk(store: Storage, projectId: string, talk: TalkMess
   for (const m of [...talk].reverse()) {
     if (m.role !== 'user') { out.push(m); continue; }
     const refs = m.images ?? [];
-    const shots = refs.filter((r) => !r.board);
+    const shots = refs.filter((r) => !r.board && !r.pin);
     const first = Math.max(0, shots.length - left);
     left -= shots.length - first;
     const keptShots = new Set(shots.slice(first));
@@ -43,7 +45,7 @@ export async function loadTalk(store: Storage, projectId: string, talk: TalkMess
     const images: ImagePart[] = [];
     let text = m.text;
     for (const ref of refs) {
-      const wanted = ref.board ? keptBoards.has(ref.board) : keptShots.has(ref);
+      const wanted = ref.pin ? true : ref.board ? keptBoards.has(ref.board) : keptShots.has(ref);
       const png = wanted ? await store.readProjectFile(projectId, ref.file) : null;
       if (png) images.push({ png, detail: ref.detail, caption: ref.caption });
       else if (ref.board) text += newer.has(ref.board) ? ` [${ref.caption}: shown again further on]` : ` [${ref.caption} is out of view: load_skill ${ref.board} again to see it]`;

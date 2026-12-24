@@ -32,12 +32,12 @@ export const BUSY_REPLY = 'Approve the storyline or pick a design first, or canc
 export async function replyForRun(rt: Runtime, projectId: string, runId: string, status: RunStatus): Promise<string> {
   if (status === 'needs_text') return NEEDS_TEXT_REPLY;
   if (status === 'failed') return 'Something went wrong while making the carousel; try again.';
-  if (status === 'done') return rt.designStage ? 'Saved the design. Ask me for any changes.' : 'The storyline is approved and saved with its sources. Drawing the slides is not built yet.';
+  if (status === 'done') return 'Saved the carousel. Ask me for any changes.';
   const record = await readRunRecord(rt.store, projectId, runId);
   const kind = record?.interrupt?.kind;
   if (kind === 'question') return (record!.interrupt!.data as { question: string }).question;
   if (kind === 'approve_copy') return 'Here is the storyline of your carousel, slide by slide. Change what you like, then approve it, or ask the content agent for a change.';
-  if (kind === 'pick_concept') return 'Pick the draft you like, or ask for three more. The designer then polishes it.';
+  if (kind === 'pick_concept') return 'Pick the look you like, or ask for three more. Each shows its cover and first slide; the designer then draws the other slides in that look.';
   return 'Working on it.';
 }
 

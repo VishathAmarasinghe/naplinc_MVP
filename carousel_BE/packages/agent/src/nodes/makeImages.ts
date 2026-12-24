@@ -19,15 +19,15 @@ export async function makePicture(rt: Runtime, s: GraphState, c: Concept, ctx: N
   const d = c.direction!;
   try {
     const prompt = rt.prompts.load('image_brief');
-    const system = assertFilled(rt.prompts.fill(prompt.text, { imageStyle: rt.brand.imageStyle }), 'image_brief prompt');
+    const system = assertFilled(rt.prompts.fill(prompt.text, { imageStyle: c.style?.pictures || rt.brand.imageStyle }), 'image_brief prompt');
     const call = { runId: s.runId, projectId: s.projectId, branch: c.id, promptVersion: prompt.version, budget: ctx.budget };
-    const theme = conceptTheme(rt.brand, c);
+    const theme = c.style?.theme ?? conceptTheme(rt.brand, c);
     const user = [
       untrusted([
         `Image brief: ${d.imageBrief}`, `Idea: ${c.idea}`, `Headline set beside or over the picture: "${c.headline}"`,
         `Direction: family ${d.family}. Bold move: ${d.boldMove}`, `Wireframe:\n${d.wireframe}`, ...(d.avoid ? [`Avoid: ${d.avoid}`] : []),
       ].join('\n'), 'concept'),
-      `Theme "${theme}": ${Object.entries(themeTokens(rt.brand, theme)).map(([k, v]) => `${k} ${v}`).join(', ')}.`,
+      `Theme "${theme}": ${Object.entries(c.style?.tokens ?? themeTokens(rt.brand, theme)).map(([k, v]) => `${k} ${v}`).join(', ')}.`,
     ].join('\n\n');
     const brief = await rt.models.structured({ ...call, node: 'image_brief' }, { schema: ImageBriefLlmSchema, schemaName: 'image_brief', system, user });
     costs.push(brief.cost);

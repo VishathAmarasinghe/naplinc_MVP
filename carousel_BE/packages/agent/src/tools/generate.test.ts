@@ -33,7 +33,7 @@ test('toRunInput carries what the user chose: platform, slides, no web search, f
 });
 
 async function chat(responses: FakeResponse[]) {
-  const env = await teamEnv(responses, { design: empty, designStage: false });
+  const env = await teamEnv(responses, { design: empty });
   const send = async (message: string, over: Partial<ChatInput> = {}) => {
     const events: RunEvent[] = [];
     await handleChatMessage(env.rt, { projectId: env.projectId, message, selection: null, runId: `c${Math.random()}`, ...over }, { emit: (e) => events.push(e) });
@@ -52,9 +52,10 @@ test('a message on an empty design starts a run and ends the chat turn at the st
     expect((await send('make it blue')).reply).toBe('Approve the storyline or pick a design first, or cancel the run.');
     expect(env.fake.remaining).toBe(0);
     const run = (await activeRun(env.rt.store, env.projectId))!;
-    expect((await resumeRun(env.rt, run.runId, { kind: 'approve_copy', action: 'approve', version: 1, edits: [] }, { emit: () => {} })).status).toBe('done');
+    expect((await resumeRun(env.rt, run.runId, { kind: 'approve_copy', action: 'approve', version: 1, edits: [] }, { emit: () => {} })).status).toBe('interrupted');
+    expect((await activeRun(env.rt.store, env.projectId))!).toMatchObject({ interrupt: { kind: 'pick_concept' } });
   } finally { await env.cleanup(); }
-});
+}, 30_000);
 
 test('a few words are enough with a document, which the agent reads as a source of the user\'s', async () => {
   const { env, send } = await chat([saveFacts({ facts: facts().facts.map((f) => ({ ...f, sourceId: 's2' })) }), saveStory(), write()]);

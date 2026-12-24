@@ -78,8 +78,8 @@ export async function testEnv(opts: {
   route?: FakeRoute; measurer?: Measurer; workspace?: string;
   /** Turns image generation on, with this in place of OpenAI. */
   image?: ImageImpl;
-  /** Runs go on to the drafts after the storyline (RuntimeOptions.designStage), and web search with this in place of OpenAI. */
-  designStage?: boolean; searchImpl?: SearchImpl;
+  /** Web search with this in place of OpenAI. */
+  searchImpl?: SearchImpl;
 } = {}): Promise<TestEnv> {
   const root = opts.workspace ?? await mkdtemp(join(tmpdir(), 'vb-agent-'));
   await writeFile(join(root, 'brand.json'), JSON.stringify(brandJson));
@@ -95,7 +95,7 @@ export async function testEnv(opts: {
   const rt = await createRuntime({
     workspace: root, measurer: opts.measurer ?? own ?? (await sharedMeasurer()), promptsDir: PROMPTS_DIR, skillsDir: SKILLS_DIR,
     ...(opts.live ? { apiKey: process.env.OPENAI_API_KEY } : { chatFactory: () => fake, embedImpl: opts.embed ?? bagOfWordsEmbed }),
-    ...(opts.image ? { imageImpl: opts.image } : {}), ...(opts.designStage ? { designStage: true } : {}), ...(opts.searchImpl ? { searchImpl: opts.searchImpl } : {}),
+    ...(opts.image ? { imageImpl: opts.image } : {}), ...(opts.searchImpl ? { searchImpl: opts.searchImpl } : {}),
   });
   const meta = await rt.store.createProject({ name: 'Test', design: opts.design ?? sampleDesign() });
   const cleanup = async () => { await own?.close(); await rm(root, { recursive: true, force: true }); };

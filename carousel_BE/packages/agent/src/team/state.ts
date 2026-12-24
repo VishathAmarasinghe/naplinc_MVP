@@ -1,7 +1,7 @@
 import { Annotation } from '@langchain/langgraph';
-import type { CopyChange, CopySheet, Storyline, TeamMessage } from '@vb/schema';
+import type { CopyChange, Storyline, TeamMessage } from '@vb/schema';
 import type { ContentData } from './content/state.ts';
-import type { DesignWork, DraftRecord } from './design/state.ts';
+import type { DesignWork, DraftRecord, SlideRecord } from './design/state.ts';
 import type { Verdict } from '../nodes/claimCheck.ts';
 import { GraphAnnotation } from '../graph/state.ts';
 import type { GraphState } from '../graph/types.ts';
@@ -21,9 +21,9 @@ export type DraftTalk = {
   work: DesignWork;
   /**
    * The question its content agent noted during the draft, asked after the pick, and what the content agent reads about
-   * the answer: then the polish starts with the content agent. `message` is null when the user skipped it.
+   * the answer: it changes the words before the other slides are drawn. `message` is null when the user skipped it.
    */
-  afterPick: { question: string; message: string | null } | null;
+  afterPick: { question: string; message: string | null; /** What the content agent then changed, as the designer reads it. */ news?: string } | null;
 };
 
 const last = <T>() => Annotation<T>();
@@ -37,8 +37,6 @@ export const TeamAnnotation = Annotation.Root({
   ...GraphAnnotation.spec,
   /** The words of the carousel, slide by slide. */
   storyline: last<Storyline | undefined>(),
-  /** The words of the slide the design stage draws (see designSlide): set when the storyline is approved. */
-  copy: last<CopySheet | undefined>(),
   /** Questions searched on the web so far, and the pages found. */
   searched: last<number | undefined>(),
   found: last<string[] | undefined>(),
@@ -54,13 +52,16 @@ export const TeamAnnotation = Annotation.Root({
   messages: listOf<TeamMessage>(),
   /** How each draft went, by concept id: its versions and why it stopped. The page itself is in `branches`. */
   drafts: Annotation<Record<string, DraftRecord>>({ reducer: (a, b) => ({ ...a, ...b }), default: () => ({}) }),
+  /** The other slides of the picked look, by concept and slide id (slideKey). */
+  slides: Annotation<Record<string, SlideRecord>>({ reducer: (a, b) => ({ ...a, ...b }), default: () => ({}) }),
   /** Each draft's conversations, words and work, by concept id. */
   talks: Annotation<Record<string, DraftTalk>>({ reducer: (a, b) => ({ ...a, ...b }), default: () => ({}) }),
 });
 
 export type TeamState = GraphState & {
-  storyline?: Storyline; copy?: CopySheet; searched?: number; found?: string[]; copyOpen: string[]; copyChanges: CopyChange[]; copyAction?: 'approve' | 'change';
+  storyline?: Storyline; searched?: number; found?: string[]; copyOpen: string[]; copyChanges: CopyChange[]; copyAction?: 'approve' | 'change';
   judged?: Record<string, Verdict>; questions?: number; contentTalk: TalkMessage[]; designTalk: TalkMessage[]; messages: TeamMessage[]; drafts: Record<string, DraftRecord>;
+  slides: Record<string, SlideRecord>;
   talks: Record<string, DraftTalk>;
 };
 export type TeamUpdate = Partial<TeamState>;

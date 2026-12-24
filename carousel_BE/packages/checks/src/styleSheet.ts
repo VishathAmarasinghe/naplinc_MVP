@@ -1,0 +1,174 @@
+import {
+  FONT_ROLES, hexToRgb, isHex, PAGE_FOOTER_NAME, rgbToHex, SHEET_SMALL_PX,
+  type CheckItem, type Design, type FontRole, type Hex, type MeasuredNode, type Node, type Page, type PageMeasurement, type Rgb, type SheetSize, type StyleSheet,
+} from '@vb/schema';
+
+/**
+ * The style sheet, enforced (docs/carousel-plan.md 3.2). `applyStyleSheet` sets what code can set without judgement: the
+ * font and size of every text by its job, colours, corners and line widths. `checkStyleSheet` names what only a new
+ * drawing can put right: where the title stands.
+ */
+
+type Role = NonNullable<Page['role']>;
+type TextNode = Node & { runs?: { text: string }[]; style?: Record<string, string>; attrs?: Record<string, string>; children?: Node[]; tag?: string };
+
+/** The sizes and fonts a text role may use, the usual one first. The cover and the closing may be bolder. */
+const SIZES: Record<string, (r: Role) => SheetSize[]> = {
+  headline: (r) => (r === 'cover' ? ['coverTitle'] : r === 'closing' ? ['title', 'coverTitle'] : ['title']),
+  title: () => ['item'], subtitle: () => ['item', 'body'], body: () => ['body'],
+  label: () => ['label'], caption: () => ['label'], source: () => ['label'], brand: () => ['label'],
+  number: () => ['number', 'title', 'item'],
+};
+const FONTS: Record<string, FontRole[]> = {
+  headline: ['heading'], title: ['secondary', 'heading'], subtitle: ['secondary', 'body'], body: ['body'],
+  label: ['body', 'accent', 'secondary'], caption: ['body', 'accent', 'secondary'], source: ['body', 'accent'], brand: ['body', 'accent', 'secondary'],
+  number: ['accent', 'heading'],
+};
+const pageRole = (design: Design, i: number): Role => design.pages[i]!.role ?? (i === 0 ? 'cover' : 'content');
+const px = (v: string | undefined): number | null => { const m = /^\s*(\d+(?:\.\d+)?)px\s*$/.exec(v ?? ''); return m ? Number(m[1]) : null; };
+const nearest = (xs: number[], n: number) => xs.reduce((a, x) => (Math.abs(x - n) < Math.abs(a - n) ? x : a));
+const fontVar = (v: string | undefined): FontRole | null => FONT_ROLES.find((r) => new RegExp(`^\\s*var\\(\\s*--font-${r}\\s*\\)`).test(v ?? '')) ?? null;
+
+// ── Colours ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** How far, in RGB, a colour may be from a tone of the sheet's colours and still count as one. */
+const TONE_DISTANCE = 26;
+const BASE = ['bg', 'panel', 'ink', 'accent', 'accent2'] as const;
+const dist = (a: Rgb, b: Rgb) => Math.hypot(a.r - b.r, a.g - b.g, a.b - b.b);
+
+/** The colour itself when it is a tone of the sheet (a mix of two of its colours, or of one with black or white); else the nearest tone. */
+export function sheetTone(hex: Hex, tokens: StyleSheet['tokens']): Hex {
+  const p = hexToRgb(hex);
+  const colours = [...BASE.flatMap((t) => (tokens[t] ? [hexToRgb(tokens[t]!)] : [])), { r: 0, g: 0, b: 0 }, { r: 255, g: 255, b: 255 }];
+  let best = { at: p, d: Infinity };
+  for (let i = 0; i < colours.length; i++) for (let j = i; j < colours.length; j++) {
+    const a = colours[i]!, b = colours[j]!;
+    const [x, y, z] = [b.r - a.r, b.g - a.g, b.b - a.b];
+    const len = x * x + y * y + z * z;
+    const t = len ? Math.min(1, Math.max(0, ((p.r - a.r) * x + (p.g - a.g) * y + (p.b - a.b) * z) / len)) : 0;
+    const at = { r: a.r + t * x, g: a.g + t * y, b: a.b + t * z };
+    const d = dist(p, at);
+    if (d < best.d) best = { at, d };
+  }
+  return best.d <= TONE_DISTANCE ? hex : rgbToHex(best.at);
+}
+
+const HEX = /#[0-9a-f]{6}\b/gi;
+const RGBA = /rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/gi;
+
+// ── Applying ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+const PILL_MIN = 100;
+/** Strokes thicker than this many line widths are shapes (a ring, a bar), not lines. */
+const LINE_MAX = 3;
+
+/** The design with the sheet's fonts, sizes, colours, corners and line widths, and what was changed, in words. */
+export function applyStyleSheet(design: Design, sheet: StyleSheet): { design: Design; changed: string[] } {
+  const colours = new Map<string, string>();
+  const sizes: string[] = [];
+  const other = new Set<string>();
+  const tone = (hex: string): string => {
+    const to = sheetTone(hex.toUpperCase() as Hex, sheet.tokens);
+    if (to.toUpperCase() === hex.toUpperCase()) return hex;
+    colours.set(hex.toUpperCase(), to);
+    return to;
+  };
+  const recolour = (v: string) => v.replace(HEX, tone).replace(RGBA, (m, r: string, g: string, b: string) => {
+    const from = rgbToHex({ r: +r, g: +g, b: +b });
+    const to = tone(from);
+    if (to === from) return m;
+    const c = hexToRgb(to);
+    return `rgba(${c.r},${c.g},${c.b}`;
+  });
+  const corners = (v: string) => v.replace(/(\d+(?:\.\d+)?)px/g, (m, n: string) => {
+    const x = Number(n);
+    if (x === 0 || x >= PILL_MIN) return m;
+    const to = nearest([...new Set([0, Math.round(sheet.corner / 2), sheet.corner])], x);
+    if (to !== x) other.add(`corners are ${sheet.corner}px or half of it`);
+    return `${to}px`;
+  });
+  const lineWidth = (n: number): number => {
+    if (!(n > 0) || n > sheet.line * LINE_MAX) return n;
+    const to = nearest([...new Set([Math.max(1, Math.round(sheet.line / 2)), sheet.line, sheet.line * 2])], n);
+    if (to !== n) other.add(`lines are ${sheet.line}px, half or double`);
+    return to;
+  };
+
+  const visit = (node: Node, role: Role, inherited: number | null, hidden: boolean, around: string | null, footer: boolean): Node => {
+    const n = node as TextNode;
+    const deco = hidden || n.role === 'decoration';
+    // A title written as a box with one part per line: the parts have the job of the box.
+    const job = n.role ?? around;
+    const inFooter = footer || n.name === PAGE_FOOTER_NAME;
+    const style = n.style ? { ...n.style } : undefined;
+    const attrs = n.attrs ? { ...n.attrs } : undefined;
+    if (style) for (const [k, v] of Object.entries(style)) {
+      const was = recolour(v);
+      style[k] = /radius$/.test(k) ? corners(was) : /^border/.test(k) ? was.replace(/(\d+(?:\.\d+)?)px/g, (_m, x: string) => `${lineWidth(Number(x))}px`) : was;
+    }
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      attrs[k] = recolour(v);
+      if (k === 'stroke-width' && /^\d+(\.\d+)?$/.test(v.trim())) attrs[k] = String(lineWidth(Number(v)));
+      if (k === 'font-family' && !fontVar(v)) attrs[k] = 'var(--font-body)';
+    }
+    const own = px(style?.['font-size']);
+    const out = { ...n, ...(style ? { style } : {}), ...(attrs ? { attrs } : {}) } as TextNode & { color?: string };
+    if (typeof out.color === 'string' && isHex(out.color)) out.color = tone(out.color);
+    if (Array.isArray(n.runs)) {
+      out.runs = n.runs.map((r) => { const c = (r as { color?: string }).color; return c && isHex(c) ? { ...r, color: tone(c) } : r; });
+      if (!deco && n.tag !== 'text' && n.runs.some((r) => r.text.trim())) {
+        const allowed = SIZES[job ?? '']?.(role) ?? (['label', 'body', 'item', 'title'] satisfies SheetSize[]);
+        const now = own ?? inherited;
+        const to = inFooter || job === 'source' ? SHEET_SMALL_PX : now === null ? sheet.sizes[allowed[0]!] : nearest(allowed.map((a) => sheet.sizes[a]), now);
+        if (now !== to) sizes.push(`${n.id} "${n.name ?? n.role ?? 'Text'}" ${now === null ? 'is' : `${now}px is now`} ${to}px (${to === SHEET_SMALL_PX ? 'footer and source lines' : allowed.find((a) => sheet.sizes[a] === to)})`);
+        const fonts = FONTS[job ?? ''] ?? [...FONT_ROLES];
+        const asked = fontVar(style?.['font-family']);
+        const font = asked && fonts.includes(asked) ? asked : job ? fonts[0]! : asked ?? 'body';
+        // Written on the text itself, so nothing it stands in can change it.
+        out.style = { ...out.style, 'font-size': `${to}px`, 'font-family': `var(--font-${font})`, 'font-weight': `var(--weight-${font})` };
+      }
+    }
+    if (Array.isArray(n.children)) out.children = n.children.map((c) => visit(c, role, own ?? inherited, deco, job && SIZES[job] ? job : null, inFooter));
+    return out as Node;
+  };
+  const pages = design.pages.map((p, i) => ({ ...p, root: visit(p.root, pageRole(design, i), null, false, null, false) as Page['root'] }));
+  return {
+    design: { ...design, theme: sheet.theme, tokens: sheet.tokens as Design['tokens'], fonts: sheet.fonts, pages },
+    changed: [...sizes, ...[...colours].map(([a, b]) => `${a} is not a colour of the sheet: ${b} is used`), ...other],
+  };
+}
+
+// ── Checking ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** How far a title may stand from its place before a swipe shows a jump. */
+const TITLE_SLACK = 8;
+
+/** The brand kit's numbers replaced by the sheet's, so the checks that read them judge a slide by its own sheet. */
+export function sheetTypeScale(sheet: StyleSheet): Record<string, number> {
+  const s = sheet.sizes;
+  return { caption: s.label, body: s.body, lead: s.body, h3: s.item, h2: s.item, h1: s.title, display: s.title, hero: s.coverTitle, jumbo: s.number };
+}
+
+/** What a slide does against its sheet that code cannot put right by itself. The cover and the closing place their title freely. */
+export function checkStyleSheet(design: Design, ms: Record<string, PageMeasurement>, sheet: StyleSheet): CheckItem[] {
+  return design.pages.flatMap((page, i): CheckItem[] => {
+    const m = ms[page.id];
+    const item = (n: Pick<MeasuredNode, 'id' | 'name'>, message: string, suggestion: string): CheckItem =>
+      ({ check: 'consistency', severity: 'error', pageId: page.id, nodeId: n.id, nodeName: n.name ?? 'Title', message, suggestion });
+    if (!m || !m.nodes.length) return [];
+    // Words inside an SVG scale with it, so code cannot set their size; it can say when they come out too small.
+    const least = sheet.sizes.label;
+    const small = m.nodes.filter((n) => n.kind === 'text' && n.inSvg && !n.decoration && n.fontSizePx !== undefined && n.fontSizePx < least - 1)
+      .map((n) => item(n, `The words "${n.name ?? 'Text'}" in the drawing come out at ${Math.round(n.fontSizePx!)}px; a label is at least ${least}px, or nobody reads it on a phone`, `Write it larger, or set it as HTML beside the part it names`));
+    if (pageRole(design, i) !== 'content') return small;
+    const heads = m.nodes.filter((n) => n.kind === 'text' && n.role === 'headline' && !n.decoration);
+    const place = `x ${sheet.title.align === 'left' ? sheet.margin : 'centred on 540'}, y ${sheet.title.top}`;
+    if (!heads.length) return [...small, item({ id: page.root.id, name: page.root.name }, `The slide has no title: give the text of the title data-role="headline" (${place})`, 'Set role to "headline"')];
+    const h = heads.reduce((a, n) => (n.box.y < a.box.y ? n : a));
+    const x = sheet.title.align === 'left' ? h.box.x - sheet.margin : h.box.x + h.box.w / 2 - m.w / 2;
+    const y = h.box.y - sheet.title.top;
+    if (Math.abs(x) <= TITLE_SLACK && Math.abs(y) <= TITLE_SLACK) return small;
+    const at = `x ${Math.round(sheet.title.align === 'left' ? h.box.x : h.box.x + h.box.w / 2)}, y ${Math.round(h.box.y)}`;
+    return [...small, item(h, `The title stands at ${at}; on every slide between the cover and the closing it stands at ${place}, so it does not jump when a person swipes`, `Move it to ${place}`)];
+  });
+}

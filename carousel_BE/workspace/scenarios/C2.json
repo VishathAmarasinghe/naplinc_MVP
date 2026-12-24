@@ -43,6 +43,11 @@
     {
       "kind": "costMax",
       "usd": 0.1
+    },
+    {
+      "kind": "carouselMax",
+      "usd": 0.6,
+      "ms": 1200000
     }
   ]
 }

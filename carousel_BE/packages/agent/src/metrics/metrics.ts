@@ -24,7 +24,7 @@ export const TIMELINE_FILE = (runId: string) => `runs/${runId}/timeline.jsonl`;
 export const METRICS_FILE = (runId: string) => `runs/${runId}/metrics.json`;
 const REPAIR = 'Your previous output was invalid';
 const TIMEOUT = /timed out|timeout/i;
-const AFTER_PICK = new Set(['polish', 'finalize']);
+const AFTER_PICK = new Set(['slide', 'polish', 'finalize']);
 /** Where the designs start after the user approved the words. */
 const CONTINUE = new Set(['directions']);
 

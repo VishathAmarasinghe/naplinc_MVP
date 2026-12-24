@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { BACKGROUND_KINDS, COMPOSITION_FAMILIES, CONCEPT_MATERIALS, CONTENT_SHAPES, POST_TYPES, STRATEGIES } from './constants.ts';
+import { BACKGROUND_KINDS, COMPOSITION_FAMILIES, CONCEPT_MATERIALS, CONTENT_SHAPES, POST_TYPES, STRATEGIES, WIREFRAME_MAX_COLS, WIREFRAME_MAX_LINES } from './constants.ts';
+import { BACKGROUND_INKS, BACKGROUND_NAMES, SHEET_LIMITS, SHEET_SIZES, type SheetSize } from './styleSheet.ts';
 import { BackgroundLayerLlmSchema } from './llm/design.ts';
 import { LlmOpSchema } from './llm/edit.ts';
 
@@ -21,20 +22,26 @@ export const TEAM_LIMITS = {
   messageMinWords: 25,
   /** Tries of the design agent at three directions; then code settles what it can. Its planning turn has one step more per moodboard skill, to read them. */
   directionSteps: 3,
-  /** Tool calls of the design agent for one draft, and how many of them may draw the whole page. */
-  draftSteps: 10,
-  fullDraws: 3,
-  /** Time for one draft; after it the agent is told to finish and has this many steps left. Measured in phase 3: a draft took 93 to 259 s with 4 minutes, so 2 keep a post near today's 165 s. */
-  draftMs: 2 * 60_000,
+  /** Tool calls of the design agent for one look (the cover and the first content slide), and how many of them may draw a whole slide. */
+  draftSteps: 14,
+  fullDraws: 5,
+  /** Time for one look; after it the agent is told to finish and has `lateSteps` steps left. A single page took 93 to 259 s. */
+  draftMs: 4 * 60_000,
   lateSteps: 2,
   /** A review below this many words says nothing about the picture it looks at. */
   reviewMinWords: 12,
   /** Conversations of the designer with the content agent per design, the draft and its polish together. */
   exchanges: 3,
-  /** Tool calls of the design agent when it polishes the picked draft, how many may draw the page anew, and its time (phase 3: 19 to 51 s). */
-  polishSteps: 8,
-  polishDraws: 1,
-  polishMs: 75_000,
+  /** After the pick, for each other slide: its tool calls, whole drawings and time; how many are drawn at once; and how often a slide that failed is tried in all. */
+  slideSteps: 7,
+  slideDraws: 3,
+  slideMs: 2 * 60_000,
+  slidesAtOnce: 3,
+  slideTries: 2,
+  /** The final review of all slides together: its tool calls, whole drawings and time. */
+  polishSteps: 14,
+  polishDraws: 3,
+  polishMs: 4 * 60_000,
   /** Questions to the user after the pick: one the content agent noted during the draft, or one during the polish. */
   questionsAfterPick: 1,
   /** Parts of the page the designer can show the content agent with a message. */
@@ -44,14 +51,14 @@ export const TEAM_LIMITS = {
 /** Limits of the words. A page at 22px and more holds no longer texts; the designer asks for fewer when it needs to. */
 export const COPY_LIMITS = { textChars: 160, labelWords: 3, sourceWords: 10 } as const;
 
-/** What a slide does in the story. The first is the cover, the last the closing; the ones between carry the content. */
-export const SLIDE_JOBS = ['cover', 'point', 'comparison', 'data', 'story', 'closing'] as const;
+/** What a slide does in the story. The first is the cover, the last the closing; the ones between carry the content. `step`: one of several to do in order; code counts them, and the slide shows its number. */
+export const SLIDE_JOBS = ['cover', 'step', 'point', 'comparison', 'data', 'story', 'closing'] as const;
 export type SlideJob = (typeof SLIDE_JOBS)[number];
-export const INNER_JOBS = ['point', 'comparison', 'data', 'story'] as const satisfies readonly SlideJob[];
+export const INNER_JOBS = ['step', 'point', 'comparison', 'data', 'story'] as const satisfies readonly SlideJob[];
 
 /** Room on a slide by its job: words of the title and the required texts together, and texts besides the title. */
 export const SLIDE_LIMITS: Record<SlideJob, { words: number; texts: number }> = {
-  cover: { words: 20, texts: 3 }, point: { words: 45, texts: 8 }, comparison: { words: 50, texts: 10 },
+  cover: { words: 20, texts: 3 }, step: { words: 45, texts: 8 }, point: { words: 45, texts: 8 }, comparison: { words: 50, texts: 10 },
   data: { words: 40, texts: 8 }, story: { words: 55, texts: 6 }, closing: { words: 30, texts: 4 },
 };
 export const STORYLINE_LIMITS = { coverOptions: 2, lineChars: 140 } as const;
@@ -196,6 +203,7 @@ export type MessageArgs = z.infer<typeof MessageArgsSchema>;
 
 /** Arguments of message_content: the designer writes to the content agent; code attaches the page and the words. */
 export const MessageContentArgsSchema = z.object({
+  slideId: z.string().describe('The slide it is about; its picture and words are attached.'),
   message: z.string().describe('The full message, in normal language: what you see, what the problem is, what you tried, what you need with its limits, and your own suggestion.'),
   attachParts: z.array(z.string()).describe(`Ids of up to ${TEAM_LIMITS.attachParts} parts of the page the content agent should look at closely, with their words; [] for none.`),
 }).strict();
@@ -203,25 +211,61 @@ export type MessageContentArgs = z.infer<typeof MessageContentArgsSchema>;
 
 const review = (what: string) => z.string().describe(what);
 
-/** Arguments of plan_directions: three ways to show the same words (plan A12). */
+const range = ([lo, hi]: readonly [number, number]) => `${lo} to ${hi}`;
+const px = (n: SheetSize, what: string) => z.number().describe(`${what}: ${range(SHEET_SIZES[n])}.`);
+const font = (what: string) => z.object({ family: z.string(), weight: z.number() }).strict().describe(what);
+const sketch = `at most ${WIREFRAME_MAX_LINES} lines of ${WIREFRAME_MAX_COLS} characters`;
+
+/** The style sheet of a look as the designer writes it. Code turns it into a StyleSheet and names what cannot work. */
+const styleLlm = () => z.object({
+  mood: z.string().describe('The mood in two or three words.'),
+  theme: z.string().describe('A theme name of the brand, or "own" for colours of your own.'),
+  colors: z.object({ bg: z.string(), ink: z.string(), accent: z.string(), accent2: z.string() }).strict().describe('With theme "own": four six-digit hex colours. Otherwise four empty strings.'),
+  fonts: z.object({
+    heading: font('Titles.'), secondary: font('Subtitles and headings inside a slide.'), body: font('Running text: easy to read when small.'), accent: font('Marked words, numbers, labels.'),
+  }).strict(),
+  sizes: z.object({
+    coverTitle: px('coverTitle', 'The title of the cover'), title: px('title', 'The title of every other slide'), item: px('item', 'Headings inside a slide'),
+    body: px('body', 'Running text'), label: px('label', 'Labels, source, footer'), number: px('number', 'A number that carries a slide'),
+  }).strict().describe('One size in px for each job. Code sets it on every slide.'),
+  margin: z.number().describe(`The free edge on every side: ${range(SHEET_LIMITS.margin)}.`),
+  titleAlign: z.enum(['left', 'center']), titleTop: z.number().describe(`Where the title starts on every slide between the cover and the closing: y ${range(SHEET_LIMITS.titleTop)}.`),
+  lineWidth: z.number().describe(`The width of drawn lines: ${range(SHEET_LIMITS.line)}.`), corner: z.number().describe(`The corner radius of panels: ${range(SHEET_LIMITS.corner)}.`),
+  drawing: z.string().describe('How things are drawn: filled or outlined, flat or with depth, the kind of shapes, how icons are treated.'),
+  pictures: z.string().describe('The one style every generated picture has: medium, light, colours, level of detail. "none" when the look uses no pictures.'),
+  footer: z.string().describe('The footer of the slides between the cover and the closing: what it holds (brand, handle, page number, a swipe sign) and how it is built. You draw it once; code copies it to every slide. "none" when there is none.'),
+  backgrounds: z.array(z.object({
+    use: z.string().describe('What it is and which slides stand on it.'), ink: z.enum(BACKGROUND_INKS).describe('The colour of words on it.'),
+    layers: z.array(BackgroundLayerLlmSchema).describe('Layers from the bottom up; unused fields null.'),
+  }).strict()).describe(`1 or ${SHEET_LIMITS.backgrounds} backgrounds of one family; the first is named ${BACKGROUND_NAMES[0]}, the second ${BACKGROUND_NAMES[1]}.`),
+  closing: z.string().describe('The closing slide: how it answers the cover.'),
+  layouts: z.array(z.object({
+    name: z.string().describe('A short name, e.g. "big number".'), use: z.string().describe('For which slides it is made.'), sketch: z.string().describe(`The slide as a sketch in characters, ${sketch}.`),
+  }).strict()).describe(`${SHEET_LIMITS.layoutsMin} to ${SHEET_LIMITS.layoutsMax} layouts for the slides between the cover and the closing, all with the title in the same place.`),
+  slides: z.array(z.object({
+    slideId: z.string(), layout: z.string().describe('The name of one of your layouts.'), background: z.enum(BACKGROUND_NAMES),
+    visual: z.string().describe('What is drawn on this slide and what it explains.'),
+  }).strict()).describe('Every slide between the cover and the closing, in order.'),
+}).strict();
+export type StyleLlm = z.infer<ReturnType<typeof styleLlm>>;
+
+/** Arguments of plan_directions: three looks for the same words, each with its style sheet. */
 export const PlanDirectionsArgsSchema = z.object({
   directions: z.array(z.object({
-    idea: z.string().describe('The visual idea in one sentence, at most 120 characters: what the reader sees and why it makes the point.'),
+    idea: z.string().describe('The visual idea that runs through all slides, in one sentence of at most 120 characters: what the reader sees and why it makes the point.'),
     postType: z.enum(POST_TYPES),
-    strategy: z.enum(STRATEGIES).describe('How the idea makes the point; different in each direction.'),
-    headlineId: z.string().describe('The id of the approved headline it uses, e.g. "h1".'),
-    mainVisual: z.string().describe('The main visual: what is drawn, its parts, where it stands and how much of the page it takes.'),
-    whatItExplains: z.string().describe('What a reader understands from the main visual alone, with the words covered.'),
-    backgroundKind: z.enum(BACKGROUND_KINDS).describe('How the background is built; each direction uses another.'),
-    background: z.string().describe('The background in detail: its colours, where it is light and where calm, why it fits this idea, and how the words stay readable on it.'),
-    textDesign: z.string().describe('How the headline is set: size, where its lines break, what stands out, how it meets the visual.'),
-    markedWords: z.string().describe('The words that carry the message and are marked, exactly as approved; "" when none are.'),
-    footer: z.string().describe('The footer you draw: what it holds (brand, handle, source line, an action) and how it is built and belongs to this idea; built another way in each direction. "none" when the post needs none.'),
-    family: z.enum(COMPOSITION_FAMILIES),
-    theme: z.string().describe('A theme name of the brand.'),
-    material: z.enum(CONCEPT_MATERIALS).describe('What the main visual is made of.'),
-    imageBrief: z.string().nullable().describe('With material "image": what the picture shows. Otherwise null.'),
-    wireframe: z.string().describe('The page as a sketch in characters, at most 14 lines of 40.'),
+    strategy: z.enum(STRATEGIES).describe('How the idea makes the point; different in each look.'),
+    family: z.enum(COMPOSITION_FAMILIES).describe('The composition of the cover.'),
+    material: z.enum(CONCEPT_MATERIALS).describe('What the main visuals are made of.'),
+    headlineId: z.string().describe('The id of the approved cover title it uses.'),
+    mainVisual: z.string().describe('The main visual of the cover: what is drawn, its parts, where it stands and how much of the slide it takes.'),
+    whatItExplains: z.string().describe('What a reader understands from it with the words covered.'),
+    textDesign: z.string().describe('How the cover title is set: where its lines break, what stands out, how it meets the visual.'),
+    markedWords: z.string().describe('The words of the cover title that are marked, exactly as approved; "" when none are.'),
+    backgroundKind: z.enum(BACKGROUND_KINDS).describe('How the backgrounds are built; each look uses another kind.'),
+    imageBrief: z.string().nullable().describe('With material "image": what the cover picture shows. Otherwise null.'),
+    wireframe: z.string().describe(`The cover as a sketch in characters, ${sketch}.`),
+    style: styleLlm().describe('The style sheet: what every slide of this look shares.'),
   }).strict()).describe('Exactly three, the strongest first.'),
 }).strict();
 export type PlanDirectionsArgs = z.infer<typeof PlanDirectionsArgsSchema>;
@@ -232,12 +276,16 @@ export const TeamLoadSkillArgsSchema = z.object({
 }).strict();
 export type TeamLoadSkillArgs = z.infer<typeof TeamLoadSkillArgsSchema>;
 
-/** Arguments of draw_page: today's page format, for one page without ready-made blocks. */
+const slideId = () => z.string().describe('The slide, e.g. "p1".');
+
+/** Arguments of draw_page: one slide. */
 export const DrawPageArgsSchema = z.object({
+  slideId: slideId(),
   review: review('What you saw in the last picture, what is wrong with it, and what this page does about it. "" for the first page.'),
   layoutPlan: z.string().describe('The main visual first, then each zone from top to bottom with its y-range, the size and line count of its text, and the sum. At most 1,000 characters.'),
-  html: z.string().describe('The page: one root element with inline styles.'),
-  background: z.array(BackgroundLayerLlmSchema).describe('Layers behind the page from the bottom up; unused fields null.'),
+  layout: z.string().describe('"cover", "closing", or the name of the layout of the style sheet it uses.'),
+  background: z.enum(BACKGROUND_NAMES).describe('The background of the style sheet it stands on.'),
+  html: z.string().describe('The slide: one root element with inline styles, without its background.'),
 }).strict();
 export type DrawPageArgs = z.infer<typeof DrawPageArgsSchema>;
 
@@ -249,6 +297,7 @@ export type InsertHtmlOp = z.infer<typeof InsertHtmlOpSchema>;
 
 /** Arguments of edit_page: today's edit operations, and one that adds a part. */
 export const EditPageArgsSchema = z.object({
+  slideId: slideId(),
   review: review('What you see in the last picture, what is wrong, what you change and why.'),
   summary: z.string().describe('The change in one short line.'),
   ops: z.array(z.discriminatedUnion('op', [...LlmOpSchema.options, InsertHtmlOpSchema])),
@@ -256,10 +305,17 @@ export const EditPageArgsSchema = z.object({
 export type EditPageArgs = z.infer<typeof EditPageArgsSchema>;
 
 export const GoBackArgsSchema = z.object({
+  slideId: slideId(),
   review: review('Why the earlier version is better than this one.'),
   version: z.number().describe('The version to go on from.'),
 }).strict();
 export type GoBackArgs = z.infer<typeof GoBackArgsSchema>;
+
+/** Arguments of see_carousel: nothing to choose, it always shows every slide. */
+export const SeeCarouselArgsSchema = z.object({
+  lookFor: z.string().describe('What you want to check in the picture of all slides, in one line.'),
+}).strict();
+export type SeeCarouselArgs = z.infer<typeof SeeCarouselArgsSchema>;
 
 export const FindIconArgsSchema = z.object({
   meaning: z.string().describe('What the icon must say, in 1 to 3 words, e.g. "empty shelf".'),
@@ -272,6 +328,6 @@ export const MakePictureArgsSchema = z.object({
 export type MakePictureArgs = z.infer<typeof MakePictureArgsSchema>;
 
 export const SubmitDesignArgsSchema = z.object({
-  review: review('Your last look at the current picture: the seven questions, answered honestly. Say here why a large empty area is deliberate.'),
+  review: review('Your last look at the current pictures: what works, what you changed, what is still weak. Say here why a large empty area is deliberate.'),
 }).strict();
 export type SubmitDesignArgs = z.infer<typeof SubmitDesignArgsSchema>;

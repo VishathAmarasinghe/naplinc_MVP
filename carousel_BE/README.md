@@ -2,7 +2,14 @@
 
 Backend of the new carousel generator. It started on 2026-12-23 as a copy of the `visual-builder` backend and is developed separately from it: a fix made in one is not in the other. It makes carousels only, in the phases of `docs/carousel-plan.md`.
 
-**Phase 1 is built: from an idea, notes, a link or a document to an approved storyline.** The content agent researches when it needs to, writes the carousel slide by slide and shows it to the user, who changes or approves it. The run ends there. Drawing the slides is phase 2, so this backend cannot make a finished carousel yet.
+**Phases 1 and 2 are built: from an idea, notes, a link or a document to a finished carousel.**
+
+1. The content agent researches when it needs to, writes the carousel slide by slide and shows it to the user, who changes or approves it.
+2. The design agent plans three looks. Each has a **style sheet** (`packages/schema/src/styleSheet.ts`): colours, fonts, sizes, title place, footer, backgrounds, layouts. It draws the cover and the first content slide of each, and the user picks one.
+3. The other slides are drawn at the same time, at most three at once. A slide that fails is tried again alone; if it fails again, code sets its words plainly and the user is told.
+4. The designer sees all slides in one picture and repairs the ones that do not fit.
+
+Code holds every slide to the sheet (`packages/checks/src/styleSheet.ts`). Templates, chat editing for carousels and PDF export are phase 3.
 
 **Keep the design JSON (`packages/schema/src/design.ts`) the same as in `visual-builder`**, so its canvas can open carousels too. One difference so far: `fonts` (the font of each job), with the operations `setPalette` and `setFont`. The visual builder needs them before it can open a carousel that has `fonts`.
 
@@ -18,8 +25,8 @@ Templates, colours and fonts: `docs/templates.md`. Template search in Qdrant: `d
 | `npm test` | Unit tests; no OpenAI calls |
 | `npm run test:live` | Tests that call OpenAI (cost money) |
 | `npm run typecheck` | TypeScript, strict, no emit |
-| `npm run scenarios -- C1 --live` | Run a scenario of `workspace/scenarios` (`C` for all) to its storyline and check it. Costs money |
-| `npm run storyline -- "your idea" --live` | The same for your own idea. Costs money |
+| `npm run scenarios -- C1 --live` | Run a scenario of `workspace/scenarios` (`C` for all) to the finished carousel and check it. The first look is picked. Costs money |
+| `npm run storyline -- "your idea" --live` | Your own idea, only to its storyline. Costs money |
 | `npm run sync-assets` | Copy icons and fetch fonts into `workspace/`; run it once after a fresh checkout |
 | `npm run templates` | Check the carousel templates, draw their previews, build `templates/catalog.json` |
 
@@ -39,6 +46,6 @@ Its new-project dialog must be on **Carousel**; a single post is refused.
 
 Web search is switched off for everyone in `workspace/models.json` (`search.enabled`). A run stops at $1.00.
 
-A finished run leaves in the project folder: `source/storyline.json` and `.md`, `source/facts.json`, `source/source.json`, `source/handover.md`, and each search as `source/research-N.json`.
+A finished run leaves in the project folder: `source/storyline.json` and `.md`, `source/facts.json`, `source/source.json`, `source/handover.md`, each search as `source/research-N.json`, and `source/style.json` (the style sheet of the picked look). All slides in one picture: `concepts/<look>/all-slides.png`.
 
 Background on the two agents, written for the visual builder: `../visual-builder/docs/`.

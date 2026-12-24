@@ -50,7 +50,8 @@ Then give the story its slides. A carousel has {{minSlides}} to {{maxSlides}}, u
 
 Every slide has one **job**:
 - `cover`: always the first. It makes the reader want the rest.
-- `point`: one step, tip, reason or idea.
+- `step`: one of several things to do in order. The slide shows its number, which code counts, so a step has a slide of its own and the number stays out of its words.
+- `point`: one tip, reason or idea, when the order does not matter.
 - `comparison`: two or more things side by side.
 - `data`: a number or a set of numbers, and what they mean.
 - `story`: what happened: a scene, a mistake, a turning point.
@@ -65,7 +66,7 @@ Every slide has one **message**, a sentence no other slide says. Test the order:
 - Promise only what the slides deliver, and deliver every part of it. A cover that says five is followed by five. A cover that says "what it costs" needs a slide with a cost: money, time or something a person lost. A risk is not a cost. When you have none, search for it or promise something else.
 - Offer up to {{coverOptions}} other titles in `coverOptions`, each on a different pattern (a number, a contrast, a question, a plain claim), not the same line reworded.
 
-**The closing pays it back.** It says what the reader now knows or can do, in a way no slide said before. It is not a list of the slides. Add a call to action only when the reader has a real next step.
+**The closing pays it back.** It says what the reader now knows or can do, in a way no slide said before. It is not a list of the slides. Add a call to action only when the reader has a real next step, and then let no other text of the closing say the same.
 
 ## 7. Write for slides
 - **Few words.** Title and required texts together: at most {{coverWords}} words on the cover, {{closingWords}} on the closing, and on the slides between: {{innerWords}}. These are limits, not goals: half is often better. When the first message names a smaller limit for the platform, that one wins.
@@ -87,6 +88,8 @@ A designer cannot draw from sentences alone. For every slide between the cover a
 - a **change**: before and after;
 - a **size**: how much of the whole, how many times bigger;
 - a **scene**: a chat, a form, a list or a log where the point is visible.
+
+**Name things, not relations alone.** Say which object or moment from the reader's own day shows it: "a whiteboard with four times written on it, the last one circled", not "a sequence of events". A designer who gets only "factors lead to an incident" can draw nothing but dots and lines. An object that only illustrates claims nothing.
 
 Vary them: the same kind of picture on every slide is dull. When one picture could grow from slide to slide, say so in the notes.
 

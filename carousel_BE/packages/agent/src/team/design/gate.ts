@@ -2,6 +2,8 @@ import { LARGEST_GAP_ERROR_PX, walkNodes, type CheckItem, type CheckReport, type
 import { withoutListNumbers } from '../../nodes/claimCheck.ts';
 import { claimTexts, type ClaimText } from '../../nodes/claimTexts.ts';
 import { measuredValue } from '../../review/problems.ts';
+import { AGENT_FOOTER_NAME, isPageNumber, isStepNumber } from './footer.ts';
+import type { SlideAt } from './state.ts';
 import { approvedTextOf, compareWithPage, shownInFull, textsContaining } from '../copy.ts';
 
 /**
@@ -10,15 +12,17 @@ import { approvedTextOf, compareWithPage, shownInFull, textsContaining } from '.
  */
 const BLOCKING = new Set<CheckItem['check']>([
   'overflow', 'overlap', 'groupOverlap', 'lineThrough', 'margin', 'squashed', 'textSize', 'contrast', 'schema', 'emptyRows',
+  // Against the style sheet of the carousel.
+  'consistency',
   // The lower part of the page left empty (owner, 2026-12-22: it was on most pages while it was only asked about).
   'fill',
 ]);
 const FILL_HOW = ' Use the height: make the main visual or the words larger, spread the parts over the page, or move the last part down. Never add words or decoration only to fill it.';
 /**
  * Not said: the approved words cover the first two, and the converter's list the third. The footer zone is kept free for
- * a footer code draws; on the design agent's pages there is none, and the bottom of the page is its own (footer.ts).
+ * a footer code draws; the design agent draws its own (footer.ts). The sizes come from the style sheet.
  */
-const SAID_ELSEWHERE = new Set<CheckItem['check']>(['mustInclude', 'coverItems', 'sanitise', 'footerClear']);
+const SAID_ELSEWHERE = new Set<CheckItem['check']>(['mustInclude', 'coverItems', 'sanitise', 'footerClear', 'typeRatio', 'typeScale']);
 
 export type Judgement = { blocked: string[]; info: string[]; gap: string | null; added: string[] };
 
@@ -67,8 +71,15 @@ const NOT_IN_FULL = 'must be on the page in full';
 /** Whether a blocked line is about the words (a text not approved, or an approved one missing). */
 export const isWordLine = (l: string): boolean => l.includes(NOT_APPROVED) || l.includes(NOT_IN_FULL);
 
-export function wordProblems(design: Design, copy: CopySheet): { blocked: string[]; added: string[] } {
-  const all = withoutListNumbers(claimTexts(design)).flatMap(pieces);
+/** Whether a step slide shows which step it is: read as text, outside the footer, whose page number is another count. */
+function showsStep(design: Design, step: { n: number; of: number }): boolean {
+  const elsewhere = decorationIds(design);
+  for (const p of design.pages) for (const n of walkNodes(p.root)) if (n.name === AGENT_FOOTER_NAME) for (const x of walkNodes(n)) elsewhere.add(x.id);
+  return claimTexts(design).some((t) => !elsewhere.has(t.partId) && isStepNumber(t.text, step));
+}
+
+export function wordProblems(design: Design, copy: CopySheet, at?: SlideAt): { blocked: string[]; added: string[] } {
+  const all = withoutListNumbers(claimTexts(design)).flatMap(pieces).filter((t) => !at || !(isPageNumber(t, at) || isStepNumber(t, at.step)));
   // Words in a background drawing are not checked for size and contrast, so the reader cannot be expected to read them there.
   const readable = readableTexts(design);
   const { foreign, added } = compareWithPage(copy, all);
@@ -78,6 +89,7 @@ export function wordProblems(design: Design, copy: CopySheet): { blocked: string
   return {
     added,
     blocked: [
+      ...(at?.step && !showsStep(design, at.step) ? [`The slide does not show that it is step ${at.step.n} of ${at.step.of}: put "${at.step.n}" or "Step ${at.step.n}" on it as a text of its own, in the same place on every step slide.`] : []),
       ...foreign.map((t) => `"${t}" ${NOT_APPROVED}. Use an approved text exactly, or remove it. Your own labels may have up to 3 words and no numbers.`),
       ...missing.map((t) => `[${t.id}] "${t.text}" ${NOT_IN_FULL}, in these words${all.some((x) => approvedTextOf(copy, x)?.id === t.id) ? ' (part of it is missing or changed, or stands inside a decoration)' : ''}.`),
       ...(examples.length && !labelled ? [`"${examples[0]}" is made-up sample content: put a small visible label "Example" on its panel.`] : []),
@@ -85,8 +97,8 @@ export function wordProblems(design: Design, copy: CopySheet): { blocked: string
   };
 }
 
-export function judgePage(design: Design, report: CheckReport, copy: CopySheet): Judgement {
-  const words = wordProblems(design, copy);
+export function judgePage(design: Design, report: CheckReport, copy: CopySheet, at?: SlideAt): Judgement {
+  const words = wordProblems(design, copy, at);
   const blocks = (i: CheckItem) => i.severity === 'error' && (BLOCKING.has(i.check) || i.check === 'sanitise');
   // Asked about once on submit: a hole between parts. The lower part of the page left unused blocks (BLOCKING).
   const gap = report.items.find((i) => i.check === 'largestGap' && (i.measured?.px ?? 0) > LARGEST_GAP_ERROR_PX);

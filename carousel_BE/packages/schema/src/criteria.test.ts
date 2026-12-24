@@ -8,7 +8,7 @@ const DIR = fileURLToPath(new URL('../../../workspace/scenarios', import.meta.ur
 
 test('every scenario file parses, is named by its id, and has checks and a cost limit', () => {
   const files = readdirSync(DIR).filter((f) => f.endsWith('.json')).sort();
-  expect(files).toEqual(Array.from({ length: 7 }, (_, i) => `C${i + 1}.json`));
+  expect(files).toEqual(Array.from({ length: 8 }, (_, i) => `C${i + 1}.json`));
   for (const f of files) {
     const s = ScenarioSchema.parse(JSON.parse(readFileSync(`${DIR}/${f}`, 'utf8')));
     expect(s.id).toBe(f.replace('.json', ''));

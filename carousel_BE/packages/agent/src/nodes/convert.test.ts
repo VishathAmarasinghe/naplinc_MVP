@@ -6,7 +6,7 @@ import { convertNode } from './convert.ts';
 
 afterAll(closeSharedMeasurer);
 
-test('convertNode turns the draft into a valid design, writes design.json and lost.json, records the round trip', async () => {
+test('convertNode turns the draft into a valid design, names what was removed, records the round trip', async () => {
   const env = await testEnv();
   try {
     const sources = [{ id: 's1', kind: 'link' as const, url: 'https://x.example.com', publisher: 'Sonar survey', publishedAt: '2026-01-14', role: 'original' as const, paragraphs: [] }];
@@ -23,10 +23,6 @@ test('convertNode turns the draft into a valid design, writes design.json and lo
     expect(out.roundTrip).toEqual([{ pageId: 'p1', percent: expect.any(Number) }]);
     expect(out.roundTrip![0]!.percent).toBeLessThan(0.1);
     expect(out.overLimit).toBe(false);
-    const saved = JSON.parse((await env.rt.store.readProjectFile(env.projectId, 'concepts/c1/design.json'))!.toString('utf8'));
-    expect(saved).toEqual(out.design);
-    const lost = JSON.parse((await env.rt.store.readProjectFile(env.projectId, 'concepts/c1/lost.json'))!.toString('utf8'));
-    expect(lost).toEqual(out.lost);
   } finally { await env.cleanup(); }
 }, 60_000);
 

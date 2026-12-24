@@ -5,7 +5,13 @@ import { allTexts } from '../team/copy.ts';
 import { wholeWords } from '../team/storyline.ts';
 
 /** What a scenario run left behind, for the criteria. */
-export type ScenarioResult = { state: Pick<TeamState, 'storyline' | 'facts' | 'sources' | 'conflicts'>; costUsd: number; ms: number };
+export type ScenarioResult = {
+  state: Pick<TeamState, 'storyline' | 'facts' | 'sources' | 'conflicts'>;
+  /** Of the storyline: from the start to the approved words. */
+  costUsd: number; ms: number;
+  /** Of the whole carousel; null when the run ended with the storyline. */
+  total: { usd: number; ms: number } | null;
+};
 
 const ok = (pass: boolean, detail: string) => ({ pass, detail });
 const texts = (s: Storyline | undefined) => (s ? allTexts(wholeWords(s)).map((t) => t.text) : []);
@@ -44,6 +50,8 @@ export function evaluateCriterion(c: AutoCriterion, r: ScenarioResult): { pass: 
       return ok(conflicts.length > 0, `${conflicts.length} conflict(s)`);
     case 'costMax':
       return ok(r.costUsd <= c.usd, `$${r.costUsd.toFixed(4)} of $${c.usd}`);
+    case 'carouselMax':
+      return r.total ? ok(r.total.usd <= c.usd && r.total.ms <= c.ms, `$${r.total.usd.toFixed(4)} of $${c.usd}, ${(r.total.ms / 1000).toFixed(0)} s of ${(c.ms / 1000).toFixed(0)} s`) : ok(true, 'not drawn: storyline only');
     case 'timeMax':
       return ok(r.ms <= c.ms, `${(r.ms / 1000).toFixed(1)} s of ${(c.ms / 1000).toFixed(1)} s`);
   }

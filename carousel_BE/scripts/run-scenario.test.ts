@@ -24,7 +24,7 @@ async function workspace() {
   const ids = ['c1', 'h1', 't1', 'l1', 'l2', 'st', 'cl'];
   await writeFile(fake, JSON.stringify({ queue: [...once, ...once], routes: [{ when: 'You check the words of one carousel', json: { texts: ids.map((partId) => ({ partId, reason: 'ok', verdict: 'framing', suggestion: null })), missingItems: [], mustIncludeMissing: [] } }] }));
   const lines: string[] = [];
-  const cli = (...argv: string[]) => runScenarioCli(argv, { workspace: dir, print: (l) => lines.push(l), fakeFile: fake, measurer: fakeMeasurer() });
+  const cli = (...argv: string[]) => runScenarioCli([...argv, '--storyline'], { workspace: dir, print: (l) => lines.push(l), fakeFile: fake, measurer: fakeMeasurer() });
   return { dir, lines, cli, cleanup: () => rm(dir, { recursive: true, force: true }) };
 }
 
@@ -87,7 +87,7 @@ test('nothing runs without --live, with a broken models file, or live with the t
 });
 
 test('arguments: ids, comma lists, a prefix and flags with values', () => {
-  expect(parseCliArgs(['C', '--live', '--label', 'base', '--max-usd=0.5'])).toEqual({ ids: ['C'], live: true, label: 'base', maxUsd: 0.5, idea: null, models: null, allowPlaceholderBrand: false });
+  expect(parseCliArgs(['C', '--live', '--label', 'base', '--max-usd=0.5'])).toEqual({ ids: ['C'], live: true, label: 'base', maxUsd: 0.5, idea: null, models: null, storyline: false, allowPlaceholderBrand: false });
   expect(parseCliArgs(['C1,C2', 'C6', '--idea=x']).ids).toEqual(['C1', 'C2', 'C6']);
   for (const [argv, why] of [[['C1', '--label'], /--label needs a value/], [['C1', '--max-usd', 'lots'], /--max-usd/], [['C1', '--engine', 'team'], /unknown option --engine/]] as const) expect(() => parseCliArgs([...argv])).toThrow(why);
   const files = ['C10.json', 'C2.json', 'C1.json', 'X1.json', 'notes.txt', 'CX.json'];

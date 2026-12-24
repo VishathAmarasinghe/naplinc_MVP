@@ -65,7 +65,8 @@ export function pickConceptPayload(s: GraphState) {
 export async function pickConceptNode(s: GraphState): Promise<GraphUpdate> {
   if (s.mode === 'batch') {
     const ids = s.concepts.filter((c) => SHOWN_STATUSES.includes(s.branches[c.id]?.status ?? 'running')).map((c) => c.id);
-    return { chosenConceptIds: ids, chosenConceptId: ids[0], pickAction: 'pick' };
+    // The first that nothing blocks, or the first there is.
+    return { chosenConceptIds: ids, chosenConceptId: ids.find((id) => s.branches[id]!.status === 'ready') ?? ids[0], pickAction: 'pick' };
   }
   const v = interrupt<InterruptValue, ResumeValue>({ kind: 'pick_concept', data: pickConceptPayload(s) });
   if (v.kind !== 'pick_concept') return {};

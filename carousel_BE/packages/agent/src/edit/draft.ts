@@ -2,7 +2,7 @@ import { validateBlockData } from '@vb/blocks';
 import { apply, findNode, type ApplyOutcome } from '@vb/ops';
 import { checkId, type CheckItem, type Design, type Operation, type PageMeasurement } from '@vb/schema';
 import { layoutCheck, measureDesign } from '../renderCtx.ts';
-import { roleWarnings } from '../review/problems.ts';
+import { roleWarnings, styleSheetOf } from '../review/problems.ts';
 import type { Runtime } from '../runtime.ts';
 
 /** The in-memory working copy one chat message edits. Only applied ops are kept; they are committed once at the end. */
@@ -62,7 +62,7 @@ export class Draft {
   async newRoleProblems(before: Design, ops: Operation[]): Promise<CheckItem[]> {
     if (!ops.some(canResizeText)) return [];
     const inconsistent = async (d: Design) =>
-      roleWarnings(Object.fromEntries(Object.entries(await measureDesign(this.rt, this.projectId, d)).map(([id, x]) => [id, x.m])), d);
+      roleWarnings(Object.fromEntries(Object.entries(await measureDesign(this.rt, this.projectId, d)).map(([id, x]) => [id, x.m])), d, await styleSheetOf(this.rt, this.projectId, d));
     const now = await inconsistent(this._design);
     if (!now.length) return [];
     const had = new Set((await inconsistent(before)).map(checkId));
