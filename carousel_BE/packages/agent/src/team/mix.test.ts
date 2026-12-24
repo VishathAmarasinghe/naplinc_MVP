@@ -9,7 +9,7 @@ vi.setConfig({ testTimeout: 30_000 });
 
 /** The cover of one look with the slides of another (docs/carousel-plan.md 3.3). */
 
-const styleOf = async (t: TeamEnv) => JSON.parse((await t.rt.store.readProjectFile(t.projectId, 'source/style.json'))!.toString('utf8')) as StyleSheet;
+const styleOf = async (t: TeamEnv) => JSON.parse((await t.rt.store.readSide(t.projectId, 'styles'))!.toString('utf8')) as StyleSheet;
 
 test('"the cover of 1, the slides of 3": look 3 leads, its cover is drawn again from the other one, once', async () => {
   const t = await teamEnv([saveFacts(), saveStory(), write(LETTER)], {});

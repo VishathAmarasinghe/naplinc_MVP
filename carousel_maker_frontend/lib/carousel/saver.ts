@@ -159,6 +159,26 @@ export class Saver {
     void this.pump();
   }
 
+  /** The growing edit was broken off (Escape while dragging a copy): it is as if it had never begun. */
+  discard(key: string): void {
+    const last = this.queue.at(-1);
+    if (last?.kind !== 'ops' || last.open !== key) return;
+    if (this.idle) clearTimeout(this.idle);
+    this.idle = null;
+    this.queue.pop();
+    this.sims.pop();
+    this.persist();
+    this.changed();
+  }
+
+  /** True once nothing waits any more; false when that takes longer than `ms` (no connection). */
+  async flush(ms = 10_000): Promise<boolean> {
+    this.close();
+    this.retryNow();
+    for (const end = Date.now() + ms; this.queue.length && Date.now() < end && !this.closed;) await new Promise((r) => setTimeout(r, 40));
+    return this.queue.length === 0;
+  }
+
   undo(): void { this.step('undo'); }
   redo(): void { this.step('redo'); }
 

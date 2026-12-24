@@ -6,9 +6,11 @@ import {
 import type { ZodError } from 'zod';
 import { allocId, bumpNextId } from './ids.ts';
 import { combineInverses, deepEqual } from './inverse.ts';
-import { isLocked, isPlacement, subtreeHasLock, touchedField } from './locks.ts';
+import { copyPage } from './copy.ts';
+import { isEditorField, isLocked, isPlacement, subtreeHasLock, touchedField } from './locks.ts';
 import { getAt, isAllowedPath, nodeKind, setAt } from './paths.ts';
-import { findNode, findPage, isElement, isInSubtree, prevSiblingId, subtreeIds, walk, type NodeHit } from './tree.ts';
+import { isSvgTag, scaleNode, scaleProblem } from './scale.ts';
+import { chainOf, findNode, findPage, isElement, isInSubtree, prevSiblingId, subtreeIds, walk, type NodeHit } from './tree.ts';
 
 export type ApplyOptions = {
   author: 'user' | 'agent';
@@ -80,9 +82,20 @@ export function apply(design: Design, ops: Operation[], opts: ApplyOptions): App
 
 // ---------- locks ----------
 
+/** A part the user locked as a whole, or one inside it. */
+function pinnedAt(d: Design, id: string): Node | undefined {
+  const hit = findNode(d, id);
+  return hit ? chainOf(hit.page.root, id).find((n) => n.pinned) : undefined;
+}
+
 function checkLocks(d: Design, op: Operation): void {
+  const named = 'id' in op ? [op.id] : op.op === 'insert' ? [op.parentId] : [];
+  for (const id of op.op === 'move' ? [op.id, op.parentId] : named) {
+    const pinned = pinnedAt(d, id);
+    if (pinned) fail('locked', `${pinned.id} was locked by the user`);
+  }
   switch (op.op) {
-    case 'delete': case 'replace': {
+    case 'delete': case 'replace': case 'scale': {
       const hit = findNode(d, op.id);
       if (hit && subtreeHasLock(hit.node)) fail('locked', `${op.op} of ${op.id} touches locked parts`);
       return;
@@ -119,9 +132,10 @@ function autoLock(d: Design, op: Operation): void {
     return;
   }
   if (!['set', 'setRuns', 'blockItem', 'move', 'free', 'attach'].includes(op.op)) return;
+  if (op.op === 'setRuns' && op.counted) return;
   const touched = touchedField(op);
   const hit = 'id' in op ? findNode(d, op.id) : null;
-  if (!touched || !hit) return;
+  if (!touched || !hit || isEditorField(touched)) return;
   const field = isPlacement(touched) ? 'position' : touched;
   const locked = hit.node.locked ?? [];
   if (!locked.includes(field)) hit.node.locked = [...locked, field];
@@ -256,6 +270,11 @@ function execute(d: Design, op: Operation, opts: ApplyOptions): Exec {
       else if (op.index !== undefined) index = Math.min(op.index, parent.children!.length);
       else index = parent.children!.length;
       parent.children!.splice(index, 0, clone(op.node));
+      if (op.claims?.length) {
+        const own = new Set(subtreeIds(op.node));
+        if (op.claims.some((c) => !own.has(c.nodeId))) fail('invalid', 'a claim speaks of a part that is not in the new one');
+        d.claims.push(...clone(op.claims));
+      }
       return done([{ op: 'delete', id: op.node.id }]);
     }
 
@@ -378,6 +397,16 @@ function execute(d: Design, op: Operation, opts: ApplyOptions): Exec {
       return done([inverse]);
     }
 
+    case 'scale': {
+      const hit = need(d, op.id);
+      if (!hit.parent) fail('invalid', `${op.id} is the page root and cannot be scaled`);
+      const problem = scaleProblem(hit.node) ?? (isElement(hit.parent!) && isSvgTag(hit.parent!.tag) ? `${op.id} is inside a drawing` : null);
+      if (problem) fail('invalid', problem);
+      const old = clone(hit.node);
+      hit.parent!.children![hit.index] = scaleNode(hit.node, op.by);
+      return done([{ op: 'replace', id: op.id, node: old }]);
+    }
+
     case 'replace': {
       const hit = need(d, op.id);
       const old = clone(hit.node);
@@ -462,7 +491,9 @@ function execute(d: Design, op: Operation, opts: ApplyOptions): Exec {
       const { page, index } = needPage(d, op.pageId);
       if (d.format.kind === 'single') fail('invalid', 'a single design has exactly 1 page');
       if (d.pages.length >= MAX_PAGES) fail('invalid', `a carousel has at most ${MAX_PAGES} pages`);
-      const copy = duplicate(d, page);
+      const { page: copy, ids } = copyPage(page, op.as ?? allocId(d, 'p'), op.as ? undefined : (kind) => allocId(d, kind));
+      if (op.as && allIds(d.pages).includes(op.as)) fail('invalid', `duplicate id "${op.as}"`);
+      d.claims.push(...d.claims.filter((c) => ids.has(c.nodeId)).map((c) => ({ ...clone(c), nodeId: ids.get(c.nodeId)! })));
       d.pages.splice(index + 1, 0, copy);
       return done([{ op: 'deletePage', pageId: copy.id }]);
     }
@@ -576,50 +607,4 @@ function blockItem(d: Design, op: Extract<Operation, { op: 'blockItem' }>, opts:
   }
   validateBlockData(block, opts);
   return { inverse, recorded };
-}
-
-/** Deep copy of a page with fresh ids for the page, every node and every block item; claims are copied too. */
-function duplicate(d: Design, page: Page): Page {
-  const copy = structuredClone(page);
-  const map = new Map<string, string>();
-  map.set(page.id, allocId(d, 'p'));
-  const renameItems = (v: unknown) => {
-    if (Array.isArray(v)) v.forEach(renameItems);
-    else if (v && typeof v === 'object') {
-      const o = v as Record<string, unknown>;
-      if (typeof o.id === 'string') {
-        const fresh = allocId(d, 'i');
-        map.set(o.id, fresh);
-        o.id = fresh;
-      }
-      Object.values(o).forEach(renameItems);
-    }
-  };
-  const visit = (n: Node) => {
-    const fresh = allocId(d, 'n');
-    map.set(n.id, fresh);
-    n.id = fresh;
-    if (nodeKind(n) === 'block') renameItems((n as BlockNode).data);
-    if (isElement(n)) (n.children ?? []).forEach(visit);
-  };
-  visit(copy.root);
-  copy.id = map.get(page.id)!;
-  const remap = (n: Node) => {
-    if ((n as SpacerNode).type === 'spacer') {
-      const s = n as SpacerNode;
-      s.forId = map.get(s.forId) ?? s.forId;
-    }
-    if (n.position) {
-      const h = n.position.home;
-      n.position.home = {
-        parentId: map.get(h.parentId) ?? h.parentId,
-        afterId: h.afterId === null ? null : (map.get(h.afterId) ?? h.afterId),
-      };
-    }
-    if (isElement(n)) (n.children ?? []).forEach(remap);
-  };
-  remap(copy.root);
-  const extra = d.claims.filter((c) => map.has(c.nodeId)).map((c) => ({ ...clone(c), nodeId: map.get(c.nodeId)! }));
-  d.claims.push(...extra);
-  return copy;
 }

@@ -19,7 +19,8 @@ import { forSlide, newWork, slideKey, type PageVersion } from '../team/design/st
 import { slideNode } from '../team/draft.ts';
 import type { TeamState } from '../team/state.ts';
 import { slideWords, wordLimit } from '../team/storyline.ts';
-import { carouselNow, lockedParts, numberOps, pageRoleAt, type SavedSlide } from './carousel.ts';
+import { numberOps } from '@vb/ops';
+import { carouselNow, isStepIn, lockedParts, pageRoleAt, type SavedSlide } from './carousel.ts';
 
 /**
  * One slide of a finished carousel drawn again, or a new one, by the design agent that drew the others: it sees the cover, a
@@ -120,7 +121,7 @@ export async function redrawSlide(rt: Runtime, at: {
   const model = inner.find(hasFooter) ?? inner[0] ?? old!;
   const cover = design.pages[0]!;
   // With one slide more, the slides the designer sees and the footer it gets already count it.
-  const counted = isNew ? apply(design, numberOps(design, { ...design, pages: [...design.pages.slice(0, place), { id: pageId, background: [], root: { id: 'new', tag: 'div' } } as Page, ...design.pages.slice(place)] }, now.saved), { author: 'agent' }).design : design;
+  const counted = isNew ? apply(design, numberOps(design, { ...design, pages: [...design.pages.slice(0, place), { id: pageId, background: [], root: { id: 'new', tag: 'div' } } as Page, ...design.pages.slice(place)] }, isStepIn(now.saved)), { author: 'agent' }).design : design;
   const seeded = [...new Set([cover, model, ...(old ? [old] : [])])];
   const ctx = await serverRenderCtx(rt, projectId, 'export');
   const versions = await Promise.all(seeded.map(async ({ id }): Promise<PageVersion> => {
@@ -175,7 +176,7 @@ export async function redrawSlide(rt: Runtime, at: {
   };
   const best = record.versions.find((v) => v.n === record.current)!;
   const saved = { ...now.saved, [pageId]: { slide: mine, plan: role === 'content' ? { ...plan, layout: best.layout, background: best.background as typeof plan.background } : null } };
-  const next = isNew ? apply(joined, numberOps(design, joined, saved), { author: 'agent' }).design : joined;
+  const next = isNew ? apply(joined, numberOps(design, joined, isStepIn(saved)), { author: 'agent' }).design : joined;
   return { ok: true, design: next, pageId, picture: `${versionDir(conceptId, place, record.current)}/page.png`, blocked: best.blocked, notes, slides: saved };
 }
 

@@ -25,6 +25,17 @@ export function findNode(design: Design, id: string): NodeHit | null {
   return hit;
 }
 
+/** The part itself and everything around it, from the inside out; empty when the page does not hold it. */
+export function chainOf(root: Node, id: string): Node[] {
+  if (root.id === id) return [root];
+  if (!isElement(root)) return [];
+  for (const child of root.children ?? []) {
+    const inner = chainOf(child, id);
+    if (inner.length) return [...inner, root];
+  }
+  return [];
+}
+
 export function findPage(design: Design, pageId: string): { page: Page; index: number } | null {
   const index = design.pages.findIndex((p) => p.id === pageId);
   return index < 0 ? null : { page: design.pages[index]!, index };

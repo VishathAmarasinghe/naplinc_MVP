@@ -2,7 +2,7 @@ import { ALLOW, type ElementNode, type Node } from '@vb/schema';
 import { resolveValue } from '../css.ts';
 import { escapeAttr } from '../escape.ts';
 import { idAttrs, nodeCss, styleAttr } from './box.ts';
-import { plainRuns, renderRuns } from './runs.ts';
+import { plainRuns, renderList, renderRuns } from './runs.ts';
 import type { NodeEnv } from './types.ts';
 
 const SVG_TAGS = new Set<string>(ALLOW.svgTags);
@@ -14,17 +14,17 @@ export function renderElement(node: ElementNode, env: NodeEnv, renderChild: (n: 
   let placed = node;
   if (isSvg) {
     let own = node.attrs ?? {};
-    // CSS transforms replace the transform attribute, so a shape that has one takes its `move` there.
-    if (node.move && own.transform && !node.style?.transform) {
-      own = { ...own, transform: `translate(${node.move.x} ${node.move.y}) ${own.transform}` };
-      placed = { ...node, move: undefined };
+    // CSS transforms replace the transform attribute, so a shape that has one takes its `move` and `angle` there.
+    if ((node.move || node.angle) && own.transform && !node.style?.transform) {
+      own = { ...own, transform: [node.move ? `translate(${node.move.x} ${node.move.y})` : '', node.angle ? `rotate(${node.angle})` : '', own.transform].filter(Boolean).join(' ') };
+      placed = { ...node, move: undefined, angle: undefined };
     }
     for (const [name, value] of Object.entries(own)) attrs += ` ${name}="${escapeAttr(resolveValue(value))}"`;
   }
   const open = `<${node.tag}${idAttrs(node)}${styleAttr(nodeCss(placed, env, node.style))}${attrs}>`;
   if (VOID_TAGS.has(node.tag)) return open;
   let inner = '';
-  if (node.runs) inner = node.tag === 'text' ? plainRuns(node.runs) : renderRuns(node.runs);
+  if (node.runs) inner = node.tag === 'text' ? plainRuns(node.runs) : node.list ? renderList(node.runs, node.list, node.style?.['text-align']) : renderRuns(node.runs);
   else for (const child of node.children ?? []) inner += renderChild(child);
   return `${open}${inner}</${node.tag}>`;
 }

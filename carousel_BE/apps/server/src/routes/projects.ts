@@ -1,9 +1,10 @@
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
-import { activeRun, serverRenderCtx, stoppedRun, STYLE_FILE } from '@vb/agent';
+import { activeRun, readSlides, serverRenderCtx, slidesAfter, stoppedRun } from '@vb/agent';
 import { toJpeg } from '@vb/assets';
+import { deepEqual } from '@vb/ops';
 import { renderPage } from '@vb/renderer';
-import { DesignSchema, newDesign, OpBatchSchema, type Design, type OpBatch, type ProjectMeta } from '@vb/schema';
+import { DesignSchema, newDesign, OpBatchSchema, type Design, type OpBatch, type Operation, type ProjectMeta } from '@vb/schema';
 import { applyBatch, NotFoundError, withProjectLock, type ApplyBatchResult, type Storage } from '@vb/store';
 import { BadRequest, type AppDeps } from '../app.ts';
 
@@ -29,17 +30,29 @@ async function projectInfo(store: Storage, meta: ProjectMeta) {
   return { ...meta, state, slides: design?.pages.length ?? 0, cover: drawn ? `/api/projects/${meta.id}/cover?v=${meta.head}` : null };
 }
 
-/** What the canvas snaps to: the margin and the title line of the carousel's own style sheet, when it has one. */
-async function sheetLines(store: Storage, id: string): Promise<{ margin: number; titleTop: number } | null> {
-  const buf = await store.readProjectFile(id, STYLE_FILE);
+/** What the canvas takes from the carousel's own style sheet, when it has one: the lines parts snap to, and the text sizes. */
+async function sheetLines(store: Storage, id: string): Promise<{ margin: number; titleTop: number; sizes?: Record<string, number> } | null> {
+  const buf = await store.readSide(id, 'styles');
   if (!buf) return null;
-  const Lines = z.object({ margin: z.number(), title: z.object({ top: z.number() }) });
+  const Lines = z.object({ margin: z.number(), title: z.object({ top: z.number() }), sizes: z.record(z.number()).optional() });
   try {
     const sheet = Lines.safeParse(JSON.parse(buf.toString('utf8')));
-    return sheet.success ? { margin: sheet.data.margin, titleTop: sheet.data.title.top } : null;
+    return sheet.success ? { margin: sheet.data.margin, titleTop: sheet.data.title.top, ...(sheet.data.sizes ? { sizes: sheet.data.sizes } : {}) } : null;
   } catch {
     return null;
   }
+}
+
+/** The slides that are numbered steps, for the numbers the canvas puts right when slides move. */
+async function stepPages(store: Storage, id: string): Promise<string[]> {
+  return Object.entries(await readSlides({ store }, id)).filter(([, s]) => s.slide.job === 'step').map(([pageId]) => pageId);
+}
+
+/** The slide that shows best what a version changed: the first one that is new or different, else the cover. */
+function changedPage(before: Design | null, after: Design): string {
+  const was = new Map((before?.pages ?? []).map((p) => [p.id, p]));
+  const sameLook = before && deepEqual([before.tokens, before.fonts], [after.tokens, after.fonts]);
+  return (sameLook ? after.pages.find((p) => !deepEqual(was.get(p.id), p)) : undefined)?.id ?? after.pages[0]!.id;
 }
 
 async function optionalBody(c: Context): Promise<unknown> {
@@ -86,8 +99,8 @@ export function projectRoutes(deps: AppDeps): Hono {
   app.get('/:id', async (c) => {
     const id = c.req.param('id');
     const meta = await store.getProject(id);
-    const [design, assets, sheet] = await Promise.all([store.loadDesign(id), store.listAssets(id), sheetLines(store, id)]);
-    return c.json({ meta, design, assets, sheet });
+    const [design, assets, sheet, steps] = await Promise.all([store.loadDesign(id), store.listAssets(id), sheetLines(store, id), stepPages(store, id)]);
+    return c.json({ meta, design, assets, sheet, steps });
   });
 
   app.patch('/:id', async (c) => {
@@ -137,7 +150,11 @@ export function projectRoutes(deps: AppDeps): Hono {
     const id = c.req.param('id');
     await store.getProject(id);
     const batch = OpBatchSchema.parse(await body(c)) as OpBatch;
-    return batchResponse(c, await applyBatch(store, id, batch, blockOpts));
+    const sides = async ({ applied }: { applied: Operation[] }) => {
+      const slides = await slidesAfter({ store }, id, applied);
+      return slides === undefined ? undefined : { slides };
+    };
+    return batchResponse(c, await applyBatch(store, id, batch, { ...blockOpts, sides }));
   });
 
   app.get('/:id/ops', async (c) => c.json(await store.readOpsLog(c.req.param('id'))));
@@ -169,10 +186,33 @@ export function projectRoutes(deps: AppDeps): Hono {
 
   app.get('/:id/versions', async (c) => c.json(await store.listVersions(c.req.param('id'))));
 
-  app.post('/:id/versions/:n/restore', async (c) => {
-    const id = c.req.param('id');
+  const versionOf = (c: Context) => {
     const n = Number(c.req.param('n'));
     if (!Number.isInteger(n) || n < 1) throw new BadRequest('version must be a positive integer');
+    return n;
+  };
+
+  // What a version looked like, on the slide it changed. A version never changes, so its picture is drawn once.
+  app.get('/:id/versions/:n/picture', async (c) => {
+    const id = c.req.param('id')!;
+    const n = versionOf(c);
+    const rt = deps.runtime;
+    if (!rt) return c.json({ error: 'not_found' }, 404);
+    const file = `thumbs/versions/${n}.jpg`;
+    let picture = await store.readProjectFile(id, file);
+    if (!picture) {
+      const design = await store.loadVersion(id, n);
+      const before = n > 1 ? await store.loadVersion(id, n - 1).catch(() => null) : null;
+      const html = renderPage(design, changedPage(before, design), await serverRenderCtx(rt, id, 'thumbnail'));
+      picture = await toJpeg(await rt.measurer.screenshot(html), 78, 320);
+      await store.writeProjectFile(id, file, picture);
+    }
+    return c.body(new Uint8Array(picture), 200, { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': 'private, max-age=31536000, immutable' });
+  });
+
+  app.post('/:id/versions/:n/restore', async (c) => {
+    const id = c.req.param('id')!;
+    const n = versionOf(c);
     await store.getProject(id);
     return c.json(await withProjectLock(store, id, () => store.restoreVersion(id, n)));
   });

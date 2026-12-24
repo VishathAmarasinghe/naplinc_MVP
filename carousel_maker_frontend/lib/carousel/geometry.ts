@@ -84,3 +84,9 @@ export function around(f: Frame): Box {
   const [x0, y0] = [Math.min(...ps.map((p) => p.x)), Math.min(...ps.map((p) => p.y))];
   return { x: x0, y: y0, w: Math.max(...ps.map((p) => p.x)) - x0, h: Math.max(...ps.map((p) => p.y)) - y0 };
 }
+
+export function unionOf(boxes: Box[]): Box {
+  const [x, y] = [Math.min(...boxes.map((b) => b.x)), Math.min(...boxes.map((b) => b.y))];
+  return { x, y, w: Math.max(...boxes.map((b) => b.x + b.w)) - x, h: Math.max(...boxes.map((b) => b.y + b.h)) - y };
+}
+export const touches = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;

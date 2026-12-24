@@ -1,15 +1,14 @@
-import { deepEqual, subtreeHasLock } from '@vb/ops';
+import { deepEqual, isPageNumber, isStepNumber, stepAmong, subtreeHasLock } from '@vb/ops';
 import {
   PAGE_FOOTER_NAME, StorylineSchema, StorySlideSchema, StyleSheetSchema, walkNodes,
   type CopyText, type Design, type Node, type Operation, type Page, type SlideJob, type Storyline, type StorySlide, type StyleSheet,
 } from '@vb/schema';
 import { z } from 'zod';
-import { STYLE_FILE } from '../review/problems.ts';
+import type { Storage } from '@vb/store';
 import type { Runtime } from '../runtime.ts';
 import { fold } from '../team/copy.ts';
 import { STORYLINE_FILE } from '../team/content/words.ts';
-import { footerGroup, isPageNumber, isStepNumber, pageNumberFor, stampFooter } from '../team/design/footer.ts';
-import { stepOf } from '../team/storyline.ts';
+import { footerGroup, stampFooter } from '../team/design/footer.ts';
 
 /**
  * A finished carousel as its makers saw it, for changes after the fact (docs/carousel-plan.md phase 3): which slide of the
@@ -18,24 +17,30 @@ import { stepOf } from '../team/storyline.ts';
 
 type Plan = StyleSheet['slides'][number];
 export type SavedSlide = { slide: StorySlide; plan: Plan | null };
-const SLIDES_FILE = 'source/slides.json';
 const SlidesSchema = z.record(z.object({ slide: StorySlideSchema, plan: StyleSheetSchema.shape.slides.element.nullable() }).strict());
 
-const readJson = async (rt: Runtime, projectId: string, file: string): Promise<unknown> => {
-  const buf = await rt.store.readProjectFile(projectId, file);
-  if (!buf) return null;
-  try { return JSON.parse(buf.toString('utf8')); } catch { return null; }
-};
+type Files = { store: Storage };
+const json = (buf: Buffer | null): unknown => { try { return buf && JSON.parse(buf.toString('utf8')); } catch { return null; } };
+const readJson = async (rt: Files, projectId: string, file: string): Promise<unknown> => json(await rt.store.readProjectFile(projectId, file));
 
-/** What each page was made from, by page id. Pages keep their ids when they move. */
-export const saveSlides = (rt: Runtime, projectId: string, slides: Record<string, SavedSlide>): Promise<void> => rt.store.writeProjectFile(projectId, SLIDES_FILE, JSON.stringify(slides, null, 2));
-export async function readSlides(rt: Runtime, projectId: string): Promise<Record<string, SavedSlide>> {
-  const saved = SlidesSchema.safeParse(await readJson(rt, projectId, SLIDES_FILE));
+/** What each page was made from, by page id, as it is saved with a version. Pages keep their ids when they move. */
+export const slidesJson = (slides: Record<string, SavedSlide>): string => JSON.stringify(slides, null, 2);
+export async function readSlides(rt: Files, projectId: string): Promise<Record<string, SavedSlide>> {
+  const saved = SlidesSchema.safeParse(json(await rt.store.readSide(projectId, 'slides')));
   if (saved.success) return saved.data;
   // A carousel saved before slides were remembered: page p3 was the third slide.
-  const [story, sheet] = await Promise.all([readJson(rt, projectId, STORYLINE_FILE), readJson(rt, projectId, STYLE_FILE)]);
-  const plans = StyleSheetSchema.safeParse(sheet).data?.slides ?? [];
+  const [story, sheet] = await Promise.all([readJson(rt, projectId, STORYLINE_FILE), rt.store.readSide(projectId, 'styles')]);
+  const plans = StyleSheetSchema.safeParse(json(sheet)).data?.slides ?? [];
   return Object.fromEntries((StorylineSchema.safeParse(story).data?.slides ?? []).map((slide, i): [string, SavedSlide] => [`p${i + 1}`, { slide, plan: plans.find((x) => x.slideId === slide.id) ?? null }]));
+}
+
+/** The slide information after a change by hand: a copy was made from the same as its original. Undefined when nothing changes. */
+export async function slidesAfter(rt: Files, projectId: string, applied: Operation[]): Promise<string | undefined> {
+  const copies = applied.flatMap((op) => (op.op === 'duplicatePage' && op.as ? [{ from: op.pageId, as: op.as }] : []));
+  if (!copies.length) return undefined;
+  const slides = await readSlides(rt, projectId);
+  for (const { from, as } of copies) if (slides[from]) slides[as] = slides[from];
+  return slidesJson(slides);
 }
 
 export const pageRoleAt = (i: number, total: number): NonNullable<Page['role']> => (i === 0 ? 'cover' : i === total - 1 ? 'closing' : 'content');
@@ -48,7 +53,7 @@ export type PageText = { id: string; role: string | undefined; text: string; loc
 export function textsOf(page: Page): PageText[] {
   const visit = (node: Node): PageText[] => {
     const n = node as Texty;
-    if (n.name === PAGE_FOOTER_NAME || n.name === 'Footer' || n.name === 'Signature' || n.role === 'decoration' || n.role === 'brand') return [];
+    if (n.name === PAGE_FOOTER_NAME || n.name === 'Footer' || n.name === 'Signature' || n.role === 'decoration' || n.role === 'brand' || n.hidden) return [];
     if (n.role === 'headline' && n.children?.length) {
       const parts = [...walkNodes(n)] as Texty[];
       const text = parts.map(own).filter(Boolean).join(' ');
@@ -103,48 +108,12 @@ export async function carouselNow(rt: Runtime, projectId: string, design: Design
   return { story: { ...story, coverOptions: [], callToAction, slides }, saved };
 }
 
-/** Which step a page is, of how many, by the jobs its slides had. */
-export function stepsOf(design: Design, saved: Record<string, SavedSlide>): (pageId: string) => { n: number; of: number } | null {
-  const slides = design.pages.map((p) => ({ id: p.id, job: saved[p.id]?.slide.job ?? 'point' })) as Storyline['slides'];
-  return (id) => stepOf({ slides }, id);
-}
+/** Whether a page is a step, by the job its slide had. */
+export const isStepIn = (saved: Record<string, SavedSlide>) => (pageId: string): boolean => saved[pageId]?.slide.job === 'step';
+/** Which step a page is, of how many. */
+export const stepsOf = (design: Design, saved: Record<string, SavedSlide>) => (pageId: string) => stepAmong(design.pages.map((p) => p.id), isStepIn(saved), pageId);
 
 // ── What code changes along ──────────────────────────────────────────────────────────────────────────────────────
-
-/** Moves that bring the pages into this order. */
-export function orderOps(now: string[], want: string[]): Operation[] {
-  const at = [...now];
-  return want.flatMap((id, i): Operation[] => {
-    if (at[i] === id) return [];
-    at.splice(at.indexOf(id), 1);
-    at.splice(i, 0, id);
-    return [{ op: 'movePage', pageId: id, afterId: want[i - 1] ?? null }];
-  });
-}
-
-/** The page and step numbers written on the slides, put right after slides were added, moved or removed. `design` has the new order. */
-export function numberOps(before: Design, design: Design, saved: Record<string, SavedSlide>): Operation[] {
-  const [was, now] = [stepsOf(before, saved), stepsOf(design, saved)];
-  return design.pages.flatMap((p, i) => {
-    const old = { index: before.pages.findIndex((x) => x.id === p.id), total: before.pages.length };
-    if (old.index < 0) return [];
-    const [a, b] = [was(p.id), now(p.id)];
-    const visit = (node: Node, footer: boolean): Operation[] => {
-      const n = node as Texty;
-      const inFooter = footer || n.name === PAGE_FOOTER_NAME;
-      const text = own(n);
-      const set = (to: string): Operation[] => (to === text ? [] : [{ op: 'setRuns', id: n.id, runs: [{ ...n.runs![0]!, text: to }] }]);
-      if (text && isPageNumber(text, old) && (inFooter || /\D/.test(text))) return set(pageNumberFor(text, i + 1, design.pages.length));
-      if (text && a && !inFooter && isStepNumber(text, a)) return b ? set(stepText(text, b)) : [];
-      return (n.children ?? []).flatMap((c) => visit(c, inFooter));
-    };
-    return visit(p.root, false);
-  });
-}
-function stepText(text: string, to: { n: number; of: number }): string {
-  const values = [to.n, to.of];
-  return text.replace(/\d+/g, (m) => { const v = values.shift(); return v === undefined ? m : m.length > 1 && m.startsWith('0') ? String(v).padStart(m.length, '0') : String(v); });
-}
 
 const onePage = (design: Design, page: Page): Design => ({ ...design, pages: [page] });
 const backgroundAt = (sheet: StyleSheet, page: Page) => sheet.backgrounds.find((b) => deepEqual(b.layers, page.background)) ?? sheet.backgrounds[0]!;

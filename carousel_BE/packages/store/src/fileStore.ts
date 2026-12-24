@@ -5,9 +5,13 @@ import { AssetSchema, DesignSchema, ProjectMetaSchema, type Asset, type Design, 
 import { appendLine, readIfExists, writeFileAtomic, writeJsonAtomic } from './atomic.ts';
 import { assertProjectId, inside, slug, versionFile, versionMetaFile } from './paths.ts';
 import { KeyedMutex } from './mutex.ts';
-import { NotFoundError, type Storage, type VersionInfo } from './storage.ts';
+import { NotFoundError, SIDES, type SaveOptions, type Side, type SideVersions, type Storage, type VersionInfo } from './storage.ts';
 
 const PROJECT_DIRS = ['versions', 'source', 'concepts', 'assets', 'exports', 'runs', 'checks'];
+
+const sideFile = (side: Side, version: number) => `source/${side}/${version}.json`;
+/** Where a side was kept before every version had its own. */
+const OLD_SIDE: Record<Side, string> = { styles: 'source/style.json', slides: 'source/slides.json' };
 
 /**
  * Project folders under `<root>/projects/<id>/`. Write order for a new version: `versions/NNNN.json`,
@@ -80,8 +84,14 @@ export class FileStore implements Storage {
   async copyProject(id: string, name: string): Promise<ProjectMeta> {
     const design = await this.loadDesign(id);
     const copy = await this.createProject({ name, design });
+    // The copy starts with one version of its own, so what belonged to the numbers of the old one stays behind.
+    const old = SIDES.map((side) => this.file(id, `source/${side}`));
     for (const dir of ['assets', 'source']) {
-      await cp(this.file(id, dir), this.file(copy.id, dir), { recursive: true }).catch((e: NodeJS.ErrnoException) => { if (e.code !== 'ENOENT') throw e; });
+      await cp(this.file(id, dir), this.file(copy.id, dir), { recursive: true, filter: (from) => !old.includes(from) }).catch((e: NodeJS.ErrnoException) => { if (e.code !== 'ENOENT') throw e; });
+    }
+    for (const side of SIDES) {
+      const now = await this.readSide(id, side);
+      if (now) await writeFileAtomic(this.file(copy.id, OLD_SIDE[side]), now);
     }
     return copy;
   }
@@ -126,11 +136,41 @@ export class FileStore implements Storage {
     return this.loadVersion(id, meta.head);
   }
 
-  async saveVersion(id: string, design: Design, opts: { author: 'user' | 'agent'; label?: string; batchId?: string }): Promise<ProjectMeta> {
+  /** Which files hold what belongs to a version. One saved before versions knew this: the newest style sheet on the way to it. */
+  private async sidesOf(id: string, meta: ProjectMeta, n: number): Promise<SideVersions> {
+    const known = (await this.versionInfo(id, n))?.sides;
+    if (known) return known;
+    const way = n === meta.head ? [n, ...[...meta.undo].reverse()] : Array.from({ length: n }, (_, i) => n - i);
+    const newest = async (side: Side) => {
+      for (const v of way) if (await readIfExists(this.file(id, sideFile(side, v)))) return v;
+      return 0;
+    };
+    return { styles: await newest('styles'), slides: await newest('slides') };
+  }
+
+  async readSide(id: string, side: Side, version?: number): Promise<Buffer | null> {
     const meta = await this.getProject(id);
+    const v = (await this.sidesOf(id, meta, version ?? meta.head))[side];
+    return (v ? await readIfExists(this.file(id, sideFile(side, v))) : null) ?? readIfExists(this.file(id, OLD_SIDE[side]));
+  }
+
+  async saveVersion(id: string, design: Design, opts: SaveOptions): Promise<ProjectMeta> {
+    return this.writeVersion(await this.getProject(id), design, opts);
+  }
+
+  /** `like`: the version whose sides the new one keeps (default: the current one). */
+  private async writeVersion(meta: ProjectMeta, design: Design, opts: SaveOptions, like = meta.head): Promise<ProjectMeta> {
+    const { id } = meta;
     const n = meta.latest + 1;
+    const sides = await this.sidesOf(id, meta, like);
+    for (const side of SIDES) {
+      const data = opts.sides?.[side];
+      if (data === undefined) continue;
+      await writeFileAtomic(this.file(id, sideFile(side, n)), data);
+      sides[side] = n;
+    }
     const saved = DesignSchema.parse({ ...structuredClone(design), version: n });
-    const info: VersionInfo = { version: n, at: new Date().toISOString(), author: opts.author, ...(opts.label ? { label: opts.label } : {}), ...(opts.batchId ? { batchId: opts.batchId } : {}) };
+    const info: VersionInfo = { version: n, at: new Date().toISOString(), author: opts.author, ...(opts.label ? { label: opts.label } : {}), ...(opts.batchId ? { batchId: opts.batchId } : {}), sides };
     await writeJsonAtomic(this.file(id, `versions/${versionFile(n)}`), saved);
     await writeJsonAtomic(this.file(id, `versions/${versionMetaFile(n)}`), info);
     await writeJsonAtomic(this.file(id, 'design.json'), saved);
@@ -177,7 +217,7 @@ export class FileStore implements Storage {
 
   async restoreVersion(id: string, n: number): Promise<{ meta: ProjectMeta; design: Design }> {
     const old = await this.loadVersion(id, n);
-    const meta = await this.saveVersion(id, old, { author: 'user', label: `Restored version ${n}` });
+    const meta = await this.writeVersion(await this.getProject(id), old, { author: 'user', label: `Restored version ${n}` }, n);
     return { meta, design: await this.loadVersion(id, meta.head) };
   }
 

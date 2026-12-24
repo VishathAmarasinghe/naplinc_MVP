@@ -55,6 +55,7 @@ export function measurePage(pageId: string, doc?: Document): DomPageMeasurement 
 
   const SHAPES = 'rect,circle,ellipse,path,polygon,polyline,line';
   const seenShare = (el: Element): number => {
+    if (win.getComputedStyle(el).visibility === 'hidden') return 0;
     let seen = 1;
     for (let e: Element | null = el; e && e !== pageEl; e = e.parentElement) seen *= Number(win.getComputedStyle(e).opacity || 1);
     return seen;
@@ -164,6 +165,7 @@ export function measurePage(pageId: string, doc?: Document): DomPageMeasurement 
   const nodeOf = new Map<Element, DomMeasuredNode>();
   for (const el of Array.from(pageEl.querySelectorAll<HTMLElement>('[data-vb-id],[data-vb-item]'))) {
     const cs = win.getComputedStyle(el);
+    if (cs.visibility === 'hidden') continue;
     const r = el.getBoundingClientRect();
     const kind = kindOf(el);
     const id = el.getAttribute('data-vb-id') ?? el.closest('[data-vb-id]')!.getAttribute('data-vb-id')!;
@@ -233,6 +235,7 @@ export function measurePage(pageId: string, doc?: Document): DomPageMeasurement 
     const thin = (w: number, h: number) => (w <= THIN && h >= LONG) || (h <= THIN && w >= LONG);
     if (!thin(x1 - x0, y1 - y0) || (el.textContent ?? '').trim()) continue;
     const cs = win.getComputedStyle(el);
+    if (cs.visibility === 'hidden') continue;
     let seen = 1;
     if (/^(line|path|polyline|rect)$/.test(el.tagName.toLowerCase())) {
       const stroked = cs.stroke && cs.stroke !== 'none';

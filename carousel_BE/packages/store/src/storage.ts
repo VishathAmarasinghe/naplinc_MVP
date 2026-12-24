@@ -14,7 +14,17 @@ export class NotFoundError extends Error {
   }
 }
 
-export type VersionInfo = { version: number; at: string; author: 'user' | 'agent'; label?: string; batchId?: string };
+/**
+ * What belongs to a version beside its design: the style sheet its slides share, and what each slide was made from. A
+ * version names the version that wrote each of them, so undo, redo and restore bring back all of it together.
+ */
+export const SIDES = ['styles', 'slides'] as const;
+export type Side = (typeof SIDES)[number];
+/** Per side the version whose file holds it; 0 is the file from before sides had versions. */
+export type SideVersions = Record<Side, number>;
+
+export type VersionInfo = { version: number; at: string; author: 'user' | 'agent'; label?: string; batchId?: string; sides?: SideVersions };
+export type SaveOptions = { author: 'user' | 'agent'; label?: string; batchId?: string; /** New contents (JSON); a side left out stays as it was. */ sides?: Partial<Record<Side, string>> };
 
 /** The only writer of files. Every method validates project ids and relative paths. */
 export interface Storage {
@@ -31,7 +41,9 @@ export interface Storage {
   /** Removes what has been in the bin since before `before` for good; gives the ids. */
   emptyBin(before: Date): Promise<string[]>;
   loadDesign(id: string): Promise<Design>;
-  saveVersion(id: string, design: Design, opts: { author: 'user' | 'agent'; label?: string; batchId?: string }): Promise<ProjectMeta>;
+  saveVersion(id: string, design: Design, opts: SaveOptions): Promise<ProjectMeta>;
+  /** The style sheet or slide information that belongs to a version (default: the current one). */
+  readSide(id: string, side: Side, version?: number): Promise<Buffer | null>;
   undo(id: string): Promise<{ meta: ProjectMeta; design: Design } | null>;
   redo(id: string): Promise<{ meta: ProjectMeta; design: Design } | null>;
   listVersions(id: string): Promise<VersionInfo[]>;

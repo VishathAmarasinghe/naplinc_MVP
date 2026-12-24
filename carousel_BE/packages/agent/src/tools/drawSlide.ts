@@ -1,7 +1,7 @@
 import { DrawSlideArgsSchema, type DrawSlideArgs } from '@vb/schema';
 import { withProjectLock } from '@vb/store';
 import { commitDraft } from '../edit/commit.ts';
-import { saveSlides, slideNumber } from '../edit/carousel.ts';
+import { slideNumber, slidesJson } from '../edit/carousel.ts';
 import { redrawSlide } from '../edit/redraw.ts';
 import { styleSheetOf } from '../review/problems.ts';
 import { NO_SHEET } from './restyle.ts';
@@ -32,10 +32,9 @@ export const drawSlideTool: AgentTool<DrawSlideArgs> = {
     const saved = await withProjectLock(s.rt.store, s.projectId, async () => {
       // The user may have worked on the canvas in these minutes: their version wins, and the slide can be asked for again.
       if ((await s.rt.store.getProject(s.projectId)).head !== base.version) return null;
-      return s.rt.store.saveVersion(s.projectId, r.design, { author: 'agent', label: label.charAt(0).toUpperCase() + label.slice(1) });
+      return s.rt.store.saveVersion(s.projectId, r.design, { author: 'agent', label: label.charAt(0).toUpperCase() + label.slice(1), sides: { slides: slidesJson(r.slides) } });
     });
     if (!saved) { s.draft.rebase(await s.rt.store.loadDesign(s.projectId)); return textOutput('Drawn, but not saved: the carousel was changed on the canvas meanwhile. Nothing of theirs was touched. Tell the user, and offer to draw it again.'); }
-    await saveSlides(s.rt, s.projectId, r.slides);
     s.draft.rebase(await s.rt.store.loadDesign(s.projectId));
     s.sink.emit({ type: 'ops_applied', result: { version: saved.head, applied: [], skipped: [], entryId: null }, author: 'agent' });
     const png = await s.rt.store.readProjectFile(s.projectId, r.picture);

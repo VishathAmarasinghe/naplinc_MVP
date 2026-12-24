@@ -45,7 +45,7 @@ export function claimTexts(design: Design): ClaimText[] {
       out.push({ partId: n.id, pageId: page.id, name: n.name ?? (block ? 'Smart block' : 'Text'), ...(n.role ? { role: n.role } : {}), text, factIds: facts.get(n.id) ?? [], block });
     };
     const walk = (n: Node) => {
-      if (n.name === FOOTER_NAME || n.role === 'brand') return;
+      if (n.name === FOOTER_NAME || n.role === 'brand' || n.hidden) return;
       if ('runs' in n && Array.isArray(n.runs)) add(n, norm(n.runs.map((r) => r.text).join('')), false);
       if ('type' in n && n.type === 'block') add(n, norm(blockPieces(n.data).join(' · ')), true);
       if ('children' in n && Array.isArray(n.children)) (n.children as Node[]).forEach(walk);

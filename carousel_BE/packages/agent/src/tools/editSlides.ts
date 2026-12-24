@@ -1,6 +1,6 @@
-import { describeSkipped } from '@vb/ops';
+import { describeSkipped, numberOps, orderOps } from '@vb/ops';
 import { EditSlidesArgsSchema, MIN_SLIDES, type EditSlidesArgs } from '@vb/schema';
-import { numberOps, orderOps, readSlides, slideNumber, textsOf } from '../edit/carousel.ts';
+import { isStepIn, readSlides, slideNumber, textsOf } from '../edit/carousel.ts';
 import { textOutput, type AgentTool } from './types.ts';
 
 /** Words that may speak of an order or a count, which only a reader can put right. */
@@ -41,7 +41,7 @@ export const editSlidesTool: AgentTool<EditSlidesArgs> = {
       return refuse(`${deleted.skipped.map((k) => describeSkipped(k, before)).join('; ')}. The user edited that slide by hand: ask them to delete it on the canvas.`);
     }
     s.draft.apply(orderOps(before.pages.map((p) => p.id).filter((id) => !gone.includes(id)), order));
-    const numbers = s.draft.apply(numberOps(before, s.draft.design, await readSlides(s.rt, s.projectId)));
+    const numbers = s.draft.apply(numberOps(before, s.draft.design, isStepIn(await readSlides(s.rt, s.projectId))));
     s.skipped.push(...numbers.skipped);
     const now = s.draft.design;
     const speak = now.pages.flatMap((p) => textsOf(p).filter((t) => SPEAKS_OF_ORDER.test(t.text)).map((t) => `- ${p.id} ${t.id}: "${t.text}"`)).slice(0, SHOWN_MAX);

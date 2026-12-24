@@ -27,6 +27,10 @@ export const RunSchema = z.object({
   bold: z.boolean().optional(),
   italic: z.boolean().optional(),
   color: ColorSchema.optional(),
+  underline: z.boolean().optional(),
+  strike: z.boolean().optional(),
+  /** A colour behind the words. `radius` and `spread` run from 0 (square, tight) to 100. */
+  highlight: z.object({ color: ColorSchema, radius: z.number().min(0).max(100), spread: z.number().min(0).max(100) }).strict().optional(),
 }).strict();
 export type Run = z.infer<typeof RunSchema>;
 
@@ -46,6 +50,14 @@ const baseShape = {
   locked: z.array(z.string().min(1)).optional(),
   move: PointSchema.optional(),
   position: PositionSchema.optional(),
+  /** Turned by hand, in degrees, on top of what its own style says. */
+  angle: z.number().min(-360).max(360).optional(),
+  /** Not shown and not exported; it keeps its place, so nothing else shifts. */
+  hidden: z.literal(true).optional(),
+  /** Locked by the user as a whole: neither the canvas nor the agent changes it until it is unlocked. */
+  pinned: z.literal(true).optional(),
+  /** Parts of a page with the same group are selected, moved and scaled together, wherever they stand in the layout. */
+  group: z.string().min(1).max(40).optional(),
 };
 
 type BaseNode = {
@@ -55,7 +67,17 @@ type BaseNode = {
   locked?: string[];
   move?: { x: number; y: number };
   position?: z.infer<typeof PositionSchema>;
+  angle?: number;
+  hidden?: true;
+  pinned?: true;
+  group?: string;
 };
+
+export const LIST_KINDS = ['bullet', 'number'] as const;
+export type ListKind = (typeof LIST_KINDS)[number];
+/** Which edge of a text stays where it is when its words need more or less room. Without one: the top. */
+export const ANCHORS = ['top', 'middle', 'bottom'] as const;
+export type Anchor = (typeof ANCHORS)[number];
 
 export type ElementNode = BaseNode & {
   type?: 'element';
@@ -63,6 +85,9 @@ export type ElementNode = BaseNode & {
   attrs?: Record<string, string>;
   style?: Record<string, string>;
   runs?: Run[];
+  /** Every line of the text is an item. */
+  list?: ListKind;
+  anchor?: Anchor;
   children?: Node[];
 };
 
@@ -120,7 +145,13 @@ const SVG_TAGS = new Set<string>(ALLOW.svgTags);
 const ALL_TAGS = new Set<string>([...ALLOW.htmlTags, ...ALLOW.svgTags]);
 const SVG_ATTRS = new Set<string>([...ALLOW.svgPresentationAttrs, ...ALLOW.svgGeometryAttrs]);
 
-export const ElementNodeSchema: z.ZodType<ElementNode, z.ZodTypeDef, unknown> = z.lazy(() =>
+/** `z.lazy` calls its function for every node it parses: without this the schemas would be built anew hundreds of times for one design. */
+function once<T>(make: () => T): () => T {
+  let made: T | undefined;
+  return () => (made ??= make());
+}
+
+export const ElementNodeSchema: z.ZodType<ElementNode, z.ZodTypeDef, unknown> = z.lazy(once(() =>
   z.object({
     ...baseShape,
     type: z.literal('element').optional(),
@@ -128,6 +159,8 @@ export const ElementNodeSchema: z.ZodType<ElementNode, z.ZodTypeDef, unknown> = 
     attrs: z.record(z.string()).optional(),
     style: z.record(z.string()).optional(),
     runs: z.array(RunSchema).optional(),
+    list: z.enum(LIST_KINDS).optional(),
+    anchor: z.enum(ANCHORS).optional(),
     children: z.array(NodeSchema).optional(),
   }).strict().superRefine((n, ctx) => {
     if (n.runs !== undefined && n.children !== undefined) {
@@ -147,11 +180,11 @@ export const ElementNodeSchema: z.ZodType<ElementNode, z.ZodTypeDef, unknown> = 
       }
     }
   }),
-);
+));
 
-export const NodeSchema: z.ZodType<Node, z.ZodTypeDef, unknown> = z.lazy(() =>
+export const NodeSchema: z.ZodType<Node, z.ZodTypeDef, unknown> = z.lazy(once(() =>
   z.union([ImageNodeSchema, IconNodeSchema, BlockNodeSchema, SpacerNodeSchema, ElementNodeSchema]),
-) as z.ZodType<Node, z.ZodTypeDef, unknown>;
+)) as z.ZodType<Node, z.ZodTypeDef, unknown>;
 
 export const BackgroundLayerSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('solid'), color: ColorSchema }).strict(),

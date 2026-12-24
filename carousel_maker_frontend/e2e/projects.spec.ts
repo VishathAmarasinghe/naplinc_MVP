@@ -4,8 +4,12 @@ test('a carousel can be copied, renamed, put in the bin and taken out again', as
   await page.goto('/');
   const name = `Mine ${Date.now()}`;
   const more = (n: string) => page.getByRole('button', { name: `More for ${n}`, exact: true });
+  await more('Real 1').waitFor();
+  const copies = await more('Real 1 (copy)').count(); // of other tests
   await more('Real 1').click();
   await page.getByRole('menuitem', { name: 'Copy' }).click();
+  await expect(more('Real 1 (copy)')).toHaveCount(copies + 1);
+  await expect(page.getByRole('menu')).toHaveCount(0);
   await more('Real 1 (copy)').first().click();
   await page.getByRole('menuitem', { name: 'Rename' }).click();
   await page.getByRole('textbox', { name: 'Name', exact: true }).fill(name);

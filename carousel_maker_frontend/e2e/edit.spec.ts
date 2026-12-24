@@ -120,8 +120,10 @@ test('words chosen while typing get a highlight and a colour of their own', asyn
   await page.mouse.dblclick(on(at, 180, 215).x, on(at, 180, 215).y); // a word
   await expect.poll(() => page.evaluate(() => (window.__carousel.live() as unknown as { words: unknown }).words)).toBeTruthy();
   await page.getByRole('button', { name: 'Highlight the chosen words' }).click();
+  await page.getByRole('button', { name: 'Highlight in the accent colour' }).click();
   await page.getByRole('button', { name: 'Italic' }).click();
   await page.getByRole('button', { name: 'Colour', exact: true }).click();
+  await expect(page.getByLabel('Colour code')).toHaveCount(1);
   await page.getByLabel('Colour code').fill('#12AB34');
   await page.getByLabel('Colour code').press('Enter');
   await page.waitForTimeout(400);

@@ -4,8 +4,10 @@ import type { Design, ElementNode, FontRole, Operation, Run } from '@vb/schema';
 import { FONT_CATALOG, FONT_ROLES, resolveFonts, walkNodes, type BrandKit } from '@vb/schema';
 import { isDrawn } from './geometry';
 import { elementFor } from './slides';
-import { edit, nodeOf } from './store';
-import { hasWords, styleWords } from './typing';
+import { anchored } from './anchor';
+import { isElementNode } from './part';
+import { chainNow, edit, nodeOf } from './store';
+import { hasWords, styleOfWords, styleWords } from './typing';
 
 /** Reading and setting how a text looks: what the bar above the slide needs. */
 
@@ -18,20 +20,50 @@ export function fieldFor(id: string, css: string): string {
 }
 
 export function setLook(id: string, values: Record<string, string | undefined>, label: string, key?: string): void {
-  edit(Object.entries(values).map(([css, value]): Operation => ({ op: 'set', id, path: fieldFor(id, css), value })), { label, ...(key ? { key: `look:${id}:${key}` } : {}) });
+  const ops = Object.entries(values).map(([css, value]): Operation => ({ op: 'set', id, path: fieldFor(id, css), value }));
+  anchored(id, key ? `look:${id}:${key}` : undefined, label, (opts) => edit(ops, opts));
+}
+
+/** One change of anything else that belongs to a part: a picture's zoom, the colour of an icon. */
+export function setField(id: string, path: string, value: unknown, label: string, slider = false): void {
+  edit([{ op: 'set', id, path, value }], { label, ...(slider ? { key: `field:${id}:${path}` } : {}) });
+}
+
+/** What the part, or the nearest box around it, says about a property, in its own words: a colour of the palette stays one. */
+export function said(id: string, css: string): string | undefined {
+  for (const n of chainNow(id)) if (isElementNode(n) && n.style?.[css] !== undefined) return n.style[css];
+  return undefined;
 }
 
 /** The look of the whole text; words that had their own value for it follow. */
 export function setWhole(id: string, css: string, value: string, run: 'bold' | 'italic' | 'color', label: string): void {
   const runs = ((nodeOf(id) as ElementNode | null)?.runs ?? []) as Run[];
   const op: Operation = { op: 'set', id, path: fieldFor(id, css), value };
-  if (runs.some((r) => r[run] !== undefined)) styleWords(id, run, undefined, label, [op]);
-  else edit([op], { label });
+  if (runs.some((r) => r[run] !== undefined)) styleWords(id, { [run]: undefined }, label, { also: [op] });
+  else anchored(id, undefined, label, (opts) => edit([op], opts));
 }
 
 export function setColor(id: string, value: string): void {
-  if (hasWords(id)) styleWords(id, 'color', value as Run['color'], 'Colour words');
+  if (hasWords(id)) styleWords(id, { color: value as Run['color'] }, 'Colour words');
   else setWhole(id, 'color', value, 'color', 'Change colour');
+}
+
+type Line = 'underline' | 'strike';
+const LINES: Record<Line, string> = { underline: 'underline', strike: 'line-through' };
+const ownLines = (id: string) => ((nodeOf(id) as ElementNode | null)?.style?.['text-decoration'] ?? '').split(/\s+/);
+export const hasLine = (id: string, line: Line): boolean => styleOfWords(id, line) === true || ownLines(id).includes(LINES[line]);
+/** Under or through the words. A line the whole box has is put on its words first, so that some can lose it. */
+export function toggleLine(id: string, line: Line): void {
+  const label = line === 'underline' ? 'Underline' : 'Strike through';
+  const on = hasLine(id, line);
+  const box = (Object.keys(LINES) as Line[]).filter((k) => ownLines(id).includes(LINES[k]));
+  if (!box.length) { styleWords(id, { [line]: on ? undefined : true }, label); return; }
+  const spread = Object.fromEntries(box.map((k) => [k, true]));
+  const words = hasWords(id);
+  if (!words) { styleWords(id, { ...spread, [line]: on ? undefined : true }, label, { also: [{ op: 'set', id, path: 'style.text-decoration', value: undefined }] }); return; }
+  const runs = ((nodeOf(id) as ElementNode).runs ?? []).map((r) => ({ ...r, ...spread }));
+  edit([{ op: 'setRuns', id, runs }, { op: 'set', id, path: 'style.text-decoration', value: undefined }], { label });
+  styleWords(id, { ...spread, [line]: on ? undefined : true }, label);
 }
 
 export type LookNow = {
@@ -40,7 +72,7 @@ export type LookNow = {
   letter: number; line: number; opacity: number; family: string; inDrawing: boolean;
 };
 
-const hex = (rgb: string): string => {
+export const hex = (rgb: string): string => {
   const m = /rgba?\((\d+), (\d+), (\d+)/.exec(rgb);
   return m ? `#${m.slice(1, 4).map((n) => Number(n).toString(16).padStart(2, '0')).join('').toUpperCase()}` : '#000000';
 };

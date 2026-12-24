@@ -1,7 +1,7 @@
 import { apply, type ApplyOptions } from '@vb/ops';
-import type { Design, OpBatch, OpResult, OpsLogEntry, ProjectMeta, SkippedOp } from '@vb/schema';
+import type { Design, OpBatch, Operation, OpResult, OpsLogEntry, ProjectMeta, SkippedOp } from '@vb/schema';
 import { KeyedMutex } from './mutex.ts';
-import type { Storage } from './storage.ts';
+import type { SaveOptions, Storage } from './storage.ts';
 
 const mutex = new KeyedMutex();
 
@@ -22,6 +22,8 @@ export type ApplyBatchOptions = {
   tolerateConflicts?: boolean;
   /** false: a user batch does not lock what it touches (reverting an agent change). */
   autoLock?: boolean;
+  /** What the change does to the style sheet and the slide information, when it does anything. */
+  sides?: (change: { before: Design; design: Design; applied: Operation[] }) => SaveOptions['sides'] | Promise<SaveOptions['sides']>;
 };
 
 /** The answer to a batch that is already saved, or null. The version's own record covers a stop between its save and its log line. */
@@ -53,7 +55,8 @@ export function applyBatch(store: Storage, projectId: string, batch: OpBatch, op
       return { status: 200, result: { version: meta.head, applied: [], skipped: out.skipped, entryId: null }, design, meta };
     }
 
-    const saved = await store.saveVersion(projectId, out.design, { author: batch.author, ...(batch.label ? { label: batch.label } : {}), ...(batch.batchId ? { batchId: batch.batchId } : {}) });
+    const sides = await opts.sides?.({ before: design, design: out.design, applied: out.applied });
+    const saved = await store.saveVersion(projectId, out.design, { ...(sides ? { sides } : {}), author: batch.author, ...(batch.label ? { label: batch.label } : {}), ...(batch.batchId ? { batchId: batch.batchId } : {}) });
     const entryId = `e${(await store.readOpsLog(projectId)).length + 1}`;
     const entry: OpsLogEntry = {
       id: entryId, version: saved.head, baseVersion: batch.baseVersion, author: batch.author, at: new Date().toISOString(),

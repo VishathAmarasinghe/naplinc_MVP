@@ -46,7 +46,7 @@ async function made(turns: FakeResponse[], look: (r: { t: TeamEnv; s: TeamState;
   } finally { await t.cleanup(); }
 }
 const textsOf = (d: Design, page: number) => [...walkNodes(d.pages[page]!.root)].flatMap((n) => ('runs' in n && Array.isArray(n.runs) ? [(n.runs as { text: string }[]).map((r) => r.text).join('')] : []));
-const styleOf = async (t: TeamEnv) => JSON.parse((await t.rt.store.readProjectFile(t.projectId, 'source/style.json'))!.toString('utf8')) as StyleSheet;
+const styleOf = async (t: TeamEnv) => JSON.parse((await t.rt.store.readSide(t.projectId, 'styles'))!.toString('utf8')) as StyleSheet;
 const COVER = draw({ slideId: 'p1' });
 const drawn = [COVER, draw(), submit(), submit()];
 

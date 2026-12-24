@@ -2,7 +2,8 @@ import { describe, expect, test } from 'vitest';
 import type { BrandKit, CopySheet, Design, Fact, Node, Source } from '@vb/schema';
 import { tapSlide, text, title, words } from '../../../test/team.ts';
 import { nextStoryline, pageWords } from '../storyline.ts';
-import { AGENT_FOOTER_NAME, FOOTER_WORD_IDS, footerWords, isPageNumber, isStepNumber, missingSource, modelFooterProblem, pageCopy, releaseFooterName, stampFooter } from './footer.ts';
+import { isPageNumber, isStepNumber } from '@vb/ops';
+import { AGENT_FOOTER_NAME, FOOTER_WORD_IDS, footerWords, missingSource, modelFooterProblem, pageCopy, releaseFooterName, stampFooter } from './footer.ts';
 import { judgePage } from './gate.ts';
 
 const brand = (showSource = true) => ({ name: 'Naplinc', handle: '@naplinc', footer: { showBrand: true, showSource } }) as BrandKit;

@@ -1,8 +1,9 @@
 import { isFilledPage, LARGEST_GAP_ERROR_PX, walkNodes, type CheckItem, type CheckReport, type CopySheet, type Design, type Node } from '@vb/schema';
+import { isPageNumber, isStepNumber } from '@vb/ops';
 import { withoutListNumbers } from '../../nodes/claimCheck.ts';
 import { claimTexts, type ClaimText } from '../../nodes/claimTexts.ts';
 import { measuredValue } from '../../review/problems.ts';
-import { AGENT_FOOTER_NAME, isPageNumber, isStepNumber } from './footer.ts';
+import { AGENT_FOOTER_NAME } from './footer.ts';
 import type { SlideAt } from './state.ts';
 import { approvedTextOf, compareWithPage, shownInFull, textsContaining } from '../copy.ts';
 

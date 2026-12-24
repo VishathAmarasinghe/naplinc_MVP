@@ -1,7 +1,7 @@
 'use client';
 
 import { renderPage } from '@vb/renderer';
-import { frameOf, boxOf, type Box, type Point } from './geometry';
+import { around, frameOf, boxOf, unionOf, type Box, type Frame, type Point } from './geometry';
 import { morphPage } from './morph';
 import { LivePart } from './part';
 import { elementOf, idOf, parentPart } from './pick';
@@ -19,6 +19,14 @@ export function slideHtml(pageId: string): string {
 
 export function mountSlide(pageId: string, doc: Document): () => void {
   docs.set(pageId, doc);
+  // Its own rule, because the attributes of a part are the renderer's.
+  if (!doc.getElementById('typing')) {
+    const own = doc.createElement('style');
+    own.id = 'typing';
+    own.textContent = '[contenteditable]{outline:none}';
+    doc.head.append(own);
+    doc.documentElement.spellcheck = false;
+  }
   redraw(pageId);
   // The size of a text is only right once its font is there.
   const again = () => { refreshFrame(); useLive.setState((s) => ({ drawn: s.drawn + 1 })); };
@@ -46,9 +54,11 @@ export const docOf = (pageId: string | null): Document | null => (pageId && docs
 export const activeDoc = (): Document | null => docOf(useCarousel.getState().pageId);
 export const elementFor = (id: string | null): Element | null => { const doc = activeDoc(); return id && doc ? elementOf(doc, id) : null; };
 
+export const asFrame = (b: Box): Frame => ({ cx: b.x + b.w / 2, cy: b.y + b.h / 2, w: b.w, h: b.h, angle: 0 });
+
 export function refreshFrame(): void {
-  const el = elementFor(useCarousel.getState().selection);
-  useLive.setState({ frame: el ? frameOf(el) : null });
+  const frames = useCarousel.getState().chosen.map(elementFor).filter((el) => !!el).map((el) => frameOf(el!));
+  useLive.setState({ frames, frame: frames.length > 1 ? asFrame(unionOf(frames.map(around))) : frames[0] ?? null });
 }
 
 /** A part to be changed live, or null when it is not on the open slide. */
@@ -57,9 +67,10 @@ export function livePart(id: string): LivePart | null {
   return el && node && view && loaded ? new LivePart(el, node, loaded.ctx, view.design.tokens) : null;
 }
 
-/** Boxes of the other parts that a part can line up with: those beside it, and the boxes around it. */
-export function neighbours(id: string): Box[] {
-  const el = elementFor(id);
+/** Boxes of the other parts that these can line up with: those beside them, and the boxes around them. */
+export function neighbours(ids: string[]): Box[] {
+  const own = ids.map(elementFor);
+  const el = own[0];
   if (!el) return [];
   const up = parentPart(el);
   const root = el.closest('[data-vb-page]')!.querySelector(':scope > [data-vb-id]')!;
@@ -67,7 +78,7 @@ export function neighbours(id: string): Box[] {
   const top = up ? Array.from(root.children) : [];
   const page = root.getBoundingClientRect();
   return [...new Set([...beside, ...top])]
-    .filter((x) => x !== el && x.hasAttribute('data-vb-id') && x.getAttribute('data-role') !== 'decoration')
+    .filter((x) => !own.some((o) => o && (o === x || x.contains(o))) && x.hasAttribute('data-vb-id') && !x.hasAttribute('data-vb-spacer') && getComputedStyle(x).visibility !== 'hidden' && x.getAttribute('data-role') !== 'decoration')
     .map(boxOf)
     // A box as large as the slide has the slide's own lines.
     .filter((b) => b.w > 0 && b.h > 0 && (b.w < page.width - 2 || b.h < page.height - 2));
@@ -80,6 +91,9 @@ export const nameOf = (id: string): string => {
   const label = node.name ?? node.role ?? kind;
   return label.charAt(0).toUpperCase() + label.slice(1);
 };
+
+/** “Title”, or “3 parts”. */
+export const nameAll = (ids: string[]): string => (ids.length === 1 ? nameOf(ids[0]!) : `${ids.length} parts`);
 
 export type { Point };
 export { idOf };

@@ -1,5 +1,5 @@
 import type { Design } from '@vb/schema';
-import { outerSvg, isDrawn, type Point } from './geometry';
+import { boxOf, isDrawn, outerSvg, touches, type Box, type Point } from './geometry';
 
 /** Which part a click means (plan 5.1): the text, or the smallest named part, under the pointer. */
 
@@ -18,8 +18,8 @@ export function parentPart(el: Element): Element | null {
 
 export const isText = (el: Element): boolean => el.tagName.toLowerCase() === 'text' || (!isDrawn(el) && !el.querySelector(PART) && !!el.textContent?.trim() && el.tagName.toLowerCase() !== 'svg');
 
-/** A box that paints nothing at this point: what lies under it is what the user sees and means. */
-function empty(el: Element): boolean {
+/** A box that shows nothing of its own: what lies under it is what the user sees and means. */
+export function empty(el: Element): boolean {
   if (el.tagName.toLowerCase() === 'svg' && !isDrawn(el)) return true;
   if (isDrawn(el) || isText(el) || el.querySelector(':scope > img')) return false;
   const cs = el.ownerDocument.defaultView!.getComputedStyle(el);
@@ -74,4 +74,22 @@ export function selectable(design: Design, pageId: string, doc: Document): strin
   if (!design.pages.some((x) => x.id === pageId)) return [];
   const root = rootOf(doc);
   return root ? Array.from(root.querySelectorAll(PART)).filter((el) => !el.closest('defs') && !el.hasAttribute('data-vb-spacer')).map(idOf) : [];
+}
+
+/** As large as the slide: dragging over empty space is not meant for it. */
+const covers = (b: Box, page: Box) => b.w >= page.w - 2 && b.h >= page.h - 2;
+
+/** What a frame drawn over the slide selects: every part it touches. Boxes that show nothing themselves give the parts in them. */
+export function touching(doc: Document, area: Box): string[] {
+  const root = rootOf(doc);
+  if (!root) return [];
+  const page = boxOf(root);
+  const visit = (el: Element): string[] => Array.from(el.children).flatMap((c) => {
+    if (!c.hasAttribute('data-vb-id') || c.hasAttribute('data-vb-spacer') || c.ownerDocument.defaultView!.getComputedStyle(c).visibility === 'hidden') return [];
+    const box = boxOf(c);
+    const svg = c.tagName.toLowerCase() === 'svg';
+    if (!svg && (empty(c) || covers(box, page)) && c.querySelector(PART)) return visit(c);
+    return !covers(box, page) && box.w + box.h > 0 && touches(box, area) ? [idOf(c)] : [];
+  });
+  return visit(root);
 }

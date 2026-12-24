@@ -2,6 +2,7 @@ import {
   COPY_LIMITS, HEADLINE_MAX_CHARS, HEADLINE_MAX_WORDS, HOOK_MAX_CHARS, MAX_PAGES, MIN_SLIDES, SLIDE_LIMITS, STORYLINE_LIMITS,
   type CopyChange, type CopySheet, type CopyText, type Fact, type Platform, type SaveStorylineArgs, type SlideJob, type Storyline, type StorySlide,
 } from '@vb/schema';
+import { stepAmong } from '@vb/ops';
 import type { ClaimText } from '../nodes/claimTexts.ts';
 import { allTexts, applyEdits, CTA_ID, diffCopy, flat, fold, keyNumbers, tags, wordCount, type CopyEdit } from './copy.ts';
 
@@ -21,9 +22,7 @@ export const slideName = (s: Pick<Storyline, 'slides'>, id: string) => `Slide ${
 
 /** Which step a slide is, of how many; null when it is none, or the only one. The slide shows this number. */
 export function stepOf(s: Pick<Storyline, 'slides'>, id: string): { n: number; of: number } | null {
-  const steps = s.slides.filter((x) => x.job === 'step');
-  const n = steps.findIndex((x) => x.id === id) + 1;
-  return n && steps.length > 1 ? { n, of: steps.length } : null;
+  return stepAmong(s.slides.map((x) => x.id), (x) => s.slides.find((y) => y.id === x)?.job === 'step', id);
 }
 
 /** All the words as one list: the cover's titles as the headline, then every slide in order. */

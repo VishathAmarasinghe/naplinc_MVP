@@ -1,7 +1,6 @@
 import { validateBlockData } from '@vb/blocks';
 import type { Operation, OpResult } from '@vb/schema';
 import { applyBatch } from '@vb/store';
-import { styleFileOf } from '../review/problems.ts';
 import type { Runtime } from '../runtime.ts';
 import type { Draft } from './draft.ts';
 
@@ -12,12 +11,11 @@ import type { Draft } from './draft.ts';
 export async function commitDraft(rt: Runtime, draft: Draft, args: { label: string; ops?: Operation[] }): Promise<OpResult | null> {
   const ops = args.ops ?? draft.ops;
   if (!ops.length) return null;
-  const batch = (baseVersion: number) => applyBatch(rt.store, draft.projectId, { baseVersion, author: 'agent', ops, label: args.label }, { validateBlock: validateBlockData });
+  const batch = (baseVersion: number) => applyBatch(rt.store, draft.projectId, { baseVersion, author: 'agent', ops, label: args.label }, { validateBlock: validateBlockData, ...(draft.sheet ? { sides: () => ({ styles: JSON.stringify(draft.sheet, null, 2) }) } : {}) });
   let res = await batch(draft.base.version);
   if (res.status === 409) res = await batch(res.latest.version);
   if (res.status === 409) throw new Error('commitDraft: the design changed twice while saving; try again');
   if (res.status === 400) throw new Error('commitDraft: the batch was rejected');
-  if (draft.sheet) await rt.store.writeProjectFile(draft.projectId, styleFileOf(res.design.version), JSON.stringify(draft.sheet, null, 2));
   draft.reset(res.design);
   return res.result;
 }

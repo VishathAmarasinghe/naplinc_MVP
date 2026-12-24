@@ -1,3 +1,4 @@
+import { scaleProblem } from '@vb/ops';
 import type { ElementNode, IconNode, ImageNode, Node, Operation } from '@vb/schema';
 import { frameOf, isDrawn, pointOf, turn, type Frame, type Point } from './geometry';
 import { Mover } from './mover';
@@ -8,7 +9,7 @@ import { isElementNode, kindOf, round, type LivePart } from './part';
 /** Which side of the box a handle is on: -1, 0 or 1 in each direction. */
 export type Handle = { x: -1 | 0 | 1; y: -1 | 0 | 1 };
 export type PartType = 'text' | 'shape' | 'group' | 'picture' | 'icon' | 'drawing' | 'drawn' | 'block';
-export type Handles = { sides: ('x' | 'y')[]; corners: 'free' | 'ratio' | null };
+export type Handles = { sides: ('x' | 'y')[]; corners: 'free' | 'ratio' | null; turn: boolean };
 
 const MIN = 8;
 const FREE_SHAPES = ['rect', 'ellipse'];
@@ -26,6 +27,12 @@ export function typeOf(node: Node, el: Element): PartType {
 }
 
 export function handlesFor(node: Node, el: Element): Handles {
+  // Words in a line cannot be turned on their own.
+  const turn = isDrawn(el) || el.ownerDocument.defaultView!.getComputedStyle(el).display !== 'inline';
+  return { ...stretching(node, el), turn };
+}
+
+function stretching(node: Node, el: Element): Omit<Handles, 'turn'> {
   const type = typeOf(node, el);
   switch (type) {
     case 'text': return { sides: ['x'], corners: 'ratio' };
@@ -33,8 +40,8 @@ export function handlesFor(node: Node, el: Element): Handles {
     case 'picture': return { sides: ['x', 'y'], corners: 'ratio' };
     case 'icon': return { sides: [], corners: 'ratio' };
     case 'drawing': return { sides: [], corners: (node as ElementNode).attrs?.viewBox ? 'ratio' : null };
-    // What is inside keeps its size; scaling a group with everything in it comes with its own operation (phase 2).
-    case 'group': return { sides: painted(el) ? ['x', 'y'] : ['x'], corners: null };
+    // A side lets the panel grow and what is inside keeps its size; a corner scales everything together.
+    case 'group': return { sides: painted(el) ? ['x', 'y'] : ['x'], corners: scaleProblem(node) ? null : 'ratio' };
     case 'block': return { sides: [], corners: null };
     case 'drawn': {
       const n = node as ElementNode;
@@ -44,7 +51,7 @@ export function handlesFor(node: Node, el: Element): Handles {
   }
 }
 
-function painted(el: Element): boolean {
+export function painted(el: Element): boolean {
   const cs = el.ownerDocument.defaultView!.getComputedStyle(el);
   return cs.backgroundImage !== 'none' || !/^(transparent|rgba\(.*, 0\))$/.test(cs.backgroundColor) || parseFloat(cs.borderTopWidth) > 0;
 }
@@ -80,7 +87,8 @@ export class Sizer {
     this.css = { w: parseFloat(cs.width) || this.start.w, h: parseFloat(cs.height) || this.start.h };
     this.lines = this.type === 'text' ? lineCount(this.el) : 0;
     this.minWidth = this.type === 'text' && handle.y === 0 ? this.longestWord() : MIN;
-    if (['text', 'shape', 'group'].includes(this.type)) {
+    if (this.type === 'group' && handle.x && handle.y) this.prepareScaling();
+    else if (['text', 'shape', 'group'].includes(this.type)) {
       const own = (this.node as ElementNode).style ?? {};
       for (const k of ['min-width', 'max-width', ...(this.type === 'text' ? [] : ['min-height', 'max-height'])]) if (own[k]) part.set(`style.${k}`, undefined);
       const parent = this.el.parentElement;
@@ -93,6 +101,40 @@ export class Sizer {
         if (own.height && !painted(this.el)) part.set('style.height', undefined); // the height follows from the words
       }
     }
+  }
+
+  /** Before a group is scaled, what it takes over from outside becomes its own: its size, and the text size of its words. */
+  private prepareScaling(): void {
+    const { part } = this;
+    const el = this.el as HTMLElement;
+    const win = el.ownerDocument.defaultView!;
+    const cs = win.getComputedStyle(el);
+    const own = (this.node as ElementNode).style ?? {};
+    const inPx = (v: string | undefined) => !!v && /^-?[\d.]+px$/.test(v.trim());
+    if (!inPx(own['font-size'])) part.set('style.font-size', cs.fontSize);
+    if (own['letter-spacing'] === undefined && cs.letterSpacing !== 'normal') part.set('style.letter-spacing', cs.letterSpacing);
+    // A line height without a unit follows the text size; one in px, also of a part around it, does not.
+    if (own['line-height'] === undefined && this.lineHeightInPx()) part.set('style.line-height', cs.lineHeight);
+    for (const k of ['min-width', 'max-width', 'min-height', 'max-height']) if (own[k] && !inPx(own[k])) part.set(`style.${k}`, undefined);
+    part.set('style.width', `${round(this.css.w, 3)}px`).set('style.flex', 'none');
+    // Its height is written down only when it does not follow from what is inside.
+    const was = el.getAttribute('style');
+    el.style.width = cs.width; el.style.height = 'auto'; el.style.alignSelf = 'flex-start'; el.style.flex = 'none'; el.style.bottom = 'auto';
+    const free = parseFloat(win.getComputedStyle(el).height);
+    if (was === null) el.removeAttribute('style'); else el.setAttribute('style', was);
+    if (Math.abs(free - this.css.h) > 0.5) part.set('style.height', `${round(this.css.h, 3)}px`);
+  }
+
+  private lineHeightInPx(): boolean {
+    // Two text sizes at once tell it: only a line height with a unit stays the same.
+    const el = this.el as HTMLElement;
+    const win = el.ownerDocument.defaultView!;
+    const was = el.getAttribute('style');
+    const before = parseFloat(win.getComputedStyle(el).lineHeight);
+    el.style.fontSize = `${parseFloat(win.getComputedStyle(el).fontSize) * 2}px`;
+    const after = parseFloat(win.getComputedStyle(el).lineHeight);
+    if (was === null) el.removeAttribute('style'); else el.setAttribute('style', was);
+    return Number.isFinite(before) && Math.abs(after - before) < 0.01;
   }
 
   /** A text box is never narrower than its longest word, so no word is cut in two. */
@@ -132,6 +174,21 @@ export class Sizer {
       if (Math.hypot(want.x - now.x, want.y - now.y) < 0.02) break;
       this.mover.shift(want.x - now.x, want.y - now.y);
     }
+    this.followInside(w / (f.w || 1));
+  }
+
+  /** One of several parts scaled together: `k` times as large, with its middle here. */
+  scaleTo(k: number, middle: Point): void {
+    this.apply(k, k);
+    this.part.show();
+    this.mover.centre(middle);
+    this.followInside(k);
+  }
+
+  private followInside(k: number): void {
+    if (this.type !== 'group' || !this.handle.x || !this.handle.y) return;
+    const [f, now] = [this.start, frameOf(this.el)];
+    this.mover.scaleHeld(k, (p) => ({ x: now.cx + (p.x - f.cx) * k, y: now.cy + (p.y - f.cy) * k }));
   }
 
   private apply(kx: number, ky: number): void {
@@ -139,7 +196,9 @@ export class Sizer {
     const corner = this.handle.x !== 0 && this.handle.y !== 0;
     switch (this.type) {
       case 'text': return corner ? this.scaleText(kx) : void part.set('style.width', `${round(css.w * kx)}px`);
-      case 'shape': case 'group':
+      case 'group': if (corner) { part.scaleBy(round(Math.min(100, Math.max(0.01, kx)), 4)); return; }
+      // falls through
+      case 'shape':
         if (this.handle.x) part.set('style.width', `${round(css.w * kx)}px`);
         if (this.handle.y) part.set('style.height', `${round(css.h * ky)}px`);
         return;

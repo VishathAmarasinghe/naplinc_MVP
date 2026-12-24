@@ -15,14 +15,13 @@ function forcedLayout(node: Node, env: NodeEnv): Record<string, string> {
   };
 }
 
-/** The node's final inline CSS: forced layout first, then its own style. `move` comes before any transform, so a turned part moves straight. */
+/** The node's final inline CSS: forced layout first, then its own style. `move` comes first, then `angle`, then its own transform: a turned part moves straight. */
 export function nodeCss(node: Node, env: NodeEnv, own: Record<string, string> | undefined): string {
   let style = own;
-  if (node.move) {
-    const shift = `translate(${node.move.x}px, ${node.move.y}px)`;
-    style = { ...own, transform: own?.['transform'] ? `${shift} ${own['transform']}` : shift };
-  }
-  return styleToCss(style, forcedLayout(node, env));
+  const by = [node.move ? `translate(${node.move.x}px, ${node.move.y}px)` : '', node.angle ? `rotate(${node.angle}deg)` : ''].filter(Boolean);
+  if (by.length) style = { ...own, transform: [...by, own?.['transform'] ?? ''].filter(Boolean).join(' ') };
+  const css = styleToCss(style, forcedLayout(node, env));
+  return node.hidden ? [css, 'visibility:hidden'].filter(Boolean).join(';') : css;
 }
 
 /** `data-vb-id`, `data-name` and `data-role`, escaped. */

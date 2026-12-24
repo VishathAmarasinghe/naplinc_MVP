@@ -22,9 +22,15 @@ const Placement = z.object({ parentId: Id, afterId: AfterId }).strict();
  * the canvas and agent do not need to send them.
  */
 const SetOp = z.object({ op: z.literal('set'), id: Id, path: z.string().min(1), value: z.unknown(), expect: z.unknown() }).strict();
-const SetRunsOp = z.object({ op: z.literal('setRuns'), id: Id, runs: z.array(RunSchema), expect: z.array(RunSchema).optional() }).strict();
+const SetRunsOp = z.object({
+  op: z.literal('setRuns'), id: Id, runs: z.array(RunSchema), expect: z.array(RunSchema).optional(),
+  /** A page or step number that code counted: no hand edit, so it locks nothing. */
+  counted: z.literal(true).optional(),
+}).strict();
 const InsertOp = z.object({
   op: z.literal('insert'), parentId: Id, index: z.number().int().min(0).optional(), afterId: AfterId.optional(), node: NodeSchema,
+  /** What the words in the new part claim, for a copy of a part whose claims were checked. */
+  claims: z.array(ClaimSchema).optional(),
 }).strict();
 const DeleteOp = z.object({ op: z.literal('delete'), id: Id }).strict();
 const MoveOp = z.object({ op: z.literal('move'), id: Id, parentId: Id, afterId: AfterId }).strict();
@@ -37,6 +43,8 @@ const FreeOp = z.object({
   at: Placement.optional(),         // inverse: where the free node sits (default: last child of the page root)
 }).strict();
 const AttachOp = z.object({ op: z.literal('attach'), id: Id }).strict();
+/** One part with everything in it, larger or smaller: type, spacing, corners, lines, pictures and icons together. */
+const ScaleOp = z.object({ op: z.literal('scale'), id: Id, by: z.number().min(0.01).max(100) }).strict();
 const ReplaceOp = z.object({ op: z.literal('replace'), id: Id, node: NodeSchema }).strict();
 const SetTokenOp = z.object({
   op: z.literal('setToken'), name: z.string().min(1), value: HexSchema, expect: HexSchema.optional(), deriveVariants: z.boolean().optional(),
@@ -49,7 +57,11 @@ const SetFontOp = z.object({ op: z.literal('setFont'), role: z.enum(FONT_ROLES),
 const LockOp = z.object({ op: z.literal('lock'), id: Id, fields: Fields }).strict();
 const UnlockOp = z.object({ op: z.literal('unlock'), id: Id, fields: Fields }).strict();
 const AddPageOp = z.object({ op: z.literal('addPage'), afterId: AfterId, page: PageSchema }).strict();
-const DuplicatePageOp = z.object({ op: z.literal('duplicatePage'), pageId: Id }).strict();
+const DuplicatePageOp = z.object({
+  op: z.literal('duplicatePage'), pageId: Id,
+  /** The id of the copy; its parts are named after it. Ops of the same batch can then speak of them, also when the batch is put on a newer design. */
+  as: z.string().regex(/^p[a-z0-9]*[a-z][a-z0-9]*$/).max(40).optional(),
+}).strict();
 const DeletePageOp = z.object({ op: z.literal('deletePage'), pageId: Id }).strict();
 const MovePageOp = z.object({ op: z.literal('movePage'), pageId: Id, afterId: AfterId }).strict();
 const SetBackgroundOp = z.object({ op: z.literal('setBackground'), pageId: Id, layers: z.array(BackgroundLayerSchema) }).strict();
@@ -72,7 +84,7 @@ const BlockItemOp = z.object({
 const SetClaimsOp = z.object({ op: z.literal('setClaims'), claims: z.array(ClaimSchema) }).strict();
 
 export const OperationSchema = z.discriminatedUnion('op', [
-  SetOp, SetRunsOp, InsertOp, DeleteOp, MoveOp, FreeOp, AttachOp, ReplaceOp, SetTokenOp, SetThemeOp, SetPaletteOp, SetFontOp, LockOp, UnlockOp,
+  SetOp, SetRunsOp, InsertOp, DeleteOp, MoveOp, FreeOp, AttachOp, ScaleOp, ReplaceOp, SetTokenOp, SetThemeOp, SetPaletteOp, SetFontOp, LockOp, UnlockOp,
   AddPageOp, DuplicatePageOp, DeletePageOp, MovePageOp, SetBackgroundOp, SetPageOp, SetFormatOp, BlockItemOp, SetClaimsOp,
 ]);
 
@@ -81,8 +93,8 @@ type Placed = { parentId: string; afterId: string | null };
 /** Hand-written so recursive Node/Page types stay readable. Matches OperationSchema. */
 export type Operation =
   | { op: 'set'; id: string; path: string; value?: unknown; expect?: unknown }
-  | { op: 'setRuns'; id: string; runs: Run[]; expect?: Run[] }
-  | { op: 'insert'; parentId: string; index?: number; afterId?: string | null; node: Node }
+  | { op: 'setRuns'; id: string; runs: Run[]; expect?: Run[]; counted?: true }
+  | { op: 'insert'; parentId: string; index?: number; afterId?: string | null; node: Node; claims?: Claim[] }
   | { op: 'delete'; id: string }
   | { op: 'move'; id: string; parentId: string; afterId: string | null }
   | {
@@ -91,6 +103,7 @@ export type Operation =
     spacerId?: string; home?: Placed; at?: Placed;
   }
   | { op: 'attach'; id: string }
+  | { op: 'scale'; id: string; by: number }
   | { op: 'replace'; id: string; node: Node }
   | { op: 'setToken'; name: string; value: Hex; expect?: Hex; deriveVariants?: boolean }
   | { op: 'setTheme'; theme: string; tokens: Record<string, Hex> }
@@ -99,7 +112,7 @@ export type Operation =
   | { op: 'lock'; id: string; fields: string[] }
   | { op: 'unlock'; id: string; fields: string[] }
   | { op: 'addPage'; afterId: string | null; page: Page }
-  | { op: 'duplicatePage'; pageId: string }
+  | { op: 'duplicatePage'; pageId: string; as?: string }
   | { op: 'deletePage'; pageId: string }
   | { op: 'movePage'; pageId: string; afterId: string | null }
   | { op: 'setBackground'; pageId: string; layers: BackgroundLayer[] }

@@ -1,6 +1,6 @@
 # Carousel frontend: the plan in 5 phases
 
-*Written 2026-12-24 from a reading of `visual-builder/apps/web` and `carousel_BE`, with free tests on the carousel of paid run 3 (`scenario-c2-2026-12-24t07-07-fu17tv`). Updated the same day: the owner chose `carousel_maker_frontend` and the chat in the right sidebar. **Status: approved by the owner on 2026-12-24, with the bar above the slide and the "Part" tab on the left. Phase 1 was built on 2026-12-24, see "Result" there; phase 2 waits for the owner's command.** Backend plan: `carousel-plan.md`.*
+*Written 2026-12-24 from a reading of `visual-builder/apps/web` and `carousel_BE`, with free tests on the carousel of paid run 3 (`scenario-c2-2026-12-24t07-07-fu17tv`). Updated the same day: the owner chose `carousel_maker_frontend` and the chat in the right sidebar. **Status: approved by the owner on 2026-12-24, with the bar above the slide and the "Part" tab on the left. Phases 1 and 2 were built on 2026-12-24, see "Result" there; phase 3 waits for the owner's command.** Backend plan: `carousel-plan.md`.*
 
 ## 1. The goal
 
@@ -400,6 +400,17 @@ The riskiest part comes first.
 - Slide operations with correct numbers, history with "restore this version".
 
 **Done when** you rebuild one slide by hand to your liking without the chat, and the PNG export equals the canvas.
+
+**Result (2026-12-24, no paid runs):**
+- A slide was emptied and rebuilt by hand in a browser test: box, title, list with underlined and highlighted words, turned arrow, icon. Its exported PNG equals the canvas.
+- 480 random edits of 18 kinds on four carousels (three rounds of 40 each): none was refused, the server had the same as the canvas, every exported slide equalled the canvas (under 0.05% of the pixels differ clearly), and undo brought back the first state exactly.
+- The checks of phase 1 again with the new canvas: 1,366 parts dragged and 357 stretched, none wrong, all the same after a reload; slowest step 5 ms.
+- Loading and saving are quicker: the design schema was built anew for every part it checked. Checking a design now takes about half the time.
+- For people who ask their system for less motion, the rail jumps to a slide instead of gliding.
+- One more test for each function: several parts, groups, scaling a panel with everything in it, turning, align and spread, copies on the same and on another slide, layers, lock and hide, right-click, background, lists, anchor, words in drawings, new parts, pictures in their frame, slides, versions.
+- Style sheet and slide information now belong to a version, so undo and restore bring them back too (section 6, item 19). The post text has no history yet; it comes with the export in phase 4.
+- Different from the plan: "Copy style" is put on the next part that is clicked. A picture is moved in its frame after a double click, with a zoom slider in the bar. An icon, a shape or a word that is copied out of a drawing gets a small drawing of its own.
+- Not built, because it belongs to later phases: "Ask in chat" and "Redraw in chat" in the menus (3); "Only here / All slides", shadow and outline (4).
 
 ### Phase 3: chat and making a carousel
 - The chat from the visual builder, adapted to carousels and slides.

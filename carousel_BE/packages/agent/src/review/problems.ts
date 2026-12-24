@@ -7,31 +7,16 @@ import type { Runtime } from '../runtime.ts';
 
 /** The concept the design was made from, saved by finalize: edits judge the page by its family. */
 export const CONCEPT_FILE = 'source/concept.json';
-/** The style sheet its slides share, as the carousel was made with it. */
-export const STYLE_FILE = 'source/style.json';
-/** The sheet from this version of the design on: undoing a new style brings back the sheet before it. */
-export const styleFileOf = (version: number) => `source/styles/${version}.json`;
-
-async function readJson<T>(rt: Runtime, projectId: string, rel: string): Promise<T | null> {
-  const buf = await rt.store.readProjectFile(projectId, rel);
-  if (!buf) return null;
-  try { return JSON.parse(buf.toString('utf8')) as T; } catch { return null; }
-}
+const json = (buf: Buffer | null): unknown => { try { return buf && JSON.parse(buf.toString('utf8')); } catch { return null; } };
+const readJson = async <T>(rt: Runtime, projectId: string, rel: string): Promise<T | null> => json(await rt.store.readProjectFile(projectId, rel)) as T | null;
 
 /**
  * The style sheet of the carousel as it is now; null for a design made without one. Colours and fonts are read from the
  * design itself, because the user may have changed them on the canvas. `pending`: the sheet of a change that is not saved yet.
  */
 export async function styleSheetOf(rt: Runtime, projectId: string, design: Design, pending: StyleSheet | null = null): Promise<StyleSheet | null> {
-  let sheet = pending;
-  if (!sheet) {
-    const { head, undo } = await rt.store.getProject(projectId);
-    for (const v of [head, ...[...undo].reverse()]) {
-      const at = StyleSheetSchema.safeParse(await readJson<unknown>(rt, projectId, styleFileOf(v)));
-      if (at.success) { sheet = at.data; break; }
-    }
-    sheet ??= StyleSheetSchema.safeParse(await readJson<unknown>(rt, projectId, STYLE_FILE)).data ?? null;
-  }
+  const saved = pending ? null : await rt.store.readSide(projectId, 'styles');
+  const sheet = pending ?? StyleSheetSchema.safeParse(json(saved)).data ?? null;
   return sheet && { ...sheet, theme: design.theme, tokens: design.tokens, fonts: { ...sheet.fonts, ...design.fonts } };
 }
 

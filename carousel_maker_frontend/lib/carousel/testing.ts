@@ -4,13 +4,13 @@ import { boxOf } from './geometry';
 import { stepTimes } from './gestures';
 import { elementOf, selectable } from './pick';
 import { docOf } from './slides';
-import { design, goTo, select, useCarousel, useLive } from './store';
+import { choose, design, goTo, select, useCarousel, useLive } from './store';
 
 /** What the browser tests read. Not there in a production build. */
 if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'production') {
   Object.assign(window, {
     __carousel: {
-      state: useCarousel.getState, live: useLive.getState, goTo, select, stepTimes,
+      state: useCarousel.getState, live: useLive.getState, goTo, select, choose, stepTimes,
       ids: (pageId: string) => { const [d, doc] = [design(), docOf(pageId)]; return d && doc ? selectable(d, pageId, doc) : []; },
       boxes: (pageId: string) => {
         const doc = docOf(pageId);

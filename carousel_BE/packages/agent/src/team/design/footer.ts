@@ -1,4 +1,5 @@
 import { createIdGen, sourceLabel } from '@vb/converter';
+import { isPageNumber, pageNumberFor } from '@vb/ops';
 import { BACKGROUND_INKS, FOOTER_NAME, FOOTER_ZONE, isFilledPage, PAGE_FOOTER_NAME, walkNodes, type CopySheet, type CopyText, type Design, type ElementNode, type LogoAsset, type Node, type SheetBackground } from '@vb/schema';
 import { claimsOf } from './gate.ts';
 import type { SlideCtx } from './state.ts';
@@ -20,25 +21,6 @@ export const AGENT_FOOTER_NAME = PAGE_FOOTER_NAME;
 const word = (id: string, text: string, kind: CopyText['kind']): CopyText => ({ id, text, kind, required: false, factIds: [], note: '' });
 
 const SWIPE = 'Swipe';
-
-/** Page numbers in a footer: "3/7", "3 of 7", "03". */
-const PAGE_OF = /^(\s*)(0?)(\d{1,2})(\s*(?:\/|of|·|–|—|-)\s*)(0?)(\d{1,2})(\s*)$/i;
-const PAGE_ALONE = /^(\s*)(0?)(\d{1,2})(\s*)$/;
-/** Whether a text is this slide's own page number: such a text is no claim and needs no approval. */
-export function isPageNumber(text: string, at: { index: number; total: number }): boolean {
-  const m = PAGE_OF.exec(text);
-  if (m) return Number(m[3]) === at.index + 1 && Number(m[6]) === at.total;
-  const one = PAGE_ALONE.exec(text);
-  return !!one && Number(one[3]) === at.index + 1;
-}
-
-/** The number of a step as a slide may show it: "1", "01", "Step 1", "1/5", "Step 1 of 5". */
-const STEP = /^\s*(?:step\s*)?0?(\d{1,2})(?:\s*(?:\/|of)\s*0?(\d{1,2}))?\s*[.:)]?\s*$/i;
-/** Whether a text is the number of this slide's step: code counts the steps, so it needs no approval. */
-export function isStepNumber(text: string, step: { n: number; of: number } | null): boolean {
-  const m = step && STEP.exec(text);
-  return !!m && Number(m[1]) === step.n && (!m[2] || Number(m[2]) === step.of);
-}
 
 /** The approved source lines, joined: the content agent's own words for where the facts come from. */
 export const approvedSourceLine = (copy: CopySheet): string | null => copy.texts.filter((t) => t.kind === 'source').map((t) => t.text).join(' · ') || null;
@@ -170,12 +152,3 @@ export function stampFooter(design: Design, model: { design: Design; index: numb
   const footer = copy(source);
   return { ...design, nextId: ids.peek(), pages: [{ ...page, root: { ...page.root, children: [...others, footer] } }] };
 }
-
-/** The same number text for another slide: "03 / 07" stays in its form. `total`: how many slides there are now. */
-export const pageNumberFor = (text: string, n: number, total?: number): string => {
-  const pad = (zero: string, v: number) => (zero || /^\s*0\d/.test(text) ? String(v).padStart(2, '0') : String(v));
-  const m = PAGE_OF.exec(text);
-  if (m) return `${m[1]}${pad(m[2]!, n)}${m[4]}${total === undefined ? `${m[5]}${m[6]}` : pad(m[5]!, total)}${m[7]}`;
-  const one = PAGE_ALONE.exec(text)!;
-  return `${one[1]}${pad(one[2]!, n)}${one[4]}`;
-};

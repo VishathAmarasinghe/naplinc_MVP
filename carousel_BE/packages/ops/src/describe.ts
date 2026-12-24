@@ -23,17 +23,24 @@ function describeMove(name: string, value: unknown): string {
   return `Shifted ${name} ${parts.join(' and ')} ${y ? 'from' : 'of'} its place`;
 }
 
+const SWITCHES: Record<string, [string, string]> = { hidden: ['Hid', 'Showed'], pinned: ['Locked', 'Unlocked'], group: ['Grouped', 'Ungrouped'] };
+
 /** One plain line per operation, naming the part: 'Set Headline font-size to 96px'. */
 export function describeOp(op: Operation, design: Design): string {
   switch (op.op) {
-    case 'set': if (op.path === 'move') return describeMove(partName(design, op.id), op.value);
+    case 'set': {
+      if (op.path === 'move') return describeMove(partName(design, op.id), op.value);
+      const [on, off] = SWITCHES[op.path] ?? [];
+      if (on) return `${op.value === undefined ? off : on} ${partName(design, op.id)}`;
       return op.value === undefined ? `Removed ${partName(design, op.id)} ${field(op.path)}` : `Set ${partName(design, op.id)} ${field(op.path)} to ${show(op.value)}`;
+    }
     case 'setRuns': return `Changed ${partName(design, op.id)} text to "${short(op.runs.map((r) => r.text).join(''))}"`;
     case 'insert': return `Added ${nameOf(op.node)} to ${partName(design, op.parentId)}`;
     case 'delete': return `Deleted ${partName(design, op.id)}`;
     case 'move': return `Moved ${partName(design, op.id)} in ${partName(design, op.parentId)}`;
     case 'free': return `Moved ${partName(design, op.id)} freely to ${Math.round(op.position.x)}, ${Math.round(op.position.y)}`;
     case 'attach': return `Put ${partName(design, op.id)} back in the layout`;
+    case 'scale': return `Scaled ${partName(design, op.id)} to ${Math.round(op.by * 100)}%`;
     case 'replace': return `Replaced ${partName(design, op.id)}`;
     case 'setToken': return `Set colour ${op.name} to ${op.value}`;
     case 'setTheme': return `Switched the theme to ${op.theme}`;

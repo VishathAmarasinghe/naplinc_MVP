@@ -1,52 +1,22 @@
 'use client';
 
-import { Check, CloudOff, LoaderCircle, MessageSquare, PanelLeftOpen, PanelRightClose, Redo2, Undo2, X } from 'lucide-react';
+import { Check, CloudOff, History, LoaderCircle, MessageSquare, PanelLeftOpen, PanelRightClose, Redo2, Undo2, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useMediaQuery } from 'usehooks-ts';
 import { Button } from '@/components/ui/button';
-import { deletePart } from '@/lib/carousel/actions';
 import { api } from '@/lib/carousel/api';
-import { endGesture, inGesture, nudgeBy, settleGestures } from '@/lib/carousel/gestures';
-import { above } from '@/lib/carousel/pick';
-import { activeDoc } from '@/lib/carousel/slides';
-import { closeProject, connectionIsBack, dismiss, goBy, lookForChanges, notify, openProject, redo, renameLocal, select, undo, useCarousel } from '@/lib/carousel/store';
-import { keepTyping, stopTyping } from '@/lib/carousel/typing';
+import { settleGestures } from '@/lib/carousel/gestures';
+import { doRedo, doUndo, onCopy, onKeyDown, onPaste } from '@/lib/carousel/keys';
+import { closeProject, connectionIsBack, dismiss, lookForChanges, notify, openProject, renameLocal, useCarousel } from '@/lib/carousel/store';
+import { keepTyping } from '@/lib/carousel/typing';
+import { useUi } from '@/lib/carousel/ui';
 import { cn } from '@/lib/utils';
 import '@/lib/carousel/testing';
+import { HistoryDialog } from './history';
 import { LeftSidebar } from './left-sidebar';
 import { PartBar } from './part-bar';
 import { SlideRail } from './slide-rail';
-
-const step = (action: () => void) => () => { settleGestures(); stopTyping(); action(); };
-const doUndo = step(undo);
-const doRedo = step(redo);
-
-function onKeyDown(e: KeyboardEvent): void {
-  const t = e.target as HTMLElement | null;
-  if (t?.closest('input, textarea, select, [contenteditable], [role=dialog], [role=menu]')) return;
-  const { selection, view } = useCarousel.getState();
-  if (!view) return;
-  const cmd = e.metaKey || e.ctrlKey;
-  if (cmd && e.key.toLowerCase() === 'z') { e.preventDefault(); (e.shiftKey ? doRedo : doUndo)(); return; }
-  if (cmd && e.key.toLowerCase() === 'y') { e.preventDefault(); doRedo(); return; }
-  if (cmd || e.altKey) return;
-  const arrow = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, [number, number]>)[e.key];
-  if (arrow) {
-    if (selection) { e.preventDefault(); const by = e.shiftKey ? 10 : 1; nudgeBy(selection, arrow[0] * by, arrow[1] * by); }
-    else if (arrow[0]) { e.preventDefault(); goBy(arrow[0] as 1 | -1); }
-    return;
-  }
-  if (e.key === 'Escape') {
-    if (inGesture()) { endGesture(false); return; }
-    settleGestures();
-    const doc = activeDoc();
-    if (selection) select(doc ? above(doc, selection) : null);
-  } else if ((e.key === 'Delete' || e.key === 'Backspace') && selection) {
-    e.preventDefault();
-    deletePart(selection);
-  }
-}
 
 /** Half-done work goes into the queue, which the browser keeps, before the tab can disappear. */
 function keepAll(): void { settleGestures(); keepTyping(); }
@@ -56,8 +26,10 @@ export function Editor({ projectId }: { projectId: string }) {
   const problem = useCarousel((s) => s.problem);
   const wide = useMediaQuery('(min-width: 1280px)', { initializeWithValue: false, defaultValue: true });
   const canDrag = useMediaQuery('(min-width: 1024px)', { initializeWithValue: false, defaultValue: true });
-  const [left, setLeft] = useState<boolean | null>(null);
-  const [chat, setChat] = useState<boolean | null>(null);
+  const left = useUi((s) => s.left);
+  const chat = useUi((s) => s.chat);
+  const setLeft = (on: boolean) => useUi.setState({ left: on });
+  const setChat = (on: boolean) => useUi.setState({ chat: on });
   const showLeft = left ?? wide;
   const showChat = chat ?? canDrag;
 
@@ -65,11 +37,17 @@ export function Editor({ projectId }: { projectId: string }) {
   useEffect(() => {
     const onVisible = () => { if (document.visibilityState === 'hidden') keepAll(); else void lookForChanges(); };
     window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('copy', onCopy);
+    document.addEventListener('cut', onCopy);
+    document.addEventListener('paste', onPaste);
     window.addEventListener('pagehide', keepAll);
     window.addEventListener('online', connectionIsBack);
     document.addEventListener('visibilitychange', onVisible);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('copy', onCopy);
+      document.removeEventListener('cut', onCopy);
+      document.removeEventListener('paste', onPaste);
       window.removeEventListener('pagehide', keepAll);
       window.removeEventListener('online', connectionIsBack);
       document.removeEventListener('visibilitychange', onVisible);
@@ -100,6 +78,7 @@ export function Editor({ projectId }: { projectId: string }) {
               <NothingYet />
               <Notices />
             </div>
+            <HistoryDialog />
           </>
         ) : (
           <div className="flex flex-1 items-center justify-center"><LoaderCircle className="size-5 animate-spin text-muted-foreground" aria-label="Opening" /></div>
@@ -119,6 +98,7 @@ function TopBar({ left, chat, onLeft, onChat }: { left: boolean; chat: boolean; 
       <ProjectName />
       <SaveState />
       <div className="ml-auto flex items-center gap-1">
+        <Button variant="ghost" size="icon" aria-label="Versions" title="Older versions" onClick={() => useUi.setState({ history: true })}><History /></Button>
         <Button variant="ghost" size="icon" aria-label="Undo" title="Undo (⌘Z)" disabled={!canUndo} onClick={doUndo}><Undo2 /></Button>
         <Button variant="ghost" size="icon" aria-label="Redo" title="Redo (⇧⌘Z)" disabled={!canRedo} onClick={doRedo}><Redo2 /></Button>
         {chat ? null : <Button variant="ghost" size="icon" aria-label="Show the chat" onClick={onChat}><MessageSquare /></Button>}

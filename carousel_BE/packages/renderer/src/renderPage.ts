@@ -38,8 +38,14 @@ export function renderPage(design: Design, pageId: string, ctx: RenderCtx): stri
   });
 }
 
+/** Without the parts the user hid. */
+function shown<T extends Node>(node: T): T {
+  const { children } = node as ElementNode;
+  return children ? { ...node, children: children.filter((c) => !c.hidden).map(shown) } : node;
+}
+
 /** Only the parts of a page as HTML, without the document around them: how a designer reads a slide that exists as a design. */
-export const renderPageBody = (design: Design, page: Design['pages'][number], ctx: RenderCtx): string => renderNode(page.root, { ctx, tokens: design.tokens, isRoot: true });
+export const renderPageBody = (design: Design, page: Design['pages'][number], ctx: RenderCtx): string => renderNode(shown(page.root), { ctx, tokens: design.tokens, isRoot: true });
 
 export function renderAllPages(design: Design, ctx: RenderCtx): { pageId: string; html: string }[] {
   return design.pages.map((p) => ({ pageId: p.id, html: renderPage(design, p.id, ctx) }));

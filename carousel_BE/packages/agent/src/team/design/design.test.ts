@@ -70,7 +70,7 @@ test('three looks, two drawn slides, a hard look, a finished carousel: measured 
     expect(b.reports.at(-1)!.items.filter((i) => i.severity === 'error' && i.check !== 'largestGap')).toEqual([]); // a gap is asked about, not blocked
     expect(DesignSchema.safeParse(await json(t, 'concepts/c1/design.json')).success).toBe(true);
     expect(await t.rt.store.readProjectFile(t.projectId, 'concepts/c1/render.png')).toBeTruthy();
-    expect(await json(t, 'source/style.json')).toEqual(s.concepts[0]!.style);
+    expect(JSON.parse((await t.rt.store.readSide(t.projectId, 'styles'))!.toString())).toEqual(s.concepts[0]!.style);
     expect(t.events.filter((e) => (e.type === 'draft_updated' && e.branch === 'c1') || (e.type === 'concept_ready' && e.conceptId === 'c1')).map((e) => e.type)).toEqual(['draft_updated', 'draft_updated', 'concept_ready', 'draft_updated', 'draft_updated']);
   }, { real: true });
 });

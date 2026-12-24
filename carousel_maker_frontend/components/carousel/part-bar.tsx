@@ -1,51 +1,59 @@
 'use client';
 
-import type { ElementNode } from '@vb/schema';
-import { AlignCenter, AlignLeft, AlignRight, Bold, CaseUpper, ChevronDown, Highlighter, Italic, Minus, Plus, SquareDashedBottom, Trash2, Undo2, WholeWord } from 'lucide-react';
+import type { ElementNode, IconNode, ImageNode, Run } from '@vb/schema';
+import {
+  AlignCenter, AlignLeft, AlignRight, Baseline, Bold, CaseUpper, Check, ChevronDown, Crop, FlipHorizontal2, Group, Highlighter, ImageUp, Italic, List, ListOrdered, Lock, Minus, PaintBucket, PaintRoller, Plus,
+  Shapes, SlidersHorizontal, Square, SquareDashedBottom, SquareRoundCorner, Strikethrough, Trash2, Underline, Undo2, Ungroup, WholeWord,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { backToPlace, deletePart, isShifted } from '@/lib/carousel/actions';
-import { fieldFor, fontOptions, lookOf, setColor, setLook, setWhole } from '@/lib/carousel/look';
-import { nameOf } from '@/lib/carousel/slides';
-import { nodeOf, useCarousel, useLive } from '@/lib/carousel/store';
-import { styleOfWords, styleWords } from '@/lib/carousel/typing';
+import { backToPlace, deleteParts, group, isGroup, isShifted, setBackground, setPinned, ungroup } from '@/lib/carousel/actions';
+import { learnIcons, isPinned, nodeOf, notify, pageNow, useCarousel, useLive } from '@/lib/carousel/store';
+import { startCropping, stopCropping } from '@/lib/carousel/crop';
+import { fieldFor, fontOptions, hasLine, lookOf, setColor, setField, setLook, setWhole, toggleLine, type LookNow } from '@/lib/carousel/look';
+import { pickPictureFor } from '@/lib/carousel/menu';
+import { kindOf } from '@/lib/carousel/part';
+import { nameAll, nameOf } from '@/lib/carousel/slides';
+import { startPainting, styleKind } from '@/lib/carousel/style';
+import { boxLook, drawnColors, setBorder, setDrawnColor, setFill, setIconColor, setRadius, setStroke, strokeOf } from '@/lib/carousel/surface';
+import { setList, styleOfWords, styleWords } from '@/lib/carousel/typing';
+import { useUi } from '@/lib/carousel/ui';
 import { cn } from '@/lib/utils';
 import { ColorPicker } from './color-picker';
+import { Line, Slide, Tool, tool } from './fields';
+import { IconSearch } from './icon-search';
 
-const tool = (on = false) => cn('flex h-8 min-w-8 shrink-0 items-center justify-center gap-1 rounded-lg px-1.5 text-sm transition-colors [&_svg]:size-4', on ? 'bg-primary/15 text-primary' : 'text-foreground hover:bg-primary/10 hover:text-primary', 'disabled:pointer-events-none disabled:opacity-40');
-
-function Tool({ label, on, onClick, children, disabled }: { label: string; on?: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean }) {
-  return <button type="button" title={label} aria-label={label} aria-pressed={on} disabled={disabled} onClick={onClick} className={tool(on)}>{children}</button>;
-}
-
-const Line = () => <span className="mx-0.5 h-5 w-px shrink-0 bg-border" aria-hidden />;
-
-function Slide({ label, value, min, max, step, show, onChange }: { label: string; value: number; min: number; max: number; step: number; show: string; onChange: (v: number) => void }) {
+function Pop({ label, icon, children, className, on }: { label: string; icon: React.ReactNode; children: React.ReactNode; className?: string; on?: boolean }) {
   return (
-    <label className="block space-y-1.5 text-xs">
-      <span className="flex justify-between"><span>{label}</span><span className="tabular-nums text-muted-foreground">{show}</span></span>
-      <input type="range" aria-label={label} min={min} max={max} step={step} value={Math.min(max, Math.max(min, value))} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-primary" />
-    </label>
+    <Popover>
+      <PopoverTrigger className={tool(on)} title={label} aria-label={label}>{icon}</PopoverTrigger>
+      <PopoverContent className={className ?? 'w-60'}>{children}</PopoverContent>
+    </Popover>
   );
 }
+const Dot = ({ color }: { color: string | null }) => <span className={cn('size-5 rounded-full border border-border', !color && 'bg-[linear-gradient(135deg,transparent_46%,var(--color-destructive)_46%,var(--color-destructive)_54%,transparent_54%)]')} style={color ? { backgroundColor: color } : undefined} />;
 
-/** The quick changes for the selected part, above the slide. It keeps the words that are chosen while its buttons are used. */
+/** The quick changes for what is selected, above the slide. It keeps the words that are chosen while its buttons are used. */
 export function PartBar() {
-  const selection = useCarousel((s) => s.selection);
+  const chosen = useCarousel((s) => s.chosen);
   const design = useCarousel((s) => s.view?.design);
-  const brand = useCarousel((s) => s.loaded?.brand);
-  const drawn = useLive((s) => s.drawn);
-  const words = useLive((s) => s.words);
+  const ready = useCarousel((s) => !!s.loaded);
+  const ground = useCarousel((s) => s.ground);
+  const cropping = useCarousel((s) => s.cropping);
+  const painting = useCarousel((s) => s.painting);
   const busy = useLive((s) => s.busy);
-  // Values are read from the drawn slide, so they are read again whenever it was drawn.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const look = useMemo(() => (selection ? lookOf(selection) : null), [selection, drawn, design]);
-  if (!selection || !design || !brand || !look || busy === 'move' || busy === 'size') return null;
-  const node = nodeOf(selection) as ElementNode | null;
-  if (!node) return null;
-  const id = selection;
-  const isTextPart = node.runs !== undefined;
+  useLive((s) => s.drawn); // the tools read their values from the drawn slide
+  if (!design || !ready || (busy && busy !== 'nudge' && busy !== 'crop')) return null;
+
+  let tools: React.ReactNode = null;
+  if (painting) tools = <><span className="px-2 text-xs text-muted-foreground">Click the part that gets this style</span><Tool label="Stop copying the style" onClick={() => useCarousel.setState({ painting: null })}><Check /></Tool></>;
+  else if (cropping) tools = <CropTools id={cropping} />;
+  else if (chosen.some(isPinned)) tools = <><span className="flex items-center gap-1.5 px-2 text-xs text-muted-foreground"><Lock className="size-3.5" />{nameAll(chosen)}</span><button type="button" className={cn(tool(), 'px-2')} onClick={() => setPinned(chosen, false)}>Unlock</button></>;
+  else if (chosen.length > 1) tools = <SeveralTools ids={chosen} />;
+  else if (chosen.length === 1) tools = <PartTools id={chosen[0]!} />;
+  else if (ground) tools = <GroundTools />;
+  if (!tools) return null;
 
   return (
     <div className="pointer-events-none absolute inset-x-0 top-3 z-40 flex justify-center px-4">
@@ -55,34 +63,173 @@ export function PartBar() {
         className="pointer-events-auto flex max-w-full flex-wrap items-center gap-0.5 rounded-xl border border-border bg-card/95 p-1 shadow-lg backdrop-blur-sm"
         onMouseDown={(e) => { if (!(e.target as HTMLElement).closest('input')) e.preventDefault(); }}
       >
-        {isTextPart ? <TextTools key={`${id}${words ? 'w' : ''}`} id={id} look={look} /> : <span className="max-w-48 truncate px-2 text-xs text-muted-foreground">{nameOf(id)}</span>}
-        <Line />
-        <Popover>
-          <PopoverTrigger className={tool()} title="Transparency" aria-label="Transparency"><SquareDashedBottom /></PopoverTrigger>
-          <PopoverContent className="w-56">
-            <Slide label="Transparency" min={0} max={100} step={1} value={Math.round((1 - look.opacity) * 100)} show={`${Math.round((1 - look.opacity) * 100)}%`} onChange={(v) => setLook(id, { opacity: v === 0 ? undefined : String(1 - v / 100) }, 'Change transparency', 'opacity')} />
-          </PopoverContent>
-        </Popover>
-        {isShifted(id) ? <Tool label="Back to its place" onClick={() => backToPlace(id)}><Undo2 /></Tool> : null}
-        <Tool label="Delete" onClick={() => deletePart(id)}><Trash2 /></Tool>
+        {tools}
       </div>
     </div>
   );
 }
 
-function TextTools({ id, look }: { id: string; look: NonNullable<ReturnType<typeof lookOf>> }) {
+function SeveralTools({ ids }: { ids: string[] }) {
+  const together = isGroup(ids);
+  return (
+    <>
+      <span className="px-2 text-xs text-muted-foreground">{ids.length} parts</span>
+      <Line />
+      <Tool label={together ? 'Ungroup' : 'Group'} onClick={() => (together ? ungroup(ids) : group(ids))}>{together ? <Ungroup /> : <Group />}</Tool>
+      <Tool label="Delete" onClick={() => deleteParts(ids)}><Trash2 /></Tool>
+    </>
+  );
+}
+
+function PartTools({ id }: { id: string }) {
+  const words = useLive((s) => s.words);
+  const [node, look] = [nodeOf(id), lookOf(id)];
+  if (!node || !look) return null;
+  const kind = kindOf(node);
+  const style = styleKind(id);
+  const see = Math.round((1 - look.opacity) * 100);
+  return (
+    <>
+      {style === 'text' && (node as ElementNode).runs ? <TextTools key={`${id}${words ? 'w' : ''}`} id={id} look={look} /> : (
+        <><span className="max-w-40 truncate px-2 text-xs text-muted-foreground">{nameOf(id)}</span><Line /></>
+      )}
+      {kind === 'image' ? <PictureTools id={id} node={node as ImageNode} /> : kind === 'icon' ? <IconTools id={id} node={node as IconNode} /> : style === 'shape' ? <BoxTools id={id} /> : style !== 'text' ? <DrawingTools id={id} /> : null}
+      <Line />
+      {kind === 'element' ? (
+        <Pop label="Transparency" icon={<SquareDashedBottom />} className="w-56">
+          <Slide label="Transparency" min={0} max={100} value={see} show={`${see}%`} onChange={(v) => setLook(id, { opacity: v === 0 ? undefined : String(Math.round(100 - v) / 100) }, 'Change transparency', 'opacity')} />
+        </Pop>
+      ) : null}
+      {style ? <Tool label="Copy style" onClick={() => startPainting(id)}><PaintRoller /></Tool> : null}
+      {isShifted(id) ? <Tool label="Back to its place" onClick={() => backToPlace(id)}><Undo2 /></Tool> : null}
+      <Tool label="Delete" onClick={() => deleteParts([id])}><Trash2 /></Tool>
+    </>
+  );
+}
+
+function BoxTools({ id }: { id: string }) {
+  const box = boxLook(id);
+  if (!box) return null;
+  const width = Math.round(box.border);
+  return (
+    <>
+      <Pop label="Fill" icon={box.gradient ? <PaintBucket /> : <Dot color={box.fill} />}><ColorPicker now={box.fill ?? '#FFFFFF'} onPick={(v) => setFill(id, v)} onNone={() => setFill(id, undefined)} /></Pop>
+      <Pop label="Border" icon={<Square />}>
+        <Slide label="Thickness" min={0} max={24} value={width} show={`${width}`} onChange={(v) => setBorder(id, v, box.border ? box.borderColor : '$ink', true)} />
+        {width ? <ColorPicker now={box.borderColor} onPick={(v) => setBorder(id, width, v)} /> : null}
+      </Pop>
+      <Pop label="Corners" icon={<SquareRoundCorner />} className="w-56"><Slide label="Round corners" min={0} max={box.radiusMax} value={Math.round(box.radius)} show={`${Math.round(box.radius)}`} onChange={(v) => setRadius(id, v)} /></Pop>
+    </>
+  );
+}
+
+/** So many colours of a drawing fit in the bar. */
+const COLORS = 6;
+function DrawingTools({ id }: { id: string }) {
+  const colors = drawnColors(id).slice(0, COLORS);
+  const stroke = strokeOf(id);
+  return (
+    <>
+      {colors.map((c, i) => <Pop key={i} label={`Colour ${c.color}`} icon={<Dot color={c.color} />}><ColorPicker key={c.color} now={c.color} onPick={(v) => setDrawnColor(id, c.places, v)} /></Pop>)}
+      {stroke ? <Pop label="Line thickness" icon={<Minus />} className="w-56"><Slide label="Line thickness" min={1} max={40} value={stroke.width} show={String(stroke.width)} onChange={(v) => setStroke(id, stroke.places, v)} /></Pop> : null}
+    </>
+  );
+}
+
+function IconTools({ id, node }: { id: string; node: IconNode }) {
+  const tokens = useCarousel((s) => s.view!.design.tokens);
+  const color = node.color.startsWith('$') ? tokens[node.color.slice(1)] ?? '#000000' : node.color;
+  const replace = async (name: string) => { try { await learnIcons([name]); setField(id, 'icon', name, 'Replace icon'); } catch { notify('The icon could not be loaded.'); } };
+  return (
+    <>
+      <Pop label="Colour" icon={<Dot color={color} />}><ColorPicker now={color} onPick={(v) => setIconColor(id, v)} /></Pop>
+      <Pop label="Replace icon" icon={<Shapes />} className="w-72"><IconSearch onPick={(name) => void replace(name)} /></Pop>
+    </>
+  );
+}
+
+const PLAIN = { brightness: 100, contrast: 100, saturation: 100 };
+function PictureTools({ id, node }: { id: string; node: ImageNode }) {
+  const f = node.filters ?? PLAIN;
+  const tokens = useCarousel((s) => s.view!.design.tokens);
+  const tint = node.tint && (node.tint.color.startsWith('$') ? tokens[node.tint.color.slice(1)] : node.tint.color);
+  const filter = (key: keyof typeof PLAIN, name: string) => <Slide label={name} min={0} max={200} value={f[key]} show={`${Math.round(f[key])}%`} onChange={(v) => setField(id, 'filters', { ...f, [key]: v }, `Change ${name.toLowerCase()}`, true)} />;
+  return (
+    <>
+      <Tool label="Replace picture" onClick={() => void pickPictureFor(id)}><ImageUp /></Tool>
+      <Tool label="Move inside its frame" onClick={() => startCropping(id)}><Crop /></Tool>
+      <Tool label="Flip" on={!!node.flip} onClick={() => setField(id, 'flip', node.flip ? undefined : true, 'Flip picture')}><FlipHorizontal2 /></Tool>
+      <Pop label="Adjust" icon={<SlidersHorizontal />}>
+        {filter('brightness', 'Brightness')}{filter('contrast', 'Contrast')}{filter('saturation', 'Saturation')}
+        <button type="button" className="rounded-md border border-border py-1 text-xs hover:bg-muted disabled:opacity-50" disabled={!node.filters} onClick={() => setField(id, 'filters', undefined, 'Reset picture')}>As it was</button>
+      </Pop>
+      <Pop label="Tint" icon={<PaintBucket />} on={!!node.tint}>
+        {node.tint ? <Slide label="Strength" min={0} max={100} value={Math.round(node.tint.opacity * 100)} show={`${Math.round(node.tint.opacity * 100)}%`} onChange={(v) => setField(id, 'tint', { ...node.tint, opacity: v / 100 }, 'Change tint', true)} /> : null}
+        <ColorPicker now={tint ?? '#000000'} onPick={(color) => setField(id, 'tint', { color, opacity: node.tint?.opacity ?? 0.4 }, 'Change tint')} {...(node.tint ? { onNone: () => setField(id, 'tint', undefined, 'Remove tint') } : {})} />
+      </Pop>
+    </>
+  );
+}
+
+function CropTools({ id }: { id: string }) {
+  const node = nodeOf(id) as ImageNode | null;
+  if (!node) return null;
+  return (
+    <div className="flex items-center gap-3 px-2">
+      <span className="text-xs text-muted-foreground">Drag the picture</span>
+      <div className="w-40"><Slide label="Zoom" min={1} max={4} step={0.01} value={node.zoom} show={`${Math.round(node.zoom * 100)}%`} onChange={(v) => setField(id, 'zoom', v, 'Zoom picture', true)} /></div>
+      <button type="button" className={cn(tool(true), 'px-3')} onClick={stopCropping}>Done</button>
+    </div>
+  );
+}
+
+function GroundTools() {
+  const open = useUi((s) => s.groundOpen);
+  const margins = useUi((s) => s.margins);
+  const tokens = useCarousel((s) => s.view!.design.tokens);
+  const page = pageNow();
+  if (!page) return null;
+  const at = page.background.findIndex((l) => l.type === 'solid');
+  const layer = page.background[at];
+  const value = layer?.type === 'solid' ? layer.color : '$bg';
+  const color = value.startsWith('$') ? tokens[value.slice(1)] ?? '#FFFFFF' : value;
+  // A new colour takes the place of the old one or of a gradient; dots and pictures over it stay.
+  const pick = (v: string) => {
+    const solid = { type: 'solid' as const, color: v as `#${string}` };
+    setBackground(page.id, at >= 0 ? page.background.map((l, i) => (i === at ? solid : l)) : [solid, ...page.background.filter((l) => l.type !== 'gradient')], true);
+  };
+  return (
+    <>
+      <span className="px-2 text-xs text-muted-foreground">Background</span>
+      <Popover open={open} onOpenChange={(groundOpen) => useUi.setState({ groundOpen })}>
+        <PopoverTrigger className={tool()} title="Background colour" aria-label="Background colour"><Dot color={layer ? color : null} /></PopoverTrigger>
+        <PopoverContent className="w-60"><ColorPicker now={color} onPick={pick} /></PopoverContent>
+      </Popover>
+      <button type="button" aria-pressed={margins} className={cn(tool(margins), 'px-2 text-xs')} onClick={() => useUi.setState({ margins: !margins })}>Margins</button>
+    </>
+  );
+}
+
+const HIGHLIGHT = { color: '$accent', radius: 0, spread: 30 } as const;
+
+function TextTools({ id, look }: { id: string; look: LookNow }) {
   const design = useCarousel((s) => s.view!.design);
   const brand = useCarousel((s) => s.loaded!.brand);
   const words = useLive((s) => s.words);
   const [find, setFind] = useState('');
   const fonts = useMemo(() => fontOptions(design, brand, look.weight), [design, brand, look.weight]);
+  const node = nodeOf(id) as ElementNode;
   const marked = styleOfWords(id, 'mark') === 'primary';
-  const bold = words ? styleOfWords(id, 'bold') === true : look.weight >= 600;
+  const highlight = styleOfWords(id, 'highlight');
+  const bold = words ? styleOfWords(id, 'bold') === true || look.weight >= 600 : look.weight >= 600;
   const italic = words ? styleOfWords(id, 'italic') === true : look.italic;
   const wordColor = words ? styleOfWords(id, 'color') : undefined;
-  const color = typeof wordColor === 'string' ? (wordColor.startsWith('$') ? design.tokens[wordColor.slice(1)] ?? look.color : wordColor) : look.color;
+  const real = (c: string) => (c.startsWith('$') ? design.tokens[c.slice(1)] ?? look.color : c);
+  const color = wordColor ? real(wordColor) : look.color;
   const size = Math.round(look.size * 10) / 10;
   const setSize = (v: number) => { if (v >= 6 && v <= 600) setLook(id, { 'font-size': fieldFor(id, 'font-size').startsWith('attrs') ? String(v) : `${v}px` }, 'Change text size', 'size'); };
+  const paint = (h: Run['highlight'], label = 'Highlight') => styleWords(id, { highlight: h, mark: undefined }, label, { key: `highlight:${id}` });
+  const list = (kind: 'bullet' | 'number') => setList(id, node.list === kind ? undefined : kind);
 
   return (
     <>
@@ -104,31 +251,54 @@ function TextTools({ id, look }: { id: string; look: NonNullable<ReturnType<type
       <SizeField key={size} size={size} onSize={setSize} />
       <Tool label="Larger" onClick={() => setSize(Math.floor(size) + 1)}><Plus /></Tool>
       <Line />
-      <Popover>
-        <PopoverTrigger className={tool()} title="Colour" aria-label="Colour"><span className="flex flex-col items-center gap-0.5 text-sm font-semibold leading-none">A<span className="h-1 w-4 rounded-sm border border-border" style={{ backgroundColor: color }} /></span></PopoverTrigger>
-        <PopoverContent className="w-60"><ColorPicker now={color} onPick={(v) => setColor(id, v)} /></PopoverContent>
-      </Popover>
+      <Pop label="Colour" icon={<span className="flex flex-col items-center gap-0.5 text-sm font-semibold leading-none">A<span className="h-1 w-4 rounded-sm border border-border" style={{ backgroundColor: color }} /></span>}>
+        <ColorPicker now={color} onPick={(v) => setColor(id, v)} />
+      </Pop>
       {look.inDrawing ? null : (
-        <Tool label={words ? 'Highlight the chosen words' : 'Highlight'} on={marked} onClick={() => styleWords(id, 'mark', marked ? undefined : 'primary', marked ? 'Remove highlight' : 'Highlight')}><Highlighter /></Tool>
+        <Pop label={words ? 'Highlight the chosen words' : 'Highlight'} icon={<Highlighter />} on={marked || !!highlight}>
+          <button type="button" className="rounded-md border border-border py-1 text-xs hover:bg-muted" onClick={() => (marked || highlight ? styleWords(id, { mark: undefined, highlight: undefined }, 'Remove highlight') : styleWords(id, { mark: 'primary' }, 'Highlight'))}>{marked || highlight ? 'Remove the highlight' : 'Highlight in the accent colour'}</button>
+          <ColorPicker now={real(highlight?.color ?? '$accent')} onPick={(v) => paint({ ...HIGHLIGHT, ...highlight, color: v as `#${string}` })} />
+          {highlight ? (
+            <>
+              <Slide label="Roundness" min={0} max={100} value={highlight.radius} show={`${highlight.radius}`} onChange={(radius) => paint({ ...highlight, radius })} />
+              <Slide label="Spread" min={0} max={100} value={highlight.spread} show={`${highlight.spread}`} onChange={(spread) => paint({ ...highlight, spread })} />
+            </>
+          ) : null}
+        </Pop>
       )}
-      <Tool label="Bold" on={bold} onClick={() => (words ? styleWords(id, 'bold', bold ? undefined : true, 'Bold') : setWhole(id, 'font-weight', bold ? '400' : '700', 'bold', 'Bold'))}><Bold /></Tool>
+      <Tool label="Bold" on={bold} onClick={() => (words ? styleWords(id, { bold: styleOfWords(id, 'bold') ? undefined : true }, 'Bold') : setWhole(id, 'font-weight', bold ? '400' : '700', 'bold', 'Bold'))}><Bold /></Tool>
       {look.inDrawing ? null : (
         <>
-          <Tool label="Italic" on={italic} onClick={() => (words ? styleWords(id, 'italic', italic ? undefined : true, 'Italic') : setWhole(id, 'font-style', italic ? 'normal' : 'italic', 'italic', 'Italic'))}><Italic /></Tool>
+          <Tool label="Italic" on={italic} onClick={() => (words ? styleWords(id, { italic: italic ? undefined : true }, 'Italic') : setWhole(id, 'font-style', italic ? 'normal' : 'italic', 'italic', 'Italic'))}><Italic /></Tool>
+          <Tool label="Underline" on={hasLine(id, 'underline')} onClick={() => toggleLine(id, 'underline')}><Underline /></Tool>
+          <Tool label="Strike through" on={hasLine(id, 'strike')} onClick={() => toggleLine(id, 'strike')}><Strikethrough /></Tool>
           <Tool label="Capitals" on={look.caps} onClick={() => setLook(id, { 'text-transform': look.caps ? 'none' : 'uppercase' }, 'Capitals')}><CaseUpper /></Tool>
           <Line />
           {([['left', AlignLeft], ['center', AlignCenter], ['right', AlignRight]] as const).map(([a, Icon]) => (
             <Tool key={a} label={`Align ${a}`} on={look.align === a} onClick={() => setLook(id, { 'text-align': a }, 'Align text')}><Icon /></Tool>
           ))}
-          <Popover>
-            <PopoverTrigger className={tool()} title="Spacing" aria-label="Spacing"><WholeWord /></PopoverTrigger>
-            <PopoverContent className="w-60">
-              <Slide label="Between letters" min={-0.1} max={0.5} step={0.005} value={look.letter} show={`${Math.round(look.letter * 1000)}`} onChange={(v) => setLook(id, { 'letter-spacing': `${v}em` }, 'Change letter spacing', 'letter')} />
-              <Slide label="Between lines" min={0.7} max={2.5} step={0.01} value={look.line} show={look.line.toFixed(2)} onChange={(v) => setLook(id, { 'line-height': String(v) }, 'Change line spacing', 'line')} />
-            </PopoverContent>
-          </Popover>
+          <Tool label="List with dots" on={node.list === 'bullet'} onClick={() => list('bullet')}><List /></Tool>
+          <Tool label="List with numbers" on={node.list === 'number'} onClick={() => list('number')}><ListOrdered /></Tool>
+          <Pop label="Spacing" icon={<WholeWord />}>
+            <Slide label="Between letters" min={-0.1} max={0.5} step={0.005} value={look.letter} show={`${Math.round(look.letter * 1000)}`} onChange={(v) => setLook(id, { 'letter-spacing': `${v}em` }, 'Change letter spacing', 'letter')} />
+            <Slide label="Between lines" min={0.7} max={2.5} step={0.01} value={look.line} show={look.line.toFixed(2)} onChange={(v) => setLook(id, { 'line-height': String(v) }, 'Change line spacing', 'line')} />
+          </Pop>
+          <Pop label="Text box" icon={<Baseline />}><TextBox id={id} /></Pop>
         </>
       )}
+    </>
+  );
+}
+
+/** The box a text stands in: a fill of its own, as Canva's "background". */
+function TextBox({ id }: { id: string }) {
+  const box = boxLook(id);
+  if (!box) return null;
+  return (
+    <>
+      <p className="text-xs text-muted-foreground">Colour behind the whole text</p>
+      <ColorPicker now={box.fill ?? '#FFFFFF'} onPick={(v) => setFill(id, v)} {...(box.fill || box.gradient ? { onNone: () => setFill(id, undefined) } : {})} />
+      {box.fill ? <Slide label="Round corners" min={0} max={box.radiusMax} value={Math.round(box.radius)} show={`${Math.round(box.radius)}`} onChange={(v) => setRadius(id, v)} /> : null}
     </>
   );
 }

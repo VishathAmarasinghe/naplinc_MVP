@@ -10,11 +10,12 @@ export class ApiError extends Error {
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const form = typeof FormData !== 'undefined' && body instanceof FormData;
   let res: Response;
   try {
     res = await fetch(path, {
       method,
-      ...(body === undefined ? {} : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+      ...(body === undefined ? {} : form ? { body: body as FormData } : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
     });
   } catch (e) {
     throw new ApiError(0, { message: `No connection to the server (${e instanceof Error ? e.message : String(e)})` });
@@ -29,8 +30,9 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 export type ProjectState = 'making' | 'waiting' | 'stopped' | 'empty' | 'ready';
 export type ProjectInfo = ProjectMeta & { updatedAt: string; state: ProjectState; slides: number; cover: string | null };
 /** Lines of the carousel's own style sheet that parts snap to. */
-export type SheetLines = { margin: number; titleTop: number };
-export type ProjectBundle = { meta: ProjectMeta; design: Design; assets: Record<string, Asset>; sheet: SheetLines | null };
+export type SheetLines = { margin: number; titleTop: number; /** Text sizes by job (`title`, `body`, …). */ sizes?: Record<string, number> };
+export type ProjectBundle = { meta: ProjectMeta; design: Design; assets: Record<string, Asset>; sheet: SheetLines | null; /** Pages that are numbered steps. */ steps: string[] };
+export type Version = { version: number; at: string; author: 'user' | 'agent'; label?: string };
 export type Saved = { meta: ProjectMeta; design: Design };
 export type StaleBody = { error: 'stale'; latest: Design; meta: ProjectMeta };
 export type RefusedBody = { error: 'invalid'; skipped: SkippedOp[] };
@@ -47,6 +49,11 @@ export const api = {
   applyOps: (id: string, batch: OpBatch) => request<OpResult & Saved>('POST', `${p(id)}/ops`, batch),
   /** `from`: the version it steps away from, so a repeated request does not take a second step. */
   step: (id: string, action: 'undo' | 'redo', from: number) => request<Saved>('POST', `${p(id)}/${action}`, { from }),
+  versions: (id: string) => request<Version[]>('GET', `${p(id)}/versions`),
+  versionPicture: (id: string, n: number) => `${p(id)}/versions/${n}/picture`,
+  restore: (id: string, n: number) => request<Saved>('POST', `${p(id)}/versions/${n}/restore`),
+  upload: (id: string, file: File) => { const form = new FormData(); form.append('file', file); return request<Asset>('POST', `${p(id)}/assets`, form); },
+  findIcons: (q: string) => request<{ name: string }[]>('GET', `/api/icons/search?q=${encodeURIComponent(q)}&limit=48`),
   brand: () => request<BrandKit>('GET', '/api/brand'),
   iconSvgs: (names: string[]) => request<Record<string, string>>('GET', `/api/icons/svg?names=${names.map(encodeURIComponent).join(',')}`),
 };

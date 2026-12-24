@@ -7,7 +7,7 @@ import { useCarousel } from '@/lib/carousel/store';
 import { cn } from '@/lib/utils';
 
 /** First the colours of the carousel, then the ones on its slides, then any other. */
-export function ColorPicker({ now, onPick }: { now: string; onPick: (value: string) => void }) {
+export function ColorPicker({ now, onPick, onNone }: { now: string; onPick: (value: string) => void; /** Offers to take the colour away. */ onNone?: () => void }) {
   const design = useCarousel((s) => s.view?.design);
   const { own, used } = useMemo(() => (design ? swatches(design) : { own: [], used: [] }), [design]);
   const [code, setCode] = useState(now);
@@ -28,6 +28,7 @@ export function ColorPicker({ now, onPick }: { now: string; onPick: (value: stri
   ) : null;
   return (
     <div className="space-y-3">
+      {onNone ? <button type="button" onClick={onNone} className="w-full rounded-md border border-border py-1 text-xs hover:bg-muted">No colour</button> : null}
       {row('This carousel', own)}
       {row('Also on the slides', used)}
       <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (valid) onPick(code.toUpperCase()); }}>

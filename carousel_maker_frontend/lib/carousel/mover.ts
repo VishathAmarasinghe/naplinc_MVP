@@ -120,6 +120,18 @@ export class Mover {
     for (const h of this.held) h.mover.fix({ x: h.from.x + dx, y: h.from.y + dy });
   }
 
+  /** After the part was scaled: what is held against something further out follows. `at`: where a point of the slide goes. */
+  scaleHeld(by: number, at: (p: Point) => Point): void {
+    for (const h of this.held) {
+      h.mover.part.scaleBy(by, true).show();
+      h.mover.scaleHeld(by, at);
+      h.mover.fix(at(h.from));
+    }
+  }
+
+  /** Brings the middle of the part to a point of the slide, whatever happened to its size. */
+  centre(to: Point): void { this.fix(to); }
+
   ops(): Operation[] {
     const { part } = this;
     for (const key of [...this.pins]) {
