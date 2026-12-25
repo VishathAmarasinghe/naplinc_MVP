@@ -11,6 +11,8 @@
   },
   "scripts": {
     "dev": "concurrently -k -n server,web \"tsx watch apps/server/src/index.ts\" \"vite --config apps/web/vite.config.ts\"",
+    "dev:server": "tsx watch apps/server/src/index.ts",
+    "dev:web": "vite --config apps/web/vite.config.ts",
     "dev:e2e": "concurrently -k -n server,web \"tsx apps/server/src/index.ts\" \"vite --config apps/web/vite.config.ts --bypass-lock\"",
     "test": "vitest run",
     "test:live": "vitest run --config vitest.live.config.ts",

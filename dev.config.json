@@ -1,0 +1,23 @@
+{
+  "terminal": "auto",
+  "services": {
+    "nap-fe":     { "title": "Naplinc frontend",        "dir": "frontend",               "cmd": "npm run dev -- -p 3000", "port": 3000 },
+    "nap-be":     { "title": "Naplinc backend",         "dir": "backend",                "cmd": "npm run dev",            "port": 5500 },
+    "nap-worker": { "title": "Naplinc repurpose worker", "dir": "backend",               "cmd": "npm run worker:repurpose" },
+    "vis-fe":     { "title": "Visual builder frontend", "dir": "visual-builder",         "cmd": "npm run dev:web",        "port": 5173 },
+    "vis-be":     { "title": "Visual builder backend",  "dir": "visual-builder",         "cmd": "npm run dev:server",     "port": 8787 },
+    "caro-fe":    { "title": "Carousel frontend",       "dir": "carousel_maker_frontend", "cmd": "npm run dev -- -p 3001", "port": 3001 },
+    "caro-be":    { "title": "Carousel backend",        "dir": "carouse_maker_backend",  "cmd": "npm run dev",            "port": 5510 },
+    "caro-new-be": { "title": "New carousel backend",   "dir": "carousel_BE",            "cmd": "npm run qdrant && npm run dev",            "port": 5520 },
+    "info-fe":    { "title": "Infographics frontend",   "dir": "inforgraphics_frontend", "cmd": "npx next dev -p 3002 --webpack", "port": 3002 },
+    "info-be":    { "title": "Infographics backend",    "dir": "inforgraphics_backend",  "cmd": "docker compose up -d --wait && CORS_ORIGIN=http://localhost:3001,http://localhost:3002 npm run dev", "port": 4100 },
+    "info-icons": { "title": "Infographics icon server", "dir": "icons-server",          "cmd": "npm start",              "port": 4000 }
+  },
+  "groups": {
+    "nap":  ["nap-fe", "nap-be"],
+    "vis":  ["vis-fe", "vis-be"],
+    "caro": ["caro-fe", "caro-new-be"],
+    "info": ["info-fe", "info-be", "info-icons"],
+    "all":  ["nap-fe", "nap-be", "vis-fe", "vis-be", "caro-fe", "caro-be", "caro-new-be", "info-fe", "info-be", "info-icons"]
+  }
+}
