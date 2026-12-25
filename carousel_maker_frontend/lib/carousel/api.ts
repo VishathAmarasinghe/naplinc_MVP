@@ -1,4 +1,4 @@
-import type { FontChoice, GroundChoice, Asset, BrandKit, BrandPicture, OwnBrand, OwnBrandInput, Design, GalleryTemplate, OpBatch, OpResult, PaletteColors, ProjectMeta, SkippedOp, SlideChoices, Storyline, CopySheet, CopyChange, Fact, RunEvent, TemplatePlan, TemplateSlidePlan, TemplateTake } from '@vb/schema';
+import type { ClaimReport, Operation, FontChoice, GroundChoice, Asset, BrandKit, BrandPicture, OwnBrand, OwnBrandInput, Design, GalleryTemplate, OpBatch, OpResult, PaletteColors, ProjectMeta, SkippedOp, SlideChoices, Storyline, CopySheet, CopyChange, Fact, RunEvent, TemplatePlan, TemplateSlidePlan, TemplateTake } from '@vb/schema';
 
 /** An answer that is not a success. `status` 0: the server could not be reached. */
 export class ApiError extends Error {
@@ -33,12 +33,20 @@ export type ProjectInfo = ProjectMeta & { updatedAt: string; state: ProjectState
 export type SheetLines = { margin: number; titleTop: number; /** Text sizes by job (`title`, `body`, …). */ sizes?: Record<string, number> };
 export type ProjectBundle = { meta: ProjectMeta; design: Design; assets: Record<string, Asset>; sheet: SheetLines | null; /** Pages that are numbered steps. */ steps: string[]; /** The name and handle it was made with. */ signed: { name: string; handle: string } };
 export type Version = { version: number; at: string; author: 'user' | 'agent'; label?: string };
-export type Saved = { meta: ProjectMeta; design: Design };
+export type Saved = { meta: ProjectMeta; design: Design; /** The step changed the text of the post too, which nobody sees on the slides. */ post?: true };
 export type StaleBody = { error: 'stale'; latest: Design; meta: ProjectMeta };
 export type RefusedBody = { error: 'invalid'; skipped: SkippedOp[] };
 
-/** `use`: a colour that reads there; null when only a calmer ground helps. */
-export type HardToRead = { pageId: string; nodeId: string; name: string; message: string; ratio?: number; use: string | null; words?: string };
+/** `fix`: what the server tried and found good. `colours`: for words that are hard to read, the ones that read there; `use` null when only a calmer ground helps. */
+export type Problem = {
+  kind: 'cut' | 'hard' | 'small' | 'overlap'; pageId: string; nodeId: string; name: string; message: string;
+  fix?: Operation[]; colours?: { use: string | null; words?: string; ratio?: number };
+};
+export type PostInfo = { version: number; text: string; max: number; altTexts: { pageId: string; text: string }[] };
+export type ExportFormat = 'pdf' | 'zip' | 'png';
+export type Exported = { version: number; files: { pageId?: string; name: string; url: string; bytes: number }[]; postText: string; altTexts: PostInfo['altTexts'] };
+/** Why an export was refused: words the facts do not support, or a name from the template that is not the user's. */
+export type ExportStop = { error: 'claims_open'; report: ClaimReport } | { error: 'foreign_name'; parts: { pageId: string; partId: string; text: string }[] };
 export type OwnPalette = { slug: string; name: string; colors: PaletteColors };
 
 export type TemplateDraft = { design: Design; slides: TemplateSlidePlan[] };
@@ -97,7 +105,11 @@ export const api = {
   versionPicture: (id: string, n: number) => `${p(id)}/versions/${n}/picture`,
   restore: (id: string, n: number) => request<Saved>('POST', `${p(id)}/versions/${n}/restore`),
   upload: (id: string, file: File) => { const form = new FormData(); form.append('file', file); return request<Asset>('POST', `${p(id)}/assets`, form); },
-  reading: (id: string) => request<{ version: number; texts: HardToRead[] }>('POST', `${p(id)}/reading`, {}),
+  problems: (id: string, pages: string[]) => request<{ version: number; problems: Problem[] }>('POST', `${p(id)}/problems`, { pages }),
+  post: (id: string) => request<PostInfo>('GET', `${p(id)}/post`),
+  savePost: (id: string, text: string) => request<PostInfo>('PUT', `${p(id)}/post`, { text }),
+  export: (id: string, format: ExportFormat) => request<Exported>('POST', `${p(id)}/export`, { format }),
+  acceptClaims: (id: string, partId: string[], accept = true) => request<ClaimReport>('POST', `${p(id)}/claims/accept`, { partId, accept }),
   palettes: () => request<OwnPalette[]>('GET', '/api/palettes'),
   savePalette: (name: string, colors: PaletteColors) => request<OwnPalette[]>('POST', '/api/palettes', { name, colors }),
   removePalette: (slug: string) => request<OwnPalette[]>('DELETE', `/api/palettes/${encodeURIComponent(slug)}`),

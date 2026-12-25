@@ -8,7 +8,7 @@ import { edit, elementFor, isPinned, nodeOf } from './stage.ts';
 /** "Copy style": the look of one part, put on others of the same kind. Words, place and size of a box stay. */
 
 type Kind = 'text' | 'shape' | 'drawn' | 'image' | 'icon';
-export type StyleCopy = { kind: Kind; values: Record<string, string | undefined>; list?: ElementNode['list']; image?: Partial<ImageNode> & { shape?: ImageNode['frame']['shape'] }; color?: string };
+export type StyleCopy = { kind: Kind; values: Record<string, string | undefined>; list?: ElementNode['list']; effect?: ElementNode['effect']; image?: Partial<ImageNode> & { shape?: ImageNode['frame']['shape'] }; color?: string };
 
 const TEXT = ['font-family', 'font-weight', 'font-style', 'font-size', 'color', 'letter-spacing', 'line-height', 'text-transform', 'text-decoration', 'text-align', 'opacity'];
 const SURFACE = ['background', 'background-color', 'background-image', 'border', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-color', 'border-width', 'border-style', 'border-radius', 'box-shadow', 'opacity'];
@@ -31,7 +31,7 @@ export function takeStyle(id: string): StyleCopy | null {
   const cs = el.ownerDocument.defaultView!.getComputedStyle(el);
   if (kind === 'image') { const { filters, tint, fade, frame } = node as ImageNode; return { kind, values: {}, image: { filters, tint, fade, shape: frame.shape } }; }
   if (kind === 'icon') return { kind, values: {}, color: (node as IconNode).color };
-  const { style = {}, attrs = {}, list } = node as ElementNode;
+  const { style = {}, attrs = {}, list, effect } = node as ElementNode;
   if (kind === 'shape') return { kind, values: Object.fromEntries(SURFACE.map((k) => [k, style[k]])) };
   if (kind === 'drawn') return { kind, values: Object.fromEntries(DRAWN.map((k) => [k, style[k] ?? attrs[k]])) };
   const values = Object.fromEntries(TEXT.map((k) => {
@@ -41,7 +41,7 @@ export function takeStyle(id: string): StyleCopy | null {
     const own = said(id, k);
     return [k, own === undefined || (k !== 'letter-spacing' && k !== 'line-height' && /[\d.](em|%)$/.test(own)) ? cs.getPropertyValue(k) : own];
   }));
-  return { kind, values, ...(list ? { list } : {}) };
+  return { kind, values, ...(list ? { list } : {}), ...(effect ? { effect } : {}) };
 }
 
 export const canPutStyle = (id: string, copy: StyleCopy | null): boolean => !!copy && !isPinned(id) && styleKind(id) === copy.kind;
@@ -64,6 +64,7 @@ export function putStyle(ids: string[], copy: StyleCopy): void {
       ...usable.map(([k, v]) => { const path = fieldFor(id, k); return set(path, path.startsWith('attrs') && v ? v.replace(/px$/, '') : v); }),
       ...(own ? [{ op: 'setRuns' as const, id, runs: e.runs!.map((r) => omit(r, 'bold', 'italic', 'color')) }] : []),
       ...(!inDrawing && copy.list !== e.list ? [set('list', copy.list)] : []),
+      ...(!inDrawing && JSON.stringify(copy.effect) !== JSON.stringify(e.effect) ? [set('effect', copy.effect)] : []),
     ];
   });
   if (ops.length) edit(ops, { label: 'Put style' });

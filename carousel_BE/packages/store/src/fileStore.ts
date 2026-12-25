@@ -9,9 +9,9 @@ import { NotFoundError, SIDES, type SaveOptions, type Side, type SideVersions, t
 
 const PROJECT_DIRS = ['versions', 'source', 'concepts', 'assets', 'exports', 'runs', 'checks'];
 
-const sideFile = (side: Side, version: number) => `source/${side}/${version}.json`;
+const sideFile = (side: Side, version: number) => `source/${side}/${version}.${side === 'post' ? 'txt' : 'json'}`;
 /** Where a side was kept before every version had its own. */
-const OLD_SIDE: Record<Side, string> = { styles: 'source/style.json', slides: 'source/slides.json' };
+const OLD_SIDE: Record<Side, string> = { styles: 'source/style.json', slides: 'source/slides.json', post: 'source/post.txt' };
 
 /**
  * Project folders under `<root>/projects/<id>/`. Write order for a new version: `versions/NNNN.json`,
@@ -145,7 +145,7 @@ export class FileStore implements Storage {
       for (const v of way) if (await readIfExists(this.file(id, sideFile(side, v)))) return v;
       return 0;
     };
-    return { styles: await newest('styles'), slides: await newest('slides') };
+    return { styles: await newest('styles'), slides: await newest('slides'), post: await newest('post') };
   }
 
   async readSide(id: string, side: Side, version?: number): Promise<Buffer | null> {
@@ -162,7 +162,7 @@ export class FileStore implements Storage {
   private async writeVersion(meta: ProjectMeta, design: Design, opts: SaveOptions, like = meta.head): Promise<ProjectMeta> {
     const { id } = meta;
     const n = meta.latest + 1;
-    const sides = await this.sidesOf(id, meta, like);
+    const sides = { ...(await this.sidesOf(id, meta, like)) };
     for (const side of SIDES) {
       const data = opts.sides?.[side];
       if (data === undefined) continue;

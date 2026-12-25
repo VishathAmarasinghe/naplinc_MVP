@@ -13,5 +13,6 @@ export { brandParts, brandWordOps, isWords, knownWords, shownOps, signedAs, text
 export { alternateOf, alternateOps, backgroundOps, fontOps, lookTrial, paletteOps, type Scope } from './look.ts';
 export { templateLookOps } from './templateLook.ts';
 export { readableOps } from './readable.ts';
+export { cornerOps, cornersOf, lineOps, linesOf, sameJob } from './same.ts';
 export { copiesOf, linkedAround, spread } from './links.ts';
 export { canMirrorNode, decorationNode, groundOf, mirrorOps, onTop, patternInside, readyPattern, readyTexture, spotBox, withColor, withGradient, withPattern, withPicture, withTexture, type Spot } from './decorate.ts';

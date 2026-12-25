@@ -9,7 +9,8 @@ import { choose, design, goTo, select, selectGround, useCarousel, useLive } from
 if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'production') {
   Object.assign(window, {
     __carousel: {
-      state: useCarousel.getState, live: useLive.getState, goTo, select, selectGround, choose, stepTimes, reading: useReading.getState,
+      state: useCarousel.getState, live: useLive.getState, goTo, select, selectGround, choose, stepTimes, 
+      reading: () => { const { asking, problems } = useReading.getState(); return { asking, problems, texts: problems.filter((p) => p.kind === 'hard').map((p) => ({ nodeId: p.nodeId, pageId: p.pageId, use: p.colours?.use ?? null })) }; },
       ids: (pageId: string) => { const [d, doc] = [design(), docOf(pageId)]; return d && doc ? selectable(d, pageId, doc) : []; },
       boxes: (pageId: string) => {
         const doc = docOf(pageId);

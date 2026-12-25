@@ -146,5 +146,5 @@ test('words that are hard to read are made readable as with the button', async (
   const title = await page.evaluate(() => { const c = window.__carousel; const { pageId } = c.state(); return c.ids(pageId).find((id) => /^(H1|H2|P)$/.test(c.element(pageId, id)?.tagName ?? ''))!; });
   await ask(page, 'apply_edit', { ops: [{ op: 'set', id: title, path: 'style.color', valueJson: '"$bg"' }] });
   await page.waitForFunction(() => !window.__carousel.reading().asking && window.__carousel.reading().texts.some((t) => t.use), null, { timeout: 60_000 });
-  await same(page, async () => { await page.locator('[data-hard-to-read]').click(); await page.getByRole('button', { name: /^Make .*readable$/ }).click(); }, 'make_readable', { asked: 'Please do make_readable', pageIds: null });
+  await same(page, async () => { await page.locator('[data-problems]').click(); await page.getByRole('button', { name: /^Make .*readable$/ }).click(); }, 'make_readable', { asked: 'Please do make_readable', pageIds: null });
 });

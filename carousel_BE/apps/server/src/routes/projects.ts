@@ -178,7 +178,11 @@ export function projectRoutes(deps: AppDeps): Hono {
       const { from } = StepBody.parse(await optionalBody(c));
       const r = await withProjectLock(store, id, async () => {
         const meta = await store.getProject(id);
-        return from !== undefined && meta.head !== from ? { stale: meta } : store[action](id);
+        if (from !== undefined && meta.head !== from) return { stale: meta };
+        const words = (n: number) => store.readSide(id, 'post', n).then((b) => b?.toString('utf8').trim() ?? '');
+        const step = await store[action](id);
+        // The slides do not show the text of the post, so the editor says that it went along.
+        return step && (await words(meta.head)) !== (await words(step.meta.head)) ? { ...step, post: true as const } : step;
       });
       if (r && 'stale' in r) return c.json({ error: 'stale', latest: await store.loadDesign(id), meta: r.stale }, 409);
       if (!r) return c.json({ error: `nothing_to_${action}` }, 409);
