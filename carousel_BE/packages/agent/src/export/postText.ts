@@ -1,11 +1,13 @@
-import { FOOTER_NAME, isBrandPart, PAGE_FOOTER_NAME, StorylineSchema, type Design, type Node, type Storyline } from '@vb/schema';
+import { FOOTER_NAME, isBrandPart, PAGE_FOOTER_NAME, StorylineSchema, type Design, type Node, type ProjectMeta, type Storyline } from '@vb/schema';
 import { readSlides } from '../edit/carousel.ts';
+import { withProjectLock } from '@vb/store';
 import type { Runtime } from '../runtime.ts';
 
 /** What goes with the slides when they are posted: the text of the post, and what each slide says and shows for people who cannot see it. */
 
 /** The text of the post. The content agent writes it with the storyline; chat may change it. */
 export const POST_TEXT_FILE = 'source/post.txt';
+export const POST_LABEL = 'Text of the post';
 
 /** For a carousel made before there was a post text: its promise, its message and what to do next. */
 export const plainPostText = (s: Pick<Storyline, 'slides' | 'coreMessage' | 'callToAction'>): string => [s.slides[0]?.title.text, s.coreMessage, s.callToAction].filter(Boolean).join('\n\n');
@@ -17,10 +19,19 @@ async function saved<T>(rt: Runtime, projectId: string, file: string, schema: { 
 }
 
 export async function readPostText(rt: Runtime, projectId: string): Promise<string> {
-  const buf = await rt.store.readProjectFile(projectId, POST_TEXT_FILE);
-  if (buf?.toString('utf8').trim()) return buf.toString('utf8').trim();
+  const buf = await rt.store.readSide(projectId, 'post');
+  // An empty one is the user's choice: they took the words out.
+  if (buf) return buf.toString('utf8').trim();
   const story = await saved<Storyline>(rt, projectId, 'source/storyline.json', StorylineSchema);
   return story ? plainPostText(story) : '';
+}
+
+/** The new text as a version of the carousel, so that undo and the list of versions know it. Null: it was the same. */
+export async function savePostText(rt: Pick<Runtime, 'store'>, projectId: string, text: string, author: 'user' | 'agent'): Promise<ProjectMeta | null> {
+  return withProjectLock(rt.store, projectId, async () => {
+    if ((await rt.store.readSide(projectId, 'post'))?.toString('utf8').trim() === text.trim()) return null;
+    return rt.store.saveVersion(projectId, await rt.store.loadDesign(projectId), { author, label: POST_LABEL, sides: { post: `${text.trim()}\n` } });
+  });
 }
 
 const wordsOf = (n: Node): string[] => {

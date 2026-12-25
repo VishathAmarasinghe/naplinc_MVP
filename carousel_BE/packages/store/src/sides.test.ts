@@ -69,3 +69,19 @@ test('a batch may change a side together with the design, and not when it is ref
   expect((await applyBatch(store, id, batch('name'), opts)).status).toBe(200);
   expect([seen, await side('slides')]).toEqual([[1], 'after']);
 });
+
+test('the text of the post is part of a version too, also in a carousel from before it was', async () => {
+  await store.writeProjectFile(id, 'source/post.txt', 'first');
+  await save({ styles: 'A' });               // 2
+  // As versions were written before the post belonged to them.
+  await store.writeProjectFile(id, 'versions/0002.meta.json', JSON.stringify({ version: 2, at: '', author: 'user', sides: { styles: 2, slides: 0 } }));
+  expect(await side('post')).toBe('first');
+  await save({ post: 'second' });            // 3
+  await save();                              // 4
+  expect([await side('post'), await side('styles')]).toEqual(['second', 'A']);
+  await store.undo(id);
+  await store.undo(id);
+  expect(await side('post')).toBe('first');
+  await store.redo(id);
+  expect(await side('post', undefined, (await store.copyProject(id, 'Copy')).id)).toBe('second');
+});

@@ -51,3 +51,26 @@ test('bad input: an unknown format is 400, an unknown project 404', () => withAp
   const app = createApp({ store: env.rt.store, brand: loadBrand(brandJson), runtime: env.rt });
   expect((await app.request('/api/projects/nope-123456/claims', { method: 'POST' })).status).toBe(404);
 }));
+
+test('the text of the post is read, saved as a version and taken back by an undo that says so; all texts can be accepted at once', () => withApp([framing(ALL)], async (post, env, get) => {
+  const url = `/api/projects/${env.projectId}/post`;
+  const app = createApp({ store: env.rt.store, brand: loadBrand(brandJson), runtime: env.rt });
+  const put = (text: string) => app.request(url, { method: 'PUT', headers: json, body: JSON.stringify({ text }) });
+  type Info = { version: number; text: string; max: number; altTexts: unknown[] };
+  const first = await (await get(url)).json() as Info;
+  expect(first).toMatchObject({ text: '', max: 1200 });
+  expect(first.altTexts).toHaveLength(2);
+  const saved = await (await put('  Read this first. ')).json() as Info;
+  expect([saved.text, saved.version]).toEqual(['Read this first.', first.version + 1]);
+  // The same text again makes no version.
+  expect(((await (await put('Read this first.')).json()) as Info).version).toBe(saved.version);
+  expect((await put('x'.repeat(1201))).status).toBe(400);
+  expect(await (await post('undo')).json()).toMatchObject({ post: true });
+  expect(((await (await get(url)).json()) as Info).text).toBe('');
+
+  const { report } = await (await post('export', { format: 'pdf' })).json() as { report: ClaimReport };
+  const open = report.texts.filter((t) => t.verdict === 'unsupported' || t.verdict === 'overstated').map((t) => t.partId);
+  expect((await post('claims/accept', { partId: [...open, 'n404'], accept: true })).status).toBe(404);
+  expect((await post('claims/accept', { partId: open, accept: true })).status).toBe(200);
+  expect((await post('export', { format: 'pdf' })).status).toBe(200);
+}));

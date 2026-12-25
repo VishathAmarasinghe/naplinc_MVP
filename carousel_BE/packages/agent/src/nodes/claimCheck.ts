@@ -233,14 +233,15 @@ async function judgeOnce(rt: Runtime, args: Pick<ClaimCheckArgs, 'projectId' | '
   );
 }
 
-/** The user accepts a text as it is (or takes that back). It counts for these words only: an edit needs a new look. */
-export async function acceptClaim(rt: Runtime, projectId: string, partId: string, accept: boolean): Promise<ClaimReport | null> {
+/** The user accepts texts as they are (or takes that back). It counts for these words only: an edit needs a new look. Null: one of them is not in the report. */
+export async function acceptClaim(rt: Runtime, projectId: string, partId: string | string[], accept: boolean): Promise<ClaimReport | null> {
+  const ids = new Set([partId].flat());
   const report = await readClaimReport(rt, projectId);
-  const text = report?.texts.find((t) => t.partId === partId);
-  if (!report || !text) return null;
-  const rest = (await readAccepted(rt, projectId)).filter((a) => !(a.partId === partId && a.text === text.text));
-  await rt.store.writeProjectFile(projectId, ACCEPTED_FILE, JSON.stringify(accept ? [...rest, { partId, text: text.text }] : rest, null, 2));
-  text.accepted = accept;
+  const texts = report?.texts.filter((t) => ids.has(t.partId)) ?? [];
+  if (!report || texts.length < ids.size) return null;
+  const rest = (await readAccepted(rt, projectId)).filter((a) => !texts.some((t) => t.partId === a.partId && t.text === a.text));
+  await rt.store.writeProjectFile(projectId, ACCEPTED_FILE, JSON.stringify(accept ? [...rest, ...texts.map((t) => ({ partId: t.partId, text: t.text }))] : rest, null, 2));
+  for (const t of texts) t.accepted = accept;
   await rt.store.writeProjectFile(projectId, CLAIMS_FILE, JSON.stringify(report, null, 2));
   return report;
 }

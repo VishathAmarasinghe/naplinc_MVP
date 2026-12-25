@@ -15,16 +15,16 @@ export class NotFoundError extends Error {
 }
 
 /**
- * What belongs to a version beside its design: the style sheet its slides share, and what each slide was made from. A
+ * What belongs to a version beside its design: the style sheet its slides share, what each slide was made from, and the text of the post. A
  * version names the version that wrote each of them, so undo, redo and restore bring back all of it together.
  */
-export const SIDES = ['styles', 'slides'] as const;
+export const SIDES = ['styles', 'slides', 'post'] as const;
 export type Side = (typeof SIDES)[number];
 /** Per side the version whose file holds it; 0 is the file from before sides had versions. */
-export type SideVersions = Record<Side, number>;
+export type SideVersions = Partial<Record<Side, number>>;
 
 export type VersionInfo = { version: number; at: string; author: 'user' | 'agent'; label?: string; batchId?: string; sides?: SideVersions };
-export type SaveOptions = { author: 'user' | 'agent'; label?: string; batchId?: string; /** New contents (JSON); a side left out stays as it was. */ sides?: Partial<Record<Side, string>> };
+export type SaveOptions = { author: 'user' | 'agent'; label?: string; batchId?: string; /** New contents (JSON, the post as plain text); a side left out stays as it was. */ sides?: Partial<Record<Side, string>> };
 
 /** The only writer of files. Every method validates project ids and relative paths. */
 export interface Storage {

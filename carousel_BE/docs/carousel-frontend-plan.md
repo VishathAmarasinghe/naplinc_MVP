@@ -1,6 +1,6 @@
 # Carousel frontend: the plan in 5 phases
 
-*Written 2026-12-24 from a reading of `visual-builder/apps/web` and `carousel_BE`, with free tests on the carousel of paid run 3 (`scenario-c2-2026-12-24t07-07-fu17tv`). Updated the same day: the owner chose `carousel_maker_frontend` and the chat in the right sidebar. **Status: approved by the owner on 2026-12-24, with the bar above the slide and the "Part" tab on the left. Phases 1 and 2 were built on 2026-12-24, see "Result" there. Phase 3 was rewritten and commanded on 2026-12-25; it is being built in the order A, B, C, D. Steps A to D are built, see "Result" under each. Next: the owner reads the new instructions of the agents, then the paid test.** Why it was rewritten: since the design tools (`carousel-design-tools-plan.md`) are built, the agents must be able to use them too (new section 5.10, new steps in section 7). Backend plan: `carousel-plan.md`.*
+*Written 2026-12-24 from a reading of `visual-builder/apps/web` and `carousel_BE`, with free tests on the carousel of paid run 3 (`scenario-c2-2026-12-24t07-07-fu17tv`). Updated the same day: the owner chose `carousel_maker_frontend` and the chat in the right sidebar. **Status: approved by the owner on 2026-12-24, with the bar above the slide and the "Part" tab on the left. Phases 1 and 2 were built on 2026-12-24, see "Result" there. Phase 3 was rewritten and commanded on 2026-12-25; it is being built in the order A, B, C, D. Steps A to D are built, see "Result" under each. Phase 4 was built on 2026-12-25 too, see "Result" there. Next: the owner reads the new instructions of the agents, then the paid test.** Why it was rewritten: since the design tools (`carousel-design-tools-plan.md`) are built, the agents must be able to use them too (new section 5.10, new steps in section 7). Backend plan: `carousel-plan.md`.*
 
 ## 1. The goal
 
@@ -581,6 +581,26 @@ I propose a limit of **$1.50** for all three. The carousel is measured; what the
 - Export: PDF, ZIP and PNG, post text to edit and copy, picture descriptions, and the check of claims before it.
 
 **Done when** you export a carousel that you would post. (The ten edit requests moved to the paid test of phase 3.)
+
+**Result of phase 4** (built 2026-12-25; nothing was paid)
+
+- **"Export" in the top bar** opens one window: PDF, ZIP or single pictures on the left, the text of the post and the picture descriptions on the right, each with "Copy". The files are named after the carousel.
+- **The text of the post belongs to each version.** It is kept in the browser while you type and saved when you leave the field. Undo takes it back and says so, because the slides do not show it.
+- **Words the facts do not support stop the export** (this rule is older). New: the window lists them with the reason, and for each one "show it", "It is right" or "Fix in chat"; one button accepts all. A name left over from a template is shown the same way.
+- **"3 to check" in the top bar** replaces the warning about hard-to-read words. It finds text that is cut off, hard to read, too small, or lying over other text. "Fix" is offered only when the server tried the repair and it caused no new problem. "Leave it as it is" is remembered in this browser. Warnings do not stop the export.
+- **"Only here / All slide titles"** appears under the bar after you change size, font or colour of a text that other slides have too. "All" is one step of its own, so one undo keeps the first change. The title of the first slide is separate.
+- **Corners and lines of all slides**: two sliders in "Elements". Pills, circles and square corners stay.
+- **Text effects by hand**: shadow, outline, hollow, in the bar of a text. "Copy style" takes them along. The agents do not use them yet.
+- **A fault found and repaired in the PDF**: Apple's viewer (Mac, iPhone) drew dot patterns about five times too large and cut soft shadows off. Slides with a pattern or a shadow now go into the PDF as a picture of twice the size, with the words invisibly on top so that they can be selected and searched. All other slides are as before.
+
+**Measured**: 1 false warning on 113 finished slides. Of 292 slides broken on purpose, 291 were found. Repairs were offered for all texts that were too small (73 of 73) or cut off (73 of 73), for 71 of 73 that hung over the edge, and for 26 of 73 that were far too large.
+
+**Tested**: 151 of 151 browser tests in one run (the 7 of the export again after the last change), 36 of 36 editor tests, all 1314 server tests (23 ran out of time while other work filled the computer, and passed when repeated).
+
+**Not known yet**
+- Whether LinkedIn draws the PDF as we do. Only a real upload shows it.
+- The check of the words was tested without a model. In real use an export with changed words asks the model, which costs a little.
+- Text effects for the agents wait until after the paid test of phase 3, because they change the instructions tested there.
 
 ### Phase 5: production
 - Login, users and database come with **phase 4 of the backend plan**. This app then gets the user from Naplinc and opens from its "Carousel Maker" page, which is empty today.

@@ -89,6 +89,15 @@ describe('measurer', () => {
     const pages = pdf.match(/\/Type\s*\/Page(?!s)/g) ?? [];
     expect(pages.length).toBe(2);
   });
+
+  test('a slide with a pattern or a shadow is a picture in the pdf, because viewers draw those differently; its words stay words', async () => {
+    const slide = (style: string, ground = '') => page(`<div data-vb-page="p1" style="width:1080px;height:1350px"><div style="position:absolute;inset:0;${ground}"></div><h1 style="font-size:90px;${style}">Words</h1></div>`);
+    const dots = `background:url(&quot;data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><defs><pattern id="p" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2"/></pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg>')}&quot;) 0 0/100% 100% no-repeat`;
+    const made = async (h: string) => { const pdf = (await m.pdf([h])).toString('latin1'); return { picture: pdf.includes('/DCTDecode'), pattern: /\/PatternType 1/.test(pdf), words: pdf.includes('/ToUnicode') }; };
+    expect(await made(slide(''))).toEqual({ picture: false, pattern: false, words: true });
+    expect(await made(slide('', dots))).toEqual({ picture: true, pattern: false, words: true });
+    expect(await made(slide('text-shadow:4px 4px 8px #888'))).toEqual({ picture: true, pattern: false, words: true });
+  });
 });
 
 test('a fixed-height box made for its tightly set lines is not cut off; a line too many, or hidden overflow, is', async () => {

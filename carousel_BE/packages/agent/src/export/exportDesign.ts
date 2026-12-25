@@ -19,7 +19,7 @@ export type ExportResult =
   | { ok: true; version: number; files: ExportedFile[]; report: ClaimReport; /** The text to post with it, and what each slide says and shows for people who cannot see it. */ postText: string; altTexts: { pageId: string; text: string }[] }
   | { ok: false; reason: 'claims_open'; report: ClaimReport }
   /** The name of the brand the templates were written for stands on somebody else's carousel. */
-  | { ok: false; reason: 'foreign_name'; report: ClaimReport; texts: string[] };
+  | { ok: false; reason: 'foreign_name'; report: ClaimReport; texts: string[]; /** The same texts, to be found on the slides. */ parts: { pageId: string; partId: string; text: string }[] };
 
 /** LinkedIn takes larger files, but slowly; the plan holds every carousel under this. */
 export const PDF_MAX_BYTES = 10 * 1024 * 1024;
@@ -42,12 +42,12 @@ export async function currentClaims(rt: Runtime, projectId: string): Promise<{ r
 }
 
 /** Texts with the template's sample name on another user's carousel. Words the user typed on the canvas are theirs. */
-async function foreignNames(rt: Runtime, projectId: string, design: Design): Promise<string[]> {
+async function foreignNames(rt: Runtime, projectId: string, design: Design): Promise<{ pageId: string; partId: string; text: string }[]> {
   const buf = await rt.store.readProjectFile(projectId, 'source/storyline.json');
   const story = buf ? StorylineSchema.safeParse(JSON.parse(buf.toString('utf8'))) : null;
   const approved = story?.success ? story.data.slides.flatMap((x) => [x.title, ...x.texts]).map((t) => t.text).join(' ') : '';
   const byHand = new Set(design.pages.flatMap((p) => [...walkNodes(p.root)]).filter((n) => n.locked?.includes('runs')).map((n) => n.id));
-  return claimTexts(design).flatMap((t) => (!byHand.has(t.partId) && foreignName(rt, t.text, approved) ? [t.text] : []));
+  return claimTexts(design).flatMap((t) => (!byHand.has(t.partId) && foreignName(rt, t.text, approved) ? [{ pageId: t.pageId, partId: t.partId, text: t.text }] : []));
 }
 
 /** One PDF with every page at the size of a slide. Text stays text; only a file that would be too large is made of pictures. */
@@ -73,8 +73,8 @@ export async function exportDesign(base: Runtime, projectId: string, format: Exp
   const design = await rt.store.loadDesign(projectId);
   const { report } = await checkClaims(rt, projectId, design);
   if (openClaims(report).length) return { ok: false, reason: 'claims_open', report };
-  const texts = await foreignNames(rt, projectId, design);
-  if (texts.length) return { ok: false, reason: 'foreign_name', report, texts };
+  const parts = await foreignNames(rt, projectId, design);
+  if (parts.length) return { ok: false, reason: 'foreign_name', report, texts: parts.map((p) => p.text), parts };
 
   const ctx = await serverRenderCtx(rt, projectId, 'export');
   const htmls = design.pages.map((page) => renderPage(design, page.id, ctx));

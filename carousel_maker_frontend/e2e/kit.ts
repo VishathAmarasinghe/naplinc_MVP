@@ -17,7 +17,7 @@ export type Boxes = Record<string, [number, number, number, number]>;
 type Hook = {
   state(): { pageId: string; chosen: string[]; selection: string | null; ground: boolean; cropping: string | null; editing: string | null; view: { status: string; design: { pages: { id: string }[] } }; notices: { text: string }[] };
   live(): { frame: { cx: number; cy: number; w: number; h: number; angle: number } | null; drawn: number; guides: unknown[] };
-  reading(): { asking: boolean; texts: { nodeId: string; pageId: string; use: string | null }[] };
+  reading(): { asking: boolean; problems: { kind: string; nodeId: string; pageId: string; fix?: unknown[] }[]; texts: { nodeId: string; pageId: string; use: string | null }[] };
   goTo(id: string): void; select(id: string | null): void; selectGround(): void; choose(ids: string[]): void; stepTimes: number[];
   ids(pageId: string): string[]; boxes(pageId: string): Boxes; element(pageId: string, id: string): Element | null;
 };
@@ -71,7 +71,7 @@ export async function drag(page: Page, from: { x: number; y: number }, by: { x: 
 }
 
 /** The PNG files of the export; every text is accepted as it is, because no model checks them here. */
-async function exported(request: APIRequestContext, id: string): Promise<string[]> {
+export async function exported(request: APIRequestContext, id: string): Promise<string[]> {
   for (let i = 0; i < 3; i++) {
     const res = await request.post(`/api/projects/${id}/export`, { data: { format: 'png' }, timeout: 90_000 });
     const body = await res.json() as { files?: { url: string }[]; error?: string; report?: { texts: { partId: string; verdict: string; accepted: boolean }[] } };

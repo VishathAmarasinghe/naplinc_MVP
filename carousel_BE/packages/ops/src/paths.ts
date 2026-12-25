@@ -8,7 +8,7 @@ export function nodeKind(node: Node): NodeKind {
 
 const COMMON = [/^(name|role|move|angle|hidden|pinned|group|link|over|brand)$/, /^move\.(x|y)$/, /^position\.(x|y|w|h|z)$/];
 const BY_KIND: Record<NodeKind, RegExp[]> = {
-  element: [/^(list|anchor|filling)$/, /^style\.[a-z-]+$/, /^attrs\.[A-Za-z-]+$/],
+  element: [/^(list|anchor|filling|effect)$/, /^style\.[a-z-]+$/, /^attrs\.[A-Za-z-]+$/],
   image: [/^(asset|frame(\.(w|h|shape))?|focus(\.(x|y))?|zoom|flip|filters(\.(brightness|contrast|saturation))?|tint|fade)$/],
   icon: [/^(icon|size|color)$/],
   block: [/^(design|palette)$/, /^data(\.[A-Za-z0-9_]+)*$/],

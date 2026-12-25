@@ -30,6 +30,12 @@ Added with step C (2026-12-24):
 |---|---|---|---|
 | 14 | A text that is too long for its place in a template | Built in step C (2026-12-25): "Shorten in chat" writes the message, and the chat is told which texts are too long | Paid run to check |
 
+Added with phase 4 of the frontend (2026-12-25):
+
+| # | Point | Today | What is needed |
+|---|---|---|---|
+| 15 | Text effects (shadow, outline, hollow) | Only by hand | Add them to the instructions and the allowed operations after the paid test of phase 3 |
+
 ## 2. What the AI can still change against the user's wish
 
 | # | Point | Today | What is needed |

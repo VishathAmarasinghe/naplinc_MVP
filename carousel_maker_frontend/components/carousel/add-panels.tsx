@@ -1,12 +1,14 @@
 'use client';
 
 import { addEmoji, addIcon, addPicture, addShape, type ShapeKind, type TextKind } from '@vb/hands';
+import { cornersOf, linesOf } from '@vb/ops';
 import { Circle, ImagePlus, LoaderCircle, Minus, MoveRight, Square, Squircle } from 'lucide-react';
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { addTextToType, chooseFile, uploadPicture } from '@/lib/carousel/add';
 import { useCarousel } from '@/lib/carousel/store';
-import { Title } from './fields';
+import { change, looks, preview } from '@/lib/carousel/whole';
+import { Slide, Title } from './fields';
 import { IconSearch } from './icon-search';
 import { Decorations } from './look-panels';
 import { ScopeChoice } from './scope-choice';
@@ -35,6 +37,7 @@ export function ElementsPanel() {
         <ScopeChoice />
         <Decorations />
       </section>
+      <Everywhere />
       <section className="space-y-2">
         <Title>Icons</Title>
         <IconSearch onPick={(name) => void addIcon(name)} />
@@ -48,6 +51,25 @@ export function ElementsPanel() {
       </section>
     </div>
   );
+}
+
+/** The corners and lines of the whole carousel. The slide shows the value while it is chosen; letting go takes it for all slides. */
+function Everywhere() {
+  const design = useCarousel((s) => s.view!.design);
+  const [corner, line] = [cornersOf(design), linesOf(design)];
+  if (corner === null && line === null) return null;
+  return (
+    <section className="space-y-3">
+      <Title>Boxes and lines on all slides</Title>
+      {corner !== null ? <OnRelease key={`c${corner}`} label="Round corners of all boxes" min={1} max={64} now={corner} make={looks.corners} done="Corners on all slides" /> : null}
+      {line !== null ? <OnRelease key={`l${line}`} label="Thickness of all lines" min={1} max={16} now={line} make={looks.lines} done="Lines on all slides" /> : null}
+    </section>
+  );
+}
+function OnRelease({ label, min, max, now, make, done }: { label: string; min: number; max: number; now: number; make: (to: number) => ReturnType<typeof looks.corners>; done: string }) {
+  const [v, setV] = useState(now);
+  const take = () => { if (v !== now) change(make(v), done); };
+  return <div onPointerUp={take} onKeyUp={take} onBlur={take}><Slide label={label} min={min} max={max} value={v} show={String(v)} onChange={(x) => { setV(x); preview(make(x)); }} /></div>;
 }
 
 export function PicturesPanel() {

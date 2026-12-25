@@ -1,9 +1,10 @@
 'use client';
 
 import { elementFor, fieldFor, isDrawn, nodeOf } from '@vb/hands';
-import type { Design, ElementNode, FontRole, Operation, Run } from '@vb/schema';
+import type { Design, ElementNode, FontRole, Operation, Run, TextEffect } from '@vb/schema';
 import { FONT_CATALOG, FONT_ROLES, resolveFonts, walkNodes, type BrandKit } from '@vb/schema';
 import { anchored } from './anchor';
+import { offerSame } from './same';
 import { edit } from './store';
 import { hasWords, styleOfWords, styleWords } from './typing';
 
@@ -11,6 +12,7 @@ import { hasWords, styleOfWords, styleWords } from './typing';
 
 export function setLook(id: string, values: Record<string, string | undefined>, label: string, key?: string): void {
   const ops = Object.entries(values).map(([css, value]): Operation => ({ op: 'set', id, path: fieldFor(id, css), value }));
+  offerSame(id, values);
   anchored(id, key ? `look:${id}:${key}` : undefined, label, (opts) => edit(ops, opts));
 }
 
@@ -23,6 +25,7 @@ export function setField(id: string, path: string, value: unknown, label: string
 export function setWhole(id: string, css: string, value: string, run: 'bold' | 'italic' | 'color', label: string): void {
   const runs = ((nodeOf(id) as ElementNode | null)?.runs ?? []) as Run[];
   const op: Operation = { op: 'set', id, path: fieldFor(id, css), value };
+  offerSame(id, { [css]: value });
   if (runs.some((r) => r[run] !== undefined)) styleWords(id, { [run]: undefined }, label, { also: [op] });
   else anchored(id, undefined, label, (opts) => edit([op], opts));
 }
@@ -31,6 +34,9 @@ export function setColor(id: string, value: string): void {
   if (hasWords(id)) styleWords(id, { color: value as Run['color'] }, 'Colour words');
   else setWhole(id, 'color', value, 'color', 'Change colour');
 }
+
+/** Shadow, outline or empty letters, for the whole text. */
+export const setEffect = (id: string, effect: TextEffect | undefined, slider = false): void => setField(id, 'effect', effect, effect ? 'Text effect' : 'Remove text effect', slider);
 
 type Line = 'underline' | 'strike';
 const LINES: Record<Line, string> = { underline: 'underline', strike: 'line-through' };

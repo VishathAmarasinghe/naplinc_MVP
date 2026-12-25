@@ -307,6 +307,7 @@ export class Saver {
         ? await this.deps.api.applyOps(meta.id, { baseVersion: meta.head, author: 'user', ops: item.ops, batchId: item.id, ...(item.label ? { label: item.label } : {}) })
         : await this.deps.api.step(meta.id, item.kind, meta.head);
       this.online();
+      if (item.kind !== 'ops' && (res as Saved).post) this.deps.onNotice(`The text of the post was changed ${item.kind === 'undo' ? 'back' : 'again'}. You see it under Export.`);
       this.settle(res);
       return true;
     } catch (e) {
