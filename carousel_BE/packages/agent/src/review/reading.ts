@@ -1,7 +1,8 @@
 import { checkWordPixels, readableOn } from '@vb/checks';
+import type { RenderCtx } from '@vb/renderer';
 import { pageTokens, walkNodes, type Design, type ElementNode, type Hex } from '@vb/schema';
 import { pictureShots } from '../nodes/check.ts';
-import { measureDesign } from '../renderCtx.ts';
+import { measureWith, serverRenderCtx } from '../renderCtx.ts';
 import type { Runtime } from '../runtime.ts';
 
 /** `use`: a colour of the palette (or black or white) that reads there; null when only a calmer ground helps. */
@@ -12,7 +13,12 @@ const TRY = ['ink', 'on-accent', 'on-accent2', 'bg'];
 
 /** Every text that is hard to read, read from the pixels: patterns, gradients, pictures and decorations count as they look. */
 export async function readingCheck(rt: Runtime, projectId: string, design: Design, pageIds?: string[]): Promise<HardToRead[]> {
-  const measured = await measureDesign(rt, projectId, design, pageIds);
+  return hardToRead(rt, await serverRenderCtx(rt, projectId, 'export'), design, pageIds);
+}
+
+/** The same for slides that belong to no project yet. */
+export async function hardToRead(rt: Pick<Runtime, 'measurer'>, ctx: RenderCtx, design: Design, pageIds?: string[]): Promise<HardToRead[]> {
+  const measured = await measureWith(rt, ctx, design, pageIds);
   const all = await Promise.all(design.pages.filter((p) => measured[p.id]).map(async (page) => {
     const { html, m } = measured[page.id]!;
     if (!m.nodes.some((n) => n.kind === 'text')) return [];

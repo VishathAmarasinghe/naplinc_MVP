@@ -14,6 +14,7 @@ import { useUi } from '@/lib/carousel/ui';
 import { cn } from '@/lib/utils';
 import '@/lib/carousel/testing';
 import { HistoryDialog } from './history';
+import { TemplateDialog } from './template-dialog';
 import { LeftSidebar } from './left-sidebar';
 import { PartBar } from './part-bar';
 import { SlideRail } from './slide-rail';
@@ -79,6 +80,7 @@ export function Editor({ projectId }: { projectId: string }) {
               <Notices />
             </div>
             <HistoryDialog />
+            <TemplateDialog />
           </>
         ) : (
           <div className="flex flex-1 items-center justify-center"><LoaderCircle className="size-5 animate-spin text-muted-foreground" aria-label="Opening" /></div>

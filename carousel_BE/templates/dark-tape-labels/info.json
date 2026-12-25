@@ -102,6 +102,7 @@
         "id": "middle-myth",
         "html": "middle-myth.html",
         "use": "One myth and its correction; repeat it",
+        "needs": "sides",
         "slots": {
           "Myth label": {
             "max": 10

@@ -1,7 +1,8 @@
 import { FindTemplatesSchema, readCatalog, type TemplateIndex } from '@vb/templates';
 import { Hono } from 'hono';
 
-export function templateRoutes(index: TemplateIndex): Hono {
+/** The search index of the templates, for the agents and for whoever makes templates. */
+export function templateIndexRoutes(index: TemplateIndex): Hono {
   const app = new Hono();
   /** Every template with its status and problems, and how the last sync went. */
   app.get('/', async (c) => {

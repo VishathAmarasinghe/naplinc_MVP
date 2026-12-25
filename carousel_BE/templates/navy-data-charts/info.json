@@ -105,6 +105,7 @@
         "id": "middle-number",
         "html": "middle-number.html",
         "use": "One big figure with its meaning",
+        "needs": "data",
         "slots": {
           "Report name": {
             "max": 36
@@ -134,6 +135,7 @@
         "id": "middle-bars",
         "html": "middle-bars.html",
         "use": "Four values ranked as bars",
+        "needs": "data",
         "slots": {
           "Report name": {
             "max": 36
@@ -181,6 +183,7 @@
         "id": "middle-trend",
         "html": "middle-trend.html",
         "use": "One line over time with five points",
+        "needs": "data",
         "slots": {
           "Report name": {
             "max": 36

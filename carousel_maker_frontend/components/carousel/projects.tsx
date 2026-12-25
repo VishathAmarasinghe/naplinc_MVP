@@ -1,7 +1,7 @@
 'use client';
 
 import { BIN_DAYS } from '@vb/schema';
-import { Copy, EllipsisVertical, ImageOff, LoaderCircle, Pencil, Sparkles, Trash2, Undo2 } from 'lucide-react';
+import { Copy, EllipsisVertical, ImageOff, LoaderCircle, Pencil, Plus, Sparkles, Trash2, Undo2 } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ThemeToggle } from '@/components/app-shell/theme-toggle';
@@ -12,6 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from '@/components/ui/input';
 import { api, type ProjectInfo, type ProjectState } from '@/lib/carousel/api';
 import { cn } from '@/lib/utils';
+import { NewCarousel } from './new-carousel';
 
 const STATES: Record<ProjectState, string | null> = { making: 'Being made', waiting: 'Waiting for you', stopped: 'Stopped', empty: 'Nothing drawn yet', ready: null };
 
@@ -28,6 +29,7 @@ export function Projects() {
   const [list, setList] = useState<ProjectInfo[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<ProjectInfo | null>(null);
+  const [making, setMaking] = useState(false);
 
   const binNow = useRef(bin);
   useEffect(() => { binNow.current = bin; }, [bin]);
@@ -62,7 +64,10 @@ export function Projects() {
             <h1 className="text-xl font-semibold">{bin ? 'Bin' : 'Your carousels'}</h1>
             {bin ? <p className="mt-1 text-sm text-muted-foreground">Carousels stay here for {BIN_DAYS} days and are then removed for good.</p> : null}
           </div>
-          <Button variant="secondary" onClick={() => { setList(null); setBin(!bin); }}>{bin ? 'Back to your carousels' : <><Trash2 /> Bin</>}</Button>
+          <div className="flex gap-2">
+            <Button variant="secondary" onClick={() => { setList(null); setBin(!bin); }}>{bin ? 'Back to your carousels' : <><Trash2 /> Bin</>}</Button>
+            {bin ? null : <Button onClick={() => setMaking(true)}><Plus /> New carousel</Button>}
+          </div>
         </div>
         {error ? (
           <div role="alert" className="mb-6 flex items-center justify-between gap-4 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm">{error}<Button size="sm" variant="secondary" onClick={() => void load()}>Try again</Button></div>
@@ -73,6 +78,7 @@ export function Projects() {
           {list?.map((p) => <Card key={p.id} project={p} bin={bin} act={act} onRename={() => setRenaming(p)} />)}
         </ul>
       </main>
+      <NewCarousel open={making} onOpenChange={setMaking} />
       <Dialog open={!!renaming} onOpenChange={(open) => { if (!open) setRenaming(null); }}>
         <DialogContent>
           <DialogTitle>Rename carousel</DialogTitle>

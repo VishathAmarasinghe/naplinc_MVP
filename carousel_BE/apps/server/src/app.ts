@@ -6,7 +6,7 @@ import { validateBlockData } from '@vb/blocks';
 import type { ApplyOptions } from '@vb/ops';
 import type { BrandKit } from '@vb/schema';
 import { NotFoundError, PathError, type Storage } from '@vb/store';
-import type { TemplateIndex } from '@vb/templates';
+import type { TemplateIndex, TemplateShelf } from '@vb/templates';
 import { assetRoutes } from './routes/assets.ts';
 import { ownPagesOnly } from './guard.ts';
 import { brandRoutes, projectBrandRoutes } from './routes/brand.ts';
@@ -20,10 +20,11 @@ import { projectRoutes } from './routes/projects.ts';
 import { sourceRoutes } from './routes/sources.ts';
 import { conceptRoutes } from './routes/concepts.ts';
 import { runActionRoutes, runRoutes } from './routes/runs.ts';
-import { templateRoutes } from './routes/templates.ts';
+import { templateIndexRoutes } from './routes/templates.ts';
+import { templateUseRoutes } from './routes/useTemplate.ts';
 import { themeRoutes } from './routes/themes.ts';
 
-export type AppDeps = { store: Storage; brand: BrandKit; validateBlock?: ApplyOptions['validateBlock']; icons?: IconIndex; runtime?: Runtime; templates?: TemplateIndex };
+export type AppDeps = { store: Storage; brand: BrandKit; validateBlock?: ApplyOptions['validateBlock']; icons?: IconIndex; runtime?: Runtime; /** The search index of the templates. */ templates?: TemplateIndex; /** Their files, for using one by hand. */ shelf?: TemplateShelf };
 
 export class BadRequest extends Error {}
 
@@ -49,7 +50,8 @@ export function createApp(input: AppDeps): Hono {
   app.route('/api/brand', brandRoutes(deps));
   app.route('/api/themes', themeRoutes());
   app.route('/api/palettes', paletteRoutes(deps.store));
-  if (deps.templates) app.route('/api/templates', templateRoutes(deps.templates));
+  if (deps.runtime && deps.shelf) app.route('/api', templateUseRoutes(deps.runtime, deps.shelf));
+  if (deps.templates) app.route('/api/templates', templateIndexRoutes(deps.templates));
   app.route('/api/icons', iconRoutes(deps.icons ?? emptyIconIndex));
   app.route('/files', fileRoutes(deps));
   app.notFound((c) => c.json({ error: 'not_found' }, 404));

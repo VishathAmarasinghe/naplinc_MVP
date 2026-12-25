@@ -112,7 +112,7 @@ function onView(view: SaverView): void {
 }
 
 const sizesOf = (assets: Record<string, Asset>) => Object.fromEntries(Object.entries(assets).map(([k, a]) => [k, { width: a.width, height: a.height, brightness: a.brightness }]));
-function makeCtx(id: string, brand: BrandKit, assets: Record<string, Asset>, icons: Record<string, string>): RenderCtx {
+export function makeCtx(id: string, brand: BrandKit, assets: Record<string, Asset>, icons: Record<string, string>): RenderCtx {
   return {
     brand, icon: (name) => icons[name], filesBaseUrl: '/files', mode: 'canvas',
     assetUrl: (a) => `/files/projects/${encodeURIComponent(id)}/assets/${encodeURIComponent(assets[a]?.preview ?? a)}`,
@@ -225,6 +225,8 @@ export function edit(ops: Operation[], opts: Parameters<Saver['edit']>[1] & { ra
   const { here } = useUi.getState();
   return !!d && (saver?.edit(raw ? ops : spread(d, ops, (id) => id === here), rest) ?? false);
 }
+/** True once every edit is saved. */
+export const allSaved = async (): Promise<boolean> => (await saver?.flush()) ?? false;
 export const closeEdit = (key?: string): void => saver?.close(key);
 export const discardEdit = (key: string): void => saver?.discard(key);
 export const undo = (): void => saver?.undo();

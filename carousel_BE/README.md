@@ -47,6 +47,7 @@ Templates, colours and fonts: `docs/templates.md`. Template search in Qdrant: `d
 | `npm run storyline -- "your idea" --live` | Your own idea, only to its storyline. Costs money |
 | `npm run sync-assets` | Copy icons and fetch fonts into `workspace/`; run it once after a fresh checkout |
 | `npm run templates` | Check the carousel templates, draw their previews, build `templates/catalog.json` |
+| `npx tsx scripts/template-check.ts <test workspace> <part> <of>` | Every template on every test carousel: no word lost, no problem unsaid. The workspace comes from `scripts/test-workspace.ts` |
 
 Copy `.env.example` to `.env`. The OpenAI key is read from `../visual-builder/.env` unless `OPENAI_API_KEY` is set. The Langfuse keys are optional; use a separate Langfuse project from the visual builder's, so their traces do not mix.
 

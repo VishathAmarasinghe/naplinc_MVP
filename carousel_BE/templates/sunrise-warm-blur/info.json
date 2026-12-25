@@ -121,6 +121,7 @@
         "id": "middle-rewrite",
         "html": "middle-rewrite.html",
         "use": "A weak example rewritten",
+        "needs": "sides",
         "slots": {
           "Title": {
             "max": 30

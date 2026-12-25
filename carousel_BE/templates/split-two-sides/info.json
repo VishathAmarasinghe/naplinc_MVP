@@ -107,6 +107,7 @@
         "id": "middle-columns",
         "html": "middle-columns.html",
         "use": "Three matching points per side; repeat it",
+        "needs": "sides",
         "slots": {
           "Title": {
             "max": 38
@@ -149,6 +150,7 @@
         "id": "middle-sentences",
         "html": "middle-sentences.html",
         "use": "Two sentences against each other",
+        "needs": "sides",
         "slots": {
           "A label": {
             "max": 26

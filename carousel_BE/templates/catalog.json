@@ -8,7 +8,7 @@
       "status": "ready_to_publish",
       "check": {
         "ok": true,
-        "hash": "4e599d84e3285a53",
+        "hash": "841eaaf46c31f0f7",
         "problems": []
       },
       "family": "beige-line-art",
@@ -181,6 +181,7 @@
           "id": "middle-quote",
           "html": "beige-line-art/middle-quote.html",
           "use": "One line worth remembering, as a pause between tips",
+          "needs": "quote",
           "slots": {
             "Quote": {
               "max": 90
@@ -664,7 +665,7 @@
       "status": "ready_to_publish",
       "check": {
         "ok": true,
-        "hash": "44d9b7ce714c76e9",
+        "hash": "730fd6d18770c2a5",
         "problems": []
       },
       "family": "burgundy-serif-story",
@@ -791,6 +792,7 @@
           "id": "middle-quote",
           "html": "burgundy-serif-story/middle-quote.html",
           "use": "The turning point as a quotation",
+          "needs": "quote",
           "slots": {
             "Quote": {
               "max": 72
@@ -1051,7 +1053,7 @@
       "status": "ready_to_publish",
       "check": {
         "ok": true,
-        "hash": "53fbdd8b26097c85",
+        "hash": "2d0927ce9950c824",
         "problems": []
       },
       "family": "dark-tape-labels",
@@ -1156,6 +1158,7 @@
           "id": "middle-myth",
           "html": "dark-tape-labels/middle-myth.html",
           "use": "One myth and its correction; repeat it",
+          "needs": "sides",
           "slots": {
             "Myth label": {
               "max": 10
@@ -1251,7 +1254,7 @@
       "status": "ready_to_publish",
       "check": {
         "ok": true,
-        "hash": "6311b91097a65eb7",
+        "hash": "37aaf6b9c8dbbfd5",
         "problems": []
       },
       "family": "forest-paired-cards",
@@ -1359,6 +1362,7 @@
           "id": "middle-table",
           "html": "forest-paired-cards/middle-table.html",
           "use": "Four questions answered with a tick or a cross for both",
+          "needs": "data",
           "slots": {
             "Title": {
               "max": 44
@@ -1397,6 +1401,7 @@
           "id": "middle-cards",
           "html": "forest-paired-cards/middle-cards.html",
           "use": "One thing in both ways, on two cards",
+          "needs": "sides",
           "slots": {
             "Title": {
               "max": 44
@@ -1429,6 +1434,7 @@
           "id": "middle-choose",
           "html": "forest-paired-cards/middle-choose.html",
           "use": "Who should choose which",
+          "needs": "sides",
           "slots": {
             "Title": {
               "max": 40
@@ -2056,7 +2062,7 @@
       "status": "ready_to_publish",
       "check": {
         "ok": true,
-        "hash": "bda6bc8ebe077f35",
+        "hash": "2da4f9f706d60f7e",
         "problems": []
       },
       "family": "navy-data-charts",
@@ -2164,6 +2170,7 @@
           "id": "middle-number",
           "html": "navy-data-charts/middle-number.html",
           "use": "One big figure with its meaning",
+          "needs": "data",
           "slots": {
             "Report name": {
               "max": 36
@@ -2195,6 +2202,7 @@
           "id": "middle-bars",
           "html": "navy-data-charts/middle-bars.html",
           "use": "Four values ranked as bars",
+          "needs": "data",
           "slots": {
             "Report name": {
               "max": 36
@@ -2244,6 +2252,7 @@
           "id": "middle-trend",
           "html": "navy-data-charts/middle-trend.html",
           "use": "One line over time with five points",
+          "needs": "data",
           "slots": {
             "Report name": {
               "max": 36
@@ -2743,7 +2752,7 @@
       "status": "ready_to_publish",
       "check": {
         "ok": true,
-        "hash": "860a5a8605d038ef",
+        "hash": "98609a440a05cae1",
         "problems": []
       },
       "family": "sky-dot-counts",
@@ -2846,6 +2855,7 @@
           "id": "middle-dots",
           "html": "sky-dot-counts/middle-dots.html",
           "use": "So many out of a hundred, as dots",
+          "needs": "data",
           "slots": {
             "Big number": {
               "max": 4
@@ -2875,6 +2885,7 @@
           "id": "middle-circles",
           "html": "sky-dot-counts/middle-circles.html",
           "use": "Two amounts as circles of different size",
+          "needs": "data",
           "slots": {
             "Title": {
               "max": 48
@@ -2913,6 +2924,7 @@
           "id": "middle-rings",
           "html": "sky-dot-counts/middle-rings.html",
           "use": "Three shares as rings, each with its meaning",
+          "needs": "data",
           "slots": {
             "Title": {
               "max": 44
@@ -2985,7 +2997,7 @@
       "status": "ready_to_publish",
       "check": {
         "ok": true,
-        "hash": "31bef30301701365",
+        "hash": "13ea9a5ffd36ef79",
         "problems": []
       },
       "family": "split-two-sides",
@@ -3095,6 +3107,7 @@
           "id": "middle-columns",
           "html": "split-two-sides/middle-columns.html",
           "use": "Three matching points per side; repeat it",
+          "needs": "sides",
           "slots": {
             "Title": {
               "max": 38
@@ -3139,6 +3152,7 @@
           "id": "middle-sentences",
           "html": "split-two-sides/middle-sentences.html",
           "use": "Two sentences against each other",
+          "needs": "sides",
           "slots": {
             "A label": {
               "max": 26
@@ -3199,7 +3213,7 @@
       "status": "ready_to_publish",
       "check": {
         "ok": true,
-        "hash": "bb5df385aa573452",
+        "hash": "c5195fc5c2d49e18",
         "problems": []
       },
       "family": "sunrise-warm-blur",
@@ -3325,6 +3339,7 @@
           "id": "middle-rewrite",
           "html": "sunrise-warm-blur/middle-rewrite.html",
           "use": "A weak example rewritten",
+          "needs": "sides",
           "slots": {
             "Title": {
               "max": 30
@@ -3386,7 +3401,7 @@
       "status": "ready_to_publish",
       "check": {
         "ok": true,
-        "hash": "0bb1525b04349901",
+        "hash": "535f59035d896b52",
         "problems": []
       },
       "family": "white-blue-curves",
@@ -3515,6 +3530,7 @@
           "id": "middle-results",
           "html": "white-blue-curves/middle-results.html",
           "use": "Three measured results",
+          "needs": "data",
           "slots": {
             "Label": {
               "max": 20

@@ -1,6 +1,9 @@
 import { z } from 'zod';
-import { FontChoiceSchema } from './fonts.ts';
-import { PaletteColorsSchema } from './palettes.ts';
+import { CANVAS } from './constants.ts';
+import type { ElementNode, Node, Page } from './design.ts';
+import { FontChoiceSchema, type DesignFonts } from './fonts.ts';
+import type { Operation } from './ops.ts';
+import { PaletteColorsSchema, type PaletteColors } from './palettes.ts';
 
 /** A carousel template: `templates/<id>/info.json` beside one HTML file per slide (docs/templates.md). */
 
@@ -10,11 +13,19 @@ const Words = z.string().min(20).max(500);
 export const TEMPLATE_STYLE_TAGS = ['minimal', 'bold', 'illustrative', 'editorial', 'playful', 'hand-drawn', 'photo-led', 'data-led', 'retro'] as const;
 export const TEMPLATE_CONTENT_SHAPES = ['steps', 'list', 'comparison', 'story', 'data', 'myth-vs-fact', 'single-idea', 'case-study'] as const;
 
+/**
+ * What must be true of the words before a layout says the truth: `data`: its drawing shows amounts, so it must be drawn again
+ * from real ones. `sides`: two things set against each other. `quote`: somebody said it. Code never picks such a layout by
+ * itself for words that may be something else.
+ */
+export const TEMPLATE_NEEDS = ['data', 'sides', 'quote'] as const;
+
 const SlideSchema = z.object({
   id: Slug,
   html: z.string().regex(/^[a-z0-9-]+\.html$/),
   /** What the slide is for, for the agent. */
   use: z.string().min(1),
+  needs: z.enum(TEMPLATE_NEEDS).optional(),
   /**
    * The texts to replace, by their data-name, with the most characters each can hold. `author` marks the ones that say
    * whose carousel it is: the template shows Naplinc there, a carousel its own author.
@@ -77,3 +88,63 @@ export type TemplateInfo = z.infer<typeof TemplateInfoSchema>;
 export const TEMPLATE_AUTHOR = { name: 'Naplinc', handle: '@naplinc' } as const;
 
 export const templateSlides = (t: Pick<TemplateInfo, 'slides'>): TemplateSlide[] => [t.slides.start, ...t.slides.middle, t.slides.end];
+
+/** Where a slide stands in a carousel, and so in its template. */
+export const SLIDE_PLACES = ['start', 'middle', 'end'] as const;
+export type SlidePlace = (typeof SLIDE_PLACES)[number];
+export const placeAt = (index: number, total: number): SlidePlace => (index === 0 ? 'start' : index === total - 1 ? 'end' : 'middle');
+
+/** The ground of a template's slide: its colour, and the drawings that lie behind everything on it. */
+export type TemplateGround = { color: 'bg' | 'accent'; decorations: ElementNode[] };
+const pxOf = (v: string | undefined) => (v === undefined ? Number.NaN : Number.parseFloat(v));
+/** A drawing behind the whole slide belongs to its ground, whoever drew it; one that the user locked stays where it is. */
+export function isGroundDrawing(n: Node): n is ElementNode {
+  const { tag, role, style, attrs, pinned } = n as ElementNode;
+  if (tag !== 'svg' || role !== 'decoration' || pinned || style?.position !== 'absolute') return false;
+  return pxOf(style.width ?? attrs?.width) >= CANVAS.w * 0.95 && pxOf(style.height ?? attrs?.height) >= CANVAS.h * 0.95;
+}
+export function groundOf(page: Page): TemplateGround {
+  const color = /accent\b/.test(page.root.style?.background ?? page.root.style?.['background-color'] ?? '') ? 'accent' : 'bg';
+  return { color, decorations: (page.root.children ?? []).filter(isGroundDrawing) };
+}
+
+/** Everything a carousel takes when it takes only the look of a template. */
+export type TemplateLook = {
+  slug: string; name: string; colors: PaletteColors; fonts: Required<DesignFonts>;
+  /** Several for the middle: they take turns. */
+  grounds: Record<SlidePlace, TemplateGround[]>;
+};
+/** A template as the gallery shows it. */
+export type GalleryTemplate = {
+  slug: string; name: string; styleTags: string[]; useCaseTags: string[]; colorFamily: string[]; about: string; look: TemplateLook;
+  slides: { id: string; place: SlidePlace; use: string; needs?: TemplateSlide['needs']; picture: string }[];
+};
+
+// ── A template on a carousel that exists, or on pasted words ─────────────────────────────────────────────────────
+
+/** Taking only colours, fonts and ground, or the layouts too. */
+export const TEMPLATE_TAKES = ['look', 'slides'] as const;
+export type TemplateTake = (typeof TEMPLATE_TAKES)[number];
+/** The slide keeps its own layout and takes only the look. */
+export const OWN_LAYOUT = 'own';
+/** What the user decided about one slide: its layout, and the texts (by `TemplateText.id`) that are left out. */
+export const SlideChoiceSchema = z.object({ layout: z.string().max(80).optional(), out: z.array(z.string().max(400)).max(60).optional() }).strict();
+export type SlideChoice = z.infer<typeof SlideChoiceSchema>;
+/** By the id of the slide. */
+export const SlideChoicesSchema = z.record(SlideChoiceSchema);
+export type SlideChoices = z.infer<typeof SlideChoicesSchema>;
+
+/** `smaller`: longer than its place, so its letters are smaller. `extra`: the layout has no place for it, it stands below the others. `out`: it is not on the slide. */
+export type TemplateText = { id: string; text: string; state: 'smaller' | 'extra' | 'out'; picture?: true };
+export type TemplateSlidePlan = {
+  pageId: string;
+  /** The template's slide, or null when the slide keeps its own layout; `why` then says the reason. */
+  layout: string | null; why?: string;
+  layouts: { id: string; use: string }[];
+  /** Everything that did not simply go into its place. */
+  texts: TemplateText[];
+  /** What is not right on the slide: cut off, overlapping. */
+  problems: string[];
+  notes: string[];
+};
+export type TemplatePlan = { version: number; ops: Operation[]; slides: TemplateSlidePlan[] };

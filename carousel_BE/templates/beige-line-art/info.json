@@ -166,6 +166,7 @@
         "id": "middle-quote",
         "html": "middle-quote.html",
         "use": "One line worth remembering, as a pause between tips",
+        "needs": "quote",
         "slots": {
           "Quote": {
             "max": 90

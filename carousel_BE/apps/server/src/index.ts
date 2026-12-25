@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { bagOfWordsEmbed, checkLangfuse, createRuntime, fakeChatFactoryFromFile, generateTool, type FakeRouteModule, recoverRuns, registerAgentTool, startLangfuse, stopLangfuse } from '@vb/agent';
 import { pixelDiff } from '@vb/measure/node';
 import { BIN_DAYS } from '@vb/schema';
-import { indexSettings, startTemplateIndex } from '@vb/templates';
+import { indexSettings, startTemplateIndex, templateShelf } from '@vb/templates';
 import { createApp } from './app.ts';
 import { loadEnv } from './env.ts';
 import { ensureWorkspace, readBrand } from './workspace.ts';
@@ -43,7 +43,9 @@ registerAgentTool(generateTool);
 const templates = fakeModel ? undefined : startTemplateIndex(indexSettings(process.cwd()), { brand, measurer: runtime.measurer, diff: pixelDiff });
 // The design agent searches the same index; a search that does not answer never stops a carousel.
 if (templates) runtime.templates = templates.library;
-const app = createApp({ store: runtime.store, brand, icons: runtime.icons, runtime, ...(templates ? { templates } : {}) });
+// Using one by hand needs its files only.
+const shelf = templateShelf(indexSettings(process.cwd()).catalog);
+const app = createApp({ store: runtime.store, brand, icons: runtime.icons, runtime, shelf, ...(templates ? { templates } : {}) });
 
 const shutdown = () => { templates?.close(); void Promise.allSettled([runtime.measurer.close(), stopLangfuse()]).finally(() => process.exit(0)); };
 process.once('SIGINT', shutdown);

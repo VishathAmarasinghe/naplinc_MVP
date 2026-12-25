@@ -1,6 +1,6 @@
 import { validateBlockData } from '@vb/blocks';
 import { checkCoverItems, checkMustInclude, checkPageRepeats, checkRoleConsistency, checkStyleSheet, checkWordPixels, checkWordsOnPicture, hasPicture, runCompositionChecks, runDesignChecks, runLayoutChecks, type CheckMode, type PictureShots } from '@vb/checks';
-import { readPixels } from '@vb/measure/node';
+import { pixelsOf } from '@vb/assets';
 import { BALANCED_LAYOUTS, PIXEL_DIFF_MAX_PERCENT, type CheckItem, type CheckReport, type Node, type Page, type StyleSheet } from '@vb/schema';
 import type { BranchState, GraphState } from '../graph/types.ts';
 import { measureDesign } from '../renderCtx.ts';
@@ -24,8 +24,8 @@ function layoutOf(b: BranchState, p: Page, i: number, sheet: boolean): string | 
 }
 
 /** The three screenshots checkWordsOnPicture compares; only pages with a picture pay for them. */
-export async function pictureShots(rt: Runtime, html: string): Promise<PictureShots> {
-  const [full, noText, onlyText] = await Promise.all([undefined, { hideText: true }, { onlyText: true }].map(async (o) => readPixels(await rt.measurer.screenshot(html, o))));
+export async function pictureShots(rt: Pick<Runtime, 'measurer'>, html: string): Promise<PictureShots> {
+  const [full, noText, onlyText] = await Promise.all([undefined, { hideText: true }, { onlyText: true }].map(async (o) => pixelsOf(await rt.measurer.screenshot(html, o))));
   return { full: full!, noText: noText!, onlyText: onlyText! };
 }
 

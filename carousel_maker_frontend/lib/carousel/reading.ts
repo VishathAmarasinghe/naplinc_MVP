@@ -1,11 +1,10 @@
 'use client';
 
 import { create } from 'zustand';
-import type { Operation, Run } from '@vb/schema';
+import { readableOps } from '@vb/ops';
 import { api, type HardToRead } from './api';
 import { redraw } from './slides';
-import { design, edit, goTo, nodeOf, select, useCarousel } from './store';
-import { isElementNode } from './part';
+import { design, edit, goTo, select, useCarousel } from './store';
 
 /** Which words are hard to read. The server looks at the drawn pixels, so patterns, gradients and pictures count as they look. */
 
@@ -52,14 +51,7 @@ export const showText = (t: HardToRead): void => { goTo(t.pageId); select(t.node
 export function makeReadable(texts: HardToRead[]): void {
   const d = design();
   if (!d) return;
-  const ops = texts.flatMap((t): Operation[] => {
-    const node = nodeOf(t.nodeId);
-    if (!node || !t.use || !isElementNode(node)) return [];
-    const drawn = node.tag === 'text' || node.tag === 'tspan';
-    const path = drawn ? (node.style?.fill !== undefined ? 'style.fill' : 'attrs.fill') : 'style.color';
-    const runs = node.runs?.some((r) => r.color || r.mark === 'accent') ? node.runs.map((r): Run => ({ ...r, color: undefined, mark: r.mark === 'accent' ? undefined : r.mark })) : null;
-    return [{ op: 'set', id: node.id, path, value: t.use }, ...(runs ? [{ op: 'setRuns' as const, id: node.id, runs }] : [])];
-  });
+  const ops = readableOps(d, texts);
   if (!ops.length || !edit(ops, { label: 'Make the words readable' })) return;
   for (const p of new Set(texts.map((t) => t.pageId))) redraw(p, true);
   askReading();

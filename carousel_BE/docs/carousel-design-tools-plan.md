@@ -1,6 +1,6 @@
 # Design tools: build a carousel by hand, fast
 
-*Written 2026-12-24 after a look through every left panel of carouselmaker.co. **Status: step A commanded by the owner and built 2026-12-24 (result in section 8). Step B commanded and built 2026-12-24 (result in section 9). Step C waits for the owner's command.** Belongs to `carousel-frontend-plan.md`; it would replace the first point of phase 4 there.*
+*Written 2026-12-24 after a look through every left panel of carouselmaker.co. **Status: step A commanded by the owner and built 2026-12-24 (result in section 8). Step B commanded and built 2026-12-24 (result in section 9). Step C commanded and built 2026-12-24 (result in section 10).** Belongs to `carousel-frontend-plan.md`; it would replace the first point of phase 4 there.*
 
 ## 1. The goal
 
@@ -212,3 +212,36 @@ Built with the recommendations of section 7: own patterns only, and a click goes
 - The place found for a new line is free, but it is not always the most beautiful one. It can be moved.
 - On a slide with a picture or gradient behind it, it is not known whether new words can be read; the list "hard to read" says so afterwards.
 - One brand for the whole server until there is a login.
+
+## 10. Result of step C (2026-12-24)
+
+**What is there**
+
+- **Design tab, Template**: pointing at one of the 18 templates shows its look on the open slide. A click takes colours, fonts, background and drawing, on all slides or only this one, as one undo step.
+- **Gallery** with pictures of every slide and filters for style, colour and use. A filter only offers values that still find something.
+- **Take its slides too**: your words go into the template's layouts. You see every slide before and after, choose another layout or keep your own, and decide about each text that did not simply fit: it is smaller, it stands below the others, or you leave it out. Nothing changes until "Use these slides", and one undo brings everything back.
+- **New carousel** on the start page: from the sample words, or from pasted text (one paragraph per slide, at most 10), which you see first.
+- **The picture of a slide comes along** with the words that belong to it, a little smaller if it must.
+
+**How the words are placed** (no model)
+
+- Each slide gets the layout that fits its job and its amount of text. Up to three are tried. If none has room, the slide keeps its own layout, takes only the look, and says so.
+- When something does not fit, the picture gets smaller first, then the text that is too long, then all words, down to a limit. What is still wrong is listed next to the slide.
+- Words that the new colours or the template's drawing would make hard to read get a colour that reads, or the drawing is left off that slide.
+
+**How it was tested**: no paid run.
+
+- *No word lost, nothing cut off or overlapping without being listed*: `scripts/template-check.ts` puts all 18 templates on the 7 test carousels, once only the look and once the slides: 252 results with 1,620 slides. It counts the words a second time, apart from the code that places them. No word was lost, no problem was missing from the list, and undo brought every carousel back. 35 slides (2%) have a problem that is listed.
+- Of the 810 slides that should get a template layout, 458 (57%) got one; the other 352 kept their own.
+- `e2e/template.spec.ts` takes the slides of every template in the browser. The export equals the canvas (fewer than 0.2% of the pixels differ).
+- All 118 browser tests, 1,241 backend tests and 26 frontend tests pass.
+
+**Limits, on purpose or still open**
+
+- 43% of the slides keep their own layout. The test carousels are drawn by agents and have large pictures; slides with mostly words fit more often.
+- Layouts with charts are never used by hand: their drawing shows the amounts of the sample.
+- "Shorten in chat" for a text that is too long comes with the chat.
+- Pasted text gets no pictures.
+- A look takes about 3 seconds after the click and slides up to 6, because every slide is measured. Pointing shows the look at once.
+- A photo of the brand is not on a new layout; the review says so, and "Put my brand on it" adds it.
+- Emphasised words lose their accent colour where it cannot be seen on the template's background.

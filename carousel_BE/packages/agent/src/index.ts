@@ -17,6 +17,9 @@ export { checkLangfuse, startLangfuse, stopLangfuse, type LangfuseStatus } from 
 export { fileTraceSink, readTrace, type TraceEntry, type TraceSink } from './trace/trace.ts';
 export { Draft, touchedPages } from './edit/draft.ts';
 export { readSlides, slidesAfter } from './edit/carousel.ts';
+export { planTemplate, type PlanInput } from './template/plan.ts';
+export { swallowed } from './template/compose.ts';
+export { paragraphsOf, PASTE_MAX, startDesign, startProject, type Started } from './template/start.ts';
 export { commitDraft } from './edit/commit.ts';
 export { toOperations } from './edit/toOperations.ts';
 export { applyEditTool } from './tools/applyEdit.ts';

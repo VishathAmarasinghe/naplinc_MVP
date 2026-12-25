@@ -11,3 +11,5 @@ export { isPageNumber, isStepNumber, numberOps, orderOps, pageNumberFor, planSli
 export { connectLayers, connectOps, fixedColors, recolorOps, sheetAfter } from './connect.ts';
 export { brandParts, brandWordOps, isWords, knownWords, shownOps, signedAs, textOf, wordsFor, type BrandPart, type KnownWords } from './brand.ts';
 export { alternateOf, alternateOps, backgroundOps, fontOps, lookTrial, paletteOps, type Scope } from './look.ts';
+export { templateLookOps } from './templateLook.ts';
+export { readableOps } from './readable.ts';

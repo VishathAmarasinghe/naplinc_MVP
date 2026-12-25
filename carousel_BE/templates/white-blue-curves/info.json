@@ -124,6 +124,7 @@
         "id": "middle-results",
         "html": "middle-results.html",
         "use": "Three measured results",
+        "needs": "data",
         "slots": {
           "Label": {
             "max": 20

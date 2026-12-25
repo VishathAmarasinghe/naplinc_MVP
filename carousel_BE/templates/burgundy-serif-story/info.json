@@ -122,6 +122,7 @@
         "id": "middle-quote",
         "html": "middle-quote.html",
         "use": "The turning point as a quotation",
+        "needs": "quote",
         "slots": {
           "Quote": {
             "max": 72

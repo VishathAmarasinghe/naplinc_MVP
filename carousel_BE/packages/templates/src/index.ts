@@ -8,5 +8,7 @@ export { openaiEmbedder, type Embedder } from './embed.ts';
 export { qdrantStore, ASPECTS, type VectorStore } from './qdrant.ts';
 export { planSync, syncIndex, isLive, slideText, type SyncAction, type SyncResult } from './sync.ts';
 export { findSlides, findTemplates, FindTemplatesSchema, type FindResult, type FindTemplates, type FoundSlide } from './search.ts';
-export { templateLibrary, type TemplateLibrary } from './library.ts';
+export { templateLibrary, templateShelf, type TemplateLibrary, type TemplateShelf } from './library.ts';
 export { startTemplateIndex, type SyncReport, type TemplateIndex } from './service.ts';
+export { keptSamples, matchSlide, slotKind, type Match, type Piece, type Placed, type SlideWords, type SlotKind, type Unit } from './match.ts';
+export { drawProgress, galleryTemplate, placeOf, samplesOf, slidesFor, templatePages, type Drawing, type SlideToMake } from './use.ts';

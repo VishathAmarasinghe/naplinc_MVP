@@ -100,6 +100,7 @@
         "id": "middle-dots",
         "html": "middle-dots.html",
         "use": "So many out of a hundred, as dots",
+        "needs": "data",
         "slots": {
           "Big number": {
             "max": 4
@@ -127,6 +128,7 @@
         "id": "middle-circles",
         "html": "middle-circles.html",
         "use": "Two amounts as circles of different size",
+        "needs": "data",
         "slots": {
           "Title": {
             "max": 48
@@ -163,6 +165,7 @@
         "id": "middle-rings",
         "html": "middle-rings.html",
         "use": "Three shares as rings, each with its meaning",
+        "needs": "data",
         "slots": {
           "Title": {
             "max": 44

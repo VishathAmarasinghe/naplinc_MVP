@@ -23,6 +23,7 @@ import { cn } from '@/lib/utils';
 import { BrandSection } from './brand-section';
 import { Choice, Slide } from './fields';
 import { ColorButton, GradientFields, LayerPicture, PatternFields, patternPicture, PictureButton, readyPattern, Some, Strength } from './filling';
+import { TemplateSection } from './template-section';
 
 const SCOPES = [{ value: 'all', name: 'All slides' }, { value: 'one', name: 'Only this slide' }] as const;
 
@@ -39,7 +40,7 @@ export function DesignTab() {
       <Choice label="What changes" value={scope} options={SCOPES} onValue={(v) => useUi.setState({ scope: v })} />
       <HardToRead />
       <Accordion multiple value={sections} onValueChange={(v) => useUi.setState({ sections: v as string[] })}>
-        {([['colours', 'Colours', Colours], ['fonts', 'Fonts', Fonts], ['background', 'Background', Background], ['decorations', 'Decorations', Decorations], ['brand', 'Brand', BrandSection]] as const).map(([key, name, Part]) => (
+        {([['template', 'Template', TemplateSection], ['colours', 'Colours', Colours], ['fonts', 'Fonts', Fonts], ['background', 'Background', Background], ['decorations', 'Decorations', Decorations], ['brand', 'Brand', BrandSection]] as const).map(([key, name, Part]) => (
           <AccordionItem key={key} value={key}>
             <AccordionTrigger>{name}</AccordionTrigger>
             <AccordionContent><div className="space-y-4 pb-3"><Part /></div></AccordionContent>

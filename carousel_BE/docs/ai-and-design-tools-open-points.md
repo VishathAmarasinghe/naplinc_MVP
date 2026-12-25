@@ -24,6 +24,12 @@ Added with step B (2026-12-24):
 | 12 | The photo of the brand | The agents use the name, handle, logo, colours and fonts, but do not draw the photo. One click adds it afterwards | Give the photo to the designer as it gets the logo; paid run |
 | 13 | An agent that draws a slide again | The photo and the signs the user added on that slide are lost | Keep the marked parts when a slide is drawn again; paid run to check |
 
+Added with step C (2026-12-24):
+
+| # | Point | Today | What is needed |
+|---|---|---|---|
+| 14 | A text that is too long for its place in a template | It gets smaller or stands below the others; the user can leave it out | "Shorten in chat", with phase 3 |
+
 ## 2. What the AI can still change against the user's wish
 
 | # | Point | Today | What is needed |

@@ -55,6 +55,23 @@ A look is made in one of four ways: its own design, one template, a mix (one tem
 
 Where a look came from is saved as `origin` in `source/style.json`.
 
+## How the user uses them
+
+By hand in the editor, without a model and without the search index (`apps/server/src/routes/useTemplate.ts`). The words are placed by code: `packages/templates/src/match.ts` decides which text goes to which place, `packages/agent/src/template/` composes the slides and measures them.
+
+- **`needs` in `info.json`**: a layout that only makes sense with certain words says so: `data` (its drawing shows amounts: never taken by hand), `sides` (two sides that belong together) or `quote`. Code does not choose such a layout by itself, except `sides` for a comparison of two points.
+- **A new name for a place** (`data-name` of a slot) needs a rule in `match.ts`. A test names every place without one.
+- **The whole-slide drawing** (an absolute `svg` with `data-role="decoration"`, as large as the slide) is the ground of the template: it is taken with the look.
+- **Check**: `npx tsx scripts/template-check.ts <test workspace> <part> <of>` puts every template on every test carousel.
+
+| Address | What it does |
+| --- | --- |
+| `GET /api/templates/gallery` | All published templates with their look |
+| `GET /api/templates/:slug/slides/:id/picture` | One slide as a JPEG |
+| `POST /api/templates/:slug/draft` | Pasted text in the template, to look at; nothing is saved |
+| `POST /api/templates/:slug/start` | A new carousel, with the sample words or with a text |
+| `POST /api/projects/:id/template` | What the look or the slides would change on a carousel; nothing is saved |
+
 ## The templates
 
 | Folder | Look | Best for |
