@@ -237,3 +237,27 @@ describe('projects API', () => {
     expect(JSON.stringify(body.skipped[0])).toContain('value: ');
   });
 });
+
+describe('rename, copy and bin', () => {
+  test('rename, copy, bin and back', async () => {
+    const { id } = await create();
+    expect(await (await json('PATCH', `/api/projects/${id}`, { name: '  Better ' })).json()).toMatchObject({ id, name: 'Better' });
+    const res = await json('POST', `/api/projects/${id}/copy`);
+    expect(res.status).toBe(201);
+    const copy = (await res.json()) as ProjectMeta;
+    expect(copy.name).toBe('Better (copy)');
+    expect(strip(await getDesign(copy.id))).toEqual(strip(await getDesign(id)));
+    expect((await json('DELETE', `/api/projects/${copy.id}`)).status).toBe(200);
+    const ids = async () => ((await (await app.request('/api/projects')).json()) as { id: string }[]).map((w) => w.id).sort();
+    expect(await ids()).toEqual([id]);
+    expect((await json('POST', `/api/projects/${copy.id}/unbin`)).status).toBe(200);
+    expect(await ids()).toEqual([id, copy.id].sort());
+  });
+  test('a long name leaves room for "(copy)"; bad names and unknown posts are refused', async () => {
+    const { id } = await create({ name: 'x'.repeat(80), format: 'single' });
+    expect(((await (await json('POST', `/api/projects/${id}/copy`)).json()) as ProjectMeta).name).toHaveLength(80);
+    for (const name of ['', '  ', 'x'.repeat(81), 5]) expect((await json('PATCH', `/api/projects/${id}`, { name })).status).toBe(400);
+    expect((await json('PATCH', '/api/projects/nothing-abc123', { name: 'A' })).status).toBe(404);
+    expect((await json('DELETE', '/api/projects/nothing-abc123')).status).toBe(404);
+  });
+});

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 
@@ -29,9 +30,10 @@ export function PanelTitle({ children }: { children: React.ReactNode }) {
 }
 
 /** Settings that are not always needed, closed until they are. */
-export function Fold({ label, children }: { label: string; children: React.ReactNode }) {
+export function Fold({ label, children, open }: { label: string; children: React.ReactNode; open?: boolean }) {
+  const [first] = useState(open);
   return (
-    <details className="group rounded-lg border">
+    <details open={first} className="group rounded-lg border">
       <summary className="cursor-pointer list-none px-3 py-2 text-xs font-medium select-none after:float-right after:text-muted-foreground after:content-['+'] group-open:after:content-['–']">{label}</summary>
       <div className="px-3 pb-3">{children}</div>
     </details>

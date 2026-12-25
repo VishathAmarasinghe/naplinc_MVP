@@ -1,5 +1,5 @@
 import { getBlock } from '@vb/blocks';
-import { catalogFont, pageFonts, pageTokens, walkNodes, type Design, type ElementNode, type Node } from '@vb/schema';
+import { catalogFont, EMPTY_PICTURE, pageFonts, pageTokens, walkNodes, type Design, type ElementNode, type Node } from '@vb/schema';
 import { renderBackground } from './background.ts';
 import type { RenderCtx } from './context.ts';
 import { renderNode, type NodeEnv } from './nodes/index.ts';
@@ -88,7 +88,7 @@ export function collectIconNames(design: Design): string[] {
 /** Assets used by image nodes and background image layers. Sorted. */
 export function collectAssetIds(design: Design): string[] {
   const out = new Set<string>();
-  for (const node of allNodes(design)) if (node.type === 'image') out.add(node.asset);
+  for (const node of allNodes(design)) if (node.type === 'image' && node.asset !== EMPTY_PICTURE) out.add(node.asset);
   for (const page of design.pages) for (const l of page.background) if (l.type === 'image') out.add(l.asset);
   return sorted(out);
 }

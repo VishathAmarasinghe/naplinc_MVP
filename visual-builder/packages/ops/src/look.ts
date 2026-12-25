@@ -1,5 +1,6 @@
 import { alternateTokens, ALTERNATES, paletteProblem, paletteTokens, type Alternate, type BackgroundLayer, type Design, type DesignFonts, type FontPair, type Hex, type Operation, type Page, type PaletteColors } from '@vb/schema';
 import { apply } from './apply.ts';
+import { cssGradient } from './cssGradient.ts';
 import { deepEqual } from './inverse.ts';
 
 /** A change of the look as operations: for all slides, or for the one given. The canvas and the agents make it the same way. */
@@ -51,15 +52,21 @@ export function backgroundOps(design: Design, change: (layers: BackgroundLayer[]
   });
 }
 
+/** The layers behind a page as they are seen: a ground drawn on the page's own box counts as one. */
+export const groundLayers = (p: Page): BackgroundLayer[] => ownGround(p)?.layers ?? p.background;
+
 /** The ground a slide draws on its own box instead of behind it, as a layer. */
 function ownGround(p: Page): { layers: BackgroundLayer[]; ops: Operation[] } | null {
   const style = p.root.style ?? {};
-  const keys = (['background', 'background-color'] as const).filter((k) => style[k] !== undefined);
+  const keys = (['background', 'background-image', 'background-color'] as const).filter((k) => style[k] !== undefined);
   if (!keys.length) return null;
+  const ops = keys.map((k): Operation => ({ op: 'set', id: p.root.id, path: `style.${k}`, value: undefined }));
+  const gradient = cssGradient(style[keys[0]!]!);
+  if (gradient) return { layers: [gradient], ops };
   const m = /^(?:\$([a-z][\w-]*)|var\(--([a-z][\w-]*)\)|(#[0-9a-f]{6}))$/i.exec(style[keys[0]!]!.trim());
   if (!m) return null;
   const color = (m[3] ? m[3].toUpperCase() : `$${m[1] ?? m[2]}`) as Hex;
-  return { layers: [{ type: 'solid', color }], ops: keys.map((k) => ({ op: 'set', id: p.root.id, path: `style.${k}`, value: undefined })) };
+  return { layers: [{ type: 'solid', color }], ops };
 }
 
 /** The design as it would be, to show it before anything is changed. */

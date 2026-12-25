@@ -81,6 +81,9 @@ export const AssetSchema = z.object({
 }).strict();
 export type Asset = z.infer<typeof AssetSchema>;
 
+/** So long a post stays in the bin. */
+export const BIN_DAYS = 30;
+
 export const ProjectMetaSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]{1,64}$/),
   name: z.string().min(1),
@@ -89,8 +92,10 @@ export const ProjectMetaSchema = z.object({
   latest: z.number().int().min(1),
   undo: z.array(z.number().int().min(1)),
   redo: z.array(z.number().int().min(1)),
+  /** In the bin since then. It is removed for good after BIN_DAYS. */
+  deletedAt: z.string().optional(),
 }).strict();
 export type ProjectMeta = z.infer<typeof ProjectMetaSchema>;
 
 /** A project on the start page. `picture`: its first page, or nothing (204) while the page is empty. */
-export type RecentWork = { id: string; name: string; changedAt: string; picture: string };
+export type RecentWork = { id: string; name: string; changedAt: string; picture: string; deletedAt?: string };

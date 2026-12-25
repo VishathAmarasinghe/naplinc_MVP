@@ -30,6 +30,7 @@ export { fakeResponsesFromJson, fakeChatFactoryFromFile, type FakeRouteModule } 
 export { designReview, reviewPasses, measuredText, REVIEW_MAX_PAGES, type DesignReviewArgs, type DesignReviewResult } from './review/designReview.ts';
 export { createSkillLoader, type Skill, type SkillLoader } from './skills/loader.ts';
 export { buildGenerationGraph, generationGraph, type GenerationGraph, type GraphOptions } from './graph/graph.ts';
+export { readingCheck, hardToRead, type HardToRead } from './review/reading.ts';
 export { startRun, resumeRun, continueRun, finishPolish, stoppedRun, checkResume, cancelRun, activeRun, recoverRuns, readRunRecord, projectOfRun, ResumeError, type ResumeValue, type RunRecord } from './graph/runs.ts';
 export { designHash } from './graph/designHash.ts';
 export { pickConceptPayload, approveBriefPayload, questionPayload } from './graph/interrupts.ts';

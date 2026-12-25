@@ -1,35 +1,45 @@
-import { Image, Layers, LayoutTemplate, Palette, Wallpaper, X } from 'lucide-react';
+import { useEffect } from 'react';
+import { Image, Layers, LayoutTemplate, Palette, Shapes, Type, Wallpaper, X, ALargeSmall } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { nameAll } from '../editor/slides.ts';
 import { useEditor } from '../editor/store.ts';
 import { openPanel, openPart, useUi, type Panel } from '../editor/ui.ts';
+import { endPreview } from '../editor/whole.ts';
 import { LayersList } from '../editor/ui/layers-list.tsx';
 import { useLeftOpen } from '../editor/ui/left-open.ts';
 import { PositionPanel } from '../editor/ui/position-panel.tsx';
 import { BackgroundPanel } from '../panels/BackgroundPanel.tsx';
-import { BoxPanel } from '../panels/BoxPanel.tsx';
+import { ColoursPanel } from '../panels/ColoursPanel.tsx';
+import { ElementsPanel } from '../panels/ElementsPanel.tsx';
+import { FontsPanel } from '../panels/FontsPanel.tsx';
 import { PartPanel } from '../panels/PartPanel.tsx';
 import { PicturesPanel } from '../panels/PicturesPanel.tsx';
-import { ThemePanel } from '../panels/ThemePanel.tsx';
+import { TextPanel } from '../panels/TextPanel.tsx';
 import { TemplateGallery } from '../templates/TemplateGallery.tsx';
 
 const PANELS: { id: Panel; name: string; Icon: typeof Image; line?: true }[] = [
   { id: 'templates', name: 'Templates', Icon: LayoutTemplate },
+  { id: 'text', name: 'Text', Icon: Type },
+  { id: 'elements', name: 'Elements', Icon: Shapes },
   { id: 'pictures', name: 'Photos', Icon: Image },
   { id: 'colours', name: 'Colours', Icon: Palette, line: true },
+  { id: 'fonts', name: 'Fonts', Icon: ALargeSmall },
   { id: 'background', name: 'Background', Icon: Wallpaper },
   { id: 'layers', name: 'Layers', Icon: Layers, line: true },
 ];
 
 function Body({ panel }: { panel: Panel }) {
-  const pageId = useEditor((s) => s.pageId);
-  const root = useEditor((s) => s.view?.design.pages.find((p) => p.id === s.pageId)?.root.id);
+  // Whatever was only shown by pointing at it goes with the panel.
+  useEffect(() => endPreview, []);
   if (panel === 'templates') return <TemplateGallery />;
+  if (panel === 'text') return <TextPanel />;
+  if (panel === 'elements') return <ElementsPanel />;
   if (panel === 'pictures') return <PicturesPanel />;
-  if (panel === 'colours') return <ThemePanel />;
+  if (panel === 'colours') return <ColoursPanel />;
+  if (panel === 'fonts') return <FontsPanel />;
   if (panel === 'layers') return <LayersList />;
-  return pageId && root ? <div className="space-y-6"><BackgroundPanel pageId={pageId} /><BoxPanel nodeId={root} isRoot /></div> : null;
+  return <BackgroundPanel />;
 }
 
 /**

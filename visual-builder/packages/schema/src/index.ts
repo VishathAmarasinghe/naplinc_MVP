@@ -34,6 +34,8 @@ export * from './palettes.ts';
 export * from './patterns.ts';
 export * from './decorations.ts';
 export * from './gradients.ts';
+export * from './frames.ts';
+export * from './shapes.ts';
 export * from './styleSheet.ts';
 export * from './template.ts';
 export * from './look.ts';

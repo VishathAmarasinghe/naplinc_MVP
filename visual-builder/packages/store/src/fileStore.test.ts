@@ -165,3 +165,40 @@ describe('FileStore', () => {
     expect(Object.keys(await store.listAssets(id))).toEqual(['a1', 'a2']);
   });
 });
+
+describe('rename, copy and bin', () => {
+  test('a new name changes the name alone', async () => {
+    const meta = await store.createProject({ name: 'Old', design: design() });
+    const m = await store.renameProject(meta.id, 'New');
+    expect(m).toMatchObject({ id: meta.id, name: 'New', head: 1, latest: 1 });
+    expect((await store.getProject(meta.id)).name).toBe('New');
+  });
+
+  test('a copy has the design as it is now, its own history, and does not change with the first', async () => {
+    const meta = await store.createProject({ name: 'First', design: design() });
+    await store.saveVersion(meta.id, titled('two'), { author: 'user' });
+    const copy = await store.copyProject(meta.id, 'Second');
+    expect(copy.id).not.toBe(meta.id);
+    expect(copy).toMatchObject({ name: 'Second', head: 1, undo: [], redo: [] });
+    await store.saveVersion(meta.id, titled('three'), { author: 'user' });
+    expect(JSON.stringify(await store.loadDesign(copy.id))).toContain('two');
+    await store.saveVersion(copy.id, titled('four'), { author: 'user' });
+    expect(JSON.stringify(await store.loadDesign(meta.id))).toContain('three');
+  });
+
+  test('the bin: out of the lists, back again, and gone for good only when old enough', async () => {
+    const [a, b, c] = await Promise.all(['A', 'B', 'C'].map((name) => store.createProject({ name, design: design() })));
+    await store.binProject(a!.id, true);
+    const when = (await store.binProject(b!.id, true)).deletedAt;
+    expect((await store.listProjects()).map((p) => p.id)).toEqual([c!.id]);
+    expect((await store.listProjects({ bin: true })).map((p) => p.id).sort()).toEqual([a!.id, b!.id].sort());
+    // Once more does not start its days again.
+    expect((await store.binProject(b!.id, true)).deletedAt).toBe(when);
+    expect((await store.binProject(a!.id, false)).deletedAt).toBeUndefined();
+    expect(await store.emptyBin(new Date(Date.now() - 60_000))).toEqual([]);
+    expect(existsSync(join(ws.root, 'projects', b!.id))).toBe(true);
+    expect(await store.emptyBin(new Date(Date.now() + 60_000))).toEqual([b!.id]);
+    expect(existsSync(join(ws.root, 'projects', b!.id))).toBe(false);
+    expect((await store.listProjects()).map((p) => p.id).sort()).toEqual([a!.id, c!.id].sort());
+  });
+});

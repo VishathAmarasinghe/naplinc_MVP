@@ -3,6 +3,7 @@ import { FONT_CATALOG, FONT_ROLES, resolveFonts, walkNodes, type BrandKit } from
 import { isDrawn } from './geometry.ts';
 import { elementFor } from './slides.ts';
 import { anchored } from './anchor.ts';
+import { colorName } from './names.ts';
 import { isElementNode } from './part.ts';
 import { chainNow, edit, nodeOf } from './store.ts';
 import { hasWords, styleOfWords, styleWords } from './typing.ts';
@@ -129,7 +130,7 @@ export function swatches(design: Design, tokens: Design['tokens'] = design.token
   const byColor = new Map<string, Swatch>();
   for (const name of ['ink', 'accent', 'accent2', 'bg', 'ink-muted', 'on-accent', 'panel', ...Object.keys(tokens)]) {
     const color = tokens[name]?.toUpperCase();
-    if (color && !byColor.has(color)) byColor.set(color, { value: `$${name}`, color, name: name.replace('-', ' ') });
+    if (color && !byColor.has(color)) byColor.set(color, { value: `$${name}`, color, name: colorName(name) });
   }
   const used = new Set<string>();
   for (const p of design.pages) for (const n of walkNodes(p.root)) {

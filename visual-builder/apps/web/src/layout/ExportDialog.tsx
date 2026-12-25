@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Download, LoaderCircle, Pencil, RotateCw } from 'lucide-react';
-import { openClaims, type ClaimReport, type ClaimReportText } from '@vb/schema';
+import { EMPTY_PICTURE, walkNodes, openClaims, type ImageNode, type ClaimReport, type ClaimReportText } from '@vb/schema';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { api, ApiError, type ExportFile } from '../api.ts';
@@ -49,6 +49,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   }, []);
   const check = useCallback(() => run(async () => { if (!projectId) return; if (!(await settled())) throw new Error('Your last changes are not saved yet. Try again when the connection is back.'); setReport(await api.checkClaims(projectId)); }), [projectId, run]);
   useEffect(() => { void check(); }, [check]);
+  const waiting = useProject((s) => s.design?.pages.reduce((n, p) => n + [...walkNodes(p.root)].filter((x) => x.type === 'image' && !x.hidden && (x as ImageNode).asset === EMPTY_PICTURE).length, 0) ?? 0);
   if (!projectId) return null;
 
   const accept = (t: ClaimReportText, yes: boolean) => run(async () => { setFiles(null); setReport(await api.acceptClaim(projectId, t.partId, yes)); });
@@ -99,6 +100,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
             )}
           </div>
         )}
+        {waiting > 0 && <p role="status" className="text-sm text-amber-700 dark:text-amber-400">{waiting === 1 ? 'One photo frame is' : `${waiting} photo frames are`} still empty and will show as a grey placeholder.</p>}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <DialogFooter>
           {open.some((t) => t.by === 'none') || (error && !report)

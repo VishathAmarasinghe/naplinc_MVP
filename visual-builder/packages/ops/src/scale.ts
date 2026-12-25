@@ -58,7 +58,7 @@ export function scaleNode<T extends Node>(node: T, by: number): T {
   switch (nodeKind(n)) {
     case 'image': {
       const i = n as ImageNode;
-      return { ...i, frame: { ...i.frame, w: round(i.frame.w * by), h: round(i.frame.h * by) } } as Node as T;
+      return { ...i, frame: { ...i.frame, w: round(i.frame.w * by), h: round(i.frame.h * by), ...(i.frame.radius === undefined ? {} : { radius: round(i.frame.radius * by) }) } } as Node as T;
     }
     case 'icon': return { ...n, size: round((n as IconNode).size * by) } as Node as T;
     case 'spacer': { const s = n as SpacerNode; return { ...s, w: round(s.w * by), h: round(s.h * by) } as Node as T; }

@@ -200,12 +200,12 @@ Read from its code on 2026-12-25 (`origin/main`, 1456b7e). **Every line must wor
 | 30 | Pictures: replace, move inside the frame, zoom, flip, brightness, contrast, saturation, tint | yes | yes |
 | 31 | Icons: colour, replace | yes | yes |
 | **Adding** | | | |
-| 32 | Text, shapes, lines, icons, emoji, decorations; a decoration finds a free corner by itself | no | 2b (the functions are there, the panels are not) |
+| 32 | Text, shapes, lines, icons, emoji, decorations; a decoration finds a free corner by itself | no | yes |
 | 33 | Pictures by upload, from the list, or dropped on the post | upload only | yes: upload, from the list, dropped or pasted |
 | **Whole post** | | | |
-| 34 | Palettes, own colours, font pairs, fonts per job, "Surprise me", preview on pointing | three themes | 2b |
-| 35 | Background: colour, gradient, pattern, texture, picture, several layers | in part | 2b (as before, in its own panel) |
-| 36 | List of texts that are hard to read, with repair | in the checks only | 2b (as before, in the checks) |
+| 34 | Palettes, own colours, font pairs, fonts per job, "Surprise me", preview on pointing | three themes | yes |
+| 35 | Background: colour, gradient, pattern, texture, picture, several layers | in part | yes |
+| 36 | List of texts that are hard to read, with repair | in the checks only | yes |
 | **Working** | | | |
 | 37 | Floating bar; right-click menu with the same actions; all keyboard shortcuts | shortcuts in part | yes |
 | 38 | Zoom with buttons and `Cmd` and wheel; fit to the window; show margins | no | yes |
@@ -346,7 +346,7 @@ Three steps. You look at the result after each one. No paid runs.
 
 **Done when** everything the Inspector could do can be done in the new places; every visible part of the 72 templates and 20 real posts can be moved and stretched and lands within 1px; one undo brings each change back; the export equals the canvas; no change is lost when the network stops or the page is reloaded.
 
-**2b: the look and adding**
+**2b: the look and adding** (*built 2026-12-25; see `handover-phase-2b.md`*)
 - Panels Colours, Fonts and Background, with preview on pointing, own palettes and "Surprise me"; "Hard to read" list with repair.
 - Panels Text, Elements and Photos: shapes, lines, icons, emoji, decorations, infographic blocks, frames and grids. Checklist 32 to 36.
 

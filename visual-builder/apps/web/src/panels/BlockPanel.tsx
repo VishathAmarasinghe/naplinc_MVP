@@ -8,11 +8,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { blockName, plainName } from '../editor/names.ts';
 import { useProject } from '../state/projectStore.ts';
 import { addItemOp, canAdd, canRemove, itemsOf } from './blockOps.ts';
 import { PanelTitle } from './controls.tsx';
 import { IconPicker } from './IconPicker.tsx';
 
+const paletteName = (p: string) => (p === 'brand' ? 'Of the post' : plainName(p));
 type FieldSpec = ReturnType<typeof getBlock>['editor'][number];
 
 const send = (ops: Operation[], label: string) => void useProject.getState().applyOps(ops, label);
@@ -69,20 +71,20 @@ export function BlockPanel({ nodeId, itemId }: { nodeId: string; itemId?: string
 
   return (
     <section aria-label="Block" className="space-y-4">
-      <PanelTitle>{block.name ?? block.block}</PanelTitle>
+      <PanelTitle>{block.name ?? blockName(block.block)}</PanelTitle>
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-1">
           <Label className="text-xs">Design</Label>
-          <Select items={def.designs.map((d) => ({ value: d, label: d }))} value={block.design} onValueChange={(d) => d && send([{ op: 'set', id: nodeId, path: 'design', value: d }], 'Block design')}>
+          <Select items={def.designs.map((d) => ({ value: d, label: plainName(d) }))} value={block.design} onValueChange={(d) => d && send([{ op: 'set', id: nodeId, path: 'design', value: d }], 'Block design')}>
             <SelectTrigger aria-label="Design" className="h-7 w-full"><SelectValue /></SelectTrigger>
-            <SelectContent>{def.designs.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent>
+            <SelectContent>{def.designs.map((d) => <SelectItem key={d} value={d}>{plainName(d)}</SelectItem>)}</SelectContent>
           </Select>
         </div>
         <div className="space-y-1">
           <Label className="text-xs">Palette</Label>
-          <Select items={Object.keys(PALETTES).map((p) => ({ value: p, label: p }))} value={block.palette ?? 'brand'} onValueChange={(p) => p && send([{ op: 'set', id: nodeId, path: 'palette', value: p }], 'Block palette')}>
+          <Select items={Object.keys(PALETTES).map((p) => ({ value: p, label: paletteName(p) }))} value={block.palette ?? 'brand'} onValueChange={(p) => p && send([{ op: 'set', id: nodeId, path: 'palette', value: p }], 'Block palette')}>
             <SelectTrigger aria-label="Palette" className="h-7 w-full"><SelectValue /></SelectTrigger>
-            <SelectContent>{Object.keys(PALETTES).map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
+            <SelectContent>{Object.keys(PALETTES).map((p) => <SelectItem key={p} value={p}>{paletteName(p)}</SelectItem>)}</SelectContent>
           </Select>
         </div>
       </div>

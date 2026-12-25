@@ -1,6 +1,7 @@
+import { patternInside } from '@vb/ops';
 import { layerCss, tokensCss } from '@vb/renderer';
 import { FADES, GRADIENT_STOPS_MAX, GRADIENTS, PATTERNS, type BackgroundLayer, type Color, type Fade, type Filling, type Gradient, type PatternLayer } from '@vb/schema';
-import { Plus, X } from 'lucide-react';
+import { ArrowUp, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { tokensNow, useEditor } from '../store.ts';
@@ -56,12 +57,29 @@ export function ColorButton({ label, value, onPick, className }: { label: string
   );
 }
 
-export const readyPattern = (slug: PatternLayer['pattern'], now?: PatternLayer | null): PatternLayer => ({ ...(now ?? { type: 'pattern', color: '$ink', opacity: 0.15 }), pattern: slug });
 export const patternPicture = (slug: PatternLayer['pattern']): BackgroundLayer[] => [{ type: 'pattern', pattern: slug, color: '$ink', opacity: 0.6 }];
 
-type OnFilling<T> = (next: T, slider?: boolean) => void;
+export type OnFilling<T> = (next: T, slider?: boolean) => void;
 const percent = (v: number) => `${Math.round(v * 100)}%`;
 export const Strength = ({ value, onValue }: { value: number; onValue: (v: number) => void }) => <Slide label="Strength" min={0} max={1} step={0.01} value={value} show={percent(value)} onChange={onValue} />;
+
+/** Where a gradient runs to, as in CSS: 0° is up, 90° to the right. */
+const DIRECTIONS = [[0, 'up'], [45, 'up and right'], [90, 'right'], [135, 'down and right'], [180, 'down'], [225, 'down and left'], [270, 'left'], [315, 'up and left']] as const;
+export function DirectionField({ angle, onAngle }: { angle: number; onAngle: (angle: number, slider?: boolean) => void }) {
+  const now = Math.round(((angle % 360) + 360) % 360);
+  return (
+    <div className="space-y-2">
+      <Slide label="Direction" min={0} max={360} value={now} show={`${now}°`} onChange={(v) => onAngle(v % 360, true)} />
+      <div role="group" aria-label="Ready directions" className="flex justify-between gap-0.5">
+        {DIRECTIONS.map(([deg, name]) => (
+          <button key={deg} type="button" title={`To the ${name}, ${deg}°`} aria-label={`Direction ${name}`} aria-pressed={now === deg} onClick={() => onAngle(deg)} className={cn('flex size-7 items-center justify-center rounded-md border border-border hover:border-primary', now === deg && 'bg-primary/15 text-primary')}>
+            <ArrowUp className="size-3.5" style={{ transform: `rotate(${deg}deg)` }} />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const SHAPES = [{ value: 'line', name: 'Straight' }, { value: 'round', name: 'Round' }, { value: 'circle', name: 'In a circle' }] as const;
 export function GradientFields({ value: g, onValue }: { value: Gradient; onValue: OnFilling<Gradient> }) {
@@ -84,7 +102,7 @@ export function GradientFields({ value: g, onValue }: { value: Gradient; onValue
         <div className="flex items-center gap-2 text-xs"><ColorButton label="Last colour" value={g.to} onPick={(to) => onValue({ ...g, to }, true)} />Last colour</div>
         {via.length < GRADIENT_STOPS_MAX ? <button type="button" onClick={() => setVia([...via, { color: '$accent', at: Math.min(1, Math.max(0, via.length ? (via.at(-1)!.at + 1) / 2 : 0.5)) }])} className="flex items-center gap-1 text-xs text-primary hover:underline"><Plus className="size-3" /> Add a colour</button> : null}
       </div>
-      {shape !== 'round' ? <Slide label="Direction" min={0} max={360} value={((g.angle % 360) + 360) % 360} show={`${Math.round(((g.angle % 360) + 360) % 360)}°`} onChange={(angle) => onValue({ ...g, angle }, true)} /> : null}
+      {shape !== 'round' ? <DirectionField angle={g.angle} onAngle={(angle, slider) => onValue({ ...g, angle }, slider)} /> : <p className="text-xs text-muted-foreground">A round gradient has no direction: move its middle instead.</p>}
       {shape !== 'line' ? (
         <>
           <Slide label="Middle, from the left" min={0} max={1} step={0.01} value={at.x} show={percent(at.x)} onChange={(x) => onValue({ ...g, at: { ...at, x } }, true)} />
@@ -124,7 +142,7 @@ export function FillingChoice({ value, onValue }: { value: Filling | null; onVal
       <p className="text-xs text-muted-foreground">Gradients</p>
       <Some list={GRADIENTS} first={4} className="grid grid-cols-4 gap-1.5">{(g) => <PictureButton key={g.slug} label={g.name} onClick={() => onValue(g.layer)}><LayerPicture layers={[g.layer]} /></PictureButton>}</Some>
       <p className="text-xs text-muted-foreground">Patterns</p>
-      <Some list={PATTERNS} className="grid grid-cols-4 gap-1.5">{(p) => <PictureButton key={p.slug} label={p.name} on={value?.type === 'pattern' && value.pattern === p.slug} onClick={() => onValue(value?.type === 'pattern' ? readyPattern(p.slug, value) : { type: 'pattern', pattern: p.slug, color: '$bg', opacity: 0.5 })}><LayerPicture layers={patternPicture(p.slug)} /></PictureButton>}</Some>
+      <Some list={PATTERNS} className="grid grid-cols-4 gap-1.5">{(p) => <PictureButton key={p.slug} label={p.name} on={value?.type === 'pattern' && value.pattern === p.slug} onClick={() => onValue(patternInside(p.slug, value))}><LayerPicture layers={patternPicture(p.slug)} /></PictureButton>}</Some>
     </div>
   );
 }

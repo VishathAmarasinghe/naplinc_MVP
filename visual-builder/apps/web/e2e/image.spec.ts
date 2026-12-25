@@ -31,8 +31,7 @@ test('S14: upload rotated low-res photo, crop tight, change ratio and shape', as
 
   await panel.getByRole('button', { name: '1:1' }).click();
   await expect(page.getByText('version 4')).toBeVisible();
-  await panel.getByRole('combobox', { name: 'Shape' }).click();
-  await page.getByRole('option', { name: 'oval' }).click();
+  await panel.getByRole('radio', { name: 'Oval' }).click();
   await expect(page.getByText('version 5')).toBeVisible();
   const el = frame(page).locator(`[data-vb-id="${added.id}"]`);
   await expect(el).toHaveCSS('border-radius', '50%');

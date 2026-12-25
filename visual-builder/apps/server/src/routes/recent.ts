@@ -21,8 +21,9 @@ export function recentRoutes(rt: Runtime): Hono {
     return toJpeg(await rt.measurer.screenshot(renderPage(design, page.id, await serverRenderCtx(rt, id, 'export'))), PICTURE.quality, PICTURE.width);
   }
 
-  app.get('/recent', async (c) => c.json((await rt.store.listRecent()).map(({ meta, changedAt }): RecentWork => ({
-    id: meta.id, name: meta.name, changedAt, picture: `/api/projects/${meta.id}/picture?v=${meta.head}`,
+  /** With `?bin=1`: only what is in the bin. */
+  app.get('/recent', async (c) => c.json((await rt.store.listRecent({ bin: c.req.query('bin') === '1' })).map(({ meta, changedAt }): RecentWork => ({
+    id: meta.id, name: meta.name, changedAt, picture: `/api/projects/${meta.id}/picture?v=${meta.head}`, ...(meta.deletedAt ? { deletedAt: meta.deletedAt } : {}),
   }))));
 
   /** 204 for a post with nothing on it yet. */

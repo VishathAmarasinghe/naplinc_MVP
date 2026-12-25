@@ -9,7 +9,7 @@ import { edit, isPinned, nodeOf, useEditor } from './store.ts';
 /** "Copy style": the look of one part, put on others of the same kind. Words, place and size of a box stay. */
 
 type Kind = 'text' | 'shape' | 'drawn' | 'image' | 'icon';
-export type StyleCopy = { kind: Kind; values: Record<string, string | undefined>; list?: ElementNode['list']; image?: Partial<ImageNode> & { shape?: ImageNode['frame']['shape'] }; color?: string };
+export type StyleCopy = { kind: Kind; values: Record<string, string | undefined>; list?: ElementNode['list']; image?: Partial<ImageNode> & { shape?: ImageNode['frame']['shape']; radius?: number | undefined }; color?: string };
 
 const TEXT = ['font-family', 'font-weight', 'font-style', 'font-size', 'color', 'letter-spacing', 'line-height', 'text-transform', 'text-decoration', 'text-align', 'opacity'];
 const SURFACE = ['background', 'background-color', 'background-image', 'border', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-color', 'border-width', 'border-style', 'border-radius', 'box-shadow', 'opacity'];
@@ -30,7 +30,7 @@ export function takeStyle(id: string): StyleCopy | null {
   const [kind, node, el] = [styleKind(id), nodeOf(id), elementFor(id)];
   if (!kind || !node || !el) return null;
   const cs = el.ownerDocument.defaultView!.getComputedStyle(el);
-  if (kind === 'image') { const { filters, tint, fade, frame } = node as ImageNode; return { kind, values: {}, image: { filters, tint, fade, shape: frame.shape } }; }
+  if (kind === 'image') { const { filters, tint, fade, frame } = node as ImageNode; return { kind, values: {}, image: { filters, tint, fade, shape: frame.shape, radius: frame.radius } }; }
   if (kind === 'icon') return { kind, values: {}, color: (node as IconNode).color };
   const { style = {}, attrs = {}, list } = node as ElementNode;
   if (kind === 'shape') return { kind, values: Object.fromEntries(SURFACE.map((k) => [k, style[k]])) };
@@ -51,7 +51,7 @@ export function putStyle(ids: string[], copy: StyleCopy): void {
   const ops = ids.filter((id) => canPutStyle(id, copy)).flatMap((id): Operation[] => {
     const node = nodeOf(id)!;
     const set = (path: string, value: unknown): Operation => ({ op: 'set', id, path, value });
-    if (copy.kind === 'image') { const { shape, ...rest } = copy.image!; return [...Object.entries(rest).map(([k, v]) => set(k, v)), ...(shape ? [set('frame.shape', shape)] : [])]; }
+    if (copy.kind === 'image') { const { shape, radius, ...rest } = copy.image!; return [...Object.entries(rest).map(([k, v]) => set(k, v)), ...(shape ? [set('frame.shape', shape), set('frame.radius', radius)] : [])]; }
     if (copy.kind === 'icon') return [set('color', copy.color)];
     const e = node as ElementNode;
     if (copy.kind === 'shape') return Object.entries(copy.values).filter(([k, v]) => v !== e.style?.[k]).map(([k, v]) => set(`style.${k}`, v));

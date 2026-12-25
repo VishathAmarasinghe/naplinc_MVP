@@ -6,7 +6,7 @@ import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu';
 import { cn } from '@/lib/utils';
 import { CANVAS_SANDBOX, whenFrameReady } from '../../canvas/frame.ts';
 import { isGroup } from '../actions.ts';
-import { addPicture, uploadPicture } from '../add.ts';
+import { addPicture, isWaiting, replacePicture, uploadPicture } from '../add.ts';
 import { startCopy } from '../copies.ts';
 import { isPicture, startCropDrag, startCropping, stopCropping } from '../crop.ts';
 import { contains, frameOf, type Point } from '../geometry.ts';
@@ -18,7 +18,7 @@ import type { Entry } from '../menu.ts';
 import { kindOf } from '../part.ts';
 import { deeper, elementOf, pick } from '../pick.ts';
 import type { Handle, Handles } from '../sizer.ts';
-import { docOf, elementFor, mountSlide, redraw, refreshFrame, slideHtml } from '../slides.ts';
+import { activeDoc, docOf, elementFor, mountSlide, redraw, refreshFrame, slideHtml } from '../slides.ts';
 import { choose, connectionIsBack, isPinned, lookForChanges, nodeOf, select, selectGround, selectItem, setZoom, toggle, useEditor, useLive, withGroup, ZOOMS } from '../store.ts';
 import { canPutStyle, putStyle } from '../style.ts';
 import { canType, isDrawnText, keepTyping, startTyping, stopTyping } from '../typing.ts';
@@ -127,12 +127,23 @@ export function Canvas({ children }: { children?: React.ReactNode }) {
     window.addEventListener('pointercancel', end);
   };
 
+  /** A frame without a picture under the pointer. */
+  const waitingAt = (e: React.DragEvent): string | null => {
+    const [layer, doc] = [box.current?.querySelector('[data-slide]'), activeDoc()];
+    if (!layer || !doc) return null;
+    const r = layer.getBoundingClientRect();
+    const hit = doc.elementFromPoint((e.clientX - r.left) / scale, (e.clientY - r.top) / scale)?.closest('[data-vb-waiting]');
+    return hit?.getAttribute('data-vb-id') ?? null;
+  };
+
   const onDrop = async (e: React.DragEvent) => {
     const file = Array.from(e.dataTransfer.files).find((f) => f.type.startsWith('image/'));
     if (!file) return;
     e.preventDefault();
+    const waits = waitingAt(e);
     const asset = await uploadPicture(file);
-    if (asset) addPicture(asset);
+    if (!asset) return;
+    if (waits && isWaiting(waits)) replacePicture(waits, asset); else addPicture(asset);
   };
 
   return (

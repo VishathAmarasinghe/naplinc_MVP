@@ -2,13 +2,13 @@
 
 *Written 2026-12-25 for the next session. Read this first, then `design-tools-and-templates-plan.md` (the approved plan) and `template-index.md`.*
 
-> **Phase 2a is built, tested and on `main` (2026-12-25).** What was built, the choices made and the test results are in `handover-phase-2a.md`. Then comes 2b.
+> **Phase 2a is built, tested and on `main` (2026-12-25).** What was built, the choices made and the test results are in `handover-phase-2a.md`. **Phase 2b is built, tested and on `main`**: `handover-phase-2b.md`. Next is 2c, only on the owner's command.
 
 ## Where to work
 
 | Work | Folder (inside `Web Apps/`) | Branch |
 | --- | --- | --- |
-| **Visual builder** (this) | `naplinc-vb-design-tools/visual-builder` | `vb/design-tools`, pushed to GitHub, not merged into `main` |
+| **Visual builder** (this) | `naplinc-vb-design-tools/visual-builder` | `vb/design-tools`, pushed and merged into `main` up to 2b |
 | **Carousel maker** | `naplinc Main App` | `carousel/phase-3` |
 
 Both are the same Git project: the first folder is a worktree of the second. Each session stays in its own folder. The worktree holds only `visual-builder`, `carousel_BE`, `scripts` and the files at the top level. Read the carousel editor (`carousel_maker_frontend`) with `git show main:carousel_maker_frontend/...`. Take carousel code only from committed state.
@@ -28,7 +28,7 @@ Commits: d9b1702 (base and templates), a694abc (merge of main), 3d6a56e (index).
 
 ## What is not done
 
-- No panels yet for fonts, palettes, text and elements (phase 2b), nor for charts and tables (2c). The agents do not use templates.
+- No panels yet for charts and tables (2c). The agents do not use templates.
 - In data templates the drawing (bars, rings, lines) does not follow a changed number. The gallery says so.
 - Phase 1 rest: `checks`, `store`, `assets` and part of `schema` are still the visual builder's own versions.
 - Each template has one layout; the plan allowed up to three (few or many points).
@@ -38,7 +38,7 @@ Commits: d9b1702 (base and templates), a694abc (merge of main), 3d6a56e (index).
 
 ## Next: phase 2, design tools in the screen (no paid runs)
 
-The owner changed the plan on 2026-12-25 (plan sections 4 and 7): no Brand panel; no Inspector column, its settings go to the left panel and a floating bar above the post; the chat starts at 340px; shapes, charts, tables, photo frames and grids are added. Three steps, and the owner looks after each: **2a** (done) the new screen with the whole canvas engine of the carousel editor, **2b** (next, after the owner's yes) look and adding, **2c** charts and tables. Plan section 4.5 is a checklist of 41 things the carousel editor can do; every one must work here (owner: "make sure we need all movings and things we had in carousel").
+The owner changed the plan on 2026-12-25 (plan sections 4 and 7): no Brand panel; no Inspector column, its settings go to the left panel and a floating bar above the post; the chat starts at 340px; shapes, charts, tables, photo frames and grids are added. Three steps, and the owner looks after each: **2a** (done) the new screen with the whole canvas engine of the carousel editor, **2b** (done) look and adding, **2c** charts and tables. Plan section 4.5 is a checklist of 41 things the carousel editor can do; every one must work here (owner: "make sure we need all movings and things we had in carousel").
 
 ## Later, in phase 4: "Refer to a template" on the start page
 

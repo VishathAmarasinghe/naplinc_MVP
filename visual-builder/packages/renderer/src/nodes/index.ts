@@ -8,7 +8,7 @@ import type { NodeEnv } from './types.ts';
 
 export type { NodeEnv } from './types.ts';
 export { renderList, renderRuns, MARK_CSS } from './runs.ts';
-export { blurWarning, computeCrop, shapeCss, type Crop } from './crop.ts';
+export { blurWarning, computeCrop, pictureRadius, shapeCss, type Crop } from './crop.ts';
 
 /** Renders any node to an HTML string. Children are never the root. */
 export function renderNode(node: Node, env: NodeEnv): string {

@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bagOfWordsEmbed, checkLangfuse, createRuntime, fakeChatFactoryFromFile, generateTool, type FakeRouteModule, recoverRuns, registerAgentTool, restyleTool, startLangfuse, stopLangfuse } from '@vb/agent';
 import { pixelDiff } from '@vb/measure/node';
+import { BIN_DAYS } from '@vb/schema';
 import { indexSettings, startTemplateIndex, studioIcons, templateShelf } from '@vb/templates';
 import { createApp } from './app.ts';
 import { loadEnv } from './env.ts';
@@ -35,6 +36,8 @@ const runtime = await createRuntime({
 // Runs the last server left mid-step become failed; ones waiting on the user come back as interrupted.
 const recovered = await recoverRuns(runtime);
 if (recovered.interrupted || recovered.failed || recovered.stopped) console.warn(`[server] runs after restart: ${recovered.interrupted} waiting on the user, ${recovered.failed} stopped mid-step (failed), ${recovered.stopped} two-agent runs stopped (they can continue)`);
+const removed = await runtime.store.emptyBin(new Date(Date.now() - BIN_DAYS * 86_400_000));
+if (removed.length) console.log(`[server] ${removed.length} posts were in the bin for over ${BIN_DAYS} days and are removed: ${removed.join(', ')}`);
 registerAgentTool(generateTool);
 registerAgentTool(restyleTool);
 const { icons } = runtime;

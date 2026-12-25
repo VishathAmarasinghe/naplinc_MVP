@@ -65,7 +65,7 @@ test('selected words: bold, italic and a colour of their own', async ({ page, re
   await bar.getByRole('button', { name: 'Bold' }).click();
   await bar.getByRole('button', { name: 'Italic' }).click();
   await bar.getByRole('button', { name: 'Colour', exact: true }).click();
-  await page.locator('[data-slot="popover-content"]').getByRole('button', { name: 'Colour accent2', exact: true }).click();
+  await page.locator('[data-slot="popover-content"]').getByRole('button', { name: 'Colour Second accent', exact: true }).click();
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('editing')).toHaveText('');
@@ -107,11 +107,11 @@ test('box controls: arrange, align, gap, padding, corners, background and border
   await slide('Corner radius', 8);
   await expect.poll(async () => (await saved(request, meta.id, 'n5')).style!['border-radius']).toBe('16px');
 
-  await box.getByRole('button', { name: 'Background panel', exact: true }).click();
+  await box.getByRole('button', { name: 'Background Boxes', exact: true }).click();
   await expect.poll(async () => (await saved(request, meta.id, 'n5')).style!['background-color']).toBe('$panel');
   await slide('Border', 3);
-  await expect(box.getByRole('button', { name: 'Border colour accent', exact: true })).toBeVisible();
-  await box.getByRole('button', { name: 'Border colour accent', exact: true }).click();
+  await expect(box.getByRole('button', { name: 'Border colour Accent', exact: true })).toBeVisible();
+  await box.getByRole('button', { name: 'Border colour Accent', exact: true }).click();
   await expect.poll(async () => (await saved(request, meta.id, 'n5')).style).toMatchObject({ 'border-width': '3px', 'border-style': 'solid', 'border-color': '$accent' });
   await expect(key).toHaveCSS('border-top-width', '3px');
   await expect(key).toHaveCSS('border-top-left-radius', '16px');
@@ -127,6 +127,7 @@ test('page layout: the whole page content moves to the middle', async ({ page, r
   await open(page, name);
   await expect(frame(page).getByText('all your doors')).toBeVisible();
   await openPanel(page, 'Background');
+  await page.getByText('Layout of the page').click();
   const box = page.getByRole('region', { name: 'Box' });
   await expect(box.getByText('Page layout')).toBeVisible();
   await expect(box.getByRole('slider', { name: 'Corner radius' })).toHaveCount(0);

@@ -6,7 +6,7 @@ import brandJson from '../../../../workspace/brand.json' with { type: 'json' };
 import modelsJson from '../../../../workspace/models.json' with { type: 'json' };
 import sampleJson from '../../../../packages/schema/fixtures/sample-design.json' with { type: 'json' };
 import { createRuntime, type Runtime } from '@vb/agent';
-import { loadBrand, type CheckItem, type Design, type ProjectMeta } from '@vb/schema';
+import { loadBrand, newDesign, type CheckItem, type Design, type ProjectMeta } from '@vb/schema';
 import { FileStore } from '@vb/store';
 import { createApp } from '../app.ts';
 
@@ -43,3 +43,18 @@ describe('check endpoint', () => {
     expect(saved.pages[0].items.length).toBe(body.pages[0]!.items.length);
   }, 60000);
 });
+
+test('the reading check finds words in the colour of their ground, names a colour that reads, and finds nothing on a good post', async () => {
+  const post = async (color?: string) => {
+    const d = newDesign(rt.brand, 'single');
+    d.pages[0]!.root.children = [{ id: 'n2', tag: 'h1', name: 'Headline', style: { 'font-size': '90px', ...(color ? { color } : {}) }, runs: [{ text: 'Words to read' }] }];
+    d.nextId = 3;
+    d.pages[0]!.background = [{ type: 'solid', color: '$bg' }];
+    const { id } = await rt.store.createProject({ name: 'Read', design: d });
+    return (await (await app.request(`/api/projects/${id}/reading`, { method: 'POST' })).json()) as { version: number; texts: { nodeId: string; use: string | null }[] };
+  };
+  expect((await post()).texts).toEqual([]);
+  const { texts } = await post('$bg');
+  expect(texts).toEqual([expect.objectContaining({ nodeId: 'n2' })]);
+  expect(texts[0]!.use).toBeTruthy();
+}, 30_000);

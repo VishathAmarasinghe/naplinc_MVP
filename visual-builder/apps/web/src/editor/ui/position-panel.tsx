@@ -12,6 +12,8 @@ import { setField } from '../look.ts';
 import { isPinned, nodeOf, useEditor, useLive } from '../store.ts';
 import { styleKind } from '../style.ts';
 import { boxLook, setPadding, setRadius } from '../surface.ts';
+import { CornerField } from './part-bar.tsx';
+import { FrameChoice } from './frame-choice.tsx';
 import { Choice, NumberField, Slide, Title, Tool } from './fields.tsx';
 
 const EDGES: [Edge, string, typeof MoveUp][] = [
@@ -21,7 +23,6 @@ const EDGES: [Edge, string, typeof MoveUp][] = [
 const ANCHORS: { value: Anchor; name: string; icon: React.ReactNode }[] = [
   { value: 'top', name: 'Grows down', icon: <MoveDown /> }, { value: 'middle', name: 'Grows both ways', icon: <FoldVertical /> }, { value: 'bottom', name: 'Grows up', icon: <MoveUp /> },
 ];
-const FRAMES = [{ value: 'rect', name: 'Square' }, { value: 'rounded', name: 'Round' }, { value: 'oval', name: 'Oval' }, { value: 'arch', name: 'Arch' }] as const;
 
 /** Where the selected parts are, how large they are, and how they stand to the page. */
 export function PositionPanel({ ids }: { ids: string[] }) {
@@ -82,7 +83,8 @@ export function PositionPanel({ ids }: { ids: string[] }) {
       {id && !locked && kind === 'image' ? (
         <section className="space-y-3">
           <Title>Frame of the picture</Title>
-          <Choice label="Frame" value={(node as ImageNode).frame.shape} options={FRAMES} onValue={(shape) => setField(id, 'frame.shape', shape, 'Change frame')} />
+          <FrameChoice id={id} node={node as ImageNode} />
+          <CornerField id={id} node={node as ImageNode} />
           <Slide label="Zoom" min={1} max={4} step={0.01} value={(node as ImageNode).zoom} show={`${Math.round((node as ImageNode).zoom * 100)}%`} onChange={(v) => setField(id, 'zoom', v, 'Zoom picture', true)} />
         </section>
       ) : null}

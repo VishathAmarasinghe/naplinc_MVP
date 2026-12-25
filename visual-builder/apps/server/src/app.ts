@@ -14,6 +14,7 @@ import { checkRoutes } from './routes/check.ts';
 import { exportRoutes } from './routes/export.ts';
 import { fileRoutes } from './routes/files.ts';
 import { iconRoutes } from './routes/icons.ts';
+import { paletteRoutes } from './routes/palettes.ts';
 import { recentRoutes } from './routes/recent.ts';
 import { projectRoutes } from './routes/projects.ts';
 import { conceptRoutes } from './routes/concepts.ts';
@@ -46,6 +47,7 @@ export function createApp(input: AppDeps): Hono {
   if (deps.runtime && deps.shelf) app.route('/api/templates', templateUseRoutes(deps.runtime, deps.shelf, deps.templates));
   if (deps.templates) app.route('/api/templates', templateIndexRoutes(deps.templates));
   app.route('/api/brand', brandRoutes(deps));
+  app.route('/api/palettes', paletteRoutes(deps.store));
   app.route('/api/icons', iconRoutes(deps.icons ?? emptyIconIndex));
   app.route('/files', fileRoutes(deps));
   app.notFound((c) => c.json({ error: 'not_found' }, 404));

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import type { ImageNode } from '@vb/schema';
+import { EMPTY_PICTURE, PICTURE_FRAMES, type ImageNode } from '@vb/schema';
 import { sample, testCtx } from '../testkit.ts';
 import { renderNode, type NodeEnv } from './index.ts';
 
@@ -46,5 +46,24 @@ describe('image nodes', () => {
   test('a free image keeps page coordinates before its frame style', () => {
     const n = { ...photo, position: { x: 10, y: 20, w: 952, z: 2, home: { parentId: 'n1', afterId: null } } };
     expect(renderNode(n, env)).toContain('style="position:absolute;left:10px;top:20px;width:952px;z-index:2;overflow:hidden;height:500px;');
+  });
+});
+
+describe('frames', () => {
+  const framed = (frame: ImageNode['frame'], more: Partial<ImageNode> = {}) => renderNode({ ...photo, frame, ...more }, env);
+  test('a radius of its own wins over that of the shape, and only square and round frames have one', () => {
+    expect(framed({ w: 400, h: 300, shape: 'rect', radius: 33 })).toContain('border-radius:33px');
+    expect(framed({ w: 400, h: 300, shape: 'rounded', radius: 0 })).not.toContain('border-radius:24px');
+    expect(framed({ w: 400, h: 300, shape: 'oval', radius: 33 })).not.toContain('border-radius:33px');
+  });
+  test('every shape is drawn in the size of the whole frame, with its picture and while it waits for one', () => {
+    for (const f of PICTURE_FRAMES) {
+      const html = framed({ w: f.w, h: f.h, shape: f.shape });
+      expect(html, f.slug).toContain(`width:${f.w}px;height:${f.h}px`);
+      expect(html, f.slug).toContain('a1.preview.jpg');
+      const waits = framed({ w: f.w, h: f.h, shape: f.shape }, { asset: EMPTY_PICTURE });
+      expect(waits, f.slug).toContain('data-vb-waiting');
+      expect(waits, f.slug).not.toContain('<img');
+    }
   });
 });

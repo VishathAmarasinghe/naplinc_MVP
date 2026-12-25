@@ -48,7 +48,7 @@ export function measurePage(pageId: string, doc?: Document): DomPageMeasurement 
     if (el.hasAttribute('data-vb-item') && !el.hasAttribute('data-vb-id')) return 'blockItem';
     if (el.hasAttribute('data-block')) return 'block';
     if (el.hasAttribute('data-vb-spacer')) return 'spacer';
-    if (el.hasAttribute('data-vb-missing-image') || el.querySelector(':scope > img')) return 'image';
+    if (el.hasAttribute('data-vb-missing-image') || el.hasAttribute('data-vb-waiting') || el.querySelector(':scope > img, :scope > div:not([data-vb-id]) > img')) return 'image';
     if (el.hasAttribute('data-vb-missing-icon') || (el.querySelector(':scope > svg') && !(el.textContent ?? '').trim())) return 'icon';
     return isTextual(el) ? 'text' : 'element';
   };

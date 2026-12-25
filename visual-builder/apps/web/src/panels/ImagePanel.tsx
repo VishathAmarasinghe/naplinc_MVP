@@ -1,20 +1,23 @@
 import { FlipHorizontal2, Move, RotateCcw } from 'lucide-react';
 import { findNode } from '@vb/ops';
 import { blurWarning, computeCrop } from '@vb/renderer';
-import type { ImageNode, Operation } from '@vb/schema';
+import { EMPTY_PICTURE, pictureArea, type ImageNode, type Operation } from '@vb/schema';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { replacePicture } from '../editor/add.ts';
 import { startCropping, stopCropping } from '../editor/crop.ts';
 import { commit as finish, live as show } from '../editor/live.ts';
+import { colorName } from '../editor/names.ts';
 import { useEditor } from '../editor/store.ts';
+import { FrameChoice } from '../editor/ui/frame-choice.tsx';
+import { CornerField } from '../editor/ui/part-bar.tsx';
 import { useProject } from '../state/projectStore.ts';
 import { PanelTitle, SliderRow } from './controls.tsx';
 import { cropBox, frameForRatio, type Ratio } from './imageMath.ts';
 import { UploadButton } from './UploadButton.tsx';
 
-const SHAPES: ImageNode['frame']['shape'][] = ['rect', 'rounded', 'oval', 'arch'];
 const RATIOS: Ratio[] = ['4:5', '1:1', '16:9'];
 const NO_TINT = 'none';
 
@@ -29,9 +32,11 @@ export function ImagePanel({ nodeId }: { nodeId: string }) {
 
   const asset = assets[node.asset];
   const natural = asset ? { w: asset.width, h: asset.height } : { w: node.frame.w, h: node.frame.h };
-  const crop = computeCrop(natural, node.frame, node.focus, node.zoom, node.flip);
-  const warning = asset ? blurWarning(crop, node.frame.w) : null;
-  const box = cropBox(crop, node.frame);
+  const area = pictureArea(node.frame);
+  const waiting = node.asset === EMPTY_PICTURE;
+  const crop = computeCrop(natural, area, node.focus, node.zoom, node.flip);
+  const warning = asset ? blurWarning(crop, area.w) : null;
+  const box = cropBox(crop, area);
   const filters = node.filters ?? { brightness: 100, contrast: 100, saturation: 100 };
   const set = (path: string, value: unknown): Operation => ({ op: 'set', id: nodeId, path, value });
   const live = (op: Operation) => show([op]);
@@ -54,14 +59,14 @@ export function ImagePanel({ nodeId }: { nodeId: string }) {
           />
         </div>
       ) : (
-        <p className="text-xs text-destructive">The image file is missing.</p>
+        <p className={waiting ? 'text-xs text-muted-foreground' : 'text-xs text-destructive'}>{waiting ? 'This frame waits for its picture. Choose one here, click one under Photos, or drop a file on it.' : 'The image file is missing.'}</p>
       )}
       {warning && <p role="status" className="text-xs font-medium text-amber-600">{warning}</p>}
 
       <div className="flex flex-wrap gap-1.5">
-        <UploadButton label="Replace image" onUploaded={(a) => now([set('asset', a.id)], 'Replace image')} />
+        <UploadButton label={waiting ? 'Choose image' : 'Replace image'} onUploaded={(a) => replacePicture(nodeId, a)} />
         <Button
-          size="sm" variant={cropping ? 'secondary' : 'outline'} aria-pressed={cropping}
+          size="sm" variant={cropping ? 'secondary' : 'outline'} aria-pressed={cropping} disabled={waiting}
           onClick={() => (cropping ? stopCropping() : startCropping(nodeId))}
         >
           <Move /> Reposition
@@ -77,10 +82,8 @@ export function ImagePanel({ nodeId }: { nodeId: string }) {
             <Button key={r} size="xs" variant="outline" onClick={() => now([set('frame', { ...node.frame, ...frameForRatio(node.frame.w, r) })], 'Frame ratio')}>{r}</Button>
           ))}
         </div>
-        <Select items={SHAPES.map((s) => ({ value: s, label: s }))} value={node.frame.shape} onValueChange={(s) => s && now([set('frame', { ...node.frame, shape: s })], 'Frame shape')}>
-          <SelectTrigger aria-label="Shape" className="h-7 w-full"><SelectValue /></SelectTrigger>
-          <SelectContent>{SHAPES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-        </Select>
+        <FrameChoice id={nodeId} node={node} />
+        <CornerField id={nodeId} node={node} />
         <label className="flex items-center gap-2 text-xs">
           <Switch aria-label="Flip" checked={!!node.flip} onCheckedChange={(v) => now([set('flip', v)], 'Flip')} />
           <FlipHorizontal2 className="size-3.5" /> Flip
@@ -97,14 +100,14 @@ export function ImagePanel({ nodeId }: { nodeId: string }) {
       <div className="space-y-1.5">
         <Label className="text-xs">Tint</Label>
         <Select
-          items={[{ value: NO_TINT, label: 'No tint' }, ...tokens.map((t) => ({ value: t, label: t }))]}
+          items={[{ value: NO_TINT, label: 'No tint' }, ...tokens.map((t) => ({ value: t, label: colorName(t) }))]}
           value={node.tint ? node.tint.color.replace(/^\$/, '') : NO_TINT}
           onValueChange={(t) => now([set('tint', t === NO_TINT || !t ? undefined : { color: `$${t as string}`, opacity: node.tint?.opacity ?? 0.3 })], 'Tint')}
         >
           <SelectTrigger aria-label="Tint" className="h-7 w-full"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value={NO_TINT}>No tint</SelectItem>
-            {tokens.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+            {tokens.map((t) => <SelectItem key={t} value={t}><span className="size-3.5 rounded border border-border" style={{ backgroundColor: design.tokens[t] }} />{colorName(t)}</SelectItem>)}
           </SelectContent>
         </Select>
         <SliderRow

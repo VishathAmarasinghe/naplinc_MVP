@@ -31,11 +31,20 @@ export function blurWarning(crop: Crop, frameW: number): string | null {
   return `May look blurry: only ${Math.round(crop.sourcePxAcross)}px for a ${frameW}px frame`;
 }
 
-export function shapeCss(shape: ImageNode['frame']['shape'], frame: { w: number; h: number }, brand: BrandKit): string {
+/** How round the corners of a picture are, in px; null for shapes without corners. */
+export function pictureRadius(frame: ImageNode['frame'], brand: BrandKit): number | null {
+  if (frame.shape !== 'rect' && frame.shape !== 'rounded') return null;
+  return Math.min(frame.radius ?? (frame.shape === 'rect' ? 0 : brand.radius.medium), Math.min(frame.w, frame.h) / 2);
+}
+
+export function shapeCss(shape: ImageNode['frame']['shape'], frame: { w: number; h: number; radius?: number | undefined }, brand: BrandKit): string {
   switch (shape) {
-    case 'rect': return 'border-radius:0';
-    case 'rounded': return `border-radius:${brand.radius.medium}px`;
+    case 'rect': case 'rounded': {
+      if (frame.radius === undefined) return shape === 'rect' ? 'border-radius:0' : `border-radius:${brand.radius.medium}px`;
+      return `border-radius:${r2(Math.min(frame.radius, frame.w / 2, frame.h / 2))}px`;
+    }
     case 'oval': return 'border-radius:50%';
     case 'arch': return `border-radius:${frame.w / 2}px ${frame.w / 2}px 0 0`;
+    default: return 'border-radius:0';
   }
 }

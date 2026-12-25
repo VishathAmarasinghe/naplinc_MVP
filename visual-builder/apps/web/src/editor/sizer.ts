@@ -1,4 +1,4 @@
-import { scaleProblem } from '@vb/ops';
+import { isLine, scaleProblem } from '@vb/ops';
 import type { ElementNode, IconNode, ImageNode, Node, Operation } from '@vb/schema';
 import { frameOf, isDrawn, pointOf, turn, type Frame, type Point } from './geometry.ts';
 import { Mover } from './mover.ts';
@@ -8,10 +8,12 @@ import { isElementNode, kindOf, round, type LivePart } from './part.ts';
 
 /** Which side of the box a handle is on: -1, 0 or 1 in each direction. */
 export type Handle = { x: -1 | 0 | 1; y: -1 | 0 | 1 };
-export type PartType = 'text' | 'shape' | 'group' | 'picture' | 'icon' | 'drawing' | 'drawn' | 'block';
+export type PartType = 'text' | 'shape' | 'group' | 'picture' | 'icon' | 'line' | 'drawing' | 'drawn' | 'block';
 export type Handles = { sides: ('x' | 'y')[]; corners: 'free' | 'ratio' | null; turn: boolean };
 
 const MIN = 8;
+/** Narrower than this the words of an infographic block have no room. */
+const BLOCK_MIN = 240;
 const FREE_SHAPES = ['rect', 'ellipse'];
 
 export function typeOf(node: Node, el: Element): PartType {
@@ -21,6 +23,8 @@ export function typeOf(node: Node, el: Element): PartType {
   if (kind !== 'element') return 'block';
   if (isDrawn(el)) return 'drawn';
   const n = node as ElementNode;
+  const line: boolean = isLine(n);
+  if (line) return 'line';
   if (n.tag === 'svg') return 'drawing';
   if (n.runs) return 'text';
   return n.children?.length ? 'group' : 'shape';
@@ -39,10 +43,12 @@ function stretching(node: Node, el: Element): Omit<Handles, 'turn'> {
     case 'shape': return { sides: ['x', 'y'], corners: 'free' };
     case 'picture': return { sides: ['x', 'y'], corners: 'ratio' };
     case 'icon': return { sides: [], corners: 'ratio' };
-    case 'drawing': return { sides: [], corners: 'ratio' };
+    // A line gets longer, its ends stay as they are. A shape made to be stretched is; other drawings keep their ratio.
+    case 'line': return { sides: ['x'], corners: null };
+    case 'drawing': return { sides: (node as ElementNode).attrs?.preserveAspectRatio === 'none' ? ['x', 'y'] : [], corners: 'ratio' };
     // A side lets the panel grow and what is inside keeps its size; a corner scales everything together.
     case 'group': return { sides: painted(el) ? ['x', 'y'] : ['x'], corners: scaleProblem(node) ? null : 'ratio' };
-    case 'block': return { sides: [], corners: null };
+    case 'block': return { sides: node.position ? ['x'] : [], corners: null };
     case 'drawn': {
       const n = node as ElementNode;
       if (n.style?.transform) return { sides: [], corners: null };
@@ -86,7 +92,7 @@ export class Sizer {
     const cs = this.el.ownerDocument.defaultView!.getComputedStyle(this.el);
     this.css = { w: parseFloat(cs.width) || this.start.w, h: parseFloat(cs.height) || this.start.h };
     this.lines = this.type === 'text' ? lineCount(this.el) : 0;
-    this.minWidth = this.type === 'text' && handle.y === 0 ? this.longestWord() : MIN;
+    this.minWidth = this.type === 'text' && handle.y === 0 ? this.longestWord() : this.type === 'block' ? BLOCK_MIN : MIN;
     if (this.type === 'group' && handle.x && handle.y) this.prepareScaling();
     else if (['text', 'shape', 'group'].includes(this.type)) {
       const own = (this.node as ElementNode).style ?? {};
@@ -167,7 +173,7 @@ export class Sizer {
     const { start: f, handle: hd } = this;
     this.apply(w / (f.w || 1), h / (f.h || 1));
     this.part.show();
-    const anchor = { x: -hd.x, y: hd.y === 0 && (this.type === 'text' || this.type === 'group') ? -1 : -hd.y };
+    const anchor = { x: -hd.x, y: hd.y === 0 && (this.type === 'text' || this.type === 'group' || this.type === 'block') ? -1 : -hd.y };
     const want = pointOf(f, anchor);
     for (let i = 0; i < 2; i++) {
       const now = pointOf(frameOf(this.el), anchor);
@@ -202,10 +208,20 @@ export class Sizer {
         if (this.handle.x) part.set('style.width', `${round(css.w * kx)}px`);
         if (this.handle.y) part.set('style.height', `${round(css.h * ky)}px`);
         return;
+      case 'block': { const { position } = this.node; if (position) part.set('position.w', round(position.w * kx)); return; }
+      case 'line': {
+        // The drawing gets as many units more as it gets wider, so nothing in it is stretched.
+        const box = ((this.node as ElementNode).attrs?.viewBox ?? '').trim().split(/[\s,]+/).map(Number);
+        const k = corner ? 1 : kx;
+        part.set('attrs.viewBox', [box[0] ?? 0, box[1] ?? 0, round((box[2] || css.w) * k), box[3] || css.h].join(' '));
+        part.set('style.width', `${round(css.w * kx)}px`);
+        if (corner) part.set('style.height', `${round(css.h * kx)}px`);
+        return;
+      }
       case 'drawing':
         // Without a frame of its own a drawing would only get more room, not become larger.
         if (!(this.node as ElementNode).attrs?.viewBox) part.set('attrs.viewBox', `0 0 ${round(css.w)} ${round(css.h)}`);
-        part.set('style.width', `${round(css.w * kx)}px`).set('style.height', `${round(css.h * kx)}px`);
+        part.set('style.width', `${round(css.w * kx)}px`).set('style.height', `${round(css.h * ky)}px`);
         return;
       case 'picture': {
         const { frame, position } = this.node as ImageNode;

@@ -7,7 +7,7 @@ type Tokens = Record<string, Hex>;
 /** A picture made of SVG is a document of its own and does not know the slide's variables: it gets the colour itself. */
 const hexOf = (color: Color, tokens: Tokens): string => (color.startsWith('$') ? tokens[color.slice(1)] ?? '#000000' : color);
 const num = (n: number) => String(Math.round(n * 1000) / 1000 + 0);
-const dataUrl = (svg: string) => `url("data:image/svg+xml,${svg.replace(/[%#<>"'&]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}")`;
+export const dataUrl = (svg: string) => `url("data:image/svg+xml,${svg.replace(/[%#<>"'&]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}")`;
 
 // ── Gradients ────────────────────────────────────────────────────────────────────────────────────────────────────
 

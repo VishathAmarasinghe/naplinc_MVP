@@ -14,7 +14,7 @@ function* walk(n: Node): Generator<Node> {
 }
 
 /** The three screenshots checkWordsOnPicture compares; only pages with a picture pay for them. */
-export async function pictureShots(rt: Runtime, html: string): Promise<PictureShots> {
+export async function pictureShots(rt: Pick<Runtime, 'measurer'>, html: string): Promise<PictureShots> {
   const [full, noText, onlyText] = await Promise.all([undefined, { hideText: true }, { onlyText: true }].map(async (o) => readPixels(await rt.measurer.screenshot(html, o))));
   return { full: full!, noText: noText!, onlyText: onlyText! };
 }

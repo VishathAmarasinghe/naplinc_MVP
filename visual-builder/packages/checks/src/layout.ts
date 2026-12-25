@@ -1,6 +1,6 @@
 import {
-  CANVAS, FOOTER_NAME, FOOTER_ZONE, MARGIN, MIN_BODY_PX, MIN_CONTRAST, contrastRatio, mix, rgbToHex,
-  type BrandKit, type CheckItem, type Design, type MeasuredNode, type Page, type PageMeasurement,
+  CANVAS, FOOTER_NAME, FOOTER_ZONE, MARGIN, MIN_BODY_PX, MIN_CONTRAST, contrastRatio, mix, pageTokens, rgbToHex,
+  type BrandKit, type CheckItem, type Design, type Hex, type MeasuredNode, type Page, type PageMeasurement,
 } from '@vb/schema';
 
 type Edge = 'left' | 'right' | 'top' | 'bottom';
@@ -145,11 +145,11 @@ export function checkLineThrough(m: PageMeasurement): CheckItem[] {
 
 /** The page's own colour behind its parts: the solid layers and overlays mixed on white (a page with no background is drawn white), or null over a photo or gradient. */
 export function pageColor(design: Design, page: Page): string | null {
-  const tok = (c: string) => (c.startsWith('$') ? design.tokens[c.slice(1)] ?? null : c);
+  const tok = (c: string) => (c.startsWith('$') ? pageTokens(design, page)[c.slice(1)] ?? null : c);
   let base: string | null = '#FFFFFF';
   for (const layer of page.background) {
     if (layer.type === 'image' || layer.type === 'gradient') return null;
-    if (layer.type === 'solid') base = tok(layer.color);
+    if (layer.type === 'solid') { const c = tok(layer.color); base = c && base && layer.opacity !== undefined ? mix(base as Hex, c as Hex, layer.opacity) : c; }
     if (layer.type === 'overlay' && base) {
       const c = tok(layer.color);
       if (c) base = mix(base, c, layer.opacity);
@@ -158,7 +158,7 @@ export function pageColor(design: Design, page: Page): string | null {
   return base;
 }
 
-export const hasImageLayer = (page: Page) => page.background.some((l) => l.type === 'image');
+export const hasImageLayer = (page: Page) => page.background.some((l) => l.type === 'image' && !l.off);
 
 /** Text colour against the colour behind it; below 4.5:1 is an error. An estimate: over photos it says nothing. */
 export function checkContrastEstimate(m: PageMeasurement, design: Design, page: Page): CheckItem[] {
@@ -304,6 +304,34 @@ export function checkWordPixels(m: PageMeasurement, { full, noText, onlyText }: 
     items.push(item(m, n, 'contrast', `${part} is hard to read: contrast ${shown}:1 against what is drawn behind it; needs ${MIN_CONTRAST}:1. Change the words' colour, calm what is behind them, or put a solid panel there`, { ratio: shown, percent }));
   }
   return items;
+}
+
+/**
+ * The first colour, of those given, that reads on what is really drawn behind a text, or null when none does. By the same
+ * squares as checkWordPixels, so that a text in this colour is not reported again.
+ */
+export function readableOn(n: MeasuredNode, { noText, onlyText }: PictureShots, colors: Hex[]): Hex | null {
+  const { width, height } = noText;
+  const [x0, x1] = [Math.max(0, Math.round(n.box.x)), Math.min(width, Math.round(n.box.x + n.box.w))];
+  const [y0, y1] = [Math.max(0, Math.round(n.box.y)), Math.min(height, Math.round(n.box.y + n.box.h))];
+  const side = Math.max(16, Math.round((n.fontSizePx ?? 32) / 2));
+  // Colours in steps of 4: enough for a contrast, and few enough to be worked out once each.
+  const squares: number[][] = [];
+  for (let sy = y0; sy < y1; sy += side) for (let sx = x0; sx < x1; sx += side) {
+    const behind: number[] = [];
+    for (let y = sy; y < Math.min(sy + side, y1); y++) for (let x = sx; x < Math.min(sx + side, x1); x++) {
+      const i = (y * width + x) * 4;
+      if (1 - onlyText.data[i]! / 255 >= MIN_COVER) behind.push(((noText.data[i]! >> 2) << 12) | ((noText.data[i + 1]! >> 2) << 6) | (noText.data[i + 2]! >> 2));
+    }
+    if (behind.length >= side * side * 0.03) squares.push(behind);
+  }
+  if (!squares.length) return null;
+  return colors.find((color) => {
+    const ratios = new Map<number, number>();
+    const ratio = (c: number) => { let r = ratios.get(c); if (r === undefined) ratios.set(c, r = contrastRatio(color, rgbToHex({ r: ((c >> 12) << 2) | 2, g: (((c >> 6) & 63) << 2) | 2, b: ((c & 63) << 2) | 2 }))); return r; };
+    const faint = squares.filter((sq) => sq.map(ratio).sort((p, q) => p - q)[sq.length >> 1]! < MIN_CONTRAST).length;
+    return faint < Math.min(2, squares.length);
+  }) ?? null;
 }
 
 /** Every pure layout check for one page, overflow first. `estimate: false` leaves the contrast to checkWordPixels. */

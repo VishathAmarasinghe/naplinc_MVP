@@ -1,4 +1,4 @@
-import type { BackgroundLayer, ElementNode, Operation } from '@vb/schema';
+import type { ElementNode, Operation } from '@vb/schema';
 import { endNudge, settleGestures } from './gestures.ts';
 import { newGroupId } from './ids.ts';
 import { nameAll, nameOf } from './slides.ts';
@@ -70,8 +70,4 @@ export function selectAll(): void {
   settle();
   const page = pageNow();
   if (page) choose((page.root.children ?? []).filter((n) => !n.pinned && !n.hidden && !('type' in n && n.type === 'spacer')).map((n) => n.id));
-}
-
-export function setBackground(pageId: string, layers: BackgroundLayer[], slider = false): void {
-  edit([{ op: 'setBackground', pageId, layers }], { label: 'Change background', ...(slider ? { key: `background:${pageId}` } : {}) });
 }

@@ -1,5 +1,5 @@
 import { deleteParts, group, isGroup, setPinned, ungroup } from './actions.ts';
-import { chooseFile, replacePicture, uploadPicture } from './add.ts';
+import { chooseFile, isWaiting, replacePicture, uploadPicture } from './add.ts';
 import { align, spread, type Edge } from './align.ts';
 import { askInChat } from './chat.ts';
 import { canPaste, copyParts, duplicate, pasteParts } from './copies.ts';
@@ -66,7 +66,7 @@ function forParts(ids: string[], opens: Opens): Entry[] {
     ...(style ? [item('Copy style', () => startPainting(id), { keys: '⌥⌘C' })] : []),
     ...(painting && painting.kind === style ? [item('Put style', () => { putStyle([id], painting); useEditor.setState({ painting: null }); }, { keys: '⌥⌘V' })] : []),
     paste(), ...last, LINE,
-    ...(isPicture(id) ? [item('Replace picture', () => void pickPictureFor(id)), item('Move inside its frame', () => startCropping(id)), LINE] : []),
+    ...(isPicture(id) ? (isWaiting(id) ? [item('Choose a picture', () => void pickPictureFor(id)), LINE] : [item('Replace picture', () => void pickPictureFor(id)), item('Move inside its frame', () => startCropping(id)), LINE]) : []),
     layering(id, opens), aligning('Align to page', ids), LINE, lock,
   ];
 }

@@ -22,32 +22,27 @@ test('S17: text tone switches with darkening and contrast estimate passes at eac
   await openPanel(page, 'Background');
   const bg = page.getByRole('region', { name: 'Background' });
 
-  // Picture with 55% darkening: about 0.8 × 0.45 = 0.36 bright, so light text.
-  await bg.getByRole('button', { name: 'Picture' }).click();
+  // The picture with the page's own colour over it: dark, so light text.
+  await bg.getByRole('button', { name: 'Picture 1 behind the post' }).click();
   await expect(page.getByText('version 2')).toBeVisible();
-  await expect(frame(page).locator('[data-vb-bg]')).toHaveCount(2);
+  await expect(frame(page).locator('[data-vb-bg]')).toHaveCount(4); // the two of the post, the picture and the colour over it
   await expect.poll(() => headline(page)).toBe('#FFFFFF');
-  expect(contrastRatio('#FFFFFF', grey(0.8 * 0.45))).toBeGreaterThanOrEqual(4.5);
 
-  // Darken down to 10%: about 0.72 bright, so dark text.
-  const darken = bg.getByRole('slider', { name: 'Darken' });
-  await darken.focus();
-  await page.keyboard.press('Home');
-  await expect(page.getByText('version 3')).toBeVisible();
-  // Two quick presses: each commits, one after the other.
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('ArrowRight');
-  await expect(page.getByText('version 5')).toBeVisible();
+  // Hardly any colour over it: the bright picture shows, so dark text.
+  const over = bg.getByRole('group', { name: 'Colour over the picture' });
+  await over.getByRole('slider', { name: 'Strength' }).fill('0.1');
   await expect.poll(() => headline(page)).toMatch(/^#(?!FFFFFF)[0-9A-F]{6}$/);
   const dark = await headline(page);
   expect(contrastRatio(dark, grey(0.8 * 0.9))).toBeGreaterThanOrEqual(4.5);
 
-  // Plain and gradient with dots on the dark theme background: light text.
-  await bg.getByRole('button', { name: 'Plain' }).click();
+  // Only the colour, then a gradient with a pattern on the dark background: light text.
+  await bg.getByRole('button', { name: 'Only the colour' }).click();
+  await expect(frame(page).locator('[data-vb-bg]')).toHaveCount(1);
   await expect.poll(() => headline(page)).toBe('#FFFFFF');
   expect(contrastRatio('#FFFFFF', '#14122B')).toBeGreaterThanOrEqual(4.5);
-  await bg.getByRole('button', { name: 'Gradient with dots' }).click();
-  await expect(frame(page).locator('[data-vb-bg]')).toHaveCount(2);
+  await bg.getByRole('button', { name: 'Deeper below' }).click();
+  await bg.locator('.grid').first().getByRole('button').first().click();
+  await expect(frame(page).locator('[data-vb-bg]')).toHaveCount(3);
   await expect.poll(() => headline(page)).toBe('#FFFFFF');
 });
 

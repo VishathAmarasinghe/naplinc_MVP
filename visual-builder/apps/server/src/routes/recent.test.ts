@@ -32,3 +32,13 @@ test('recent works stand in the order of their last change; each is drawn once p
   expect(shots).toBe(1);
   expect((await app.request('/api/projects/none-here/picture')).status).toBe(404);
 });
+
+test('the bin has a list of its own, with the day a post went into it', async () => {
+  const app = createApp({ store: env.rt.store, brand: env.rt.brand, runtime: env.rt });
+  const list = async (q = '') => await (await app.request(`/api/projects/recent${q}`)).json() as RecentWork[];
+  const post = await env.rt.store.createProject({ name: 'Away', design: newDesign(env.rt.brand, 'single') });
+  expect(await list('?bin=1')).toEqual([]);
+  expect((await app.request(`/api/projects/${post.id}`, { method: 'DELETE' })).status).toBe(200);
+  expect(await list('?bin=1')).toEqual([expect.objectContaining({ id: post.id, name: 'Away', deletedAt: expect.any(String) })]);
+  expect((await list()).map((w) => w.id)).not.toContain(post.id);
+});

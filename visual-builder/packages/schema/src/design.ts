@@ -5,6 +5,7 @@ import { themeTokens } from './brand.ts';
 import { DesignFontsSchema } from './fonts.ts';
 import { type Hex, isHex } from './color.ts';
 import { BRAND_PARTS, type BrandPartKind } from './brandParts.ts';
+import { FRAME_SHAPES } from './frames.ts';
 import { FADES, PATTERN_SLUGS, TEXTURE_SLUGS } from './patterns.ts';
 import { BLOCK_NAMES, CANVAS, FILTER_RANGE, FOOTER_NOTE_MAX_CHARS, MAX_NAME, MAX_PAGES, NODE_ROLES, ZOOM_RANGE } from './constants.ts';
 
@@ -141,7 +142,7 @@ export const ImageNodeSchema = z.object({
   ...baseShape,
   type: z.literal('image'),
   asset: z.string().min(1),
-  frame: z.object({ w: z.number().positive(), h: z.number().positive(), shape: z.enum(['rect', 'rounded', 'oval', 'arch']) }).strict(),
+  frame: z.object({ w: z.number().positive(), h: z.number().positive(), shape: z.enum(FRAME_SHAPES), /** How round the corners are, for `rect` and `rounded`; without it the brand's size. */ radius: z.number().min(0).optional() }).strict(),
   focus: FocusSchema,
   zoom: z.number().min(ZOOM_RANGE[0]).max(ZOOM_RANGE[1]),
   flip: z.boolean().optional(),

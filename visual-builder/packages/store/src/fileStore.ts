@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { mkdir, readdir, stat } from 'node:fs/promises';
+import { cp, mkdir, readdir, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { AssetSchema, DesignSchema, ProjectMetaSchema, type Asset, type Design, type OpsLogEntry, type ProjectMeta } from '@vb/schema';
 import { appendLine, readIfExists, writeFileAtomic, writeJsonAtomic } from './atomic.ts';
@@ -32,7 +32,7 @@ export class FileStore implements Storage {
     await writeJsonAtomic(this.file(meta.id, 'project.json'), meta);
   }
 
-  async listProjects(): Promise<ProjectMeta[]> {
+  async listProjects(opts: { bin?: boolean } = {}): Promise<ProjectMeta[]> {
     let names: string[];
     try {
       names = await readdir(join(this.root, 'projects'));
@@ -44,14 +44,14 @@ export class FileStore implements Storage {
     for (const name of names) {
       const buf = /^[a-z0-9-]{1,64}$/.test(name) ? await readIfExists(join(this.root, 'projects', name, 'project.json')) : null;
       const parsed = buf ? ProjectMetaSchema.safeParse(JSON.parse(buf.toString())) : null;
-      if (parsed?.success) metas.push(parsed.data);
+      if (parsed?.success && !!parsed.data.deletedAt === !!opts.bin) metas.push(parsed.data);
     }
     return metas.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id));
   }
 
   /** `project.json` is written last with every new, undone and restored version, so its time is the time of the change. */
-  async listRecent(): Promise<{ meta: ProjectMeta; changedAt: string }[]> {
-    const all = await Promise.all((await this.listProjects()).map(async (meta) => {
+  async listRecent(opts: { bin?: boolean } = {}): Promise<{ meta: ProjectMeta; changedAt: string }[]> {
+    const all = await Promise.all((await this.listProjects(opts)).map(async (meta) => {
       const changed = await stat(this.file(meta.id, 'project.json')).then((s) => s.mtime.toISOString(), () => meta.createdAt);
       return { meta, changedAt: changed };
     }));
@@ -72,6 +72,35 @@ export class FileStore implements Storage {
     const meta: ProjectMeta = { id, name: input.name, createdAt: at, head: 1, latest: 1, undo: [], redo: [] };
     await this.writeMeta(meta);
     return meta;
+  }
+
+  private async changeMeta(id: string, change: (meta: ProjectMeta) => ProjectMeta): Promise<ProjectMeta> {
+    const next = ProjectMetaSchema.parse(change(await this.getProject(id)));
+    await this.writeMeta(next);
+    return next;
+  }
+
+  renameProject(id: string, name: string): Promise<ProjectMeta> {
+    return this.changeMeta(id, (m) => ({ ...m, name }));
+  }
+
+  async copyProject(id: string, name: string): Promise<ProjectMeta> {
+    const design = await this.loadDesign(id);
+    const copy = await this.createProject({ name, design });
+    for (const dir of ['assets', 'source']) {
+      await cp(this.file(id, dir), this.file(copy.id, dir), { recursive: true }).catch((e: NodeJS.ErrnoException) => { if (e.code !== 'ENOENT') throw e; });
+    }
+    return copy;
+  }
+
+  binProject(id: string, inBin: boolean): Promise<ProjectMeta> {
+    return this.changeMeta(id, ({ deletedAt, ...m }) => (inBin ? { ...m, deletedAt: deletedAt ?? new Date().toISOString() } : m));
+  }
+
+  async emptyBin(before: Date): Promise<string[]> {
+    const old = (await this.listProjects({ bin: true })).filter((m) => new Date(m.deletedAt!).getTime() < before.getTime());
+    for (const m of old) await rm(this.projectDir(m.id), { recursive: true, force: true });
+    return old.map((m) => m.id);
   }
 
   private async versionNumbers(id: string): Promise<number[]> {
@@ -221,6 +250,10 @@ export class FileStore implements Storage {
 
   async readWorkspaceFile(rel: string): Promise<Buffer | null> {
     return readIfExists(this.resolveFile(rel));
+  }
+
+  async writeWorkspaceFile(rel: string, data: string | Buffer): Promise<void> {
+    await writeFileAtomic(this.resolveFile(rel), data);
   }
 
   resolveFile(rel: string): string {

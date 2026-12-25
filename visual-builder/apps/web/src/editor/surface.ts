@@ -1,4 +1,6 @@
-import type { Design, ElementNode, Operation } from '@vb/schema';
+import { lineOps } from '@vb/ops';
+import type { Design, ElementNode, LineLook, Operation } from '@vb/schema';
+import { dashesOf, lineStyleOf, type LineStyle } from '@vb/schema';
 import { walkNodes } from '@vb/schema';
 import { hex, setField, setLook } from './look.ts';
 import { isElementNode } from './part.ts';
@@ -75,7 +77,30 @@ export function strokeOf(id: string): { width: number; places: Place[] } | null 
   return all.length && all.every((x) => x.width === all[0]!.width) ? { width: all[0]!.width, places: all } : null;
 }
 export function setStroke(id: string, places: Place[], width: number): void {
+  const node = nodeOf(id);
+  const line = node ? lineOps(node, { width }) : [];
+  if (line.length) { edit(line, { label: 'Change line', key: `stroke:${id}` }); return; }
+  const dashes = lineStyleNow(id);
+  if (dashes && dashes.style !== 'solid') { edit([...places.map((p): Operation => ({ op: 'set', id: p.id, path: p.path, value: p.path.startsWith('style') ? `${width}px` : String(width) })), ...dashes.ids.map((x): Operation => ({ op: 'set', id: x, path: 'attrs.stroke-dasharray', value: dashesOf(dashes.style, width) }))], { label: 'Change line', key: `stroke:${id}` }); return; }
   edit(places.map((p): Operation => ({ op: 'set', id: p.id, path: p.path, value: p.path.startsWith('style') ? `${width}px` : String(width) })), { label: 'Change line', key: `stroke:${id}` });
 }
 
 export const setIconColor = (id: string, color: string): void => setField(id, 'color', color, 'Change colour');
+
+/** Solid, dashed or dotted, for a drawing made of lines alone; null for others. */
+export function lineStyleNow(id: string): { style: LineStyle; ids: string[] } | null {
+  const node = nodeOf(id);
+  if (!node || !isElementNode(node) || node.tag !== 'svg') return null;
+  const all = [...walkNodes(node)].filter(isElementNode).filter((n) => n.id !== id && n.tag !== 'svg' && n.tag !== 'g');
+  if (!all.length || all.some((n) => (n.attrs?.fill ?? n.style?.fill) !== 'none' || !n.attrs?.['stroke-width'])) return null;
+  return { style: lineStyleOf(all[0]!.attrs?.['stroke-dasharray']), ids: all.map((n) => n.id) };
+}
+export function setLineStyle(id: string, style: LineStyle): void {
+  const [now, stroke] = [lineStyleNow(id), strokeOf(id)];
+  if (now && stroke) edit(now.ids.flatMap((x): Operation[] => [{ op: 'set', id: x, path: 'attrs.stroke-dasharray', value: dashesOf(style, stroke.width) }, { op: 'set', id: x, path: 'attrs.stroke-linecap', value: 'round' }]), { label: 'Change line style' });
+}
+export function setLine(id: string, change: Partial<LineLook>): void {
+  const node = nodeOf(id);
+  const ops = node ? lineOps(node, change) : [];
+  if (ops.length) edit(ops, { label: 'Change line' });
+}

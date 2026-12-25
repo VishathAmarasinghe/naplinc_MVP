@@ -1,19 +1,24 @@
-import { CANVAS, type Asset, type ElementNode, type IconNode, type ImageNode, type Node, type Operation } from '@vb/schema';
+import { getBlock } from '@vb/blocks';
+import { collectIconNames } from '@vb/renderer';
+import { copyNode, decorationNode, lineNode } from '@vb/ops';
+import { CANVAS, EMPTY_PICTURE, gridBoxes, walkNodes, type Asset, type BlockName, type BlockNode, type CURVES, type Design, type ElementNode, type IconNode, type ImageNode, type Node, type Operation, type PictureFrame, type PictureGrid, type ReadyLine, type Shape } from '@vb/schema';
 import { api, ApiError } from './api.ts';
 import { topLayer } from './copies.ts';
 import { settleGestures } from './gestures.ts';
-import { newPartId } from './ids.ts';
+import { boxOf } from './geometry.ts';
+import { newGroupId, newPartId } from './ids.ts';
 import { said } from './look.ts';
+import { blockName } from './names.ts';
 import { idOf, isText } from './pick.ts';
 import { groundOf, readsOnGround } from './room.ts';
 import { activeDoc, elementFor, redraw } from './slides.ts';
-import { edit, learn, learnIcons, nodeOf, notify, pageNow, select, useEditor } from './store.ts';
+import { edit, learn, learnIcons, choose, closeEdit, isPinned, nodeOf, notify, pageNow, select, useEditor } from './store.ts';
+import type { TextGroup } from './text-groups.ts';
 import { startTyping, stopTyping } from './typing.ts';
 
 /** New parts, in the fonts, sizes and colours the post already has. They stand in the middle of the page, on top. */
 
 export type TextKind = 'title' | 'subtitle' | 'body';
-export type ShapeKind = 'box' | 'rounded' | 'circle' | 'line' | 'arrow';
 const FONT = { title: 'heading', subtitle: 'secondary', body: 'body' } as const;
 /** Used when the post has no style sheet of its own. */
 const SIZE = { title: 96, subtitle: 52, body: 36 };
@@ -32,13 +37,13 @@ export function inkHere(doc: Document | null = activeDoc()): string {
   return [...count].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '$ink';
 }
 
-function insert(node: Node, label: string): string | null {
+function insert(node: Node, label: string, key?: string): string | null {
   settleGestures();
   stopTyping();
   const page = pageNow();
   if (!page) return null;
   const op: Operation = { op: 'insert', parentId: page.root.id, node };
-  if (!edit([op], { label })) return null;
+  if (!edit([op], { label, ...(key ? { key, idleMs: 60_000 } : {}) })) return null;
   redraw(page.id, true);
   select(node.id);
   return node.id;
@@ -62,22 +67,74 @@ export function addText(kind: TextKind): void {
   if (id) startTyping(id, undefined, true);
 }
 
-export function addShape(kind: ShapeKind): void {
+/** Shapes that are boxes: they take a border and words like every box, and any size. */
+const BOXES: Record<string, string | null> = { square: null, 'square-round': '40px', disc: '50%', ellipse: '50%', capsule: '999px' };
+
+export function addShape(s: Shape): void {
   const id = newPartId();
-  if (kind === 'line' || kind === 'arrow') {
-    const ink = inkHere();
-    const child = (n: number, tag: string, attrs: Record<string, string>): ElementNode => ({ id: `${id}n${n}`, tag, attrs: { stroke: ink, 'stroke-width': '6', 'stroke-linecap': 'round', fill: 'none', ...attrs } });
-    insert({
-      id, tag: 'svg', name: kind === 'line' ? 'Line' : 'Arrow', attrs: { viewBox: '0 0 480 40' }, style: { ...placed(480, 40), height: '40px', overflow: 'visible' },
-      children: [child(1, 'line', { x1: '4', y1: '20', x2: '476', y2: '20' }), ...(kind === 'arrow' ? [child(2, 'polyline', { points: '456,4 476,20 456,36', 'stroke-linejoin': 'round' })] : [])],
-    }, `Add ${kind}`);
+  const k = Math.min(1, 360 / Math.max(s.w, s.h));
+  const [w, h] = [Math.round(s.w * k), Math.round(s.h * k)];
+  const place = { ...placed(w, h), height: `${h}px` };
+  if (s.slug in BOXES) {
+    const round = BOXES[s.slug];
+    insert({ id, tag: 'div', name: s.name, style: { ...place, 'box-sizing': 'border-box', background: '$accent', ...(round ? { 'border-radius': round } : {}) } }, `Add ${s.name.toLowerCase()}`);
     return;
   }
-  const [w, h] = kind === 'circle' ? [320, 320] : [480, 320];
+  const node = decorationNode({ ...s, group: 'Marks' }, id, { x: 0, y: 0, w, h });
+  delete node.role;
+  // It may be made wider or higher on its own.
+  insert({ ...node, attrs: { ...node.attrs, preserveAspectRatio: 'none' }, style: { ...place, overflow: 'visible' } }, `Add ${s.name.toLowerCase()}`);
+}
+
+export function addLine(l: ReadyLine): void {
+  const node = lineNode(l.name, l.look, newPartId(), { x: (CANVAS.w - 480) / 2, y: (CANVAS.h - 40) / 2, w: 480 }, inkHere());
+  insert({ ...node, style: { ...node.style, ...layer() } }, `Add ${l.name.toLowerCase()}`);
+}
+export function addCurve(c: (typeof CURVES)[number]): void {
+  const node = decorationNode({ ...c, group: 'Marks' }, newPartId(), { x: (CANVAS.w - c.w) / 2, y: Math.round((CANVAS.h - c.h) / 2), w: c.w, h: c.h });
+  delete node.role;
+  const path = node.children![0] as ElementNode;
+  path.attrs = { ...path.attrs, stroke: inkHere() };
+  insert({ ...node, style: { ...node.style, ...layer() } }, `Add ${c.name.toLowerCase()}`);
+}
+
+/** Words that belong together, in the fonts and colours of the post. They are ordinary texts in a box. */
+export function addTextGroup(g: TextGroup): void {
+  const [id, ink] = [newPartId(), inkHere()];
   insert({
-    id, tag: 'div', name: kind === 'circle' ? 'Circle' : 'Box',
-    style: { ...placed(w, h), height: `${h}px`, 'box-sizing': 'border-box', background: '$accent', ...(kind === 'box' ? {} : { 'border-radius': kind === 'circle' ? '50%' : '32px' }) },
-  }, 'Add shape');
+    id, tag: 'div', name: g.name, style: { ...placed(g.w, g.h), display: 'flex', 'flex-direction': 'column', gap: `${g.gap}px`, ...g.box },
+    children: g.lines.map((x, i): ElementNode => ({
+      id: `${id}n${i + 1}`, tag: 'p', name: x.name,
+      style: { margin: '0', 'font-family': `var(--font-${x.font})`, 'font-weight': `var(--weight-${x.font})`, 'font-size': `${x.size}px`, 'line-height': x.size > 60 ? '1.08' : '1.35', color: x.color ?? ink, ...x.style },
+      ...(x.list ? { list: x.list } : {}), runs: [{ text: x.text }],
+    })),
+  }, `Add ${g.name.toLowerCase()}`);
+}
+
+/** The icons a part shows. */
+export const iconsOf = (node: Node): string[] => collectIconNames({ pages: [{ root: { id: 'x', tag: 'div', children: [node] } }] } as unknown as Design);
+
+/** One of the infographic blocks with words to replace. It stands free on the page. */
+export function addBlock(block: BlockName): void {
+  const def = getBlock(block);
+  const w = 860;
+  const node = { id: newPartId(), type: 'block', name: blockName(block), block, design: def.designs[0]!, data: structuredClone(def.sample), position: { ...free(w, 420), w } } as BlockNode;
+  const fresh = copyNode(node, node.id).node as BlockNode;
+  const [label, key] = [`Add ${blockName(block).toLowerCase()}`, `add:${node.id}`];
+  if (!insert({ ...fresh, position: node.position! }, label, key)) return;
+  middle(node.id, label, key);
+  closeEdit(key);
+  // The panel has them already; whoever is faster than it sees them a moment later.
+  const icons = iconsOf(fresh);
+  if (icons.length) void learnIcons(icons).then(() => { const page = pageNow(); if (page) redraw(page.id, true); }, () => undefined);
+}
+
+/** In the middle of the page once its height is known. */
+function middle(id: string, label: string, key: string): void {
+  const [el, node] = [elementFor(id), nodeOf(id)];
+  if (!el || !node?.position) return;
+  const y = Math.max(24, Math.round((CANVAS.h - boxOf(el).h) / 2));
+  if (y !== node.position.y) edit([{ op: 'set', id, path: 'position.y', value: y }], { label, key });
 }
 
 const free = (w: number, h: number) => ({ x: Math.round((CANVAS.w - w) / 2), y: Math.round((CANVAS.h - h) / 2), w, z: topLayer(), home: { parentId: pageNow()!.root.id, afterId: null } });
@@ -95,6 +152,43 @@ export function addPicture(asset: Asset): void {
   const k = Math.min(1, 760 / ((w * asset.height) / asset.width));
   const [fw, fh] = [Math.round(w * k), Math.round(((w * asset.height) / asset.width) * k)];
   insert({ id: newPartId(), type: 'image', name: 'Picture', asset: asset.id, frame: { w: fw, h: fh, shape: 'rect' }, focus: { x: 0.5, y: 0.5 }, zoom: 1, position: free(fw, fh) } as ImageNode, 'Add picture');
+}
+
+const emptyFrame = (shape: ImageNode['frame']['shape'], box: { x: number; y: number; w: number; h: number }, more: Partial<ImageNode> = {}): ImageNode => ({
+  id: newPartId(), type: 'image', name: 'Photo frame', asset: EMPTY_PICTURE, frame: { w: box.w, h: box.h, shape }, focus: { x: 0.5, y: 0.5 }, zoom: 1, position: { ...free(box.w, box.h), ...box, h: undefined }, ...more,
+} as ImageNode);
+const withoutHeight = (n: ImageNode): ImageNode => { const { h: _h, ...position } = n.position!; return { ...n, position }; };
+
+/** A frame that waits for its picture. */
+export function addFrame(f: PictureFrame): void {
+  if (pageNow()) insert(withoutHeight(emptyFrame(f.shape, { x: Math.round((CANVAS.w - f.w) / 2), y: Math.round((CANVAS.h - f.h) / 2), w: f.w, h: f.h })), `Add frame ${f.name.toLowerCase()}`);
+}
+
+/** Several frames that belong together. */
+export function addGrid(g: PictureGrid): void {
+  settleGestures();
+  stopTyping();
+  const page = pageNow();
+  if (!page) return;
+  const group = newGroupId();
+  const nodes = gridBoxes(g, { x: 140, y: 275, w: 800, h: 800 }, 16).map((b) => withoutHeight(emptyFrame('rect', b, { group })));
+  if (!edit(nodes.map((node): Operation => ({ op: 'insert', parentId: page.root.id, node })), { label: `Add grid of ${nodes.length} photos` })) return;
+  redraw(page.id, true);
+  choose(nodes.map((n) => n.id));
+}
+
+export const isWaiting = (id: string): boolean => (nodeOf(id) as ImageNode | null)?.asset === EMPTY_PICTURE;
+/** The frame the next picture goes into: a chosen one, or with nothing chosen the first on the page. */
+export function waitingFrame(): string | null {
+  const { chosen } = useEditor.getState();
+  const page = pageNow();
+  const all = chosen.length ? chosen : page ? [...walkNodes(page.root)].filter((n) => !n.hidden).map((n) => n.id) : [];
+  return all.find((id) => isWaiting(id) && !isPinned(id)) ?? null;
+}
+/** Into a frame that waits, else as a picture of its own. */
+export function usePicture(asset: Asset): void {
+  const id = waitingFrame();
+  if (id) replacePicture(id, asset); else addPicture(asset);
 }
 
 /** Another picture in the same frame. */

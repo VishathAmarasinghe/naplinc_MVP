@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { useChat } from '../chat/chatStore.ts';
 import { useEditor } from '../editor/store.ts';
 import { useUi } from '../editor/ui.ts';
+import { HardToRead } from '../editor/ui/hard-to-read.tsx';
 import { useProject } from '../state/projectStore.ts';
 import { ExportDialog } from './ExportDialog.tsx';
 
@@ -25,6 +26,7 @@ export function Toolbar() {
       <span className="truncate font-heading text-sm font-semibold">{meta.name}</span>
       <Badge variant="outline">version {meta.head}</Badge>
       <SaveState />
+      <HardToRead />
       <div className="ml-auto flex shrink-0 items-center gap-1">
         <Button variant="ghost" size="icon-sm" aria-label="Versions" title="Older versions" onClick={() => useUi.setState({ history: true })}><History /></Button>
         <Button variant="ghost" size="icon-sm" aria-label="Undo" title="Undo (⌘Z)" disabled={!canUndo} onClick={() => void undo()}><Undo2 /></Button>

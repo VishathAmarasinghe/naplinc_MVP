@@ -1,4 +1,4 @@
-import { CANVAS, type ImageNode } from '@vb/schema';
+import { CANVAS, pictureArea, type ImageNode } from '@vb/schema';
 import { Copy, Ellipsis, Group, Lock, LockOpen, RotateCw, Trash2, Ungroup } from 'lucide-react';
 import { memo, useEffect, useRef, useState } from 'react';
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -135,12 +135,13 @@ function Ghost({ id, scale }: { id: string; scale: number }) {
   const node = useEditor(() => nodeOf(id)) as ImageNode | null;
   const crop = node && cropOf(node);
   if (!frame || !crop || !ctx || busy) return null;
+  const area = pictureArea(node.frame);
   return (
     <div className="absolute" style={boxStyle(frame, scale)}>
       <img
         src={ctx.assetUrl(node.asset)} alt="" data-ghost
         className="absolute max-w-none opacity-30"
-        style={{ left: crop.left * scale, top: crop.top * scale, width: crop.imgW * scale, height: crop.imgH * scale, transform: node.flip ? 'scaleX(-1)' : undefined }}
+        style={{ left: (area.x + crop.left) * scale, top: (area.y + crop.top) * scale, width: crop.imgW * scale, height: crop.imgH * scale, transform: node.flip ? 'scaleX(-1)' : undefined }}
       />
     </div>
   );

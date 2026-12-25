@@ -14,6 +14,7 @@ import { drawnColors, setDrawnColor, setIconColor, setStroke, strokeOf } from '.
 import { ColorPicker } from '../editor/ui/color-picker.tsx';
 import { Slide } from '../editor/ui/fields.tsx';
 import { FillingChoice } from '../editor/ui/filling.tsx';
+import { LineFields } from '../editor/ui/line-fields.tsx';
 import { BlockPanel } from './BlockPanel.tsx';
 import { BoxPanel } from './BoxPanel.tsx';
 import { Fold, PanelTitle } from './controls.tsx';
@@ -59,7 +60,7 @@ export function PartPanel() {
       {kind === 'block' ? <BlockPanel nodeId={id} {...(item ? { itemId: item } : {})} /> : null}
       {isElement(node) && !look?.inDrawing && node.tag !== 'svg' ? <BoxPanel nodeId={id} isRoot={false} /> : null}
       {isElement(node) && !text && style !== 'shape' ? <DrawingSettings id={id} /> : null}
-      {!text && fillTarget(id) ? <Fold label="Gradient or pattern"><FillingChoice value={fillingOf(id)} onValue={(f, slider) => setFilling(id, f, slider)} /></Fold> : null}
+      {!text && fillTarget(id) ? <Fold label="Gradient or pattern" open={!!fillingOf(id)}><FillingChoice value={fillingOf(id)} onValue={(f, slider) => setFilling(id, f, slider)} /></Fold> : null}
       {canMirror(id) ? <Button size="sm" variant="outline" onClick={() => mirror(id)}><FlipHorizontal2 /> Mirror</Button> : null}
       {kind === 'element' ? <Slide label="Transparency" min={0} max={100} value={see} show={`${see}%`} onChange={(v) => setOpacity(id, v)} /> : null}
       <InRow node={node} />
@@ -94,6 +95,7 @@ function DrawingSettings({ id }: { id: string }) {
           <div className="px-3 pb-3"><ColorPicker key={c.color} now={c.color} onPick={(v) => setDrawnColor(id, c.places, v)} /></div>
         </details>
       ))}
+      <LineFields id={id} />
       {stroke ? <Slide label="Line thickness" min={1} max={40} value={stroke.width} show={String(stroke.width)} onChange={(v) => setStroke(id, stroke.places, v)} /> : null}
     </section>
   );

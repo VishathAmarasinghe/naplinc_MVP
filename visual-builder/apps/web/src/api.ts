@@ -1,4 +1,4 @@
-import type { Asset, BrandKit, ClaimReport, CopyChange, CopySheet, Design, Engine, Fact, OpBatch, OpResult, OpsLogEntry, PostTemplateCard, ProjectMeta, RecentWork, RunEvent, TemplateSearch } from '@vb/schema';
+import type { Asset, BrandKit, ClaimReport, CopyChange, CopySheet, Design, Engine, Fact, OpBatch, OpResult, OpsLogEntry, PaletteColors, PostTemplateCard, ProjectMeta, RecentWork, RunEvent, TemplateSearch } from '@vb/schema';
 
 export class ApiError extends Error {
   constructor(readonly status: number, readonly body: unknown) {
@@ -88,13 +88,28 @@ export type ResumeValue =
 export type { Engine };
 export type ConceptPreview = { concept: { id: string; idea: string }; design: Design | null; designHash: string | null; checks: unknown };
 
+/** Colours the user saved, for every post. */
+export type OwnPalette = { slug: string; name: string; colors: PaletteColors };
+/** `use`: a colour that reads there; null when only a calmer ground helps. `words`: only the words in the accent colour are the trouble. */
+export type HardToRead = { pageId: string; nodeId: string; name: string; message: string; use: string | null; words?: string };
+
 const p = (id: string) => `/api/projects/${encodeURIComponent(id)}`;
 const run = (id: string, runId: string) => `${p(id)}/runs/${encodeURIComponent(runId)}`;
 
 /** One typed function per server endpoint; each throws ApiError on a non-2xx response. */
 export const api = {
   listProjects: () => request<ProjectMeta[]>('GET', '/api/projects'),
-  recentWorks: () => request<RecentWork[]>('GET', '/api/projects/recent'),
+  recentWorks: (bin = false) => request<RecentWork[]>('GET', `/api/projects/recent${bin ? '?bin=1' : ''}`),
+  rename: (id: string, name: string) => request<ProjectMeta>('PATCH', p(id), { name }),
+  copy: (id: string) => request<ProjectMeta>('POST', `${p(id)}/copy`, {}),
+  /** Into the bin, for BIN_DAYS. 409 while the agents work on it. */
+  bin: (id: string) => request<ProjectMeta>('DELETE', p(id)),
+  unbin: (id: string) => request<ProjectMeta>('POST', `${p(id)}/unbin`),
+  palettes: () => request<OwnPalette[]>('GET', '/api/palettes'),
+  savePalette: (name: string, colors: PaletteColors) => request<OwnPalette[]>('POST', '/api/palettes', { name, colors }),
+  removePalette: (slug: string) => request<OwnPalette[]>('DELETE', `/api/palettes/${encodeURIComponent(slug)}`),
+  /** The texts that are hard to read on what is drawn behind them, by the pixels. */
+  reading: (id: string) => request<{ version: number; texts: HardToRead[] }>('POST', `${p(id)}/reading`, {}),
   createProject: (input: { name: string; format: 'single' | 'carousel'; design?: Design }) => request<ProjectMeta>('POST', '/api/projects', input),
   getProject: (id: string) => request<ProjectBundle>('GET', p(id)),
   applyOps: (id: string, batch: OpBatch) => request<OpsResponse>('POST', `${p(id)}/ops`, batch),

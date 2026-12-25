@@ -1,5 +1,5 @@
 import type { Asset, OpBatch, OpResult, ProjectMeta, SkippedOp, Design } from '@vb/schema';
-import { api as server, ApiError, type OpsResponse, type ProjectBundle } from '../api.ts';
+import { api as server, ApiError, type HardToRead, type OpsResponse, type ProjectBundle } from '../api.ts';
 
 /** What the editor asks of the server. */
 export { ApiError };
@@ -8,7 +8,7 @@ export type SheetLines = { margin: number; titleTop: number; /** Text sizes by j
 export type Saved = { meta: ProjectMeta; design: Design };
 export type StaleBody = { error: 'stale'; latest: Design; meta: ProjectMeta };
 export type RefusedBody = { error: 'invalid'; skipped: SkippedOp[] };
-export type { ProjectBundle };
+export type { HardToRead, ProjectBundle };
 
 /** What the last saved batch did, for those who wait for it. */
 let last: OpResult | null = null;
@@ -30,4 +30,5 @@ export const api = {
   upload: (id: string, file: File): Promise<Asset> => server.uploadAsset(id, file),
   findIcons: (q: string) => server.searchIcons(q, 48),
   iconSvgs: server.iconSvgs,
+  reading: server.reading,
 };

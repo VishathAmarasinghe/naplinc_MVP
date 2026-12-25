@@ -1,12 +1,16 @@
-import type { ElementNode, IconNode, ImageNode, Run } from '@vb/schema';
+import { groundLayers, isLine, withColor } from '@vb/ops';
+import { pictureRadius } from '@vb/renderer';
+import { type Color, type ElementNode, type IconNode, type ImageNode, type Run } from '@vb/schema';
 import {
   AlignCenter, AlignLeft, AlignRight, Blend, Bold, CaseUpper, Check, ChevronDown, Crop, FlipHorizontal2, Group, Highlighter, ImageUp, Italic, List, Lock, Minus, Move, PaintBucket, PaintRoller, Plus,
-  Settings2, Shapes, SlidersHorizontal, Square, SquareDashedBottom, SquareRoundCorner, MessageSquare, Strikethrough, Trash2, Undo2, Ungroup,
+  Settings2, Shapes, SlidersHorizontal, Square, SquareDashedBottom, SquareRoundCorner, MessageSquare, Spline, Wallpaper, Strikethrough, Trash2, Undo2, Ungroup,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { backToPlace, deleteParts, group, isGroup, isShifted, setBackground, setPinned, ungroup } from '../actions.ts';
+import { backToPlace, deleteParts, group, isGroup, isShifted, setPinned, ungroup } from '../actions.ts';
+import { isWaiting } from '../add.ts';
+import { change, looks } from '../whole.ts';
 import { learnIcons, isPinned, nodeOf, notify, pageNow, tokensNow, useEditor, useLive } from '../store.ts';
 import { startCropping, stopCropping } from '../crop.ts';
 import { fontOptions, hasLine, isBold, isItalic, lookOf, setCaps, setColor, setField, setLook, setOpacity, setSize, toggleBold, toggleItalic, toggleLine, type LookNow } from '../look.ts';
@@ -14,9 +18,9 @@ import { pickPictureFor } from '../menu.ts';
 import { kindOf } from '../part.ts';
 import { nameAll, nameOf } from '../slides.ts';
 import { startPainting, styleKind } from '../style.ts';
-import { boxLook, drawnColors, setBorder, setDrawnColor, setFill, setIconColor, setRadius, setStroke, strokeOf } from '../surface.ts';
+import { boxLook, drawnColors, lineStyleNow, setBorder, setDrawnColor, setFill, setIconColor, setRadius, setStroke, strokeOf } from '../surface.ts';
 import { setList, styleOfWords, styleWords } from '../typing.ts';
-import { openPart, useUi } from '../ui.ts';
+import { openPanel, openPart, useUi } from '../ui.ts';
 import { cn } from '@/lib/utils';
 import { useLeftOpen } from './left-open.ts';
 import { askInChat } from '../chat.ts';
@@ -24,6 +28,7 @@ import { fillTarget, fillingOf, setFilling, canMirror, mirror } from '../decorat
 import { ColorPicker } from './color-picker.tsx';
 import { FillingChoice } from './filling.tsx';
 import { Line, Slide, Tool, tool } from './fields.tsx';
+import { LineFields } from './line-fields.tsx';
 import { IconSearch } from './icon-search.tsx';
 
 /** Left out when the canvas is narrow, so that the bar stays one row: the panel at the left, the small bar at the part or the right-click menu has it too. */
@@ -146,6 +151,7 @@ function DrawingTools({ id }: { id: string }) {
   return (
     <>
       {colors.map((c, i) => <Pop key={i} label={`Colour ${c.color}`} icon={<Dot color={c.color} />}><ColorPicker key={c.color} now={c.color} onPick={(v) => setDrawnColor(id, c.places, v)} /></Pop>)}
+      {isLine(nodeOf(id)) || lineStyleNow(id) ? <Pop label="Kind of line" icon={<Spline />} className="w-64"><LineFields id={id} /></Pop> : null}
       {stroke ? <Pop label="Line thickness" icon={<Minus />} className="w-56"><Slide label="Line thickness" min={1} max={40} value={stroke.width} show={String(stroke.width)} onChange={(v) => setStroke(id, stroke.places, v)} /></Pop> : null}
     </>
   );
@@ -168,10 +174,13 @@ function PictureTools({ id, node }: { id: string; node: ImageNode }) {
   const f = node.filters ?? PLAIN;
   const tokens = tokensNow();
   const tint = node.tint && (node.tint.color.startsWith('$') ? tokens[node.tint.color.slice(1)] : node.tint.color);
+  const corners = pictureRadius(node.frame, useEditor((s) => s.loaded!.brand));
   const filter = (key: keyof typeof PLAIN, name: string) => <Slide label={name} min={0} max={200} value={f[key]} show={`${Math.round(f[key])}%`} onChange={(v) => setField(id, 'filters', { ...f, [key]: v }, `Change ${name.toLowerCase()}`, true)} />;
   return (
     <>
-      <Tool label="Replace picture" onClick={() => void pickPictureFor(id)}><ImageUp /></Tool>
+      <Tool label={isWaiting(id) ? 'Choose a picture' : 'Replace picture'} onClick={() => void pickPictureFor(id)}><ImageUp /></Tool>
+      {corners === null ? null : <Pop label="Corners" icon={<SquareRoundCorner />} className="w-56"><CornerField id={id} node={node} /></Pop>}
+      {isWaiting(id) ? null : <>
       <Tool label="Move inside its frame" onClick={() => startCropping(id)}><Crop /></Tool>
       <Tool label="Flip" on={!!node.flip} onClick={() => setField(id, 'flip', node.flip ? undefined : true, 'Flip picture')}><FlipHorizontal2 /></Tool>
       <Pop label="Adjust" icon={<SlidersHorizontal />}>
@@ -182,8 +191,18 @@ function PictureTools({ id, node }: { id: string; node: ImageNode }) {
         {node.tint ? <Slide label="Strength" min={0} max={100} value={Math.round(node.tint.opacity * 100)} show={`${Math.round(node.tint.opacity * 100)}%`} onChange={(v) => setField(id, 'tint', { ...node.tint, opacity: v / 100 }, 'Change tint', true)} /> : null}
         <ColorPicker now={tint ?? '#000000'} onPick={(color) => setField(id, 'tint', { color, opacity: node.tint?.opacity ?? 0.4 }, 'Change tint')} {...(node.tint ? { onNone: () => setField(id, 'tint', undefined, 'Remove tint') } : {})} />
       </Pop>
+      </>}
     </>
   );
+}
+
+/** How round the corners of a picture are. Only square and round frames have corners. */
+export function CornerField({ id, node }: { id: string; node: ImageNode }) {
+  const brand = useEditor((s) => s.loaded!.brand);
+  const now = pictureRadius(node.frame, brand);
+  if (now === null) return null;
+  const max = Math.round(Math.min(node.frame.w, node.frame.h) / 2);
+  return <Slide label="Round corners" min={0} max={max} value={Math.round(now)} show={`${Math.round(now)}`} onChange={(v) => setField(id, 'frame.radius', v, 'Change corners', true)} />;
 }
 
 function CropTools({ id }: { id: string }) {
@@ -204,15 +223,11 @@ function GroundTools() {
   const tokens = tokensNow();
   const page = pageNow();
   if (!page) return null;
-  const at = page.background.findIndex((l) => l.type === 'solid');
-  const layer = page.background[at];
+  const layer = groundLayers(page).find((l) => l.type === 'solid');
   const value = layer?.type === 'solid' ? layer.color : '$bg';
   const color = value.startsWith('$') ? tokens[value.slice(1)] ?? '#FFFFFF' : value;
   // A new colour takes the place of the old one or of a gradient; dots and pictures over it stay.
-  const pick = (v: string) => {
-    const solid = { type: 'solid' as const, color: v as `#${string}` };
-    setBackground(page.id, at >= 0 ? page.background.map((l, i) => (i === at ? solid : l)) : [solid, ...page.background.filter((l) => l.type !== 'gradient')], true);
-  };
+  const pick = (v: string) => change(looks.ground((l) => withColor(l.some((x) => x.type === 'solid') ? l : l.filter((x) => x.type !== 'gradient'), v as Color)), 'Background colour', 'ground:colour');
   return (
     <>
       <span className="px-2 text-xs text-muted-foreground">Background</span>
@@ -220,6 +235,7 @@ function GroundTools() {
         <PopoverTrigger className={tool()} title="Background colour" aria-label="Background colour"><Dot color={layer ? color : null} /></PopoverTrigger>
         <PopoverContent className="w-60"><ColorPicker now={color} onPick={pick} /></PopoverContent>
       </Popover>
+      <button type="button" title="Gradients, patterns, textures and pictures" className={cn(tool(), 'px-2 text-xs')} onClick={() => openPanel('background')}><Wallpaper /> More</button>
       <button type="button" aria-pressed={margins} className={cn(tool(margins), 'px-2 text-xs')} onClick={() => useUi.setState({ margins: !margins })}>Margins</button>
     </>
   );

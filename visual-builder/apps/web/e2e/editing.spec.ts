@@ -123,7 +123,7 @@ test('settings of a text: size, colour of the post, own colour and font', async 
   await panel.getByLabel('Text size').press('Enter');
   await expect(h1).toHaveCSS('font-size', '96px');
 
-  await panel.getByRole('button', { name: 'Colour accent2', exact: true }).click();
+  await panel.getByRole('button', { name: 'Colour Second accent', exact: true }).click();
   await expect.poll(async () => (await style()).color).toBe('$accent2');
   await panel.getByLabel('Colour code').fill('#12345g');
   await panel.getByLabel('Colour code').press('Enter');

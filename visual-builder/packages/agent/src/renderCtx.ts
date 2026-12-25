@@ -24,7 +24,11 @@ export async function serverRenderCtx(rt: Runtime, projectId: string, mode: Rend
 export async function measureDesign(
   rt: Runtime, projectId: string, design: Design, pageIds?: string[],
 ): Promise<Record<string, { html: string; m: PageMeasurement }>> {
-  const ctx = await serverRenderCtx(rt, projectId, 'export');
+  return measureWith(rt, await serverRenderCtx(rt, projectId, 'export'), design, pageIds);
+}
+
+/** The same for pages that belong to no project yet. */
+export async function measureWith(rt: Pick<Runtime, 'measurer'>, ctx: RenderCtx, design: Design, pageIds?: string[]): Promise<Record<string, { html: string; m: PageMeasurement }>> {
   const ids = pageIds && pageIds.length ? pageIds : design.pages.map((p) => p.id);
   // Entries in page order, not in the order the measures finish: role consistency takes its reference from the first pages.
   return Object.fromEntries(await Promise.all(ids.map(async (id) => {

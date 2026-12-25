@@ -1,6 +1,6 @@
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
-import { serverRenderCtx } from '@vb/agent';
+import { activeRun, serverRenderCtx } from '@vb/agent';
 import { toJpeg } from '@vb/assets';
 import { deepEqual } from '@vb/ops';
 import { renderPage } from '@vb/renderer';
@@ -13,6 +13,9 @@ const CreateBody = z.object({
   format: z.enum(['single', 'carousel']),
   design: z.unknown().optional(),
 }).strict();
+
+const NameBody = z.object({ name: z.string().trim().min(1).max(80) }).strict();
+const COPY = ' (copy)';
 
 /** The version the sender saw: with it, an undo that is sent again after a lost answer does not undo a second step. */
 const StepBody = z.object({ from: z.number().int().min(1).optional() }).strict();
@@ -70,6 +73,32 @@ export function projectRoutes(deps: AppDeps): Hono {
     const meta = await store.getProject(id);
     const [design, assets] = await Promise.all([store.loadDesign(id), store.listAssets(id)]);
     return c.json({ meta, design, assets });
+  });
+
+  app.patch('/:id', async (c) => {
+    const id = c.req.param('id');
+    const { name } = NameBody.parse(await body(c));
+    return c.json(await withProjectLock(store, id, () => store.renameProject(id, name)));
+  });
+
+  app.post('/:id/copy', async (c) => {
+    const id = c.req.param('id');
+    const { name } = NameBody.partial().parse(await optionalBody(c));
+    const meta = await store.getProject(id);
+    return c.json(await withProjectLock(store, id, () => store.copyProject(id, name ?? `${meta.name.slice(0, 80 - COPY.length)}${COPY}`)), 201);
+  });
+
+  // Into the bin, for BIN_DAYS. A post the agents work on stays.
+  app.delete('/:id', async (c) => {
+    const id = c.req.param('id');
+    await store.getProject(id);
+    if ((await activeRun(store, id))?.status === 'running') return c.json({ error: 'busy', message: 'The agents are working on this post. Stop them first.' }, 409);
+    return c.json(await withProjectLock(store, id, () => store.binProject(id, true)));
+  });
+
+  app.post('/:id/unbin', async (c) => {
+    const id = c.req.param('id');
+    return c.json(await withProjectLock(store, id, () => store.binProject(id, false)));
   });
 
   app.post('/:id/ops', async (c) => {
