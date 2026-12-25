@@ -1,11 +1,10 @@
 'use client';
 
-import { copyNode } from '@vb/ops';
+import { canMirrorNode, copiesOf, copyNode, decorationNode, mirrorOps, spotBox, type Spot } from '@vb/ops';
 import { CANVAS, type Decoration, type ElementNode, type Filling, type Node, type Operation } from '@vb/schema';
-import { around, boxOf, frameOf, type Box } from './geometry';
+import { around, boxOf, frameOf } from './geometry';
 import { adjust } from './gestures';
 import { newPartId } from './ids';
-import { copiesOf } from './links';
 import { Mover } from './mover';
 import { isElementNode, kindOf } from './part';
 import { isText } from './pick';
@@ -15,15 +14,6 @@ import { design, edit, homeOf, isPinned, nodeOf, pageNow, select, useCarousel } 
 import { useUi } from './ui';
 
 /** Decorations, and what every part directly on the slide can do: stand on several slides, and go on over the edge. */
-
-/** One path, so that it takes one colour, gradient or pattern. */
-function drawing(d: Decoration, id: string, box: Box): ElementNode {
-  return {
-    id, tag: 'svg', name: d.name, role: 'decoration', attrs: { viewBox: `0 0 ${d.w} ${d.h}` },
-    style: { position: 'absolute', left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px`, overflow: 'visible' },
-    children: [{ id: `${id}n1`, tag: 'path', attrs: { d: d.d, ...(d.line ? { fill: 'none', stroke: '$accent', 'stroke-width': String(d.line), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } : { fill: '$accent' }) } }],
-  };
-}
 
 /** Behind the words, but in front of a box that covers the whole slide. */
 function behind(pageId: string): { afterId: string | null; z?: string } {
@@ -53,7 +43,7 @@ export function addDecoration(d: Decoration): void {
   let mine = '';
   const ops = now.pages.filter((p) => everywhere || p.id === pageId).map((p): Operation => {
     const { afterId, z } = behind(p.id);
-    const node = drawing(d, newPartId(), box);
+    const node = decorationNode(d, newPartId(), box);
     if (z) node.style = { ...node.style, 'z-index': z };
     if (link) node.link = link;
     if (p.id === pageId) mine = node.id;
@@ -67,16 +57,6 @@ export function addDecoration(d: Decoration): void {
 
 // ── Ready places ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** -1, 0, 1 for left, middle, right and top, middle, bottom. `next`: half on this slide and half on the next one. */
-export type Spot = { x: -1 | 0 | 1; y: -1 | 0 | 1; next?: boolean };
-/** So much of a part in a corner lies outside. */
-const OUTSIDE = 0.3;
-function spotBox({ w, h }: { w: number; h: number }, s: Spot): Box {
-  const along = (at: number, size: number, all: number) => Math.round(at === 0 ? (all - size) / 2 : at < 0 ? -size * OUTSIDE : all - size * (1 - OUTSIDE));
-  // As wide as the slide: it lies at the edge, not over it.
-  const wide = w >= CANVAS.w;
-  return { x: s.next ? Math.round(CANVAS.w - w / 2) : wide ? (CANVAS.w - w) / 2 : along(s.x, w, CANVAS.w), y: wide && s.y ? (s.y < 0 ? 0 : CANVAS.h - h) : along(s.y, h, CANVAS.h), w, h };
-}
 export function putAt(id: string, s: Spot): void {
   adjust([id], `Place ${nameOf(id)}`, ([part]) => {
     const now = around(frameOf(part!.el));
@@ -142,17 +122,11 @@ export function setOver(id: string, on: boolean): void {
 
 // ── Mirrored, filled ─────────────────────────────────────────────────────────────────────────────────────────────
 
-const widthOf = (n: ElementNode) => Number(n.attrs?.viewBox?.trim().split(/[\s,]+/)[2]) || 0;
-const flipOf = (n: ElementNode) => `translate(${widthOf(n)} 0) scale(-1 1)`;
-export const canMirror = (id: string): boolean => { const n = nodeOf(id); return !!n && isElementNode(n) && n.tag === 'svg' && widthOf(n) > 0; };
+export type { Spot };
+export const canMirror = (id: string): boolean => canMirrorNode(nodeOf(id));
 export function mirror(id: string): void {
-  const n = nodeOf(id) as ElementNode;
-  const flip = flipOf(n);
-  edit((n.children ?? []).filter((c) => isElementNode(c) && c.tag !== 'defs').map((c): Operation => {
-    const now = (c as ElementNode).attrs?.transform ?? '';
-    const next = now.startsWith(flip) ? now.slice(flip.length).trim() : `${flip} ${now}`.trim();
-    return { op: 'set', id: c.id, path: 'attrs.transform', value: next || undefined };
-  }), { label: `Mirror ${nameOf(id)}` });
+  const n = nodeOf(id);
+  if (canMirrorNode(n)) edit(mirrorOps(n), { label: `Mirror ${nameOf(id)}` });
 }
 
 const SHAPES = ['rect', 'circle', 'ellipse', 'path', 'polygon', 'polyline'];

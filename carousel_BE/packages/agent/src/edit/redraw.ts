@@ -1,8 +1,9 @@
 import { createIdGen } from '@vb/converter';
 import { apply, deepEqual } from '@vb/ops';
+import { isUserPart, keptParts, withKept, withoutKept } from './keepParts.ts';
 import { renderPage, renderPageBody } from '@vb/renderer';
 import {
-  CLOSING_LAYOUT, ConceptSchema, COVER_LAYOUT, MAX_PAGES, walkNodes,
+  CLOSING_LAYOUT, ConceptSchema, COVER_LAYOUT, MAX_PAGES, PAGE_FOOTER_NAME, walkNodes,
   type CheckReport, type Concept, type CopyText, type Design, type DrawSlideArgs, type Fact, type Node, type Page, type RunEvent, type Source, type StorySlide, type StyleSheet,
 } from '@vb/schema';
 import type { RunInput } from '../nodes/ingest.ts';
@@ -74,7 +75,6 @@ export async function redrawSlide(rt: Runtime, at: {
   const { projectId, design, args, emit } = at;
   const no = (why: string): Redrawn => ({ ok: false, why });
   const now = await carouselNow(rt, projectId, design);
-  if (!now) return no('this design has no storyline, so a slide cannot be drawn for it. Use apply_edit.');
   const isNew = args.pageId === null;
   const index = design.pages.findIndex((p) => p.id === (args.pageId ?? args.afterPageId));
   const last = design.pages.length - 1;
@@ -92,7 +92,11 @@ export async function redrawSlide(rt: Runtime, at: {
   const pageId = args.pageId ?? `p${Math.max(...taken) + 1}`;
   const old = isNew ? null : design.pages[index]!;
   const place = isNew ? index + 1 : index;
-  const mine = args.words ? wordsFrom(args.words, pageId, isNew ? null : now.story.slides[index]!) : now.story.slides[index]!;
+  const kept = old ? keptParts(old) : { parts: [], stuck: [] };
+  if (kept.stuck.length) return no(`the user locked ${kept.stuck.join(', ')} as a whole, inside the drawing of ${pageId}, so a new drawing cannot keep it. Ask them to unlock it, or to put it directly on the slide.`);
+  const written = args.words ? wordsFrom(args.words, pageId, isNew ? null : now.story.slides[index]!) : now.story.slides[index]!;
+  // Words on a part the user added are not the designer's to draw: code puts that part back.
+  const mine = kept.parts.length ? { ...written, ...withoutWords(written, kept.parts) } : written;
   const slides = isNew ? [...now.story.slides.slice(0, place), mine, ...now.story.slides.slice(place)] : now.story.slides.map((x) => (x.id === pageId ? mine : x));
   const callToAction = place === last && !isNew && args.words ? [mine.title, ...mine.texts].some((t) => fold(t.text) === fold(now.story.callToAction ?? '')) ? null : now.story.callToAction : now.story.callToAction;
   const story = { ...now.story, slides, callToAction };
@@ -130,11 +134,12 @@ export async function redrawSlide(rt: Runtime, at: {
     const dir = versionDir(conceptId, i, 1);
     const role = pageRoleAt(i, slides.length);
     const p = sheet.slides.find((x) => x.slideId === page.id);
-    const one: Design = { ...design, pages: [page], claims: design.claims.filter((c) => [...walkNodes(page.root)].some((n) => n.id === c.nodeId)) };
+    const drawnPage = old && id === old.id ? withoutKept(page, kept.parts) : page;
+    const one: Design = { ...design, pages: [drawnPage], claims: design.claims.filter((c) => [...walkNodes(page.root)].some((n) => n.id === c.nodeId)) };
     const report: CheckReport = { target: {}, passed: true, items: [], claims: [], costUsd: 0 };
     const png = await rt.measurer.screenshot(renderPage(counted, page.id, ctx));
     const write = (file: string, data: string | Buffer) => rt.store.writeProjectFile(projectId, `${dir}/${file}`, data);
-    await Promise.all([write('design.json', JSON.stringify(one)), write('checks.json', JSON.stringify(report)), write('page.html', renderPageBody(counted, page, ctx)), write('page.png', png)]);
+    await Promise.all([write('design.json', JSON.stringify(one)), write('checks.json', JSON.stringify(report)), write('page.html', renderPageBody(counted, drawnPage, ctx)), write('page.png', png)]);
     return { slideId: page.id, n: 1, by: 'draw', from: null, review: '', blocked: [], gap: null, added: [], layout: role === 'cover' ? COVER_LAYOUT : role === 'closing' ? CLOSING_LAYOUT : p!.layout, background: p?.background ?? sheet.backgrounds[0]!.name, lost: [] };
   }));
   const sources = await readJson<Source[]>(rt, projectId, 'source/source.json') ?? [];
@@ -150,6 +155,7 @@ export async function redrawSlide(rt: Runtime, at: {
     isNew ? `The carousel is finished. The user wants one more slide, after ${args.afterPageId}: ${args.wish}` : `The carousel is finished. The user wants ${pageId} changed: ${args.wish}`,
     `Their message: "${flat(at.message)}"`,
     old && old !== cover && old !== model ? 'The third picture shows the slide as it is now. Keep of it what they did not ask to change.' : '',
+    kept.parts.length ? `The user put these on the slide themselves. Code puts them back at the same place after you, so do not draw them and leave their places calm: ${placesOf(kept.parts)}.` : '',
     old && (old === cover || old === model) ? `The slide itself is among the pictures. Keep of it what they did not ask to change.` : '',
   ].filter(Boolean).join('\n');
   const image = old && old !== cover && old !== model ? { file: `${versionDir(conceptId, place, 1)}/page.png`, detail: 'high' as const, caption: `${pageId} as it is now` } : null;
@@ -167,9 +173,14 @@ export async function redrawSlide(rt: Runtime, at: {
     if (model === old) drawn = stampFooter(drawn, { design: { ...design, pages: [old] }, index: place }, { index: place, total: slides.length, background: ground, modelBackground: ground });
   }
   const { page: fresh, nextId, ids } = withFreshIds(drawn, design.nextId);
-  const page: Page = { ...fresh, id: pageId, role };
-  const notes = old ? carryLocks(old, page) : [];
-  const goneIds = new Set(old ? [...walkNodes(old.root)].map((n) => n.id) : []);
+  const page: Page = old ? withKept({ ...fresh, id: pageId, role }, old, kept.parts) : { ...fresh, id: pageId, role };
+  const notes = old ? [
+    ...(kept.parts.length ? [`Kept from the user: ${kept.parts.map((k) => k.node.name ?? k.node.id).join(', ')}.`] : []),
+    ...(old.locked?.includes('background') ? ['The background they picked by hand was kept.'] : []),
+    ...carryLocks(withoutKept(old, kept.parts), page), ...lostParts(withoutKept(old, kept.parts)),
+  ] : [];
+  const still = new Set([...walkNodes(page.root)].map((n) => n.id));
+  const goneIds = new Set(old ? [...walkNodes(old.root)].map((n) => n.id).filter((id) => !still.has(id)) : []);
   const pages = isNew ? [...design.pages.slice(0, place), page, ...design.pages.slice(place)] : design.pages.map((p) => (p.id === pageId ? page : p));
   const joined: Design = {
     ...design, pages, nextId, claims: [...design.claims.filter((c) => !goneIds.has(c.nodeId)), ...drawn.claims.flatMap((c) => (ids.has(c.nodeId) ? [{ ...c, nodeId: ids.get(c.nodeId)! }] : []))],
@@ -178,6 +189,28 @@ export async function redrawSlide(rt: Runtime, at: {
   const saved = { ...now.saved, [pageId]: { slide: mine, plan: role === 'content' ? { ...plan, layout: best.layout, background: best.background as typeof plan.background } : null } };
   const next = isNew ? apply(joined, numberOps(design, joined, isStepIn(saved)), { author: 'agent' }).design : joined;
   return { ok: true, design: next, pageId, picture: `${versionDir(conceptId, place, record.current)}/page.png`, blocked: best.blocked, notes, slides: saved };
+}
+
+const saysOf = (n: Node): string[] => [...walkNodes(n)].flatMap((x) => { const runs = (x as { runs?: { text: string }[] }).runs; return runs?.length ? [fold(runs.map((r) => r.text).join(''))] : []; });
+function withoutWords(slide: StorySlide, parts: { node: Node }[]): Pick<StorySlide, 'texts' | 'groups' | 'showable'> {
+  const said = new Set(parts.flatMap((p) => saysOf(p.node)));
+  const texts = slide.texts.filter((t) => !said.has(fold(t.text)));
+  const ids = new Set([slide.title, ...texts].map((t) => t.id));
+  return {
+    texts, groups: slide.groups.map((g) => ({ ...g, textIds: g.textIds.filter((x) => ids.has(x)) })).filter((g) => g.textIds.length),
+    showable: slide.showable.map((v) => ({ ...v, labelIds: v.labelIds.filter((x) => ids.has(x)) })),
+  };
+}
+const placesOf = (parts: { node: Node }[]): string => parts.map(({ node }) => {
+  const s = (node as { style?: Record<string, string> }).style ?? {};
+  const at = node.position ? `x ${Math.round(node.position.x)}, y ${Math.round(node.position.y)}, ${Math.round(node.position.w)} wide` : ['left', 'top', 'width', 'height'].flatMap((k) => (s[k] ? [`${k} ${s[k]}`] : [])).join(', ');
+  return `"${flat(node.name ?? node.role ?? 'a part')}"${at ? ` (${at})` : ''}`;
+}).join('; ');
+/** Parts of the user that stood inside the old drawing and went with it. */
+function lostParts(old: Page): string[] {
+  const footer = new Set([...walkNodes(old.root)].filter((n) => n.name === PAGE_FOOTER_NAME).flatMap((n) => [...walkNodes(n)]));
+  const names = [...walkNodes(old.root)].filter((n) => isUserPart(n) && !footer.has(n)).map((n) => n.name ?? n.role ?? n.id);
+  return names.length ? [`The user had put these inside the old drawing, and they are gone with it: ${names.join(', ')}. Tell the user.`] : [];
 }
 
 /** Words the user wrote keep their lock on the new slide; places and sizes set by hand belong to the old drawing, and are named. */

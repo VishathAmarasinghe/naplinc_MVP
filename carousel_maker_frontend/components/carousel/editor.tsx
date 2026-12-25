@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, CloudOff, Dices, History, LoaderCircle, MessageSquare, PanelRightClose, Redo2, Undo2, X } from 'lucide-react';
+import { Check, CloudOff, Dices, History, LoaderCircle, MessageSquare, Redo2, Undo2, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useMediaQuery } from 'usehooks-ts';
@@ -14,6 +14,8 @@ import { useUi } from '@/lib/carousel/ui';
 import { surpriseMe } from '@/lib/carousel/whole';
 import { cn } from '@/lib/utils';
 import '@/lib/carousel/testing';
+import { lookAgain, useChat } from '@/lib/carousel/chat/chat';
+import { ChatSidebar } from './chat/chat-sidebar';
 import { HardToRead } from './hard-to-read';
 import { HistoryDialog } from './history';
 import { TemplateDialog } from './template-dialog';
@@ -39,7 +41,7 @@ export function Editor({ projectId }: { projectId: string }) {
 
   useEffect(() => { void openProject(projectId); return closeProject; }, [projectId]);
   useEffect(() => {
-    const onVisible = () => { if (document.visibilityState === 'hidden') keepAll(); else void lookForChanges(); };
+    const onVisible = () => { if (document.visibilityState === 'hidden') keepAll(); else { void lookForChanges(); void lookAgain(); } };
     window.addEventListener('keydown', onKeyDown);
     document.addEventListener('copy', onCopy);
     document.addEventListener('cut', onCopy);
@@ -96,6 +98,7 @@ export function Editor({ projectId }: { projectId: string }) {
 
 function TopBar({ chat, onChat }: { chat: boolean; onChat: () => void }) {
   const scope = useUi((s) => s.scope);
+  const working = useChat((s) => !!s.live);
   const canUndo = useCarousel((s) => s.view?.canUndo ?? false);
   const canRedo = useCarousel((s) => s.view?.canRedo ?? false);
   return (
@@ -108,7 +111,7 @@ function TopBar({ chat, onChat }: { chat: boolean; onChat: () => void }) {
         <Button variant="ghost" size="icon" aria-label="Versions" title="Older versions" onClick={() => useUi.setState({ history: true })}><History /></Button>
         <Button variant="ghost" size="icon" aria-label="Undo" title="Undo (⌘Z)" disabled={!canUndo} onClick={doUndo}><Undo2 /></Button>
         <Button variant="ghost" size="icon" aria-label="Redo" title="Redo (⇧⌘Z)" disabled={!canRedo} onClick={doRedo}><Redo2 /></Button>
-        {chat ? null : <Button variant="ghost" size="icon" aria-label="Show the chat" onClick={onChat}><MessageSquare /></Button>}
+        {chat ? null : <Button variant="ghost" size="icon" aria-label="Show the chat" title={working ? 'The agents are working' : undefined} onClick={onChat}>{working ? <LoaderCircle className="animate-spin" /> : <MessageSquare />}</Button>}
       </div>
     </header>
   );
@@ -165,20 +168,5 @@ function Notices() {
         </div>
       ))}
     </div>
-  );
-}
-
-function ChatSidebar({ onFold }: { onFold: () => void }) {
-  return (
-    <aside className="flex h-full w-[340px] shrink-0 flex-col border-l border-border bg-card" aria-label="Chat">
-      <div className="flex h-[57px] items-center justify-between border-b border-border px-4">
-        <span className="text-sm font-semibold">Chat</span>
-        <Button variant="ghost" size="icon" aria-label="Fold the chat away" onClick={onFold}><PanelRightClose /></Button>
-      </div>
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center text-muted-foreground">
-        <MessageSquare className="size-6 opacity-60" />
-        <p className="text-sm leading-relaxed">Here you will talk to the agents about this carousel. The chat is not connected yet; until then you edit by hand.</p>
-      </div>
-    </aside>
   );
 }

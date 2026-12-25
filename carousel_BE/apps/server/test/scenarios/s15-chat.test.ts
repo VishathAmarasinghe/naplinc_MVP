@@ -12,8 +12,8 @@ const SCRIPT = '<script>alert(1)</script>';
 
 test('S15 (chat part): runs containing "<script>alert(1)</script>" render escaped; Debug JSON with a <script> tag node is rejected (tag not allowed)', async () => {
   const env = await testEnv({ responses: [
-    new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Script', ops: [
-      { op: 'setRuns', id: 'n2', runs: [{ text: SCRIPT, mark: null, bold: null, italic: null }] },
+    new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Script', asked: null, ops: [
+      { op: 'setRuns', id: 'n2', runs: [{ text: SCRIPT, mark: null, bold: null, italic: null, underline: null, strike: null, color: null, highlight: null }] },
       { op: 'set', id: 'n9', path: 'tag', valueJson: '"script"' },
     ] } }]),
     'Done.',

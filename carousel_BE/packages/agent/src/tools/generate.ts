@@ -32,6 +32,8 @@ export const BUSY_REPLY = 'Approve the storyline or pick a design first, or canc
 export async function replyForRun(rt: Runtime, projectId: string, runId: string, status: RunStatus): Promise<string> {
   if (status === 'needs_text') return NEEDS_TEXT_REPLY;
   if (status === 'failed') return 'Something went wrong while making the carousel; try again.';
+  if (status === 'cancelled') return 'Stopped. Nothing of it was put into the carousel.';
+  if (status === 'stopped') return 'It stopped before it was finished. Everything so far is saved: "Continue" goes on from there.';
   if (status === 'done') return 'Saved the carousel. Ask me for any changes.';
   const record = await readRunRecord(rt.store, projectId, runId);
   const kind = record?.interrupt?.kind;

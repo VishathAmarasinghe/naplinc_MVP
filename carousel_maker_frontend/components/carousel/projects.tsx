@@ -99,11 +99,53 @@ function RenameForm({ name, onName }: { name: string; onName: (name: string) => 
   );
 }
 
+/**
+ * The server draws a preview when it is asked for the first time. Only a few are asked for at once, those in view first, so
+ * that opening, copying or deleting a carousel does not wait behind them.
+ */
+const PREVIEWS_AT_ONCE = 2;
+let loading = 0;
+const waiting = new Set<() => void>();
+function nextPreview(): void {
+  const next = waiting.values().next().value;
+  if (loading >= PREVIEWS_AT_ONCE || !next) return;
+  waiting.delete(next);
+  loading++;
+  next();
+}
+
+function Preview({ src }: { src: string }) {
+  const image = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const el = image.current!;
+    let busy = false;
+    const free = () => { if (busy) { busy = false; loading--; nextPreview(); } };
+    const start = () => { busy = true; el.src = src; };
+    const seen = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      seen.disconnect();
+      waiting.add(start);
+      nextPreview();
+    }, { rootMargin: '200px' });
+    seen.observe(el);
+    el.addEventListener('load', free);
+    el.addEventListener('error', free);
+    return () => {
+      seen.disconnect();
+      waiting.delete(start);
+      el.removeEventListener('load', free);
+      el.removeEventListener('error', free);
+      free();
+    };
+  }, [src]);
+  // eslint-disable-next-line @next/next/no-img-element -- drawn by the backend at its real size
+  return <img ref={image} alt="" className="size-full object-cover" />;
+}
+
 function Card({ project: p, bin, act, onRename }: { project: ProjectInfo; bin: boolean; act: (work: Promise<unknown>) => Promise<void>; onRename: () => void }) {
   const state = STATES[p.state];
   const picture = p.cover ? (
-    // eslint-disable-next-line @next/next/no-img-element -- drawn by the backend at its real size
-    <img src={p.cover} alt="" loading="lazy" className="size-full object-cover" />
+    <Preview src={p.cover} />
   ) : <ImageOff className="size-6 text-muted-foreground/60" />;
   const frame = 'flex aspect-4/5 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted transition-shadow';
   return (

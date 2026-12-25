@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import brandJson from '../../../workspace/brand.json' with { type: 'json' };
 import { DesignSchema, loadBrand, newDesign, paletteTokens, type Design, type ElementNode, type Operation, type StyleSheet } from '@vb/schema';
+import { comparable } from './testkit.ts';
 import { alternateOf, alternateOps, apply, backgroundOps, copyNode, fixedColors, fontOps, paletteOps, planSlides, recolorOps, sheetAfter } from './index.ts';
 
 const colors = { bg: '#FFFFFF', ink: '#111111', accent: '#5B4BDB' } as const;
@@ -44,7 +45,7 @@ describe('changing the look', () => {
     expect(one.design.pages[1]!.tokens!.bg).toBe('#101418');
     // For all slides again: the single one follows.
     expect(user(one.design, paletteOps(one.design, 'dark', other, 'all')).design.pages[1]!.tokens).toBeUndefined();
-    expect(back(one)).toEqual(d);
+    expect(comparable(back(one))).toEqual(comparable(d));
   });
   test('colours that are hard to read are taken when the user wants them', () => {
     const d = design();

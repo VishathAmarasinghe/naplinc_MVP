@@ -26,11 +26,13 @@ type Props = {
   /** Without it the slides are new. */
   before?: Design; after: Design; ctx: RenderCtx; slides: TemplateSlidePlan[];
   choices: SlideChoices; onChoices: (next: SlideChoices) => void;
+  /** Asks the agents for shorter words. Only for a carousel that exists. */
+  onShorten?: (text: string, slide: number) => void;
   /** Worked out anew after a choice. */
   busy: boolean;
 };
 /** Every slide before it is accepted, with all that did not simply go into its place. */
-export function TemplateReview({ before, after, ctx, slides, choices, onChoices, busy }: Props) {
+export function TemplateReview({ before, after, ctx, slides, choices, onChoices, onShorten, busy }: Props) {
   const choose = (pageId: string, next: SlideChoice) => onChoices({ ...choices, [pageId]: { ...choices[pageId], ...next } });
   return (
     <ol aria-busy={busy} data-review className={cn('space-y-6 transition-opacity', busy && 'opacity-60')}>
@@ -58,6 +60,7 @@ export function TemplateReview({ before, after, ctx, slides, choices, onChoices,
                     <li key={t.id} data-text-state={t.state} className="space-y-1 rounded-lg border border-border p-2">
                       <p className={cn('line-clamp-3', t.state === 'out' && 'text-muted-foreground line-through')}>{t.text}</p>
                       <div className="flex items-center justify-between gap-2"><span className="text-xs text-muted-foreground">{t.picture && t.state === 'smaller' ? 'Smaller, to make room for the words' : SAID[t.state]}</span>
+                        {onShorten && !t.picture ? <Button size="sm" variant="ghost" className="ml-auto" disabled={busy} onClick={() => onShorten(t.text, i + 1)}>Shorten in chat</Button> : null}
                         <Button size="sm" variant="secondary" disabled={busy} onClick={() => choose(s.pageId, { out: t.state === 'out' ? out.filter((x) => x !== t.id) : [...out, t.id] })}>{t.state === 'out' ? 'Put it on the slide' : 'Leave it out'}</Button>
                       </div>
                     </li>

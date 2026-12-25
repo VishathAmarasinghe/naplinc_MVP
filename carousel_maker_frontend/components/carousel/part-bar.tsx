@@ -3,7 +3,7 @@
 import type { ElementNode, IconNode, ImageNode, Run } from '@vb/schema';
 import {
   AlignCenter, AlignLeft, AlignRight, Baseline, Blend, Bold, CaseUpper, Check, ChevronDown, Crop, FlipHorizontal2, Group, Highlighter, ImageUp, Italic, Link2, List, ListOrdered, Lock, Minus, Move, PaintBucket, PaintRoller, Plus,
-  Shapes, SlidersHorizontal, Square, SquareDashedBottom, SquareRoundCorner, Strikethrough, Trash2, Underline, Undo2, Ungroup,
+  Shapes, SlidersHorizontal, Square, SquareDashedBottom, SquareRoundCorner, MessageSquare, Strikethrough, Trash2, Underline, Undo2, Ungroup,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
@@ -20,6 +20,7 @@ import { boxLook, drawnColors, setBorder, setDrawnColor, setFill, setIconColor, 
 import { setList, styleOfWords, styleWords } from '@/lib/carousel/typing';
 import { useUi } from '@/lib/carousel/ui';
 import { cn } from '@/lib/utils';
+import { askInChat } from '@/lib/carousel/chat/chat';
 import { slidesOf, fillTarget, fillingOf, setFilling, canMirror, mirror } from '@/lib/carousel/decorate';
 import { ColorPicker } from './color-picker';
 import { FillingChoice } from './filling';
@@ -66,7 +67,7 @@ export function PartBar() {
         onMouseDown={(e) => { if (!(e.target as HTMLElement).closest('input')) e.preventDefault(); }}
       >
         {tools}
-        {chosen.length && !painting && !cropping ? <><Line /><PositionButton /></> : null}
+        {chosen.length && !painting && !cropping ? <><Line /><PositionButton /><Tool label="Ask in chat" onClick={() => askInChat()}><MessageSquare /></Tool></> : null}
       </div>
     </div>
   );

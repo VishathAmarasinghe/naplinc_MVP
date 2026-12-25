@@ -13,7 +13,7 @@ import { costUsd, type TierConfig, type Usage } from './cost.ts';
 import { openAiImage, type ImageImpl } from './image.ts';
 import { assistantMessage, chatMessages, dataUri, humanMessage, textOf, thoughtOf, toLangChain, traceText, userTraceText, type AgentMessage, type ImagePart, type Thought, type ToolCall } from './messages.ts';
 import { jsonIn, openAiSearch, type FoundPage, type SearchImpl } from './search.ts';
-import { OutOfCreditsError, stopIfAsked } from '../graph/stop.ts';
+import { OutOfCreditsError, stopIfAsked, untilStopped } from '../graph/stop.ts';
 import { isLostConnection, isOutOfCredits, isRetryable, isTimeout, LOST_RETRY_MS, RETRY_DELAYS_MS, sleep } from './retry.ts';
 
 export { BudgetExceededError, ModelOutputError, ModelUnavailableError, RunBudget } from './budget.ts';
@@ -139,11 +139,12 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
    * that a step with a longer timeout than the default retries a timeout only LONG_STEP_TIMEOUT_RETRIES times, or
    * `timeoutRetries` times when given. A lost connection does not count as a try: it is waited out for LOST_CONNECTION_WAIT_MS.
    */
-  async function call<R>(ctx: CallCtx, tier: TierConfig & { timeoutMs?: number; timeoutRetries?: number }, system: string, user: string, shown: Shown, fn: () => Promise<Attempt<R>>): Promise<{ output: R; usage: Usage; usd: number; ms: number }> {
+  async function call<R>(ctx: CallCtx, tier: TierConfig & { timeoutMs?: number; timeoutRetries?: number }, system: string, user: string, shown: Shown, fn: (signal?: AbortSignal) => Promise<Attempt<R>>): Promise<{ output: R; usage: Usage; usd: number; ms: number }> {
     // Counted apart: a server error must not use up the one retry of a slow answer (paid run C2, 2026-12-24).
     const tries = { slow: 0, failed: 0 };
     let lostSince: number | null = null;
     for (let attempt = 0; ; attempt++) {
+      stopIfAsked(ctx.runId);
       const started = Date.now();
       try {
         const r = await observe(shown.name ?? callName(ctx.node), shown.type ?? 'generation', () => ({
@@ -151,7 +152,7 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
           modelParameters: { ...(tier.reasoningEffort ? { reasoningEffort: tier.reasoningEffort } : {}), ...shown.parameters },
           metadata: { node: ctx.node, promptVersion: ctx.promptVersion, attempt: attempt + 1, ...(ctx.branch ? { concept: ctx.branch } : {}), ...shown.metadata },
         }), async (o) => {
-          const out = await fn();
+          const out = await untilStopped(ctx.runId, fn);
           o.update(() => {
             const u = usageOf(out.raw);
             return { output: out.shown ?? out.traceOutput, ...usageAttributes(tier, out.raw, u, out.usd ?? costUsd(tier, u)) };
@@ -174,6 +175,7 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
           model: tier.model, system, user, output: null, inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, usd: 0, ms,
           error: (err as Error).message, attempt: attempt + 1, ...(isTimeout(err) ? { timeout: true as const } : {}),
         });
+        stopIfAsked(ctx.runId);
         if (isOutOfCredits(err)) throw new OutOfCreditsError(ctx.runId);
         if (!isRetryable(err)) throw err;
         // Not for a picture (`timeoutRetries`): it may be paid already.
@@ -181,7 +183,6 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
           lostSince ??= Date.now();
           if (Date.now() - lostSince >= LOST_CONNECTION_WAIT_MS) throw new ModelUnavailableError(`No connection to the model for ${Math.round((Date.now() - lostSince) / 1000)} s: ${(err as Error).message}`);
           await sleep(LOST_RETRY_MS);
-          stopIfAsked(ctx.runId);
           continue;
         }
         lostSince = null;
@@ -330,8 +331,8 @@ export function createModelClient(opts: ModelClientOptions): ModelClient {
       const r = await call(ctx, tier, args.system, traceText(args.messages), {
         input: () => chatMessages(args.system, args.messages),
         metadata: { tools: args.tools.map((t) => ({ name: t.name, description: t.description, parameters: toJsonSchema(t.schema) })) },
-      }, async () => {
-        const raw = (await runnable.invoke(toLangChain(args.system, args.messages))) as AIMessage;
+      }, async (signal) => {
+        const raw = (await runnable.invoke(toLangChain(args.system, args.messages), signal ? { signal } : undefined)) as AIMessage;
         const calls: ToolCall[] = (raw.tool_calls ?? []).map((c, i) => ({ id: c.id ?? `call_${i + 1}`, name: c.name, args: c.args }));
         for (const bad of raw.invalid_tool_calls ?? []) {
           let parsed: unknown = bad.args;

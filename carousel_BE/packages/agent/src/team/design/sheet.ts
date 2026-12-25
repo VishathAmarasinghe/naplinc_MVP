@@ -4,6 +4,7 @@ import {
   catalogFont, contrastRatio, fontLock, fontProblem, isHex, mix, paletteProblem, paletteTokens, StyleSheetSchema, themeTokens,
   type BackgroundLayer, type BrandKit, type FontChoice, type Hex, type LookChoices, type Platform, type RestyleArgs, type SheetBackground, type SheetOrigin, type Storyline, type StyleLlm, type StyleSheet,
 } from '@vb/schema';
+import { layerText } from '../../prompts/layerText.ts';
 import { clipWireframe } from './directionRules.ts';
 import { layerColour, toBackground } from './draftPage.ts';
 
@@ -244,18 +245,6 @@ export const sheetBrand = (brand: BrandKit, sheet: StyleSheet): BrandKit =>
   ({ ...brand, typeScale: sheetTypeScale(sheet) as BrandKit['typeScale'], spacing: { ...brand.spacing, margin: sheet.margin } });
 
 const ONLY_COLOURS = ['bg', 'panel', 'ink', 'ink-muted', 'accent', 'accent-light', 'accent-dark', 'accent2', 'accent2-light', 'accent2-dark', 'on-accent', 'on-accent2'];
-const layerText = (l: BackgroundLayer): string => {
-  switch (l.type) {
-    case 'solid': return `solid ${l.color}`;
-    case 'gradient': return `gradient ${l.angle}° ${l.from} to ${l.to}`;
-    case 'dots': return `dots ${l.color}, ${l.gap}px apart, ${l.opacity}`;
-    case 'pattern': return `pattern ${l.pattern} ${l.color} ${l.opacity}`;
-    case 'texture': return `texture ${l.texture} ${l.color} ${l.opacity}`;
-    case 'overlay': return `overlay ${l.color} ${l.opacity}`;
-    case 'image': return `picture ${l.asset}`;
-  }
-};
-
 /** The sheet as the designer reads it with every task: what is fixed, and how to write it. */
 export function sheetText(s: StyleSheet): string {
   const f = (r: (typeof FONT_ROLES)[number]) => `${r} ${s.fonts[r].family} ${s.fonts[r].weight}`;

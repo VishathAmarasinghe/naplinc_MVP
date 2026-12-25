@@ -1,5 +1,6 @@
 import { UndoLastVersionArgsSchema, type UndoLastVersionArgs } from '@vb/schema';
 import { withProjectLock } from '@vb/store';
+import { changeEvent } from '../chat/conversations.ts';
 import { textOutput, type AgentTool } from './types.ts';
 
 export const undoLastVersionTool: AgentTool<UndoLastVersionArgs> = {
@@ -12,7 +13,7 @@ export const undoLastVersionTool: AgentTool<UndoLastVersionArgs> = {
     const restored = await withProjectLock(s.rt.store, s.projectId, () => s.rt.store.undo(s.projectId));
     if (!restored) return textOutput('Nothing to undo.');
     s.draft.rebase(restored.design);
-    s.sink.emit({ type: 'ops_applied', result: { version: restored.meta.head, applied: [], skipped: [], entryId: null }, author: 'agent' });
+    s.sink.emit(changeEvent({ version: restored.meta.head, applied: [], skipped: [], entryId: null }, `Back to version ${restored.meta.head}`));
     return textOutput(`Restored version ${restored.meta.head}.`);
   },
 };

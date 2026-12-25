@@ -1,6 +1,6 @@
 # What the AI does not use yet
 
-*Written 2026-12-24, after step A of `carousel-design-tools-plan.md`. **Status: a list of open points. Nothing here is started; each point waits for the owner's command.***
+*Written 2026-12-24, after step A of `carousel-design-tools-plan.md`. **Status: since 2026-12-25 all points are planned in `carousel-frontend-plan.md`, section 5.10 and phase 3; see the table in section 4. Steps A (the agents respect and see hand work) and B (the chat) are built since 2026-12-25; points 1 to 5 and 12 come with steps C and D.***
 
 Step A gave the user palettes, patterns, gradients, textures, decorations, linked parts and parts over the edge. The canvas and the export know all of them. The agents were left as they are, because a change of their instructions must be tested with a paid run.
 
@@ -13,7 +13,7 @@ Step A gave the user palettes, patterns, gradients, textures, decorations, linke
 | 3 | Decorations (42) | The agents draw their own shapes each time | Give them the list by name; paid run |
 | 4 | Linked parts and parts over the edge | The agents make neither | Say when they help (one line or shape through all slides); paid run |
 | 5 | The 45 new palettes | The agents see the first 15 of 60 | Give them all, or a choice that fits the topic; look at the cost of the longer instructions |
-| 6 | Changes by chat ("make it warmer", "use a grid background") | The chat in the editor is not connected yet | Part of phase 3; it can use the same operations as the Design tab |
+| 6 | Changes by chat ("make it warmer", "use a grid background") | The chat is connected since 2026-12-25 (step B). It changes words, colours, fonts, sizes, order and slides; patterns, decorations and pictures are missing | Step C |
 
 What works already: when the user changes colours, fonts or a background by hand, the style sheet changes too, so the agents go on with the new look.
 
@@ -22,7 +22,7 @@ Added with step B (2026-12-24):
 | # | Point | Today | What is needed |
 |---|---|---|---|
 | 12 | The photo of the brand | The agents use the name, handle, logo, colours and fonts, but do not draw the photo. One click adds it afterwards | Give the photo to the designer as it gets the logo; paid run |
-| 13 | An agent that draws a slide again | The photo and the signs the user added on that slide are lost | Keep the marked parts when a slide is drawn again; paid run to check |
+| 13 | An agent that draws a slide again | Built in step A (2026-12-25): they are kept, and what cannot stay is named | Paid run to check |
 
 Added with step C (2026-12-24):
 
@@ -45,8 +45,16 @@ Added with step C (2026-12-24):
 | 10 | An SVG drawing becomes a picture, so its single colours cannot be changed | Read simple drawings as shapes |
 | 11 | "Your palettes" is one list for the whole server | With the login |
 
-## 4. Recommended order
+## 4. Where each point is done
 
-1. **Now, free:** 7, 8 and 9.
-2. **With the paid run that phase 3 needs anyway:** 1 to 5, 12 and 13 together, so that one run tests all of them. The OpenAI account needs credits first.
-3. **With the chat:** 6.
+Changed 2026-12-25: everything for the agents is now part of phase 3 of `carousel-frontend-plan.md`.
+
+| Point | Where |
+|---|---|
+| 7, 8, 9, 13 | Phase 3, step A |
+| 6, 14 | Phase 3, steps B and C |
+| 1, 2, 3, 4, 5, 12 | Phase 3, step D; for changes in the chat already step C |
+| 10 | Later: only when somebody misses it |
+| 11 | Phase 5, with the login |
+
+A comparison of all design tools with the code of the agents found further points, for example that "make it warmer" does nothing after you clicked a palette. They are listed in section 5.10 of that plan.

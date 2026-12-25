@@ -1,4 +1,4 @@
-import type { Asset, BrandKit, BrandPicture, OwnBrand, OwnBrandInput, Design, GalleryTemplate, OpBatch, OpResult, PaletteColors, ProjectMeta, SkippedOp, SlideChoices, TemplatePlan, TemplateSlidePlan, TemplateTake } from '@vb/schema';
+import type { Asset, BrandKit, BrandPicture, OwnBrand, OwnBrandInput, Design, GalleryTemplate, OpBatch, OpResult, PaletteColors, ProjectMeta, SkippedOp, SlideChoices, Storyline, CopySheet, CopyChange, Fact, RunEvent, TemplatePlan, TemplateSlidePlan, TemplateTake } from '@vb/schema';
 
 /** An answer that is not a success. `status` 0: the server could not be reached. */
 export class ApiError extends Error {
@@ -38,10 +38,31 @@ export type StaleBody = { error: 'stale'; latest: Design; meta: ProjectMeta };
 export type RefusedBody = { error: 'invalid'; skipped: SkippedOp[] };
 
 /** `use`: a colour that reads there; null when only a calmer ground helps. */
-export type HardToRead = { pageId: string; nodeId: string; name: string; message: string; ratio?: number; use: string | null };
+export type HardToRead = { pageId: string; nodeId: string; name: string; message: string; ratio?: number; use: string | null; words?: string };
 export type OwnPalette = { slug: string; name: string; colors: PaletteColors };
 
 export type TemplateDraft = { design: Design; slides: TemplateSlidePlan[] };
+
+// ---------- the chat ----------
+
+export type About = { slide?: { id: string; no: number }; parts?: { id: string; name: string }[]; pictures?: { id: string; name: string }[]; files?: string[] };
+export type ChatInfo = { id: string; name: string; createdAt: string; usedAt: string; changes: number; deletedAt?: string };
+export type ChatTurn = { role: 'user' | 'note'; text: string; at: string; runId: string; about?: About; button?: true; events: RunEvent[] };
+/** The job the agents work on now: its turn, the conversation it belongs to, and the carousel it makes when it makes one. */
+export type LiveJob = { turnId: string; chatId: string; runId: string | null };
+export type RunInfo = { runId: string; status: string; updatedAt: string };
+export type WordsData = {
+  storyline: Storyline; copy: CopySheet; facts: Fact[]; dropped: unknown[]; open: string[]; changes: CopyChange[]; message: string | null;
+  sources: { id: string; label: string; publisher: string | null; url: string | null }[];
+};
+export type LooksData = { concepts: { id: string; idea: string; direction?: string; status: string; thumbnail: string; reason?: string }[] };
+export type Answer =
+  | { kind: 'question'; answer: string | null }
+  | { kind: 'approve_copy'; action: 'approve'; version: number; edits: { id: string; text: string }[] }
+  | { kind: 'approve_copy'; action: 'change'; version: number; edits: { id: string; text: string }[]; comment: string }
+  | { kind: 'pick_concept'; action: 'pick'; conceptId: string }
+  | { kind: 'pick_concept'; action: 'mix'; conceptId: string; coverOf: string }
+  | { kind: 'pick_concept'; action: 'more' };
 
 const t = (slug: string) => `/api/templates/${encodeURIComponent(slug)}`;
 const p = (id: string) => `/api/projects/${encodeURIComponent(id)}`;
@@ -80,5 +101,14 @@ export const api = {
   startFromTemplate: (slug: string, input: { text?: string; choices?: SlideChoices } = {}) => request<ProjectMeta>('POST', `${t(slug)}/start`, input),
   /** What the template would change on this version of the carousel. */
   planTemplate: (id: string, input: { template: string; take: TemplateTake; pageId?: string; choices?: SlideChoices; version: number }) => request<TemplatePlan>('POST', `${p(id)}/template`, input),
+  chats: (id: string, words = '') => request<{ chats: ChatInfo[]; live: LiveJob | null }>('GET', `${p(id)}/chats?q=${encodeURIComponent(words)}`),
+  chatPage: (id: string, chat: string, before?: number) => request<{ turns: ChatTurn[]; from: number; undone: string[] }>('GET', `${p(id)}/chats/${chat}${before === undefined ? '' : `?before=${before}`}`),
+  renameChat: (id: string, chat: string, name: string) => request<ChatInfo>('PATCH', `${p(id)}/chats/${chat}`, { name }),
+  binChat: (id: string, chat: string) => request<ChatInfo>('DELETE', `${p(id)}/chats/${chat}`),
+  unbinChat: (id: string, chat: string) => request<ChatInfo>('POST', `${p(id)}/chats/${chat}/unbin`),
+  /** The making of a carousel that waits for an answer or works, and one that a stop of the server broke off. */
+  run: (id: string) => request<{ run: RunInfo | null; stopped: RunInfo | null }>('GET', `${p(id)}/runs/active`),
+  stop: (runId: string) => request<unknown>('POST', `/api/runs/${encodeURIComponent(runId)}/cancel`),
+  revert: (id: string, entryId: string) => request<OpResult & Saved>('POST', `${p(id)}/ops/${encodeURIComponent(entryId)}/revert`),
   iconSvgs: (names: string[]) => request<Record<string, string>>('GET', `/api/icons/svg?names=${names.map(encodeURIComponent).join(',')}`),
 };

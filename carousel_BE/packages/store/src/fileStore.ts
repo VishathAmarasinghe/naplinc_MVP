@@ -281,6 +281,10 @@ export class FileStore implements Storage {
     await appendLine(file, value);
   }
 
+  async removeProjectFile(id: string, rel: string): Promise<void> {
+    await rm(this.file(id, rel), { force: true });
+  }
+
   async readWorkspaceFile(rel: string): Promise<Buffer | null> {
     return readIfExists(this.resolveFile(rel));
   }

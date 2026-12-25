@@ -3,6 +3,7 @@ import {
   BackgroundLayerSchema, ClaimSchema, HexSchema, NodeSchema, PageSchema, RunSchema,
   type BackgroundLayer, type Claim, type Node, type Page, type Run,
 } from './design.ts';
+import { PAGE_LOCKS, type PageLock } from './design.ts';
 import type { Hex } from './color.ts';
 import { DesignFontsSchema, FONT_ROLES, FontChoiceSchema, type DesignFonts, type FontChoice, type FontRole } from './fonts.ts';
 import { PaletteColorsSchema, type PaletteColors } from './palettes.ts';
@@ -73,6 +74,7 @@ const SetPageOp = z.object({
   noteId: Id.optional(),            // inverse: reuse the footer note's id
   tokens: z.record(HexSchema).nullable().optional(),       // colours only this slide has; null removes
   fonts: DesignFontsSchema.nullable().optional(),          // fonts only this slide has; null removes
+  locked: z.array(z.enum(PAGE_LOCKS)).nullable().optional(), // what an agent leaves as it is; null opens all
 }).strict();
 /**
  * Writes the names of palette colours and fonts where a slide has their fixed values (`#5B4BDB` that is the accent), so that
@@ -125,7 +127,7 @@ export type Operation =
   | { op: 'setBackground'; pageId: string; layers: BackgroundLayer[] }
   | {
     op: 'setPage'; pageId: string; role?: 'cover' | 'content' | 'closing' | null; textTone?: 'auto' | 'light' | 'dark' | null;
-    footerNote?: string | null; noteId?: string; tokens?: Record<string, Hex> | null; fonts?: DesignFonts | null;
+    footerNote?: string | null; noteId?: string; tokens?: Record<string, Hex> | null; fonts?: DesignFonts | null; locked?: PageLock[] | null;
   }
   | { op: 'connect' }
   | { op: 'setFormat'; kind: 'single' | 'carousel' }

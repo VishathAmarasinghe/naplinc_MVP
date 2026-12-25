@@ -7,7 +7,7 @@ test('toOperations parses valueJson and reports bad JSON as invalid', () => {
   const { ops, invalid } = toOperations([
     { op: 'set', id: 'n2', path: 'style.font-size', valueJson: '"96px"' },
     { op: 'set', id: 'n2', path: 'style.color', valueJson: '{bad' },
-    { op: 'setRuns', id: 'n9', runs: [{ text: 'Hi', mark: null, bold: true, italic: null }] },
+    { op: 'setRuns', id: 'n9', runs: [{ text: 'Hi', mark: null, bold: true, italic: null, underline: null, strike: null, color: null, highlight: null }] },
     { op: 'blockItem', id: 'n3', path: 'items', action: 'remove', itemId: 'i20', itemJson: null, afterId: null },
   ], sampleDesign());
   expect(ops).toEqual([

@@ -1,7 +1,7 @@
 import { toJpeg } from '@vb/assets';
 import { renderPage } from '@vb/renderer';
 import { COST_CAP_USD, openClaims, StorylineSchema, walkNodes, type ClaimReport, type CostEntry, type Design } from '@vb/schema';
-import { newRunId } from '../chat/runRegistry.ts';
+import { newRunId } from '../chat/jobs.ts';
 import { foreignName, projectRuntime } from '../look.ts';
 import { RunBudget } from '../models/budget.ts';
 import { claimCheck } from '../nodes/claimCheck.ts';

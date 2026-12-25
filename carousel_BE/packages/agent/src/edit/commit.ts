@@ -1,5 +1,6 @@
 import { validateBlockData } from '@vb/blocks';
 import type { Operation, OpResult } from '@vb/schema';
+import { styleSheetAfter } from './sheetSide.ts';
 import { applyBatch } from '@vb/store';
 import type { Runtime } from '../runtime.ts';
 import type { Draft } from './draft.ts';
@@ -11,7 +12,14 @@ import type { Draft } from './draft.ts';
 export async function commitDraft(rt: Runtime, draft: Draft, args: { label: string; ops?: Operation[] }): Promise<OpResult | null> {
   const ops = args.ops ?? draft.ops;
   if (!ops.length) return null;
-  const batch = (baseVersion: number) => applyBatch(rt.store, draft.projectId, { baseVersion, author: 'agent', ops, label: args.label }, { validateBlock: validateBlockData, ...(draft.sheet ? { sides: () => ({ styles: JSON.stringify(draft.sheet, null, 2) }) } : {}) });
+  const { opened, sheet } = draft;
+  const batch = (baseVersion: number) => applyBatch(rt.store, draft.projectId, { baseVersion, author: 'agent', ops, label: args.label }, {
+    validateBlock: validateBlockData, asked: (op) => opened.has(op),
+    sides: async ({ before, design, applied }) => {
+      const styles = await styleSheetAfter(rt.store, draft.projectId, { before, design, applied }, sheet);
+      return styles === undefined ? undefined : { styles };
+    },
+  });
   let res = await batch(draft.base.version);
   if (res.status === 409) res = await batch(res.latest.version);
   if (res.status === 409) throw new Error('commitDraft: the design changed twice while saving; try again');

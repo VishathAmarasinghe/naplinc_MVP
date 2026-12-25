@@ -1,6 +1,6 @@
 'use client';
 
-import { alternateOps, apply, backgroundOps, deepEqual, fontOps, lookTrial, paletteOps, recolorOps, type Scope } from '@vb/ops';
+import { alternateOps, apply, backgroundOps, deepEqual, fontOps, lookTrial, paletteOps, recolorOps, withGradient, withPattern, type Scope } from '@vb/ops';
 import { surprise, type Alternate, type Asset, type BackgroundLayer, type Color, type Design, type FontChoice, type FontPair, type FontRole, type Gradient, type Hex, type Operation, type PaletteColors, type PatternLayer } from '@vb/schema';
 import { settleGestures } from './gestures';
 import { askReading } from './reading';
@@ -75,18 +75,6 @@ export function setRoleFont(role: FontRole, font: FontChoice): void {
 }
 
 // ── Layers behind the slides ─────────────────────────────────────────────────────────────────────────────────────
-
-const isPattern = (l: BackgroundLayer) => l.type === 'pattern' || l.type === 'dots';
-function put(layers: BackgroundLayer[], is: (l: BackgroundLayer) => boolean, next: BackgroundLayer | null, place: number): BackgroundLayer[] {
-  const at = layers.findIndex(is);
-  const rest = layers.filter((l) => !is(l));
-  if (!next) return rest;
-  rest.splice(at >= 0 ? Math.min(at, rest.length) : place, 0, next);
-  return rest;
-}
-/** A gradient lies on the colour and under everything else. */
-export const withGradient = (layers: BackgroundLayer[], g: Gradient | null): BackgroundLayer[] => put(layers, (l) => l.type === 'gradient', g, layers.findLastIndex((l) => l.type === 'solid') + 1);
-export const withPattern = (layers: BackgroundLayer[], p: PatternLayer | null): BackgroundLayer[] => put(layers, isPattern, p, layers.length);
 
 /** The same change of one layer on every slide that has this layer; on the others nothing happens. */
 export function changeLayer(index: number, next: (l: BackgroundLayer) => BackgroundLayer, label: string, key?: string): void {

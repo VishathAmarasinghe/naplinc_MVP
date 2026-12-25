@@ -27,7 +27,7 @@ test('the chat agent\'s prompt is filled with the numbers code holds to, and nam
   const env = await testEnv();
   try {
     const { text, version } = env.rt.prompts.load('chat_agent');
-    expect(version).toBe('8');
+    expect(version).toBe('9');
     const filled = env.rt.prompts.fill(text, { ...brandVars(env.rt.brand), skillList: onDemandSkillList(env.rt), ...chatVars() });
     expect(filled).not.toMatch(LEFT);
     for (const part of [`y ${FOOTER_ZONE.top}`, `${MIN_SLIDES} to ${MAX_PAGES} slides`, `At most ${DRAWS_PER_MESSAGE} drawings`, '- carousel-design:']) expect(filled).toContain(part);

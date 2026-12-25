@@ -1,8 +1,8 @@
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { z } from 'zod';
-import { activeRun, cancelRun, checkResume, continueRun, finishPolish, projectOfRun, readTrace, resumeRun, stoppedRun, type ResumeValue, type RunRegistry, type Runtime } from '@vb/agent';
+import { activeRun, CHAT_ID, addEntry, answerLine, cancelRun, checkResume, continueRun, finishPolish, newRunId, openChat, projectOfRun, readTrace, resumeRun, stoppedRun, type EventSink, type Jobs, type ResumeValue, type Runtime } from '@vb/agent';
 import { assertProjectId, PathError, type Storage } from '@vb/store';
-import { streamRun } from './sse.ts';
+import { streamJob } from './sse.ts';
 
 export const RUN_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
@@ -49,11 +49,6 @@ export function runRoutes(store: Storage): Hono {
       assertRunId(runId);
       return c.json(await readJsonLines(store, id, `runs/${runId}/shots.jsonl`));
     })
-    .get('/:id/chat', async (c) => {
-      const id = c.req.param('id');
-      assertProjectId(id);
-      return c.json(await readJsonLines(store, id, 'chat.jsonl'));
-    })
     .get('/:id/runs/:runId/shots/:name', async (c) => {
       const id = c.req.param('id');
       const runId = c.req.param('runId');
@@ -78,17 +73,28 @@ const ResumeBody: z.ZodType<ResumeValue> = z.union([
 ]);
 
 /** POST /runs/:runId/resume answers an interrupt and streams events like /chat; POST /runs/:runId/cancel ends a run. */
-export function runActionRoutes(rt: Runtime, registry: RunRegistry): Hono {
+export function runActionRoutes(rt: Runtime, jobs: Jobs): Hono {
+  /** An answer or a continue as a turn of the conversation, with its own events; the run it goes on with keeps its own files. */
+  const asTurn = async (c: Context, at: { projectId: string; runId: string; said: string }, work: (sink: EventSink) => Promise<unknown>) => {
+    const working = () => { const j = jobs.active(at.projectId); return j && c.json({ error: 'busy', runId: j.turnId, chatId: j.chatId }, 409); };
+    const refused = working();
+    if (refused) return refused;
+    const turnId = newRunId();
+    // The conversation the card was answered in.
+    const chatId = await openChat(rt.store, at.projectId, z.string().regex(CHAT_ID).optional().parse(c.req.query('chat')), at.said);
+    const job = jobs.start(rt.store, { projectId: at.projectId, chatId, turnId, runId: at.runId }, async (sink) => {
+      await addEntry(rt.store, at.projectId, chatId, { role: 'user', text: at.said, runId: turnId, button: true });
+      await work(sink);
+    });
+    return job ? streamJob(c, jobs, job) : working()!;
+  };
   return new Hono()
     .post('/runs/:runId/resume', async (c) => {
       const runId = c.req.param('runId');
       assertRunId(runId);
       const value = ResumeBody.parse(await c.req.json());
       const { projectId } = await checkResume(rt, runId, value);
-      const busy = registry.active(projectId);
-      if (busy) return c.json({ error: 'busy', runId: busy }, 409);
-      registry.begin(projectId, runId, 'generate');
-      return streamRun(c, rt, projectId, runId, async (sink) => { await resumeRun(rt, runId, value, sink); }, () => registry.end(projectId, runId));
+      return asTurn(c, { projectId, runId, said: answerLine(value) }, (sink) => resumeRun(rt, runId, value, sink));
     })
     .post('/runs/:runId/continue', async (c) => {
       // A run a server stop broke off goes on from its last saved step. Only the user starts this: it spends money.
@@ -97,10 +103,7 @@ export function runActionRoutes(rt: Runtime, registry: RunRegistry): Hono {
       const projectId = await projectOfRun(rt, runId);
       // Checked before the stream starts, so a refusal is an answer and not an empty stream.
       if ((await stoppedRun(rt.store, projectId))?.runId !== runId) return c.json({ error: 'not_stopped', runId }, 409);
-      const busy = registry.active(projectId);
-      if (busy) return c.json({ error: 'busy', runId: busy }, 409);
-      registry.begin(projectId, runId, 'generate');
-      return streamRun(c, rt, projectId, runId, async (sink) => { await continueRun(rt, runId, sink); }, () => registry.end(projectId, runId));
+      return asTurn(c, { projectId, runId, said: 'You continued the stopped work' }, (sink) => continueRun(rt, runId, sink));
     })
     .post('/runs/:runId/finish-polish', async (c) => {
       const runId = c.req.param('runId');
@@ -110,6 +113,10 @@ export function runActionRoutes(rt: Runtime, registry: RunRegistry): Hono {
     .post('/runs/:runId/cancel', async (c) => {
       const runId = c.req.param('runId');
       assertRunId(runId);
-      return c.json(await cancelRun(rt, runId));
+      // A change in the chat has no record of its own: its job ends, and with it a carousel it was making.
+      const job = jobs.find(runId);
+      jobs.stop(runId);
+      if (job && (!job.runId || job.runId === job.turnId)) return c.json({ runId, status: 'cancelled' });
+      return c.json(await cancelRun(rt, job?.runId ?? runId));
     });
 }

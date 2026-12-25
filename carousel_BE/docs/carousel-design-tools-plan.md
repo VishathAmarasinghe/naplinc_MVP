@@ -97,6 +97,8 @@ For the last one:
 
 ### 3.6 Together with the AI
 
+*Not built with steps A to C. Planned since 2026-12-25 in `carousel-frontend-plan.md`, section 5.10 and phase 3.*
+
 - The AI gets your palette, fonts, brand and template **before** it draws, and can use the same patterns, gradients and decorations.
 - What you picked by hand is locked for it.
 - In the chat, "make it warmer" or "use a grid background" uses the same operations. These are small changes and need no new drawing.

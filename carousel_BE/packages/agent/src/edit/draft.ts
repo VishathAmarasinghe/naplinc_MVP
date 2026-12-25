@@ -1,8 +1,9 @@
 import { validateBlockData } from '@vb/blocks';
-import { apply, findNode, type ApplyOutcome } from '@vb/ops';
+import { apply, findNode, type ApplyOptions, type ApplyOutcome } from '@vb/ops';
 import { checkId, type CheckItem, type Design, type Operation, type PageMeasurement, type StyleSheet } from '@vb/schema';
 import { layoutCheck, measureDesign } from '../renderCtx.ts';
 import { roleWarnings, styleSheetOf } from '../review/problems.ts';
+import { readingCheck, type HardToRead } from '../review/reading.ts';
 import type { Runtime } from '../runtime.ts';
 
 /** The in-memory working copy one chat message edits. Only applied ops are kept; they are committed once at the end. */
@@ -10,8 +11,10 @@ export class Draft {
   private _base: Design;
   private _design: Design;
   private _ops: Operation[] = [];
+  private readonly _opened = new Set<Operation>();
   private baseErrors = new Map<string, CheckItem[]>();
   private baseBoxes = new Map<string, PageMeasurement>();
+  private baseFaint = new Map<string, Set<string>>();
 
   /** The style sheet a restyle in this message gives the carousel; saved with the version. */
   sheet: StyleSheet | null = null;
@@ -24,6 +27,8 @@ export class Draft {
   get base(): Design { return this._base; }
   get design(): Design { return this._design; }
   get ops(): Operation[] { return [...this._ops]; }
+  /** Ops that change something edited by hand because the user asked for it: saving them must let them through too. */
+  get opened(): ReadonlySet<Operation> { return this._opened; }
   get changed(): boolean { return this._ops.length > 0; }
 
   /** The state to go back to when a batch has to be undone (an edit that reached into the footer zone). */
@@ -37,10 +42,11 @@ export class Draft {
     this._ops = this._ops.slice(0, snap.ops);
   }
 
-  apply(ops: Operation[]): ApplyOutcome {
-    const out = apply(this._design, ops, { author: 'agent', validateBlock: validateBlockData });
+  apply(ops: Operation[], asked?: ApplyOptions['asked']): ApplyOutcome {
+    const out = apply(this._design, ops, { author: 'agent', validateBlock: validateBlockData, ...(asked ? { asked } : {}) });
     this._design = out.design;
     this._ops.push(...out.applied);
+    for (const x of out.opened) this._opened.add(x.op);
     return out;
   }
 
@@ -57,6 +63,18 @@ export class Draft {
     const before = new Set(ids.flatMap((id) => this.baseErrors.get(id)!.map(checkId)));
     const now = (await layoutCheck(this.rt, this.projectId, this._design, ids)).flatMap((r) => r.items).filter((i) => i.severity === 'error');
     return now.filter((i) => !before.has(checkId(i)));
+  }
+
+  /** Texts on these pages that are hard to read now and were not before, read from the drawn pixels. */
+  async newHardToRead(pageIds: string[]): Promise<HardToRead[]> {
+    const ids = pageIds.filter((id) => this._design.pages.some((p) => p.id === id));
+    if (!ids.length) return [];
+    const now = await readingCheck(this.rt, this.projectId, this._design, ids);
+    const ask = [...new Set(now.map((t) => t.pageId))].filter((id) => !this.baseFaint.has(id));
+    const inBase = ask.filter((id) => this._base.pages.some((p) => p.id === id));
+    for (const id of ask) this.baseFaint.set(id, new Set());
+    if (inBase.length) for (const t of await readingCheck(this.rt, this.projectId, this._base, inBase)) this.baseFaint.get(t.pageId)!.add(t.nodeId);
+    return now.filter((t) => !this.baseFaint.get(t.pageId)!.has(t.nodeId));
   }
 
   /**
@@ -101,9 +119,11 @@ export class Draft {
     this._base = design;
     this._design = design;
     this._ops = [];
+    this._opened.clear();
     this.sheet = null;
     this.baseErrors.clear();
     this.baseBoxes.clear();
+    this.baseFaint.clear();
   }
 }
 
@@ -112,7 +132,7 @@ const MOVE_TOLERANCE_PX = 1;
 const orderOnly = (op: Operation) => op.op === 'movePage' || op.op === 'deletePage' || (op.op === 'setRuns' && /^\s*(step\s*)?\d{1,2}(\s*(\/|of|·|–|—|-)\s*\d{1,2})?\s*[.:)]?\s*$/i.test(op.runs.map((r) => r.text).join('')));
 const COLOUR_PATHS = new Set(['style.color', 'style.background-color', 'color', 'palette']);
 /** Ops that only recolour, so nothing can move: skip measuring (a theme colour touches every page). */
-const colourOnly = (op: Operation) => op.op === 'setToken' || op.op === 'setTheme' || op.op === 'setPalette' || (op.op === 'set' && COLOUR_PATHS.has(op.path));
+const colourOnly = (op: Operation) => op.op === 'connect' || (op.op === 'setPage' && op.tokens !== undefined && op.fonts === undefined && op.footerNote === undefined) || op.op === 'setToken' || op.op === 'setTheme' || op.op === 'setPalette' || (op.op === 'set' && COLOUR_PATHS.has(op.path));
 /** Ops that can leave one text of a role at another size: its own size or weight, or new parts. */
 const canResizeText = (op: Operation) =>
   (op.op === 'set' && /^style(\.font(-size|-weight)?)?$/.test(op.path)) || op.op === 'insert' || op.op === 'replace' || op.op === 'addPage';

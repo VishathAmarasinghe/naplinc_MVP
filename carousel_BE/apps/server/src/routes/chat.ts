@@ -1,14 +1,22 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { createRunRegistry, FILE_ID, handleChatMessage, newRunId, type RunRegistry, type Runtime, uploadedSource } from '@vb/agent';
+import { CHAT_ID, FILE_ID, handleChatMessage, Jobs, newRunId, openChat, type Runtime, uploadedSource } from '@vb/agent';
 import { FILES_PER_RUN, fontProblem, LookChoicesSchema, MAX_PAGES, MIN_SLIDES, paletteProblem, type LookChoices } from '@vb/schema';
 import { assertProjectId } from '@vb/store';
-import { streamRun } from './sse.ts';
+import { streamJob } from './sse.ts';
 
+const PICTURES_PER_MESSAGE = 6;
 const Body = z.object({
   projectId: z.string(),
   message: z.string().min(1).max(4000),
   selection: z.object({ nodeId: z.string().min(1), itemId: z.string().min(1).optional() }).strict().nullable(),
+  /** The conversation it belongs to. A new id starts a new one; left out, it is the last used one. */
+  chat: z.string().regex(CHAT_ID).optional(),
+  /** The open slide, and everything that is selected when that is more than one part. */
+  page: z.string().min(1).max(80).optional(),
+  parts: z.array(z.string().min(1).max(80)).max(50).optional(),
+  /** Uploaded pictures (POST /api/projects/:id/assets) the message is about. */
+  pictures: z.array(z.string().min(1).max(80)).max(PICTURES_PER_MESSAGE).optional(),
   /** This backend makes carousels only; the field may be left out. */
   format: z.literal('carousel').optional(),
   /** Check ids (@vb/schema checkId) of the problems the user clicked "Fix in chat" on. */
@@ -35,24 +43,28 @@ async function lookOf(rt: Runtime, projectId: string, { logo, ...look }: NonNull
   return asset ? { look: { ...look, logo: { asset: asset.id, width: asset.width, height: asset.height } } } : { problem: `There is no uploaded picture "${logo}" in this project` };
 }
 
-/** POST /chat: one run per project at a time; events stream as SSE and the run finishes even if the client leaves. */
-export function chatRoutes(rt: Runtime, registry: RunRegistry = createRunRegistry()): Hono {
+/** POST /chat: one job per carousel at a time; events stream as SSE and the job finishes even if the client leaves. */
+export function chatRoutes(rt: Runtime, jobs: Jobs = new Jobs()): Hono {
   return new Hono().post('/chat', async (c) => {
-    const { format: _format, look: wanted, ...input } = Body.parse(await c.req.json());
+    const { format: _format, look: wanted, chat, page, ...input } = Body.parse(await c.req.json());
     assertProjectId(input.projectId);
     await rt.store.getProject(input.projectId);
     const missing = input.files?.length ? (await Promise.all(input.files.map(async (f) => ((await uploadedSource(rt.store, input.projectId, f)) ? [] : [f])))).flat() : [];
     if (missing.length) return c.json({ error: 'unknown_file', files: missing }, 400);
     const { look, problem } = wanted ? await lookOf(rt, input.projectId, wanted) : {};
     if (problem) return c.json({ error: 'bad_look', message: problem }, 400);
-    const active = registry.active(input.projectId);
-    if (active) return c.json({ error: 'busy', runId: active }, 409);
+    const assets = input.pictures?.length ? await rt.store.listAssets(input.projectId) : {};
+    const gone = (input.pictures ?? []).filter((p) => !assets[p]);
+    if (gone.length) return c.json({ error: 'unknown_picture', message: 'A picture of this message is not in the carousel any more. Upload it again.', pictures: gone }, 400);
+    const working = () => { const j = jobs.active(input.projectId); return j && c.json({ error: 'busy', runId: j.turnId, chatId: j.chatId }, 409); };
+    const refused = working();
+    if (refused) return refused;
     const runId = newRunId();
-    registry.begin(input.projectId, runId, 'chat');
-
-    return streamRun(c, rt, input.projectId, runId, async (sink) => {
+    const chatId = await openChat(rt.store, input.projectId, chat, input.message);
+    const job = jobs.start(rt.store, { projectId: input.projectId, chatId, turnId: runId }, async (sink) => {
       sink.emit({ type: 'run_status', runId, status: 'running' });
-      try { await handleChatMessage(rt, { ...input, ...(look ? { look } : {}), runId }, sink); } finally { sink.emit({ type: 'run_status', runId, status: 'done' }); }
-    }, () => registry.end(input.projectId, runId));
+      try { await handleChatMessage(rt, { ...input, chatId, ...(page ? { pageId: page } : {}), ...(look ? { look } : {}), runId }, sink); } finally { sink.emit({ type: 'run_status', runId, status: 'done' }); }
+    });
+    return job ? streamJob(c, jobs, job) : working()!;
   });
 }

@@ -3,7 +3,7 @@ import { applyBatch } from '@vb/store';
 import type { RunEvent } from '@vb/schema';
 import { cleanDesign, closeSharedMeasurer, nodeById, sampleDesign, testEnv, type TestEnv } from '../../test/helpers.ts';
 import { FakeToolTurn, type FakeResponse } from '../models/fake.ts';
-import { readChat } from './chatLog.ts';
+import { readChat } from './conversations.ts';
 import { handleChatMessage } from './handleMessage.ts';
 import type { ChatInput } from './shortcuts.ts';
 
@@ -44,11 +44,11 @@ test('empty design and a long message without a generate tool replies "That isn\
 
 test('stream emits agent step events, message_delta, cost_update, done in order; chat.jsonl has both messages', () => withEnv([
   // a colour change moves nothing, so no design review runs (bolder text is wider since Outfit 800 is installed)
-  new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Accent', ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] } }]),
+  new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Accent', asked: null, ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] } }]),
   'Made the headline bolder.',
 ], async (env) => {
   const events = await send(env, 'make this bolder', { nodeId: 'n2' });
-  expect(kinds(events).filter((k, i, a) => k !== a[i - 1])).toEqual(['step_started', 'step_done', 'ops_applied', 'message_delta', 'cost_update', 'done']);
+  expect(kinds(events).filter((k, i, a) => k !== a[i - 1])).toEqual(['agent_step', 'step_started', 'agent_tool_result', 'step_done', 'ops_applied', 'message_delta', 'cost_update', 'done']);
   expect(replyOf(events)).toBe('Made the headline bolder.');
   expect((events.find((e) => e.type === 'cost_update') as { totalUsd: number }).totalUsd).toBeGreaterThan(0);
   const chat = await readChat(env.rt.store, env.projectId);
@@ -65,7 +65,7 @@ test('ModelUnavailableError becomes an error event with the friendly message, th
 }), 30000);
 
 test('a problem picked in the app reaches the agent by id and name, with a fresh check; the gate holds the reply to it', () => withEnv([
-  new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Accent', ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] } }]),
+  new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Accent', asked: null, ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] } }]),
   'Moved the key back.',
   { scores: { hierarchy: 4, focus: 4, balance: 4, typography: 4, spacing: 4, polish: 4 }, findings: [], summary: 'Fine.' },
   'Moved the key back.',
@@ -78,12 +78,12 @@ test('a problem picked in the app reaches the agent by id and name, with a fresh
   expect(replyOf(events)).toBe('Moved the key back.\n\nNot fixed yet:\n- p1: Key is 40px past the left margin');
 }, cleanDesign((d) => { Object.assign(nodeById(d, 'n5'), { move: { x: -40, y: 0 } }); })), 30000);
 
-const retitle = (text: string) => new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'New title', ops: [{ op: 'setRuns', id: 'n2', runs: [{ text, mark: null, bold: null, italic: null }] }] } }]);
+const retitle = (text: string) => new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'New title', asked: null, ops: [{ op: 'setRuns', id: 'n2', runs: [{ text, mark: null, bold: null, italic: null, underline: null, strike: null, color: null, highlight: null }] }] } }]);
 test('an edit that changes words is checked against the facts and the reply says what to look at; a recolour is not', () => withEnv([
   retitle('90% of leaks start here'), 'Changed the title.',
   // No verdicts: the claim check asks once more for the texts left out.
   { texts: [], missingItems: [], mustIncludeMissing: [] }, { texts: [], missingItems: [], mustIncludeMissing: [] },
-  new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Accent', ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] } }]), 'Recoloured it.',
+  new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Accent', asked: null, ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] } }]), 'Recoloured it.',
 ], async (env) => {
   const worded = await send(env, 'Say 90% of leaks start here');
   expect(worded.filter((e) => e.type === 'step_done').map((e) => (e as { node: string }).node)).toContain('claim_check');
@@ -94,7 +94,7 @@ test('an edit that changes words is checked against the facts and the reply says
 }, cleanDesign()), 30000);
 
 test('a chat edit writes runs/<id>/metrics.json: its wall time and model calls (PLAN P0.3)', () => withEnv([
-  new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Accent', ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] } }]),
+  new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Accent', asked: null, ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] } }]),
   'Made the headline yellow.',
 ], async (env) => {
   await send(env, 'make the headline yellow', { nodeId: 'n2' });

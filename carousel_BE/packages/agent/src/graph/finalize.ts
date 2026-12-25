@@ -5,6 +5,7 @@ import type { Runtime } from '../runtime.ts';
 import type { GraphUpdate } from './state.ts';
 import type { GraphState } from './types.ts';
 import type { Storyline } from '@vb/schema';
+import { changeEvent } from '../chat/conversations.ts';
 import { slidesJson } from '../edit/carousel.ts';
 import { CONCEPT_FILE } from '../review/problems.ts';
 
@@ -32,7 +33,7 @@ export async function finalizeNode(rt: Runtime, s: GraphState, emit: (e: RunEven
   const saved = { id, ...(direction ? { family: direction.family, theme: direction.theme } : {}), strategy, idea, headline, ...(mainVisual ? { mainVisual } : {}), ...(style ? { concept: { ...rest, direction, idea, headline, strategy, mainVisual } } : {}) };
   await rt.store.writeProjectFile(s.projectId, CONCEPT_FILE, JSON.stringify(saved, null, 2));
   await rememberLook(rt, s.projectId, b.concept).catch((e: Error) => console.warn(`[look] not remembered: ${e.message}`));
-  emit({ type: 'ops_applied', result: { version: meta.head, applied: [], skipped: [], entryId: null }, author: 'agent' });
+  emit(changeEvent({ version: meta.head, applied: [], skipped: [], entryId: null }, `The carousel in ${b.design.pages.length} slides`));
   // What the build could not do (pages left out, a carousel kept as its cover) is told, not left in the state.
   emit({ type: 'message_delta', text: `Saved the carousel: ${b.design.pages.length} slides (version ${meta.head}).${b.reason ? ` Note: ${b.reason}.` : ''} Ask me for any changes.` });
   return {};
