@@ -195,13 +195,21 @@ No templates in this phase, on purpose. It proves the agent can stand alone.
 **Production**
 - **Users.** Today there is one brand file for everybody, no login, and files on one computer. Needed: the Naplinc backend calls this one with a secret key and a user id; each user has their own brand, projects and files; no user can open another's.
 - Saving in the real database and file storage. The code already has one storage interface, so this is a second version of it.
+- **Everything a user does is saved per user and is there when they come back, also on another computer** (added 2026-12-24; details in `carousel-frontend-plan.md`, 5.8):
+  - carousels with every version, undo and redo, and when they were last edited; today the list only knows when they were created;
+  - several conversations per carousel, each with its messages, the agents' thinking, tools, answers and changes, and runs that are still going (5.9 there);
+  - words changed before "Approve", which are lost on a reload today;
+  - style sheet, slide information and post text as part of each version, so undo and restore bring back all of them together;
+  - the user's pictures, palettes and name or logo, for use in new carousels;
+  - a bin for 30 days, daily backups, and old versions thinned out.
+  The parts that need no login are built earlier, with phases 1 to 4 of the frontend plan.
 - A queue with a limit on runs at once, limits per user, a cost cap per carousel, and a stop button that really stops.
 - Clear messages when OpenAI, search or Qdrant fails. Tries again where that helps.
 - Alerts on failures, cost and slow runs, in Langfuse, in a project separate from the visual builder's.
 - Security review of links, uploads and instructions hidden in web pages; the open `npm audit` warnings.
 - Automatic tests on every change, a deployment guide, backups, and docs that match the code.
 
-**Done when** section 1 is met and two different users work at the same time without seeing each other's data.
+**Done when** section 1 is met and two different users work at the same time without seeing each other's data, and a user can go on with a carousel on another computer.
 
 ## 5. The prompts
 
