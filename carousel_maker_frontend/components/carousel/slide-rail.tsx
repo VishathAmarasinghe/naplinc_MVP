@@ -1,9 +1,10 @@
 'use client';
 
+import { addPicture } from '@vb/hands';
 import { CANVAS } from '@vb/schema';
 import { ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react';
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu';
-import { addPicture, uploadPicture } from '@/lib/carousel/add';
+import { uploadPicture } from '@/lib/carousel/add';
 import { settleGestures } from '@/lib/carousel/gestures';
 import { endMarquee, startMarquee, stepMarquee } from '@/lib/carousel/marquee';
 import type { Entry } from '@/lib/carousel/menu';

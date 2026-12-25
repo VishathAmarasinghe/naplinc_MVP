@@ -1,15 +1,14 @@
 'use client';
 
-import { addSlide, deleteParts, deleteSlide, duplicateSlide, group, isGroup, setPinned, ungroup } from './actions';
-import { chooseFile, replacePicture, uploadPicture } from './add';
-import { align, spread, type Edge } from './align';
+import { align, duplicate, type Edge, group, isGroup, isPinned, putStyle, replacePicture, setPinned, shiftLayer, siblings, spread, type Step, styleKind, ungroup } from '@vb/hands';
+import { addSlide, deleteParts, deleteSlide, duplicateSlide } from './actions';
+import { chooseFile, uploadPicture } from './add';
 import { askInChat, redrawInChat } from './chat/chat';
-import { canPaste, copyParts, duplicate, pasteParts } from './copies';
+import { canPaste, copyParts, pasteParts } from './copies';
 import { isPicture, startCropping } from './crop';
 import { settleGestures } from './gestures';
-import { shiftLayer, siblings, type Step } from './layers';
-import { design, isPinned, useCarousel } from './store';
-import { putStyle, startPainting, styleKind } from './style';
+import { design, useCarousel } from './store';
+import { startPainting } from './painting';
 
 /** What a right-click and the "more" button offer for the same thing. */
 

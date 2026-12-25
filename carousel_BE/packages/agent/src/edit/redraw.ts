@@ -3,7 +3,7 @@ import { apply, deepEqual } from '@vb/ops';
 import { isUserPart, keptParts, withKept, withoutKept } from './keepParts.ts';
 import { renderPage, renderPageBody } from '@vb/renderer';
 import {
-  CLOSING_LAYOUT, ConceptSchema, COVER_LAYOUT, MAX_PAGES, PAGE_FOOTER_NAME, walkNodes,
+  CLOSING_LAYOUT, ConceptSchema, COVER_LAYOUT, MAX_PAGES, PAGE_FOOTER_NAME, RUNNING_LINK, walkNodes,
   type CheckReport, type Concept, type CopyText, type Design, type DrawSlideArgs, type Fact, type Node, type Page, type RunEvent, type Source, type StorySlide, type StyleSheet,
 } from '@vb/schema';
 import type { RunInput } from '../nodes/ingest.ts';
@@ -16,6 +16,7 @@ import type { Runtime } from '../runtime.ts';
 import { flat, fold, wordCount } from '../team/copy.ts';
 import { footerGroup, stampFooter } from '../team/design/footer.ts';
 import { loadDesign, versionDir } from '../team/design/page.ts';
+import { addRunning, runningFrom, withoutRunning } from '../team/design/running.ts';
 import { forSlide, newWork, slideKey, type PageVersion } from '../team/design/state.ts';
 import { slideNode } from '../team/draft.ts';
 import type { TeamState } from '../team/state.ts';
@@ -108,7 +109,10 @@ export async function redrawSlide(rt: Runtime, at: {
   }
   const plan = planOf(at.sheet, pageId, isNew ? undefined : now.saved[pageId], [slides[place - 1], slides[place + 1]].map((x) => x && now.saved[x.id]?.plan?.layout), { design, page: old, wish: args.wish.slice(0, VISUAL_MAX) });
   const pageOfSlide = new Map(design.pages.map((p) => [p.id, p]));
-  const sheet: StyleSheet = { ...at.sheet, slides: slides.slice(1, -1).map((x) => (x.id === pageId ? plan : planOf(at.sheet, x.id, now.saved[x.id], [], { design, page: pageOfSlide.get(x.id) ?? null, wish: x.message }))) };
+  // What runs through all slides is the user's by now: when they took it away, it stays away.
+  const { running, ...rest } = at.sheet;
+  const runs = running && design.pages.slice(0, -1).some((p) => p.root.children?.some((n) => n.link === RUNNING_LINK));
+  const sheet: StyleSheet = { ...rest, ...(runs ? { running } : {}), slides: slides.slice(1, -1).map((x) => (x.id === pageId ? plan : planOf(at.sheet, x.id, now.saved[x.id], [], { design, page: pageOfSlide.get(x.id) ?? null, wish: x.message }))) };
 
   const conceptId = `edit-${at.runId}-${(await readJson<{ n: number }>(rt, projectId, `runs/${at.runId}/redraws.json`))?.n ?? 1}`;
   await rt.store.writeProjectFile(projectId, `runs/${at.runId}/redraws.json`, JSON.stringify({ n: Number(conceptId.split('-').at(-1)) + 1 }));
@@ -151,11 +155,12 @@ export async function redrawSlide(rt: Runtime, at: {
     modelSlide: model.id, chosenConceptId: conceptId,
     talks: { [conceptId]: { designTalk: [], contentTalk: [], words, messages: [], afterPick: null, work: newWork({ concepts: [concept], conceptId, slides: seeded.map((p) => p.id), versions, current: Object.fromEntries(versions.map((v) => [v.slideId, 1])) }) } },
   } as unknown as TeamState;
+  const theirs = kept.parts.filter((p) => p.node.link !== RUNNING_LINK);
   const text = [
     isNew ? `The carousel is finished. The user wants one more slide, after ${args.afterPageId}: ${args.wish}` : `The carousel is finished. The user wants ${pageId} changed: ${args.wish}`,
     `Their message: "${flat(at.message)}"`,
     old && old !== cover && old !== model ? 'The third picture shows the slide as it is now. Keep of it what they did not ask to change.' : '',
-    kept.parts.length ? `The user put these on the slide themselves. Code puts them back at the same place after you, so do not draw them and leave their places calm: ${placesOf(kept.parts)}.` : '',
+    theirs.length ? `The user put these on the slide themselves. Code puts them back at the same place after you, so do not draw them and leave their places calm: ${placesOf(theirs)}.` : '',
     old && (old === cover || old === model) ? `The slide itself is among the pictures. Keep of it what they did not ask to change.` : '',
   ].filter(Boolean).join('\n');
   const image = old && old !== cover && old !== model ? { file: `${versionDir(conceptId, place, 1)}/page.png`, detail: 'high' as const, caption: `${pageId} as it is now` } : null;
@@ -172,10 +177,15 @@ export async function redrawSlide(rt: Runtime, at: {
     const ground = sheet.backgrounds.find((b) => b.name === plan.background) ?? sheet.backgrounds[0]!;
     if (model === old) drawn = stampFooter(drawn, { design: { ...design, pages: [old] }, index: place }, { index: place, total: slides.length, background: ground, modelBackground: ground });
   }
-  const { page: fresh, nextId, ids } = withFreshIds(drawn, design.nextId);
+  const plainPage = withoutRunning(drawn.pages[0]!);
+  const { page: bare, nextId: next0, ids } = withFreshIds({ ...drawn, pages: [plainPage] }, design.nextId);
+  // On an old slide it is kept with the user's own parts; a new one gets it as the slide before it has it now.
+  const gen = createIdGen(next0);
+  const fresh = isNew ? addRunning(bare, runningFrom(design.pages[index], () => gen.next('n'))) : bare;
+  const nextId = gen.peek();
   const page: Page = old ? withKept({ ...fresh, id: pageId, role }, old, kept.parts) : { ...fresh, id: pageId, role };
   const notes = old ? [
-    ...(kept.parts.length ? [`Kept from the user: ${kept.parts.map((k) => k.node.name ?? k.node.id).join(', ')}.`] : []),
+    ...(theirs.length ? [`Kept from the user: ${theirs.map((k) => k.node.name ?? k.node.id).join(', ')}.`] : []),
     ...(old.locked?.includes('background') ? ['The background they picked by hand was kept.'] : []),
     ...carryLocks(withoutKept(old, kept.parts), page), ...lostParts(withoutKept(old, kept.parts)),
   ] : [];
@@ -219,8 +229,11 @@ function carryLocks(old: Page, page: Page): string[] {
   const parts = [...walkNodes(page.root)] as (Node & { runs?: { text: string }[] })[];
   for (const l of lockedParts(old)) {
     const target = l.text ? parts.find((n) => Array.isArray(n.runs) && fold(n.runs.map((r) => r.text).join('')) === fold(l.text)) : undefined;
+    // The logo or the photo of the user, drawn again at another place.
+    const same = l.asset && l.fields.includes('asset') ? parts.find((n) => (n as { asset?: string }).asset === l.asset) : undefined;
+    if (same) same.locked = [...new Set([...(same.locked ?? []), 'asset'])];
     if (l.fields.includes('runs') && target) target.locked = [...new Set([...(target.locked ?? []), 'runs'])];
-    const rest = l.fields.filter((f) => f !== 'runs' || !target);
+    const rest = l.fields.filter((f) => (f === 'runs' ? !target : f === 'asset' ? !same : true));
     if (rest.length) lost.push(`${l.name} (${rest.join(', ')})`);
   }
   return lost.length ? [`Set by hand on the old drawing and not on the new one: ${lost.join('; ')}. Tell the user.`] : [];

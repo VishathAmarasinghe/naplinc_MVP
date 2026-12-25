@@ -39,7 +39,7 @@ function line(n: Node, said: string): string | null {
     parts.push(`block ${n.block}/${n.design}${Array.isArray(items) ? ` ${items.length} items` : ''}`);
   } else if (n.type === 'image') {
     if (!n.name && !said) return null;
-    parts.push('image');
+    parts.push(`image ${n.asset}`);
   } else if (n.type === 'icon') {
     if (!n.name && !said) return null;
     parts.push(`icon ${n.icon} ${n.size}px ${n.color}`);

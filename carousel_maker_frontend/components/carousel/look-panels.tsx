@@ -1,6 +1,7 @@
 'use client';
 
-import { fixedColors, alternateOf } from '@vb/ops';
+import { addDecoration, pageNow, tokensNow } from '@vb/hands';
+import { alternateOf, fixedColors, readyPattern, readyTexture, withTexture } from '@vb/ops';
 import {
   ALL_PALETTES, contrastRatio, DECORATIONS, FONT_CATALOG, FONT_PAIRS, FONT_ROLES, GRADIENTS, MIN_CONTRAST, nearestReadable, PALETTE_GROUPS, pageFonts, PATTERNS, resolveFonts, TEXTURES,
   type BackgroundLayer, type FontRole, type Hex, type Palette, type PaletteColors, type PaletteGroup,
@@ -12,14 +13,13 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { chooseFile, uploadPicture } from '@/lib/carousel/add';
 import { api, type OwnPalette } from '@/lib/carousel/api';
-import { addDecoration } from '@/lib/carousel/decorate';
 import { useFontsOf } from '@/lib/carousel/preview-fonts';
-import { notify, pageNow, tokensNow, useCarousel } from '@/lib/carousel/store';
+import { notify, useCarousel } from '@/lib/carousel/store';
 import { useUi } from '@/lib/carousel/ui';
 import { addLayer, addPictureBehind, alternate, change, changeLayer, looks, moveLayer, pointing, recolor, removeLayer, setRoleFont } from '@/lib/carousel/whole';
 import { cn } from '@/lib/utils';
 import { Choice, Slide, Title } from './fields';
-import { ColorButton, GradientFields, LayerPicture, PatternFields, patternPicture, PictureButton, readyPattern, Some, Strength } from './filling';
+import { ColorButton, GradientFields, LayerPicture, PatternFields, patternPicture, PictureButton, Some, Strength } from './filling';
 
 /** The panels for the look. Pointing at something shows it on the open slide, a click takes it. */
 
@@ -176,8 +176,8 @@ export function Background() {
       </div>
       <div className="space-y-2"><Title>Textures</Title>
         <div className="grid grid-cols-5 gap-1.5">{TEXTURES.map((t) => {
-          const layer: BackgroundLayer = { type: 'texture', texture: t.slug, color: '$ink', opacity: 0.12 };
-          return choice(t.slug, t.name, looks.ground((l) => [...l.filter((x) => x.type !== 'texture'), layer]), [{ ...layer, opacity: 0.6 }], layers.some((l) => l.type === 'texture' && l.texture === t.slug));
+          const layer = readyTexture(t.slug);
+          return choice(t.slug, t.name, looks.ground((l) => withTexture(l, layer)), [{ ...layer, opacity: 0.6 }], layers.some((l) => l.type === 'texture' && l.texture === t.slug));
         })}</div>
       </div>
       <Button variant="secondary" size="sm" className="w-full" disabled={busy} onClick={() => void picture()}>{busy ? <LoaderCircle className="animate-spin" /> : <ImagePlus />} Picture behind the slide</Button>

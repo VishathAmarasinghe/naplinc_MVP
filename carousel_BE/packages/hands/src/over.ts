@@ -1,8 +1,8 @@
 import { CANVAS, type Node, type Operation } from '@vb/schema';
-import { boxOf, isDrawn } from './geometry';
-import type { LivePart } from './part';
-import { isText } from './pick';
-import { design, goTo, homeOf, select, useCarousel } from './store';
+import { boxOf, isDrawn } from './geometry.ts';
+import type { LivePart } from './part.ts';
+import { isText } from './pick.ts';
+import { design, homeOf, stage } from './stage.ts';
 
 /**
  * A part that was dragged over the edge goes on on the slide beside this one. It stands on one slide only: when all of it has
@@ -37,7 +37,7 @@ export function goesOver(parts: LivePart[], ops: Operation[]): Operation[] {
     // A linked part has a copy there already.
     if (!gone || node.link) return out;
     // The user goes on where the part is now.
-    if (useCarousel.getState().pageId === home.id) setTimeout(() => { goTo(next.id); select(node.id); });
+    if (stage().pageId() === home.id) stage().follow(next.id, node.id);
     return [...out, ...rehome(part, node, next.root.id, side)];
   });
   return [...ops, ...more];

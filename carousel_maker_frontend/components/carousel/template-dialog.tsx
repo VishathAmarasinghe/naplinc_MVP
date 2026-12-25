@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { askInChat } from '@/lib/carousel/chat/chat';
 import { useCarousel } from '@/lib/carousel/store';
-import { askPlan, takeLook, takePlan, useTemplates } from '@/lib/carousel/templates';
+import { askPlan, loadTemplates, takeLook, takePlan, useTemplates } from '@/lib/carousel/templates';
 import { useUi } from '@/lib/carousel/ui';
 import { TemplateGallery, TemplatePage, Wait } from './template-gallery';
 import { ReviewFooter, TemplateReview } from './template-review';
@@ -19,15 +19,17 @@ export function TemplateDialog() {
   const open = useUi((s) => s.templates);
   return (
     <Dialog open={!!open} onOpenChange={(on) => { if (!on) useUi.setState({ templates: null }); }}>
-      <DialogContent aria-describedby={undefined} className={WIDE}>{open ? <Inside slug={open.slug} /> : null}</DialogContent>
+      <DialogContent aria-describedby={undefined} className={WIDE}>{open ? <Inside slug={open.slug} now={!!open.review} /> : null}</DialogContent>
     </Dialog>
   );
 }
 
-function Inside({ slug }: { slug: string | null }) {
+function Inside({ slug, now }: { slug: string | null; now: boolean }) {
   const [at, setAt] = useState(slug);
-  const [review, setReview] = useState(false);
+  const [review, setReview] = useState(now);
   const template = useTemplates((s) => s.list?.find((t) => t.slug === at));
+  // Opened from the chat: the gallery may not have been loaded yet.
+  useEffect(() => { void loadTemplates(); }, []);
   const close = () => useUi.setState({ templates: null });
   if (template && review) return <Review key={template.slug} template={template} onBack={() => setReview(false)} onDone={close} />;
   return (

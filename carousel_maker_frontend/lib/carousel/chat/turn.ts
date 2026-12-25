@@ -1,4 +1,4 @@
-import type { RunEvent, TeamMessage } from '@vb/schema';
+import type { ChatToolName, RunEvent, TeamMessage } from '@vb/schema';
 
 /**
  * One turn of the conversation, built from its events. A live turn and an old one go through the same function, so an old
@@ -10,7 +10,7 @@ export type StepItem = {
   kind: 'step'; callId: string; agent: Side; thinking: string; tool: string | null; args: Record<string, string>;
   text?: string; label?: string; result?: { text: string; ok: boolean };
 };
-export type LaneItem = StepItem | { kind: 'message'; message: TeamMessage } | { kind: 'version'; version: number; picture: string; blocked: number } | { kind: 'mark'; text: string; bad?: true };
+export type LaneItem = StepItem | { kind: 'message'; message: TeamMessage } | { kind: 'version'; /** The slide it shows. */ slideId?: string; branch: string; version: number; picture: string; blocked: number } | { kind: 'mark'; text: string; bad?: true };
 
 /** An agent at one job: the content agent at the words, the designer at the plan, at one look, or at one slide. */
 export type Lane = { key: string; title: string; items: LaneItem[]; done: boolean };
@@ -24,6 +24,8 @@ export type Flow =
   | { kind: 'line'; node: string; text: string; done: boolean }
   | { kind: 'lane'; key: string }
   | { kind: 'change'; change: Change }
+  | { kind: 'view'; slug: string; name: string }
+  | { kind: 'other'; text: string }
   | { kind: 'words'; changes: CopyChanges }
   | { kind: 'ask'; ask: Ask };
 
@@ -106,7 +108,7 @@ function reduce(t: Turn, e: RunEvent): Turn {
       return key === 'words' ? withLane(next, key, '', (l) => ({ ...l, done: true })) : next;
     }
     case 'copy_saved': { const key = e.branch ? laneNow(t, e) ?? keyOf(e, 'content') : 'words'; return withLane(t, key, titleOf(e, key), add({ kind: 'mark', text: `Words saved (version ${e.version}): “${e.headline}”` })); }
-    case 'draft_updated': { const key = laneNow(t, e) ?? keyOf(e, 'design'); return withLane(t, key, titleOf(e, key), add({ kind: 'version', version: e.version, picture: e.thumbnail, blocked: e.blocked })); }
+    case 'draft_updated': { const key = laneNow(t, e) ?? keyOf(e, 'design'); return withLane(t, key, titleOf(e, key), add({ kind: 'version', branch: e.branch, ...(e.slideId ? { slideId: e.slideId } : {}), version: e.version, picture: e.thumbnail, blocked: e.blocked })); }
     case 'polish_done': { const key = `${e.branch}/review`; return t.lanes[key] ? withLane(t, key, '', (l) => ({ ...l, done: true })) : t; }
     case 'ops_applied': {
       if (e.author !== 'agent') return t;
@@ -114,6 +116,9 @@ function reduce(t: Turn, e: RunEvent): Turn {
       const change: Change = { entryId: r.entryId, version: r.version, label: e.label ?? 'Changes', applied: e.said?.applied ?? [], skipped: e.said?.skipped ?? [], polishFrom: e.polishFrom ?? null };
       return { ...t, flow: [...t.flow, { kind: 'change', change }] };
     }
+    // Shown once, where the last of them came.
+    case 'template_view': return { ...t, flow: [...t.flow.filter((f) => f.kind !== 'view'), { kind: 'view', slug: e.slug, name: e.name }] };
+    case 'new_carousel': return { ...t, flow: [...t.flow, { kind: 'other', text: e.text }] };
     case 'copy_changes': return e.changes.length || e.newFacts.length || e.labels.length ? { ...t, flow: [...t.flow, { kind: 'words', changes: e }] } : t;
     case 'interrupt': return { ...t, flow: [...t.flow, { kind: 'ask', ask: e }] };
     case 'agent_note': return { ...t, flow: [...t.flow, { kind: 'line', node: 'note', text: e.text, done: true }] };
@@ -149,17 +154,23 @@ export const endTurn = (t: Turn): Turn => ({ ...ended(t), error: t.error ?? (t.o
 
 // ---------- words for people ----------
 
+const CHAT: Record<ChatToolName, string> = {
+  read_design: 'Reading the slides', read_part: 'Reading a part', check_layout: 'Checking the layout', screenshot: 'Looking at the slide', apply_edit: 'Changing the slides',
+  arrange: 'Arranging the parts', add_part: 'Adding a part', background: 'Changing the background', restyle: 'Changing the look', brand: 'Using your brand', use_template: 'Trying a template',
+  make_readable: 'Making the words readable', make_picture: 'Making a picture', edit_slides: 'Changing the slides', draw_slide: 'Having a slide drawn', write_post_text: 'Writing the post text',
+  undo_last_version: 'Going back a version', load_skill: 'Reading a guide', generate: 'Starting a new carousel', export: 'Exporting',
+};
 export const TOOLS: Record<string, string> = {
+  ...CHAT,
   read_source: 'Reading the source', research: 'Searching the web', save_facts: 'Saving the facts', ask_user: 'Asking you a question', save_storyline: 'Saving the words',
   message_designer: 'Writing to the designer', plan_directions: 'Planning three looks', find_templates: 'Looking for templates', read_template: 'Reading a template', fill_template: 'Filling a template',
-  draw_page: 'Drawing the slide', edit_page: 'Changing the slide', go_back: 'Going back to an earlier version', find_icon: 'Looking for icons', make_picture: 'Making a picture', see_carousel: 'Looking at the carousel',
-  message_content: 'Writing to the content agent', submit_design: 'Submitting the design', load_skill: 'Reading a guide',
-  read_design: 'Reading the slides', read_part: 'Reading a part', check_layout: 'Checking the layout', screenshot: 'Looking at the slide', apply_edit: 'Changing the slides', restyle: 'Changing the look',
-  edit_slides: 'Changing the order', draw_slide: 'Having a slide drawn', write_post_text: 'Writing the post text', undo_last_version: 'Going back a version', generate: 'Starting a new carousel', export: 'Exporting',
+  draw_page: 'Drawing the slide', edit_page: 'Changing the slide', go_back: 'Going back to an earlier version', find_icon: 'Looking for icons', see_carousel: 'Looking at the carousel',
+  message_content: 'Writing to the content agent', submit_design: 'Submitting the design',
 };
 const WHO: Record<Side, string> = { content: 'Content agent', design: 'Designer', chat: 'Agent' };
 export const whoIs = (s: Side): string => WHO[s];
-export const stepLabel = (s: StepItem): string | null => s.label ?? (s.tool ? TOOLS[s.tool] ?? s.tool : null);
+/** The agents call the slides p1, p2; a person counts them. */
+export const stepLabel = (s: StepItem): string | null => s.label?.replace(/\bp(\d+)\b/g, 'slide $1') ?? (s.tool ? TOOLS[s.tool] ?? s.tool : null);
 
 /** What an agent does right now. */
 export function laneStatus(l: Lane): string {

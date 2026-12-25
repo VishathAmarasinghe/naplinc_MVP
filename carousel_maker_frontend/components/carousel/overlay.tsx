@@ -1,17 +1,15 @@
 'use client';
 
+import { around, duplicate, type Frame, group, type Handles, isGroup, isPinned, nodeOf, setPinned, ungroup } from '@vb/hands';
 import { CANVAS, type ImageNode } from '@vb/schema';
 import { Copy, Ellipsis, Group, Lock, LockOpen, RotateCw, Trash2, Ungroup } from 'lucide-react';
 import { memo, useEffect, useRef, useState } from 'react';
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { deleteParts, group, isGroup, setPinned, ungroup } from '@/lib/carousel/actions';
-import { duplicate } from '@/lib/carousel/copies';
+import { deleteParts } from '@/lib/carousel/actions';
 import { cropOf } from '@/lib/carousel/crop';
-import { around, type Frame } from '@/lib/carousel/geometry';
 import type { Entry } from '@/lib/carousel/menu';
-import type { Handles } from '@/lib/carousel/sizer';
 import { DEFAULT_MARGIN } from '@/lib/carousel/snap';
-import { isPinned, nodeOf, useCarousel, useLive } from '@/lib/carousel/store';
+import { useCarousel, useLive } from '@/lib/carousel/store';
 import { lookOf } from '@/lib/carousel/look';
 import { isDrawnText, stopTyping, typeDrawn } from '@/lib/carousel/typing';
 import { useUi } from '@/lib/carousel/ui';

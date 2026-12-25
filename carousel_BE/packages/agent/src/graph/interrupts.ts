@@ -2,6 +2,7 @@ import { interrupt } from '@langchain/langgraph';
 import type { Concept, Design, Source, Storyline } from '@vb/schema';
 import { editProblem, type CopyEdit } from '../team/copy.ts';
 import { wholeWords } from '../team/storyline.ts';
+import { versionDir } from '../team/design/page.ts';
 import { designHash } from './designHash.ts';
 import type { GraphUpdate } from './state.ts';
 import { SHOWN_STATUSES, type GraphState } from './types.ts';
@@ -49,12 +50,23 @@ export function directionLine(c: Concept): string | null {
   return d ? `${d.family} · ${d.theme} · ${d.boldMove}` : null;
 }
 
-export function pickConceptPayload(s: GraphState) {
+/** The pictures of the slides a look has so far, by slide id. The carousel is finished in them. */
+function slidePictures(s: PickState, conceptId: string): Record<string, string> {
+  const used = s.drafts?.[conceptId]?.used ?? {};
+  const design = s.branches[conceptId]?.design;
+  return Object.fromEntries((s.storyline?.slides ?? []).flatMap((x, i) => (used[x.id] && design
+    ? [[x.id, `/files/projects/${s.projectId}/${versionDir(conceptId, i, used[x.id]!)}/page.png?v=${designHash(design).slice(0, 12)}`]] : [])));
+}
+type PickState = GraphState & { storyline?: Storyline | null; drafts?: Record<string, { used: Record<string, number> }> };
+
+export function pickConceptPayload(s: PickState) {
   return {
+    /** Every slide the carousel will have, in order. */
+    slides: (s.storyline?.slides ?? []).map((x) => ({ id: x.id, title: x.title.text })),
     concepts: s.concepts.map((c) => {
       const b = s.branches[c.id];
       return {
-        id: c.id, idea: c.idea, strategy: c.strategy, ...(directionLine(c) ? { direction: directionLine(c)! } : {}), status: b?.status ?? 'running',
+        id: c.id, idea: c.idea, strategy: c.strategy, ...(directionLine(c) ? { direction: directionLine(c)! } : {}), status: b?.status ?? 'running', pictures: slidePictures(s, c.id),
         thumbnail: b?.design ? thumbnailUrl(s.projectId, c.id, b.design) : '', ...(b?.reason ? { reason: b.reason } : {}),
       };
     }),

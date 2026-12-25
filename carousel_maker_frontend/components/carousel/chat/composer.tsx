@@ -1,15 +1,22 @@
 'use client';
 
+import { nameAll } from '@vb/hands';
+import { MESSAGE_MAX } from '@vb/schema';
 import { ArrowUp, ImagePlus, LoaderCircle, Square, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { chooseFile } from '@/lib/carousel/add';
 import { addPictures, leaveOut, removePicture, send, stopWork, useChat } from '@/lib/carousel/chat/chat';
-import { nameAll } from '@/lib/carousel/slides';
+import { useStage, type Stage } from '@/lib/carousel/stage';
+import { StartOptions } from '../making/start-options';
 import { useCarousel } from '@/lib/carousel/store';
 
 const pictures = (list: FileList) => Array.from(list).filter((f) => f.type.startsWith('image/'));
+
+const PLACEHOLDER: Partial<Record<Stage, string>> = {
+  start: 'An idea, your notes or a link', words: 'What should be different in the words?', looks: '“Look 2”, “three more”, or “the cover of 1 with the slides of 3”', writing: 'Your answer',
+};
 
 export function Composer() {
   const draft = useChat((s) => s.draft);
@@ -18,7 +25,8 @@ export function Composer() {
   const working = useChat((s) => !!s.live);
   const focus = useChat((s) => s.focus);
   const problem = useChat((s) => s.problem);
-  const empty = useCarousel((s) => s.view?.design.pages.every((p) => !p.root.children?.length) ?? false);
+  const stage = useStage();
+  const about = working && stage !== 'edit' ? 'You can write when the agents are done or stopped' : PLACEHOLDER[stage] ?? 'Ask for a change';
   const field = useRef<HTMLTextAreaElement>(null);
   const seen = useRef(0);
   useEffect(() => {
@@ -36,7 +44,7 @@ export function Composer() {
       onDrop={(e) => { const files = pictures(e.dataTransfer.files); if (files.length) { e.preventDefault(); void addPictures(files); } }}
     >
       {problem ? <p role="alert" className="text-xs text-destructive">{problem}</p> : null}
-      <AboutLine />
+      {stage === 'start' ? <StartOptions /> : stage === 'edit' ? <AboutLine /> : null}
       {sent.length || uploading ? (
         <ul aria-label="Pictures of this message" className="flex flex-wrap gap-2">
           {sent.map((p) => <li key={p.id} className="relative"><Picture id={p.id} name={p.name} /><button type="button" aria-label={`Remove ${p.name}`} onClick={() => removePicture(p.id)} className="absolute -top-1.5 -right-1.5 rounded-full border border-border bg-background p-0.5"><X className="size-3" /></button></li>)}
@@ -44,7 +52,7 @@ export function Composer() {
         </ul>
       ) : null}
       <Textarea
-        ref={field} aria-label="Message" placeholder={empty ? 'What should the carousel be about? An idea or your notes' : 'Ask for a change'} value={draft} rows={2} maxLength={4000} className="max-h-40"
+        ref={field} aria-label="Message" placeholder={about} value={draft} rows={stage === 'start' ? 4 : 2} maxLength={stage === 'start' ? MESSAGE_MAX : 4000} className="max-h-40"
         onChange={(e) => useChat.setState({ draft: e.target.value })}
         onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }}
         onPaste={(e) => { const files = pictures(e.clipboardData.files); if (files.length) { e.preventDefault(); void addPictures(files); } }}

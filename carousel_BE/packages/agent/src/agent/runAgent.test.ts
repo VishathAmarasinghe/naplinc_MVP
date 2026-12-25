@@ -154,7 +154,7 @@ describe('runAgent', () => {
     expect(system).toMatch(/- carousel-design: \S/);
     expect(system).not.toMatch(/- design-review:/);
     const trace = (await env.rt.store.readProjectFile(env.projectId, 'runs/r1/trace.jsonl'))!.toString().trim().split('\n').map((l) => JSON.parse(l));
-    expect(trace[0]).toMatchObject({ node: 'chat_agent', promptVersion: '9' });
+    expect(trace[0]).toMatchObject({ node: 'chat_agent', promptVersion: '10' });
   }), 60000);
 });
 

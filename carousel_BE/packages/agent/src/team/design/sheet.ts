@@ -1,12 +1,14 @@
+import { groundOf } from '@vb/ops';
 import { retoneLayers, sheetTypeScale, turnsOver } from '@vb/checks';
 import {
-  BACKGROUND_NAMES, CANVAS, CLOSING_LAYOUT, COVER_LAYOUT, FONT_PAIRS, FONT_ROLES, MIN_CONTRAST, SHEET_LIMITS, SHEET_SIZE_NAMES, SHEET_SIZES,
+  ALL_PALETTES, BACKGROUND_NAMES, CANVAS, CLOSING_LAYOUT, COVER_LAYOUT, FONT_PAIRS, FONT_ROLES, MIN_CONTRAST, SHEET_LIMITS, PALETTE_GROUPS, SHEET_SIZE_NAMES, SHEET_SIZES,
   catalogFont, contrastRatio, fontLock, fontProblem, isHex, mix, paletteProblem, paletteTokens, StyleSheetSchema, themeTokens,
-  type BackgroundLayer, type BrandKit, type FontChoice, type Hex, type LookChoices, type Platform, type RestyleArgs, type SheetBackground, type SheetOrigin, type Storyline, type StyleLlm, type StyleSheet,
+  type BackgroundLayer, type BrandKit, type FontChoice, type GroundChoice, type Hex, type LookChoices, type Platform, type RestyleArgs, type SheetBackground, type SheetOrigin, type Storyline, type StyleLlm, type StyleSheet,
 } from '@vb/schema';
 import { layerText } from '../../prompts/layerText.ts';
 import { clipWireframe } from './directionRules.ts';
-import { layerColour, toBackground } from './draftPage.ts';
+import { layerColour, toBackground, unknownLayer } from './draftPage.ts';
+import { runningOf, runningText } from './running.ts';
 
 /** The style sheet of a look: from the designer's words to one that always works, and as the designer reads it again. */
 
@@ -24,7 +26,9 @@ const bodyFonts = (brand: BrandKit) => new Set([brand.fonts.body.family, ...FONT
 function colours(raw: StyleLlm, brand: BrandKit, id: string, problems: string[]): { theme: string; tokens: Record<string, Hex> } {
   const theme = flat(raw.theme);
   if (brand.themes[theme]) return { theme, tokens: themeTokens(brand, theme) };
-  if (theme.toLowerCase() !== OWN_THEME) problems.push(`theme "${theme}" is not one of ${Object.keys(brand.themes).join(', ')}, or "${OWN_THEME}"`);
+  const ready = ALL_PALETTES.find((p) => p.slug === theme.toLowerCase());
+  if (ready) return { theme: `${OWN_THEME}-${id}`, tokens: paletteTokens(ready.colors) };
+  if (theme.toLowerCase() !== OWN_THEME) problems.push(`theme "${theme}" is not one of ${Object.keys(brand.themes).join(', ')}, the name of a ready palette, or "${OWN_THEME}"`);
   const c = Object.fromEntries(Object.entries(raw.colors).map(([k, v]) => [k, v.trim().toUpperCase()])) as Record<keyof StyleLlm['colors'], string>;
   const bad = (['bg', 'ink', 'accent', 'accent2'] as const).filter((k) => !isHex(c[k]));
   if (theme.toLowerCase() === OWN_THEME && !bad.length) {
@@ -66,12 +70,32 @@ function grounds(layers: BackgroundLayer[], tokens: Record<string, Hex>): Hex[] 
 }
 const reads = (bg: Pick<SheetBackground, 'layers' | 'ink'>, tokens: Record<string, Hex>) => grounds(bg.layers, tokens).every((g) => contrastRatio(tokens[bg.ink]!, g) >= MIN_CONTRAST);
 
-function backgrounds(raw: StyleLlm, tokens: Record<string, Hex>, problems: string[]): SheetBackground[] {
+/** A pattern stronger than this fights with the words on it. */
+export const LOUDEST = 0.35;
+const drawnOver = (l: BackgroundLayer) => (l.type === 'pattern' ? l.pattern : l.type === 'texture' ? l.texture : l.type === 'dots' ? 'dots' : null);
+
+function backgrounds(raw: StyleLlm, tokens: Record<string, Hex>, problems: string[], chosen?: GroundChoice): SheetBackground[] {
+  if (chosen) {
+    const layers = groundOf(chosen);
+    // What the user wants is said when it is hard to read, never refused: any other words colour would only read worse.
+    return [{ name: BACKGROUND_NAMES[0], use: 'every slide: the user chose it', layers, ink: (['ink', 'on-accent', 'on-accent2'] as const).find((k) => tokens[k] && reads({ layers, ink: k }, tokens)) ?? 'ink' }];
+  }
+  const first = { name: null as string | null };
   const out = raw.backgrounds.slice(0, SHEET_LIMITS.backgrounds).flatMap((b, i): SheetBackground[] => {
     const name = BACKGROUND_NAMES[i]!;
     const unknown = b.layers.flatMap((l) => [l.color, l.from, l.to]).map(layerColour).find((c) => c?.startsWith('$') && !tokens[c.slice(1)]);
     // A picture belongs to one slide, not to the ground all of them share.
-    const layers = toBackground(b.layers.filter((l) => l.type !== 'image')).filter((l) => !('color' in l && l.color.startsWith('$') && !tokens[l.color.slice(1)]));
+    const layers = toBackground(b.layers.filter((l) => l.type !== 'image')).filter((l) => !('color' in l && l.color.startsWith('$') && !tokens[l.color.slice(1)])).flatMap((l): BackgroundLayer[] => {
+      const over = drawnOver(l);
+      if (!over) return [l];
+      // One of them is a style, two are noise.
+      if (first.name && first.name !== over) { problems.push(`background ${name}: the look has the pattern or texture "${first.name}" already; one is enough`); return []; }
+      first.name = over;
+      if ((l.opacity ?? 1) <= LOUDEST) return [l];
+      problems.push(`background ${name}: "${over}" at ${l.opacity} disturbs the words; at most ${LOUDEST}`);
+      return [{ ...l, opacity: LOUDEST } as BackgroundLayer];
+    });
+    for (const l of b.layers) { const no = unknownLayer(l); if (no) problems.push(`background ${name}: ${no}`); }
     if (unknown) { problems.push(`background ${name}: there is no colour "${unknown.slice(1)}"`); return []; }
     const made: SheetBackground = { name, use: flat(b.use), layers, ink: b.ink };
     if (reads(made, tokens)) return [made];
@@ -107,7 +131,7 @@ function fitting(texts: string[], size: number, lowest: number, width: number, m
  * A look's style sheet from what the designer wrote. It always works: what cannot be used is replaced by the nearest thing
  * that can, and named in `problems`, so the designer can choose better while it has tries left.
  */
-export function toSheet(raw: StyleLlm, at: { id: string; brand: BrandKit; storyline: Storyline; platform: Pick<Platform, 'minBody'>; coverTitle: string; origin?: SheetOrigin; /** Fonts and layouts come from a template, or from the user. */ given?: { body?: boolean; repeats?: boolean } }): { sheet: StyleSheet; problems: string[] } {
+export function toSheet(raw: StyleLlm, at: { id: string; brand: BrandKit; storyline: Storyline; platform: Pick<Platform, 'minBody'>; coverTitle: string; origin?: SheetOrigin; /** Fonts and layouts come from a template, or from the user. */ given?: { body?: boolean; repeats?: boolean }; /** The background the user chose for every slide. */ ground?: GroundChoice }): { sheet: StyleSheet; problems: string[] } {
   const problems: string[] = [];
   const { theme, tokens } = colours(raw, at.brand, at.id, problems);
   const sizes = Object.fromEntries(SHEET_SIZE_NAMES.map((n) => {
@@ -144,7 +168,7 @@ export function toSheet(raw: StyleLlm, at: { id: string; brand: BrandKit; storyl
   if (raw.layouts.length < SHEET_LIMITS.layoutsMin || raw.layouts.length > SHEET_LIMITS.layoutsMax) problems.push(`layouts: ${raw.layouts.length}; plan ${SHEET_LIMITS.layoutsMin} to ${SHEET_LIMITS.layoutsMax}`);
   for (const spare of ['title and drawing', 'title and text']) if (layouts.length < SHEET_LIMITS.layoutsMin && !names.has(spare)) layouts.push({ name: spare, use: 'any slide', sketch: '(none)' });
 
-  const ground = backgrounds(raw, tokens, problems);
+  const ground = backgrounds(raw, tokens, problems, at.ground);
   const planned = new Map(raw.slides.map((x) => [clean(x.slideId), x]));
   const missing = inner.filter((x) => !planned.has(x.id)).map((x) => x.id);
   if (missing.length) problems.push(`slides: ${missing.join(', ')} ${missing.length === 1 ? 'is' : 'are'} not planned`);
@@ -159,11 +183,12 @@ export function toSheet(raw: StyleLlm, at: { id: string; brand: BrandKit; storyl
   // A template often has one slide to repeat for every point: the drawing on it is what changes.
   if (run >= 0 && !at.given?.repeats) problems.push(`slides: more than ${row} slides in a row have the layout "${slides[run]!.layout}"; change one`);
 
+  const running = runningOf(raw.running, problems);
   const sheet = StyleSheetSchema.parse({
     version: 1, mood: flat(raw.mood), theme, tokens, fonts: fonts(raw, at.brand, problems, !!at.given?.body), sizes, margin,
     title: { align: raw.titleAlign, top: clamp(raw.titleTop, SHEET_LIMITS.titleTop) }, line: clamp(raw.lineWidth, SHEET_LIMITS.line), corner: clamp(raw.corner, SHEET_LIMITS.corner),
     drawing: flat(raw.drawing), pictures: /^none\.?$/i.test(flat(raw.pictures)) ? '' : flat(raw.pictures), footer: /^none\.?$/i.test(flat(raw.footer)) ? '' : flat(raw.footer),
-    backgrounds: ground, closing: flat(raw.closing), layouts, slides, ...(at.origin ? { origin: at.origin } : {}),
+    backgrounds: ground, ...(running ? { running } : {}), closing: flat(raw.closing), layouts, slides, ...(at.origin ? { origin: at.origin } : {}),
   } satisfies StyleSheet);
   return { sheet, problems };
 }
@@ -185,7 +210,7 @@ export function restyledSheet(now: StyleSheet, args: RestyleArgs, at: { brand: B
     const own = { ...Object.fromEntries((['bg', 'ink', 'accent', 'accent2'] as const).flatMap((k) => (tokens[k] ? [[k, tokens[k]!]] : []))), ...Object.fromEntries(wanted) } as Parameters<typeof paletteTokens>[0];
     const hard = bad.length ? `${bad.join(', ')} must be six-digit hex colours` : paletteProblem(own);
     if (hard) problems.push(`Colours: ${hard}.`);
-    else [theme, tokens] = [`${OWN_THEME}-edit`, { ...tokens, ...paletteTokens(own) }];
+    else [theme, tokens] = [OWN_THEME, { ...tokens, ...paletteTokens(own) }];
   }
   if (turnsOver(now.tokens, tokens)) {
     // The deeper shade of a dark ground is a quiet one; a quarter of black on a light ground is mud.
@@ -258,6 +283,7 @@ export function sheetText(s: StyleSheet): string {
     `Drawing: ${s.drawing || 'as fits the idea'}.${s.pictures ? ` Pictures: ${s.pictures}.` : ''}`,
     `Footer: ${s.footer || 'none'}.`,
     ...s.backgrounds.map((b) => `Background ${b.name}: ${b.layers.map(layerText).join(', ')}; words in var(--${b.ink}).${b.use ? ` ${b.use}` : ''}`),
+    ...(s.running ? [runningText(s.running)] : []),
     ...s.layouts.map((l) => `Layout "${l.name}": ${l.use}\n${l.sketch}`),
     ...(s.closing ? [`Closing: ${s.closing}`] : []),
     ...(s.origin && s.origin.way !== 'own' ? [`Made from: ${s.origin.leader ? `the template "${s.origin.leader}" leads` : 'your own design leads'}${s.origin.lenders.length ? `; borrowed: ${s.origin.lenders.map((l) => `${l.part} (${l.from}${l.slide ? `, ${l.slide}` : ''}: ${l.why})`).join('; ')}` : ''}${s.origin.coverFrom ? `; the cover is the one of look ${s.origin.coverFrom}, redrawn in this style as the user asked` : ''}.${s.origin.why ? ` ${s.origin.why}` : ''}`] : []),
@@ -265,6 +291,7 @@ export function sheetText(s: StyleSheet): string {
   ].join('\n');
 }
 
+const turnOf = (seed: string) => [...seed].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 const MOODS = ['classic', 'modern', 'impactful', 'creative', 'playful', 'techy', 'handwritten'];
 const PAIRS_PER_MOOD = 4;
 /**
@@ -272,12 +299,23 @@ const PAIRS_PER_MOOD = 4;
  * four. Every pair is shown under one mood only.
  */
 export function fontsForPrompt(seed: string): string {
-  const turn = [...seed].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const turn = turnOf(seed);
   const shown = new Set<string>();
   return MOODS.map((mood) => {
     const all = FONT_PAIRS.filter((p) => p.categories.includes(mood) && !shown.has(p.slug));
     const picked = Array.from({ length: Math.min(PAIRS_PER_MOOD, all.length) }, (_, i) => all[(turn + i) % all.length]!);
     picked.forEach((p) => shown.add(p.slug));
     return `- ${mood}: ${picked.map((p) => `${p.heading.family} ${p.heading.weight} with ${p.body.family} ${p.body.weight}`).join('; ')}`;
+  }).join('\n');
+}
+
+const PALETTES_PER_GROUP = 2;
+/** About twenty of the ready palettes, from every group; `seed` turns the list from carousel to carousel. The others go by name too. */
+export function palettesForPrompt(seed: string): string {
+  const turn = turnOf(seed);
+  return PALETTE_GROUPS.map((group) => {
+    const all = ALL_PALETTES.filter((p) => p.group === group);
+    const picked = Array.from({ length: Math.min(PALETTES_PER_GROUP, all.length) }, (_, i) => all[(turn + i) % all.length]!);
+    return `- ${picked.map((p) => `${p.slug} ${p.colors.bg} ${p.colors.ink} ${p.colors.accent}${p.colors.accent2 ? ` ${p.colors.accent2}` : ''}`).join('; ')}`;
   }).join('\n');
 }

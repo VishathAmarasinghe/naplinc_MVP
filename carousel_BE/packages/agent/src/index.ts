@@ -1,5 +1,5 @@
 export { createRuntime, DEFAULT_PROMPTS_DIR, type Runtime, type RuntimeOptions } from './runtime.ts';
-export { madeLook } from './look.ts';
+export { madeLook, signedName } from './look.ts';
 export { serverRenderCtx, measureDesign, layoutCheck, SERVER_FILES_BASE } from './renderCtx.ts';
 export {
   createModelClient, BudgetExceededError, ModelOutputError, ModelUnavailableError, RunBudget,
@@ -17,6 +17,7 @@ export { checkLangfuse, startLangfuse, stopLangfuse, type LangfuseStatus } from 
 export { fileTraceSink, readTrace, type TraceEntry, type TraceSink } from './trace/trace.ts';
 export { Draft, touchedPages } from './edit/draft.ts';
 export { readSlides, slidesAfter } from './edit/carousel.ts';
+export { cardOf, templateNamed } from './template/cards.ts';
 export { planTemplate, type PlanInput } from './template/plan.ts';
 export { swallowed } from './template/compose.ts';
 export { paragraphsOf, PASTE_MAX, startDesign, startProject, type Started } from './template/start.ts';
@@ -40,6 +41,7 @@ export { fakeResponsesFromJson, fakeChatFactoryFromFile, type FakeRouteModule } 
 export { designReview, reviewPasses, measuredText, REVIEW_MAX_PAGES, type DesignReviewArgs, type DesignReviewResult } from './review/designReview.ts';
 export { createSkillLoader, type Skill, type SkillLoader } from './skills/loader.ts';
 export type { GraphOptions } from './graph/steps.ts';
+export { CopyEditsSchema, saveWordsDraft, wordsDraft, WordsDraftSchema, type WordsDraft } from './graph/wordsDraft.ts';
 export { startRun, resumeRun, continueRun, finishPolish, stoppedRun, checkResume, cancelRun, activeRun, recoverRuns, readRunRecord, projectOfRun, ResumeError, type ResumeValue, type RunRecord } from './graph/runs.ts';
 export { designHash } from './graph/designHash.ts';
 export { pickConceptPayload } from './graph/interrupts.ts';

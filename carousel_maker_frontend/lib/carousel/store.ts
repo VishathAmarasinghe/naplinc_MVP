@@ -1,14 +1,13 @@
 'use client';
 
-import { chainOf, findNode, findPage, linkedAround, spread } from '@vb/ops';
+import { type Box, chainNow, type Frame, linkOf, setStage, type StyleCopy, withGroup } from '@vb/hands';
+import { findNode, spread } from '@vb/ops';
 import { collectAssetIds, collectIconNames, type RenderCtx } from '@vb/renderer';
-import { pageTokens, walkNodes, type Asset, type BrandKit, type Design, type Node, type Operation, type Page } from '@vb/schema';
+import type { Asset, BrandKit, Design, Operation } from '@vb/schema';
 import { create } from 'zustand';
 import { api, ApiError, type ProjectBundle, type SheetLines } from './api';
-import type { Box, Frame } from './geometry';
 import { newId, Saver, type SaverView } from './saver';
 import type { Gap, Guide } from './snap';
-import type { StyleCopy } from './style';
 import { useUi } from './ui';
 
 type Loaded = { projectId: string; assets: Record<string, Asset>; brand: BrandKit; sheet: SheetLines | null; ctx: RenderCtx; steps: string[]; signed: ProjectBundle['signed']; icons: Record<string, string> };
@@ -249,19 +248,7 @@ export function renameLocal(name: string): void {
 }
 
 export const design = (): Design | null => get().view?.design ?? null;
-export const nodeOf = (id: string | null): Node | null => { const d = design(); return (id && d && findNode(d, id)?.node) || null; };
 
-export const pageNow = (): Page | null => { const [d, id] = [design(), get().pageId]; return (d && id && findPage(d, id)?.page) || null; };
-/** The part and everything around it on its slide, from the inside out. */
-export const chainNow = (id: string): Node[] => { const page = homeOf(id); return page ? chainOf(page.root, id) : []; };
-/** The slide a part stands on. Another one than the open slide when only its other half is seen here. */
-export const homeOf = (id: string): Page | null => { const d = design(); return (d && findNode(d, id)?.page) || null; };
-/** The colours the open slide is drawn with, or the slide of a part. */
-export const tokensNow = (id?: string): Design['tokens'] => { const d = design(); return d ? pageTokens(d, (id ? homeOf(id) : null) ?? pageNow() ?? undefined) : {}; };
-/** The linked part a part is or is in. */
-export const linkOf = (id: string): Node | null => { const d = design(); return (d && linkedAround(d, id)?.root) || null; };
-/** Locked by the user, by itself or with the group it is in. */
-export const isPinned = (id: string | null): boolean => !!id && chainNow(id).some((n) => n.pinned);
 
 export const NOTHING = { chosen: [] as string[], selection: null, ground: false, editing: null, cropping: null, painting: null };
 
@@ -280,13 +267,6 @@ export function choose(ids: string[]): void {
 export const select = (id: string | null): void => choose(id ? [id] : []);
 export function selectGround(): void { choose([]); set({ ground: true }); }
 
-/** The part with everything grouped with it. */
-export function withGroup(id: string): string[] {
-  const group = nodeOf(id)?.group;
-  const page = pageNow();
-  if (!group || !page) return [id];
-  return [...walkNodes(page.root)].filter((n) => n.group === group).map((n) => n.id);
-}
 
 /** Shift and a click: in or out of the selection. */
 export function toggle(id: string): void {
@@ -317,3 +297,11 @@ export function setZoom(zoom: number | null): void {
 }
 
 export type { Box };
+
+setStage({
+  design, pageId: () => get().pageId, scope: () => useUi.getState().scope,
+  ctx: () => get().loaded?.ctx ?? null, sheet: () => get().loaded?.sheet ?? null, assets: () => get().loaded?.assets ?? {}, signed: () => get().loaded?.signed ?? null,
+  edit, closeEdit, discardEdit, notify, choose, learnIcons,
+  // After the edit that takes the part there.
+  follow: (pageId, id) => { setTimeout(() => { goTo(pageId); select(id); }); },
+});

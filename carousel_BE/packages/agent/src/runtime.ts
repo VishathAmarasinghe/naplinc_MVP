@@ -5,7 +5,7 @@ import { createIconIndex, emptyIconIndex, type IconIndex } from '@vb/assets';
 import { createMeasurer, type Measurer } from '@vb/measure/node';
 import { DEFAULT_PLATFORMS, loadBrand, ModelsConfigSchema, PlatformsSchema, type BrandKit, type LogoAsset, type ModelsConfig, type Platforms } from '@vb/schema';
 import { FileStore, type Storage } from '@vb/store';
-import type { TemplateLibrary } from '@vb/templates';
+import type { TemplateLibrary, TemplateShelf } from '@vb/templates';
 import type { ImageImpl } from './models/image.ts';
 import type { SearchImpl } from './models/search.ts';
 import { createModelClient, type ChatFactory, type ModelClient } from './models/client.ts';
@@ -35,8 +35,12 @@ export type Runtime = {
   workspace: string;
   /** The carousel templates and their search. Missing: every look is the agent's own. The server sets it once the index runs. */
   templates?: TemplateLibrary;
+  /** The same templates without the search: what the chat needs to use one by name. */
+  shelf?: TemplateShelf;
   /** The logo of the carousel being made or changed, an asset of its project (look.ts). */
   logo?: LogoAsset;
+  /** The photo of who signs it. */
+  photo?: LogoAsset;
 };
 
 export type RuntimeOptions = {

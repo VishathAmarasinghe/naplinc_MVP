@@ -18,7 +18,7 @@ type Hook = {
   state(): { pageId: string; chosen: string[]; selection: string | null; ground: boolean; cropping: string | null; editing: string | null; view: { status: string; design: { pages: { id: string }[] } }; notices: { text: string }[] };
   live(): { frame: { cx: number; cy: number; w: number; h: number; angle: number } | null; drawn: number; guides: unknown[] };
   reading(): { asking: boolean; texts: { nodeId: string; pageId: string; use: string | null }[] };
-  goTo(id: string): void; select(id: string | null): void; choose(ids: string[]): void; stepTimes: number[];
+  goTo(id: string): void; select(id: string | null): void; selectGround(): void; choose(ids: string[]): void; stepTimes: number[];
   ids(pageId: string): string[]; boxes(pageId: string): Boxes; element(pageId: string, id: string): Element | null;
 };
 declare global { interface Window { __carousel: Hook } }

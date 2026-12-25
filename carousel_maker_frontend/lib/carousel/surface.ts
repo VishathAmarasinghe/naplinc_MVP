@@ -1,11 +1,10 @@
 'use client';
 
+import { elementFor, isElementNode, nameOf, nodeOf, tokensNow } from '@vb/hands';
 import type { Design, ElementNode, Operation } from '@vb/schema';
 import { walkNodes } from '@vb/schema';
 import { hex, setField, setLook } from './look';
-import { isElementNode } from './part';
-import { elementFor, nameOf } from './slides';
-import { design, edit, nodeOf, tokensNow } from './store';
+import { design, edit } from './store';
 
 /** Boxes and drawings: their fill, border, corners, spacing and the colours in them. */
 

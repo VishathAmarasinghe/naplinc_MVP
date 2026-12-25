@@ -3,6 +3,7 @@
 import { BIN_DAYS } from '@vb/schema';
 import { Copy, EllipsisVertical, ImageOff, LoaderCircle, Pencil, Plus, Sparkles, Trash2, Undo2 } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ThemeToggle } from '@/components/app-shell/theme-toggle';
 import { Badge } from '@/components/ui/badge';
@@ -11,8 +12,8 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { api, type ProjectInfo, type ProjectState } from '@/lib/carousel/api';
+import { newCarousel } from '@/lib/carousel/start';
 import { cn } from '@/lib/utils';
-import { NewCarousel } from './new-carousel';
 
 const STATES: Record<ProjectState, string | null> = { making: 'Being made', waiting: 'Waiting for you', stopped: 'Stopped', empty: 'Nothing drawn yet', ready: null };
 
@@ -25,6 +26,7 @@ export function ago(iso: string, now = Date.now()): string {
 }
 
 export function Projects() {
+  const router = useRouter();
   const [bin, setBin] = useState(false);
   const [list, setList] = useState<ProjectInfo[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +50,10 @@ export function Projects() {
     return () => window.removeEventListener('focus', load);
   }, [load]);
 
+  const begin = async () => {
+    setMaking(true);
+    try { router.push(`/c/${await newCarousel()}`); } catch (e) { setMaking(false); setError(e instanceof Error ? e.message : String(e)); }
+  };
   const act = async (work: Promise<unknown>) => {
     try { await work; await load(); } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
   };
@@ -66,7 +72,7 @@ export function Projects() {
           </div>
           <div className="flex gap-2">
             <Button variant="secondary" onClick={() => { setList(null); setBin(!bin); }}>{bin ? 'Back to your carousels' : <><Trash2 /> Bin</>}</Button>
-            {bin ? null : <Button onClick={() => setMaking(true)}><Plus /> New carousel</Button>}
+            {bin ? null : <Button disabled={making} onClick={() => void begin()}>{making ? <LoaderCircle className="animate-spin" /> : <Plus />} New carousel</Button>}
           </div>
         </div>
         {error ? (
@@ -78,7 +84,6 @@ export function Projects() {
           {list?.map((p) => <Card key={p.id} project={p} bin={bin} act={act} onRename={() => setRenaming(p)} />)}
         </ul>
       </main>
-      <NewCarousel open={making} onOpenChange={setMaking} />
       <Dialog open={!!renaming} onOpenChange={(open) => { if (!open) setRenaming(null); }}>
         <DialogContent>
           <DialogTitle>Rename carousel</DialogTitle>

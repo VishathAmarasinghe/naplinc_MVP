@@ -1,17 +1,12 @@
-'use client';
-
 import { canMirrorNode, copiesOf, copyNode, decorationNode, mirrorOps, spotBox, type Spot } from '@vb/ops';
 import { CANVAS, type Decoration, type ElementNode, type Filling, type Node, type Operation } from '@vb/schema';
-import { around, boxOf, frameOf } from './geometry';
-import { adjust } from './gestures';
-import { newPartId } from './ids';
-import { Mover } from './mover';
-import { isElementNode, kindOf } from './part';
-import { isText } from './pick';
-import { askReading } from './reading';
-import { docOf, elementFor, nameOf, redraw } from './slides';
-import { design, edit, homeOf, isPinned, nodeOf, pageNow, select, useCarousel } from './store';
-import { useUi } from './ui';
+import { around, boxOf, frameOf } from './geometry.ts';
+import { adjust } from './place.ts';
+import { newPartId } from './ids.ts';
+import { Mover } from './mover.ts';
+import { isElementNode, kindOf } from './part.ts';
+import { isText } from './pick.ts';
+import { design, docOf, edit, elementFor, homeOf, isPinned, nameOf, nodeOf, pageNow, redraw, select, stage } from './stage.ts';
 
 /** Decorations, and what every part directly on the slide can do: stand on several slides, and go on over the edge. */
 
@@ -35,9 +30,9 @@ function behind(pageId: string): { afterId: string | null; z?: string } {
 /** Puts a decoration into a corner of the open slide, or of every slide as one linked part. */
 export function addDecoration(d: Decoration): void {
   const now = design();
-  const { pageId } = useCarousel.getState();
+  const pageId = stage().pageId();
   if (!now || !pageId) return;
-  const everywhere = useUi.getState().scope === 'all';
+  const everywhere = stage().scope() === 'all';
   const box = spotBox(d, d.w >= CANVAS.w ? { x: 0, y: 1 } : { x: 1, y: -1 });
   const link = everywhere ? newPartId() : undefined;
   let mine = '';
@@ -52,7 +47,7 @@ export function addDecoration(d: Decoration): void {
   if (!edit(ops, { label: `Add ${d.name.toLowerCase()}`, raw: true })) return;
   redraw(pageId, true);
   select(mine);
-  askReading();
+  stage().lookChanged();
 }
 
 // ── Ready places ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -65,7 +60,7 @@ export function putAt(id: string, s: Spot): void {
     m.to(to.x - now.x, to.y - now.y);
     return [...m.ops(), ...(s.next && onSlide(id) ? [{ op: 'set' as const, id, path: 'over', value: true }] : [])];
   });
-  askReading();
+  stage().lookChanged();
 }
 
 /** A second one on the opposite side, turned by half. */
@@ -111,18 +106,17 @@ export function linkTo(id: string, pageIds: string[]): void {
       return { op: 'insert', parentId: p.root.id, ...(under ? { afterId: behind(p.id).afterId } : {}), node: { ...copy.node, link, ...(copy.node.position ? { position: { ...copy.node.position, home: { parentId: p.root.id, afterId: null } } } : {}) } as Node };
     }),
   ];
-  if (edit(ops, { label: want.length > 1 ? `${nameOf(id)} on ${want.length} slides` : `${nameOf(id)} only here`, raw: true })) askReading();
+  if (edit(ops, { label: want.length > 1 ? `${nameOf(id)} on ${want.length} slides` : `${nameOf(id)} only here`, raw: true })) stage().lookChanged();
 }
 
 export function setOver(id: string, on: boolean): void {
   edit([{ op: 'set', id, path: 'over', value: on }], { label: on ? 'Go on to the next slide' : 'End at the edge' });
-  const { pageId } = useCarousel.getState();
+  const pageId = stage().pageId();
   if (pageId) redraw(pageId, true);
 }
 
 // ── Mirrored, filled ─────────────────────────────────────────────────────────────────────────────────────────────
 
-export type { Spot };
 export const canMirror = (id: string): boolean => canMirrorNode(nodeOf(id));
 export function mirror(id: string): void {
   const n = nodeOf(id);
@@ -144,7 +138,7 @@ export function setFilling(id: string, filling: Filling | null, slider = false):
   const at = fillTarget(id);
   if (!at) return;
   edit([{ op: 'set', id: at, path: 'filling', value: filling ?? undefined }], { label: 'Change filling', ...(slider ? { key: `filling:${at}` } : {}) });
-  askReading();
+  stage().lookChanged();
 }
 
 export const canGoOver = (id: string): boolean => onSlide(id) && isPlaced(id) && !isPinned(id) && kindOf(nodeOf(id)!) !== 'spacer';

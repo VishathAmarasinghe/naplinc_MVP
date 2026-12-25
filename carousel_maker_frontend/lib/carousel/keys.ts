@@ -1,15 +1,13 @@
 'use client';
 
-import { deleteParts, duplicateSlide, group, isGroup, selectAll, setPinned, ungroup } from './actions';
-import { addPicture, addWords, uploadPicture } from './add';
-import { copyParts, duplicate, pasteParts } from './copies';
+import { above, activeDoc, addPicture, addWords, canPutStyle, duplicate, group, isGroup, isPinned, putStyle, setPinned, shiftLayer, ungroup, withGroup } from '@vb/hands';
+import { deleteParts, duplicateSlide, selectAll } from './actions';
+import { uploadPicture } from './add';
+import { copyParts, pasteParts } from './copies';
 import { stopCropping } from './crop';
 import { endGesture, inGesture, nudgeBy, settleGestures } from './gestures';
-import { shiftLayer } from './layers';
-import { above } from './pick';
-import { activeDoc } from './slides';
-import { choose, goBy, isPinned, redo, select, undo, useCarousel, withGroup } from './store';
-import { canPutStyle, putStyle, startPainting } from './style';
+import { choose, goBy, redo, select, undo, useCarousel } from './store';
+import { startPainting } from './painting';
 import { stopTyping } from './typing';
 
 /** The keyboard, when nothing is being typed. */

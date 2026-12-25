@@ -1,14 +1,13 @@
 'use client';
 
+import { elementFor, isDrawn, isPinned, nodeOf, pick, type Point } from '@vb/hands';
 import { deepEqual } from '@vb/ops';
 import { renderList, renderRuns } from '@vb/renderer';
 import type { ElementNode, ListKind, Operation, Run } from '@vb/schema';
 import { holdOf, keepHold } from './anchor';
-import { isDrawn, type Point } from './geometry';
-import { pick } from './pick';
 import { charOffset, commonIn, domPosition, domToRuns, replaceIn, styleRange, type WordStyle, type WordStyles } from './runs';
-import { elementFor, redraw, refreshFrame } from './slides';
-import { closeEdit, edit, isPinned, nodeOf, select, useCarousel, useLive } from './store';
+import { redraw, refreshFrame } from './slides';
+import { closeEdit, edit, select, useCarousel, useLive } from './store';
 
 /** Typing on the slide itself. Every pause goes into the queue; the whole visit to the text is one undo step. */
 

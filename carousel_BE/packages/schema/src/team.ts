@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { BACKGROUND_KINDS, COMPOSITION_FAMILIES, CONCEPT_MATERIALS, CONTENT_SHAPES, POST_TYPES, STRATEGIES, WIREFRAME_MAX_COLS, WIREFRAME_MAX_LINES } from './constants.ts';
-import { BACKGROUND_INKS, BACKGROUND_NAMES, LENDERS_MAX, LOOK_WAYS, SHEET_LIMITS, SHEET_SIZES, type SheetSize } from './styleSheet.ts';
+import { BACKGROUND_INKS, BACKGROUND_NAMES, LENDERS_MAX, LOOK_WAYS, RUNNING_COLOURS, RUNNING_KINDS, RUNNING_SIZE, SHEET_LIMITS, SHEET_SIZES, type SheetSize } from './styleSheet.ts';
 import { TEMPLATE_CONTENT_SHAPES } from './template.ts';
 import { BackgroundLayerLlmSchema } from './llm/design.ts';
 import { LlmOpSchema } from './llm/edit.ts';
@@ -235,7 +235,7 @@ const sketch = `at most ${WIREFRAME_MAX_LINES} lines of ${WIREFRAME_MAX_COLS} ch
 /** The style sheet of a look as the designer writes it. Code turns it into a StyleSheet and names what cannot work. */
 const styleLlm = () => z.object({
   mood: z.string().describe('The mood in two or three words.'),
-  theme: z.string().describe('A theme name of the brand, or "own" for colours of your own.'),
+  theme: z.string().describe('A theme name of the brand, the name of a ready palette (e.g. "earth-3"), or "own" for colours of your own.'),
   colors: z.object({ bg: z.string(), ink: z.string(), accent: z.string(), accent2: z.string() }).strict().describe('With theme "own": four six-digit hex colours. Otherwise four empty strings.'),
   fonts: z.object({
     heading: font('Titles.'), secondary: font('Subtitles and headings inside a slide.'), body: font('Running text: easy to read when small.'), accent: font('Marked words, numbers, labels.'),
@@ -252,8 +252,14 @@ const styleLlm = () => z.object({
   footer: z.string().describe('The footer of the slides between the cover and the closing: what it holds (brand, handle, page number, a swipe sign) and how it is built. You draw it once; code copies it to every slide. "none" when there is none.'),
   backgrounds: z.array(z.object({
     use: z.string().describe('What it is and which slides stand on it.'), ink: z.enum(BACKGROUND_INKS).describe('The colour of words on it.'),
-    layers: z.array(BackgroundLayerLlmSchema).describe('Layers from the bottom up; unused fields null.'),
+    layers: z.array(BackgroundLayerLlmSchema).describe('Layers from the bottom up; unused fields null. A pattern, a texture or a ready gradient goes by its `name`.'),
   }).strict()).describe(`1 or ${SHEET_LIMITS.backgrounds} backgrounds of one family; the first is named ${BACKGROUND_NAMES[0]}, the second ${BACKGROUND_NAMES[1]}.`),
+  running: z.object({
+    kind: z.enum(RUNNING_KINDS).describe('"line" or "wave": from edge to edge at the same height on every slide. "edge": a decoration that lies half on one slide and half on the next.'),
+    decoration: z.string().describe('With "edge": the name of a decoration. Otherwise "".'),
+    color: z.enum(RUNNING_COLOURS), opacity: z.number().describe('0.05 to 1. Quiet when words come near it.'),
+    y: z.number().describe('Where its middle stands, 0 to 1350.'), size: z.number().describe(`Thickness of a line ${range(RUNNING_SIZE.line)}, height of a wave ${range(RUNNING_SIZE.wave)}, width of a decoration ${range(RUNNING_SIZE.edge)}, in px.`),
+  }).strict().nullable().describe('One part that runs through all slides, so a swipe feels like one movement. Code puts it on every slide. null for most looks.'),
   closing: z.string().describe('The closing slide: how it answers the cover.'),
   layouts: z.array(z.object({
     name: z.string().describe('A short name, e.g. "big number".'), use: z.string().describe('For which slides it is made.'), sketch: z.string().describe(`The slide as a sketch in characters, ${sketch}.`),

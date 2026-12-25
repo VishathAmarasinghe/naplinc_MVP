@@ -1,4 +1,4 @@
-import type { Asset, BrandKit, BrandPicture, OwnBrand, OwnBrandInput, Design, GalleryTemplate, OpBatch, OpResult, PaletteColors, ProjectMeta, SkippedOp, SlideChoices, Storyline, CopySheet, CopyChange, Fact, RunEvent, TemplatePlan, TemplateSlidePlan, TemplateTake } from '@vb/schema';
+import type { FontChoice, GroundChoice, Asset, BrandKit, BrandPicture, OwnBrand, OwnBrandInput, Design, GalleryTemplate, OpBatch, OpResult, PaletteColors, ProjectMeta, SkippedOp, SlideChoices, Storyline, CopySheet, CopyChange, Fact, RunEvent, TemplatePlan, TemplateSlidePlan, TemplateTake } from '@vb/schema';
 
 /** An answer that is not a success. `status` 0: the server could not be reached. */
 export class ApiError extends Error {
@@ -50,12 +50,27 @@ export type ChatInfo = { id: string; name: string; createdAt: string; usedAt: st
 export type ChatTurn = { role: 'user' | 'note'; text: string; at: string; runId: string; about?: About; button?: true; events: RunEvent[] };
 /** The job the agents work on now: its turn, the conversation it belongs to, and the carousel it makes when it makes one. */
 export type LiveJob = { turnId: string; chatId: string; runId: string | null };
-export type RunInfo = { runId: string; status: string; updatedAt: string };
+/** What the user changed in the words and did not send yet. It belongs to one version of them. */
+export type WordsDraft = { version: number; edits: { id: string; text: string }[] };
+export type RunInfo = {
+  runId: string; status: string; updatedAt: string;
+  /** What a waiting one asks. */
+  interrupt?: { kind: 'question' | 'approve_copy' | 'pick_concept'; data: unknown };
+  /** The slides of the look that was picked, and the pictures there were of them. */
+  drawing?: { conceptId: string; slides: { id: string; title: string }[]; pictures: Record<string, string> };
+  draft?: WordsDraft;
+};
+/** The options of a new carousel, as the message carries them. */
+export type StartOptions = {
+  slides?: number; research?: 'auto' | 'off'; files?: string[];
+  look?: { colors?: PaletteColors; fonts?: { heading: FontChoice; body: FontChoice }; background?: GroundChoice; template?: string; name?: string; handle?: string; logo?: string; photo?: string | false };
+};
+export type UploadedFile = { id: string; name: string; type: string; pages: number | null; truncated: boolean; words: number };
 export type WordsData = {
   storyline: Storyline; copy: CopySheet; facts: Fact[]; dropped: unknown[]; open: string[]; changes: CopyChange[]; message: string | null;
   sources: { id: string; label: string; publisher: string | null; url: string | null }[];
 };
-export type LooksData = { concepts: { id: string; idea: string; direction?: string; status: string; thumbnail: string; reason?: string }[] };
+export type LooksData = { /** Missing in carousels made before step D. */ slides?: { id: string; title: string }[]; concepts: { pictures?: Record<string, string>; id: string; idea: string; direction?: string; status: string; thumbnail: string; reason?: string }[] };
 export type Answer =
   | { kind: 'question'; answer: string | null }
   | { kind: 'approve_copy'; action: 'approve'; version: number; edits: { id: string; text: string }[] }
@@ -70,6 +85,7 @@ const p = (id: string) => `/api/projects/${encodeURIComponent(id)}`;
 export const api = {
   listProjects: (bin = false) => request<ProjectInfo[]>('GET', `/api/projects${bin ? '?bin=1' : ''}`),
   getProject: (id: string) => request<ProjectBundle>('GET', p(id)),
+  create: (name: string) => request<ProjectMeta>('POST', '/api/projects', { name, format: 'carousel' }),
   rename: (id: string, name: string) => request<ProjectMeta>('PATCH', p(id), { name }),
   copy: (id: string) => request<ProjectMeta>('POST', `${p(id)}/copy`),
   bin: (id: string) => request<ProjectMeta>('DELETE', p(id)),
@@ -108,6 +124,9 @@ export const api = {
   unbinChat: (id: string, chat: string) => request<ChatInfo>('POST', `${p(id)}/chats/${chat}/unbin`),
   /** The making of a carousel that waits for an answer or works, and one that a stop of the server broke off. */
   run: (id: string) => request<{ run: RunInfo | null; stopped: RunInfo | null }>('GET', `${p(id)}/runs/active`),
+  saveWords: (id: string, runId: string, draft: WordsDraft) => request<unknown>('PUT', `${p(id)}/runs/${encodeURIComponent(runId)}/words`, draft),
+  /** A document the content agent reads. */
+  uploadFile: (id: string, file: File) => { const form = new FormData(); form.append('file', file); return request<UploadedFile>('POST', `${p(id)}/sources`, form); },
   stop: (runId: string) => request<unknown>('POST', `/api/runs/${encodeURIComponent(runId)}/cancel`),
   revert: (id: string, entryId: string) => request<OpResult & Saved>('POST', `${p(id)}/ops/${encodeURIComponent(entryId)}/revert`),
   iconSvgs: (names: string[]) => request<Record<string, string>>('GET', `/api/icons/svg?names=${names.map(encodeURIComponent).join(',')}`),

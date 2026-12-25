@@ -1,12 +1,12 @@
 'use client';
 
+import { newPartId } from '@vb/hands';
 import { apply, templateLookOps } from '@vb/ops';
 import { collectIconNames, type RenderCtx } from '@vb/renderer';
 import type { Design, GalleryTemplate, SlideChoices, TemplatePlan } from '@vb/schema';
 import { create } from 'zustand';
 import { api, ApiError } from './api';
 import { settleGestures } from './gestures';
-import { newPartId } from './ids';
 import { askReading } from './reading';
 import { allSaved, design, edit, learnIcons, makeCtx, notify, useCarousel } from './store';
 import { stopTyping } from './typing';

@@ -13,9 +13,10 @@ import { outlineDesign, partLabel } from '../../tools/outline.ts';
 import type { ToolAnswer } from '../loop.ts';
 import type { ImageRef } from '../history.ts';
 import { draftHtml, layoutPlanText, present } from './draftPage.ts';
-import { footerPartIds, logoHow, missingSource, modelFooterProblem, pageCopy, releaseFooterName, stampFooter } from './footer.ts';
+import { footerPartIds, logoHow, missingSource, photoHow, modelFooterProblem, pageCopy, releaseFooterName, stampFooter } from './footer.ts';
 import { claimsOf, isWordLine, judgePage, markSources, notOnPage, spaceLines, type Judgement } from './gate.ts';
 import { characterOf, liftSignature } from './templates.ts';
+import { stampRunning } from './running.ts';
 import { cleanGoals, goalsOf, lookFirst, withOutcome, type Intent } from './progress.ts';
 import { conceptOf, currentOf, forSlide, lookSlides, sheetOf, type DesignCtx, type DesignWork, type PageVersion, type SlideCtx } from './state.ts';
 
@@ -86,6 +87,14 @@ function missingLogo(ctx: SlideCtx, design: Design): string | null {
     : `The user's logo is not on the cover: ${logoHow(logo)}`;
 }
 
+/** The user's photo stands beside their name on the closing slide: that is where a reader meets who wrote it. */
+function missingPhoto(ctx: SlideCtx, design: Design): string | null {
+  const { photo } = ctx.rt;
+  if (!photo || ctx.slide.role !== 'closing') return null;
+  return [...walkNodes(design.pages[0]!.root)].some((n) => 'type' in n && n.type === 'image' && n.asset === photo.asset) ? null
+    : `The user's photo is not on the closing: ${photoHow(photo)}`;
+}
+
 /** Texts that name the brand the templates were written for, in a carousel of somebody else. */
 function foreignNames(ctx: SlideCtx, design: Design): string[] {
   const { copy } = ctx.s;
@@ -96,7 +105,7 @@ function foreignNames(ctx: SlideCtx, design: Design): string[] {
 /** What blocks the slide and what the designer is told: the gate, against the approved words, the footer words and the sheet. */
 function judge(ctx: SlideCtx, w: DesignWork, design: Design, report: CheckReport): Judgement {
   const j = judgePage(design, report, pageCopy(ctx), ctx.slide);
-  const more = [missingSource(ctx, design), isModel(ctx) ? modelFooterProblem(design, sheetOf(w).footer) : null, missingLogo(ctx, design), ...foreignNames(ctx, design)].flatMap((x) => x ?? []);
+  const more = [missingSource(ctx, design), isModel(ctx) ? modelFooterProblem(design, sheetOf(w).footer) : null, missingLogo(ctx, design), missingPhoto(ctx, design), ...foreignNames(ctx, design)].flatMap((x) => x ?? []);
   return { ...j, blocked: [...j.blocked, ...more], added: j.added };
 }
 
@@ -158,7 +167,7 @@ async function saveVersion(ctx: SlideCtx, w: DesignWork, made: {
   const n = w.versions.filter((v) => v.slideId === ctx.slide.id).length + 1;
   const dir = dirOf(ctx, conceptId, n);
   const styled = applyStyleSheet(releaseFooterName(made.design), sheet);
-  const design = withClaims(ctx, await withSharedFooter(ctx, w, styled.design, made.background));
+  const design = withClaims(ctx, stampRunning(await withSharedFooter(ctx, w, styled.design, made.background), sheet, ctx.slide));
   const pageId = design.pages[0]!.id;
   const report = await checkNodeV1(rt, branchOf(w, { design, lost: made.lost, roundTrip: made.roundTrip ?? [], ...(made.overLimit ? { overLimit: true } : {}) }), s, 'generation', {
     pixels: true, fill: { maxGap: TEAM_FILL_MAX_GAP, balanced: true }, sheet,

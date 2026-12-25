@@ -50,7 +50,7 @@ export const ALLOW = {
     'preserveAspectRatio', 'offset', 'dx', 'dy', 'gradientTransform', 'gradientUnits', 'clip-path', 'id',
     'markerWidth', 'markerHeight', 'markerUnits', 'refX', 'refY', 'orient',
   ],
-  dataAttrs: ['data-name', 'data-role', 'data-mark', 'data-image', 'data-focus', 'data-icon', 'data-block', 'data-fact'],
+  dataAttrs: ['data-name', 'data-role', 'data-mark', 'data-image', 'data-focus', 'data-icon', 'data-decoration', 'data-pattern', 'data-block', 'data-fact'],
   cssProps: categories(),
   displayValues: ['block', 'inline', 'inline-block', 'flex', 'grid'],
   positionValues: ['relative', 'absolute'],

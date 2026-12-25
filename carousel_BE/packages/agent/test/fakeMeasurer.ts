@@ -12,6 +12,7 @@ export function fakeMeasurer(): Measurer & { screenshots: number } {
     async measure(_html: string, pageId: string) { return { pageId, w: CANVAS.w, h: CANVAS.h, nodes: [], fontsReady: true }; },
     async screenshot() { m.screenshots++; return buf; },
     async pdf() { return Buffer.from('%PDF-1.4\n'); },
+    async run() { throw new Error('the fake measurer has no browser'); },
     async close() {},
   };
   return m;

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { apply, readableOps } from '@vb/ops';
-import { contrastRatio, hexToRgb, type Design, type ElementNode, type Hex, type RestyleArgs } from '@vb/schema';
+import { contrastRatio, hexToRgb, RUNNING_LINK, type Design, type ElementNode, type Hex, type RestyleArgs } from '@vb/schema';
 import { closeSharedMeasurer, sampleDesign, testEnv, type TestEnv } from '../../test/helpers.ts';
 import { draw, said, submit, tapPage, turn } from '../../test/team.ts';
 import { testLibrary } from '../../test/templates.ts';
@@ -38,8 +38,9 @@ beforeAll(async () => {
 afterAll(async () => { await env?.cleanup(); await closeSharedMeasurer(); });
 
 let n = 0;
-async function ask(message: string, calls: FakeResponse[]): Promise<{ design: Design; last: string }> {
+async function ask(message: string, calls: FakeResponse[], change?: (d: Design) => Design): Promise<{ design: Design; last: string }> {
   await rt.store.restoreVersion(id, 1);
+  if (change) await rt.store.saveVersion(id, change(await rt.store.loadDesign(id)), { author: 'agent' });
   chat.splice(0, chat.length, ...calls);
   env.events.length = 0;
   const seen = env.fake.calls.length;
@@ -68,6 +69,19 @@ test('A9. "draw slide 2 again" works, with the words that are on it', async () =
   expect(design.pages.map((p) => p.id)).toEqual(base.pages.map((p) => p.id));
   expect(textsOf(design.pages[1]!).some((t) => t.text === title)).toBe(true);
   expect(await styleSheetOf(rt, id, design)).not.toBeNull();
+});
+
+test('a slide drawn again keeps what runs through all slides, and leaves it out where the user took it away', async () => {
+  const title = textsOf(base.pages[1]!).find((t) => t.role === 'headline')!.text;
+  const again = () => slides.splice(0, slides.length, draw({ slideId: 'p2', layout: 'middle-step', html: tapPage({ headline: title, footer: '' }).replace(/<p data-name="(Kitchen|Garden|Proof)"[^>]*>[^<]*<\/p>/g, '') }), submit());
+  const line = (i: number): ElementNode => ({ id: `n${7000 + i}`, tag: 'div', name: 'Running part', role: 'decoration', link: RUNNING_LINK, style: { position: 'absolute', left: '0px', top: '1170px', width: '1080px', height: '6px', background: '$accent', 'z-index': '-1' } });
+  const withLine = (not: number[]) => (d: Design): Design => ({ ...d, nextId: Math.max(d.nextId, 7100), pages: d.pages.map((p, i) => (not.includes(i) ? p : { ...p, root: { ...p.root, children: [line(i), ...p.root.children!] } })) });
+  const on = (d: Design) => d.pages.map((p) => p.root.children!.filter((x) => x.link === RUNNING_LINK).length);
+  const wish = [turn('draw_slide', { pageId: 'p2', afterPageId: null, wish: 'Bolder.', words: null })];
+  again();
+  expect(on((await ask('Draw slide 2 again', [...wish], withLine([]))).design)).toEqual(base.pages.map(() => 1));
+  again();
+  expect(on((await ask('Draw slide 2 again', [...wish], withLine([1]))).design)).toEqual(base.pages.map((_, i) => (i === 1 ? 0 : 1)));
 });
 
 test('A10. words that nobody can read on a new background are found in the drawn pixels, and only those that were fine before', async () => {

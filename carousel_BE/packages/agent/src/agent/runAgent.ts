@@ -36,11 +36,12 @@ export async function runAgent(rt: Runtime, input: AgentInput): Promise<AgentRes
 
 async function editLoop(rt: Runtime, input: AgentInput): Promise<AgentResult> {
   const prompt = rt.prompts.load('chat_agent');
-  const system = assertFilled(rt.prompts.fill(prompt.text, { ...brandVars(rt.brand), skillList: onDemandSkillList(rt), ...chatVars() }), 'chat_agent prompt');
+  const system = assertFilled(rt.prompts.fill(prompt.text, { ...brandVars(rt.brand), skillList: onDemandSkillList(rt), ...chatVars(rt) }), 'chat_agent prompt');
   const ctx: CallCtx = { runId: input.runId, projectId: input.projectId, node: 'chat_agent', promptVersion: prompt.version, budget: input.budget };
   const state: LoopState = {
     rt, projectId: input.projectId, runId: input.runId, message: input.message, platform: input.platform,
     draft: new Draft(rt, input.projectId, input.design), sink: input.sink, budget: input.budget, screenshots: 0, skipped: [], polishing: false, problems: input.problems ?? [],
+    ...(input.pageId ? { pageId: input.pageId } : {}), ...(input.recentChat.at(-1)?.role === 'assistant' ? { lastReply: input.recentChat.at(-1)!.text } : {}),
   };
   const hasOnDemand = onDemandSkills(rt).length > 0;
   const tools = agentTools().filter((t) => hasOnDemand || t.name !== 'load_skill');

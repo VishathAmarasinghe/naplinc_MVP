@@ -65,14 +65,14 @@ export const claimRoute = (flag: Record<string, string> = {}): FakeRoute => (m) 
   return { texts: ids.map((partId) => ({ partId, reason: flag[partId] ?? 'makes no claim', verdict: flag[partId] ? 'unsupported' : 'framing', suggestion: null })), missingItems: [], mustIncludeMissing: [] };
 };
 
-const layer = (color: string): StyleLlm['backgrounds'][number]['layers'][number] => ({ type: 'solid', color, angle: null, from: null, to: null, gap: null, opacity: null, asset: null, focus: null });
+const layer = (color: string): StyleLlm['backgrounds'][number]['layers'][number] => ({ type: 'solid', color, angle: null, from: null, to: null, gap: null, opacity: null, asset: null, focus: null, name: null, scale: null, fade: null });
 /** A style sheet every check accepts, for the storyline above. */
 export const style = (over: Partial<StyleLlm> = {}): StyleLlm => ({
   mood: 'calm, plain', theme: 'night', colors: { bg: '', ink: '', accent: '', accent2: '' },
   fonts: { heading: { family: 'Outfit', weight: 800 }, secondary: { family: 'Outfit', weight: 700 }, body: { family: 'Outfit', weight: 400 }, accent: { family: 'Outfit', weight: 700 } },
   sizes: { coverTitle: 136, title: 96, item: 48, body: 34, label: 32, number: 200 }, margin: 64, titleAlign: 'left', titleTop: 80, lineWidth: 8, corner: 24,
   drawing: 'filled shapes with thick pipes', pictures: 'none', footer: 'the brand on the left, the page number on the right',
-  backgrounds: [{ use: 'every slide', ink: 'ink', layers: [layer('$bg')] }], closing: 'the cover\'s tap again, open',
+  backgrounds: [{ use: 'every slide', ink: 'ink', layers: [layer('$bg')] }], running: null, closing: 'the cover\'s tap again, open',
   layouts: [{ name: 'picture under', use: 'one thing to see', sketch: '+----+\n| T  |\n| () |\n+----+' }, { name: 'text and picture', use: 'a story', sketch: '+----+\n| T  |\n|a ()|\n+----+' }],
   slides: [{ slideId: 'p2', layout: 'picture under', background: 'A', visual: 'one tap with a pipe to each place' }, { slideId: 'p3', layout: 'text and picture', background: 'A', visual: 'a bucket filling up' }], ...over,
 });

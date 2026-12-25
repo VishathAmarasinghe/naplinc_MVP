@@ -1,4 +1,4 @@
-<!-- version: 8 | date: 2026-12-24 | change: words and drawings on the edge of their box, the title of the closing (v7: reads the title line by line, compares what repeats) -->
+<!-- version: 9 | date: 2026-12-25 | change: patterns, decorations, the part that runs through all slides, the user's photo (v8: the edge of a box, the title of the closing) -->
 {{reviewSkill}}
 
 ## What you are reviewing
@@ -24,6 +24,9 @@ Then `character`: when the message says what makes the look's template itself, s
 - **The title, line by line**: is every letter whole? A coloured band behind marked words that covers part of the line above or below is P0, and so is a label or a drawing that touches the title. Say which line.
 - **What must repeat**: put the slides beside each other. The step number, the title and the footer stand at the same place, in the same size and form, on every slide between the cover and the closing. A step number above the title on one slide and below it on another, or shown twice on one slide, is P1: name the slides and which place is right.
 - **The edges of a box**: a text on or right above the bottom line of its box, a drawing cut by it, a table line through words: P0. Say how much room is missing.
+- **Patterns, textures and decorations**: a quiet pattern or texture behind the slide is a choice, not a mistake; do not ask for it to go because it is there. It is P1 when it makes words hard to read, when it is the first thing you see, or when a second one joins it. A decoration is P2 when it leads nowhere and could be taken off without a loss. Never ask for one to fill an empty area.
+- **What runs through all slides**: a line, a wave or a shape cut by the right or left edge goes on on the next slide. That is meant: never report it as cut off, and never ask to move it on one slide. Report it only when words stand on it and read badly: then the words move.
+- **The user's photo and logo** are theirs: judge their place and size, never what they show.
 - **The closing**: its title is at least as large as the other titles and in the same font. A smaller one is P1.
 - **Words lost in their box**: one or two small lines in a large empty card or sheet. P1: larger words or a smaller box.
 - **Layout problems**: every measured problem in the list below that you can see is a finding, whether it existed before this edit or not. Text that is cut off, overflows or overlaps is P0.

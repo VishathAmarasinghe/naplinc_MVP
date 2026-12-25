@@ -1,9 +1,7 @@
 'use client';
 
-import type { Box, Point } from './geometry';
-import { touching } from './pick';
-import { activeDoc } from './slides';
-import { choose, isPinned, nodeOf, useCarousel, useLive, withGroup } from './store';
+import { activeDoc, type Box, isPinned, nodeOf, type Point, touching, withGroup } from '@vb/hands';
+import { choose, useCarousel, useLive } from './store';
 
 /** A frame drawn over empty space, also from beside the slide, selects every part it touches. */
 let from: { at: Point; had: string[] } | null = null;

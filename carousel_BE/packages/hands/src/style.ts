@@ -1,12 +1,9 @@
-'use client';
-
-import type { ElementNode, IconNode, ImageNode, Operation } from '@vb/schema';
-import { isDrawn } from './geometry';
-import { fieldFor, said } from './look';
-import { isElementNode, kindOf, omit } from './part';
-import { isText } from './pick';
-import { elementFor } from './slides';
-import { edit, isPinned, nodeOf, useCarousel } from './store';
+import { walkNodes, type ElementNode, type IconNode, type ImageNode, type Operation } from '@vb/schema';
+import { isDrawn } from './geometry.ts';
+import { fieldFor, said } from './look.ts';
+import { isElementNode, kindOf, omit } from './part.ts';
+import { isText } from './pick.ts';
+import { edit, elementFor, isPinned, nodeOf } from './stage.ts';
 
 /** "Copy style": the look of one part, put on others of the same kind. Words, place and size of a box stay. */
 
@@ -72,8 +69,33 @@ export function putStyle(ids: string[], copy: StyleCopy): void {
   if (ops.length) edit(ops, { label: 'Put style' });
 }
 
-/** Takes the look of the selected part; the next part that is clicked gets it. */
-export function startPainting(id: string): void {
-  const painting = takeStyle(id);
-  if (painting) useCarousel.setState({ painting });
+/** One colour for the whole part: a text, an icon, the ground of a box, or everything that is painted in a drawing. */
+export function paint(id: string, color: string): void {
+  const [kind, node] = [styleKind(id), nodeOf(id)];
+  if (!node) return;
+  const set = (at: string, path: string, value: unknown): Operation => ({ op: 'set', id: at, path, value });
+  const ops: Operation[] = [];
+  if (kind === 'icon') ops.push(set(id, 'color', color));
+  else if (isElementNode(node) && (node.tag === 'svg' || kind === 'drawn')) {
+    for (const n of walkNodes(node)) {
+      if (!isElementNode(n)) continue;
+      for (const [group, values] of [['style', n.style], ['attrs', n.attrs]] as const) {
+        for (const k of ['fill', 'stroke']) if (values?.[k] && values[k] !== 'none') ops.push(set(n.id, `${group}.${k}`, color));
+      }
+      if (n.filling) ops.push(set(n.id, 'filling', undefined));
+    }
+  } else if (kind === 'text') {
+    const e = node as ElementNode;
+    ops.push(set(id, fieldFor(id, 'color'), color));
+    if ((e.runs ?? []).some((r) => r.color)) ops.push({ op: 'setRuns', id, runs: e.runs!.map((r) => omit(r, 'color')) });
+  } else if (kind === 'shape') {
+    ops.push(...['style.background-image', 'style.background-color', 'filling'].map((p) => set(id, p, undefined)), set(id, 'style.background', color));
+  }
+  if (ops.length) edit(ops, { label: 'Change colour' });
+}
+
+/** 1 is full, 0 cannot be seen. */
+export function setStrength(id: string, opacity: number): void {
+  const node = nodeOf(id);
+  if (node && isElementNode(node)) edit([{ op: 'set', id, path: fieldFor(id, 'opacity'), value: opacity >= 1 ? undefined : String(Math.max(0, Math.round(opacity * 100) / 100)) }], { label: 'Change transparency' });
 }

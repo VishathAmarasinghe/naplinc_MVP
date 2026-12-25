@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@vb/blocks": "0.0.0",
+    "@vb/ops": "0.0.0",
     "@vb/renderer": "0.0.0",
     "@vb/schema": "0.0.0",
     "parse5": "8.1.1"

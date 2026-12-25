@@ -156,7 +156,7 @@ export function footerOps(before: Design, design: Design, sheet: StyleSheet): { 
 const bare = (n: Node): unknown => JSON.parse(JSON.stringify(n, (k, v: unknown) => (k === 'id' ? undefined : v)));
 
 /** What the user set by hand on a page, by the words of the part: carried over to a new drawing where the words are the same. */
-export const lockedParts = (page: Page): { text: string; fields: string[]; name: string }[] =>
-  [...walkNodes(page.root)].flatMap((n) => (n.locked?.length ? [{ text: own(n as Texty), fields: n.locked, name: n.name ?? n.role ?? n.id }] : []));
+export const lockedParts = (page: Page): { text: string; fields: string[]; name: string; asset?: string }[] =>
+  [...walkNodes(page.root)].flatMap((n) => (n.locked?.length ? [{ text: own(n as Texty), fields: n.locked, name: n.name ?? n.role ?? n.id, ...(n.type === 'image' ? { asset: n.asset } : {}) }] : []));
 
 export const slideNumber = (design: Design, pageId: string) => `slide ${design.pages.findIndex((p) => p.id === pageId) + 1}`;

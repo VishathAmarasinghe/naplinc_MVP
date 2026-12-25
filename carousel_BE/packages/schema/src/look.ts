@@ -1,6 +1,17 @@
 import { z } from 'zod';
 import { FontChoiceSchema } from './fonts.ts';
+import { GRADIENTS } from './gradients.ts';
 import { PaletteColorsSchema } from './palettes.ts';
+import { PATTERNS, TEXTURES } from './patterns.ts';
+
+/** A background from the panels, by its name; `plain`: the background colour alone. */
+export const GROUND_KINDS = ['plain', 'gradient', 'pattern', 'texture'] as const;
+const GROUND_NAMES: Record<(typeof GROUND_KINDS)[number], string[]> = { plain: [''], gradient: GRADIENTS.map((g) => g.slug), pattern: PATTERNS.map((p) => p.slug), texture: TEXTURES.map((t) => t.slug) };
+export const GroundChoiceSchema = z.object({ kind: z.enum(GROUND_KINDS), name: z.string().max(40) }).strict()
+  .refine((g) => GROUND_NAMES[g.kind].includes(g.name), { message: 'there is no background of this name' });
+export type GroundChoice = z.infer<typeof GroundChoiceSchema>;
+
+const pictureShape = () => z.object({ asset: z.string().min(1), width: z.number().positive(), height: z.number().positive() }).strict();
 
 /**
  * What a user may decide about the look of a carousel before it is made (docs/carousel-plan.md 3.3). Everything may be left
@@ -17,7 +28,11 @@ export const LookChoicesSchema = z.object({
   /** "" for a carousel without a handle. */
   handle: z.string().trim().max(40).optional(),
   /** An asset of the project, with its size. */
-  logo: z.object({ asset: z.string().min(1), width: z.number().positive(), height: z.number().positive() }).strict().optional(),
+  logo: pictureShape().optional(),
+  /** The same background on every slide of every look. */
+  background: GroundChoiceSchema.optional(),
+  /** The photo of who signs, an asset of the project; false: not in this carousel. Left out, it is the one of the brand. */
+  photo: z.union([z.literal(false), pictureShape()]).optional(),
 }).strict();
 export type LookChoices = z.infer<typeof LookChoicesSchema>;
 export type LogoAsset = NonNullable<LookChoices['logo']>;

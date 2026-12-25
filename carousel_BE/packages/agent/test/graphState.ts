@@ -46,7 +46,7 @@ export const PAGE_HTML = '<div data-name="Page" style="position:relative;width:1
 export const designLlm = (over: Partial<DesignLlm> = {}): DesignLlm => ({
   pages: [{
     role: 'cover', layoutPlan: 'Header y 64–400: headline 96px, 2 lines. Body y 456–1206.', html: PAGE_HTML,
-    background: [{ type: 'gradient', color: null, angle: 160, from: 'var(--bg)', to: '$bg-dark', gap: null, opacity: null, asset: null, focus: null }], footerNote: null,
+    background: [{ type: 'gradient', color: null, angle: 160, from: 'var(--bg)', to: '$bg-dark', gap: null, opacity: null, asset: null, focus: null, name: null, scale: null, fade: null }], footerNote: null,
   }],
   usedFactIds: ['f1', 'f2', 'f9'],
   ...over,

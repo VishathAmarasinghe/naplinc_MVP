@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, CloudOff, Dices, History, LoaderCircle, MessageSquare, Redo2, Undo2, X } from 'lucide-react';
+import { ArrowLeft, Check, CloudOff, Dices, History, LoaderCircle, MessageSquare, Redo2, Undo2, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useMediaQuery } from 'usehooks-ts';
@@ -15,6 +15,8 @@ import { surpriseMe } from '@/lib/carousel/whole';
 import { cn } from '@/lib/utils';
 import '@/lib/carousel/testing';
 import { lookAgain, useChat } from '@/lib/carousel/chat/chat';
+import { useStage } from '@/lib/carousel/stage';
+import { Making } from './making/making';
 import { ChatSidebar } from './chat/chat-sidebar';
 import { HardToRead } from './hard-to-read';
 import { HistoryDialog } from './history';
@@ -37,28 +39,37 @@ export function Editor({ projectId }: { projectId: string }) {
   const beside = useMediaQuery('(min-width: 768px)', { initializeWithValue: false, defaultValue: true });
   // In a small window one side at a time, so that the slide stays in full view: a panel folds the chat away, the chat closes the panel.
   const setChat = (on: boolean) => useUi.setState({ chat: on, ...(on && !wide ? { left: false, position: false } : {}) });
-  const showChat = (wide || !(panelOpen || positionOpen)) && (chat ?? canDrag);
+  const stage = useStage();
+  // Until the carousel is finished its slides are only looked at: no tools, no shortcuts.
+  const editing = ready && stage === 'edit';
+  const showChat = (wide || (ready && !editing) || !(panelOpen || positionOpen)) && (chat ?? canDrag);
 
   useEffect(() => { void openProject(projectId); return closeProject; }, [projectId]);
   useEffect(() => {
     const onVisible = () => { if (document.visibilityState === 'hidden') keepAll(); else { void lookForChanges(); void lookAgain(); } };
-    window.addEventListener('keydown', onKeyDown);
-    document.addEventListener('copy', onCopy);
-    document.addEventListener('cut', onCopy);
-    document.addEventListener('paste', onPaste);
     window.addEventListener('pagehide', keepAll);
     window.addEventListener('online', connectionIsBack);
     document.addEventListener('visibilitychange', onVisible);
     return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      document.removeEventListener('copy', onCopy);
-      document.removeEventListener('cut', onCopy);
-      document.removeEventListener('paste', onPaste);
       window.removeEventListener('pagehide', keepAll);
       window.removeEventListener('online', connectionIsBack);
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, []);
+
+  useEffect(() => {
+    if (!editing) return;
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('copy', onCopy);
+    document.addEventListener('cut', onCopy);
+    document.addEventListener('paste', onPaste);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('copy', onCopy);
+      document.removeEventListener('cut', onCopy);
+      document.removeEventListener('paste', onPaste);
+    };
+  }, [editing]);
 
   if (problem) {
     return (
@@ -73,9 +84,14 @@ export function Editor({ projectId }: { projectId: string }) {
   }
   return (
     <div className="flex h-svh w-full overflow-hidden bg-background">
-      <LeftSidebar open={panelOpen} beside={beside} />
+      {ready && !editing ? null : <LeftSidebar open={panelOpen} beside={beside} />}
       <main className="relative flex min-w-0 flex-1 flex-col bg-muted/30">
-        {ready ? (
+        {ready && stage !== 'edit' ? (
+          <>
+            <TopBar chat={showChat} onChat={() => setChat(true)} making />
+            <div className="relative flex min-h-0 flex-1 flex-col"><Making stage={stage} /><Notices /></div>
+          </>
+        ) : ready ? (
           <>
             <TopBar chat={showChat} onChat={() => setChat(true)} />
             <div className="relative flex min-h-0 flex-1 flex-col">
@@ -96,21 +112,24 @@ export function Editor({ projectId }: { projectId: string }) {
   );
 }
 
-function TopBar({ chat, onChat }: { chat: boolean; onChat: () => void }) {
+function TopBar({ chat, onChat, making }: { chat: boolean; onChat: () => void; /** The slides are not there yet. */ making?: boolean }) {
   const scope = useUi((s) => s.scope);
   const working = useChat((s) => !!s.live);
   const canUndo = useCarousel((s) => s.view?.canUndo ?? false);
   const canRedo = useCarousel((s) => s.view?.canRedo ?? false);
   return (
     <header className="z-30 flex h-[57px] shrink-0 items-center gap-3 border-b border-border bg-card px-4">
+      {making ? <Button asChild variant="ghost" size="icon"><Link href="/" aria-label="Your carousels" title="Your carousels"><ArrowLeft /></Link></Button> : null}
       <ProjectName />
-      <SaveState />
+      {making ? null : <SaveState />}
       <div className="ml-auto flex shrink-0 items-center gap-1">
+        {making ? null : <>
         <HardToRead />
         <Button variant="secondary" size="sm" className="mx-1" aria-label="Surprise me" title={`New colours, fonts and background for ${scope === 'all' ? 'all slides' : 'this slide'}`} onClick={surpriseMe}><Dices /><span className="hidden xl:inline">Surprise me</span></Button>
         <Button variant="ghost" size="icon" aria-label="Versions" title="Older versions" onClick={() => useUi.setState({ history: true })}><History /></Button>
         <Button variant="ghost" size="icon" aria-label="Undo" title="Undo (⌘Z)" disabled={!canUndo} onClick={doUndo}><Undo2 /></Button>
         <Button variant="ghost" size="icon" aria-label="Redo" title="Redo (⇧⌘Z)" disabled={!canRedo} onClick={doRedo}><Redo2 /></Button>
+        </>}
         {chat ? null : <Button variant="ghost" size="icon" aria-label="Show the chat" title={working ? 'The agents are working' : undefined} onClick={onChat}>{working ? <LoaderCircle className="animate-spin" /> : <MessageSquare />}</Button>}
       </div>
     </header>

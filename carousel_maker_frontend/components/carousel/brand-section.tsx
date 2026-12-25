@@ -1,5 +1,6 @@
 'use client';
 
+import { type Form, formNow, isBehind, pageNow, partsNow, putMyBrand, setForm, SHAPES, type Shown, shownOn, showOn, showSign, SIGN_NAME, signOn, SIGNS, tokensNow } from '@vb/hands';
 import { BRAND_NAME_MAX, BRAND_WEBSITE_MAX, BrandWordsSchema, pageFonts, resolveFonts, type BrandPicture, type BrandWords, type OwnBrand } from '@vb/schema';
 import { ImagePlus, LoaderCircle, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -7,8 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { chooseFile } from '@/lib/carousel/add';
 import { api } from '@/lib/carousel/api';
-import { formNow, isBehind, loadBrand, partsNow, putMyBrand, runBrand, saveKit, setForm, setKitPicture, SHAPES, showOn, shownOn, showSign, SIGN_NAME, signOn, SIGNS, takeMyLook, useBrand, type Form, type Shown } from '@/lib/carousel/brand';
-import { notify, pageNow, tokensNow, useCarousel } from '@/lib/carousel/store';
+import { loadBrand, runBrand, saveKit, setKitPicture, takeMyLook, useBrand } from '@/lib/carousel/brand';
+import { notify, useCarousel } from '@/lib/carousel/store';
 import { useUi } from '@/lib/carousel/ui';
 import { cn } from '@/lib/utils';
 import { Choice, Title } from './fields';

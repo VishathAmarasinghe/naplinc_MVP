@@ -48,10 +48,15 @@ export { activeRun };
 /** Starts the generation graph from the chat message; the graph's cards take over, so the chat turn ends. */
 export const generateTool: AgentTool<Record<string, never>> = {
   name: 'generate',
-  description: 'Make a new carousel from the user\'s message (notes, a link or an idea), starting with its storyline. Use when the user asks for a new carousel or the design is empty.',
+  description: 'Make a new carousel from the user\'s message (notes, a link or an idea), starting with its storyline. Use when the user asks for a new carousel, or the design is empty. When this carousel has slides already, nothing is started: the user is offered a new carousel beside it.',
   schema: z.object({}).strict() as unknown as z.ZodType<Record<string, never>>,
   label: () => 'Starting a new carousel',
   async run(_args, s) {
+    // The slides that are there are never written over: another subject is another carousel.
+    if (s.draft.design.pages.some((p) => p.root.children?.length)) {
+      s.sink.emit({ type: 'new_carousel', text: s.message });
+      return { text: 'This carousel stays as it is. I can make the other one as a new carousel: press "Make a new carousel".', image: null, endTurn: true };
+    }
     const { runId, status } = await startRun(s.rt, { projectId: s.projectId, input: toRunInput(s.message, s), mode: 'interactive', sink: s.sink });
     return { text: await replyForRun(s.rt, s.projectId, runId, status), image: null, endTurn: true };
   },

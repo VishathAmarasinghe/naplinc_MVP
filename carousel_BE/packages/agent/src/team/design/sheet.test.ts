@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import brandJson from '../../../../../workspace/brand.json' with { type: 'json' };
-import { catalogFont, contrastRatio, loadBrand, SHEET_SIZES, StyleSheetSchema, type StyleLlm } from '@vb/schema';
+import { catalogFont, contrastRatio, GRADIENTS, loadBrand, SHEET_SIZES, StyleSheetSchema, type StyleLlm } from '@vb/schema';
 import { style, title, words } from '../../../test/team.ts';
 import { nextStoryline } from '../storyline.ts';
-import { fontsForPrompt, linesOf, sheetBrand, sheetsAlike, sheetText, toSheet } from './sheet.ts';
+import { fontsForPrompt, linesOf, palettesForPrompt, sheetBrand, sheetsAlike, sheetText, toSheet } from './sheet.ts';
 
 const brand = loadBrand(brandJson);
 const storyline = nextStoryline(words(), null);
 const make = (over: Partial<StyleLlm> = {}, at: Partial<Parameters<typeof toSheet>[1]> = {}) => toSheet(style(over), { id: 'c1', brand, storyline, platform: { minBody: 28 }, coverTitle: 'Do you know your main tap?', ...at });
-const layer = (color: string, over = {}) => ({ type: 'solid' as const, color, angle: null, from: null, to: null, gap: null, opacity: null, asset: null, focus: null, ...over });
+const layer = (color: string, over = {}) => ({ type: 'solid' as const, color, angle: null, from: null, to: null, gap: null, opacity: null, asset: null, focus: null, name: null, scale: null, fade: null, ...over });
 
 describe('from the designer\'s words to a style sheet that works', () => {
   test('a good one is taken as it is', () => {
@@ -25,7 +25,7 @@ describe('from the designer\'s words to a style sheet that works', () => {
     expect(pale.problems[0]).toMatch(/^colours: /);
     expect(pale.sheet.theme).toBe(brand.defaultTheme);
     expect(make({ theme: 'own', colors: { bg: 'cream', ink: '#000000', accent: '#111111', accent2: '' } }).problems[0]).toBe('colours: bg, accent2 must be six-digit hex colours');
-    expect(make({ theme: 'sunset' }).problems[0]).toContain('theme "sunset" is not one of night, light, accent, or "own"');
+    expect(make({ theme: 'sunset' }).problems[0]).toContain('theme "sunset" is not one of night, light, accent, the name of a ready palette, or "own"');
   });
 
   test('fonts: only hosted ones, a readable one for running text, and a weight the font has', () => {
@@ -87,3 +87,43 @@ test('the sheet as text and as the numbers of the checks; the font list turns fr
   expect(new Set(lists).size).toBeGreaterThan(1);
   for (const l of lists) expect(l.split('\n')).toHaveLength(7);
 });
+
+  test('ready palettes, gradients, patterns and textures go by their names', () => {
+    const over = (l: object) => [{ use: 'every slide', ink: 'ink' as const, layers: [layer('$bg'), { ...layer('', { color: null }), ...l }] }] as StyleLlm['backgrounds'];
+    const { sheet, problems } = make({ theme: 'dark-3', backgrounds: over({ type: 'pattern', name: 'dots', fade: 'top' }) });
+    expect(problems).toEqual([]);
+    expect(sheet).toMatchObject({ theme: 'own-c1', tokens: { bg: '#1A0066' }, backgrounds: [{ layers: [{ type: 'solid' }, { type: 'pattern', pattern: 'dots', color: '$ink', opacity: 0.15, fade: 'top' }] }] });
+    expect(sheetText(sheet)).toContain('pattern dots $ink 0.15, gone at the top');
+    // A glow in the accent is too light for white words at the top: it is said, not drawn.
+    expect(make({ backgrounds: over({ type: 'gradient', name: 'glow-top' }) }).problems).toEqual(['background A: no text colour reads on it (4.5:1)']);
+    const readable = GRADIENTS.filter((g) => !make({ backgrounds: over({ type: 'gradient', name: g.slug }) }).problems.length);
+    expect(readable.length).toBeGreaterThan(2);
+    expect(make({ backgrounds: over({ type: 'gradient', name: readable[0]!.slug }) }).sheet.backgrounds[0]!.layers[1]).toEqual(readable[0]!.layer);
+    expect(make({ backgrounds: over({ type: 'texture', name: 'velvet' }) }).problems[0]).toMatch(/^background A: there is no texture "velvet" \(/);
+    const loud = make({ backgrounds: over({ type: 'pattern', name: 'dots', opacity: 0.9 }) });
+    expect(loud.problems).toEqual([expect.stringContaining('disturbs the words')]);
+    expect(loud.sheet.backgrounds[0]!.layers[1]).toMatchObject({ opacity: 0.35 });
+  });
+
+  test('one pattern or texture per look; the background the user chose stands alone', () => {
+    const two = [layer('$bg'), { ...layer(''), type: 'pattern' as const, color: null, name: 'dots' }, { ...layer(''), type: 'texture' as const, color: null, name: 'paper' }];
+    const { sheet, problems } = make({ backgrounds: [{ use: 'all', ink: 'ink', layers: two }] });
+    expect(problems).toEqual(['background A: the look has the pattern or texture "dots" already; one is enough']);
+    expect(sheet.backgrounds[0]!.layers).toHaveLength(2);
+    const mine = make({ backgrounds: [{ use: 'all', ink: 'ink', layers: two }] }, { ground: { kind: 'plain', name: '' } });
+    expect(mine.problems).toEqual([]);
+    expect(mine.sheet.backgrounds).toEqual([{ name: 'A', use: 'every slide: the user chose it', layers: [{ type: 'solid', color: '$bg' }], ink: 'ink' }]);
+  });
+
+  test('a part that runs through all slides is in the sheet, and the designers are told not to draw it', () => {
+    const { sheet } = make({ running: { kind: 'wave', decoration: '', color: 'accent', opacity: 0.3, y: 80, size: 60 } });
+    expect(sheet.running).toMatchObject({ kind: 'wave', y: 80 });
+    expect(sheetText(sheet)).toMatch(/Runs through all slides: a wave .* never draw it/);
+    expect('running' in make().sheet).toBe(false);
+  });
+
+  test('about twenty palettes from every group, others for another carousel', () => {
+    const text = palettesForPrompt('one');
+    expect(text.split('\n')).toHaveLength(9);
+    expect(palettesForPrompt('two')).not.toBe(text);
+  });

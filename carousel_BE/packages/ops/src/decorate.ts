@@ -1,4 +1,4 @@
-import { CANVAS, type BackgroundLayer, type Decoration, type ElementNode, type Gradient, type Node, type Operation, type PatternLayer } from '@vb/schema';
+import { CANVAS, GRADIENTS, type BackgroundLayer, type Color, type Decoration, type ElementNode, type Filling, type Gradient, type GroundChoice, type Node, type Operation, type PatternLayer } from '@vb/schema';
 import { isElement } from './tree.ts';
 
 /** Decorations and the layers behind a slide: what follows from the design alone, the same for the canvas and the agents. */
@@ -51,3 +51,34 @@ function put(layers: BackgroundLayer[], is: (l: BackgroundLayer) => boolean, nex
 /** A gradient lies on the colour and under everything else. */
 export const withGradient = (layers: BackgroundLayer[], g: Gradient | null): BackgroundLayer[] => put(layers, (l) => l.type === 'gradient', g, layers.map((l) => l.type).lastIndexOf('solid') + 1);
 export const withPattern = (layers: BackgroundLayer[], p: PatternLayer | null): BackgroundLayer[] => put(layers, isPattern, p, layers.length);
+
+type Texture = Extract<BackgroundLayer, { type: 'texture' }>;
+/** A pattern as it begins, or another one with the colour and strength of the one that is there. */
+export const readyPattern = (slug: PatternLayer['pattern'], now?: PatternLayer | null): PatternLayer => ({ ...(now ?? { type: 'pattern', color: '$ink', opacity: 0.15 }), pattern: slug });
+/** A pattern in a box or a shape: on a colour, so it is drawn in that of the slide. One that is there keeps how it looks. */
+export const patternInside = (slug: PatternLayer['pattern'], now?: Filling | null): PatternLayer => readyPattern(slug, now?.type === 'pattern' ? now : { type: 'pattern', pattern: slug, color: '$bg', opacity: 0.5 });
+export const readyTexture = (slug: Texture['texture'], now?: Texture | null): Texture => ({ ...(now ?? { type: 'texture', color: '$ink', opacity: 0.12 }), texture: slug });
+export const withTexture = (layers: BackgroundLayer[], t: Texture | null): BackgroundLayer[] => [...layers.filter((l) => l.type !== 'texture'), ...(t ? [t] : [])];
+/** The colour under everything. */
+export const withColor = (layers: BackgroundLayer[], color: Color): BackgroundLayer[] => (layers.some((l) => l.type === 'solid') ? layers.map((l) => (l.type === 'solid' ? { ...l, color } : l)) : [{ type: 'solid', color }, ...layers]);
+/** A picture with a colour over it, so that the words can still be read. */
+export const withPicture = (layers: BackgroundLayer[], asset: string | null, over: { color?: Color; opacity?: number; focus?: { x: number; y: number } } = {}): BackgroundLayer[] => [
+  ...layers.filter((l) => l.type !== 'image' && l.type !== 'overlay'),
+  ...(asset ? [{ type: 'image' as const, asset, focus: over.focus ?? { x: 0.5, y: 0.5 } }, { type: 'overlay' as const, color: over.color ?? '$bg' as Color, opacity: over.opacity ?? 0.7 }] : []),
+];
+/** Everything of this kind over the other layers. A picture takes the colour over it along. */
+export function onTop(layers: BackgroundLayer[], type: BackgroundLayer['type']): BackgroundLayer[] {
+  const up = (l: BackgroundLayer) => (type === 'pattern' ? isPattern(l) : l.type === type || (type === 'image' && l.type === 'overlay'));
+  return [...layers.filter((l) => !up(l)), ...layers.filter(up)];
+}
+
+/** The background a user picked before the carousel is made, as the panels would make it. */
+export function groundOf({ kind, name }: GroundChoice): BackgroundLayer[] {
+  const base: BackgroundLayer[] = [{ type: 'solid', color: '$bg' }];
+  switch (kind) {
+    case 'plain': return base;
+    case 'gradient': return withGradient(base, GRADIENTS.find((g) => g.slug === name)?.layer ?? null);
+    case 'pattern': return withPattern(base, readyPattern(name as PatternLayer['pattern']));
+    case 'texture': return withTexture(base, readyTexture(name as Texture['texture']));
+  }
+}

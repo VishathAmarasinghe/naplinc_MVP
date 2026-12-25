@@ -187,7 +187,7 @@ export function restyleDesign(design: Design, from: StyleSheet, to: StyleSheet):
     const c = hexToRgb(tone(rgbToHex({ r: +r, g: +g, b: +b })) as Hex);
     return `rgba(${c.r},${c.g},${c.b}`;
   });
-  const scaled = (n: number, was: number, now: number) => { const f = [0.5, 1, 2].find((x) => Math.abs(n - was * x) < 1); return f === undefined ? n : Math.round(now * f * 10) / 10; };
+  const scaled = (n: number, was: number, now: number) => { if (was === now) return n; const f = [0.5, 1, 2].find((x) => Math.abs(n - was * x) < 1); return f === undefined ? n : Math.round(now * f * 10) / 10; };
   const pxs = (v: string, was: number, now: number, factorMax: number) => v.replace(/(\d+(?:\.\d+)?)px/g, (m, n: string) => (Number(n) > was * factorMax ? m : `${scaled(Number(n), was, now)}px`));
   const visit = (node: Node, role: Role, around: string | null, filled: boolean): Node => {
     const n = node as TextNode & { color?: string };
@@ -215,6 +215,9 @@ export function restyleDesign(design: Design, from: StyleSheet, to: StyleSheet):
     ...p, root: visit(p.root, pageRole(design, i), null, isFilledPage(p)) as Page['root'],
     background: recolours ? retoneLayers(p.background, from.tokens, to.tokens) : p.background,
   }));
+  // Other colours or fonts are no reason to touch the size of anything: the panels do not either.
+  const same = from.line === to.line && from.corner === to.corner && (Object.keys(to.sizes) as SheetSize[]).every((k) => from.sizes[k] === to.sizes[k]);
+  if (same) return { ...design, pages, theme: to.theme, tokens: { ...design.tokens, ...to.tokens }, fonts: to.fonts };
   return applyStyleSheet({ ...design, pages }, to).design;
 }
 

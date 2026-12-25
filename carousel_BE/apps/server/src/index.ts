@@ -45,6 +45,7 @@ const templates = fakeModel ? undefined : startTemplateIndex(indexSettings(proce
 if (templates) runtime.templates = templates.library;
 // Using one by hand needs its files only.
 const shelf = templateShelf(indexSettings(process.cwd()).catalog);
+runtime.shelf = shelf;
 const app = createApp({ store: runtime.store, brand, icons: runtime.icons, runtime, shelf, ...(templates ? { templates } : {}) });
 
 const shutdown = () => { templates?.close(); void Promise.allSettled([runtime.measurer.close(), stopLangfuse()]).finally(() => process.exit(0)); };

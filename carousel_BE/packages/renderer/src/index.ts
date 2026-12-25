@@ -6,5 +6,5 @@ export * from './nodes/index.ts';
 export * from './background.ts';
 export * from './tone.ts';
 export * from './renderPage.ts';
-export { gradientCss, patternCss, textureCss, takesFilling } from './fill.ts';
+export { fillingStyle, gradientCss, patternCss, textureCss, takesFilling } from './fill.ts';
 export { partsFromBeside } from './over.ts';

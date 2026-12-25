@@ -1,6 +1,6 @@
 import { processUpload } from '@vb/assets';
-import { signedAs } from '@vb/ops';
-import { firstBrand, LookChoicesSchema, paletteProblem, signature, TEMPLATE_AUTHOR, type Concept, type LookChoices } from '@vb/schema';
+import { brandParts, isWords, knownWords, signedAs } from '@vb/ops';
+import { firstBrand, fontLock, LookChoicesSchema, paletteProblem, paletteTokens, signature, TEMPLATE_AUTHOR, walkNodes, type Concept, type Design, type ElementNode, type LookChoices, type Node, type OwnBrand } from '@vb/schema';
 import { brandKit } from '@vb/store';
 import { z } from 'zod';
 import type { Runtime } from './runtime.ts';
@@ -11,10 +11,10 @@ import type { Runtime } from './runtime.ts';
  */
 export const LOOK_FILE = 'source/look.json';
 
-/** The runtime as one carousel sees it: the same, with that carousel's name, handle and logo. */
+/** The runtime as one carousel sees it: the same, with that carousel's name, handle, logo and photo. */
 export function runtimeWith(rt: Runtime, look: LookChoices | undefined): Runtime {
-  if (!look || (look.name === undefined && look.handle === undefined && !look.logo)) return rt;
-  return { ...rt, brand: { ...rt.brand, name: look.name ?? rt.brand.name, handle: look.handle ?? (look.name === undefined ? rt.brand.handle : '') }, ...(look.logo ? { logo: look.logo } : {}) };
+  if (!look || (look.name === undefined && look.handle === undefined && !look.logo && !look.photo)) return rt;
+  return { ...rt, brand: { ...rt.brand, name: look.name ?? rt.brand.name, handle: look.handle ?? (look.name === undefined ? rt.brand.handle : '') }, ...(look.logo ? { logo: look.logo } : {}), ...(look.photo ? { photo: look.photo } : {}) };
 }
 
 /** The choices a carousel was made with. */
@@ -22,6 +22,31 @@ export async function madeLook(store: Runtime['store'], projectId: string): Prom
   const buf = await store.readProjectFile(projectId, LOOK_FILE);
   if (!buf) return undefined;
   try { return LookChoicesSchema.safeParse(JSON.parse(buf.toString('utf8'))).data; } catch { return undefined; }
+}
+
+/**
+ * What the user chose before the carousel was made counts like what they picked in the panels: the chat leaves it alone
+ * until they ask for something else (docs/carousel-frontend-plan.md 5.10 C).
+ */
+export function lockChoices(design: Design, look: LookChoices | undefined, own: Pick<OwnBrand, 'words' | 'former'>): Design {
+  if (!look) return design;
+  const d = structuredClone(design);
+  d.lockedTokens = [...new Set([
+    ...d.lockedTokens, ...(look.colors ? Object.keys(paletteTokens(look.colors)).filter((n) => n in d.tokens) : []),
+    ...(['heading', 'body'] as const).flatMap((r) => (look.fonts?.[r] ? [fontLock(r)] : [])),
+  ])];
+  if (look.background) for (const p of d.pages) p.locked = [...new Set([...(p.locked ?? []), 'background' as const])];
+  const lock = (n: Node, field: string) => { n.locked = [...new Set([...(n.locked ?? []), field])]; };
+  if (look.name) for (const { node, kind } of brandParts(d, knownWords(own, [{ name: look.name, handle: look.handle ?? '' }]))) if (isWords(kind) && (node as ElementNode).runs) lock(node, 'runs');
+  const pictures = new Set([look.logo && look.logo.asset, look.photo && look.photo.asset].filter(Boolean));
+  for (const p of d.pages) for (const n of walkNodes(p.root)) if (n.type === 'image' && pictures.has(n.asset)) lock(n, 'asset');
+  return d;
+}
+
+/** The name a carousel was drawn with: by it the name lines are found that nobody marked yet. */
+export async function signedName(rt: Pick<Runtime, 'store' | 'brand'>, projectId: string): Promise<{ name: string; handle: string }> {
+  const look = await madeLook(rt.store, projectId);
+  return { name: look?.name ?? rt.brand.name, handle: look?.handle ?? (look?.name === undefined ? rt.brand.handle : '') };
 }
 
 /** The same as they are now: a name that was changed on the slides holds for everything drawn later. */
@@ -52,10 +77,12 @@ async function withOwnBrand(rt: Runtime, projectId: string, look: LookChoices | 
   const by = signature(own);
   const mine = look?.name === undefined && look?.handle === undefined && !!by.name;
   const logo = mine && !look?.logo && (!own.words.name || !own.words.company) ? await kit.assetIn(projectId, 'logo') : null;
+  // The photo belongs to a person: a carousel signed by somebody else, or by a company, goes without it.
+  const photo = mine && own.words.name && look?.photo === undefined ? await kit.assetIn(projectId, 'photo') : null;
   return {
     ...(own.colors && !paletteProblem(own.colors) ? { colors: own.colors } : {}), ...(own.fonts ? { fonts: own.fonts } : {}),
     ...look,
-    ...(mine ? by : {}), ...(logo ? { logo: { asset: logo.id, width: logo.width, height: logo.height } } : {}),
+    ...(mine ? by : {}), ...(logo ? { logo: { asset: logo.id, width: logo.width, height: logo.height } } : {}), ...(photo ? { photo: { asset: photo.id, width: photo.width, height: photo.height } } : {}),
   };
 }
 

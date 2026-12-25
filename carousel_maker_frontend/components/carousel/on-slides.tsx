@@ -1,10 +1,10 @@
 'use client';
 
+import { addPair, canGoOver, linkOf, linkTo, nameOf, nodeOf, onSlide, putAt, setOver, slidesOf } from '@vb/hands';
+import type { Spot } from '@vb/ops';
 import { useState } from 'react';
 import { Switch } from '@/components/ui/switch';
-import { addPair, canGoOver, linkTo, onSlide, putAt, setOver, slidesOf, type Spot } from '@/lib/carousel/decorate';
-import { linkOf, nodeOf, useCarousel } from '@/lib/carousel/store';
-import { nameOf } from '@/lib/carousel/slides';
+import { useCarousel } from '@/lib/carousel/store';
 import { useUi } from '@/lib/carousel/ui';
 import { cn } from '@/lib/utils';
 import { Choice, Title } from './fields';

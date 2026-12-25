@@ -38,7 +38,7 @@ async function toConcepts(ctx: DesignCtx, args: PlanDirectionsArgs, copy: CopySh
     const { origin } = origins[i]!;
     const leader = origin.leader ? loaded.get(origin.leader)! : null;
     const { sheet, problems: found } = toSheet(styleWith(d.style, leader, look, leader ? tops.get(leader.slug) ?? null : null), {
-      id, brand: ctx.rt.brand, storyline: ctx.s.storyline!, platform, coverTitle: headline, origin, given: { body: !!leader || !!look.fonts?.body, repeats: !!leader },
+      id, brand: ctx.rt.brand, storyline: ctx.s.storyline!, platform, coverTitle: headline, origin, ...(look.background ? { ground: look.background } : {}), given: { body: !!leader || !!look.fonts?.body, repeats: !!leader },
     });
     problems.push(...found.filter(notTheirs(leader, look)).map((x) => `${id}: ${x}`));
     return {
@@ -56,7 +56,7 @@ async function toConcepts(ctx: DesignCtx, args: PlanDirectionsArgs, copy: CopySh
 }
 
 /** What only the two-agent system asks of its directions; the rules of today's concepts come from conceptsDiffer. */
-function ownProblems(args: PlanDirectionsArgs, copy: CopySheet, first: number): string[] {
+function ownProblems(args: PlanDirectionsArgs, copy: CopySheet, first: number, groundChosen: boolean): string[] {
   const out: string[] = [];
   const heads = new Set(headlinesOf(copy).map((h) => h.id));
   args.directions.forEach((d, i) => {
@@ -67,7 +67,7 @@ function ownProblems(args: PlanDirectionsArgs, copy: CopySheet, first: number): 
   });
   if (new Set(args.directions.map((d) => d.postType)).size < MIN_POST_TYPES) out.push(`use at least ${MIN_POST_TYPES} post types`);
   const kinds = args.directions.map((d) => d.backgroundKind);
-  if (new Set(kinds).size < kinds.length) out.push(`each direction needs another kind of background (now ${kinds.join(', ')}): a carousel whose three looks share one background looks like one option`);
+  if (!groundChosen && new Set(kinds).size < kinds.length) out.push(`each direction needs another kind of background (now ${kinds.join(', ')}): a carousel whose three looks share one background looks like one option`);
   if (new Set(args.directions.map((d) => d.material)).size < 2) out.push('use at least 2 materials: three directions of one material are usually one idea drawn three ways');
   const typeOnly = args.directions.filter((d) => d.material === 'type').length;
   if (typeOnly > 1) out.push(`${typeOnly} directions are only type: at most one may do without a drawn or pictured main visual`);
@@ -112,7 +112,7 @@ export function planDirectionsTool(ctx: DesignCtx, promptVersion: string): TeamT
       const first = nextNumber(s.concepts);
       const { copy } = forSlide(ctx, lookSlides(s)[0]).s;
       const { concepts, problems: sheetProblems } = await toConcepts(ctx, args, copy, first);
-      const problems = [...ownProblems(args, copy, first), ...sheetProblems, ...sheetsAlike(concepts.map((c) => ({ id: c.id, sheet: c.style! })), rt.brand, lookOf(ctx))];
+      const problems = [...ownProblems(args, copy, first, !!lookOf(ctx).background), ...sheetProblems, ...sheetsAlike(concepts.map((c) => ({ id: c.id, sheet: c.style! })), rt.brand, lookOf(ctx))];
       const call = { runId: s.runId, projectId: s.projectId, node: 'design_agent', promptVersion, budget };
       // The user approved the headline, however long it is: its length is no longer a question here.
       const judged = concepts.map((c) => ({ ...c, headline: c.headline.split(/\s+/).slice(0, HEADLINE_MAX_WORDS).join(' ') }));

@@ -1,5 +1,5 @@
 import { restyleDesign } from '@vb/checks';
-import { alternateOf, deepEqual, subtreeHasLock } from '@vb/ops';
+import { alternateOf, deepEqual, paletteOps, subtreeHasLock } from '@vb/ops';
 import {
   ALL_PALETTES, alternateTokens, FONT_ROLES, isFontLock, pageFonts, pageTokens, paletteTokens, RestyleArgsSchema,
   type Design, type ElementNode, type FontRole, type Node, type Operation, type RestyleArgs, type StyleSheet,
@@ -8,7 +8,7 @@ import { carouselNow } from '../edit/carousel.ts';
 import { untrusted } from '../prompts/untrusted.ts';
 import { sheetFor } from '../edit/madeSheet.ts';
 import { restyledSheet } from '../team/design/sheet.ts';
-import { faintLines } from './applyEdit.ts';
+import { faintLines } from './told.ts';
 import { askedFor, heldTargets, openedLine } from './asked.ts';
 import { textOutput, type AgentTool } from './types.ts';
 
@@ -84,27 +84,35 @@ export const restyleTool: AgentTool<RestyleArgs> = {
     const page = raw.pageId === null ? null : start.pages.find((p) => p.id === raw.pageId);
     if (page === undefined) problems.push(`There is no slide "${raw.pageId}". The slides are ${start.pages.map((p) => p.id).join(', ')}.`);
     if (problems.length) return refused(problems);
-    const { bg, ink, accent, accent2 } = palette ? paletteTokens(palette.colors) : {} as Record<string, never>;
-    const args: RestyleArgs = palette ? { ...raw, colors: { bg: bg!, ink: ink!, accent: accent!, accent2: accent2! } } : raw;
+    const args = raw;
 
     const all = await sheetFor(s.rt, s.projectId, start, s.draft.sheet);
     if (!all) return textOutput('The style of this carousel cannot be read, so this tool cannot change it. Use apply_edit.');
     const carousel = await carouselNow(s.rt, s.projectId, start);
     const titles = carousel.story.slides.map((x) => x.title.text);
     const now: StyleSheet = page ? { ...all, tokens: { ...all.tokens, ...pageTokens(start, page) }, fonts: { ...all.fonts, ...pageFonts(start, page) } } : all;
-    const { sheet, problems: wrong, notes } = restyledSheet(now, args, { brand: s.rt.brand, locked: wish.asked || page ? [] : start.lockedTokens, titles: titles.slice(1, -1), coverTitle: titles[0] ?? '' });
+    const { sheet: made, problems: wrong, notes } = restyledSheet(now, args, { brand: s.rt.brand, locked: wish.asked || page ? [] : start.lockedTokens, titles: titles.slice(1, -1), coverTitle: titles[0] ?? '' });
     if (wrong.length) return refused(wrong);
+    // A ready palette is taken as in the Colours panel. Colours the user chose stay, unless this is their wish.
+    const kept = wish.asked || page ? [] : start.lockedTokens.filter((t) => !isFontLock(t));
+    const ready = palette ? Object.fromEntries(Object.entries(paletteTokens(palette.colors)).filter(([t]) => !kept.includes(t))) : null;
+    const sheet: StyleSheet = ready ? { ...made, theme: palette!.slug, tokens: { ...made.tokens, ...ready } as StyleSheet['tokens'] } : made;
+    if (ready && kept.length) notes.push(`The user chose ${kept.join(', ')} by hand: kept.`);
     const colours = !deepEqual(now.tokens, sheet.tokens);
     const fonts = FONT_ROLES.filter((r) => !deepEqual(now.fonts[r], sheet.fonts[r]));
 
     // Colours written as fixed values that are those of the palette follow it from now on.
     const snap = s.draft.snapshot();
-    if (colours) s.draft.apply([{ op: 'connect' }]);
+    if (colours || fonts.length || args.everySecond !== null) s.draft.apply([{ op: 'connect' }]);
     const design = s.draft.design;
     const own = page ? null : ownLookOps(design, sheet, args, { colours, fonts });
     const ops: Operation[] = page
-      ? (colours || fonts.length ? [{ op: 'setPage', pageId: page.id, ...(colours ? { tokens: sheet.tokens } : {}), ...(fonts.length ? { fonts: sheet.fonts } : {}) }] : [])
-      : [...restyleOps(design, now, sheet, wish.asked), ...own!.ops];
+      ? (colours || fonts.length ? [{ op: 'setPage', pageId: page.id, ...(colours ? { tokens: ready ?? sheet.tokens } : {}), ...(fonts.length ? { fonts: sheet.fonts } : {}) }] : [])
+      : [
+        ...(palette && colours && !kept.length ? paletteOps(design, palette.slug, palette.colors, 'all').filter((o) => o.op === 'setPalette' || o.op === 'setTheme') : []),
+        // Drawn colours that are not in the palette stay as they are, as by hand; the rest is what else changed.
+        ...restyleOps(design, palette && !kept.length ? { ...now, theme: sheet.theme, tokens: sheet.tokens, backgrounds: sheet.backgrounds } : now, sheet, wish.asked).filter((o) => !(palette && !kept.length && o.op === 'setTheme')), ...own!.ops,
+      ];
     if (!ops.length && !own?.follow.length) { s.draft.restore(snap); return textOutput(['The carousel looks like this already: nothing to change.', ...notes, wish.note].filter(Boolean).join('\n')); }
     // A wish for the whole carousel opens its colours and fonts. What was set on one part by hand is left and named.
     const looks = new Set<Operation['op']>(['setTheme', 'setToken', 'setFont', 'setPage', 'setBackground']);

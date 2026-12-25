@@ -1,5 +1,6 @@
 'use client';
 
+import { setStage } from '@vb/hands';
 import { create } from 'zustand';
 import { readableOps } from '@vb/ops';
 import { api, type HardToRead } from './api';
@@ -56,3 +57,5 @@ export function makeReadable(texts: HardToRead[]): void {
   for (const p of new Set(texts.map((t) => t.pageId))) redraw(p, true);
   askReading();
 }
+
+setStage({ lookChanged: askReading });

@@ -1,14 +1,15 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { CHAT_ID, FILE_ID, handleChatMessage, Jobs, newRunId, openChat, type Runtime, uploadedSource } from '@vb/agent';
-import { FILES_PER_RUN, fontProblem, LookChoicesSchema, MAX_PAGES, MIN_SLIDES, paletteProblem, type LookChoices } from '@vb/schema';
+import { FILES_PER_RUN, fontProblem, LookChoicesSchema, MAX_PAGES, MESSAGE_MAX, MIN_SLIDES, paletteProblem, type LookChoices } from '@vb/schema';
 import { assertProjectId } from '@vb/store';
 import { streamJob } from './sse.ts';
 
 const PICTURES_PER_MESSAGE = 6;
 const Body = z.object({
   projectId: z.string(),
-  message: z.string().min(1).max(4000),
+  /** Long enough for pasted notes. */
+  message: z.string().min(1).max(MESSAGE_MAX),
   selection: z.object({ nodeId: z.string().min(1), itemId: z.string().min(1).optional() }).strict().nullable(),
   /** The conversation it belongs to. A new id starts a new one; left out, it is the last used one. */
   chat: z.string().regex(CHAT_ID).optional(),
@@ -25,22 +26,24 @@ const Body = z.object({
   files: z.array(z.string().regex(FILE_ID)).max(FILES_PER_RUN).optional(),
   slides: z.number().int().min(MIN_SLIDES).max(MAX_PAGES).optional(),
   research: z.enum(['auto', 'off']).optional(),
-  /** What the user decided about the look of a new carousel; the logo is an uploaded picture (POST /api/projects/:id/assets). */
-  look: LookChoicesSchema.omit({ logo: true }).extend({ logo: z.string().min(1).max(80).optional() }).strict().optional(),
+  /** What the user decided about the look of a new carousel; logo and photo are uploaded pictures (POST /api/projects/:id/assets). */
+  look: LookChoicesSchema.omit({ logo: true, photo: true }).extend({ logo: z.string().min(1).max(80).optional(), photo: z.union([z.literal(false), z.string().min(1).max(80)]).optional() }).strict().optional(),
   /** Platform slug (workspace/platforms.json); an unknown one falls back to the default. */
   platform: z.string().regex(/^[a-z][a-z0-9-]*$/).max(32).optional(),
 }).strict();
 
 /** The choices as a run takes them, or what is wrong with them: said now, before anything is paid. */
-async function lookOf(rt: Runtime, projectId: string, { logo, ...look }: NonNullable<z.infer<typeof Body>['look']>): Promise<{ look?: LookChoices; problem?: string }> {
+async function lookOf(rt: Runtime, projectId: string, { logo, photo, ...look }: NonNullable<z.infer<typeof Body>['look']>): Promise<{ look?: LookChoices; problem?: string }> {
   const colors = look.colors ? paletteProblem(look.colors) : null;
   if (colors) return { problem: colors };
   for (const f of [look.fonts?.heading, look.fonts?.body]) { const p = f ? fontProblem(f) : null; if (p) return { problem: p }; }
   if (look.template && look.templates === 'none') return { problem: `No templates, and the template "${look.template}": choose one of the two` };
   if (look.template && !(await rt.templates?.load(look.template).catch(() => null))) return { problem: `There is no template "${look.template}"` };
-  if (!logo) return { look };
-  const asset = (await rt.store.listAssets(projectId))[logo];
-  return asset ? { look: { ...look, logo: { asset: asset.id, width: asset.width, height: asset.height } } } : { problem: `There is no uploaded picture "${logo}" in this project` };
+  const assets = logo || photo ? await rt.store.listAssets(projectId) : {};
+  const missing = [logo, photo].find((id) => id && !assets[id]);
+  if (missing) return { problem: `There is no uploaded picture "${missing}" in this project` };
+  const picture = (id: string) => ({ asset: id, width: assets[id]!.width, height: assets[id]!.height });
+  return { look: { ...look, ...(logo ? { logo: picture(logo) } : {}), ...(photo === false ? { photo } : photo ? { photo: picture(photo) } : {}) } };
 }
 
 /** POST /chat: one job per carousel at a time; events stream as SSE and the job finishes even if the client leaves. */

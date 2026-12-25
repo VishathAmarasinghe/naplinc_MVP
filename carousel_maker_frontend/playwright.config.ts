@@ -10,7 +10,9 @@ process.env.E2E_PROJECTS = path.join(workspace, 'made.json');
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
-  workers: 5,
+  // Each worker is a browser, and the server draws in another one: more than this and answers come too late.
+  workers: 3,
+  expect: { timeout: 15_000 },
   timeout: 240_000,
   reporter: 'line',
   use: { baseURL: `http://127.0.0.1:${web}`, viewport: { width: 1440, height: 900 },

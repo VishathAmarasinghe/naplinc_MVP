@@ -1,6 +1,6 @@
 import type { AIMessage, BaseMessage } from '@langchain/core/messages';
 import type { FakeResponse } from '../../../../packages/agent/src/models/fake.ts';
-import { claimRoute, directions, draw, facts, LETTER, pageOf, REVIEW, said, stageOf, tapPage, title, turn, words } from '../../../../packages/agent/test/team.ts';
+import { claimRoute, directions, draw, facts, LETTER, pageOf, REVIEW, said, stageOf, style, tapPage, title, turn, words } from '../../../../packages/agent/test/team.ts';
 
 /**
  * The two agents for the e2e tests (VB_FAKE_ROUTES, plan phase 5): a content agent that saves the facts and the storyline and
@@ -44,7 +44,7 @@ function content(m: BaseMessage[]): FakeResponse {
 
 function designer(m: BaseMessage[]): FakeResponse {
   const { stage, concept, slide } = stageOf(m);
-  if (stage === 'directions') return turn('plan_directions', directions(), 'Three ways to show one tap feeding three places: a diagram, the number, and a before and after.');
+  if (stage === 'directions') return turn('plan_directions', directions([{ style: style({ running: { kind: 'edge', decoration: 'ring', color: 'accent2', opacity: 0.25, y: 1040, size: 300 } }) }]), 'Three ways to show one tap feeding three places: a diagram, the number, and a before and after.');
   if (stage === 'polish') {
     const calls = callsAfter(m, (t) => t.includes(`Final review of direction ${concept}`));
     if (calls.filter((c) => c === 'find_icon').length < 6) return turn('find_icon', { query: 'water tap' }, 'A small icon beside each place could make the places quicker to find. Let me see what there is.');

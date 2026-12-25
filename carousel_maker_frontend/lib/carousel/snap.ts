@@ -1,6 +1,6 @@
+import type { Box } from '@vb/hands';
 import { CANVAS } from '@vb/schema';
 import type { SheetLines } from './api';
-import type { Box } from './geometry';
 
 /** Helping lines while moving and stretching: the margin, the middle of the slide, edges and middles of other parts, and equal distances. */
 

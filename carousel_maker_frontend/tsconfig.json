@@ -35,6 +35,9 @@
       "@vb/ops": [
         "../carousel_BE/packages/ops/src/index.ts"
       ],
+      "@vb/hands": [
+        "../carousel_BE/packages/hands/src/index.ts"
+      ],
       "@vb/blocks": [
         "../carousel_BE/packages/blocks/src/index.ts"
       ],

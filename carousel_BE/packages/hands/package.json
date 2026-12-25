@@ -1,0 +1,16 @@
+{
+  "name": "@vb/hands",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node/index.ts"
+  },
+  "dependencies": {
+    "@vb/ops": "0.0.0",
+    "@vb/renderer": "0.0.0",
+    "@vb/schema": "0.0.0",
+    "esbuild": "0.28.2"
+  }
+}

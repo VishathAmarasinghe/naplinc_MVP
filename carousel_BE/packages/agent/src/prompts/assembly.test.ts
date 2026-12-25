@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, expect, test } from 'vitest';
-import { COPY_LIMITS, DEFAULT_SLIDES, findOptionalFields, FOOTER_ZONE, HEADLINE_MAX_WORDS, MAX_PAGES, MIN_SLIDES, RESEARCH_LIMITS, SLIDE_LIMITS } from '@vb/schema';
+import { COPY_LIMITS, DECORATIONS, DEFAULT_SLIDES, findOptionalFields, FOOTER_ZONE, HEADLINE_MAX_WORDS, MAX_PAGES, MIN_SLIDES, RESEARCH_LIMITS, SLIDE_LIMITS } from '@vb/schema';
 import { toJsonSchema } from '@langchain/core/utils/json_schema';
 import { createSkillLoader } from '../skills/loader.ts';
 import { closeSharedMeasurer, PROMPTS_DIR, SKILLS_DIR, testEnv } from '../../test/helpers.ts';
@@ -27,12 +27,14 @@ test('the chat agent\'s prompt is filled with the numbers code holds to, and nam
   const env = await testEnv();
   try {
     const { text, version } = env.rt.prompts.load('chat_agent');
-    expect(version).toBe('9');
-    const filled = env.rt.prompts.fill(text, { ...brandVars(env.rt.brand), skillList: onDemandSkillList(env.rt), ...chatVars() });
+    expect(version).toBe('10');
+    const filled = env.rt.prompts.fill(text, { ...brandVars(env.rt.brand), skillList: onDemandSkillList(env.rt), ...chatVars(env.rt) });
     expect(filled).not.toMatch(LEFT);
     for (const part of [`y ${FOOTER_ZONE.top}`, `${MIN_SLIDES} to ${MAX_PAGES} slides`, `At most ${DRAWS_PER_MESSAGE} drawings`, '- carousel-design:']) expect(filled).toContain(part);
+    expect(filled).toContain('$0.06');
+    for (const d of DECORATIONS) expect(filled).toContain(d.slug);
     const tools = new Set([...agentTools().map((t) => t.name as string), 'generate']);
-    const named = [...text.matchAll(/`([a-z]+(?:_[a-z]+)+|restyle|generate|screenshot)`/g)].map((m) => m[1]!);
+    const named = [...text.matchAll(/`([a-z]+(?:_[a-z]+)+|restyle|generate|screenshot|arrange|background|brand)`/g)].map((m) => m[1]!);
     for (const n of named) expect(tools, n).toContain(n);
     for (const t of agentTools().filter((x) => x.name !== 'read_design')) expect(named, t.name).toContain(t.name);
   } finally { await env.cleanup(); }
@@ -83,7 +85,7 @@ test('no prompt or skill the agents read speaks of what is gone: single posts, s
     ...readdirSync(PROMPTS_DIR).filter((f) => f.endsWith('.md')).map((f) => join(PROMPTS_DIR, f)),
     ...readdirSync(SKILLS_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => join(SKILLS_DIR, d.name, 'SKILL.md')),
   ];
-  expect(files.length).toBe(14);
+  expect(files.length).toBe(15);
   const gone = [/\bsave_copy\b/, /single[- ]post/i, /social post\b/i, /smart[- ]block/i, /block catalogue/i, /\bblockJson\b/, /numberedList|bigStat/, /\brestyle\.md\b/, /social-post-design/, /footerNote/, /Footer \(code\)/, /cannot search the web/i, /\bEngine\b/];
   for (const f of files) {
     const text = readFileSync(f, 'utf8').replace(/^<!--.*-->/, '');
