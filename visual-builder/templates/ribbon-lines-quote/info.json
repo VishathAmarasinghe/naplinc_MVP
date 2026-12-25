@@ -1,0 +1,119 @@
+{
+  "id": "20ad40d8-d081-4de4-8272-a43cfd9edba9",
+  "status": "draft",
+  "name": "Ribbon Lines",
+  "family": "ribbon-lines-quote",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#5B2A86",
+      "ink": "#FFFFFF",
+      "accent": "#F9E45B",
+      "accent2": "#FF7A59"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Oswald",
+        "weight": 700
+      },
+      "body": {
+        "family": "Nunito",
+        "weight": 500
+      },
+      "secondary": {
+        "family": "Nunito",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Oswald",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "A sentence that breaks naturally into four short lines, each set on its own ribbon.",
+    "style": "Four stacked strips of colour of different lengths, each with one line of tall condensed capitals, slightly stepped.",
+    "useCases": "Slogans, talk titles, campaign lines, encouragement.",
+    "feel": "Energetic, like a sports banner."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold",
+      "playful"
+    ],
+    "useCaseTags": [
+      "quote",
+      "motivation",
+      "event"
+    ],
+    "colorFamily": [
+      "purple",
+      "yellow",
+      "coral"
+    ],
+    "colorMood": "purple with yellow and coral ribbons",
+    "canRecolor": true,
+    "postTypes": [
+      "statement"
+    ],
+    "structure": [
+      37,
+      38
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "opinion"
+    ],
+    "points": {
+      "min": 1,
+      "max": 1
+    },
+    "density": "short",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The sentence cannot be cut into short lines.",
+    "keep": "Two to four words on each ribbon."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A sentence that breaks naturally into four short lines, each set on its own ribbon",
+      "slots": {
+        "Kicker": {
+          "max": 17
+        },
+        "Ribbon 1": {
+          "max": 12
+        },
+        "Ribbon 2": {
+          "max": 12
+        },
+        "Ribbon 3": {
+          "max": 12
+        },
+        "Ribbon 4": {
+          "max": 12
+        },
+        "Support": {
+          "max": 44
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 27
+        }
+      }
+    }
+  ]
+}

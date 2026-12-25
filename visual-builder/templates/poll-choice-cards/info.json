@@ -1,0 +1,119 @@
+{
+  "id": "ef92403b-2dd5-4648-a216-a0d541f8a5d7",
+  "status": "draft",
+  "name": "Poll Cards",
+  "family": "poll-choice-cards",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#EAF1FF",
+      "ink": "#0E1B3D",
+      "accent": "#2F5BFF",
+      "accent2": "#FFD23F"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Poppins",
+        "weight": 700
+      },
+      "body": {
+        "family": "Poppins",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Poppins",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Poppins",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "A question for the reader with four answers to pick from in the comments.",
+    "style": "Four large rounded answer cards with letter badges, one pushed forward in yellow, a friendly geometric sans.",
+    "useCases": "Polls, conversation starters, audience research, a quiz.",
+    "feel": "Friendly and inviting."
+  },
+  "metadata": {
+    "styleTags": [
+      "playful",
+      "bold"
+    ],
+    "useCaseTags": [
+      "engagement",
+      "poll",
+      "community"
+    ],
+    "colorFamily": [
+      "blue",
+      "yellow"
+    ],
+    "colorMood": "light blue with bright blue and yellow",
+    "canRecolor": true,
+    "postTypes": [
+      "statement"
+    ],
+    "structure": [
+      42
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "opinion",
+      "list",
+      "other"
+    ],
+    "points": {
+      "min": 4,
+      "max": 4
+    },
+    "density": "short",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There is nothing to choose.",
+    "keep": "Exactly four answers of about the same length."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A question for the reader with four answers to pick from in the comments",
+      "slots": {
+        "Kicker": {
+          "max": 17
+        },
+        "Headline": {
+          "max": 46
+        },
+        "Answer 1": {
+          "max": 30
+        },
+        "Answer 2": {
+          "max": 30
+        },
+        "Answer 3": {
+          "max": 30
+        },
+        "Answer 4": {
+          "max": 30
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 24
+        }
+      }
+    }
+  ]
+}

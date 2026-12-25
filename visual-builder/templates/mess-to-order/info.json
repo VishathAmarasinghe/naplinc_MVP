@@ -1,0 +1,130 @@
+{
+  "id": "37267058-be41-4a91-ae0d-ecd6ca036011",
+  "status": "draft",
+  "name": "Mess To Order",
+  "family": "mess-to-order",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#EEF0F3",
+      "ink": "#20242C",
+      "accent": "#FF6F3C",
+      "accent2": "#2D4059"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Syne",
+        "weight": 700
+      },
+      "body": {
+        "family": "Karla",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Karla",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Syne",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "A state before and a state after, each with three short facts.",
+    "style": "A tangled orange scribble on top turns into calm parallel navy lines below, three facts beside each drawing.",
+    "useCases": "Case studies, what a process change did, tidying a routine.",
+    "feel": "Relieving, like a cleared desk."
+  },
+  "metadata": {
+    "styleTags": [
+      "illustrative",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "before-after",
+      "case-study",
+      "process"
+    ],
+    "colorFamily": [
+      "grey",
+      "orange",
+      "navy"
+    ],
+    "colorMood": "cool grey with orange scribble and navy line",
+    "canRecolor": true,
+    "postTypes": [
+      "comparison",
+      "proof"
+    ],
+    "structure": [
+      16
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "comparison",
+      "story"
+    ],
+    "points": {
+      "min": 6,
+      "max": 6
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": true
+  },
+  "agentNotes": {
+    "avoidWhen": "Nothing changed.",
+    "keep": "The scribble above and the calm lines below."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A state before and a state after, each with three short facts",
+      "needs": "sides",
+      "slots": {
+        "Headline": {
+          "max": 48
+        },
+        "Before": {
+          "max": 12
+        },
+        "Before 1": {
+          "max": 32
+        },
+        "Before 2": {
+          "max": 32
+        },
+        "Before 3": {
+          "max": 32
+        },
+        "After": {
+          "max": 12
+        },
+        "After 1": {
+          "max": 32
+        },
+        "After 2": {
+          "max": 32
+        },
+        "After 3": {
+          "max": 32
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 31
+        }
+      }
+    }
+  ]
+}

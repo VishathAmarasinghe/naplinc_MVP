@@ -144,6 +144,15 @@ describe('apply', () => {
     expect(n5.style).toEqual({ display: 'flex', gap: '16px', color: '#FFFFFF' }); // inherited only where missing
   });
 
+  test('free drops the place in the part\'s own style, and its inverse brings it back', () => {
+    const d = one(sample(), { op: 'set', id: 'n5', path: 'style.left', value: '40px' }).design;
+    const r = one(d, { op: 'free', id: 'n5', position: { x: 100, y: 900, w: 400, z: 2 }, spacer: null, inherited: {} });
+    expect(find(r.design, 'n5').style).toEqual({ display: 'flex', gap: '16px' });
+    const back = apply(r.design, r.inverse, { author: 'user', autoLock: false });
+    expect(back.skipped).toEqual([]);
+    expect(find(back.design, 'n5').style).toEqual({ display: 'flex', gap: '16px', left: '40px' });
+  });
+
   test('free of an already free node is invalid', () => {
     const r = one(sample(), { op: 'free', id: 'n14', position: { x: 0, y: 0, w: 10, z: 1 }, spacer: { w: 1, h: 1 }, inherited: {} });
     expect(r.skipped[0]!.reason).toBe('invalid');

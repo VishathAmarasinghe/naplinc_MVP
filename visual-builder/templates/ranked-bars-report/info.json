@@ -1,0 +1,141 @@
+{
+  "id": "e5330e77-ab41-463e-93af-3ebb0a36aa2e",
+  "status": "draft",
+  "name": "Ranked Bars",
+  "family": "ranked-bars-report",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFFFFF",
+      "ink": "#10202E",
+      "accent": "#0B6E99",
+      "accent2": "#CFE3EC"
+    },
+    "fonts": {
+      "heading": {
+        "family": "IBM Plex Sans",
+        "weight": 700
+      },
+      "body": {
+        "family": "IBM Plex Sans",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "IBM Plex Sans",
+        "weight": 600
+      },
+      "accent": {
+        "family": "IBM Plex Sans Condensed",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Four to six amounts compared, ranked from most to least, with the winner marked.",
+    "style": "Clean horizontal bars on white under a ruled report header, one highlighted bar, condensed figures.",
+    "useCases": "Survey answers, channel comparison, where the time goes.",
+    "feel": "Sober and useful, like a good briefing."
+  },
+  "metadata": {
+    "styleTags": [
+      "data-led",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "reports",
+      "research",
+      "survey"
+    ],
+    "colorFamily": [
+      "white",
+      "blue"
+    ],
+    "colorMood": "white report with one strong blue",
+    "canRecolor": true,
+    "postTypes": [
+      "proof"
+    ],
+    "structure": [
+      33
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "data",
+      "list"
+    ],
+    "points": {
+      "min": 4,
+      "max": 6
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There are no real amounts.",
+    "keep": "Bars in order and one highlight.",
+    "watchOut": "Every bar length must follow the real value."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Four to six amounts compared, ranked from most to least, with the winner marked",
+      "needs": "data",
+      "slots": {
+        "Report name": {
+          "max": 17
+        },
+        "Period": {
+          "max": 14
+        },
+        "Headline": {
+          "max": 42
+        },
+        "Row 1 label": {
+          "max": 34
+        },
+        "Row 1 value": {
+          "max": 4
+        },
+        "Row 2 label": {
+          "max": 34
+        },
+        "Row 2 value": {
+          "max": 4
+        },
+        "Row 3 label": {
+          "max": 34
+        },
+        "Row 3 value": {
+          "max": 4
+        },
+        "Row 4 label": {
+          "max": 34
+        },
+        "Row 4 value": {
+          "max": 4
+        },
+        "Row 5 label": {
+          "max": 34
+        },
+        "Row 5 value": {
+          "max": 4
+        },
+        "Takeaway": {
+          "max": 58
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "id": "08aa7be2-815a-4771-bea2-479f29f40f25",
+  "status": "draft",
+  "name": "Engine In And Out",
+  "family": "engine-in-out",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFFFFF",
+      "ink": "#1D1235",
+      "accent": "#E8337A",
+      "accent2": "#4C5BF0"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Outfit",
+        "weight": 800
+      },
+      "body": {
+        "family": "Outfit",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Outfit",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Outfit",
+        "weight": 800
+      }
+    }
+  },
+  "embed": {
+    "fits": "How a system turns inputs into results: three things in, one engine, three things out, and what it runs on.",
+    "style": "A round gradient engine in the middle of flowing thick lines, pink cards on the left, blue cards on the right, a wide band below.",
+    "useCases": "How a product or a team works, content systems, automations.",
+    "feel": "Smart, lively and easy to follow."
+  },
+  "metadata": {
+    "styleTags": [
+      "illustrative",
+      "bold"
+    ],
+    "useCaseTags": [
+      "system",
+      "product",
+      "process"
+    ],
+    "colorFamily": [
+      "white",
+      "pink",
+      "blue"
+    ],
+    "colorMood": "white with a pink to blue engine",
+    "canRecolor": true,
+    "postTypes": [
+      "explainer"
+    ],
+    "structure": [
+      26,
+      25
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "framework",
+      "steps"
+    ],
+    "points": {
+      "min": 8,
+      "max": 10
+    },
+    "density": "detailed",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "Nothing is transformed.",
+    "keep": "Inputs left, engine in the middle, results right."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "How a system turns inputs into results: three things in, one engine, three things out, and what it runs on",
+      "slots": {
+        "Headline": {
+          "max": 42
+        },
+        "Engine": {
+          "max": 10
+        },
+        "Input 1": {
+          "max": 11
+        },
+        "Input 2": {
+          "max": 11
+        },
+        "Input 3": {
+          "max": 11
+        },
+        "Output 1": {
+          "max": 11
+        },
+        "Output 2": {
+          "max": 11
+        },
+        "Output 3": {
+          "max": 11
+        },
+        "Band title": {
+          "max": 26
+        },
+        "Band 1": {
+          "max": 24
+        },
+        "Band 2": {
+          "max": 24
+        },
+        "Band 3": {
+          "max": 24
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 27
+        }
+      }
+    }
+  ]
+}

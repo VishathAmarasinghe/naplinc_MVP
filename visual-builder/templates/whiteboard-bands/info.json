@@ -1,0 +1,166 @@
+{
+  "id": "90c8993d-5599-4291-8193-b0806e5cf02a",
+  "status": "draft",
+  "name": "Whiteboard Bands",
+  "family": "whiteboard-bands",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FDFDFB",
+      "ink": "#1E2A38",
+      "accent": "#2F80ED",
+      "accent2": "#F2C94C"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Architects Daughter",
+        "weight": 400
+      },
+      "body": {
+        "family": "Kalam",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Architects Daughter",
+        "weight": 400
+      },
+      "accent": {
+        "family": "Permanent Marker",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "A pipeline of five stages, each with three small things that happen in it.",
+    "style": "Hand drawn whiteboard: wobbly boxes, marker arrows, handwritten notes, yellow highlights, a small drawing per stage.",
+    "useCases": "How a workflow runs, behind the scenes, how a system works.",
+    "feel": "Like somebody explaining it live at the board."
+  },
+  "metadata": {
+    "styleTags": [
+      "hand-drawn",
+      "illustrative"
+    ],
+    "useCaseTags": [
+      "process",
+      "workflow",
+      "explainer"
+    ],
+    "colorFamily": [
+      "white",
+      "blue",
+      "yellow"
+    ],
+    "colorMood": "white board with blue and yellow marker",
+    "canRecolor": true,
+    "postTypes": [
+      "explainer",
+      "guide"
+    ],
+    "structure": [
+      26,
+      20
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "steps",
+      "framework"
+    ],
+    "points": {
+      "min": 15,
+      "max": 18
+    },
+    "density": "detailed",
+    "needsPhoto": false,
+    "needsIllustration": true
+  },
+  "agentNotes": {
+    "avoidWhen": "The brand needs a strict formal look.",
+    "keep": "Hand lettering and uneven lines in every stage."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A pipeline of five stages, each with three small things that happen in it",
+      "slots": {
+        "Headline": {
+          "max": 24
+        },
+        "Stage 1": {
+          "max": 8
+        },
+        "Stage 1 note 1": {
+          "max": 14
+        },
+        "Stage 1 note 2": {
+          "max": 14
+        },
+        "Stage 1 note 3": {
+          "max": 14
+        },
+        "Stage 2": {
+          "max": 8
+        },
+        "Stage 2 note 1": {
+          "max": 14
+        },
+        "Stage 2 note 2": {
+          "max": 14
+        },
+        "Stage 2 note 3": {
+          "max": 14
+        },
+        "Stage 3": {
+          "max": 8
+        },
+        "Stage 3 note 1": {
+          "max": 14
+        },
+        "Stage 3 note 2": {
+          "max": 14
+        },
+        "Stage 3 note 3": {
+          "max": 14
+        },
+        "Stage 4": {
+          "max": 8
+        },
+        "Stage 4 note 1": {
+          "max": 14
+        },
+        "Stage 4 note 2": {
+          "max": 14
+        },
+        "Stage 4 note 3": {
+          "max": 14
+        },
+        "Stage 5": {
+          "max": 8
+        },
+        "Stage 5 note 1": {
+          "max": 14
+        },
+        "Stage 5 note 2": {
+          "max": 14
+        },
+        "Stage 5 note 3": {
+          "max": 14
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 28
+        }
+      }
+    }
+  ]
+}

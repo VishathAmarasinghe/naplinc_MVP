@@ -1,0 +1,106 @@
+{
+  "id": "22bdca62-7fd6-4123-aec7-8f2c8d64fd4a",
+  "status": "draft",
+  "name": "Soft Orbs",
+  "family": "soft-orbs-serif",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#F3EEFB",
+      "ink": "#2A1B4A",
+      "accent": "#C9A7F5",
+      "accent2": "#FFC6A8"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Fraunces",
+        "weight": 400
+      },
+      "body": {
+        "family": "DM Sans",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "DM Sans",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Fraunces",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "A quiet thought or gentle reminder in one or two short sentences.",
+    "style": "Centred light serif over large overlapping pale circles, lots of air, small sans details.",
+    "useCases": "Reflections, wellbeing, culture notes, a line from a longer story.",
+    "feel": "Calm, kind and slow."
+  },
+  "metadata": {
+    "styleTags": [
+      "minimal",
+      "editorial"
+    ],
+    "useCaseTags": [
+      "reflection",
+      "culture",
+      "wellbeing"
+    ],
+    "colorFamily": [
+      "lilac",
+      "peach"
+    ],
+    "colorMood": "pale lilac with peach light",
+    "canRecolor": true,
+    "postTypes": [
+      "statement"
+    ],
+    "structure": [
+      37
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "opinion",
+      "story"
+    ],
+    "points": {
+      "min": 1,
+      "max": 1
+    },
+    "density": "short",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The message is urgent or full of facts.",
+    "keep": "The air round the words."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A quiet thought or gentle reminder in one or two short sentences",
+      "slots": {
+        "Kicker": {
+          "max": 21
+        },
+        "Headline": {
+          "max": 52
+        },
+        "Support": {
+          "max": 52
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        }
+      }
+    }
+  ]
+}

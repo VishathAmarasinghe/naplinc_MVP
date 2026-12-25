@@ -1,0 +1,116 @@
+{
+  "id": "84f3e25b-68ad-41a9-94c3-68e4ddcdcdd0",
+  "status": "draft",
+  "name": "Stage Light",
+  "family": "stage-light-reveal",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#0B0A0F",
+      "ink": "#FFF9EF",
+      "accent": "#FF6B1A",
+      "accent2": "#3B2418"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Anton",
+        "weight": 400
+      },
+      "body": {
+        "family": "Work Sans",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Work Sans",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Anton",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "Something is about to be shown: one line of tension and three hints.",
+    "style": "A covered object on a round stage under one orange spotlight, very tall condensed capitals above, three hint pills below.",
+    "useCases": "Launch teasers, countdowns, a surprise guest.",
+    "feel": "Dramatic, dark and curious."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold",
+      "illustrative"
+    ],
+    "useCaseTags": [
+      "launch",
+      "teaser",
+      "announcement"
+    ],
+    "colorFamily": [
+      "black",
+      "orange"
+    ],
+    "colorMood": "dark stage with an orange beam",
+    "canRecolor": true,
+    "postTypes": [
+      "statement"
+    ],
+    "structure": [
+      39,
+      20
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "news",
+      "other"
+    ],
+    "points": {
+      "min": 1,
+      "max": 3
+    },
+    "density": "short",
+    "needsPhoto": false,
+    "needsIllustration": true
+  },
+  "agentNotes": {
+    "avoidWhen": "There is nothing to reveal.",
+    "keep": "The cover on the object and the beam."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Something is about to be shown: one line of tension and three hints",
+      "slots": {
+        "Kicker": {
+          "max": 22
+        },
+        "Headline": {
+          "max": 42
+        },
+        "Hint 1": {
+          "max": 19
+        },
+        "Hint 2": {
+          "max": 19
+        },
+        "Hint 3": {
+          "max": 19
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 25
+        }
+      }
+    }
+  ]
+}

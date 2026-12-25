@@ -25,3 +25,9 @@ export function comparable(d: Design): unknown {
   for (const p of copy.pages) strip(p.root);
   return copy;
 }
+
+/** One empty page `p1` with the root `n1`. */
+export function blank(): Design {
+  const d = sample();
+  return { ...d, format: { ...d.format, kind: 'single' }, claims: [], lockedTokens: [], nextId: 50, pages: [{ id: 'p1', background: [{ type: 'solid', color: '$bg' }], root: { id: 'n1', tag: 'div', children: [] } }] };
+}

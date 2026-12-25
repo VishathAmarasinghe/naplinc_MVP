@@ -1,0 +1,126 @@
+{
+  "id": "9970fe7b-3e13-415e-8aec-b1f6bd8eb1d7",
+  "status": "draft",
+  "name": "Sticky Wall",
+  "family": "sticky-note-wall",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#E8EEF2",
+      "ink": "#1B2733",
+      "accent": "#FFE066",
+      "accent2": "#FF9AA2"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Bricolage Grotesque",
+        "weight": 700
+      },
+      "body": {
+        "family": "Kalam",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Bricolage Grotesque",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Kalam",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Six loose ideas or answers from a workshop, each short enough for a note.",
+    "style": "Six slightly turned square paper notes in yellow and pink with pins, handwriting on them, plain grotesque headline.",
+    "useCases": "Idea lists, workshop results, answers from the community.",
+    "feel": "Informal and creative."
+  },
+  "metadata": {
+    "styleTags": [
+      "hand-drawn",
+      "playful"
+    ],
+    "useCaseTags": [
+      "brainstorm",
+      "ideas",
+      "workshop"
+    ],
+    "colorFamily": [
+      "grey",
+      "yellow",
+      "pink"
+    ],
+    "colorMood": "pale wall with yellow and pink notes",
+    "canRecolor": true,
+    "postTypes": [
+      "guide"
+    ],
+    "structure": [
+      4,
+      5
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "story"
+    ],
+    "points": {
+      "min": 6,
+      "max": 6
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The items are formal or need an order.",
+    "keep": "One thought on each note."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Six loose ideas or answers from a workshop, each short enough for a note",
+      "slots": {
+        "Headline": {
+          "max": 44
+        },
+        "Note 1": {
+          "max": 26
+        },
+        "Note 2": {
+          "max": 26
+        },
+        "Note 3": {
+          "max": 26
+        },
+        "Note 4": {
+          "max": 26
+        },
+        "Note 5": {
+          "max": 26
+        },
+        "Note 6": {
+          "max": 26
+        },
+        "Takeaway": {
+          "max": 35
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 18
+        }
+      }
+    }
+  ]
+}

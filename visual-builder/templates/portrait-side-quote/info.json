@@ -1,0 +1,109 @@
+{
+  "id": "b44e2b23-5e0a-4d74-9550-8df69c70e501",
+  "status": "draft",
+  "name": "Portrait Side Quote",
+  "family": "portrait-side-quote",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#E9E4DA",
+      "ink": "#1F2421",
+      "accent": "#2F5D50",
+      "accent2": "#C8B79A"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Playfair Display",
+        "weight": 600
+      },
+      "body": {
+        "family": "Mulish",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Mulish",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Playfair Display",
+        "weight": 600
+      }
+    }
+  },
+  "embed": {
+    "fits": "Somebody said something worth keeping, and there is a photo of them.",
+    "style": "A tall portrait on one side, a serif quotation on warm stone on the other, one green name plate.",
+    "useCases": "Founder quotes, customer voices, interview highlights, speaker lines.",
+    "feel": "Personal and trustworthy."
+  },
+  "metadata": {
+    "styleTags": [
+      "photo-led",
+      "editorial"
+    ],
+    "useCaseTags": [
+      "founder-quote",
+      "testimonial",
+      "interview"
+    ],
+    "colorFamily": [
+      "beige",
+      "green"
+    ],
+    "colorMood": "warm stone with forest green",
+    "canRecolor": true,
+    "postTypes": [
+      "statement",
+      "proof"
+    ],
+    "structure": [
+      38
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "opinion",
+      "story"
+    ],
+    "points": {
+      "min": 1,
+      "max": 1
+    },
+    "density": "short",
+    "needsPhoto": true,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "Nobody said it, or there is no photo.",
+    "keep": "The person large, the quote under five lines.",
+    "watchOut": "Put the real photo in place of the drawn figure."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Somebody said something worth keeping, and there is a photo of them",
+      "needs": "quote",
+      "slots": {
+        "Headline": {
+          "max": 60
+        },
+        "Person": {
+          "max": 23
+        },
+        "Person role": {
+          "max": 27
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        }
+      }
+    }
+  ]
+}

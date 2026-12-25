@@ -1,0 +1,134 @@
+{
+  "id": "d91ba416-1844-48bb-98d4-3ca6b6345bad",
+  "status": "draft",
+  "name": "Calm Icon Rows",
+  "family": "icon-rows-calm",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#F1F5F0",
+      "ink": "#1D2B22",
+      "accent": "#7DAF8C",
+      "accent2": "#DCE8DC"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Outfit",
+        "weight": 700
+      },
+      "body": {
+        "family": "Outfit",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Outfit",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Outfit",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Five separate tips, each with a short name and one line.",
+    "style": "Round green icon discs in a clean column with thin dividers, soft sage page, plain rounded sans.",
+    "useCases": "Habits, tips, what we offer, things to remember.",
+    "feel": "Calm, tidy and friendly."
+  },
+  "metadata": {
+    "styleTags": [
+      "minimal",
+      "illustrative"
+    ],
+    "useCaseTags": [
+      "tips",
+      "habits",
+      "how-to"
+    ],
+    "colorFamily": [
+      "sage",
+      "green"
+    ],
+    "colorMood": "pale sage with soft green discs",
+    "canRecolor": true,
+    "postTypes": [
+      "guide",
+      "explainer"
+    ],
+    "structure": [
+      1
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "steps"
+    ],
+    "points": {
+      "min": 5,
+      "max": 5
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The items must be compared or ordered.",
+    "keep": "One icon that really fits each item."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Five separate tips, each with a short name and one line",
+      "slots": {
+        "Headline": {
+          "max": 48
+        },
+        "Item 1": {
+          "max": 24
+        },
+        "Item 1 text": {
+          "max": 50
+        },
+        "Item 2": {
+          "max": 24
+        },
+        "Item 2 text": {
+          "max": 50
+        },
+        "Item 3": {
+          "max": 24
+        },
+        "Item 3 text": {
+          "max": 50
+        },
+        "Item 4": {
+          "max": 24
+        },
+        "Item 4 text": {
+          "max": 50
+        },
+        "Item 5": {
+          "max": 24
+        },
+        "Item 5 text": {
+          "max": 50
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 25
+        }
+      }
+    }
+  ]
+}

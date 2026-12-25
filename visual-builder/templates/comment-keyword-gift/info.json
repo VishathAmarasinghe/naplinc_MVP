@@ -1,0 +1,138 @@
+{
+  "id": "fa97e2fc-63db-44e3-a0c4-03a94435eca9",
+  "status": "draft",
+  "name": "Comment Keyword",
+  "family": "comment-keyword-gift",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFF5E9",
+      "ink": "#231209",
+      "accent": "#FF5C1C",
+      "accent2": "#FFD0B5"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Archivo Black",
+        "weight": 400
+      },
+      "body": {
+        "family": "Archivo",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Archivo",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Archivo Black",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "A free resource with what is inside it and the word to comment to get it.",
+    "style": "Heavy headline in an orange box, four drawn file tiles with folded corners, a comment field with the keyword at the bottom.",
+    "useCases": "Free guides, template packs, checklists for comments.",
+    "feel": "Generous and energetic."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold",
+      "illustrative"
+    ],
+    "useCaseTags": [
+      "giveaway",
+      "lead-magnet",
+      "resource"
+    ],
+    "colorFamily": [
+      "cream",
+      "orange"
+    ],
+    "colorMood": "cream with an orange frame round the offer",
+    "canRecolor": true,
+    "postTypes": [
+      "guide",
+      "statement"
+    ],
+    "structure": [
+      4,
+      8
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "news"
+    ],
+    "points": {
+      "min": 4,
+      "max": 4
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There is nothing to give away.",
+    "keep": "One keyword and exactly what they get."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A free resource with what is inside it and the word to comment to get it",
+      "slots": {
+        "Kicker": {
+          "max": 17
+        },
+        "Headline": {
+          "max": 28
+        },
+        "File 1": {
+          "max": 15
+        },
+        "File 1 text": {
+          "max": 21
+        },
+        "File 2": {
+          "max": 15
+        },
+        "File 2 text": {
+          "max": 21
+        },
+        "File 3": {
+          "max": 15
+        },
+        "File 3 text": {
+          "max": 21
+        },
+        "File 4": {
+          "max": 15
+        },
+        "File 4 text": {
+          "max": 21
+        },
+        "Ask": {
+          "max": 22
+        },
+        "Keyword": {
+          "max": 8
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 33
+        }
+      }
+    }
+  ]
+}

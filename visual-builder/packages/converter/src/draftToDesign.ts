@@ -1,5 +1,5 @@
 import { renderPage, type RenderCtx } from '@vb/renderer';
-import { CANVAS, DesignSchema, type BlockNode, type BrandKit, type Claim, type ElementNode, type Design, type DesignDraft, type Fact, type LostItem, type Page, type Source } from '@vb/schema';
+import { CANVAS, DesignSchema, type BlockNode, type BrandKit, type Claim, type ElementNode, type Design, type DesignDraft, type DesignFonts, type Fact, type LostItem, type Page, type Source } from '@vb/schema';
 import { hydrateBaseline } from './baseline.ts';
 import { ensureFooter, sourceLabel } from './footer.ts';
 import { createIdGen } from './ids.ts';
@@ -17,6 +17,8 @@ export type DraftToDesignArgs = {
   firstId?: number;
   /** Add the footer code draws (default true). False for the design agent, which draws its own. */
   footer?: boolean;
+  /** The font of each job; left out, the brand's. */
+  fonts?: DesignFonts;
 };
 
 export type ConvertedDesign = {
@@ -68,8 +70,9 @@ export async function draftToDesign(draft: DesignDraft, args: DraftToDesignArgs)
   const trips: ConvertedDesign['roundTrip'] = [];
   const pages: Page[] = [];
   let overLimit = false;
+  const fonts = args.fonts ? { fonts: args.fonts } : {};
   const shell = (page: Page): Design => ({
-    schemaVersion: 1, version: 1, format: { kind: args.format, w: CANVAS.w, h: CANVAS.h }, theme: args.theme, tokens: draft.tokens,
+    schemaVersion: 1, version: 1, format: { kind: args.format, w: CANVAS.w, h: CANVAS.h }, theme: args.theme, tokens: draft.tokens, ...fonts,
     pages: [page], claims: [], motion: null, nextId: ids.peek(), lockedTokens: [],
   });
 
@@ -94,7 +97,7 @@ export async function draftToDesign(draft: DesignDraft, args: DraftToDesignArgs)
       const clean = sanitise(p.html ?? '');
       lost.push(...clean.lost);
       overLimit ||= clean.overLimit;
-      const baselineHtml = hydrateBaseline(clean.html, { ctx: args.ctx, tokens: draft.tokens, background, pageId: p.id, iconSearch: args.iconSearch, assetIds: args.assetIds });
+      const baselineHtml = hydrateBaseline(clean.html, { ctx: args.ctx, tokens: draft.tokens, background, pageId: p.id, iconSearch: args.iconSearch, assetIds: args.assetIds, ...fonts });
       const conv = toDesignPage(clean.html, { ids, iconSearch: args.iconSearch, assetIds: args.assetIds, pageId: p.id });
       lost.push(...conv.lost);
       pageClaims = conv.claims;
@@ -113,7 +116,7 @@ export async function draftToDesign(draft: DesignDraft, args: DraftToDesignArgs)
   }
   const pageNumbers = pages.map((p) => Number(p.id.replace(/^p/, '')) || 0);
   const design: Design = {
-    schemaVersion: 1, version: 1, format: { kind: args.format, w: CANVAS.w, h: CANVAS.h }, theme: args.theme, tokens: draft.tokens,
+    schemaVersion: 1, version: 1, format: { kind: args.format, w: CANVAS.w, h: CANVAS.h }, theme: args.theme, tokens: draft.tokens, ...fonts,
     pages, claims, motion: null, nextId: Math.max(ids.peek(), ...pageNumbers.map((n) => n + 1)), lockedTokens: [],
   };
   const parsed = DesignSchema.safeParse(design);

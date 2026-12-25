@@ -1,0 +1,133 @@
+{
+  "id": "bd321d6e-657f-4618-b491-4fa5e0051826",
+  "status": "draft",
+  "name": "Event Ticket",
+  "family": "ticket-event-invite",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#3A0CA3",
+      "ink": "#FFFFFF",
+      "accent": "#FF9E00",
+      "accent2": "#F72585"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Syne",
+        "weight": 800
+      },
+      "body": {
+        "family": "Work Sans",
+        "weight": 500
+      },
+      "secondary": {
+        "family": "Work Sans",
+        "weight": 700
+      },
+      "accent": {
+        "family": "JetBrains Mono",
+        "weight": 600
+      }
+    }
+  },
+  "embed": {
+    "fits": "An invitation: what it is, when, where and how long.",
+    "style": "A large admission ticket with punched edges and a dashed tear line on deep violet, wide display type, monospaced details.",
+    "useCases": "Webinars, live sessions, meetups, launches with a date.",
+    "feel": "Festive and exciting."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold",
+      "playful",
+      "retro"
+    ],
+    "useCaseTags": [
+      "event",
+      "webinar",
+      "invitation"
+    ],
+    "colorFamily": [
+      "violet",
+      "orange",
+      "pink"
+    ],
+    "colorMood": "violet night with an orange ticket",
+    "canRecolor": true,
+    "postTypes": [
+      "statement"
+    ],
+    "structure": [
+      39,
+      32
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "news",
+      "other"
+    ],
+    "points": {
+      "min": 3,
+      "max": 4
+    },
+    "density": "short",
+    "needsPhoto": false,
+    "needsIllustration": true
+  },
+  "agentNotes": {
+    "avoidWhen": "There is no date.",
+    "keep": "Date, time and place on the stub."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "An invitation: what it is, when, where and how long",
+      "slots": {
+        "Kicker": {
+          "max": 18
+        },
+        "Headline": {
+          "max": 24
+        },
+        "Ticket title": {
+          "max": 28
+        },
+        "Ticket text": {
+          "max": 62
+        },
+        "Detail 1 label": {
+          "max": 8
+        },
+        "Detail 1": {
+          "max": 7
+        },
+        "Detail 2 label": {
+          "max": 8
+        },
+        "Detail 2": {
+          "max": 7
+        },
+        "Detail 3 label": {
+          "max": 8
+        },
+        "Detail 3": {
+          "max": 7
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 17
+        }
+      }
+    }
+  ]
+}

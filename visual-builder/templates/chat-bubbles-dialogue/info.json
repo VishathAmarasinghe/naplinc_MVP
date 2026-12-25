@@ -1,0 +1,122 @@
+{
+  "id": "e3685aa4-d6c0-4ce2-97b2-69cb6804adac",
+  "status": "draft",
+  "name": "Chat Bubbles",
+  "family": "chat-bubbles-dialogue",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#17212B",
+      "ink": "#EAF2F8",
+      "accent": "#3DDC97",
+      "accent2": "#2B3A49"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Rubik",
+        "weight": 700
+      },
+      "body": {
+        "family": "Rubik",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Rubik",
+        "weight": 500
+      },
+      "accent": {
+        "family": "Rubik",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "A lesson told as a short conversation of four or five messages between two people.",
+    "style": "Dark chat screen with left and right speech bubbles, one bright answer colour, a large headline on top.",
+    "useCases": "Client conversations, objections and answers, a funny exchange with a point.",
+    "feel": "Casual and quick, like reading over a shoulder."
+  },
+  "metadata": {
+    "styleTags": [
+      "playful",
+      "illustrative"
+    ],
+    "useCaseTags": [
+      "story",
+      "customer-talk",
+      "humour"
+    ],
+    "colorFamily": [
+      "navy",
+      "mint"
+    ],
+    "colorMood": "dark messenger with mint answers",
+    "canRecolor": true,
+    "postTypes": [
+      "statement",
+      "explainer"
+    ],
+    "structure": [
+      40
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "story",
+      "comparison"
+    ],
+    "points": {
+      "min": 4,
+      "max": 5
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The content is not a dialogue.",
+    "keep": "Short messages, the last one carries the point."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A lesson told as a short conversation of four or five messages between two people",
+      "slots": {
+        "Headline": {
+          "max": 40
+        },
+        "Message 1": {
+          "max": 40
+        },
+        "Message 2": {
+          "max": 40
+        },
+        "Message 3": {
+          "max": 40
+        },
+        "Message 4": {
+          "max": 40
+        },
+        "Message 5": {
+          "max": 40
+        },
+        "Point": {
+          "max": 37
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 14
+        }
+      }
+    }
+  ]
+}

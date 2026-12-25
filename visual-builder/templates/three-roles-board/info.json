@@ -1,0 +1,155 @@
+{
+  "id": "70619b7e-d0c2-4367-b149-2f5683c6a900",
+  "status": "draft",
+  "name": "Three Roles",
+  "family": "three-roles-board",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#0E0E10",
+      "ink": "#FFFFFF",
+      "accent": "#B8F34A",
+      "accent2": "#26262B"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Unbounded",
+        "weight": 700
+      },
+      "body": {
+        "family": "Inter",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Inter",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Unbounded",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Three open roles, each with a sentence and three tags.",
+    "style": "Three dark cards with wide display titles and small outlined tags, one broad lime bar with the way to apply.",
+    "useCases": "Hiring for several roles, open projects, looking for speakers.",
+    "feel": "Ambitious and modern."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold"
+    ],
+    "useCaseTags": [
+      "hiring",
+      "team",
+      "jobs"
+    ],
+    "colorFamily": [
+      "black",
+      "lime"
+    ],
+    "colorMood": "black board with lime tags",
+    "canRecolor": true,
+    "postTypes": [
+      "statement",
+      "guide"
+    ],
+    "structure": [
+      7,
+      11
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "news"
+    ],
+    "points": {
+      "min": 3,
+      "max": 3
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There is only one role.",
+    "keep": "Three cards of equal height and the lime bar."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Three open roles, each with a sentence and three tags",
+      "slots": {
+        "Headline": {
+          "max": 20
+        },
+        "Support": {
+          "max": 45
+        },
+        "Role 1": {
+          "max": 14
+        },
+        "Role 1 text": {
+          "max": 48
+        },
+        "Role 1 tag 1": {
+          "max": 11
+        },
+        "Role 1 tag 2": {
+          "max": 11
+        },
+        "Role 1 tag 3": {
+          "max": 11
+        },
+        "Role 2": {
+          "max": 14
+        },
+        "Role 2 text": {
+          "max": 48
+        },
+        "Role 2 tag 1": {
+          "max": 11
+        },
+        "Role 2 tag 2": {
+          "max": 11
+        },
+        "Role 2 tag 3": {
+          "max": 11
+        },
+        "Role 3": {
+          "max": 14
+        },
+        "Role 3 text": {
+          "max": 48
+        },
+        "Role 3 tag 1": {
+          "max": 11
+        },
+        "Role 3 tag 2": {
+          "max": 11
+        },
+        "Role 3 tag 3": {
+          "max": 11
+        },
+        "Apply": {
+          "max": 24
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 25
+        }
+      }
+    }
+  ]
+}

@@ -9,7 +9,7 @@ export type DomMeasuredNode = {
   textLength?: number; lines?: number; lastLineWords?: number; lineThrough?: string; free: boolean; parentId?: string; decoration: boolean;
   bordered?: boolean; inSvg?: boolean; drawn?: 'filled' | 'outline' | 'stroke'; inset?: { top: number; bottom: number };
 };
-export type DomPageMeasurement = { pageId: string; w: number; h: number; nodes: DomMeasuredNode[]; fontsReady: boolean };
+export type DomPageMeasurement = { pageId: string; w: number; h: number; nodes: DomMeasuredNode[]; bareLines?: { id: string; count: number }[]; fontsReady: boolean };
 
 /**
  * Measures every `[data-vb-id]` and `[data-vb-item]` inside `[data-vb-page="<pageId>"]`: boxes relative to the page,
@@ -55,6 +55,7 @@ export function measurePage(pageId: string, doc?: Document): DomPageMeasurement 
 
   const SHAPES = 'rect,circle,ellipse,path,polygon,polyline,line';
   const seenShare = (el: Element): number => {
+    if (win.getComputedStyle(el).visibility === 'hidden') return 0;
     let seen = 1;
     for (let e: Element | null = el; e && e !== pageEl; e = e.parentElement) seen *= Number(win.getComputedStyle(e).opacity || 1);
     return seen;
@@ -163,7 +164,10 @@ export function measurePage(pageId: string, doc?: Document): DomPageMeasurement 
   const nodes: DomMeasuredNode[] = [];
   const nodeOf = new Map<Element, DomMeasuredNode>();
   for (const el of Array.from(pageEl.querySelectorAll<HTMLElement>('[data-vb-id],[data-vb-item]'))) {
+    // The other half of a part that stands on the slide beside this one.
+    if (el.closest('[data-vb-over]')) continue;
     const cs = win.getComputedStyle(el);
+    if (cs.visibility === 'hidden') continue;
     const r = el.getBoundingClientRect();
     const kind = kindOf(el);
     const id = el.getAttribute('data-vb-id') ?? el.closest('[data-vb-id]')!.getAttribute('data-vb-id')!;
@@ -233,6 +237,7 @@ export function measurePage(pageId: string, doc?: Document): DomPageMeasurement 
     const thin = (w: number, h: number) => (w <= THIN && h >= LONG) || (h <= THIN && w >= LONG);
     if (!thin(x1 - x0, y1 - y0) || (el.textContent ?? '').trim()) continue;
     const cs = win.getComputedStyle(el);
+    if (cs.visibility === 'hidden') continue;
     let seen = 1;
     if (/^(line|path|polyline|rect)$/.test(el.tagName.toLowerCase())) {
       const stroked = cs.stroke && cs.stroke !== 'none';
@@ -286,6 +291,103 @@ export function measurePage(pageId: string, doc?: Document): DomPageMeasurement 
         if (hit) { n.lineThrough = nameOfLine(hit.el); break; }
       }
     }
+  }
+  // Bars or strokes drawn in place of writing: two or more level strokes under each other from the same left edge, as long as
+  // a line of words, with nothing written or drawn between them. Not a rule across the page or the grid of a chart (WIDE).
+  const BARE = { min: 40, wide: 0.6 * pageEl.offsetWidth, thick: 16, edge: 10, near: 12, far: 150 };
+  type Box = { x0: number; x1: number; y0: number; y1: number };
+  const boxOf = (r: { left: number; right: number; top: number; bottom: number }): Box => ({ x0: (r.left - pr.left) / sx, x1: (r.right - pr.left) / sx, y0: (r.top - pr.top) / sy, y1: (r.bottom - pr.top) / sy });
+  const strokes: (Box & { el: Element })[] = [];
+  const solid: Box[] = [];
+  /** The straight pieces of a path, each from its start to its end; a curve only moves the pen. */
+  const pieces = (dAttr: string): [number, number, number, number][] => {
+    const out: [number, number, number, number][] = [];
+    const size: Record<string, number> = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7 };
+    let x = 0, y = 0, x0 = 0, y0 = 0;
+    for (const [, c, rest] of dAttr.matchAll(/([a-zA-Z])([^a-zA-Z]*)/g)) {
+      const up = c!.toUpperCase(), rel = c !== up;
+      if (up === 'Z') { x = x0; y = y0; continue; }
+      const v = (rest!.match(/-?(?:\d*\.\d+|\d+\.?)/g) ?? []).map(Number);
+      const n = size[up];
+      if (!n) return [];
+      for (let i = 0; i + n <= v.length; i += n) {
+        const nx = up === 'V' ? x : (rel ? x : 0) + (up === 'H' ? v[i]! : v[i + n - 2]!);
+        const ny = up === 'H' ? y : (rel ? y : 0) + v[i + n - 1]!;
+        if (up === 'M' && i === 0) { x0 = nx; y0 = ny; } else if ('MLHV'.includes(up)) out.push([x, y, nx, ny]);
+        x = nx; y = ny;
+      }
+    }
+    return out;
+  };
+  const addStroke = (el: Element, b: Box) => { if (b.x1 - b.x0 >= BARE.min && b.x1 - b.x0 <= BARE.wide && b.y1 - b.y0 <= BARE.thick) strokes.push({ ...b, el }); };
+  for (const el of Array.from(pageEl.querySelectorAll<HTMLElement | SVGElement>('*'))) {
+    if (el.closest('defs,marker,clipPath,mask,pattern,[data-icon],[data-vb-missing-icon]')) continue;
+    const tag = el.tagName.toLowerCase();
+    if (el.matches(SHAPES)) {
+      const how = drawnAs(el);
+      if (!how) continue;
+      const g = el as Element as SVGGeometryElement;
+      const own = boxOf(el.getBoundingClientRect());
+      const at = g.getScreenCTM();
+      const line = tag === 'path' ? pieces(el.getAttribute('d') ?? '')
+        : tag === 'line' ? [['x1', 'y1', 'x2', 'y2'].map((a) => Number(el.getAttribute(a) ?? 0)) as [number, number, number, number]] : [];
+      // An arrow or a dashed route joins two things; writing has no tip.
+      const cs = win.getComputedStyle(el);
+      const route = cs.markerEnd !== 'none' || cs.markerStart !== 'none' || (!!cs.strokeDasharray && cs.strokeDasharray !== 'none');
+      // Level strokes enclose nothing: they are lines, also when nobody wrote fill="none".
+      const level = line.length > 0 && line.every(([, ay, , by]) => ay === by) && !/[zcsqta]/i.test(el.getAttribute('d') ?? '');
+      const stroked = !!cs.stroke && cs.stroke !== 'none' && parseFloat(cs.strokeWidth) > 0;
+      if (route && line.length) continue;
+      if ((how === 'stroke' || (level && stroked)) && at && line.length) {
+        const half = ((parseFloat(cs.strokeWidth) || 1) * Math.abs(at.d)) / 2;
+        const ends = line.map(([ax, ay, bx, by]) => [new DOMPoint(ax, ay).matrixTransform(at), new DOMPoint(bx, by).matrixTransform(at)] as const);
+        for (const [a, b] of ends) {
+          if (Math.abs(a.y - b.y) <= 1) addStroke(el, boxOf({ left: Math.min(a.x, b.x), right: Math.max(a.x, b.x), top: a.y - half, bottom: a.y + half }));
+        }
+        if (ends.some(([a, b]) => Math.abs(a.y - b.y) > 1)) solid.push(own);
+      } else if (how === 'filled' && own.y1 - own.y0 <= BARE.thick) addStroke(el, own);
+      else solid.push(own);
+    } else if (tag === 'img' || tag === 'image') solid.push(boxOf(el.getBoundingClientRect()));
+    else if (!(el as Element as SVGElement).ownerSVGElement && tag !== 'svg' && !(el.textContent ?? '').trim() && !el.children.length) {
+      const cs = win.getComputedStyle(el);
+      const b = boxOf(el.getBoundingClientRect());
+      const painted = (cs.backgroundImage && cs.backgroundImage !== 'none') || (toHex(cs.backgroundColor)?.alpha ?? 0) >= 0.15 || parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderBottomWidth) > 0;
+      if (painted && seenShare(el) >= 0.15) { if (b.y1 - b.y0 <= BARE.thick) addStroke(el, b); else solid.push(b); }
+    }
+  }
+  for (const el of Array.from(pageEl.querySelectorAll('[data-icon],[data-vb-missing-icon]'))) solid.push(boxOf(el.getBoundingClientRect()));
+  if (strokes.length > 1) {
+    const written: Box[] = [];
+    const texts = d.createTreeWalker(pageEl, 4 /* NodeFilter.SHOW_TEXT */);
+    const span = d.createRange();
+    for (let t = texts.nextNode(); t; t = texts.nextNode()) {
+      const el = t.parentElement;
+      if (!el || !(t.textContent ?? '').trim() || el.closest('style,defs')) continue;
+      if (el.closest('svg')) { written.push(boxOf(el.getBoundingClientRect())); continue; }
+      span.selectNodeContents(t);
+      for (const r of Array.from(span.getClientRects())) written.push(boxOf(r));
+    }
+    strokes.sort((a, b) => a.y0 - b.y0);
+    const bare = new Set<(typeof strokes)[number]>();
+    for (let i = 0; i < strokes.length; i++) {
+      for (let j = i + 1; j < strokes.length; j++) {
+        const a = strokes[i]!, b = strokes[j]!;
+        const gap = b.y0 - a.y1;
+        if (gap > BARE.far) break;
+        if (gap < BARE.near || Math.abs(a.x0 - b.x0) > BARE.edge) continue;
+        const left = Math.min(a.x0, b.x0), right = Math.max(a.x1, b.x1);
+        const between = (x: Box) => Math.min(x.x1, right) - Math.max(x.x0, left) > 8 && Math.min(x.y1, b.y0) - Math.max(x.y0, a.y1) > Math.min(gap, x.y1 - x.y0) / 2;
+        // A panel behind both lines is no content between them; something narrower that stands between or across them is.
+        if (written.some(between) || solid.some((x) => (x.x0 + x.x1) / 2 > left && (x.x0 + x.x1) / 2 < right && x.x1 - x.x0 < right - left && between(x))) continue;
+        bare.add(a); bare.add(b);
+      }
+    }
+    const groups = new Map<string, number>();
+    for (const x of bare) {
+      const id = x.el.closest('[data-vb-id]')?.getAttribute('data-vb-id');
+      if (id) groups.set(id, (groups.get(id) ?? 0) + 1);
+    }
+    if (groups.size) return { pageId, w: pageEl.offsetWidth, h: pageEl.offsetHeight, nodes, bareLines: [...groups].map(([id, count]) => ({ id, count })), fontsReady: d.fonts ? d.fonts.status === 'loaded' : true };
   }
   return { pageId, w: pageEl.offsetWidth, h: pageEl.offsetHeight, nodes, fontsReady: d.fonts ? d.fonts.status === 'loaded' : true };
 }

@@ -1,0 +1,116 @@
+{
+  "id": "35f66cab-a75a-4e0c-9ed5-ffc17df7fb4a",
+  "status": "draft",
+  "name": "Marker Loop",
+  "family": "marker-loop-statement",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FBFAF5",
+      "ink": "#16181D",
+      "accent": "#FF5A36",
+      "accent2": "#FFD9CC"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Bricolage Grotesque",
+        "weight": 800
+      },
+      "body": {
+        "family": "Bricolage Grotesque",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Bricolage Grotesque",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Caveat",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "One opinion where a single word or phrase matters most: a hand-drawn loop goes round it.",
+    "style": "Heavy friendly grotesque on paper white, one marker loop, a scribbled arrow and a handwritten side note.",
+    "useCases": "Gentle corrections, writing advice, reminders, a common belief turned round.",
+    "feel": "Human and quick, like a teacher marking a page."
+  },
+  "metadata": {
+    "styleTags": [
+      "hand-drawn",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "opinion",
+      "tips",
+      "reminder"
+    ],
+    "colorFamily": [
+      "white",
+      "orange"
+    ],
+    "colorMood": "paper white, black type, one orange marker",
+    "canRecolor": true,
+    "postTypes": [
+      "statement"
+    ],
+    "structure": [
+      37
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "opinion",
+      "other"
+    ],
+    "points": {
+      "min": 1,
+      "max": 1
+    },
+    "density": "short",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "No single word deserves the loop.",
+    "keep": "The loop round the key word and the handwritten note.",
+    "watchOut": "Draw the loop again to the width of the new word."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "One opinion where a single word or phrase matters most: a hand-drawn loop goes round it",
+      "slots": {
+        "Kicker": {
+          "max": 15
+        },
+        "Headline": {
+          "max": 24
+        },
+        "Key words": {
+          "max": 9
+        },
+        "Headline end": {
+          "max": 13
+        },
+        "Side note": {
+          "max": 42
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 18
+        }
+      }
+    }
+  ]
+}

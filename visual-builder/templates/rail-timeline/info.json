@@ -1,0 +1,149 @@
+{
+  "id": "1efe8f09-11db-47e1-86dc-48e6a18c0048",
+  "status": "draft",
+  "name": "Rail Timeline",
+  "family": "rail-timeline",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FAF6F0",
+      "ink": "#2A2320",
+      "accent": "#C8553D",
+      "accent2": "#EAD7C3"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Lora",
+        "weight": 700
+      },
+      "body": {
+        "family": "Work Sans",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Work Sans",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Lora",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Five dated moments of a story or plan, each with one sentence.",
+    "style": "One vertical rail with round stops, dates in the left margin, serif titles, quiet cream page.",
+    "useCases": "Company history, a personal path, a roadmap, how a project went.",
+    "feel": "Honest and calm, like a journal."
+  },
+  "metadata": {
+    "styleTags": [
+      "editorial",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "history",
+      "story",
+      "roadmap"
+    ],
+    "colorFamily": [
+      "cream",
+      "terracotta"
+    ],
+    "colorMood": "cream with a terracotta rail",
+    "canRecolor": true,
+    "postTypes": [
+      "explainer",
+      "proof"
+    ],
+    "structure": [
+      19
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "story",
+      "steps"
+    ],
+    "points": {
+      "min": 5,
+      "max": 5
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The moments have no order.",
+    "keep": "Dates on the left, one rail."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Five dated moments of a story or plan, each with one sentence",
+      "slots": {
+        "Headline": {
+          "max": 40
+        },
+        "Date 1": {
+          "max": 11
+        },
+        "Stop 1": {
+          "max": 24
+        },
+        "Stop 1 text": {
+          "max": 42
+        },
+        "Date 2": {
+          "max": 11
+        },
+        "Stop 2": {
+          "max": 24
+        },
+        "Stop 2 text": {
+          "max": 42
+        },
+        "Date 3": {
+          "max": 11
+        },
+        "Stop 3": {
+          "max": 24
+        },
+        "Stop 3 text": {
+          "max": 42
+        },
+        "Date 4": {
+          "max": 11
+        },
+        "Stop 4": {
+          "max": 24
+        },
+        "Stop 4 text": {
+          "max": 42
+        },
+        "Date 5": {
+          "max": 11
+        },
+        "Stop 5": {
+          "max": 24
+        },
+        "Stop 5 text": {
+          "max": 42
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 21
+        }
+      }
+    }
+  ]
+}

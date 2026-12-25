@@ -1,0 +1,177 @@
+{
+  "id": "9d9707f8-ddf9-406b-9d57-024c8c9de412",
+  "status": "draft",
+  "name": "Question Table",
+  "family": "question-table-three",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FBF7FF",
+      "ink": "#231A35",
+      "accent": "#7B2CBF",
+      "accent2": "#E9D8FD"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Work Sans",
+        "weight": 700
+      },
+      "body": {
+        "family": "Work Sans",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Work Sans",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Work Sans",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Three options judged on the same four or five questions, one of them recommended.",
+    "style": "A clean table whose recommended column is a raised purple block, light rows, plain sans.",
+    "useCases": "Choosing a format, a tool or a plan; roles compared.",
+    "feel": "Fair, clear and helpful."
+  },
+  "metadata": {
+    "styleTags": [
+      "minimal",
+      "data-led"
+    ],
+    "useCaseTags": [
+      "comparison",
+      "buying-guide",
+      "tools"
+    ],
+    "colorFamily": [
+      "white",
+      "purple"
+    ],
+    "colorMood": "white with a purple chosen column",
+    "canRecolor": true,
+    "postTypes": [
+      "comparison",
+      "guide"
+    ],
+    "structure": [
+      14
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "comparison",
+      "framework"
+    ],
+    "points": {
+      "min": 12,
+      "max": 15
+    },
+    "density": "detailed",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "Two options only, or answers of a full sentence.",
+    "keep": "Short answers and one highlighted column."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Three options judged on the same four or five questions, one of them recommended",
+      "needs": "sides",
+      "slots": {
+        "Headline": {
+          "max": 32
+        },
+        "Support": {
+          "max": 33
+        },
+        "Option 1": {
+          "max": 9
+        },
+        "Option 2": {
+          "max": 9
+        },
+        "Option 3": {
+          "max": 9
+        },
+        "Question 1": {
+          "max": 16
+        },
+        "Answer 1-1": {
+          "max": 16
+        },
+        "Answer 1-2": {
+          "max": 16
+        },
+        "Answer 1-3": {
+          "max": 16
+        },
+        "Question 2": {
+          "max": 16
+        },
+        "Answer 2-1": {
+          "max": 16
+        },
+        "Answer 2-2": {
+          "max": 16
+        },
+        "Answer 2-3": {
+          "max": 16
+        },
+        "Question 3": {
+          "max": 16
+        },
+        "Answer 3-1": {
+          "max": 16
+        },
+        "Answer 3-2": {
+          "max": 16
+        },
+        "Answer 3-3": {
+          "max": 16
+        },
+        "Question 4": {
+          "max": 16
+        },
+        "Answer 4-1": {
+          "max": 16
+        },
+        "Answer 4-2": {
+          "max": 16
+        },
+        "Answer 4-3": {
+          "max": 16
+        },
+        "Question 5": {
+          "max": 16
+        },
+        "Answer 5-1": {
+          "max": 16
+        },
+        "Answer 5-2": {
+          "max": 16
+        },
+        "Answer 5-3": {
+          "max": 16
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 28
+        }
+      }
+    }
+  ]
+}

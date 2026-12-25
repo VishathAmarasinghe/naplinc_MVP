@@ -1,0 +1,125 @@
+{
+  "id": "ae60b18e-4731-4c1f-94ca-9a35d13e67d7",
+  "status": "draft",
+  "name": "Clipboard Checklist",
+  "family": "clipboard-checklist",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#2F6F8F",
+      "ink": "#FFFFFF",
+      "accent": "#FFF8E7",
+      "accent2": "#F4A259"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Nunito",
+        "weight": 800
+      },
+      "body": {
+        "family": "Nunito",
+        "weight": 500
+      },
+      "secondary": {
+        "family": "Nunito",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Nunito",
+        "weight": 800
+      }
+    }
+  },
+  "embed": {
+    "fits": "Seven short things to check before doing something, some already ticked.",
+    "style": "A big drawn clipboard with a metal clip, square boxes with orange ticks, rounded type on a sea blue desk.",
+    "useCases": "Before you publish, launch checks, packing and meeting lists.",
+    "feel": "Practical and reassuring."
+  },
+  "metadata": {
+    "styleTags": [
+      "illustrative",
+      "playful"
+    ],
+    "useCaseTags": [
+      "checklist",
+      "preparation",
+      "how-to"
+    ],
+    "colorFamily": [
+      "blue",
+      "cream",
+      "orange"
+    ],
+    "colorMood": "sea blue desk with a cream clipboard",
+    "canRecolor": true,
+    "postTypes": [
+      "guide"
+    ],
+    "structure": [
+      3
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "steps"
+    ],
+    "points": {
+      "min": 7,
+      "max": 7
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The items are not things to do.",
+    "keep": "Short lines that start with a verb or a noun."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Seven short things to check before doing something, some already ticked",
+      "slots": {
+        "Headline": {
+          "max": 32
+        },
+        "Check 1": {
+          "max": 34
+        },
+        "Check 2": {
+          "max": 34
+        },
+        "Check 3": {
+          "max": 34
+        },
+        "Check 4": {
+          "max": 34
+        },
+        "Check 5": {
+          "max": 34
+        },
+        "Check 6": {
+          "max": 34
+        },
+        "Check 7": {
+          "max": 34
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 30
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "id": "38d2b19c-edb4-4c5e-acf8-9869b8de810a",
+  "status": "draft",
+  "name": "Myth And Fact",
+  "family": "myth-fact-strips",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#2B0A3D",
+      "ink": "#FFF4FB",
+      "accent": "#FFCF56",
+      "accent2": "#5E2A7E"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Bricolage Grotesque",
+        "weight": 800
+      },
+      "body": {
+        "family": "Bricolage Grotesque",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Bricolage Grotesque",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Bricolage Grotesque",
+        "weight": 800
+      }
+    }
+  },
+  "embed": {
+    "fits": "Three common beliefs, each answered by what is true.",
+    "style": "Three pairs of strips, the belief in dim purple, the answer in bright yellow stepping out below it, chunky grotesque.",
+    "useCases": "Myth busting, frequent misunderstandings, beginner advice.",
+    "feel": "Cheerful but firm, and easy to follow."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold",
+      "playful"
+    ],
+    "useCaseTags": [
+      "myths",
+      "education",
+      "debate"
+    ],
+    "colorFamily": [
+      "plum",
+      "yellow"
+    ],
+    "colorMood": "deep plum with yellow facts",
+    "canRecolor": true,
+    "postTypes": [
+      "comparison",
+      "explainer"
+    ],
+    "structure": [
+      15,
+      13
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "comparison",
+      "list",
+      "opinion"
+    ],
+    "points": {
+      "min": 3,
+      "max": 3
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "You cannot back up the answers.",
+    "keep": "Belief above, answer below, three pairs."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Three common beliefs, each answered by what is true",
+      "needs": "sides",
+      "slots": {
+        "Headline": {
+          "max": 44
+        },
+        "Myth label 1": {
+          "max": 12
+        },
+        "Myth 1": {
+          "max": 26
+        },
+        "Fact label 1": {
+          "max": 12
+        },
+        "Fact 1": {
+          "max": 41
+        },
+        "Myth label 2": {
+          "max": 12
+        },
+        "Myth 2": {
+          "max": 26
+        },
+        "Fact label 2": {
+          "max": 12
+        },
+        "Fact 2": {
+          "max": 41
+        },
+        "Myth label 3": {
+          "max": 12
+        },
+        "Myth 3": {
+          "max": 26
+        },
+        "Fact label 3": {
+          "max": 12
+        },
+        "Fact 3": {
+          "max": 41
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 31
+        }
+      }
+    }
+  ]
+}

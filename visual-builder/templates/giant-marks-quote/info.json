@@ -1,0 +1,106 @@
+{
+  "id": "6ce31b43-cd1e-4f22-8f32-0beeb9d087d2",
+  "status": "draft",
+  "name": "Giant Marks",
+  "family": "giant-marks-quote",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFC531",
+      "ink": "#1B1300",
+      "accent": "#1B1300",
+      "accent2": "#FFFFFF"
+    },
+    "fonts": {
+      "heading": {
+        "family": "League Spartan",
+        "weight": 700
+      },
+      "body": {
+        "family": "Work Sans",
+        "weight": 500
+      },
+      "secondary": {
+        "family": "Work Sans",
+        "weight": 700
+      },
+      "accent": {
+        "family": "League Spartan",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "A short quotation that works without a face: up to twelve words.",
+    "style": "Two huge black quotation marks fill the top of a flat yellow page, tight geometric type below, one thick rule.",
+    "useCases": "Podcast lines, talk highlights, a line from an article.",
+    "feel": "Loud, optimistic and easy to read."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "quote",
+      "motivation",
+      "podcast"
+    ],
+    "colorFamily": [
+      "yellow",
+      "black"
+    ],
+    "colorMood": "sunny yellow and black",
+    "canRecolor": true,
+    "postTypes": [
+      "statement"
+    ],
+    "structure": [
+      38
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "opinion"
+    ],
+    "points": {
+      "min": 1,
+      "max": 1
+    },
+    "density": "short",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The quote is longer than two sentences.",
+    "keep": "The marks at full size."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A short quotation that works without a face: up to twelve words",
+      "needs": "quote",
+      "slots": {
+        "Headline": {
+          "max": 50
+        },
+        "Person": {
+          "max": 25
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 8
+        }
+      }
+    }
+  ]
+}

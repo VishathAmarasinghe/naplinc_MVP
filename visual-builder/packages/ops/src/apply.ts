@@ -1,14 +1,17 @@
 import {
-  allIds, arrangeFooter, DesignSchema, FOOTER_NOTE_NAME, footerOf, footerParts, footerText, MAX_PAGES, mix, OperationSchema,
+  allIds, arrangeFooter, DesignSchema, fontLock, fontProblem, FOOTER_NOTE_NAME, footerOf, footerParts, footerText, isFontLock, MAX_PAGES, mix, OperationSchema, paletteProblem, paletteTokens,
   type BlockName, type BlockNode, type Claim, type Design, type ElementNode, type Hex, type Node, type Operation,
   type Page, type SkippedOp, type SkipReason, type SpacerNode,
 } from '@vb/schema';
 import type { ZodError } from 'zod';
 import { allocId, bumpNextId } from './ids.ts';
 import { combineInverses, deepEqual } from './inverse.ts';
-import { isLocked, subtreeHasLock, touchedField } from './locks.ts';
+import { connectOps } from './connect.ts';
+import { copyPage } from './copy.ts';
+import { isEditorField, isLocked, isPlacement, subtreeHasLock, touchedField } from './locks.ts';
 import { getAt, isAllowedPath, nodeKind, setAt } from './paths.ts';
-import { findNode, findPage, isElement, isInSubtree, prevSiblingId, subtreeIds, walk, type NodeHit } from './tree.ts';
+import { isSvgTag, scaleNode, scaleProblem } from './scale.ts';
+import { chainOf, findNode, findPage, isElement, isInSubtree, prevSiblingId, subtreeIds, walk, type NodeHit } from './tree.ts';
 
 export type ApplyOptions = {
   author: 'user' | 'agent';
@@ -80,9 +83,20 @@ export function apply(design: Design, ops: Operation[], opts: ApplyOptions): App
 
 // ---------- locks ----------
 
+/** A part the user locked as a whole, or one inside it. */
+function pinnedAt(d: Design, id: string): Node | undefined {
+  const hit = findNode(d, id);
+  return hit ? chainOf(hit.page.root, id).find((n) => n.pinned) : undefined;
+}
+
 function checkLocks(d: Design, op: Operation): void {
+  const named = 'id' in op ? [op.id] : op.op === 'insert' ? [op.parentId] : [];
+  for (const id of op.op === 'move' ? [op.id, op.parentId] : named) {
+    const pinned = pinnedAt(d, id);
+    if (pinned) fail('locked', `${pinned.id} was locked by the user`);
+  }
   switch (op.op) {
-    case 'delete': case 'replace': {
+    case 'delete': case 'replace': case 'scale': {
       const hit = findNode(d, op.id);
       if (hit && subtreeHasLock(hit.node)) fail('locked', `${op.op} of ${op.id} touches locked parts`);
       return;
@@ -95,8 +109,13 @@ function checkLocks(d: Design, op: Operation): void {
     case 'setToken':
       if (d.lockedTokens.includes(op.name)) fail('locked', `token "${op.name}" was edited by hand`);
       return;
-    case 'setTheme':
-      if (d.lockedTokens.length > 0) fail('locked', `tokens edited by hand: ${d.lockedTokens.join(', ')}`);
+    case 'setTheme': case 'setPalette': {
+      const colours = d.lockedTokens.filter((n) => !isFontLock(n));
+      if (colours.length > 0) fail('locked', `tokens edited by hand: ${colours.join(', ')}`);
+      return;
+    }
+    case 'setFont':
+      if (d.lockedTokens.includes(fontLock(op.role))) fail('locked', `the ${op.role} font was chosen by hand`);
       return;
     default: {
       const field = touchedField(op);
@@ -108,14 +127,17 @@ function checkLocks(d: Design, op: Operation): void {
 }
 
 function autoLock(d: Design, op: Operation): void {
-  if (op.op === 'setToken') {
-    if (!d.lockedTokens.includes(op.name)) d.lockedTokens.push(op.name);
+  const names = op.op === 'setToken' ? [op.name] : op.op === 'setPalette' ? Object.keys(op.colors) : op.op === 'setFont' ? [fontLock(op.role)] : null;
+  if (names) {
+    for (const name of names) if (!d.lockedTokens.includes(name)) d.lockedTokens.push(name);
     return;
   }
   if (!['set', 'setRuns', 'blockItem', 'move', 'free', 'attach'].includes(op.op)) return;
-  const field = touchedField(op);
+  if (op.op === 'setRuns' && op.counted) return;
+  const touched = touchedField(op);
   const hit = 'id' in op ? findNode(d, op.id) : null;
-  if (!field || !hit) return;
+  if (!touched || !hit || isEditorField(touched)) return;
+  const field = isPlacement(touched) ? 'position' : touched;
   const locked = hit.node.locked ?? [];
   if (!locked.includes(field)) hit.node.locked = [...locked, field];
 }
@@ -192,6 +214,9 @@ function validateBlockData(node: BlockNode, opts: ApplyOptions): void {
   if (msg) fail('invalid', msg);
 }
 
+/** What a part's own style says about its place: a free part stands on page coordinates, and its own style would win over them. */
+const OWN_PLACE = ['position', 'left', 'top', 'right', 'bottom', 'width', 'margin', 'margin-left', 'margin-top', 'margin-right', 'margin-bottom'];
+
 type Exec = { inverse: Operation[]; recorded: Operation };
 
 // ---------- execute ----------
@@ -246,6 +271,11 @@ function execute(d: Design, op: Operation, opts: ApplyOptions): Exec {
       else if (op.index !== undefined) index = Math.min(op.index, parent.children!.length);
       else index = parent.children!.length;
       parent.children!.splice(index, 0, clone(op.node));
+      if (op.claims?.length) {
+        const own = new Set(subtreeIds(op.node));
+        if (op.claims.some((c) => !own.has(c.nodeId))) fail('invalid', 'a claim speaks of a part that is not in the new one');
+        d.claims.push(...clone(op.claims));
+      }
       return done([{ op: 'delete', id: op.node.id }]);
     }
 
@@ -311,7 +341,14 @@ function execute(d: Design, op: Operation, opts: ApplyOptions): Exec {
       }
       node.position = { ...clone(op.position), home: clone(home) };
       const added: string[] = [];
+      const dropped: [string, string][] = [];
       if (isElement(node)) {
+        for (const k of op.position.h === undefined ? OWN_PLACE : [...OWN_PLACE, 'height']) {
+          const old = node.style?.[k];
+          if (old === undefined) continue;
+          dropped.push([k, old]);
+          delete node.style![k];
+        }
         for (const [k, v] of Object.entries(op.inherited)) {
           if (node.style?.[k] === undefined) {
             node.style = { ...(node.style ?? {}), [k]: v };
@@ -322,6 +359,7 @@ function execute(d: Design, op: Operation, opts: ApplyOptions): Exec {
       return done([
         { op: 'attach', id: op.id },
         ...added.map((k): Operation => ({ op: 'set', id: op.id, path: `style.${k}`, value: undefined })),
+        ...dropped.map(([k, value]): Operation => ({ op: 'set', id: op.id, path: `style.${k}`, value })),
       ]);
     }
 
@@ -360,6 +398,16 @@ function execute(d: Design, op: Operation, opts: ApplyOptions): Exec {
       return done([inverse]);
     }
 
+    case 'scale': {
+      const hit = need(d, op.id);
+      if (!hit.parent) fail('invalid', `${op.id} is the page root and cannot be scaled`);
+      const problem = scaleProblem(hit.node) ?? (isElement(hit.parent!) && isSvgTag(hit.parent!.tag) ? `${op.id} is inside a drawing` : null);
+      if (problem) fail('invalid', problem);
+      const old = clone(hit.node);
+      hit.parent!.children![hit.index] = scaleNode(hit.node, op.by);
+      return done([{ op: 'replace', id: op.id, node: old }]);
+    }
+
     case 'replace': {
       const hit = need(d, op.id);
       const old = clone(hit.node);
@@ -396,6 +444,27 @@ function execute(d: Design, op: Operation, opts: ApplyOptions): Exec {
       return done([inverse]);
     }
 
+    case 'setPalette': {
+      const problem = paletteProblem(op.colors);
+      if (problem) fail('invalid', problem);
+      const inverse: Operation = { op: 'setTheme', theme: d.theme, tokens: clone(d.tokens) };
+      d.theme = op.palette;
+      // Colours a palette does not know (a brand's own extra ones) stay.
+      d.tokens = { ...d.tokens, ...paletteTokens(op.colors) };
+      return done([inverse]);
+    }
+
+    case 'setFont': {
+      const problem = op.font && fontProblem(op.font);
+      if (problem) fail('invalid', problem);
+      const inverse: Operation = { op: 'setFont', role: op.role, font: clone(d.fonts?.[op.role]) ?? null };
+      const { [op.role]: _old, ...rest } = d.fonts ?? {};
+      const fonts = op.font ? { ...rest, [op.role]: clone(op.font) } : rest;
+      if (Object.keys(fonts).length) d.fonts = fonts;
+      else delete d.fonts;
+      return done([inverse]);
+    }
+
     case 'lock': case 'unlock': {
       const { node } = need(d, op.id);
       const locked = node.locked ?? [];
@@ -423,7 +492,9 @@ function execute(d: Design, op: Operation, opts: ApplyOptions): Exec {
       const { page, index } = needPage(d, op.pageId);
       if (d.format.kind === 'single') fail('invalid', 'a single design has exactly 1 page');
       if (d.pages.length >= MAX_PAGES) fail('invalid', `a carousel has at most ${MAX_PAGES} pages`);
-      const copy = duplicate(d, page);
+      const { page: copy, ids } = copyPage(page, op.as ?? allocId(d, 'p'), op.as ? undefined : (kind) => allocId(d, kind));
+      if (op.as && allIds(d.pages).includes(op.as)) fail('invalid', `duplicate id "${op.as}"`);
+      d.claims.push(...d.claims.filter((c) => ids.has(c.nodeId)).map((c) => ({ ...clone(c), nodeId: ids.get(c.nodeId)! })));
       d.pages.splice(index + 1, 0, copy);
       return done([{ op: 'deletePage', pageId: copy.id }]);
     }
@@ -472,7 +543,20 @@ function execute(d: Design, op: Operation, opts: ApplyOptions): Exec {
         const removed = syncFooterNote(d, page, op.footerNote ?? null, op.noteId);
         if (removed) inverse.noteId = removed;
       }
+      for (const key of ['tokens', 'fonts'] as const) {
+        if (!has(op, key)) continue;
+        (inverse as Record<string, unknown>)[key] = clone(page[key]) ?? null;
+        const value = op[key];
+        if (value) (page as Record<string, unknown>)[key] = clone(value);
+        else delete page[key];
+      }
       return done([inverse]);
+    }
+
+    case 'connect': {
+      const inverse: Operation[] = [];
+      for (const page of [...d.pages]) for (const one of connectOps(d, page)) inverse.unshift(...execute(d, one, opts).inverse.map((x) => (x.op === 'setRuns' ? { ...x, counted: true as const } : x)));
+      return done(inverse);
     }
 
     case 'setFormat': {
@@ -537,50 +621,4 @@ function blockItem(d: Design, op: Extract<Operation, { op: 'blockItem' }>, opts:
   }
   validateBlockData(block, opts);
   return { inverse, recorded };
-}
-
-/** Deep copy of a page with fresh ids for the page, every node and every block item; claims are copied too. */
-function duplicate(d: Design, page: Page): Page {
-  const copy = structuredClone(page);
-  const map = new Map<string, string>();
-  map.set(page.id, allocId(d, 'p'));
-  const renameItems = (v: unknown) => {
-    if (Array.isArray(v)) v.forEach(renameItems);
-    else if (v && typeof v === 'object') {
-      const o = v as Record<string, unknown>;
-      if (typeof o.id === 'string') {
-        const fresh = allocId(d, 'i');
-        map.set(o.id, fresh);
-        o.id = fresh;
-      }
-      Object.values(o).forEach(renameItems);
-    }
-  };
-  const visit = (n: Node) => {
-    const fresh = allocId(d, 'n');
-    map.set(n.id, fresh);
-    n.id = fresh;
-    if (nodeKind(n) === 'block') renameItems((n as BlockNode).data);
-    if (isElement(n)) (n.children ?? []).forEach(visit);
-  };
-  visit(copy.root);
-  copy.id = map.get(page.id)!;
-  const remap = (n: Node) => {
-    if ((n as SpacerNode).type === 'spacer') {
-      const s = n as SpacerNode;
-      s.forId = map.get(s.forId) ?? s.forId;
-    }
-    if (n.position) {
-      const h = n.position.home;
-      n.position.home = {
-        parentId: map.get(h.parentId) ?? h.parentId,
-        afterId: h.afterId === null ? null : (map.get(h.afterId) ?? h.afterId),
-      };
-    }
-    if (isElement(n)) (n.children ?? []).forEach(remap);
-  };
-  remap(copy.root);
-  const extra = d.claims.filter((c) => map.has(c.nodeId)).map((c) => ({ ...clone(c), nodeId: map.get(c.nodeId)! }));
-  d.claims.push(...extra);
-  return copy;
 }

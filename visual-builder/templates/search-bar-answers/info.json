@@ -1,0 +1,142 @@
+{
+  "id": "b8c8a9ee-5117-4c92-be67-d23d3c28a624",
+  "status": "draft",
+  "name": "Search Bar",
+  "family": "search-bar-answers",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#F2F4F7",
+      "ink": "#1A1D23",
+      "accent": "#FFE34D",
+      "accent2": "#3A6FF7"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Work Sans",
+        "weight": 700
+      },
+      "body": {
+        "family": "Work Sans",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Work Sans",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Work Sans",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "A question people type, and four honest answers, one of them marked.",
+    "style": "A large rounded search field on top and result cards below, the best one painted with a yellow marker, quiet neutral sans.",
+    "useCases": "Frequent questions, things people search for, honest advice.",
+    "feel": "Familiar and to the point."
+  },
+  "metadata": {
+    "styleTags": [
+      "minimal",
+      "illustrative"
+    ],
+    "useCaseTags": [
+      "question",
+      "research",
+      "faq"
+    ],
+    "colorFamily": [
+      "grey",
+      "yellow",
+      "blue"
+    ],
+    "colorMood": "search page grey with a yellow marker",
+    "canRecolor": true,
+    "postTypes": [
+      "explainer",
+      "guide"
+    ],
+    "structure": [
+      41,
+      1
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "opinion"
+    ],
+    "points": {
+      "min": 4,
+      "max": 4
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "Nobody asks this question.",
+    "keep": "The search field and one marked answer."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A question people type, and four honest answers, one of them marked",
+      "slots": {
+        "Headline": {
+          "max": 36
+        },
+        "Answer 1 label": {
+          "max": 14
+        },
+        "Answer 1": {
+          "max": 32
+        },
+        "Answer 1 text": {
+          "max": 46
+        },
+        "Answer 2 label": {
+          "max": 14
+        },
+        "Answer 2": {
+          "max": 32
+        },
+        "Answer 2 text": {
+          "max": 46
+        },
+        "Answer 3 label": {
+          "max": 14
+        },
+        "Answer 3": {
+          "max": 32
+        },
+        "Answer 3 text": {
+          "max": 46
+        },
+        "Answer 4 label": {
+          "max": 14
+        },
+        "Answer 4": {
+          "max": 32
+        },
+        "Answer 4 text": {
+          "max": 46
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 30
+        }
+      }
+    }
+  ]
+}

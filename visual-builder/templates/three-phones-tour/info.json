@@ -1,0 +1,124 @@
+{
+  "id": "d3481183-0884-4787-a3ef-d25b05d1cdc1",
+  "status": "draft",
+  "name": "Three Phones",
+  "family": "three-phones-tour",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#EAF7EE",
+      "ink": "#0D2818",
+      "accent": "#04A64B",
+      "accent2": "#CDEBD6"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Outfit",
+        "weight": 700
+      },
+      "body": {
+        "family": "Outfit",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Outfit",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Outfit",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "A product shown in three screens, each with the step it stands for.",
+    "style": "Three drawn phones, the middle one raised, with very simple screens in green, step names below, airy mint page.",
+    "useCases": "App tours, new features, how something works in three taps.",
+    "feel": "Fresh, simple and modern."
+  },
+  "metadata": {
+    "styleTags": [
+      "illustrative",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "product",
+      "app",
+      "tutorial"
+    ],
+    "colorFamily": [
+      "mint",
+      "green"
+    ],
+    "colorMood": "mint with green screens",
+    "canRecolor": true,
+    "postTypes": [
+      "explainer",
+      "guide"
+    ],
+    "structure": [
+      41,
+      20
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "steps",
+      "news"
+    ],
+    "points": {
+      "min": 3,
+      "max": 3
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": true
+  },
+  "agentNotes": {
+    "avoidWhen": "There is no product to show.",
+    "keep": "Three screens in order, the middle one raised.",
+    "watchOut": "Draw the screens like the real product or use real pictures."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A product shown in three screens, each with the step it stands for",
+      "slots": {
+        "Headline": {
+          "max": 28
+        },
+        "Step title 1": {
+          "max": 11
+        },
+        "Step text 1": {
+          "max": 32
+        },
+        "Step title 2": {
+          "max": 11
+        },
+        "Step text 2": {
+          "max": 32
+        },
+        "Step title 3": {
+          "max": 11
+        },
+        "Step text 3": {
+          "max": 32
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 19
+        }
+      }
+    }
+  ]
+}

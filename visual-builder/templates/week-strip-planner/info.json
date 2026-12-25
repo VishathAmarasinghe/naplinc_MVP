@@ -1,0 +1,168 @@
+{
+  "id": "445f0421-80c2-45b9-8304-988f2253c12e",
+  "status": "draft",
+  "name": "Week Strip",
+  "family": "week-strip-planner",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#F9F4FF",
+      "ink": "#2B1D42",
+      "accent": "#9B5DE5",
+      "accent2": "#F15BB5"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Fredoka",
+        "weight": 600
+      },
+      "body": {
+        "family": "Nunito",
+        "weight": 500
+      },
+      "secondary": {
+        "family": "Nunito",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Fredoka",
+        "weight": 600
+      }
+    }
+  },
+  "embed": {
+    "fits": "A plan for five days: what to do each day and how long it takes.",
+    "style": "Five wide rows like a week planner with a coloured day tab, a task and a small time pill, rounded type.",
+    "useCases": "Weekly routines, a challenge, a content calendar.",
+    "feel": "Light, friendly and doable."
+  },
+  "metadata": {
+    "styleTags": [
+      "playful",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "plan",
+      "routine",
+      "calendar"
+    ],
+    "colorFamily": [
+      "lavender",
+      "violet",
+      "pink"
+    ],
+    "colorMood": "lavender planner with violet and pink days",
+    "canRecolor": true,
+    "postTypes": [
+      "guide"
+    ],
+    "structure": [
+      19,
+      14
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "steps",
+      "list"
+    ],
+    "points": {
+      "min": 5,
+      "max": 5
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The tasks have no days.",
+    "keep": "One task a day."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A plan for five days: what to do each day and how long it takes",
+      "slots": {
+        "Headline": {
+          "max": 28
+        },
+        "Support": {
+          "max": 31
+        },
+        "Day 1": {
+          "max": 4
+        },
+        "Task 1": {
+          "max": 23
+        },
+        "Task 1 text": {
+          "max": 34
+        },
+        "Time 1": {
+          "max": 8
+        },
+        "Day 2": {
+          "max": 4
+        },
+        "Task 2": {
+          "max": 23
+        },
+        "Task 2 text": {
+          "max": 34
+        },
+        "Time 2": {
+          "max": 8
+        },
+        "Day 3": {
+          "max": 4
+        },
+        "Task 3": {
+          "max": 23
+        },
+        "Task 3 text": {
+          "max": 34
+        },
+        "Time 3": {
+          "max": 8
+        },
+        "Day 4": {
+          "max": 4
+        },
+        "Task 4": {
+          "max": 23
+        },
+        "Task 4 text": {
+          "max": 34
+        },
+        "Time 4": {
+          "max": 8
+        },
+        "Day 5": {
+          "max": 4
+        },
+        "Task 5": {
+          "max": 23
+        },
+        "Task 5 text": {
+          "max": 34
+        },
+        "Time 5": {
+          "max": 8
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 18
+        }
+      }
+    }
+  ]
+}

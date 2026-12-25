@@ -1,0 +1,223 @@
+{
+  "id": "9095e081-e4ec-4e20-b1be-303b7e694612",
+  "status": "draft",
+  "name": "Element Tiles",
+  "family": "letter-tiles-elements",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#0C1A24",
+      "ink": "#F2FBFF",
+      "accent": "#2EC4B6",
+      "accent2": "#FF9F1C"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Chakra Petch",
+        "weight": 700
+      },
+      "body": {
+        "family": "Chakra Petch",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Chakra Petch",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Chakra Petch",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Twelve building blocks of a subject, each with a two letter sign, a name and a few words.",
+    "style": "A chart of square element tiles with big two letter symbols in teal, orange and outline on a dark page, square technical type.",
+    "useCases": "Parts of good writing, elements of a brand, basics of a craft.",
+    "feel": "Clever and curious, a little like a science lesson."
+  },
+  "metadata": {
+    "styleTags": [
+      "playful",
+      "illustrative"
+    ],
+    "useCaseTags": [
+      "framework",
+      "overview",
+      "education"
+    ],
+    "colorFamily": [
+      "black",
+      "teal",
+      "orange"
+    ],
+    "colorMood": "dark laboratory with teal and orange tiles",
+    "canRecolor": true,
+    "postTypes": [
+      "guide",
+      "explainer"
+    ],
+    "structure": [
+      5,
+      7
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "framework",
+      "list"
+    ],
+    "points": {
+      "min": 12,
+      "max": 12
+    },
+    "density": "detailed",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The names cannot be shortened to two letters.",
+    "keep": "The two letter signs and the colour groups."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Twelve building blocks of a subject, each with a two letter sign, a name and a few words",
+      "slots": {
+        "Headline": {
+          "max": 32
+        },
+        "Key 1": {
+          "max": 12
+        },
+        "Key 2": {
+          "max": 12
+        },
+        "Key 3": {
+          "max": 12
+        },
+        "Sign 1": {
+          "max": 2
+        },
+        "Element 1": {
+          "max": 10
+        },
+        "Element 1 text": {
+          "max": 15
+        },
+        "Sign 2": {
+          "max": 2
+        },
+        "Element 2": {
+          "max": 10
+        },
+        "Element 2 text": {
+          "max": 15
+        },
+        "Sign 3": {
+          "max": 2
+        },
+        "Element 3": {
+          "max": 10
+        },
+        "Element 3 text": {
+          "max": 15
+        },
+        "Sign 4": {
+          "max": 2
+        },
+        "Element 4": {
+          "max": 10
+        },
+        "Element 4 text": {
+          "max": 15
+        },
+        "Sign 5": {
+          "max": 2
+        },
+        "Element 5": {
+          "max": 10
+        },
+        "Element 5 text": {
+          "max": 15
+        },
+        "Sign 6": {
+          "max": 2
+        },
+        "Element 6": {
+          "max": 10
+        },
+        "Element 6 text": {
+          "max": 15
+        },
+        "Sign 7": {
+          "max": 2
+        },
+        "Element 7": {
+          "max": 10
+        },
+        "Element 7 text": {
+          "max": 15
+        },
+        "Sign 8": {
+          "max": 2
+        },
+        "Element 8": {
+          "max": 10
+        },
+        "Element 8 text": {
+          "max": 15
+        },
+        "Sign 9": {
+          "max": 2
+        },
+        "Element 9": {
+          "max": 10
+        },
+        "Element 9 text": {
+          "max": 15
+        },
+        "Sign 10": {
+          "max": 2
+        },
+        "Element 10": {
+          "max": 10
+        },
+        "Element 10 text": {
+          "max": 15
+        },
+        "Sign 11": {
+          "max": 2
+        },
+        "Element 11": {
+          "max": 10
+        },
+        "Element 11 text": {
+          "max": 15
+        },
+        "Sign 12": {
+          "max": 2
+        },
+        "Element 12": {
+          "max": 10
+        },
+        "Element 12 text": {
+          "max": 15
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 33
+        }
+      }
+    }
+  ]
+}

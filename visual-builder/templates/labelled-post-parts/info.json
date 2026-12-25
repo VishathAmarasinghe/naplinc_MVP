@@ -1,0 +1,137 @@
+{
+  "id": "ad8cf4cb-64f6-4340-8fb0-2c593223fc86",
+  "status": "draft",
+  "name": "Labelled Parts",
+  "family": "labelled-post-parts",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#EDF6FF",
+      "ink": "#0B2545",
+      "accent": "#13A89E",
+      "accent2": "#FF6B6B"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Poppins",
+        "weight": 700
+      },
+      "body": {
+        "family": "Poppins",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Poppins",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Poppins",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "One object with five of its parts named and explained.",
+    "style": "A drawn post card in the middle with numbered pins on its parts and short notes left and right, soft blue page.",
+    "useCases": "Anatomy of a post, a page, a product or a document.",
+    "feel": "Helpful, like a manual that is fun to read."
+  },
+  "metadata": {
+    "styleTags": [
+      "illustrative",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "anatomy",
+      "education",
+      "product"
+    ],
+    "colorFamily": [
+      "light blue",
+      "teal",
+      "coral"
+    ],
+    "colorMood": "light blue with teal pins",
+    "canRecolor": true,
+    "postTypes": [
+      "explainer",
+      "guide"
+    ],
+    "structure": [
+      28,
+      41
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "framework",
+      "list"
+    ],
+    "points": {
+      "min": 5,
+      "max": 5
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": true
+  },
+  "agentNotes": {
+    "avoidWhen": "The subject has no parts to point at.",
+    "keep": "Every pin touches the part it names.",
+    "watchOut": "Draw the object again for another subject."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "One object with five of its parts named and explained",
+      "slots": {
+        "Headline": {
+          "max": 40
+        },
+        "Part 1": {
+          "max": 7
+        },
+        "Part 1 text": {
+          "max": 26
+        },
+        "Part 2": {
+          "max": 7
+        },
+        "Part 2 text": {
+          "max": 26
+        },
+        "Part 3": {
+          "max": 7
+        },
+        "Part 3 text": {
+          "max": 26
+        },
+        "Part 4": {
+          "max": 7
+        },
+        "Part 4 text": {
+          "max": 26
+        },
+        "Part 5": {
+          "max": 7
+        },
+        "Part 5 text": {
+          "max": 26
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 27
+        }
+      }
+    }
+  ]
+}

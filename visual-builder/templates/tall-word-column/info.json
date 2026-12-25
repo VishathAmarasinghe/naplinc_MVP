@@ -1,0 +1,112 @@
+{
+  "id": "05747137-7673-4a5b-9c18-3ba9d0dbeab1",
+  "status": "draft",
+  "name": "Tall Word",
+  "family": "tall-word-column",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#101113",
+      "ink": "#F5F5F0",
+      "accent": "#C6F24E",
+      "accent2": "#2E3035"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Anton",
+        "weight": 400
+      },
+      "body": {
+        "family": "Inter",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Inter",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Anton",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "One word that names the idea, set huge down the side, with a sentence and up to three short lines that explain it.",
+    "style": "A lime column holds one giant condensed word turned on its side; plain small sans text beside it on black.",
+    "useCases": "Values, a word of the year, a principle and what it means in practice.",
+    "feel": "Strong, modern and a little severe."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold",
+      "editorial"
+    ],
+    "useCaseTags": [
+      "opinion",
+      "leadership"
+    ],
+    "colorFamily": [
+      "black",
+      "lime"
+    ],
+    "colorMood": "near black, one lime column",
+    "canRecolor": true,
+    "postTypes": [
+      "statement"
+    ],
+    "structure": [
+      37,
+      6
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "opinion",
+      "other"
+    ],
+    "points": {
+      "min": 1,
+      "max": 3
+    },
+    "density": "short",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The idea has no one-word name.",
+    "keep": "One word only in the column, of five to seven letters."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "One word that names the idea, set huge down the side, with a sentence and up to three short lines that explain it",
+      "slots": {
+        "Word": {
+          "max": 6
+        },
+        "Headline": {
+          "max": 38
+        },
+        "Line 1": {
+          "max": 42
+        },
+        "Line 2": {
+          "max": 42
+        },
+        "Line 3": {
+          "max": 42
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        }
+      }
+    }
+  ]
+}

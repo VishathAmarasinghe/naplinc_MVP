@@ -1,0 +1,124 @@
+{
+  "id": "de22edc7-01ae-4d4e-8d1f-f948fb2a840f",
+  "status": "draft",
+  "name": "Three Circles",
+  "family": "three-circle-overlap",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#121212",
+      "ink": "#FAFAFA",
+      "accent": "#F25F5C",
+      "accent2": "#247BA0"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Syne",
+        "weight": 800
+      },
+      "body": {
+        "family": "Karla",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Karla",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Syne",
+        "weight": 800
+      }
+    }
+  },
+  "embed": {
+    "fits": "Where three areas meet: three names, and what lies in the middle.",
+    "style": "Three big overlapping circles, coral, blue and an outline, with the shared middle filled white, wide display type.",
+    "useCases": "Finding a topic, brand positioning, skills that add up.",
+    "feel": "Focused and a little artistic."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "strategy",
+      "positioning",
+      "topic-choice"
+    ],
+    "colorFamily": [
+      "black",
+      "coral",
+      "blue"
+    ],
+    "colorMood": "black with overlapping coral, blue and white rings",
+    "canRecolor": true,
+    "postTypes": [
+      "explainer"
+    ],
+    "structure": [
+      30
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "framework"
+    ],
+    "points": {
+      "min": 3,
+      "max": 4
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The areas do not overlap.",
+    "keep": "The filled middle with one short answer."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Where three areas meet: three names, and what lies in the middle",
+      "slots": {
+        "Headline": {
+          "max": 34
+        },
+        "Circle 1": {
+          "max": 14
+        },
+        "Circle 1 text": {
+          "max": 26
+        },
+        "Circle 2": {
+          "max": 10
+        },
+        "Circle 2 text": {
+          "max": 18
+        },
+        "Circle 3": {
+          "max": 10
+        },
+        "Circle 3 text": {
+          "max": 18
+        },
+        "Middle": {
+          "max": 12
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 30
+        }
+      }
+    }
+  ]
+}

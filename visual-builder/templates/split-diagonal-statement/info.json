@@ -1,0 +1,119 @@
+{
+  "id": "a2616103-6ded-494e-adcb-2dd8b7bc6699",
+  "status": "draft",
+  "name": "Split Diagonal",
+  "family": "split-diagonal-statement",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#0E3B43",
+      "ink": "#F4FBF8",
+      "accent": "#F2C14E",
+      "accent2": "#E4572E"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Syne",
+        "weight": 800
+      },
+      "body": {
+        "family": "Work Sans",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Work Sans",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Syne",
+        "weight": 800
+      }
+    }
+  },
+  "embed": {
+    "fits": "Two halves of one thought that pull against each other: what people chase, and what works.",
+    "style": "A page cut by one steep diagonal in two flat colours, extra wide display type in each half.",
+    "useCases": "Contrasts, strategy lines, this-not-that posts.",
+    "feel": "Sharp and decided, with no middle ground."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold"
+    ],
+    "useCaseTags": [
+      "opinion",
+      "strategy"
+    ],
+    "colorFamily": [
+      "teal",
+      "yellow"
+    ],
+    "colorMood": "deep teal cut by a yellow diagonal",
+    "canRecolor": true,
+    "postTypes": [
+      "statement",
+      "comparison"
+    ],
+    "structure": [
+      37,
+      17
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "opinion",
+      "comparison"
+    ],
+    "points": {
+      "min": 1,
+      "max": 2
+    },
+    "density": "short",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The thought has only one side.",
+    "keep": "One short phrase on each side of the cut."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Two halves of one thought that pull against each other: what people chase, and what works",
+      "needs": "sides",
+      "slots": {
+        "First label": {
+          "max": 21
+        },
+        "Headline": {
+          "max": 14
+        },
+        "First support": {
+          "max": 32
+        },
+        "Second label": {
+          "max": 13
+        },
+        "Second words": {
+          "max": 13
+        },
+        "Second support": {
+          "max": 27
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 26
+        }
+      }
+    }
+  ]
+}

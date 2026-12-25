@@ -1,0 +1,110 @@
+{
+  "id": "67153727-0030-4e2b-b4f9-cc6daee29f87",
+  "status": "draft",
+  "name": "Full Photo Caption",
+  "family": "full-photo-caption",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#F8EFE4",
+      "ink": "#26170F",
+      "accent": "#F4A03C",
+      "accent2": "#5B3A29"
+    },
+    "fonts": {
+      "heading": {
+        "family": "DM Serif Display",
+        "weight": 400
+      },
+      "body": {
+        "family": "DM Sans",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "DM Sans",
+        "weight": 700
+      },
+      "accent": {
+        "family": "DM Serif Display",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "One strong photo with a short story line and two sentences under it.",
+    "style": "The picture fills the page, a paper card overlaps its lower part with a large serif line and small sans text.",
+    "useCases": "Personal stories, places, a day at work, travel notes.",
+    "feel": "Quiet, warm and honest, like a page of a photo book."
+  },
+  "metadata": {
+    "styleTags": [
+      "photo-led",
+      "editorial",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "story",
+      "place",
+      "personal"
+    ],
+    "colorFamily": [
+      "sand",
+      "orange",
+      "brown"
+    ],
+    "colorMood": "evening light, sand and brown",
+    "canRecolor": true,
+    "postTypes": [
+      "statement"
+    ],
+    "structure": [
+      39
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "story",
+      "opinion",
+      "news"
+    ],
+    "points": {
+      "min": 1,
+      "max": 1
+    },
+    "density": "short",
+    "needsPhoto": true,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There is no good photo.",
+    "keep": "The picture at full size and the card below the subject.",
+    "watchOut": "Put the real photo in place of the drawn scene."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "One strong photo with a short story line and two sentences under it",
+      "slots": {
+        "Headline": {
+          "max": 40
+        },
+        "Support": {
+          "max": 84
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 27
+        }
+      }
+    }
+  ]
+}

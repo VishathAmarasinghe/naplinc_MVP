@@ -1,0 +1,139 @@
+{
+  "id": "549b229b-c06b-4b8a-a719-040de3f10035",
+  "status": "draft",
+  "name": "Magazine Cover",
+  "family": "magazine-cover-story",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#D9E8E3",
+      "ink": "#10231E",
+      "accent": "#E4572E",
+      "accent2": "#2F6F5E"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Playfair Display",
+        "weight": 800
+      },
+      "body": {
+        "family": "Karla",
+        "weight": 500
+      },
+      "secondary": {
+        "family": "Karla",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Oswald",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "One person and their story as a cover: a title, a main line and three smaller teasers.",
+    "style": "A magazine cover: huge serif masthead, a person cut out large in the middle, teaser lines down one side, a round red mark.",
+    "useCases": "Interviews, a personal story, the opening of a series.",
+    "feel": "Glamorous with a wink."
+  },
+  "metadata": {
+    "styleTags": [
+      "photo-led",
+      "editorial",
+      "retro"
+    ],
+    "useCaseTags": [
+      "interview",
+      "founder-story",
+      "series"
+    ],
+    "colorFamily": [
+      "mint",
+      "green",
+      "red"
+    ],
+    "colorMood": "pale mint cover with a red issue mark",
+    "canRecolor": true,
+    "postTypes": [
+      "statement",
+      "proof"
+    ],
+    "structure": [
+      38,
+      39
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "story",
+      "opinion",
+      "list"
+    ],
+    "points": {
+      "min": 3,
+      "max": 4
+    },
+    "density": "normal",
+    "needsPhoto": true,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There is no portrait.",
+    "keep": "The masthead behind the head and the teasers on the left.",
+    "watchOut": "Put a real cut-out photo in place of the drawn figure."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "One person and their story as a cover: a title, a main line and three smaller teasers",
+      "slots": {
+        "Issue": {
+          "max": 10
+        },
+        "Issue date": {
+          "max": 8
+        },
+        "Masthead": {
+          "max": 7
+        },
+        "Mark": {
+          "max": 10
+        },
+        "Teaser 1": {
+          "max": 22
+        },
+        "Teaser 1 text": {
+          "max": 26
+        },
+        "Teaser 2": {
+          "max": 22
+        },
+        "Teaser 2 text": {
+          "max": 26
+        },
+        "Teaser 3": {
+          "max": 22
+        },
+        "Teaser 3 text": {
+          "max": 26
+        },
+        "Headline": {
+          "max": 40
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 27
+        }
+      }
+    }
+  ]
+}

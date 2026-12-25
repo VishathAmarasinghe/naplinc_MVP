@@ -1,0 +1,136 @@
+{
+  "id": "ff7d0e09-bec5-4ba4-bb16-508051e2d093",
+  "status": "draft",
+  "name": "Do And Dont",
+  "family": "do-dont-lights",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFFFFF",
+      "ink": "#1B1B1B",
+      "accent": "#2A9D5C",
+      "accent2": "#D93A3A"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Rubik",
+        "weight": 800
+      },
+      "body": {
+        "family": "Rubik",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Rubik",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Rubik",
+        "weight": 800
+      }
+    }
+  },
+  "embed": {
+    "fits": "What to do and what not to do: four short lines each, with an example tone.",
+    "style": "A green upper half and a red lower half in rounded panels, big tick and cross drawings, clear rounded sans.",
+    "useCases": "Mistakes to avoid, house rules, training material.",
+    "feel": "Plain, fair and instructive."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "tips",
+      "mistakes",
+      "training"
+    ],
+    "colorFamily": [
+      "white",
+      "green",
+      "red"
+    ],
+    "colorMood": "white with traffic light green and red",
+    "canRecolor": true,
+    "postTypes": [
+      "guide",
+      "comparison"
+    ],
+    "structure": [
+      15
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "comparison",
+      "list"
+    ],
+    "points": {
+      "min": 8,
+      "max": 8
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The matter is a question of taste.",
+    "keep": "Green first, the same number of lines in both."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "What to do and what not to do: four short lines each, with an example tone",
+      "needs": "sides",
+      "slots": {
+        "Headline": {
+          "max": 36
+        },
+        "Side A": {
+          "max": 7
+        },
+        "Side A point 1": {
+          "max": 31
+        },
+        "Side A point 2": {
+          "max": 31
+        },
+        "Side A point 3": {
+          "max": 31
+        },
+        "Side A point 4": {
+          "max": 31
+        },
+        "Side B": {
+          "max": 7
+        },
+        "Side B point 1": {
+          "max": 31
+        },
+        "Side B point 2": {
+          "max": 31
+        },
+        "Side B point 3": {
+          "max": 31
+        },
+        "Side B point 4": {
+          "max": 31
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 23
+        }
+      }
+    }
+  ]
+}

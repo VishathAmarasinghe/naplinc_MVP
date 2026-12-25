@@ -1,0 +1,208 @@
+{
+  "id": "3bff70c8-fe61-4915-a5e7-de3008bb54a0",
+  "status": "draft",
+  "name": "Ranking Table",
+  "family": "ranking-table-stripes",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#102A43",
+      "ink": "#F0F7FF",
+      "accent": "#C7F464",
+      "accent2": "#1B3F62"
+    },
+    "fonts": {
+      "heading": {
+        "family": "IBM Plex Sans Condensed",
+        "weight": 700
+      },
+      "body": {
+        "family": "IBM Plex Sans",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "IBM Plex Sans",
+        "weight": 600
+      },
+      "accent": {
+        "family": "IBM Plex Sans Condensed",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Ten items in ranked order with one value and one short note each.",
+    "style": "Striped league table with lime rank numbers, condensed capitals in the title, tight rows on navy.",
+    "useCases": "Top ten lists, tool rankings, topics by interest.",
+    "feel": "Competitive, crisp and factual."
+  },
+  "metadata": {
+    "styleTags": [
+      "data-led",
+      "bold"
+    ],
+    "useCaseTags": [
+      "ranking",
+      "research",
+      "comparison"
+    ],
+    "colorFamily": [
+      "navy",
+      "lime"
+    ],
+    "colorMood": "navy league table with lime ranks",
+    "canRecolor": true,
+    "postTypes": [
+      "proof",
+      "guide"
+    ],
+    "structure": [
+      2,
+      14
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "data"
+    ],
+    "points": {
+      "min": 10,
+      "max": 10
+    },
+    "density": "detailed",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There is no real order.",
+    "keep": "Exactly ten rows and the column heads.",
+    "watchOut": "Values must be real or say sample."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Ten items in ranked order with one value and one short note each",
+      "slots": {
+        "Headline": {
+          "max": 40
+        },
+        "Column 1": {
+          "max": 6
+        },
+        "Column 2": {
+          "max": 6
+        },
+        "Column 3": {
+          "max": 5
+        },
+        "Column 4": {
+          "max": 9
+        },
+        "Row 1": {
+          "max": 24
+        },
+        "Row 1 note": {
+          "max": 24
+        },
+        "Row 1 value": {
+          "max": 3
+        },
+        "Row 2": {
+          "max": 24
+        },
+        "Row 2 note": {
+          "max": 24
+        },
+        "Row 2 value": {
+          "max": 3
+        },
+        "Row 3": {
+          "max": 24
+        },
+        "Row 3 note": {
+          "max": 24
+        },
+        "Row 3 value": {
+          "max": 3
+        },
+        "Row 4": {
+          "max": 24
+        },
+        "Row 4 note": {
+          "max": 24
+        },
+        "Row 4 value": {
+          "max": 3
+        },
+        "Row 5": {
+          "max": 24
+        },
+        "Row 5 note": {
+          "max": 24
+        },
+        "Row 5 value": {
+          "max": 3
+        },
+        "Row 6": {
+          "max": 24
+        },
+        "Row 6 note": {
+          "max": 24
+        },
+        "Row 6 value": {
+          "max": 3
+        },
+        "Row 7": {
+          "max": 24
+        },
+        "Row 7 note": {
+          "max": 24
+        },
+        "Row 7 value": {
+          "max": 3
+        },
+        "Row 8": {
+          "max": 24
+        },
+        "Row 8 note": {
+          "max": 24
+        },
+        "Row 8 value": {
+          "max": 3
+        },
+        "Row 9": {
+          "max": 24
+        },
+        "Row 9 note": {
+          "max": 24
+        },
+        "Row 9 value": {
+          "max": 3
+        },
+        "Row 10": {
+          "max": 24
+        },
+        "Row 10 note": {
+          "max": 24
+        },
+        "Row 10 value": {
+          "max": 3
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 28
+        }
+      }
+    }
+  ]
+}

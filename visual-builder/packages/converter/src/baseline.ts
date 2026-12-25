@@ -1,4 +1,4 @@
-import { CANVAS, type BackgroundLayer, type Hex } from '@vb/schema';
+import { CANVAS, type BackgroundLayer, type DesignFonts, type Hex } from '@vb/schema';
 import { MARK_CSS, pageTextTone, renderBackground, renderNode, renderShell, toneVars, type NodeEnv, type RenderCtx } from '@vb/renderer';
 import { attr, isElement, parseHtml, replaceWith, serializeHtml, type P5Element, type P5Node, type P5Parent } from './parse.ts';
 import { isPlaceholder, pageIcons, placeholderToNode, placingStyle, type IconSearch } from './placeholders.ts';
@@ -19,7 +19,7 @@ function setStyle(el: P5Element, css: string): void {
  */
 export function hydrateBaseline(sanitisedHtml: string, args: {
   ctx: RenderCtx; tokens: Record<string, Hex>; background: BackgroundLayer[]; pageId: string;
-  iconSearch: IconSearch; assetIds: Set<string>;
+  iconSearch: IconSearch; assetIds: Set<string>; fonts?: DesignFonts;
 }): string {
   const frag = parseHtml(sanitisedHtml);
   const env: NodeEnv = { ctx: args.ctx, tokens: args.tokens, isRoot: false };
@@ -50,9 +50,9 @@ export function hydrateBaseline(sanitisedHtml: string, args: {
   } else body = `<div style="${ROOT_LAYOUT}">${serializeHtml(frag)}</div>`;
   const page = { id: args.pageId, background: args.background, root: { id: 'n0', tag: 'div' } };
   return renderShell({
-    ctx: args.ctx, tokens: args.tokens, pageId: args.pageId,
+    ctx: args.ctx, tokens: args.tokens, ...(args.fonts ? { fonts: args.fonts } : {}), pageId: args.pageId,
     toneVars: toneVars(pageTextTone(page, args.ctx.assets, args.tokens), args.ctx.brand),
-    backgroundHtml: renderBackground(args.background, { ...env, isRoot: false }),
+    backgroundHtml: renderBackground(args.background, env),
     bodyHtml: body,
   });
 }

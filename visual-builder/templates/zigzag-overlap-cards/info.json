@@ -1,0 +1,136 @@
+{
+  "id": "fc075200-5850-434f-938f-9df4c732faa5",
+  "status": "draft",
+  "name": "Zigzag Cards",
+  "family": "zigzag-overlap-cards",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FF6B4A",
+      "ink": "#1F0D08",
+      "accent": "#FFFFFF",
+      "accent2": "#FFD8A8"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Bebas Neue",
+        "weight": 400
+      },
+      "body": {
+        "family": "Work Sans",
+        "weight": 500
+      },
+      "secondary": {
+        "family": "Work Sans",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Bebas Neue",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "Five lessons in a loose order, each a short title and a sentence.",
+    "style": "White cards that overlap and step left and right down a coral page, very tall condensed capitals.",
+    "useCases": "Lessons learned, a small journey, rules for a team.",
+    "feel": "Fast, warm and confident."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold",
+      "playful"
+    ],
+    "useCaseTags": [
+      "tips",
+      "lessons",
+      "story"
+    ],
+    "colorFamily": [
+      "coral",
+      "white"
+    ],
+    "colorMood": "coral wall with white cards",
+    "canRecolor": true,
+    "postTypes": [
+      "guide",
+      "explainer"
+    ],
+    "structure": [
+      4,
+      21
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "steps",
+      "story"
+    ],
+    "points": {
+      "min": 5,
+      "max": 5
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The items need equal, strict columns.",
+    "keep": "The stagger from left to right."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Five lessons in a loose order, each a short title and a sentence",
+      "slots": {
+        "Headline": {
+          "max": 38
+        },
+        "Item 1": {
+          "max": 20
+        },
+        "Item 1 text": {
+          "max": 46
+        },
+        "Item 2": {
+          "max": 20
+        },
+        "Item 2 text": {
+          "max": 46
+        },
+        "Item 3": {
+          "max": 20
+        },
+        "Item 3 text": {
+          "max": 46
+        },
+        "Item 4": {
+          "max": 20
+        },
+        "Item 4 text": {
+          "max": 46
+        },
+        "Item 5": {
+          "max": 20
+        },
+        "Item 5 text": {
+          "max": 46
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 25
+        }
+      }
+    }
+  ]
+}

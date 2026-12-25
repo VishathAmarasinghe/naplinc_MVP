@@ -1,0 +1,128 @@
+{
+  "id": "218e2769-2469-4fc9-84cc-c78cd21b02a9",
+  "status": "draft",
+  "name": "Growing Stairs",
+  "family": "growing-stairs",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFFFFF",
+      "ink": "#12263A",
+      "accent": "#06BCC1",
+      "accent2": "#C5F2EF"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Poppins",
+        "weight": 700
+      },
+      "body": {
+        "family": "Poppins",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Poppins",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Poppins",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Four levels where each builds on the last: a name and a short line per step.",
+    "style": "Four rising columns from pale to strong turquoise with a small flag on the top one, labels above each step.",
+    "useCases": "Growth stages, skill levels, a career path.",
+    "feel": "Optimistic and clear."
+  },
+  "metadata": {
+    "styleTags": [
+      "minimal",
+      "illustrative"
+    ],
+    "useCaseTags": [
+      "growth",
+      "levels",
+      "career"
+    ],
+    "colorFamily": [
+      "white",
+      "turquoise"
+    ],
+    "colorMood": "white with turquoise steps",
+    "canRecolor": true,
+    "postTypes": [
+      "explainer",
+      "guide"
+    ],
+    "structure": [
+      22
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "steps",
+      "framework"
+    ],
+    "points": {
+      "min": 4,
+      "max": 4
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The items do not build on each other.",
+    "keep": "Every step higher than the last."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Four levels where each builds on the last: a name and a short line per step",
+      "slots": {
+        "Headline": {
+          "max": 38
+        },
+        "Step title 1": {
+          "max": 9
+        },
+        "Step text 1": {
+          "max": 26
+        },
+        "Step title 2": {
+          "max": 9
+        },
+        "Step text 2": {
+          "max": 26
+        },
+        "Step title 3": {
+          "max": 9
+        },
+        "Step text 3": {
+          "max": 26
+        },
+        "Step title 4": {
+          "max": 9
+        },
+        "Step text 4": {
+          "max": 26
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 27
+        }
+      }
+    }
+  ]
+}

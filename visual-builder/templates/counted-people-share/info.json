@@ -1,0 +1,110 @@
+{
+  "id": "ae5ddf29-e05e-4cf2-ac42-7cba8fbe60ba",
+  "status": "draft",
+  "name": "Counted People",
+  "family": "counted-people-share",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFF1E3",
+      "ink": "#3A1D0C",
+      "accent": "#E2602B",
+      "accent2": "#EBCDB2"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Fredoka",
+        "weight": 600
+      },
+      "body": {
+        "family": "Fredoka",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Fredoka",
+        "weight": 500
+      },
+      "accent": {
+        "family": "Fredoka",
+        "weight": 600
+      }
+    }
+  },
+  "embed": {
+    "fits": "A share out of ten or twenty people, shown as people instead of a percentage.",
+    "style": "Rows of round simple figures, some coloured in, rounded friendly type on peach.",
+    "useCases": "Survey findings, awareness posts, who your readers are.",
+    "feel": "Human and light, never cold."
+  },
+  "metadata": {
+    "styleTags": [
+      "data-led",
+      "playful",
+      "illustrative"
+    ],
+    "useCaseTags": [
+      "research",
+      "survey",
+      "awareness"
+    ],
+    "colorFamily": [
+      "peach",
+      "orange"
+    ],
+    "colorMood": "peach with orange people",
+    "canRecolor": true,
+    "postTypes": [
+      "proof",
+      "statement"
+    ],
+    "structure": [
+      36
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "single-number",
+      "data"
+    ],
+    "points": {
+      "min": 1,
+      "max": 2
+    },
+    "density": "short",
+    "needsPhoto": false,
+    "needsIllustration": true
+  },
+  "agentNotes": {
+    "avoidWhen": "There is no real share.",
+    "keep": "The number of coloured figures equals the share.",
+    "watchOut": "Colour the figures from the real value."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A share out of ten or twenty people, shown as people instead of a percentage",
+      "needs": "data",
+      "slots": {
+        "Headline": {
+          "max": 34
+        },
+        "Meaning": {
+          "max": 77
+        },
+        "Source": {
+          "max": 14
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        }
+      }
+    }
+  ]
+}

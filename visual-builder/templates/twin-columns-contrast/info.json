@@ -1,0 +1,137 @@
+{
+  "id": "cab2f051-5511-4889-ac99-8ff6fa0bf39c",
+  "status": "draft",
+  "name": "Twin Columns",
+  "family": "twin-columns-contrast",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#F7F7F5",
+      "ink": "#141414",
+      "accent": "#FF4F2E",
+      "accent2": "#1D3557"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Archivo",
+        "weight": 800
+      },
+      "body": {
+        "family": "Archivo",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Archivo",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Archivo",
+        "weight": 800
+      }
+    }
+  },
+  "embed": {
+    "fits": "Two options judged point by point: four pairs of short lines.",
+    "style": "Two tall solid columns, red and navy, that touch in the middle with a round badge between their heads, heavy grotesque.",
+    "useCases": "Us and them, old way and new way, two tools, two roles.",
+    "feel": "Direct, like a match poster."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "comparison",
+      "positioning",
+      "explainer"
+    ],
+    "colorFamily": [
+      "white",
+      "red",
+      "navy"
+    ],
+    "colorMood": "white page, red against navy",
+    "canRecolor": true,
+    "postTypes": [
+      "comparison"
+    ],
+    "structure": [
+      13
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "comparison"
+    ],
+    "points": {
+      "min": 8,
+      "max": 8
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There are more than two sides.",
+    "keep": "Each row answers the same question on both sides."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Two options judged point by point: four pairs of short lines",
+      "needs": "sides",
+      "slots": {
+        "Headline": {
+          "max": 36
+        },
+        "Side A": {
+          "max": 15
+        },
+        "Side A point 1": {
+          "max": 26
+        },
+        "Side A point 2": {
+          "max": 26
+        },
+        "Side A point 3": {
+          "max": 26
+        },
+        "Side A point 4": {
+          "max": 26
+        },
+        "Side B": {
+          "max": 15
+        },
+        "Side B point 1": {
+          "max": 26
+        },
+        "Side B point 2": {
+          "max": 26
+        },
+        "Side B point 3": {
+          "max": 26
+        },
+        "Side B point 4": {
+          "max": 26
+        },
+        "Badge": {
+          "max": 3
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 22
+        }
+      }
+    }
+  ]
+}

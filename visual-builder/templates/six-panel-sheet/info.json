@@ -1,0 +1,198 @@
+{
+  "id": "52cbac24-8489-407e-8b85-d3de761a146a",
+  "status": "draft",
+  "name": "Six Panel Sheet",
+  "family": "six-panel-sheet",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFF9F0",
+      "ink": "#2B2140",
+      "accent": "#8E6FE0",
+      "accent2": "#FFE0B5"
+    },
+    "fonts": {
+      "heading": {
+        "family": "DM Serif Display",
+        "weight": 400
+      },
+      "body": {
+        "family": "DM Sans",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "DM Sans",
+        "weight": 700
+      },
+      "accent": {
+        "family": "DM Serif Display",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "A reference sheet: six groups with three to four short lines each, meant to be saved.",
+    "style": "Serif masthead over a two by three grid of pastel panels, coloured heading strips and small bullet lines.",
+    "useCases": "Cheat sheets, glossaries by topic, prompt lists, frameworks to keep.",
+    "feel": "Rich but ordered, worth saving."
+  },
+  "metadata": {
+    "styleTags": [
+      "editorial",
+      "illustrative"
+    ],
+    "useCaseTags": [
+      "cheat-sheet",
+      "reference",
+      "guide"
+    ],
+    "colorFamily": [
+      "cream",
+      "violet",
+      "peach"
+    ],
+    "colorMood": "cream sheet with peach and violet panels",
+    "canRecolor": true,
+    "postTypes": [
+      "guide"
+    ],
+    "structure": [
+      7,
+      10
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "framework"
+    ],
+    "points": {
+      "min": 18,
+      "max": 24
+    },
+    "density": "detailed",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There are fewer than twelve items.",
+    "keep": "The same number of lines in every panel."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A reference sheet: six groups with three to four short lines each, meant to be saved",
+      "slots": {
+        "Headline": {
+          "max": 23
+        },
+        "Support": {
+          "max": 58
+        },
+        "Group 1": {
+          "max": 24
+        },
+        "Group 1 line 1": {
+          "max": 29
+        },
+        "Group 1 line 2": {
+          "max": 29
+        },
+        "Group 1 line 3": {
+          "max": 29
+        },
+        "Group 1 line 4": {
+          "max": 29
+        },
+        "Group 2": {
+          "max": 24
+        },
+        "Group 2 line 1": {
+          "max": 29
+        },
+        "Group 2 line 2": {
+          "max": 29
+        },
+        "Group 2 line 3": {
+          "max": 29
+        },
+        "Group 2 line 4": {
+          "max": 29
+        },
+        "Group 3": {
+          "max": 24
+        },
+        "Group 3 line 1": {
+          "max": 29
+        },
+        "Group 3 line 2": {
+          "max": 29
+        },
+        "Group 3 line 3": {
+          "max": 29
+        },
+        "Group 3 line 4": {
+          "max": 29
+        },
+        "Group 4": {
+          "max": 24
+        },
+        "Group 4 line 1": {
+          "max": 29
+        },
+        "Group 4 line 2": {
+          "max": 29
+        },
+        "Group 4 line 3": {
+          "max": 29
+        },
+        "Group 4 line 4": {
+          "max": 29
+        },
+        "Group 5": {
+          "max": 24
+        },
+        "Group 5 line 1": {
+          "max": 29
+        },
+        "Group 5 line 2": {
+          "max": 29
+        },
+        "Group 5 line 3": {
+          "max": 29
+        },
+        "Group 5 line 4": {
+          "max": 29
+        },
+        "Group 6": {
+          "max": 24
+        },
+        "Group 6 line 1": {
+          "max": 29
+        },
+        "Group 6 line 2": {
+          "max": 29
+        },
+        "Group 6 line 3": {
+          "max": 29
+        },
+        "Group 6 line 4": {
+          "max": 29
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 18
+        }
+      }
+    }
+  ]
+}

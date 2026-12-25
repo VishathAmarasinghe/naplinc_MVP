@@ -8,3 +8,4 @@ export { hydrateBaseline } from './baseline.ts';
 export { roundTrip, type Diff } from './roundTrip.ts';
 export { headlineOf } from './headlineOf.ts';
 export { draftToDesign, type DraftToDesignArgs, type ConvertedDesign } from './draftToDesign.ts';
+export { attr, isElement, parseHtml, serializeHtml, type P5Element, type P5Node, type P5Parent } from './parse.ts';

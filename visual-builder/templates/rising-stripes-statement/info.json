@@ -1,0 +1,109 @@
+{
+  "id": "9502189d-dd07-4e69-bd58-5d442a158dee",
+  "status": "draft",
+  "name": "Rising Stripes",
+  "family": "rising-stripes-statement",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#B3261E",
+      "ink": "#FFF6EA",
+      "accent": "#FFB84D",
+      "accent2": "#6E1210"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Archivo Black",
+        "weight": 400
+      },
+      "body": {
+        "family": "Archivo",
+        "weight": 500
+      },
+      "secondary": {
+        "family": "Archivo",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Archivo Black",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "One strong sentence of up to ten words with one line of support. The words are the picture.",
+    "style": "Very large black grotesque type on a solid deep colour, stripes that grow thicker towards the bottom edge like a sunrise.",
+    "useCases": "Opinions, principles, a rule you work by, the opening of a debate.",
+    "feel": "Confident, warm and direct, like a poster in the street."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "opinion",
+      "launch",
+      "motivation"
+    ],
+    "colorFamily": [
+      "red",
+      "amber"
+    ],
+    "colorMood": "deep red with a warm amber rise",
+    "canRecolor": true,
+    "postTypes": [
+      "statement"
+    ],
+    "structure": [
+      37
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "opinion",
+      "other"
+    ],
+    "points": {
+      "min": 1,
+      "max": 1
+    },
+    "density": "short",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The post has a list or several points.",
+    "keep": "The empty space over the stripes."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "One strong sentence of up to ten words with one line of support",
+      "slots": {
+        "Kicker": {
+          "max": 22
+        },
+        "Headline": {
+          "max": 30
+        },
+        "Support": {
+          "max": 63
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 12
+        }
+      }
+    }
+  ]
+}

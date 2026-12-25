@@ -1,0 +1,122 @@
+{
+  "id": "bca23587-6ca7-49f5-b468-938c20e8dd0a",
+  "status": "draft",
+  "name": "Bookshelf",
+  "family": "bookshelf-levels",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#F7EFE2",
+      "ink": "#33241A",
+      "accent": "#A8552D",
+      "accent2": "#3F6B66"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Fraunces",
+        "weight": 700
+      },
+      "body": {
+        "family": "Mulish",
+        "weight": 500
+      },
+      "secondary": {
+        "family": "Mulish",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Fraunces",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Things that belong to three levels or places, such as beginner to advanced.",
+    "style": "Three drawn wooden shelves with book spines of different heights, a small label and a sentence beside the books.",
+    "useCases": "Reading lists, skill levels, what to learn first.",
+    "feel": "Cosy and encouraging, like a reading corner."
+  },
+  "metadata": {
+    "styleTags": [
+      "illustrative",
+      "retro"
+    ],
+    "useCaseTags": [
+      "resources",
+      "reading-list",
+      "levels"
+    ],
+    "colorFamily": [
+      "cream",
+      "brown",
+      "teal"
+    ],
+    "colorMood": "cream wall, wooden shelves, painted spines",
+    "canRecolor": true,
+    "postTypes": [
+      "guide"
+    ],
+    "structure": [
+      12
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "framework"
+    ],
+    "points": {
+      "min": 3,
+      "max": 3
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": true
+  },
+  "agentNotes": {
+    "avoidWhen": "The items have no levels.",
+    "keep": "One shelf per level, lowest level at the bottom or top."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Things that belong to three levels or places, such as beginner to advanced",
+      "slots": {
+        "Headline": {
+          "max": 40
+        },
+        "Shelf 1": {
+          "max": 18
+        },
+        "Shelf 1 text": {
+          "max": 64
+        },
+        "Shelf 2": {
+          "max": 18
+        },
+        "Shelf 2 text": {
+          "max": 64
+        },
+        "Shelf 3": {
+          "max": 18
+        },
+        "Shelf 3 text": {
+          "max": 64
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 26
+        }
+      }
+    }
+  ]
+}

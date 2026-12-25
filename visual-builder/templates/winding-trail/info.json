@@ -1,0 +1,134 @@
+{
+  "id": "4dd90c8d-7501-4175-be89-c094aeb26403",
+  "status": "draft",
+  "name": "Winding Trail",
+  "family": "winding-trail",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#E3F1E4",
+      "ink": "#17301F",
+      "accent": "#2E7D4F",
+      "accent2": "#F2A541"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Fredoka",
+        "weight": 600
+      },
+      "body": {
+        "family": "Fredoka",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Fredoka",
+        "weight": 500
+      },
+      "accent": {
+        "family": "Fredoka",
+        "weight": 600
+      }
+    }
+  },
+  "embed": {
+    "fits": "A journey with five stops and a goal at the end.",
+    "style": "A winding path runs through hills with small drawn trees, numbered pins and a flag on the last stop, round friendly type.",
+    "useCases": "First month plans, customer journeys, a learning path.",
+    "feel": "Encouraging, like a walk with a friend."
+  },
+  "metadata": {
+    "styleTags": [
+      "illustrative",
+      "playful"
+    ],
+    "useCaseTags": [
+      "journey",
+      "roadmap",
+      "onboarding"
+    ],
+    "colorFamily": [
+      "green",
+      "orange"
+    ],
+    "colorMood": "meadow green with a cream trail",
+    "canRecolor": true,
+    "postTypes": [
+      "guide",
+      "explainer"
+    ],
+    "structure": [
+      21
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "steps",
+      "story"
+    ],
+    "points": {
+      "min": 5,
+      "max": 5
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": true
+  },
+  "agentNotes": {
+    "avoidWhen": "The content is a plain list.",
+    "keep": "The path passes every stop in order."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A journey with five stops and a goal at the end",
+      "slots": {
+        "Headline": {
+          "max": 32
+        },
+        "Stop 1": {
+          "max": 16
+        },
+        "Stop 1 text": {
+          "max": 28
+        },
+        "Stop 2": {
+          "max": 16
+        },
+        "Stop 2 text": {
+          "max": 28
+        },
+        "Stop 3": {
+          "max": 16
+        },
+        "Stop 3 text": {
+          "max": 28
+        },
+        "Stop 4": {
+          "max": 16
+        },
+        "Stop 4 text": {
+          "max": 28
+        },
+        "Stop 5": {
+          "max": 16
+        },
+        "Stop 5 text": {
+          "max": 28
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 22
+        }
+      }
+    }
+  ]
+}

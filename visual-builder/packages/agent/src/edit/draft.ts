@@ -126,7 +126,7 @@ export function touchedPages(design: Design, ops: Operation[]): string[] {
   const pageOf = (id: string) => findNode(design, id)?.page.id;
   for (const op of ops) {
     switch (op.op) {
-      case 'setToken': case 'setTheme': case 'setFormat':
+      case 'setToken': case 'setTheme': case 'setPalette': case 'setFont': case 'setFormat': case 'connect':
         design.pages.forEach((p) => out.add(p.id));
         break;
       case 'insert': { const p = pageOf(op.parentId); if (p) out.add(p); break; }

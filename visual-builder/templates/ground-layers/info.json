@@ -1,0 +1,125 @@
+{
+  "id": "13203cf3-e9ee-454e-b55e-fecdc9edc856",
+  "status": "draft",
+  "name": "Ground Layers",
+  "family": "ground-layers",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#F4E9D8",
+      "ink": "#2A1D14",
+      "accent": "#B5563C",
+      "accent2": "#4A6B5F"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Bricolage Grotesque",
+        "weight": 800
+      },
+      "body": {
+        "family": "Bricolage Grotesque",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Bricolage Grotesque",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Bricolage Grotesque",
+        "weight": 800
+      }
+    }
+  },
+  "embed": {
+    "fits": "Four layers where each rests on the one below, from what is seen to what carries it.",
+    "style": "A cut through the ground with wavy earth layers in warm colours, a small drawn plant on top, chunky grotesque.",
+    "useCases": "Foundations of trust, what lies under a result, a stack of skills.",
+    "feel": "Earthy, wise and simple."
+  },
+  "metadata": {
+    "styleTags": [
+      "illustrative",
+      "editorial"
+    ],
+    "useCaseTags": [
+      "foundation",
+      "framework",
+      "education"
+    ],
+    "colorFamily": [
+      "sand",
+      "terracotta",
+      "green"
+    ],
+    "colorMood": "sand sky over earth layers",
+    "canRecolor": true,
+    "postTypes": [
+      "explainer"
+    ],
+    "structure": [
+      27
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "framework",
+      "list"
+    ],
+    "points": {
+      "min": 4,
+      "max": 4
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": true
+  },
+  "agentNotes": {
+    "avoidWhen": "The items do not rest on each other.",
+    "keep": "The visible part on top, the base at the bottom."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Four layers where each rests on the one below, from what is seen to what carries it",
+      "slots": {
+        "Headline": {
+          "max": 32
+        },
+        "Layer 1": {
+          "max": 18
+        },
+        "Layer 1 text": {
+          "max": 46
+        },
+        "Layer 2": {
+          "max": 18
+        },
+        "Layer 2 text": {
+          "max": 46
+        },
+        "Layer 3": {
+          "max": 18
+        },
+        "Layer 3 text": {
+          "max": 46
+        },
+        "Layer 4": {
+          "max": 18
+        },
+        "Layer 4 text": {
+          "max": 46
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        }
+      }
+    }
+  ]
+}

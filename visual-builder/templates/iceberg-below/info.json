@@ -1,0 +1,132 @@
+{
+  "id": "dea34a6f-c2b5-4e1d-9fc0-acc060ca4c82",
+  "status": "draft",
+  "name": "Iceberg",
+  "family": "iceberg-below",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#BFE3F2",
+      "ink": "#062B3F",
+      "accent": "#0A5D7E",
+      "accent2": "#FFFFFF"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Jost",
+        "weight": 700
+      },
+      "body": {
+        "family": "Jost",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Jost",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Jost",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "What people see against what lies under it: two things above and five below.",
+    "style": "A drawn angular iceberg with the waterline across the page, white facets above and pale ones under deep blue water.",
+    "useCases": "Hidden work behind success, what a price includes, a job explained.",
+    "feel": "Quiet, clear and impressive."
+  },
+  "metadata": {
+    "styleTags": [
+      "illustrative"
+    ],
+    "useCaseTags": [
+      "behind-the-scenes",
+      "expectations",
+      "education"
+    ],
+    "colorFamily": [
+      "ice blue",
+      "deep blue"
+    ],
+    "colorMood": "pale sky over deep blue water",
+    "canRecolor": true,
+    "postTypes": [
+      "explainer",
+      "comparison"
+    ],
+    "structure": [
+      27,
+      39
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "comparison",
+      "list",
+      "framework"
+    ],
+    "points": {
+      "min": 7,
+      "max": 7
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": true
+  },
+  "agentNotes": {
+    "avoidWhen": "Nothing is hidden.",
+    "keep": "Few items above, more below."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "What people see against what lies under it: two things above and five below",
+      "slots": {
+        "Headline": {
+          "max": 23
+        },
+        "Above label": {
+          "max": 10
+        },
+        "Above 1": {
+          "max": 14
+        },
+        "Above 2": {
+          "max": 15
+        },
+        "Below label": {
+          "max": 18
+        },
+        "Below 1": {
+          "max": 29
+        },
+        "Below 2": {
+          "max": 29
+        },
+        "Below 3": {
+          "max": 29
+        },
+        "Below 4": {
+          "max": 29
+        },
+        "Below 5": {
+          "max": 29
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 24
+        }
+      }
+    }
+  ]
+}

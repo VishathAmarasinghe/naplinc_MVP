@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { ElementNode, Node, SpacerNode } from '@vb/schema';
 import { sample, testCtx } from '../testkit.ts';
+import { renderElement } from './element.ts';
 import { renderNode, type NodeEnv } from './index.ts';
 
 const d = sample();
@@ -33,9 +34,14 @@ describe('element nodes', () => {
 
   test('move combines with existing transform', () => {
     const n: ElementNode = { id: 'n51', tag: 'div', style: { transform: 'rotate(2deg)', color: '$ink' }, move: { x: -40, y: 0 }, children: [] };
-    expect(renderNode(n, env)).toBe('<div data-vb-id="n51" style="transform:rotate(2deg) translate(-40px, 0px);color:var(--ink)"></div>');
+    expect(renderNode(n, env)).toBe('<div data-vb-id="n51" style="transform:translate(-40px, 0px) rotate(2deg);color:var(--ink)"></div>');
     const m: ElementNode = { id: 'n52', tag: 'div', move: { x: 5, y: 6 } };
     expect(renderNode(m, env)).toBe('<div data-vb-id="n52" style="transform:translate(5px, 6px)"></div>');
+  });
+
+  test('move of a drawn shape keeps its own transform', () => {
+    const n: ElementNode = { id: 'n56', tag: 'g', attrs: { transform: 'rotate(8 40 40)' }, move: { x: 5, y: 6 } };
+    expect(renderNode(n, env)).toBe('<g data-vb-id="n56" transform="translate(5 6) rotate(8 40 40)"></g>');
   });
 
   test('root node is forced to the page box before its own style', () => {
@@ -82,4 +88,13 @@ describe('element nodes', () => {
   test('spacer renders fixed box', () => {
     expect(renderNode(byId('n15') as SpacerNode, env)).toBe('<div data-vb-id="n15" data-vb-spacer style="width:400px;height:120px;flex:none"></div>');
   });
+});
+
+test('a hidden part keeps its place; a turned one turns after its shift and before its own transform', () => {
+  const css = (over: object) => /style="([^"]*)"/.exec(renderElement({ id: 'n1', tag: 'div', ...over } as never, { ctx: testCtx(), tokens: {}, isRoot: false } as never, () => ''))?.[1];
+  expect(css({ hidden: true, style: { color: '$ink' } })).toBe('color:var(--ink);visibility:hidden');
+  expect(css({ angle: 15, move: { x: 3, y: 4 }, style: { transform: 'scale(2)' } })).toBe('transform:translate(3px, 4px) rotate(15deg) scale(2)');
+  const shape = renderElement({ id: 'n1', tag: 'rect', angle: 10, move: { x: 1, y: 2 }, attrs: { transform: 'scale(2)' } } as never, { ctx: testCtx(), tokens: {}, isRoot: false } as never, () => '');
+  expect(shape).toContain('transform="translate(1 2) rotate(10) scale(2)"');
+  expect(shape).not.toContain('style=');
 });

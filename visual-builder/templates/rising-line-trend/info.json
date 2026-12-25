@@ -1,0 +1,131 @@
+{
+  "id": "5f0867e9-c9bf-4784-b3c1-654603ebca2b",
+  "status": "draft",
+  "name": "Rising Line",
+  "family": "rising-line-trend",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#0B1F1A",
+      "ink": "#EAF7F0",
+      "accent": "#5CF2B0",
+      "accent2": "#1C4037"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Chivo",
+        "weight": 700
+      },
+      "body": {
+        "family": "Chivo",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Chivo",
+        "weight": 500
+      },
+      "accent": {
+        "family": "Chivo",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "A change over five to six moments, with the turning point named on the line.",
+    "style": "One bright line with a soft filled area over a faint grid on dark green, a tag on the turning point, big headline.",
+    "useCases": "Growth stories, before and after a decision, monthly results.",
+    "feel": "Focused and hopeful."
+  },
+  "metadata": {
+    "styleTags": [
+      "data-led"
+    ],
+    "useCaseTags": [
+      "growth",
+      "results",
+      "finance"
+    ],
+    "colorFamily": [
+      "green",
+      "mint"
+    ],
+    "colorMood": "dark green screen with a mint line",
+    "canRecolor": true,
+    "postTypes": [
+      "proof"
+    ],
+    "structure": [
+      34
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "data",
+      "story"
+    ],
+    "points": {
+      "min": 2,
+      "max": 5
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There are no real values over time.",
+    "keep": "One line and one named point.",
+    "watchOut": "Draw the line from the real values."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A change over five to six moments, with the turning point named on the line",
+      "needs": "data",
+      "slots": {
+        "Headline": {
+          "max": 40
+        },
+        "Support": {
+          "max": 42
+        },
+        "Turning point": {
+          "max": 18
+        },
+        "Month 1": {
+          "max": 4
+        },
+        "Month 2": {
+          "max": 4
+        },
+        "Month 3": {
+          "max": 4
+        },
+        "Month 4": {
+          "max": 4
+        },
+        "Month 5": {
+          "max": 4
+        },
+        "Month 6": {
+          "max": 4
+        },
+        "Source": {
+          "max": 34
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 25
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "id": "95ad31ab-feaf-4ad3-848f-4423991010fb",
+  "status": "draft",
+  "name": "Stat Tiles",
+  "family": "stat-tiles-dashboard",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#0A0B0D",
+      "ink": "#F2F4F6",
+      "accent": "#FF7A1A",
+      "accent2": "#24282E"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Archivo",
+        "weight": 800
+      },
+      "body": {
+        "family": "Archivo",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Archivo",
+        "weight": 600
+      },
+      "accent": {
+        "family": "JetBrains Mono",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "A whole operation at a glance: four key figures, a progress panel and a short list of what is running.",
+    "style": "Dark dashboard of mixed-size tiles with monospaced figures, thin borders, orange progress bars and status dots.",
+    "useCases": "System overviews, campaign reports, how a small team runs its work.",
+    "feel": "Technical, busy and under control."
+  },
+  "metadata": {
+    "styleTags": [
+      "data-led",
+      "bold"
+    ],
+    "useCaseTags": [
+      "dashboard",
+      "case-study",
+      "product"
+    ],
+    "colorFamily": [
+      "black",
+      "orange"
+    ],
+    "colorMood": "black control room with orange signals",
+    "canRecolor": true,
+    "postTypes": [
+      "proof",
+      "explainer"
+    ],
+    "structure": [
+      9,
+      32
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "data",
+      "framework",
+      "list"
+    ],
+    "points": {
+      "min": 6,
+      "max": 9
+    },
+    "density": "detailed",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There are only one or two facts.",
+    "keep": "The tile grid and one accent colour.",
+    "watchOut": "Bars and figures must come from real values."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A whole operation at a glance: four key figures, a progress panel and a short list of what is running",
+      "needs": "data",
+      "slots": {
+        "Headline": {
+          "max": 32
+        },
+        "Status": {
+          "max": 14
+        },
+        "Number 1": {
+          "max": 3
+        },
+        "Number 1 label": {
+          "max": 15
+        },
+        "Number 2": {
+          "max": 3
+        },
+        "Number 2 label": {
+          "max": 15
+        },
+        "Number 3": {
+          "max": 3
+        },
+        "Number 3 label": {
+          "max": 15
+        },
+        "Number 4": {
+          "max": 3
+        },
+        "Number 4 label": {
+          "max": 15
+        },
+        "Panel title": {
+          "max": 21
+        },
+        "Bar 1 label": {
+          "max": 18
+        },
+        "Bar 1 value": {
+          "max": 4
+        },
+        "Bar 2 label": {
+          "max": 18
+        },
+        "Bar 2 value": {
+          "max": 4
+        },
+        "Bar 3 label": {
+          "max": 18
+        },
+        "Bar 3 value": {
+          "max": 4
+        },
+        "Bar 4 label": {
+          "max": 18
+        },
+        "Bar 4 value": {
+          "max": 4
+        },
+        "Bar 5 label": {
+          "max": 18
+        },
+        "Bar 5 value": {
+          "max": 4
+        },
+        "List title": {
+          "max": 14
+        },
+        "Item 1": {
+          "max": 32
+        },
+        "Item 2": {
+          "max": 32
+        },
+        "Item 3": {
+          "max": 32
+        },
+        "Item 4": {
+          "max": 32
+        },
+        "Takeaway": {
+          "max": 70
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 26
+        }
+      }
+    }
+  ]
+}

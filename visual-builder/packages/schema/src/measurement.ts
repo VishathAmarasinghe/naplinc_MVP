@@ -38,6 +38,8 @@ export const MeasuredNodeSchema = z.object({
 export type MeasuredNode = z.infer<typeof MeasuredNodeSchema>;
 
 export const PageMeasurementSchema = z.object({
-  pageId: z.string(), w: z.number(), h: z.number(), nodes: z.array(MeasuredNodeSchema), fontsReady: z.boolean(),
+  pageId: z.string(), w: z.number(), h: z.number(), nodes: z.array(MeasuredNodeSchema),
+  /** Parts drawn as bare lines in place of writing, with how many lines each: grey bars in a document nobody wrote. */
+  bareLines: z.array(z.object({ id: z.string(), count: z.number().int().min(1) }).strict()).optional(), fontsReady: z.boolean(),
 }).strict();
 export type PageMeasurement = z.infer<typeof PageMeasurementSchema>;

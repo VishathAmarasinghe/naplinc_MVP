@@ -1,0 +1,121 @@
+{
+  "id": "cccd47b3-ffee-4588-9a5b-cfcc5d3064fc",
+  "status": "draft",
+  "name": "Newsflash",
+  "family": "newsflash-split",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFFFFF",
+      "ink": "#111111",
+      "accent": "#E10600",
+      "accent2": "#111111"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Oswald",
+        "weight": 700
+      },
+      "body": {
+        "family": "Roboto",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Roboto",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Oswald",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Something new happened: one headline, a picture and three facts.",
+    "style": "News page: picture on the upper half, red label, tall condensed capitals on black, three short facts below.",
+    "useCases": "Product news, industry updates, a change you announce.",
+    "feel": "Urgent but reliable."
+  },
+  "metadata": {
+    "styleTags": [
+      "editorial",
+      "photo-led",
+      "bold"
+    ],
+    "useCaseTags": [
+      "news",
+      "announcement",
+      "update"
+    ],
+    "colorFamily": [
+      "white",
+      "red",
+      "black"
+    ],
+    "colorMood": "white, black and signal red",
+    "canRecolor": true,
+    "postTypes": [
+      "statement",
+      "explainer"
+    ],
+    "structure": [
+      39
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "news"
+    ],
+    "points": {
+      "min": 2,
+      "max": 3
+    },
+    "density": "normal",
+    "needsPhoto": true,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The news is old or not confirmed.",
+    "keep": "The label, the picture and the headline on black.",
+    "watchOut": "Put a real picture in place of the drawing; name the source."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Something new happened: one headline, a picture and three facts",
+      "slots": {
+        "Label": {
+          "max": 16
+        },
+        "Headline": {
+          "max": 42
+        },
+        "Fact 1": {
+          "max": 50
+        },
+        "Fact 2": {
+          "max": 50
+        },
+        "Fact 3": {
+          "max": 50
+        },
+        "Source": {
+          "max": 40
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 19
+        }
+      }
+    }
+  ]
+}

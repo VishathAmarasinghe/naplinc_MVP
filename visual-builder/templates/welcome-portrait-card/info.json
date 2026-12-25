@@ -1,0 +1,122 @@
+{
+  "id": "bee17bd0-6f65-460c-8278-b9eb804acf1a",
+  "status": "draft",
+  "name": "Welcome Card",
+  "family": "welcome-portrait-card",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#E6F4F1",
+      "ink": "#12312B",
+      "accent": "#FF8552",
+      "accent2": "#1B998B"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Fraunces",
+        "weight": 700
+      },
+      "body": {
+        "family": "Nunito",
+        "weight": 500
+      },
+      "secondary": {
+        "family": "Nunito",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Fraunces",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "A new person introduced with a portrait, their role and three small facts.",
+    "style": "A big round portrait inside an orange ring with leaf drawings, soft old style serif name, three fact cards.",
+    "useCases": "New team members, speakers, guest authors, a personal introduction.",
+    "feel": "Warm, proud and personal."
+  },
+  "metadata": {
+    "styleTags": [
+      "photo-led",
+      "playful"
+    ],
+    "useCaseTags": [
+      "welcome",
+      "team",
+      "introduction"
+    ],
+    "colorFamily": [
+      "mint",
+      "orange",
+      "teal"
+    ],
+    "colorMood": "mint with an orange portrait ring",
+    "canRecolor": true,
+    "postTypes": [
+      "statement"
+    ],
+    "structure": [
+      38,
+      1
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "news",
+      "story",
+      "list"
+    ],
+    "points": {
+      "min": 3,
+      "max": 3
+    },
+    "density": "normal",
+    "needsPhoto": true,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There is no photo of the person.",
+    "keep": "The person large, facts that are human.",
+    "watchOut": "Put the real photo in place of the drawn figure."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A new person introduced with a portrait, their role and three small facts",
+      "slots": {
+        "Kicker": {
+          "max": 15
+        },
+        "Headline": {
+          "max": 22
+        },
+        "Role": {
+          "max": 38
+        },
+        "Fact 1": {
+          "max": 30
+        },
+        "Fact 2": {
+          "max": 30
+        },
+        "Fact 3": {
+          "max": 30
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 26
+        }
+      }
+    }
+  ]
+}

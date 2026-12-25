@@ -1,0 +1,168 @@
+{
+  "id": "b726f6d0-849f-4c9e-bd3d-8720e6c691cf",
+  "status": "draft",
+  "name": "Neon Tool Rows",
+  "family": "neon-tool-rows",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#070B1A",
+      "ink": "#EAF6FF",
+      "accent": "#00E5C7",
+      "accent2": "#141C3A"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Tektur",
+        "weight": 700
+      },
+      "body": {
+        "family": "Space Grotesk",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Space Grotesk",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Tektur",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Seven tools, terms or parts of a system: name, what it does, and when to use it.",
+    "style": "Glowing thin turquoise frames round dark rows with a square icon, square technical display type and a small tag at the end.",
+    "useCases": "AI terms, tool stacks, technical overviews.",
+    "feel": "Futuristic and exact."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold",
+      "data-led"
+    ],
+    "useCaseTags": [
+      "tools",
+      "tech",
+      "ai"
+    ],
+    "colorFamily": [
+      "midnight",
+      "turquoise"
+    ],
+    "colorMood": "midnight with turquoise edges",
+    "canRecolor": true,
+    "postTypes": [
+      "guide",
+      "explainer"
+    ],
+    "structure": [
+      1,
+      10
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "framework"
+    ],
+    "points": {
+      "min": 7,
+      "max": 7
+    },
+    "density": "detailed",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The topic is soft or personal.",
+    "keep": "Seven rows of the same form."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Seven tools, terms or parts of a system: name, what it does, and when to use it",
+      "slots": {
+        "Headline": {
+          "max": 38
+        },
+        "Row 1": {
+          "max": 16
+        },
+        "Row 1 text": {
+          "max": 44
+        },
+        "Row 1 tag": {
+          "max": 13
+        },
+        "Row 2": {
+          "max": 16
+        },
+        "Row 2 text": {
+          "max": 44
+        },
+        "Row 2 tag": {
+          "max": 13
+        },
+        "Row 3": {
+          "max": 16
+        },
+        "Row 3 text": {
+          "max": 44
+        },
+        "Row 3 tag": {
+          "max": 13
+        },
+        "Row 4": {
+          "max": 16
+        },
+        "Row 4 text": {
+          "max": 44
+        },
+        "Row 4 tag": {
+          "max": 13
+        },
+        "Row 5": {
+          "max": 16
+        },
+        "Row 5 text": {
+          "max": 44
+        },
+        "Row 5 tag": {
+          "max": 13
+        },
+        "Row 6": {
+          "max": 16
+        },
+        "Row 6 text": {
+          "max": 44
+        },
+        "Row 6 tag": {
+          "max": 13
+        },
+        "Row 7": {
+          "max": 16
+        },
+        "Row 7 text": {
+          "max": 44
+        },
+        "Row 7 tag": {
+          "max": 13
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 26
+        }
+      }
+    }
+  ]
+}

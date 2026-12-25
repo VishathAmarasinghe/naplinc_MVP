@@ -1,0 +1,129 @@
+{
+  "id": "457c8e91-6963-4581-98e6-7a1c62376cac",
+  "status": "draft",
+  "name": "Folder Tabs",
+  "family": "folder-tabs-list",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FCE9D0",
+      "ink": "#2D1A10",
+      "accent": "#D64F2A",
+      "accent2": "#F7B267"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Alfa Slab One",
+        "weight": 400
+      },
+      "body": {
+        "family": "Karla",
+        "weight": 500
+      },
+      "secondary": {
+        "family": "Karla",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Alfa Slab One",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "Four ordered items that each open like a folder: a name and a sentence.",
+    "style": "Overlapping file folders with numbered tabs stepping to the right, slab serif, retro rust and cream.",
+    "useCases": "What goes in a brief, four parts of a plan, resources to keep.",
+    "feel": "Handy and nostalgic, like a well kept drawer."
+  },
+  "metadata": {
+    "styleTags": [
+      "retro",
+      "illustrative"
+    ],
+    "useCaseTags": [
+      "tips",
+      "resources",
+      "checklist"
+    ],
+    "colorFamily": [
+      "cream",
+      "rust"
+    ],
+    "colorMood": "cream and rust office folders",
+    "canRecolor": true,
+    "postTypes": [
+      "guide"
+    ],
+    "structure": [
+      2,
+      12
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "steps",
+      "framework"
+    ],
+    "points": {
+      "min": 4,
+      "max": 4
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There are more than five items.",
+    "keep": "The stepping tabs and the overlap."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Four ordered items that each open like a folder: a name and a sentence",
+      "slots": {
+        "Headline": {
+          "max": 34
+        },
+        "Item 1": {
+          "max": 20
+        },
+        "Item 1 text": {
+          "max": 52
+        },
+        "Item 2": {
+          "max": 20
+        },
+        "Item 2 text": {
+          "max": 52
+        },
+        "Item 3": {
+          "max": 20
+        },
+        "Item 3 text": {
+          "max": 52
+        },
+        "Item 4": {
+          "max": 20
+        },
+        "Item 4 text": {
+          "max": 52
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 31
+        }
+      }
+    }
+  ]
+}

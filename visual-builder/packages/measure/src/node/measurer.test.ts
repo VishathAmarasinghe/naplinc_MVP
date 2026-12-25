@@ -100,6 +100,24 @@ test('a fixed-height box made for its tightly set lines is not cut off; a line t
 });
 
 
+describe('bare lines in place of writing', () => {
+  const bare = async (inner: string) => (await m.measure(page(`<div data-vb-page="p1" style="position:relative;width:1080px;height:1350px"><svg data-vb-id="n1" viewBox="0 0 900 900" style="position:absolute;left:90px;top:200px;width:900px;height:900px">${inner}</svg></div>`), 'p1')).bareLines;
+  const text = (y: number) => `<text data-vb-id="t${y}" x="104" y="${y}" font-size="30">14:02 Oven on</text>`;
+  const LINES = '<path data-vb-id="n2" d="M100 100H400M100 160h260M100 220H380" stroke="#888" stroke-width="8"/>';
+
+  test('strokes and thin bars under each other are named, with how many there are', async () => {
+    // As in the paid runs: no fill="none", so the path counted as a filled shape at first.
+    expect(await bare(LINES)).toEqual([{ id: 'n2', count: 3 }]);
+    expect(await bare([100, 160, 220].map((y, i) => `<rect data-vb-id="r${i}" x="100" y="${y}" width="${300 - 40 * i}" height="12" rx="6" fill="#888"/>`).join(''))).toHaveLength(3);
+  });
+  test('not the lines somebody wrote on, a chart grid with bars, arrows, or rules across the slide', async () => {
+    expect(await bare(LINES + text(150) + text(210))).toBeUndefined();
+    expect(await bare(`${LINES}<rect data-vb-id="b" x="180" y="80" width="60" height="180" fill="#06c"/>`)).toBeUndefined();
+    expect(await bare('<path data-vb-id="n2" d="M20 100H880M20 160H880M20 220H880" stroke="#888" stroke-width="8"/>')).toBeUndefined();
+    expect(await bare('<defs><marker id="tip" viewBox="0 0 10 10"><path d="M0 0L10 5L0 10z"/></marker></defs><path data-vb-id="n2" d="M100 100H400" stroke="#888" marker-end="url(#tip)"/><path data-vb-id="n3" d="M100 160H400" stroke="#888" marker-end="url(#tip)"/>')).toBeUndefined();
+  });
+});
+
 describe('lines through words', () => {
   const at = (x: number, y: number, w: number, h: number) => `position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
   const through = async (line: string, text = '', extra = '') => {

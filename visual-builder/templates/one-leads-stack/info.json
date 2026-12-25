@@ -1,0 +1,130 @@
+{
+  "id": "f329acd0-e834-4f29-b13a-98a7464f8d0e",
+  "status": "draft",
+  "name": "One Leads",
+  "family": "one-leads-stack",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#13254A",
+      "ink": "#F3F6FF",
+      "accent": "#FFB703",
+      "accent2": "#1F3A73"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Montserrat",
+        "weight": 800
+      },
+      "body": {
+        "family": "Montserrat",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Montserrat",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Montserrat",
+        "weight": 800
+      }
+    }
+  },
+  "embed": {
+    "fits": "One point matters most and three others support it.",
+    "style": "One large amber panel with a drawing on top, three smaller navy cards in a row below, heavy geometric type.",
+    "useCases": "Priorities, the one habit that counts, main reason and side reasons.",
+    "feel": "Decided and well ordered."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold"
+    ],
+    "useCaseTags": [
+      "strategy",
+      "priorities",
+      "tips"
+    ],
+    "colorFamily": [
+      "navy",
+      "amber"
+    ],
+    "colorMood": "navy with one amber winner",
+    "canRecolor": true,
+    "postTypes": [
+      "explainer",
+      "guide"
+    ],
+    "structure": [
+      6
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "framework"
+    ],
+    "points": {
+      "min": 4,
+      "max": 4
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "All points weigh the same.",
+    "keep": "The size difference between the first and the rest."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "One point matters most and three others support it",
+      "slots": {
+        "Headline": {
+          "max": 34
+        },
+        "Main label": {
+          "max": 13
+        },
+        "Main": {
+          "max": 18
+        },
+        "Main text": {
+          "max": 66
+        },
+        "Support 1": {
+          "max": 11
+        },
+        "Support 1 text": {
+          "max": 40
+        },
+        "Support 2": {
+          "max": 11
+        },
+        "Support 2 text": {
+          "max": 40
+        },
+        "Support 3": {
+          "max": 11
+        },
+        "Support 3 text": {
+          "max": 40
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 25
+        }
+      }
+    }
+  ]
+}

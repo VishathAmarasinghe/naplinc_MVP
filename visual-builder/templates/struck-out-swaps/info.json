@@ -1,0 +1,143 @@
+{
+  "id": "39cbe7e8-b466-4509-afba-275171078292",
+  "status": "draft",
+  "name": "Struck Out Swaps",
+  "family": "struck-out-swaps",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FEFCF3",
+      "ink": "#1C1C1C",
+      "accent": "#E63946",
+      "accent2": "#FFE8A3"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Archivo Black",
+        "weight": 400
+      },
+      "body": {
+        "family": "Archivo",
+        "weight": 500
+      },
+      "secondary": {
+        "family": "Archivo",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Kalam",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Six things to stop saying or using, each with a better replacement.",
+    "style": "Printed words crossed out with a red pen, the replacement handwritten on a yellow note beside each.",
+    "useCases": "Words to swap, tool alternatives, better questions to ask.",
+    "feel": "Cheeky and useful, a friend with a red pen."
+  },
+  "metadata": {
+    "styleTags": [
+      "hand-drawn",
+      "playful"
+    ],
+    "useCaseTags": [
+      "swap",
+      "writing",
+      "comparison"
+    ],
+    "colorFamily": [
+      "cream",
+      "red",
+      "yellow"
+    ],
+    "colorMood": "cream page, red pen, yellow notes",
+    "canRecolor": true,
+    "postTypes": [
+      "comparison",
+      "guide"
+    ],
+    "structure": [
+      15,
+      14
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "comparison",
+      "list"
+    ],
+    "points": {
+      "min": 6,
+      "max": 6
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There is no replacement for each item.",
+    "keep": "The red line through every old item."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Six things to stop saying or using, each with a better replacement",
+      "needs": "sides",
+      "slots": {
+        "Headline": {
+          "max": 22
+        },
+        "Old 1": {
+          "max": 22
+        },
+        "New 1": {
+          "max": 22
+        },
+        "Old 2": {
+          "max": 22
+        },
+        "New 2": {
+          "max": 22
+        },
+        "Old 3": {
+          "max": 22
+        },
+        "New 3": {
+          "max": 22
+        },
+        "Old 4": {
+          "max": 22
+        },
+        "New 4": {
+          "max": 22
+        },
+        "Old 5": {
+          "max": 22
+        },
+        "New 5": {
+          "max": 22
+        },
+        "Old 6": {
+          "max": 22
+        },
+        "New 6": {
+          "max": 22
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 32
+        }
+      }
+    }
+  ]
+}

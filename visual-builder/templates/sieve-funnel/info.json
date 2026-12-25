@@ -1,0 +1,134 @@
+{
+  "id": "2360d2a2-8bc1-4545-955f-c2a1096dbc57",
+  "status": "draft",
+  "name": "Funnel",
+  "family": "sieve-funnel",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#0D1B2A",
+      "ink": "#E8F1F8",
+      "accent": "#FFB400",
+      "accent2": "#3C6E8F"
+    },
+    "fonts": {
+      "heading": {
+        "family": "IBM Plex Sans",
+        "weight": 700
+      },
+      "body": {
+        "family": "IBM Plex Sans",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "IBM Plex Sans",
+        "weight": 600
+      },
+      "accent": {
+        "family": "IBM Plex Sans",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Many become few in four stages, each stage with what drops out.",
+    "style": "Four stacked bands that narrow towards one amber result, labels inside, what falls away written at the side.",
+    "useCases": "Choosing ideas, sales stages, hiring rounds.",
+    "feel": "Sharp and selective."
+  },
+  "metadata": {
+    "styleTags": [
+      "data-led",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "funnel",
+      "selection",
+      "process"
+    ],
+    "colorFamily": [
+      "navy",
+      "blue",
+      "amber"
+    ],
+    "colorMood": "night blue, blue layers, amber result",
+    "canRecolor": true,
+    "postTypes": [
+      "explainer",
+      "proof"
+    ],
+    "structure": [
+      24
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "steps",
+      "framework",
+      "data"
+    ],
+    "points": {
+      "min": 4,
+      "max": 4
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "Nothing is filtered.",
+    "keep": "The last band in the accent colour.",
+    "watchOut": "Numbers must be real or left as counts of the example."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Many become few in four stages, each stage with what drops out",
+      "slots": {
+        "Headline": {
+          "max": 42
+        },
+        "Stage 1": {
+          "max": 12
+        },
+        "Stage 1 text": {
+          "max": 28
+        },
+        "Stage 2": {
+          "max": 12
+        },
+        "Stage 2 text": {
+          "max": 28
+        },
+        "Stage 3": {
+          "max": 12
+        },
+        "Stage 3 text": {
+          "max": 28
+        },
+        "Stage 4": {
+          "max": 12
+        },
+        "Stage 4 text": {
+          "max": 28
+        },
+        "Takeaway": {
+          "max": 60
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 32
+        }
+      }
+    }
+  ]
+}

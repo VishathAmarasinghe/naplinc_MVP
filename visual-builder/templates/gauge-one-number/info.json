@@ -1,0 +1,115 @@
+{
+  "id": "c4e1cdb8-c8b5-4d21-b310-c35de9946a69",
+  "status": "draft",
+  "name": "Gauge Number",
+  "family": "gauge-one-number",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#F6F7F2",
+      "ink": "#14231C",
+      "accent": "#1FA36B",
+      "accent2": "#DDE6DC"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Space Grotesk",
+        "weight": 700
+      },
+      "body": {
+        "family": "Space Grotesk",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Space Grotesk",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Space Grotesk",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "One percentage that carries the whole post, with a sentence on what it means and the source.",
+    "style": "A thick half-ring gauge with the figure inside, plain technical grotesque, wide margins.",
+    "useCases": "Survey results, progress to a goal, a finding from research.",
+    "feel": "Clear, precise and easy to trust."
+  },
+  "metadata": {
+    "styleTags": [
+      "data-led",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "reports",
+      "results",
+      "research"
+    ],
+    "colorFamily": [
+      "white",
+      "green"
+    ],
+    "colorMood": "off white with one green reading",
+    "canRecolor": true,
+    "postTypes": [
+      "proof"
+    ],
+    "structure": [
+      31,
+      35
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "single-number",
+      "data"
+    ],
+    "points": {
+      "min": 1,
+      "max": 2
+    },
+    "density": "short",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There is no real number.",
+    "keep": "The gauge length must equal the number.",
+    "watchOut": "Draw the arc again from the real value."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "One percentage that carries the whole post, with a sentence on what it means and the source",
+      "needs": "data",
+      "slots": {
+        "Headline": {
+          "max": 46
+        },
+        "Big number": {
+          "max": 4
+        },
+        "Meaning": {
+          "max": 80
+        },
+        "Source": {
+          "max": 40
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 17
+        }
+      }
+    }
+  ]
+}

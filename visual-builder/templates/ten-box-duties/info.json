@@ -1,0 +1,166 @@
+{
+  "id": "8f683008-bc94-4f10-a3ab-83dbcfe3853e",
+  "status": "draft",
+  "name": "Ten Boxes",
+  "family": "ten-box-duties",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFE9DE",
+      "ink": "#33150A",
+      "accent": "#FF7F50",
+      "accent2": "#FFFFFF"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Rubik",
+        "weight": 700
+      },
+      "body": {
+        "family": "Rubik",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Rubik",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Rubik",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Ten duties, services or parts with an icon, a name and one line each.",
+    "style": "Two columns of five white boxes with coral icon squares, soft corners, tidy rounded sans on peach.",
+    "useCases": "What a job covers, a service list, parts of a process.",
+    "feel": "Friendly and complete, nothing left out."
+  },
+  "metadata": {
+    "styleTags": [
+      "minimal",
+      "illustrative"
+    ],
+    "useCaseTags": [
+      "role",
+      "overview",
+      "checklist"
+    ],
+    "colorFamily": [
+      "peach",
+      "coral"
+    ],
+    "colorMood": "peach with white boxes",
+    "canRecolor": true,
+    "postTypes": [
+      "guide"
+    ],
+    "structure": [
+      5,
+      7
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "list"
+    ],
+    "points": {
+      "min": 10,
+      "max": 10
+    },
+    "density": "detailed",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The items must be ranked.",
+    "keep": "Two columns of five, equal boxes."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Ten duties, services or parts with an icon, a name and one line each",
+      "slots": {
+        "Headline": {
+          "max": 33
+        },
+        "Badge": {
+          "max": 10
+        },
+        "Box 1": {
+          "max": 13
+        },
+        "Box 1 text": {
+          "max": 30
+        },
+        "Box 2": {
+          "max": 13
+        },
+        "Box 2 text": {
+          "max": 30
+        },
+        "Box 3": {
+          "max": 13
+        },
+        "Box 3 text": {
+          "max": 30
+        },
+        "Box 4": {
+          "max": 13
+        },
+        "Box 4 text": {
+          "max": 30
+        },
+        "Box 5": {
+          "max": 13
+        },
+        "Box 5 text": {
+          "max": 30
+        },
+        "Box 6": {
+          "max": 13
+        },
+        "Box 6 text": {
+          "max": 30
+        },
+        "Box 7": {
+          "max": 13
+        },
+        "Box 7 text": {
+          "max": 30
+        },
+        "Box 8": {
+          "max": 13
+        },
+        "Box 8 text": {
+          "max": 30
+        },
+        "Box 9": {
+          "max": 13
+        },
+        "Box 9 text": {
+          "max": 30
+        },
+        "Box 10": {
+          "max": 13
+        },
+        "Box 10 text": {
+          "max": 30
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 21
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "id": "131fced6-2c95-4cc3-8d07-0efab6ce1c1b",
+  "status": "draft",
+  "name": "Ring Share",
+  "family": "ring-share-split",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#F2ECE4",
+      "ink": "#2B2230",
+      "accent": "#7A3E65",
+      "accent2": "#E8B04A"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Libre Baskerville",
+        "weight": 700
+      },
+      "body": {
+        "family": "Karla",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Karla",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Libre Baskerville",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "A whole divided into three shares, each with a name and a reason.",
+    "style": "One thick ring in three colours beside a magazine-like legend, book serif headline on cream.",
+    "useCases": "How time or money is split, content mixes, survey shares.",
+    "feel": "Thoughtful, like a page of a good magazine."
+  },
+  "metadata": {
+    "styleTags": [
+      "data-led",
+      "editorial"
+    ],
+    "useCaseTags": [
+      "research",
+      "strategy",
+      "budget"
+    ],
+    "colorFamily": [
+      "cream",
+      "plum",
+      "gold"
+    ],
+    "colorMood": "cream paper, plum and gold ring",
+    "canRecolor": true,
+    "postTypes": [
+      "proof",
+      "explainer"
+    ],
+    "structure": [
+      35
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "data",
+      "framework"
+    ],
+    "points": {
+      "min": 3,
+      "max": 3
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The parts do not make one whole.",
+    "keep": "The legend in the order of the ring.",
+    "watchOut": "The ring parts must equal the values."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A whole divided into three shares, each with a name and a reason",
+      "needs": "data",
+      "slots": {
+        "Headline": {
+          "max": 38
+        },
+        "Centre": {
+          "max": 14
+        },
+        "Share 1": {
+          "max": 4
+        },
+        "Share 1 name": {
+          "max": 12
+        },
+        "Share 1 text": {
+          "max": 46
+        },
+        "Share 2": {
+          "max": 4
+        },
+        "Share 2 name": {
+          "max": 12
+        },
+        "Share 2 text": {
+          "max": 46
+        },
+        "Share 3": {
+          "max": 4
+        },
+        "Share 3 name": {
+          "max": 12
+        },
+        "Share 3 text": {
+          "max": 46
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 21
+        }
+      }
+    }
+  ]
+}

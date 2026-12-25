@@ -1,0 +1,141 @@
+{
+  "id": "d9c6ab4a-d8c5-4c36-88f2-fb4d4a0cd7c7",
+  "status": "draft",
+  "name": "Recipe Card",
+  "family": "recipe-card-method",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#D8E2DC",
+      "ink": "#2F3E46",
+      "accent": "#FFFCF2",
+      "accent2": "#E07A5F"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Playfair Display",
+        "weight": 700
+      },
+      "body": {
+        "family": "Karla",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Karla",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Kalam",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "A method told as a recipe: four ingredients and four steps, with time and yield.",
+    "style": "A cream recipe card with a chequered edge, a drawn pot, ingredients on the left and numbered method on the right.",
+    "useCases": "How to make something that is not food, a playful method.",
+    "feel": "Homely, warm and a little witty."
+  },
+  "metadata": {
+    "styleTags": [
+      "retro",
+      "illustrative"
+    ],
+    "useCaseTags": [
+      "how-to",
+      "recipe",
+      "method"
+    ],
+    "colorFamily": [
+      "sage",
+      "cream",
+      "terracotta"
+    ],
+    "colorMood": "kitchen sage with a cream card",
+    "canRecolor": true,
+    "postTypes": [
+      "guide"
+    ],
+    "structure": [
+      8,
+      2
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "steps",
+      "list"
+    ],
+    "points": {
+      "min": 8,
+      "max": 8
+    },
+    "density": "detailed",
+    "needsPhoto": false,
+    "needsIllustration": true
+  },
+  "agentNotes": {
+    "avoidWhen": "The subject is grave.",
+    "keep": "Ingredients left, method right."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A method told as a recipe: four ingredients and four steps, with time and yield",
+      "slots": {
+        "Headline": {
+          "max": 24
+        },
+        "Fact 1": {
+          "max": 24
+        },
+        "Fact 2": {
+          "max": 24
+        },
+        "Left title": {
+          "max": 14
+        },
+        "Ingredient 1": {
+          "max": 20
+        },
+        "Ingredient 2": {
+          "max": 20
+        },
+        "Ingredient 3": {
+          "max": 20
+        },
+        "Ingredient 4": {
+          "max": 20
+        },
+        "Right title": {
+          "max": 14
+        },
+        "Method 1": {
+          "max": 42
+        },
+        "Method 2": {
+          "max": 42
+        },
+        "Method 3": {
+          "max": 42
+        },
+        "Method 4": {
+          "max": 42
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 25
+        }
+      }
+    }
+  ]
+}

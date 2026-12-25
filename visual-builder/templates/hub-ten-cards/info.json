@@ -1,0 +1,169 @@
+{
+  "id": "301a76be-0763-4faf-abc3-a68bf3f3dfeb",
+  "status": "draft",
+  "name": "Hub And Ten Cards",
+  "family": "hub-ten-cards",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#F5F3FF",
+      "ink": "#1E1638",
+      "accent": "#6D3BEB",
+      "accent2": "#FF8A3D"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Outfit",
+        "weight": 800
+      },
+      "body": {
+        "family": "Outfit",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Outfit",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Outfit",
+        "weight": 800
+      }
+    }
+  },
+  "embed": {
+    "fits": "Ten parts of one system, each with a name and one short line, joined to a centre.",
+    "style": "White rounded cards in two columns joined by thin lines to a violet centre column, orange number badges.",
+    "useCases": "Everything a role covers, parts of a strategy, ten rules.",
+    "feel": "Thorough and structured."
+  },
+  "metadata": {
+    "styleTags": [
+      "illustrative",
+      "bold"
+    ],
+    "useCaseTags": [
+      "framework",
+      "overview",
+      "playbook"
+    ],
+    "colorFamily": [
+      "lavender",
+      "violet",
+      "orange"
+    ],
+    "colorMood": "lavender with violet hub and orange numbers",
+    "canRecolor": true,
+    "postTypes": [
+      "guide",
+      "explainer"
+    ],
+    "structure": [
+      25,
+      4
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "framework"
+    ],
+    "points": {
+      "min": 10,
+      "max": 10
+    },
+    "density": "detailed",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "Fewer than eight items.",
+    "keep": "Five cards on each side and the centre name."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Ten parts of one system, each with a name and one short line, joined to a centre",
+      "slots": {
+        "Headline": {
+          "max": 36
+        },
+        "Centre": {
+          "max": 9
+        },
+        "Item 1": {
+          "max": 11
+        },
+        "Item 1 text": {
+          "max": 28
+        },
+        "Item 2": {
+          "max": 11
+        },
+        "Item 2 text": {
+          "max": 28
+        },
+        "Item 3": {
+          "max": 11
+        },
+        "Item 3 text": {
+          "max": 28
+        },
+        "Item 4": {
+          "max": 11
+        },
+        "Item 4 text": {
+          "max": 28
+        },
+        "Item 5": {
+          "max": 11
+        },
+        "Item 5 text": {
+          "max": 28
+        },
+        "Item 6": {
+          "max": 11
+        },
+        "Item 6 text": {
+          "max": 28
+        },
+        "Item 7": {
+          "max": 11
+        },
+        "Item 7 text": {
+          "max": 28
+        },
+        "Item 8": {
+          "max": 11
+        },
+        "Item 8 text": {
+          "max": 28
+        },
+        "Item 9": {
+          "max": 11
+        },
+        "Item 9 text": {
+          "max": 28
+        },
+        "Item 10": {
+          "max": 11
+        },
+        "Item 10 text": {
+          "max": 28
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 37
+        }
+      }
+    }
+  ]
+}

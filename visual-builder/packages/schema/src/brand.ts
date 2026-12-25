@@ -39,6 +39,8 @@ export const BrandKitSchema = z.object({
   voice: z.string(),
   /** The look every generated image shares: medium, light, level of detail (vb4 P3.3). */
   imageStyle: z.string().min(1).default(IMAGE_STYLE_DEFAULT),
+  /** The logo as a PNG, JPG or WebP file of the workspace, e.g. "logo.png". A run can bring its own. */
+  logo: z.string().regex(/^[\w-]+(\/[\w-]+)*\.(png|jpe?g|webp)$/i, 'a picture file of the workspace').optional(),
 }).strict();
 export type BrandKit = z.infer<typeof BrandKitSchema>;
 

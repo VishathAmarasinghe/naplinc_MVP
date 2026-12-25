@@ -1,0 +1,125 @@
+{
+  "id": "da5ceece-064e-48b2-9cbd-47a3b64bd6e9",
+  "status": "draft",
+  "name": "Three Numbers",
+  "family": "three-numbers-shelf",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#1C1A3A",
+      "ink": "#F7F5FF",
+      "accent": "#FF9F6B",
+      "accent2": "#7C6CF2"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Unbounded",
+        "weight": 700
+      },
+      "body": {
+        "family": "DM Sans",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "DM Sans",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Unbounded",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Three figures of the same kind of weight, each with a line that says what it means.",
+    "style": "Three full-width shelves, each with a very wide display figure on the left and a short explanation on the right, on dark indigo.",
+    "useCases": "Quarter results, case studies, a year in numbers.",
+    "feel": "Proud but factual, never boasting."
+  },
+  "metadata": {
+    "styleTags": [
+      "data-led",
+      "bold"
+    ],
+    "useCaseTags": [
+      "results",
+      "case-study",
+      "year-review"
+    ],
+    "colorFamily": [
+      "indigo",
+      "orange"
+    ],
+    "colorMood": "night indigo with orange figures",
+    "canRecolor": true,
+    "postTypes": [
+      "proof"
+    ],
+    "structure": [
+      32
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "data",
+      "single-number"
+    ],
+    "points": {
+      "min": 3,
+      "max": 3
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There are no real numbers.",
+    "keep": "Exactly three figures and the source line."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Three figures of the same kind of weight, each with a line that says what it means",
+      "needs": "data",
+      "slots": {
+        "Headline": {
+          "max": 38
+        },
+        "Number 1": {
+          "max": 3
+        },
+        "Meaning 1": {
+          "max": 56
+        },
+        "Number 2": {
+          "max": 3
+        },
+        "Meaning 2": {
+          "max": 56
+        },
+        "Number 3": {
+          "max": 3
+        },
+        "Meaning 3": {
+          "max": 56
+        },
+        "Source": {
+          "max": 14
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 24
+        }
+      }
+    }
+  ]
+}

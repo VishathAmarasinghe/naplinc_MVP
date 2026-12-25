@@ -1,0 +1,157 @@
+{
+  "id": "e8793a58-edef-45b8-8248-23664ec7c6c9",
+  "status": "draft",
+  "name": "Nine Tiles",
+  "family": "icon-grid-nine",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFFFFF",
+      "ink": "#181A2A",
+      "accent": "#5B4BDB",
+      "accent2": "#EFEDFF"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Poppins",
+        "weight": 700
+      },
+      "body": {
+        "family": "Poppins",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Poppins",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Poppins",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Nine short items to scan at a glance: a name and three to five words each.",
+    "style": "Three by three grid of pale tiles with violet line icons, one tile filled for emphasis, geometric sans on white.",
+    "useCases": "Post formats, tool lists, features, ideas for a week.",
+    "feel": "Clean, modern and quick to scan."
+  },
+  "metadata": {
+    "styleTags": [
+      "minimal",
+      "illustrative"
+    ],
+    "useCaseTags": [
+      "tools",
+      "resources",
+      "overview"
+    ],
+    "colorFamily": [
+      "white",
+      "violet"
+    ],
+    "colorMood": "white with violet icons",
+    "canRecolor": true,
+    "postTypes": [
+      "guide"
+    ],
+    "structure": [
+      5
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "framework"
+    ],
+    "points": {
+      "min": 9,
+      "max": 9
+    },
+    "density": "detailed",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "Items need a full sentence.",
+    "keep": "All nine tiles the same size."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Nine short items to scan at a glance: a name and three to five words each",
+      "slots": {
+        "Headline": {
+          "max": 42
+        },
+        "Tile 1": {
+          "max": 14
+        },
+        "Tile 1 text": {
+          "max": 26
+        },
+        "Tile 2": {
+          "max": 14
+        },
+        "Tile 2 text": {
+          "max": 26
+        },
+        "Tile 3": {
+          "max": 14
+        },
+        "Tile 3 text": {
+          "max": 26
+        },
+        "Tile 4": {
+          "max": 14
+        },
+        "Tile 4 text": {
+          "max": 26
+        },
+        "Tile 5": {
+          "max": 14
+        },
+        "Tile 5 text": {
+          "max": 26
+        },
+        "Tile 6": {
+          "max": 14
+        },
+        "Tile 6 text": {
+          "max": 26
+        },
+        "Tile 7": {
+          "max": 14
+        },
+        "Tile 7 text": {
+          "max": 26
+        },
+        "Tile 8": {
+          "max": 14
+        },
+        "Tile 8 text": {
+          "max": 26
+        },
+        "Tile 9": {
+          "max": 14
+        },
+        "Tile 9 text": {
+          "max": 26
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 25
+        }
+      }
+    }
+  ]
+}

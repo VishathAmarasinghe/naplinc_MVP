@@ -1,0 +1,184 @@
+{
+  "id": "be2beca5-f6e7-434e-b11d-cc766521544d",
+  "status": "draft",
+  "name": "Twelve Spokes",
+  "family": "twelve-spoke-fan",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFFFFF",
+      "ink": "#1A1F36",
+      "accent": "#EF476F",
+      "accent2": "#FFD166"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Jost",
+        "weight": 700
+      },
+      "body": {
+        "family": "Jost",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Jost",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Jost",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Twelve short items that all belong to one centre idea: six on each side.",
+    "style": "A half sun of coloured spokes in the middle, each spoke leading to a short label left or right, geometric sans on white.",
+    "useCases": "Playbooks, all parts of a role, a year of topics.",
+    "feel": "Complete, bright and well organised."
+  },
+  "metadata": {
+    "styleTags": [
+      "illustrative",
+      "data-led"
+    ],
+    "useCaseTags": [
+      "playbook",
+      "overview",
+      "framework"
+    ],
+    "colorFamily": [
+      "white",
+      "pink",
+      "yellow"
+    ],
+    "colorMood": "white with a pink and yellow sun",
+    "canRecolor": true,
+    "postTypes": [
+      "guide",
+      "explainer"
+    ],
+    "structure": [
+      25,
+      5
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "framework"
+    ],
+    "points": {
+      "min": 12,
+      "max": 12
+    },
+    "density": "detailed",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The items have an order.",
+    "keep": "The same number of labels on both sides."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Twelve short items that all belong to one centre idea: six on each side",
+      "slots": {
+        "Headline": {
+          "max": 28
+        },
+        "Support": {
+          "max": 61
+        },
+        "Centre": {
+          "max": 10
+        },
+        "Item 1 label": {
+          "max": 11
+        },
+        "Item 1": {
+          "max": 16
+        },
+        "Item 2 label": {
+          "max": 11
+        },
+        "Item 2": {
+          "max": 16
+        },
+        "Item 3 label": {
+          "max": 11
+        },
+        "Item 3": {
+          "max": 16
+        },
+        "Item 4 label": {
+          "max": 11
+        },
+        "Item 4": {
+          "max": 16
+        },
+        "Item 5 label": {
+          "max": 11
+        },
+        "Item 5": {
+          "max": 16
+        },
+        "Item 6 label": {
+          "max": 11
+        },
+        "Item 6": {
+          "max": 16
+        },
+        "Item 7 label": {
+          "max": 11
+        },
+        "Item 7": {
+          "max": 16
+        },
+        "Item 8 label": {
+          "max": 11
+        },
+        "Item 8": {
+          "max": 16
+        },
+        "Item 9 label": {
+          "max": 11
+        },
+        "Item 9": {
+          "max": 16
+        },
+        "Item 10 label": {
+          "max": 11
+        },
+        "Item 10": {
+          "max": 16
+        },
+        "Item 11 label": {
+          "max": 11
+        },
+        "Item 11": {
+          "max": 16
+        },
+        "Item 12 label": {
+          "max": 11
+        },
+        "Item 12": {
+          "max": 16
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 23
+        }
+      }
+    }
+  ]
+}

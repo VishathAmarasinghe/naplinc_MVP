@@ -1,0 +1,156 @@
+{
+  "id": "d6552e58-058b-4526-bd1b-1b42b66e069b",
+  "status": "draft",
+  "name": "Dictionary Page",
+  "family": "dictionary-entries",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#F4F1EA",
+      "ink": "#221F1A",
+      "accent": "#8C1C13",
+      "accent2": "#DAD3C4"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Playfair Display",
+        "weight": 700
+      },
+      "body": {
+        "family": "Lora",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Lora",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Playfair Display",
+        "weight": 500
+      }
+    }
+  },
+  "embed": {
+    "fits": "Five terms explained in one plain sentence each, in the way a dictionary would.",
+    "style": "Two-letter guide words, thin rules and entries in book serif with small word kinds, on warm paper.",
+    "useCases": "Glossaries, jargon explained, honest definitions with a wink.",
+    "feel": "Learned, dry and a little witty."
+  },
+  "metadata": {
+    "styleTags": [
+      "editorial",
+      "retro"
+    ],
+    "useCaseTags": [
+      "glossary",
+      "education",
+      "explainer"
+    ],
+    "colorFamily": [
+      "paper",
+      "dark red"
+    ],
+    "colorMood": "old paper with dark red ink",
+    "canRecolor": true,
+    "postTypes": [
+      "explainer",
+      "guide"
+    ],
+    "structure": [
+      2,
+      10
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "list",
+      "framework"
+    ],
+    "points": {
+      "min": 5,
+      "max": 5
+    },
+    "density": "detailed",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The content is not about terms.",
+    "keep": "Word, kind and one sentence for each entry."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Five terms explained in one plain sentence each, in the way a dictionary would",
+      "slots": {
+        "Guide word left": {
+          "max": 7
+        },
+        "Guide word right": {
+          "max": 7
+        },
+        "Headline": {
+          "max": 36
+        },
+        "Term 1": {
+          "max": 16
+        },
+        "Term 1 kind": {
+          "max": 10
+        },
+        "Term 1 meaning": {
+          "max": 52
+        },
+        "Term 2": {
+          "max": 16
+        },
+        "Term 2 kind": {
+          "max": 10
+        },
+        "Term 2 meaning": {
+          "max": 52
+        },
+        "Term 3": {
+          "max": 16
+        },
+        "Term 3 kind": {
+          "max": 10
+        },
+        "Term 3 meaning": {
+          "max": 52
+        },
+        "Term 4": {
+          "max": 16
+        },
+        "Term 4 kind": {
+          "max": 10
+        },
+        "Term 4 meaning": {
+          "max": 52
+        },
+        "Term 5": {
+          "max": 16
+        },
+        "Term 5 kind": {
+          "max": 10
+        },
+        "Term 5 meaning": {
+          "max": 52
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 13
+        }
+      }
+    }
+  ]
+}

@@ -2,7 +2,10 @@ import { z } from 'zod';
 import { ALLOW, isAllowedStyle } from './allowlist.ts';
 import type { BrandKit } from './brand.ts';
 import { themeTokens } from './brand.ts';
+import { DesignFontsSchema } from './fonts.ts';
 import { type Hex, isHex } from './color.ts';
+import { BRAND_PARTS, type BrandPartKind } from './brandParts.ts';
+import { FADES, PATTERN_SLUGS, TEXTURE_SLUGS } from './patterns.ts';
 import { BLOCK_NAMES, CANVAS, FILTER_RANGE, FOOTER_NOTE_MAX_CHARS, MAX_NAME, MAX_PAGES, NODE_ROLES, ZOOM_RANGE } from './constants.ts';
 
 export type TokenRef = `$${string}`;
@@ -26,6 +29,10 @@ export const RunSchema = z.object({
   bold: z.boolean().optional(),
   italic: z.boolean().optional(),
   color: ColorSchema.optional(),
+  underline: z.boolean().optional(),
+  strike: z.boolean().optional(),
+  /** A colour behind the words. `radius` and `spread` run from 0 (square, tight) to 100. */
+  highlight: z.object({ color: ColorSchema, radius: z.number().min(0).max(100), spread: z.number().min(0).max(100) }).strict().optional(),
 }).strict();
 export type Run = z.infer<typeof RunSchema>;
 
@@ -38,6 +45,36 @@ export const PositionSchema = z.object({
   home: z.object({ parentId: z.string().min(1), afterId: z.string().min(1).nullable() }).strict(),
 }).strict();
 
+// ── Colours, gradients, patterns and pictures that fill a slide or a part ────────────────────────────────────────
+
+const layerShape = {
+  /** Its strength; 1 when left out. */
+  opacity: Unit.optional(),
+  /** Switched off, and kept. */
+  off: z.literal(true).optional(),
+};
+export const GRADIENT_SHAPES = ['line', 'round', 'circle'] as const;
+export const GRADIENT_STOPS_MAX = 6;
+const GradientSchema = z.object({
+  type: z.literal('gradient'), angle: z.number(), from: ColorSchema, to: ColorSchema,
+  /** Colours between the two ends; `at` is a share of the way. */
+  via: z.array(z.object({ color: ColorSchema, at: Unit }).strict()).max(GRADIENT_STOPS_MAX).optional(),
+  /** In a line (when left out), from a point outwards, or around a point. */
+  shape: z.enum(GRADIENT_SHAPES).optional(),
+  /** The point of the last two. */
+  at: FocusSchema.optional(),
+  ...layerShape,
+}).strict();
+export type Gradient = z.infer<typeof GradientSchema>;
+export const PATTERN_SCALE = [0.25, 5] as const;
+const PatternLayerSchema = z.object({
+  type: z.literal('pattern'), pattern: z.enum(PATTERN_SLUGS), color: ColorSchema, ...layerShape, opacity: Unit,
+  scale: z.number().min(PATTERN_SCALE[0]).max(PATTERN_SCALE[1]).optional(), angle: z.number().min(-360).max(360).optional(), fade: z.enum(FADES).optional(),
+}).strict();
+export type PatternLayer = z.infer<typeof PatternLayerSchema>;
+export const FillingSchema = z.discriminatedUnion('type', [GradientSchema, PatternLayerSchema]);
+export type Filling = z.infer<typeof FillingSchema>;
+
 const baseShape = {
   id: z.string().min(1),
   name: z.string().min(1).max(MAX_NAME).optional(),
@@ -45,6 +82,23 @@ const baseShape = {
   locked: z.array(z.string().min(1)).optional(),
   move: PointSchema.optional(),
   position: PositionSchema.optional(),
+  /** Turned by hand, in degrees, on top of what its own style says. */
+  angle: z.number().min(-360).max(360).optional(),
+  /** Not shown and not exported; it keeps its place, so nothing else shifts. */
+  hidden: z.literal(true).optional(),
+  /** Locked by the user as a whole: neither the canvas nor the agent changes it until it is unlocked. */
+  pinned: z.literal(true).optional(),
+  /** Parts of a page with the same group are selected, moved and scaled together, wherever they stand in the layout. */
+  group: z.string().min(1).max(40).optional(),
+  /** Parts on several slides with the same link are one part to the user: the editor changes them together. */
+  link: z.string().min(1).max(40).optional(),
+  /**
+   * What hangs over the left or right edge goes on on the slides beside this one. The part stands on one slide only and the
+   * renderer draws the rest, so both halves always fit. For parts directly on the slide. false: the user turned it off.
+   */
+  over: z.boolean().optional(),
+  /** The part of the user's brand this part shows (ownBrand.ts), so that a new name or photo finds it. */
+  brand: z.enum(BRAND_PARTS).optional(),
 };
 
 type BaseNode = {
@@ -54,7 +108,20 @@ type BaseNode = {
   locked?: string[];
   move?: { x: number; y: number };
   position?: z.infer<typeof PositionSchema>;
+  angle?: number;
+  hidden?: true;
+  pinned?: true;
+  group?: string;
+  link?: string;
+  over?: boolean;
+  brand?: BrandPartKind;
 };
+
+export const LIST_KINDS = ['bullet', 'number'] as const;
+export type ListKind = (typeof LIST_KINDS)[number];
+/** Which edge of a text stays where it is when its words need more or less room. Without one: the top. */
+export const ANCHORS = ['top', 'middle', 'bottom'] as const;
+export type Anchor = (typeof ANCHORS)[number];
 
 export type ElementNode = BaseNode & {
   type?: 'element';
@@ -62,6 +129,11 @@ export type ElementNode = BaseNode & {
   attrs?: Record<string, string>;
   style?: Record<string, string>;
   runs?: Run[];
+  /** Every line of the text is an item. */
+  list?: ListKind;
+  anchor?: Anchor;
+  /** A gradient or a pattern over the colour of a box or of a shape in a drawing. */
+  filling?: Filling;
   children?: Node[];
 };
 
@@ -119,7 +191,13 @@ const SVG_TAGS = new Set<string>(ALLOW.svgTags);
 const ALL_TAGS = new Set<string>([...ALLOW.htmlTags, ...ALLOW.svgTags]);
 const SVG_ATTRS = new Set<string>([...ALLOW.svgPresentationAttrs, ...ALLOW.svgGeometryAttrs]);
 
-export const ElementNodeSchema: z.ZodType<ElementNode, z.ZodTypeDef, unknown> = z.lazy(() =>
+/** `z.lazy` calls its function for every node it parses: without this the schemas would be built anew hundreds of times for one design. */
+function once<T>(make: () => T): () => T {
+  let made: T | undefined;
+  return () => (made ??= make());
+}
+
+export const ElementNodeSchema: z.ZodType<ElementNode, z.ZodTypeDef, unknown> = z.lazy(once(() =>
   z.object({
     ...baseShape,
     type: z.literal('element').optional(),
@@ -127,6 +205,9 @@ export const ElementNodeSchema: z.ZodType<ElementNode, z.ZodTypeDef, unknown> = 
     attrs: z.record(z.string()).optional(),
     style: z.record(z.string()).optional(),
     runs: z.array(RunSchema).optional(),
+    list: z.enum(LIST_KINDS).optional(),
+    anchor: z.enum(ANCHORS).optional(),
+    filling: FillingSchema.optional(),
     children: z.array(NodeSchema).optional(),
   }).strict().superRefine((n, ctx) => {
     if (n.runs !== undefined && n.children !== undefined) {
@@ -146,18 +227,22 @@ export const ElementNodeSchema: z.ZodType<ElementNode, z.ZodTypeDef, unknown> = 
       }
     }
   }),
-);
+));
 
-export const NodeSchema: z.ZodType<Node, z.ZodTypeDef, unknown> = z.lazy(() =>
+export const NodeSchema: z.ZodType<Node, z.ZodTypeDef, unknown> = z.lazy(once(() =>
   z.union([ImageNodeSchema, IconNodeSchema, BlockNodeSchema, SpacerNodeSchema, ElementNodeSchema]),
-) as z.ZodType<Node, z.ZodTypeDef, unknown>;
+)) as z.ZodType<Node, z.ZodTypeDef, unknown>;
 
+/** What can lie behind a slide, from the bottom up, in any order and number. */
+export const BACKGROUND_LAYERS_MAX = 12;
 export const BackgroundLayerSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('solid'), color: ColorSchema }).strict(),
-  z.object({ type: z.literal('gradient'), angle: z.number(), from: ColorSchema, to: ColorSchema }).strict(),
-  z.object({ type: z.literal('dots'), gap: z.number().positive(), color: ColorSchema, opacity: Unit }).strict(),
-  z.object({ type: z.literal('image'), asset: z.string().min(1), focus: FocusSchema }).strict(),
-  z.object({ type: z.literal('overlay'), color: ColorSchema, opacity: Unit }).strict(),
+  z.object({ type: z.literal('solid'), color: ColorSchema, ...layerShape }).strict(),
+  GradientSchema,
+  z.object({ type: z.literal('dots'), gap: z.number().positive(), color: ColorSchema, ...layerShape, opacity: Unit }).strict(),
+  PatternLayerSchema,
+  z.object({ type: z.literal('texture'), texture: z.enum(TEXTURE_SLUGS), color: ColorSchema, ...layerShape, opacity: Unit, scale: z.number().min(PATTERN_SCALE[0]).max(PATTERN_SCALE[1]).optional() }).strict(),
+  z.object({ type: z.literal('image'), asset: z.string().min(1), focus: FocusSchema, ...layerShape }).strict(),
+  z.object({ type: z.literal('overlay'), color: ColorSchema, ...layerShape, opacity: Unit }).strict(),
 ]);
 export type BackgroundLayer = z.infer<typeof BackgroundLayerSchema>;
 
@@ -167,10 +252,17 @@ export const PageSchema = z.object({
   textTone: z.enum(['auto', 'light', 'dark']).optional(),
   /** Call to action or swipe cue on the right of the code-drawn footer. */
   footerNote: z.string().min(1).max(FOOTER_NOTE_MAX_CHARS).optional(),
-  background: z.array(BackgroundLayerSchema),
+  background: z.array(BackgroundLayerSchema).max(BACKGROUND_LAYERS_MAX),
+  /** Colours and fonts only this slide has; everything else comes from the design. */
+  tokens: z.record(HexSchema).optional(),
+  fonts: DesignFontsSchema.optional(),
   root: ElementNodeSchema,
 }).strict();
 export type Page = z.infer<typeof PageSchema>;
+
+/** The colours and fonts a slide is drawn with. */
+export const pageTokens = (design: Pick<Design, 'tokens'>, page: Pick<Page, 'tokens'> | undefined): Record<string, Hex> => (page?.tokens ? { ...design.tokens, ...page.tokens } : design.tokens);
+export const pageFonts = (design: Pick<Design, 'fonts'>, page: Pick<Page, 'fonts'> | undefined): Design['fonts'] => (page?.fonts ? { ...design.fonts, ...page.fonts } : design.fonts);
 
 export const ClaimSchema = z.object({
   nodeId: z.string().min(1),
@@ -234,6 +326,8 @@ export const DesignSchema = z.object({
   }).strict(),
   theme: z.string().min(1),
   tokens: z.record(HexSchema),
+  /** The font of each job (fonts.ts); a job left out falls back to the brand's font. */
+  fonts: DesignFontsSchema.optional(),
   pages: z.array(PageSchema).min(1, 'a design needs at least 1 page'),
   claims: z.array(ClaimSchema),
   origin: z.object({

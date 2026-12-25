@@ -1,0 +1,127 @@
+{
+  "id": "512768f4-1246-4083-90c0-6b9abc446a5c",
+  "status": "draft",
+  "name": "Chevron Chain",
+  "family": "chevron-chain",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#003049",
+      "ink": "#FDF9EE",
+      "accent": "#F77F00",
+      "accent2": "#FCBF49"
+    },
+    "fonts": {
+      "heading": {
+        "family": "League Spartan",
+        "weight": 800
+      },
+      "body": {
+        "family": "Work Sans",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Work Sans",
+        "weight": 600
+      },
+      "accent": {
+        "family": "League Spartan",
+        "weight": 800
+      }
+    }
+  },
+  "embed": {
+    "fits": "Four steps that lead into each other, each a verb and a sentence.",
+    "style": "Four big downward arrows stacked and locked together in orange and yellow, bold geometric verbs inside.",
+    "useCases": "A method, how you work with clients, a routine.",
+    "feel": "Forward and energetic."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold"
+    ],
+    "useCaseTags": [
+      "process",
+      "how-to",
+      "method"
+    ],
+    "colorFamily": [
+      "navy",
+      "orange",
+      "yellow"
+    ],
+    "colorMood": "deep navy with orange and yellow arrows",
+    "canRecolor": true,
+    "postTypes": [
+      "guide",
+      "explainer"
+    ],
+    "structure": [
+      20
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "steps"
+    ],
+    "points": {
+      "min": 4,
+      "max": 4
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The steps can be done in any order.",
+    "keep": "One verb per arrow."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Four steps that lead into each other, each a verb and a sentence",
+      "slots": {
+        "Headline": {
+          "max": 38
+        },
+        "Step title 1": {
+          "max": 14
+        },
+        "Step text 1": {
+          "max": 44
+        },
+        "Step title 2": {
+          "max": 14
+        },
+        "Step text 2": {
+          "max": 44
+        },
+        "Step title 3": {
+          "max": 14
+        },
+        "Step text 3": {
+          "max": 44
+        },
+        "Step title 4": {
+          "max": 14
+        },
+        "Step text 4": {
+          "max": 44
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 19
+        }
+      }
+    }
+  ]
+}

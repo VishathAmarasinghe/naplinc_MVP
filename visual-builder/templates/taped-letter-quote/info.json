@@ -1,0 +1,115 @@
+{
+  "id": "5e0ebcba-6560-4ecb-b977-12b57d3ece62",
+  "status": "draft",
+  "name": "Taped Letter",
+  "family": "taped-letter-quote",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#C9D6C3",
+      "ink": "#22301F",
+      "accent": "#FFFDF6",
+      "accent2": "#E8A87C"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Lora",
+        "weight": 500
+      },
+      "body": {
+        "family": "Karla",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Karla",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Kalam",
+        "weight": 400
+      }
+    }
+  },
+  "embed": {
+    "fits": "A longer message from a real person, such as a customer note, up to sixty words.",
+    "style": "A slightly turned sheet of cream paper held by tape on a sage surface, book serif, handwritten signature.",
+    "useCases": "Customer letters, thank-you notes, a lesson told as a letter.",
+    "feel": "Warm, honest and unhurried."
+  },
+  "metadata": {
+    "styleTags": [
+      "hand-drawn",
+      "editorial"
+    ],
+    "useCaseTags": [
+      "testimonial",
+      "thank-you",
+      "story"
+    ],
+    "colorFamily": [
+      "sage",
+      "cream"
+    ],
+    "colorMood": "sage desk, cream paper",
+    "canRecolor": true,
+    "postTypes": [
+      "proof",
+      "statement"
+    ],
+    "structure": [
+      38,
+      39
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "story",
+      "opinion"
+    ],
+    "points": {
+      "min": 1,
+      "max": 1
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The words were not written by somebody.",
+    "keep": "The paper, the tape and the handwritten name."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A longer message from a real person, such as a customer note, up to sixty words",
+      "needs": "quote",
+      "slots": {
+        "Greeting": {
+          "max": 13
+        },
+        "Headline": {
+          "max": 50
+        },
+        "Letter": {
+          "max": 145
+        },
+        "Signed": {
+          "max": 24
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 24
+        }
+      }
+    }
+  ]
+}

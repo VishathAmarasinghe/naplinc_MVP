@@ -3,6 +3,8 @@ export const CANVAS = { w: 1080, h: 1350 } as const;
 export const MARGIN = 64;
 export const MIN_BODY_PX = 22;
 export const MIN_CONTRAST = 4.5;
+/** Slides of an older carousel project; the slide tools of the shared operations read it. */
+export const MIN_SLIDES = 1;
 export const MAX_PAGES = 8;
 export const MAX_ELEMENTS_PER_PAGE = 400;
 export const MAX_HTML_BYTES = 61440;

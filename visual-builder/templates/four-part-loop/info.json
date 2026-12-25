@@ -1,0 +1,132 @@
+{
+  "id": "0ddeaa34-1ab7-4a8f-9e48-8466ab6e1afb",
+  "status": "draft",
+  "name": "Four Part Loop",
+  "family": "four-part-loop",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFF7E8",
+      "ink": "#2C1B0E",
+      "accent": "#E76F51",
+      "accent2": "#2A9D8F"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Nunito",
+        "weight": 800
+      },
+      "body": {
+        "family": "Nunito",
+        "weight": 500
+      },
+      "secondary": {
+        "family": "Nunito",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Nunito",
+        "weight": 800
+      }
+    }
+  },
+  "embed": {
+    "fits": "A loop of four parts that repeats, such as a weekly routine.",
+    "style": "Four thick curved arrows form a ring with an icon in each part and the name of the loop in the middle, text in the corners.",
+    "useCases": "Routines, feedback loops, how content feeds itself.",
+    "feel": "Smooth and never ending, in a good way."
+  },
+  "metadata": {
+    "styleTags": [
+      "illustrative",
+      "playful"
+    ],
+    "useCaseTags": [
+      "cycle",
+      "routine",
+      "method"
+    ],
+    "colorFamily": [
+      "cream",
+      "coral",
+      "teal"
+    ],
+    "colorMood": "cream with coral and teal arrows",
+    "canRecolor": true,
+    "postTypes": [
+      "explainer",
+      "guide"
+    ],
+    "structure": [
+      23
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "framework",
+      "steps"
+    ],
+    "points": {
+      "min": 4,
+      "max": 4
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The process has a clear end.",
+    "keep": "Four parts that lead round to the first."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A loop of four parts that repeats, such as a weekly routine",
+      "slots": {
+        "Headline": {
+          "max": 32
+        },
+        "Centre": {
+          "max": 12
+        },
+        "Part 1": {
+          "max": 12
+        },
+        "Part 1 text": {
+          "max": 34
+        },
+        "Part 2": {
+          "max": 12
+        },
+        "Part 2 text": {
+          "max": 34
+        },
+        "Part 3": {
+          "max": 12
+        },
+        "Part 3 text": {
+          "max": 34
+        },
+        "Part 4": {
+          "max": 12
+        },
+        "Part 4 text": {
+          "max": 34
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 26
+        }
+      }
+    }
+  ]
+}

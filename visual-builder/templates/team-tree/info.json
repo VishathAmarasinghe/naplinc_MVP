@@ -1,0 +1,143 @@
+{
+  "id": "ef369ce5-f769-4df5-ab4e-244c6af8e95c",
+  "status": "draft",
+  "name": "Team Tree",
+  "family": "team-tree",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#F6F8FB",
+      "ink": "#142033",
+      "accent": "#3056D3",
+      "accent2": "#D7E0F7"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Montserrat",
+        "weight": 800
+      },
+      "body": {
+        "family": "Montserrat",
+        "weight": 500
+      },
+      "secondary": {
+        "family": "Montserrat",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Montserrat",
+        "weight": 800
+      }
+    }
+  },
+  "embed": {
+    "fits": "One whole split into three branches, each with three parts.",
+    "style": "A tidy tree: a dark top node, three blue heads and white leaves joined by straight lines, geometric sans.",
+    "useCases": "Teams and roles, a topic plan, parts of a service.",
+    "feel": "Orderly and professional."
+  },
+  "metadata": {
+    "styleTags": [
+      "minimal",
+      "data-led"
+    ],
+    "useCaseTags": [
+      "org-chart",
+      "roles",
+      "structure"
+    ],
+    "colorFamily": [
+      "white",
+      "blue"
+    ],
+    "colorMood": "cool white with blue nodes",
+    "canRecolor": true,
+    "postTypes": [
+      "explainer",
+      "guide"
+    ],
+    "structure": [
+      29
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "framework",
+      "list"
+    ],
+    "points": {
+      "min": 12,
+      "max": 12
+    },
+    "density": "detailed",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The parts do not belong to a whole.",
+    "keep": "Three branches with the same number of leaves."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "One whole split into three branches, each with three parts",
+      "slots": {
+        "Headline": {
+          "max": 34
+        },
+        "Root": {
+          "max": 20
+        },
+        "Branch 1": {
+          "max": 11
+        },
+        "Leaf 1-1": {
+          "max": 22
+        },
+        "Leaf 1-2": {
+          "max": 22
+        },
+        "Leaf 1-3": {
+          "max": 22
+        },
+        "Branch 2": {
+          "max": 11
+        },
+        "Leaf 2-1": {
+          "max": 22
+        },
+        "Leaf 2-2": {
+          "max": 22
+        },
+        "Leaf 2-3": {
+          "max": 22
+        },
+        "Branch 3": {
+          "max": 11
+        },
+        "Leaf 3-1": {
+          "max": 22
+        },
+        "Leaf 3-2": {
+          "max": 22
+        },
+        "Leaf 3-3": {
+          "max": 22
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 18
+        }
+      }
+    }
+  ]
+}

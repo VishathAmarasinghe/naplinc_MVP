@@ -1,0 +1,126 @@
+{
+  "id": "52a38fa4-1e3a-4fca-bc42-022bbbe01045",
+  "status": "draft",
+  "name": "Terminal Window",
+  "family": "terminal-window",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#1B1F3B",
+      "ink": "#EEF1FF",
+      "accent": "#8AFF80",
+      "accent2": "#0B0D1A"
+    },
+    "fonts": {
+      "heading": {
+        "family": "JetBrains Mono",
+        "weight": 700
+      },
+      "body": {
+        "family": "JetBrains Mono",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "JetBrains Mono",
+        "weight": 500
+      },
+      "accent": {
+        "family": "JetBrains Mono",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "A prompt, a command or a short script the reader can copy, with the answer it gives.",
+    "style": "One big terminal window with three dots, monospaced lines, green prompt signs and a boxed answer on indigo.",
+    "useCases": "Prompts to copy, developer tips, how to ask an AI.",
+    "feel": "Nerdy, exact and useful."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold",
+      "illustrative"
+    ],
+    "useCaseTags": [
+      "tech",
+      "prompt",
+      "tutorial"
+    ],
+    "colorFamily": [
+      "indigo",
+      "green"
+    ],
+    "colorMood": "indigo desk, black terminal, green prompt",
+    "canRecolor": true,
+    "postTypes": [
+      "guide",
+      "explainer"
+    ],
+    "structure": [
+      41
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "steps",
+      "list",
+      "other"
+    ],
+    "points": {
+      "min": 4,
+      "max": 6
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The reader is not used to screens like this.",
+    "keep": "Real words that can be copied, one answer."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A prompt, a command or a short script the reader can copy, with the answer it gives",
+      "slots": {
+        "Headline": {
+          "max": 38
+        },
+        "Line 1": {
+          "max": 40
+        },
+        "Line 2": {
+          "max": 40
+        },
+        "Line 3": {
+          "max": 40
+        },
+        "Line 4": {
+          "max": 40
+        },
+        "Line 5": {
+          "max": 40
+        },
+        "Answer label": {
+          "max": 14
+        },
+        "Answer": {
+          "max": 44
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 22
+        }
+      }
+    }
+  ]
+}

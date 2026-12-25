@@ -1,0 +1,136 @@
+{
+  "id": "72fedc7b-879b-46cf-bffe-e7dcc3b26224",
+  "status": "draft",
+  "name": "Sliders",
+  "family": "slider-extremes",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#1E1B2E",
+      "ink": "#F8F5FF",
+      "accent": "#FF8FAB",
+      "accent2": "#3A3556"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Outfit",
+        "weight": 700
+      },
+      "body": {
+        "family": "Outfit",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Outfit",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Outfit",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Five qualities that each lie somewhere between two extremes.",
+    "style": "Five horizontal sliders with round pink knobs at different places, a word at each end, on dark violet.",
+    "useCases": "Tone of voice, brand personality, where a method stands.",
+    "feel": "Playful and precise, like a sound mixer."
+  },
+  "metadata": {
+    "styleTags": [
+      "minimal",
+      "playful"
+    ],
+    "useCaseTags": [
+      "positioning",
+      "tone-of-voice",
+      "self-check"
+    ],
+    "colorFamily": [
+      "dark violet",
+      "pink"
+    ],
+    "colorMood": "dark violet mixing desk with pink knobs",
+    "canRecolor": true,
+    "postTypes": [
+      "explainer",
+      "comparison"
+    ],
+    "structure": [
+      17
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "comparison",
+      "framework"
+    ],
+    "points": {
+      "min": 5,
+      "max": 5
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The answers are yes or no.",
+    "keep": "Opposite words of about the same length.",
+    "watchOut": "Move each knob to where the content puts it."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Five qualities that each lie somewhere between two extremes",
+      "needs": "sides",
+      "slots": {
+        "Headline": {
+          "max": 32
+        },
+        "Left 1": {
+          "max": 12
+        },
+        "Right 1": {
+          "max": 12
+        },
+        "Left 2": {
+          "max": 12
+        },
+        "Right 2": {
+          "max": 12
+        },
+        "Left 3": {
+          "max": 12
+        },
+        "Right 3": {
+          "max": 12
+        },
+        "Left 4": {
+          "max": 12
+        },
+        "Right 4": {
+          "max": 12
+        },
+        "Left 5": {
+          "max": 12
+        },
+        "Right 5": {
+          "max": 12
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 18
+        }
+      }
+    }
+  ]
+}

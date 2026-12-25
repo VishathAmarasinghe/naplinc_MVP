@@ -7,12 +7,12 @@ import { renderSpacer } from './spacer.ts';
 import type { NodeEnv } from './types.ts';
 
 export type { NodeEnv } from './types.ts';
-export { renderRuns, MARK_CSS } from './runs.ts';
+export { renderList, renderRuns, MARK_CSS } from './runs.ts';
 export { blurWarning, computeCrop, shapeCss, type Crop } from './crop.ts';
 
 /** Renders any node to an HTML string. Children are never the root. */
 export function renderNode(node: Node, env: NodeEnv): string {
-  const child = (n: Node) => renderNode(n, { ...env, isRoot: false });
+  const child = (n: Node) => renderNode(n, { ...env, isRoot: false, around: undefined });
   switch (node.type) {
     case 'spacer': return renderSpacer(node);
     case 'image': return renderImage(node, env);

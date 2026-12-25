@@ -1,0 +1,135 @@
+{
+  "id": "e6272def-7fd3-4bb9-bfb7-cf31c45b1f9a",
+  "status": "draft",
+  "name": "Two Way Map",
+  "family": "two-way-map",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#F3F9F9",
+      "ink": "#0F2D33",
+      "accent": "#0FA3B1",
+      "accent2": "#F7A072"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Montserrat",
+        "weight": 800
+      },
+      "body": {
+        "family": "Montserrat",
+        "weight": 500
+      },
+      "secondary": {
+        "family": "Montserrat",
+        "weight": 700
+      },
+      "accent": {
+        "family": "Montserrat",
+        "weight": 800
+      }
+    }
+  },
+  "embed": {
+    "fits": "Items placed by two qualities at once, with a name for each of the four fields.",
+    "style": "A two by two board of coloured fields with arrows for the axes, one field filled strongly, short labels inside.",
+    "useCases": "Priorities, effort and effect, choosing topics.",
+    "feel": "Analytical and helpful."
+  },
+  "metadata": {
+    "styleTags": [
+      "data-led",
+      "minimal"
+    ],
+    "useCaseTags": [
+      "priorities",
+      "strategy",
+      "decision"
+    ],
+    "colorFamily": [
+      "white",
+      "teal",
+      "orange"
+    ],
+    "colorMood": "pale sea with teal and apricot fields",
+    "canRecolor": true,
+    "postTypes": [
+      "explainer",
+      "guide"
+    ],
+    "structure": [
+      18
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "framework",
+      "comparison"
+    ],
+    "points": {
+      "min": 4,
+      "max": 8
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "Only one quality matters.",
+    "keep": "Axis names and one highlighted field."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Items placed by two qualities at once, with a name for each of the four fields",
+      "slots": {
+        "Headline": {
+          "max": 38
+        },
+        "Field 1": {
+          "max": 14
+        },
+        "Field 1 text": {
+          "max": 48
+        },
+        "Field 2": {
+          "max": 14
+        },
+        "Field 2 text": {
+          "max": 48
+        },
+        "Field 3": {
+          "max": 14
+        },
+        "Field 3 text": {
+          "max": 48
+        },
+        "Field 4": {
+          "max": 14
+        },
+        "Field 4 text": {
+          "max": 48
+        },
+        "Axis left": {
+          "max": 16
+        },
+        "Axis right": {
+          "max": 16
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 28
+        }
+      }
+    }
+  ]
+}

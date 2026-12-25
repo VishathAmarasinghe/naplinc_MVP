@@ -1,0 +1,129 @@
+{
+  "id": "e4fd64d0-4bb5-44dc-b6b5-7aaa31ad65bf",
+  "status": "draft",
+  "name": "Photo Grid Recap",
+  "family": "photo-grid-recap",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFFFFF",
+      "ink": "#15202B",
+      "accent": "#FF5964",
+      "accent2": "#35A7FF"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Poppins",
+        "weight": 700
+      },
+      "body": {
+        "family": "Poppins",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Poppins",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Poppins",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Four photos of one event or month with a title and three small numbers or facts.",
+    "style": "A mixed-size photo wall with rounded corners, one tile holds the title in coral, a row of short facts below.",
+    "useCases": "Event recaps, a month in pictures, a team day.",
+    "feel": "Happy and full of life."
+  },
+  "metadata": {
+    "styleTags": [
+      "photo-led",
+      "playful"
+    ],
+    "useCaseTags": [
+      "event-recap",
+      "team",
+      "month-review"
+    ],
+    "colorFamily": [
+      "white",
+      "coral",
+      "blue"
+    ],
+    "colorMood": "white album with coral and blue",
+    "canRecolor": true,
+    "postTypes": [
+      "proof",
+      "statement"
+    ],
+    "structure": [
+      9,
+      32
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "story",
+      "list",
+      "news"
+    ],
+    "points": {
+      "min": 3,
+      "max": 4
+    },
+    "density": "normal",
+    "needsPhoto": true,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There is only one photo.",
+    "keep": "One title tile among the pictures.",
+    "watchOut": "Put real photos in place of the drawn scenes."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Four photos of one event or month with a title and three small numbers or facts",
+      "slots": {
+        "Kicker": {
+          "max": 17
+        },
+        "Headline": {
+          "max": 28
+        },
+        "Number 1": {
+          "max": 2
+        },
+        "Number 1 text": {
+          "max": 24
+        },
+        "Number 2": {
+          "max": 2
+        },
+        "Number 2 text": {
+          "max": 24
+        },
+        "Number 3": {
+          "max": 2
+        },
+        "Number 3 text": {
+          "max": 24
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 27
+        }
+      }
+    }
+  ]
+}

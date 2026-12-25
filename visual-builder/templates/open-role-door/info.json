@@ -1,0 +1,119 @@
+{
+  "id": "cb22d40e-6474-430e-b5a2-3de3f430d9e8",
+  "status": "draft",
+  "name": "Open Door Role",
+  "family": "open-role-door",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFD9E0",
+      "ink": "#3B0D1E",
+      "accent": "#D7263D",
+      "accent2": "#FFFFFF"
+    },
+    "fonts": {
+      "heading": {
+        "family": "League Spartan",
+        "weight": 800
+      },
+      "body": {
+        "family": "Work Sans",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Work Sans",
+        "weight": 600
+      },
+      "accent": {
+        "family": "League Spartan",
+        "weight": 800
+      }
+    }
+  },
+  "embed": {
+    "fits": "One open role: the title, three facts and how to apply.",
+    "style": "A big drawn open door with light falling out on a pink wall, very heavy geometric headline, fact rows with icons.",
+    "useCases": "Job posts, internships, looking for a partner.",
+    "feel": "Warm and inviting, and easy to like."
+  },
+  "metadata": {
+    "styleTags": [
+      "illustrative",
+      "bold"
+    ],
+    "useCaseTags": [
+      "hiring",
+      "job-post",
+      "team"
+    ],
+    "colorFamily": [
+      "pink",
+      "red"
+    ],
+    "colorMood": "soft pink with a red door",
+    "canRecolor": true,
+    "postTypes": [
+      "statement"
+    ],
+    "structure": [
+      39,
+      1
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "news",
+      "list"
+    ],
+    "points": {
+      "min": 3,
+      "max": 4
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": true
+  },
+  "agentNotes": {
+    "avoidWhen": "Several roles are open.",
+    "keep": "The door, the role name and one clear way to apply."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "One open role: the title, three facts and how to apply",
+      "slots": {
+        "Kicker": {
+          "max": 16
+        },
+        "Headline": {
+          "max": 18
+        },
+        "Role": {
+          "max": 20
+        },
+        "Fact 1": {
+          "max": 30
+        },
+        "Fact 2": {
+          "max": 30
+        },
+        "Fact 3": {
+          "max": 30
+        },
+        "Apply": {
+          "max": 38
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        }
+      }
+    }
+  ]
+}

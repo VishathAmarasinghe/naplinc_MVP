@@ -1,0 +1,144 @@
+{
+  "id": "ffd8afce-5079-4fef-b07b-4fc5c7451183",
+  "status": "draft",
+  "name": "Decision Path",
+  "family": "decision-path",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#FFF3D6",
+      "ink": "#2B2118",
+      "accent": "#3D5A80",
+      "accent2": "#EE6C4D"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Rubik",
+        "weight": 700
+      },
+      "body": {
+        "family": "Rubik",
+        "weight": 400
+      },
+      "secondary": {
+        "family": "Rubik",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Rubik",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "A choice made with three yes or no questions, each no leading to its own advice.",
+    "style": "Blue question boxes down the left joined by arrows, orange answer cards on the right, a big final box, friendly rounded sans.",
+    "useCases": "Should you post it, which tool fits, when to hire.",
+    "feel": "Friendly and decisive, with a smile."
+  },
+  "metadata": {
+    "styleTags": [
+      "illustrative",
+      "playful"
+    ],
+    "useCaseTags": [
+      "decision",
+      "flowchart",
+      "guide"
+    ],
+    "colorFamily": [
+      "cream",
+      "blue",
+      "orange"
+    ],
+    "colorMood": "cream with blue questions and orange answers",
+    "canRecolor": true,
+    "postTypes": [
+      "guide",
+      "explainer"
+    ],
+    "structure": [
+      26
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "framework",
+      "steps"
+    ],
+    "points": {
+      "min": 6,
+      "max": 6
+    },
+    "density": "normal",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "There is no real decision.",
+    "keep": "Yes goes down, no goes right."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "A choice made with three yes or no questions, each no leading to its own advice",
+      "slots": {
+        "Headline": {
+          "max": 19
+        },
+        "Question 1": {
+          "max": 31
+        },
+        "No 1": {
+          "max": 4
+        },
+        "Answer 1": {
+          "max": 28
+        },
+        "Yes 1": {
+          "max": 4
+        },
+        "Question 2": {
+          "max": 31
+        },
+        "No 2": {
+          "max": 4
+        },
+        "Answer 2": {
+          "max": 28
+        },
+        "Yes 2": {
+          "max": 4
+        },
+        "Question 3": {
+          "max": 31
+        },
+        "No 3": {
+          "max": 4
+        },
+        "Answer 3": {
+          "max": 28
+        },
+        "Yes 3": {
+          "max": 4
+        },
+        "Result": {
+          "max": 30
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 32
+        }
+      }
+    }
+  ]
+}

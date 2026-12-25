@@ -52,6 +52,17 @@ describe('locks', () => {
     expect(r.skipped).toEqual([]);
   });
 
+  test('all ways of moving a part are one lock', () => {
+    const byHand = apply(sample(), [{ op: 'set', id: 'n2', path: 'move', value: { x: 10, y: 0 } }], { author: 'user' }).design;
+    expect(find(byHand, 'n2').locked).toEqual(['position']);
+    for (const [path, value] of [['style.left', '0px'], ['style.margin-top', '9px'], ['style.transform', 'translate(4px, 0px)'], ['move', { x: 0, y: 0 }]] as const) {
+      expect(apply(byHand, [{ op: 'set', id: 'n2', path, value }], agent).skipped[0]?.reason).toBe('locked');
+    }
+    expect(apply(byHand, [{ op: 'set', id: 'n2', path: 'style.color', value: '$ink' }], agent).skipped).toEqual([]);
+    // A lock an older version wrote still counts.
+    expect(isLocked(find(withLock('n2', ['style.left']), 'n2'), 'move')).toBe(true);
+  });
+
   test('touchedField maps ops to fields', () => {
     expect(touchedField({ op: 'set', id: 'n2', path: 'style.color', value: '$ink' })).toBe('style.color');
     expect(touchedField({ op: 'setRuns', id: 'n2', runs: [] })).toBe('runs');

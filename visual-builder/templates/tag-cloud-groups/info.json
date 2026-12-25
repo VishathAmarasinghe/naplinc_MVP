@@ -1,0 +1,166 @@
+{
+  "id": "9a9bfd6d-0858-4ab4-b047-73ca90d3dfbc",
+  "status": "draft",
+  "name": "Tag Groups",
+  "family": "tag-cloud-groups",
+  "version": 1,
+  "rights": "own",
+  "theme": {
+    "colors": {
+      "bg": "#0F1020",
+      "ink": "#F6F4FF",
+      "accent": "#FF5DA2",
+      "accent2": "#4DE1FF"
+    },
+    "fonts": {
+      "heading": {
+        "family": "Space Grotesk",
+        "weight": 700
+      },
+      "body": {
+        "family": "Space Grotesk",
+        "weight": 500
+      },
+      "secondary": {
+        "family": "Space Grotesk",
+        "weight": 600
+      },
+      "accent": {
+        "family": "Space Grotesk",
+        "weight": 700
+      }
+    }
+  },
+  "embed": {
+    "fits": "Many one or two word terms sorted under three headings.",
+    "style": "Rows of rounded pills, outlined and filled in neon pink and cyan on black, techno grotesque.",
+    "useCases": "Skills, topics to write about, tools by purpose, keywords.",
+    "feel": "Lively and young, with a bit of club light."
+  },
+  "metadata": {
+    "styleTags": [
+      "bold",
+      "playful"
+    ],
+    "useCaseTags": [
+      "skills",
+      "topics",
+      "tools"
+    ],
+    "colorFamily": [
+      "black",
+      "pink",
+      "cyan"
+    ],
+    "colorMood": "black with neon pink and cyan pills",
+    "canRecolor": true,
+    "postTypes": [
+      "guide"
+    ],
+    "structure": [
+      11
+    ]
+  },
+  "filters": {
+    "contentShapes": [
+      "list"
+    ],
+    "points": {
+      "min": 12,
+      "max": 18
+    },
+    "density": "detailed",
+    "needsPhoto": false,
+    "needsIllustration": false
+  },
+  "agentNotes": {
+    "avoidWhen": "The terms need an explanation.",
+    "keep": "Short terms and three clear groups."
+  },
+  "layouts": [
+    {
+      "id": "post",
+      "html": "post.html",
+      "use": "Many one or two word terms sorted under three headings",
+      "slots": {
+        "Headline": {
+          "max": 30
+        },
+        "Group 1": {
+          "max": 20
+        },
+        "Tag 1-1": {
+          "max": 12
+        },
+        "Tag 1-2": {
+          "max": 12
+        },
+        "Tag 1-3": {
+          "max": 12
+        },
+        "Tag 1-4": {
+          "max": 12
+        },
+        "Tag 1-5": {
+          "max": 12
+        },
+        "Tag 1-6": {
+          "max": 12
+        },
+        "Group 2": {
+          "max": 20
+        },
+        "Tag 2-1": {
+          "max": 12
+        },
+        "Tag 2-2": {
+          "max": 12
+        },
+        "Tag 2-3": {
+          "max": 12
+        },
+        "Tag 2-4": {
+          "max": 12
+        },
+        "Tag 2-5": {
+          "max": 12
+        },
+        "Tag 2-6": {
+          "max": 12
+        },
+        "Group 3": {
+          "max": 20
+        },
+        "Tag 3-1": {
+          "max": 12
+        },
+        "Tag 3-2": {
+          "max": 12
+        },
+        "Tag 3-3": {
+          "max": 12
+        },
+        "Tag 3-4": {
+          "max": 12
+        },
+        "Tag 3-5": {
+          "max": 12
+        },
+        "Tag 3-6": {
+          "max": 12
+        },
+        "Author": {
+          "max": 28,
+          "author": "name"
+        },
+        "Handle": {
+          "max": 28,
+          "author": "handle"
+        },
+        "Action": {
+          "max": 18
+        }
+      }
+    }
+  ]
+}
