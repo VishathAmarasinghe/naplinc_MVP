@@ -4,7 +4,7 @@ import { openClaims, type ClaimReport, type ClaimReportText } from '@vb/schema';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { api, ApiError, type ExportFile } from '../api.ts';
-import { useProject } from '../state/projectStore.ts';
+import { settled, useProject } from '../state/projectStore.ts';
 
 const messageOf = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -47,7 +47,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
     setError(null);
     try { await work(); } catch (e) { setError(messageOf(e)); } finally { setBusy(false); }
   }, []);
-  const check = useCallback(() => run(async () => { if (projectId) setReport(await api.checkClaims(projectId)); }), [projectId, run]);
+  const check = useCallback(() => run(async () => { if (!projectId) return; if (!(await settled())) throw new Error('Your last changes are not saved yet. Try again when the connection is back.'); setReport(await api.checkClaims(projectId)); }), [projectId, run]);
   useEffect(() => { void check(); }, [check]);
   if (!projectId) return null;
 

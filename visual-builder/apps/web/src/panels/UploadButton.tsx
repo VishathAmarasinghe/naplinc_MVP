@@ -3,6 +3,7 @@ import { ImagePlus } from 'lucide-react';
 import type { Asset } from '@vb/schema';
 import { Button } from '@/components/ui/button';
 import { api, ApiError } from '../api.ts';
+import { learn } from '../editor/store.ts';
 import { useProject } from '../state/projectStore.ts';
 
 /** Picks an image, uploads it (the server checks type and size), adds it to the project's assets and hands it on. */
@@ -17,7 +18,7 @@ export function UploadButton({ label, onUploaded, variant = 'outline' }: { label
     try {
       const asset = await api.uploadAsset(meta.id, file);
       if (useProject.getState().meta?.id !== meta.id) return; // switched project meanwhile
-      useProject.setState((s) => ({ assets: { ...s.assets, [asset.id]: asset } }));
+      learn({ assets: { [asset.id]: asset } });
       onUploaded(asset);
     } catch (e) {
       showToast(e instanceof ApiError || e instanceof Error ? e.message : String(e));

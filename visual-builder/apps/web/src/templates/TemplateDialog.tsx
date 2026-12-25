@@ -8,7 +8,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useProject } from '../state/projectStore.ts';
 import { DENSITY_NAMES, freeName, tagName } from './gallery.ts';
-import { useTemplates } from './templatesStore.ts';
 
 /** One template, large, and a new post from it. */
 export function TemplateDialog({ template: t, onClose }: { template: PostTemplateCard; onClose: () => void }) {
@@ -24,8 +23,6 @@ export function TemplateDialog({ template: t, onClose }: { template: PostTemplat
     setBusy(false);
     if (!made) return;
     onClose();
-    // The new post gets the room.
-    useTemplates.getState().setOpen(false);
   }
 
   return (

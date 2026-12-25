@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { RunEvent } from '@vb/schema';
 import { api, ApiError, type Engine, type ResumeValue } from '../api.ts';
-import { useProject } from '../state/projectStore.ts';
+import { settled, useProject } from '../state/projectStore.ts';
 import { finishWork } from './agentWork.ts';
 import { nameFrom } from '../start/works.ts';
 import { newTurn, reduceRun, type AssistantTurn } from './runReducer.ts';
@@ -83,6 +83,7 @@ export const useChat = create<ChatState>((set, get) => {
   const stream = async (projectId: string, turnId: number, path: string, body: unknown) => {
     const mine = ++following;
     try {
+      await settled();
       await postEvents(path, body, (e) => {
         if (get().projectId !== projectId || mine !== following) return;
         updateTurn(turnId, (t) => reduceRun(t, e));
@@ -148,12 +149,14 @@ export const useChat = create<ChatState>((set, get) => {
       const project = useProject.getState();
       const projectId = project.meta?.id;
       if (!projectId || !project.design || get().running || !message.trim()) return;
+      const { selection } = project;
       const mine = ++following;
       const turnId = nextId + 1;
       set({ running: true, items: [...get().items, { id: nextId++, role: 'user', text: message }, { id: nextId++, role: 'assistant', turn: newTurn() }] });
       try {
+        await settled(); // the agents work on what the user sees
         await postChat(
-          { projectId, message, selection: project.selection, format: format ?? project.design.format.kind, ...(platform ? { platform } : {}), ...(problems?.length ? { problems } : {}), ...(engine ? { engine } : {}) },
+          { projectId, message, selection, format: format ?? project.design.format.kind, ...(platform ? { platform } : {}), ...(problems?.length ? { problems } : {}), ...(engine ? { engine } : {}) },
           (e) => {
             if (get().projectId !== projectId || mine !== following) return;
             updateTurn(turnId, (t) => reduceRun(t, e));
@@ -196,6 +199,7 @@ export const useChat = create<ChatState>((set, get) => {
       const projectId = get().projectId;
       if (!projectId) return;
       try {
+        await settled();
         await api.revertEntry(projectId, entryId);
         set({ undone: { ...get().undone, [entryId]: true } });
         await useProject.getState().reloadDesign();

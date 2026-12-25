@@ -10,8 +10,8 @@ async function toPicker(page: Page, request: APIRequestContext, name: string) {
   expect(res.status()).toBe(201);
   const { id } = (await res.json()) as { id: string };
   await open(page, name);
-  // The two agents are the default for a single post (team.spec.ts); this file follows the classic steps.
-  await page.getByRole('radiogroup', { name: 'Engine' }).getByRole('radio', { name: 'Classic' }).click();
+  // The screen only offers the two agents (team.spec.ts). The classic steps still serve old carousels, so they are asked for here behind the screen.
+  await page.route('**/api/chat', (route) => route.continue({ postData: JSON.stringify({ ...route.request().postDataJSON(), engine: 'classic' }) }));
   await page.getByLabel('Message').fill(MESSAGE);
   await page.getByRole('button', { name: 'Send' }).click();
 

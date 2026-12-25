@@ -148,6 +148,37 @@ describe('projects API', () => {
     expect((await json('POST', `/api/projects/${id}/versions/9/restore`)).status).toBe(404);
   });
 
+  test('a batch sent again after a lost answer is saved once', async () => {
+    const { id } = await create();
+    const batch = { baseVersion: 1, author: 'user', batchId: 'batch-0001', ops: [{ op: 'set', id: 'n2', path: 'style.color', value: '$ink' }] };
+    expect((await json('POST', `/api/projects/${id}/ops`, batch)).status).toBe(200);
+    const again = await json('POST', `/api/projects/${id}/ops`, batch);
+    expect(again.status).toBe(200);
+    expect(await again.json()).toMatchObject({ repeated: true, version: 2, meta: { head: 2, latest: 2 } });
+  });
+
+  test('an undo that names its version takes one step, also when it is sent twice', async () => {
+    const { id } = await create();
+    for (const [v, value] of [[1, '$ink'], [2, '$accent']] as const) await ops(id, v, [{ op: 'set', id: 'n2', path: 'style.color', value }]);
+    expect((await json('POST', `/api/projects/${id}/undo`, { from: 3 })).status).toBe(200);
+    const again = await json('POST', `/api/projects/${id}/undo`, { from: 3 });
+    expect(again.status).toBe(409);
+    expect(await again.json()).toMatchObject({ error: 'stale', meta: { head: 2 } });
+    expect((await json('POST', `/api/projects/${id}/undo`, { from: 'x' })).status).toBe(400);
+  });
+
+  test('a redo that names its version takes one step, also when it is sent twice', async () => {
+    const { id } = await create();
+    for (const [v, value] of [[1, '$ink'], [2, '$accent']] as const) await ops(id, v, [{ op: 'set', id: 'n2', path: 'style.color', value }]);
+    for (const from of [3, 2]) await json('POST', `/api/projects/${id}/undo`, { from });
+    const res = await json('POST', `/api/projects/${id}/redo`, { from: 1 });
+    expect(await res.json()).toMatchObject({ meta: { head: 2, redo: [3] } });
+    const again = await json('POST', `/api/projects/${id}/redo`, { from: 1 });
+    expect(again.status).toBe(409);
+    expect(await again.json()).toMatchObject({ error: 'stale', meta: { head: 2 }, latest: { version: 2 } });
+    expect(await getDesign(id)).toMatchObject({ version: 2 });
+  });
+
   test('GET /files/brand.json -> 403; GET /files/../.env -> 400', async () => {
     await writeFile(join(root, 'brand.json'), '{}');
     expect((await app.request('/files/brand.json')).status).toBe(403);

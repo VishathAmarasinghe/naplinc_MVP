@@ -27,3 +27,13 @@ export function SliderRow({ label, value, min, max, step, format, onPreview, onC
 export function PanelTitle({ children }: { children: React.ReactNode }) {
   return <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{children}</h3>;
 }
+
+/** Settings that are not always needed, closed until they are. */
+export function Fold({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <details className="group rounded-lg border">
+      <summary className="cursor-pointer list-none px-3 py-2 text-xs font-medium select-none after:float-right after:text-muted-foreground after:content-['+'] group-open:after:content-['–']">{label}</summary>
+      <div className="px-3 pb-3">{children}</div>
+    </details>
+  );
+}

@@ -1,149 +1,148 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { apply } from '@vb/ops';
 import brandJson from '../../../../workspace/brand.json' with { type: 'json' };
-import { loadBrand, newDesign, type Design, type ProjectMeta } from '@vb/schema';
+import { loadBrand, newDesign, type Design, type OpBatch, type ProjectMeta } from '@vb/schema';
+import { closeProject } from '../editor/store.ts';
 import { initialProjectState, useProject } from './projectStore.ts';
 
 const brand = loadBrand(brandJson);
-const meta: ProjectMeta = { id: 'post-abc123', name: 'Post', createdAt: '2026-12-18T00:00:00.000Z', head: 1, latest: 1, undo: [], redo: [] };
-const v1 = (): Design => {
+const ID = 'post-abc123';
+const start = (): Design => {
   const d = newDesign(brand, 'single');
-  d.pages[0]!.root.children = [{ id: 'n2', tag: 'h1', runs: [{ text: 'Hello' }] }];
-  d.nextId = 3;
-  return d;
-};
-const at = (version: number, color: string): Design => {
-  const d = v1();
-  d.version = version;
-  (d.pages[0]!.root.children![0] as { style?: Record<string, string> }).style = { color };
+  d.pages[0]!.root.children = [{ id: 'n2', tag: 'h1', runs: [{ text: 'Hello' }] }, { id: 'n3', tag: 'p', runs: [{ text: 'World' }] }];
+  d.nextId = 4;
   return d;
 };
 
-type Route = { status: number; body: unknown };
-let routes: Record<string, Route>;
-let calls: { method: string; url: string; body: unknown }[];
+/** A small server: it keeps the versions the way the real one does. */
+let versions: Map<number, Design>;
+let meta: ProjectMeta;
+let sent: OpBatch[];
+/** Answers instead of the server, once per entry. */
+let instead: Response[];
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+const now = () => ({ meta: structuredClone(meta), design: versions.get(meta.head)! });
+/** A change made by somebody else. */
+function elsewhere(color: string) {
+  const design = structuredClone(versions.get(meta.head)!);
+  (design.pages[0]!.root.children![1] as { style?: Record<string, string> }).style = { color };
+  save(design);
+}
+function save(design: Design) {
+  const version = meta.latest + 1;
+  versions.set(version, { ...design, version });
+  meta = { ...meta, head: version, latest: version, undo: [...meta.undo, meta.head], redo: [] };
+}
 
-beforeEach(() => {
-  routes = {};
-  calls = [];
+beforeEach(async () => {
+  versions = new Map([[1, start()]]);
+  meta = { id: ID, name: 'Post', createdAt: '2026-12-18T00:00:00.000Z', head: 1, latest: 1, undo: [], redo: [] };
+  sent = [];
+  instead = [];
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
-    const method = init?.method ?? 'GET';
-    calls.push({ method, url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
-    const r = routes[`${method} ${url}`];
-    if (!r) return new Response(JSON.stringify({ error: 'not_found' }), { status: 404 });
-    return new Response(JSON.stringify(r.body), { status: r.status, headers: { 'content-type': 'application/json' } });
+    await new Promise((r) => setTimeout(r, 2));
+    const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+    if (init?.method === 'GET' && url === `/api/projects/${ID}`) return json({ ...now(), assets: {} });
+    if (url === `/api/projects/${ID}/ops`) {
+      sent.push(body);
+      const other = instead.shift();
+      if (other) return other;
+      if (body.baseVersion !== meta.head) return json({ error: 'stale', latest: now().design, meta }, 409);
+      const out = apply(now().design, body.ops, { author: 'user' });
+      save(out.design);
+      return json({ version: meta.head, applied: out.applied, skipped: [], entryId: `e${meta.head}`, ...now() });
+    }
+    if (url === `/api/projects/${ID}/undo`) {
+      const to = meta.undo.at(-1)!;
+      meta = { ...meta, head: to, undo: meta.undo.slice(0, -1), redo: [...meta.redo, meta.head] };
+      return json(now());
+    }
+    return json({ error: 'not_found', message: 'not found' }, 404);
   });
-  useProject.setState({ ...initialProjectState(), meta, design: v1(), assets: {}, brand, currentPageId: 'p1' });
+  useProject.setState({ ...initialProjectState(), brand });
+  await useProject.getState().load(ID);
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { closeProject(); vi.unstubAllGlobals(); });
+
+const color = (value: string, id = 'n2') => ({ op: 'set' as const, id, path: 'style.color', value });
+const styleOf = (i: number) => (useProject.getState().design!.pages[0]!.root.children![i] as { style?: Record<string, string> }).style;
 
 describe('useProject', () => {
-  test('reloadDesign keeps the page and a selection that still exists, and drops one that does not', async () => {
-    routes[`GET /api/projects/${meta.id}`] = { status: 200, body: { meta: { ...meta, head: 2, latest: 2 }, design: at(2, '#ff0000'), assets: {} } };
-    useProject.setState({ selection: { nodeId: 'n2' } });
-    await useProject.getState().reloadDesign();
-    expect(useProject.getState()).toMatchObject({ currentPageId: 'p1', selection: { nodeId: 'n2' }, meta: { head: 2 } });
-    expect(useProject.getState().design!.version).toBe(2);
-    useProject.setState({ selection: { nodeId: 'n404' } });
-    await useProject.getState().reloadDesign();
-    expect(useProject.getState().selection).toBeNull();
+  test('load opens the project on its first page', () => {
+    expect(useProject.getState()).toMatchObject({ meta: { id: ID, head: 1 }, currentPageId: 'p1', selection: null });
   });
 
-  test('applyOps on 409 swaps in latest design and sets toast', async () => {
-    const latest = at(3, '$ink');
-    routes['POST /api/projects/post-abc123/ops'] = { status: 409, body: { error: 'stale', latest } };
-    routes['GET /api/projects/post-abc123'] = { status: 200, body: { meta: { ...meta, head: 3, latest: 3 }, design: latest, assets: {} } };
-    const r = await useProject.getState().applyOps([{ op: 'set', id: 'n2', path: 'style.color', value: '$accent' }]);
-    expect(r).toBeNull();
-    const s = useProject.getState();
-    expect(s.design).toEqual(latest);
-    expect(s.toast).toBe('The design changed elsewhere; reloaded the latest version');
-    expect(s.meta!.head).toBe(3);
+  test('an edit shows at once and resolves with the result when it is saved', async () => {
+    const saving = useProject.getState().applyOps([color('$accent')], 'Colour');
+    expect(styleOf(0)).toEqual({ color: '$accent' });
+    expect(await saving).toMatchObject({ version: 2, skipped: [], entryId: 'e2' });
+    expect(useProject.getState().meta).toMatchObject({ head: 2, undo: [1], redo: [] });
+    expect(sent[0]).toMatchObject({ baseVersion: 1, author: 'user', label: 'Colour', ops: [color('$accent')] });
   });
 
-  test('batches sent at the same time go one after another, each on the version before it', async () => {
-    const bases: number[] = [];
-    vi.stubGlobal('fetch', async (_url: string, init?: RequestInit) => {
-      const body = JSON.parse(String(init!.body)) as { baseVersion: number; ops: unknown[] };
-      bases.push(body.baseVersion);
-      await new Promise((r) => setTimeout(r, 5));
-      const v = body.baseVersion + 1;
-      return new Response(JSON.stringify({ version: v, applied: body.ops, skipped: [], entryId: `e${v}`, design: at(v, '$accent') }), { status: 200 });
-    });
-    const op = { op: 'set' as const, id: 'n2', path: 'style.color', value: '$accent' };
-    const [a, b] = await Promise.all([useProject.getState().applyOps([op]), useProject.getState().applyOps([op])]);
-    expect(bases).toEqual([1, 2]);
-    expect([a?.version, b?.version]).toEqual([2, 3]);
-    expect(useProject.getState().design!.version).toBe(3);
+  test('edits made at the same time go one after another, each on the version before it', async () => {
+    await Promise.all([useProject.getState().applyOps([color('$accent')]), useProject.getState().applyOps([color('$ink')])]);
+    expect(sent.map((b) => b.baseVersion)).toEqual([1, 2]);
+    expect(useProject.getState().meta!.head).toBe(3);
+    expect(styleOf(0)).toEqual({ color: '$ink' });
   });
 
-  test('a batch still waiting when the project changes is dropped, not sent to the new project', async () => {
-    const urls: string[] = [];
-    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
-      urls.push(url);
-      const body = JSON.parse(String(init!.body)) as { baseVersion: number; ops: unknown[] };
-      await new Promise((r) => setTimeout(r, 5));
-      const v = body.baseVersion + 1;
-      return new Response(JSON.stringify({ version: v, applied: body.ops, skipped: [], entryId: `e${v}`, design: at(v, '$accent') }), { status: 200 });
-    });
-    const op = { op: 'set' as const, id: 'n2', path: 'style.color', value: '$accent' };
-    const first = useProject.getState().applyOps([op]);
-    const second = useProject.getState().applyOps([op]);
-    await new Promise((r) => setTimeout(r, 1)); // the first is on the wire, the second waits
-    useProject.setState({ meta: { ...meta, id: 'other-project' }, design: v1() });
-    await first;
-    expect(await second).toBeNull();
-    expect(urls).toEqual(['/api/projects/post-abc123/ops']);
+  test('when the design was changed elsewhere, the edit goes on top of the newest version and nothing is lost', async () => {
+    elsewhere('$accent2');
+    expect(await useProject.getState().applyOps([color('$accent')])).not.toBeNull();
+    expect([styleOf(0), styleOf(1)]).toEqual([{ color: '$accent' }, { color: '$accent2' }]);
+    expect(useProject.getState().meta!.head).toBe(3);
   });
 
-  test('applyOps on 200 sets design and lastResult', async () => {
-    const saved = at(2, '$accent');
-    const result = { version: 2, applied: [{ op: 'set', id: 'n2', path: 'style.color', value: '$accent' }], skipped: [], entryId: 'e1' };
-    routes['POST /api/projects/post-abc123/ops'] = { status: 200, body: { ...result, design: saved } };
-    const r = await useProject.getState().applyOps([{ op: 'set', id: 'n2', path: 'style.color', value: '$accent' }], 'Colour');
-    expect(r).toEqual(result);
-    const s = useProject.getState();
-    expect(s.design).toEqual(saved);
-    expect(s.lastResult).toEqual(result);
-    expect(s.meta).toMatchObject({ head: 2, latest: 2, undo: [1], redo: [] });
-    expect(calls[0]!.body).toEqual({ baseVersion: 1, author: 'user', ops: result.applied, label: 'Colour' });
-  });
-
-  test('applyOps on 400 shows the first skipped message and keeps the design', async () => {
-    routes['POST /api/projects/post-abc123/ops'] = {
-      status: 400, body: { error: 'invalid', skipped: [{ op: {}, reason: 'missing', message: 'node n9 not found' }] },
-    };
-    const before = useProject.getState().design;
-    expect(await useProject.getState().applyOps([{ op: 'delete', id: 'n9' }])).toBeNull();
-    expect(useProject.getState().toast).toBe('node n9 not found');
-    expect(useProject.getState().lastError).toBe('node n9 not found');
-    expect(useProject.getState().design).toBe(before);
-  });
-
-  test('a successful batch clears the last error', async () => {
-    useProject.setState({ lastError: 'old problem' });
-    const saved = at(2, '$accent');
-    routes['POST /api/projects/post-abc123/ops'] = { status: 200, body: { version: 2, applied: [], skipped: [], entryId: 'e1', design: saved } };
-    await useProject.getState().applyOps([{ op: 'set', id: 'n2', path: 'style.color', value: '$accent' }]);
+  test('a refused edit is taken back and says why; the next saved one clears it', async () => {
+    instead.push(json({ error: 'invalid', skipped: [{ op: color('$accent'), reason: 'missing', message: 'that part is gone' }] }, 400));
+    expect(await useProject.getState().applyOps([color('$accent')])).toBeNull();
+    expect(useProject.getState().lastError).toContain('that part is gone');
+    expect(useProject.getState().toast).toContain('that part is gone');
+    expect(styleOf(0)).toBeUndefined();
+    await useProject.getState().applyOps([color('$ink')]);
     expect(useProject.getState().lastError).toBeNull();
   });
 
-  test('undo replaces meta and design; nothing to undo is quiet', async () => {
-    routes['POST /api/projects/post-abc123/undo'] = { status: 200, body: { meta: { ...meta, head: 1, redo: [2] }, design: v1() } };
-    useProject.setState({ meta: { ...meta, head: 2, latest: 2, undo: [1] }, design: at(2, '$ink') });
+  test('an edit of a part that is not there is refused without the server', async () => {
+    expect(await useProject.getState().applyOps([{ op: 'delete', id: 'n9' }])).toBeNull();
+    expect(useProject.getState().lastError).toContain('n9');
+    expect(sent).toEqual([]);
+  });
+
+  test('reloadDesign keeps a selection that still exists, and drops one that does not', async () => {
+    useProject.getState().select({ nodeId: 'n2' });
+    elsewhere('$accent');
+    await useProject.getState().reloadDesign();
+    expect(useProject.getState()).toMatchObject({ meta: { head: 2 }, selection: { nodeId: 'n2' } });
+    const gone = structuredClone(now().design);
+    gone.pages[0]!.root.children!.shift();
+    save(gone);
+    await useProject.getState().reloadDesign();
+    expect(useProject.getState().selection).toBeNull();
+  });
+
+  test('undo goes back; with nothing to undo it is quiet', async () => {
+    await useProject.getState().applyOps([color('$accent')]);
     await useProject.getState().undo();
-    expect(useProject.getState().design!.version).toBe(1);
-    expect(useProject.getState().meta!.redo).toEqual([2]);
-    routes['POST /api/projects/post-abc123/redo'] = { status: 409, body: { error: 'nothing_to_redo' } };
-    useProject.setState({ toast: null });
-    await useProject.getState().redo();
+    expect(styleOf(0)).toBeUndefined();
+    expect(useProject.getState().meta).toMatchObject({ head: 1, redo: [2] });
+    await useProject.getState().undo();
     expect(useProject.getState().toast).toBeNull();
   });
 
-  test('select and setPage', () => {
-    useProject.getState().select({ nodeId: 'n2' });
+  test('a part, one item of it, and the page itself can be selected', () => {
+    const { select } = useProject.getState();
+    select({ nodeId: 'n2', itemId: 'i1' });
+    expect(useProject.getState().selection).toEqual({ nodeId: 'n2', itemId: 'i1' });
+    select({ nodeId: 'n2' });
     expect(useProject.getState().selection).toEqual({ nodeId: 'n2' });
-    useProject.getState().setPage('p1');
-    expect(useProject.getState().currentPageId).toBe('p1');
+    select({ nodeId: useProject.getState().design!.pages[0]!.root.id });
     expect(useProject.getState().selection).toBeNull();
+  });
+
+  test('goHome closes the project', async () => {
+    await useProject.getState().goHome();
+    expect(useProject.getState()).toMatchObject({ meta: null, design: null, selection: null });
   });
 });

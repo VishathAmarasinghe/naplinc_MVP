@@ -2,13 +2,13 @@ import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { nameOf } from '../editor/slides.ts';
+import { useEditor } from '../editor/store.ts';
 import { useProject } from '../state/projectStore.ts';
-import type { Engine } from '../api.ts';
 import { BriefReview } from './BriefReview.tsx';
 import { useChat } from './chatStore.ts';
 import { ConceptPicker } from './ConceptPicker.tsx';
 import { CopyReview } from './CopyReview.tsx';
-import { EngineToggle } from './EngineToggle.tsx';
 import { PlatformToggle, type Platform } from './PlatformToggle.tsx';
 import { useGeneration } from './generationStore.ts';
 import { MessageList } from './MessageList.tsx';
@@ -58,12 +58,13 @@ export function Chat() {
   const selection = useProject((s) => s.selection);
   /** New work is a single post; a carousel made before stays one. */
   const format = useProject((s) => s.design?.format.kind ?? 'single');
+  const several = useEditor((s) => s.chosen.length > 1);
+  const about = selection ? `About: ${nameOf(selection.nodeId)}${selection.itemId ? ', one item' : ''}` : several ? 'Select one part to ask about it' : 'About the whole post';
   const { items, running, load, send } = useChat();
   const cardShown = useRunCardShown();
   const restore = useGeneration((s) => s.restore);
   const [draft, setDraft] = useState('');
   const [platform, setPlatform] = useState<Platform>('linkedin');
-  const [engine, setEngine] = useState<Engine>('team');
 
   useEffect(() => {
     if (!projectId) return;
@@ -89,7 +90,7 @@ export function Chat() {
     if (!text || running) return;
     setDraft('');
     // A carousel is always made by the classic steps (the two agents make single posts only).
-    void send(text, format, platform, undefined, format === 'single' ? engine : undefined);
+    void send(text, format, platform, undefined, format === 'single' ? 'team' : undefined);
   };
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) submit(e);
@@ -100,15 +101,14 @@ export function Chat() {
       <MessageList items={items} after={cardShown ? <RunCards /> : null} />
       <form onSubmit={submit} className="flex flex-col gap-1.5 border-t p-3">
         <div className="flex items-end gap-2">
-          <Textarea aria-label="Message" placeholder={projectId ? 'Ask for a change…' : 'Open a project first'} value={draft}
+          <Textarea aria-label="Message" data-chat-message placeholder={projectId ? 'Ask for a change…' : 'Open a project first'} value={draft}
             onChange={(e) => setDraft(e.target.value)} onKeyDown={onKey} disabled={!projectId} rows={2} maxLength={4000}
             className="max-h-40 min-h-10 resize-none" />
           <Button type="submit" size="icon" aria-label="Send" disabled={!projectId || running || !draft.trim()}><ArrowUp /></Button>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-muted-foreground">{selection ? `About: ${selection.nodeId}${selection.itemId ? `/${selection.itemId}` : ''}` : 'Nothing selected'}</p>
+          <p className="text-xs text-muted-foreground">{about}</p>
           <div className="flex flex-wrap items-center gap-2">
-            {format === 'single' && <EngineToggle value={engine} onChange={setEngine} disabled={!projectId || running} />}
             <PlatformToggle value={platform} onChange={setPlatform} disabled={!projectId || running} />
           </div>
         </div>

@@ -7,8 +7,17 @@ export class ApiError extends Error {
   }
 }
 
+/** A server that cannot be reached is an ApiError with status 0. */
+async function reach(path: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(path, init);
+  } catch (e) {
+    throw new ApiError(0, { message: `No connection to the server (${e instanceof Error ? e.message : String(e)})` });
+  }
+}
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const res = await fetch(path, {
+  const res = await reach(path, {
     method,
     headers: body === undefined ? {} : { 'content-type': 'application/json' },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -27,7 +36,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 export type ProjectBundle = { meta: ProjectMeta; design: Design; assets: Record<string, Asset> };
 export type MetaAndDesign = { meta: ProjectMeta; design: Design };
 export type VersionInfo = { version: number; at: string; author: 'user' | 'agent'; label?: string };
-export type OpsResponse = OpResult & { design: Design };
+export type OpsResponse = OpResult & MetaAndDesign;
 
 export type ExportFile = { pageId: string; name: string; url: string };
 
@@ -89,9 +98,10 @@ export const api = {
   createProject: (input: { name: string; format: 'single' | 'carousel'; design?: Design }) => request<ProjectMeta>('POST', '/api/projects', input),
   getProject: (id: string) => request<ProjectBundle>('GET', p(id)),
   applyOps: (id: string, batch: OpBatch) => request<OpsResponse>('POST', `${p(id)}/ops`, batch),
-  undo: (id: string) => request<MetaAndDesign>('POST', `${p(id)}/undo`),
-  redo: (id: string) => request<MetaAndDesign>('POST', `${p(id)}/redo`),
+  /** `from`: the version it steps away from, so a repeated request does not take a second step. */
+  step: (id: string, action: 'undo' | 'redo', from: number) => request<MetaAndDesign>('POST', `${p(id)}/${action}`, { from }),
   listVersions: (id: string) => request<VersionInfo[]>('GET', `${p(id)}/versions`),
+  versionPicture: (id: string, n: number) => `${p(id)}/versions/${n}/picture`,
   restoreVersion: (id: string, n: number) => request<MetaAndDesign>('POST', `${p(id)}/versions/${n}/restore`),
   listOps: (id: string) => request<OpsLogEntry[]>('GET', `${p(id)}/ops`),
   revertEntry: (id: string, entryId: string) => request<OpsResponse>('POST', `${p(id)}/ops/${encodeURIComponent(entryId)}/revert`),
@@ -99,7 +109,7 @@ export const api = {
   uploadAsset: async (id: string, file: File): Promise<Asset> => {
     const form = new FormData();
     form.append('file', file);
-    const res = await fetch(`${p(id)}/assets`, { method: 'POST', body: form });
+    const res = await reach(`${p(id)}/assets`, { method: 'POST', body: form });
     const data: unknown = await res.json().catch(() => null);
     if (!res.ok) throw new ApiError(res.status, data);
     return data as Asset;

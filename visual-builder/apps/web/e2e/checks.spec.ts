@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { measurePage } from '../../../packages/measure/src/dom/index.ts';
+import { choose, openPost, pageAt, postOf } from './kit.ts';
 import { frame, open, seedProject } from './helpers.ts';
 
 /** Runs measurePage from the parent page against the canvas frame's document (the frame itself runs no scripts). */
@@ -103,6 +104,18 @@ test('a free part moved off the edge is named, with no Auto-fit or page cut-off 
   await expect(badge).toContainText(/is 185px past the right edge/);
   await expect(badge).not.toContainText('cut off');
   await expect(badge.getByRole('button', { name: 'Auto-fit' })).toHaveCount(0);
+});
+
+test('the post keeps its place and size when a problem appears', async ({ page, request }) => {
+  const id = await postOf(request, 'rail-timeline');
+  const [p] = (await openPost(page, id)) as [string];
+  const badge = page.getByTestId('check-badge');
+  await expect(badge).toHaveAttribute('data-state', 'pass');
+  const at = await pageAt(page);
+  await choose(page, [(await page.evaluate((x) => window.__editor.ids(x), p))[0]!]);
+  for (let i = 0; i < 6; i++) await page.keyboard.press('Shift+ArrowLeft');
+  await expect(badge).toHaveAttribute('data-state', 'error');
+  expect(await pageAt(page)).toEqual(at);
 });
 
 test('"Fix in chat" on a problem sends its check id, so the agent knows which one is meant', async ({ page, request }) => {

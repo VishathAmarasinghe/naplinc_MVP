@@ -35,6 +35,7 @@ export async function open(page: Page, name: string) {
   await page.goto('about:blank');
   await page.goto(`/#/p/${all.find((p) => p.name === name)!.id}`);
   await expect(page.getByTestId('canvas-panel')).toBeVisible();
+  await expect(page.getByTestId('canvas-frame')).toBeVisible(); // hidden until its fonts are there
 }
 
 

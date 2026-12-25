@@ -104,11 +104,11 @@ export class FileStore implements Storage {
     return this.loadVersion(id, meta.head);
   }
 
-  async saveVersion(id: string, design: Design, opts: { author: 'user' | 'agent'; label?: string }): Promise<ProjectMeta> {
+  async saveVersion(id: string, design: Design, opts: { author: 'user' | 'agent'; label?: string; batchId?: string }): Promise<ProjectMeta> {
     const meta = await this.getProject(id);
     const n = meta.latest + 1;
     const saved = DesignSchema.parse({ ...structuredClone(design), version: n });
-    const info: VersionInfo = { version: n, at: new Date().toISOString(), author: opts.author, ...(opts.label ? { label: opts.label } : {}) };
+    const info: VersionInfo = { version: n, at: new Date().toISOString(), author: opts.author, ...(opts.label ? { label: opts.label } : {}), ...(opts.batchId ? { batchId: opts.batchId } : {}) };
     await writeJsonAtomic(this.file(id, `versions/${versionFile(n)}`), saved);
     await writeJsonAtomic(this.file(id, `versions/${versionMetaFile(n)}`), info);
     await writeJsonAtomic(this.file(id, 'design.json'), saved);
@@ -143,10 +143,14 @@ export class FileStore implements Storage {
     const out: VersionInfo[] = [];
     for (const n of await this.versionNumbers(id)) {
       if (n > meta.latest) continue; // orphan from an interrupted save
-      const buf = await readIfExists(this.file(id, `versions/${versionMetaFile(n)}`));
-      out.push(buf ? (JSON.parse(buf.toString()) as VersionInfo) : { version: n, at: '', author: 'user' });
+      out.push((await this.versionInfo(id, n)) ?? { version: n, at: '', author: 'user' });
     }
     return out;
+  }
+
+  async versionInfo(id: string, n: number): Promise<VersionInfo | null> {
+    const buf = await readIfExists(this.file(id, `versions/${versionMetaFile(n)}`));
+    return buf ? (JSON.parse(buf.toString()) as VersionInfo) : null;
   }
 
   async restoreVersion(id: string, n: number): Promise<{ meta: ProjectMeta; design: Design }> {

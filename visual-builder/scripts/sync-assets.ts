@@ -59,8 +59,7 @@ async function syncFonts(): Promise<string> {
       await copyFile(join(modules, '@fontsource', slug, 'files', file), to);
     } catch {
       const url = `https://cdn.jsdelivr.net/fontsource/fonts/${slug}@${version}/latin-${weight}-normal.woff2`;
-      const res = await fetch(url, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
-      const data = res?.ok ? Buffer.from(await res.arrayBuffer()) : null;
+      const data = await fetch(url, { signal: AbortSignal.timeout(20_000) }).then(async (r) => (r.ok ? Buffer.from(await r.arrayBuffer()) : null)).catch(() => null);
       if (!data || data.subarray(0, 4).toString('latin1') !== 'wOF2') { failed.push(file); return; }
       await writeFile(to, data);
     }

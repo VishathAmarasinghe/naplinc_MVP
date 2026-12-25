@@ -3,7 +3,7 @@ import { Lock } from 'lucide-react';
 import { themeTokens, type Hex } from '@vb/schema';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { usePreviewStore } from '../canvas/usePreview.ts';
+import { commit, live } from '../editor/live.ts';
 import { useProject } from '../state/projectStore.ts';
 
 /**
@@ -37,9 +37,8 @@ export function ColorInput({ value, label, onPreview, onCommit }: { value: strin
 export function ThemePanel() {
   const design = useProject((s) => s.design);
   const brand = useProject((s) => s.brand);
-  const preview = usePreviewStore((s) => s.previewDesign);
   if (!design || !brand) return null;
-  const tokens = (preview ?? design).tokens;
+  const tokens = design.tokens;
   const base = Object.keys(tokens).filter((k) => !/-(dark|light)$/.test(k));
   const themes = Object.keys(brand.themes);
   // A post made from a template has that template's colours, which are none of the brand's themes.
@@ -69,8 +68,8 @@ export function ThemePanel() {
             <ColorInput
               label={name}
               value={tokens[name]!}
-              onPreview={(hex) => usePreviewStore.getState().preview([{ op: 'setToken', name, value: hex }])}
-              onCommit={() => void usePreviewStore.getState().commit('Theme colour')}
+              onPreview={(hex) => live([{ op: 'setToken', name, value: hex }])}
+              onCommit={() => commit('Theme colour')}
             />
           </div>
         ))}

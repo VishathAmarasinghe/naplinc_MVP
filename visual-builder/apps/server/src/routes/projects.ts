@@ -1,6 +1,10 @@
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
-import { DesignSchema, newDesign, OpBatchSchema, type OpBatch } from '@vb/schema';
+import { serverRenderCtx } from '@vb/agent';
+import { toJpeg } from '@vb/assets';
+import { deepEqual } from '@vb/ops';
+import { renderPage } from '@vb/renderer';
+import { DesignSchema, newDesign, OpBatchSchema, type Design, type OpBatch } from '@vb/schema';
 import { applyBatch, NotFoundError, withProjectLock, type ApplyBatchResult } from '@vb/store';
 import { BadRequest, type AppDeps } from '../app.ts';
 
@@ -9,6 +13,22 @@ const CreateBody = z.object({
   format: z.enum(['single', 'carousel']),
   design: z.unknown().optional(),
 }).strict();
+
+/** The version the sender saw: with it, an undo that is sent again after a lost answer does not undo a second step. */
+const StepBody = z.object({ from: z.number().int().min(1).optional() }).strict();
+
+/** The page that shows best what a version changed: the first one that is new or different, else the first. */
+function changedPage(before: Design | null, after: Design): string {
+  const was = new Map((before?.pages ?? []).map((p) => [p.id, p]));
+  const sameLook = before && deepEqual([before.tokens, before.fonts], [after.tokens, after.fonts]);
+  return (sameLook ? after.pages.find((p) => !deepEqual(was.get(p.id), p)) : undefined)?.id ?? after.pages[0]!.id;
+}
+
+async function optionalBody(c: Context): Promise<unknown> {
+  const text = await c.req.text();
+  if (!text.trim()) return {};
+  try { return JSON.parse(text); } catch { throw new BadRequest('body must be JSON'); }
+}
 
 async function body(c: Context): Promise<unknown> {
   try {
@@ -19,9 +39,9 @@ async function body(c: Context): Promise<unknown> {
 }
 
 function batchResponse(c: Context, r: ApplyBatchResult) {
-  if (r.status === 409) return c.json({ error: 'stale', latest: r.latest }, 409);
+  if (r.status === 409) return c.json({ error: 'stale', latest: r.latest, meta: r.meta }, 409);
   if (r.status === 400) return c.json({ error: 'invalid', skipped: r.skipped }, 400);
-  return c.json({ ...r.result, design: r.design }, 200);
+  return c.json({ ...r.result, design: r.design, meta: r.meta, ...(r.repeated ? { repeated: true } : {}) }, 200);
 }
 
 export function projectRoutes(deps: AppDeps): Hono {
@@ -75,8 +95,12 @@ export function projectRoutes(deps: AppDeps): Hono {
   for (const action of ['undo', 'redo'] as const) {
     app.post(`/:id/${action}`, async (c) => {
       const id = c.req.param('id');
-      await store.getProject(id);
-      const r = await withProjectLock(store, id, () => store[action](id));
+      const { from } = StepBody.parse(await optionalBody(c));
+      const r = await withProjectLock(store, id, async () => {
+        const meta = await store.getProject(id);
+        return from !== undefined && meta.head !== from ? { stale: meta } : store[action](id);
+      });
+      if (r && 'stale' in r) return c.json({ error: 'stale', latest: await store.loadDesign(id), meta: r.stale }, 409);
       if (!r) return c.json({ error: `nothing_to_${action}` }, 409);
       return c.json(r);
     });
@@ -84,10 +108,32 @@ export function projectRoutes(deps: AppDeps): Hono {
 
   app.get('/:id/versions', async (c) => c.json(await store.listVersions(c.req.param('id'))));
 
-  app.post('/:id/versions/:n/restore', async (c) => {
-    const id = c.req.param('id');
+  const versionOf = (c: Context) => {
     const n = Number(c.req.param('n'));
     if (!Number.isInteger(n) || n < 1) throw new BadRequest('version must be a positive integer');
+    return n;
+  };
+
+  // What a version looked like, on the page it changed. A version never changes, so its picture is drawn once.
+  app.get('/:id/versions/:n/picture', async (c) => {
+    const id = c.req.param('id')!;
+    const n = versionOf(c);
+    const rt = deps.runtime;
+    if (!rt) return c.json({ error: 'not_found' }, 404);
+    const file = `thumbs/versions/${n}.jpg`;
+    let picture = await store.readProjectFile(id, file);
+    if (!picture) {
+      const design = await store.loadVersion(id, n);
+      const before = n > 1 ? await store.loadVersion(id, n - 1).catch(() => null) : null;
+      picture = await toJpeg(await rt.measurer.screenshot(renderPage(design, changedPage(before, design), await serverRenderCtx(rt, id, 'thumbnail'))), 78, 320);
+      await store.writeProjectFile(id, file, picture);
+    }
+    return c.body(new Uint8Array(picture), 200, { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': 'private, max-age=31536000, immutable' });
+  });
+
+  app.post('/:id/versions/:n/restore', async (c) => {
+    const id = c.req.param('id')!;
+    const n = versionOf(c);
     await store.getProject(id);
     return c.json(await withProjectLock(store, id, () => store.restoreVersion(id, n)));
   });

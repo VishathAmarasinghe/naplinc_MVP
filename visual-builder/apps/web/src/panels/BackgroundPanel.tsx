@@ -2,7 +2,7 @@ import type { Asset, BackgroundLayer, Design, Hex, Page } from '@vb/schema';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { usePreviewStore } from '../canvas/usePreview.ts';
+import { commit as finish, live as show } from '../editor/live.ts';
 import { useProject } from '../state/projectStore.ts';
 import { PanelTitle, SliderRow } from './controls.tsx';
 import { ColorInput } from './ThemePanel.tsx';
@@ -34,15 +34,14 @@ const resolve = (design: Design, c: string): string => (c.startsWith('$') ? desi
 export function BackgroundPanel({ pageId }: { pageId: string }) {
   const design = useProject((s) => s.design);
   const assets = useProject((s) => s.assets);
-  const preview = usePreviewStore((s) => s.previewDesign);
-  const shown = preview ?? design;
+  const shown = design;
   const page: Page | undefined = shown?.pages.find((p) => p.id === pageId);
   if (!design || !shown || !page) return null;
 
   const layers = page.background;
   const apply = (next: BackgroundLayer[], label: string) => void useProject.getState().applyOps([{ op: 'setBackground', pageId, layers: next }], label);
-  const live = (next: BackgroundLayer[]) => usePreviewStore.getState().preview([{ op: 'setBackground', pageId, layers: next }]);
-  const commit = () => void usePreviewStore.getState().commit('Background');
+  const live = (next: BackgroundLayer[]) => show([{ op: 'setBackground', pageId, layers: next }]);
+  const commit = () => finish('Background');
   const withLayer = (i: number, patch: Partial<BackgroundLayer>) => layers.map((l, j) => (j === i ? ({ ...l, ...patch } as BackgroundLayer) : l));
   const latestAsset = (): Asset | undefined => Object.values(assets).at(-1);
   const colorLayer = layers.findIndex((l) => l.type === 'solid' || l.type === 'gradient');

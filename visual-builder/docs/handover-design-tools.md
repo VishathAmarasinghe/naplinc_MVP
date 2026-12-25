@@ -2,6 +2,8 @@
 
 *Written 2026-12-25 for the next session. Read this first, then `design-tools-and-templates-plan.md` (the approved plan) and `template-index.md`.*
 
+> **Phase 2a is built, tested and on `main` (2026-12-25).** What was built, the choices made and the test results are in `handover-phase-2a.md`. Then comes 2b.
+
 ## Where to work
 
 | Work | Folder (inside `Web Apps/`) | Branch |
@@ -20,20 +22,25 @@ Both are the same Git project: the first folder is a worktree of the second. Eac
 5. **Gallery, part 1** (built 2026-12-25, waits for the owner's look). Icon strip and Templates panel (`apps/web/src/layout/SidePanel.tsx`, `apps/web/src/templates/`). Filters for style and amount of text, search by words on Enter, large preview, "Start with this". Server: `apps/server/src/routes/useTemplate.ts` (`GET /api/templates/gallery`, `POST /api/templates/gallery/search`, `GET /api/templates/:slug/picture`, `POST /api/templates/:slug/start`). The same wording is embedded once per server run; without the index the words themselves are compared.
 6. **Start page** (built 2026-12-25 from the owner's approved prototype, `docs/prototypes/start-page.html`; waits for the owner's look). `apps/web/src/start/`: a box for the idea (makes a post named after it and sends it to the two agents), recent works with pictures, templates. The app always opens here; an open post has its own address (`#/p/<id>`), so reload keeps it and Back leads home. Server: `routes/recent.ts` (`GET /api/projects/recent`, `GET /api/projects/:id/picture`). The top bar has the Naplinc mark. **New work is a single post only:** the carousel choice is gone from the app; old carousels still open and the server still accepts them.
 
+7. **New editor screen, phase 2a** (built 2026-12-25, on `main`). The whole canvas engine of the carousel editor for one page (`apps/web/src/editor/`), a bar over the post, the settings of the selected part at the left, a chat of 340px that can be dragged and closed. The Inspector and "Free move" are gone.
+
 Commits: d9b1702 (base and templates), a694abc (merge of main), 3d6a56e (index).
 
 ## What is not done
 
-- No design panels, and the agents do not use templates.
+- No panels yet for fonts, palettes, text and elements (phase 2b), nor for charts and tables (2c). The agents do not use templates.
 - In data templates the drawing (bars, rings, lines) does not follow a changed number. The gallery says so.
-- The chat is still 40% wide; the plan's 380px with dragging is not built.
 - Phase 1 rest: `checks`, `store`, `assets` and part of `schema` are still the visual builder's own versions.
 - Each template has one layout; the plan allowed up to three (few or many points).
 - `carousel_BE` changed `ops` and `schema` again after 1328729 (in 1456b7e); those changes are not taken over.
 - The numbers in the data templates are samples. The photo recap and the funnel do not say so on the page.
 - Photo templates show drawn figures where a photo belongs.
 
-## Next: "Refer to a template" on the start page
+## Next: phase 2, design tools in the screen (no paid runs)
+
+The owner changed the plan on 2026-12-25 (plan sections 4 and 7): no Brand panel; no Inspector column, its settings go to the left panel and a floating bar above the post; the chat starts at 340px; shapes, charts, tables, photo frames and grids are added. Three steps, and the owner looks after each: **2a** (done) the new screen with the whole canvas engine of the carousel editor, **2b** (next, after the owner's yes) look and adding, **2c** charts and tables. Plan section 4.5 is a checklist of 41 things the carousel editor can do; every one must work here (owner: "make sure we need all movings and things we had in carousel").
+
+## Later, in phase 4: "Refer to a template" on the start page
 
 The owner approved it in the prototype: a button in the start box opens a wide window with all templates; the post is then made like the chosen one. It is left out of the app until the agents can use a template (phase 4: new prompts, which the owner reads first, then a paid test with the price said before).
 
@@ -41,7 +48,7 @@ The owner approved it in the prototype: a button in the start box opens a wide w
 
 Only after the owner has looked at part 1: "take only its look", "take its layout too" with before and after, and starting with pasted text. That needs `fill.ts` and `match.ts` from `carousel_BE/packages/templates`, adapted to posts.
 
-After that: design panels (phase 2), agents (phase 4, paid), chat and cleaning up (phase 5).
+After that: agents (phase 4, paid), chat and cleaning up (phase 5).
 
 ## Running it
 
@@ -67,7 +74,9 @@ VB_PORT=8788 VB_WEB_PORT=5174 npx vite --config apps/web/vite.config.ts
 
 The browser tests: `E2E_SLOT=1 npx playwright test chat canvas …` gives a run its own ports and workspace, so parts can run beside each other and beside the app. Two at once is the most this computer takes (8 cores); four made unit tests time out.
 
-Run the unit tests in parts: `packages/agent`; the shared packages; `apps scripts` and the rest. Under load a few picture tests hit the 5-second limit; run them again alone before calling them broken.
+Run the unit tests in parts: `packages/agent`; the shared packages; `apps scripts` and the rest. Under load a few picture and Qdrant tests hit the 5-second limit; run them again alone before calling them broken.
+
+The tests `drag-all`, `resize-all` and `export-same` try every part of all 72 templates. With `E2E_REAL_POSTS="<main visual-builder folder>/workspace"` they also take 20 of the owner's saved posts, and `working` takes six old carousels. They work on copies; nothing is written there. In zsh, a list of tests kept in a variable is taken as one name: use `bash`.
 
 **Adding a template:** copy a folder in `templates/`, delete the `id` line and set `status` to `draft`. Colours and fonts only in `theme`; every replaceable text needs a `data-name` and a place in `slots` with its `max`. Then `npm run templates`, and publish by status.
 

@@ -66,7 +66,7 @@ test.describe('step 3 scenarios', () => {
       doc.getSelection()!.addRange(r);
     });
     await title.pressSequentially('Meetings are optional');
-    await title.press('Enter');
+    await title.press('Escape');
     await expect(page.getByText('version 2')).toBeVisible();
 
     const n2 = nodeIn((await design(request, meta.id)).pages[0].root, 'n2')!;
@@ -85,7 +85,7 @@ test.describe('step 3 scenarios', () => {
     expect(nodeIn((await design(request, meta.id)).pages[0].root, 'n2')!.runs!.map((r) => r.text).join('')).toBe('Meetings are optional');
   });
 
-  test('S12: free-move the key, reload, still there; spacer keeps layout; Back to layout restores the original order', async ({ page, request }) => {
+  test('S12: drag the key out of its stack, reload, still there; the others stay; Back to its place restores the original order', async ({ page, request }) => {
     const name = `S12 ${Date.now()}`;
     const meta = await seedProject(request, name, freeMove);
     await open(page, name);
@@ -100,9 +100,6 @@ test.describe('step 3 scenarios', () => {
 
     await clickPart(page, '[data-vb-id="n5"]');
     await expect(selection(page)).toHaveText('n5');
-    await page.getByRole('button', { name: 'Free move' }).click();
-    await expect(page.getByText('version 2')).toBeVisible();
-
     // Drag it 200 page pixels up.
     const box = (await page.getByTestId('canvas-box').boundingBox())!;
     const s = box.width / 1080;
@@ -112,22 +109,23 @@ test.describe('step 3 scenarios', () => {
     await page.mouse.move(from.x, from.y - 10, { steps: 2 });
     await page.mouse.move(from.x, from.y - 200 * s, { steps: 6 });
     await page.mouse.up();
-    await expect(page.getByText('version 3')).toBeVisible();
-    const moved = nodeIn((await design(request, meta.id)).pages[0].root, 'n5')!.position!;
+    await expect(page.getByText('version 2')).toBeVisible();
+    const moved = nodeIn((await design(request, meta.id)).pages[0].root, 'n5')!;
     const keyAt = await boxOf('[data-vb-id="n5"]');
 
-    // The spacer holds its place: the part after it has not moved.
+    // Its place stays free: the part after it has not moved.
     expect(await boxOf('[data-vb-id="n7"]')).toEqual(underlineBefore);
-    await expect(frame(page).locator('[data-vb-spacer]')).toHaveCount(1);
 
     await page.reload();
     await expect(frame(page).getByText('all your doors')).toBeVisible();
-    expect(nodeIn((await design(request, meta.id)).pages[0].root, 'n5')!.position).toEqual(moved);
+    expect(nodeIn((await design(request, meta.id)).pages[0].root, 'n5')).toEqual(moved);
     expect(await boxOf('[data-vb-id="n5"]')).toEqual(keyAt);
 
-    await clickPart(page, '[data-vb-id="n5"]');
-    await page.getByRole('button', { name: 'Back to layout' }).click();
-    await expect(page.getByText('version 4')).toBeVisible();
+    // Its box is empty and shows the picture under it, so its icon is clicked.
+    await clickPart(page, '[data-vb-id="n6"]');
+    await expect(selection(page)).toHaveText('n5');
+    await page.getByRole('button', { name: 'Back to its place' }).first().click();
+    await expect(page.getByText('version 3')).toBeVisible();
     expect(await order()).toEqual(original);
     expect(nodeIn((await design(request, meta.id)).pages[0].root, 'n5')!.position).toBeUndefined();
     await expect(frame(page).locator('[data-vb-spacer]')).toHaveCount(0);

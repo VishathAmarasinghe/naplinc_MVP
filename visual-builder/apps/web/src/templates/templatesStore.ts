@@ -4,8 +4,6 @@ import { api } from '../api.ts';
 import { NO_FILTER, type Filter } from './gallery.ts';
 
 type State = {
-  /** The panel beside the icon strip. */
-  open: boolean;
   list: PostTemplateCard[] | null;
   failed: boolean;
   by: Filter;
@@ -16,7 +14,6 @@ type State = {
   searchFailed: boolean;
 };
 type Actions = {
-  setOpen(open: boolean): void;
   load(): Promise<void>;
   setFilter(by: Partial<Filter>): void;
   setQuery(query: string): void;
@@ -24,7 +21,7 @@ type Actions = {
   showAll(): void;
 };
 
-export const initialTemplatesState = (): State => ({ open: false, list: null, failed: false, by: NO_FILTER, query: '', found: null, searching: false, searchFailed: false });
+export const initialTemplatesState = (): State => ({ list: null, failed: false, by: NO_FILTER, query: '', found: null, searching: false, searchFailed: false });
 
 let loading = false;
 /** The newest search; an answer to an older one, or to a cleared one, is dropped. */
@@ -32,7 +29,6 @@ let asked = 0;
 
 export const useTemplates = create<State & Actions>()((set, get) => ({
   ...initialTemplatesState(),
-  setOpen: (open) => set({ open }),
   async load() {
     if (loading || get().list) return;
     loading = true;

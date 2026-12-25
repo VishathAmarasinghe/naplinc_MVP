@@ -34,12 +34,11 @@ test('the start page shows the templates; one of them becomes an editable post',
   await expect(frame(page).getByText('What a good book costs')).toBeVisible();
 });
 
-test('the panel opens beside a post, closes with a second click, and starting leaves the first post alone', async ({ page, request }) => {
+test('the panel stands beside a post, closes with a click on its icon and opens with another, and starting leaves the first post alone', async ({ page, request }) => {
   const name = `Panel ${Date.now()}`;
   await seedProject(request, name);
   await open(page, name);
   const button = page.getByRole('navigation', { name: 'Design tools' }).getByRole('button', { name: 'Templates' });
-  await button.click();
   const panel = page.getByRole('region', { name: 'Templates' });
   await expect(panel.getByRole('listitem')).toHaveCount(72);
   await button.click();
@@ -48,9 +47,9 @@ test('the panel opens beside a post, closes with a second click, and starting le
   await panel.locator('[data-template="rail-timeline"]').click();
   await page.getByRole('button', { name: 'Start with this' }).click();
   await expect(panel).toBeHidden();
-  await expect(page.getByTestId('canvas-panel')).toContainText('single');
+  await expect(page.getByTestId('canvas-panel')).not.toContainText(name);
   await page.getByRole('combobox', { name: 'Post' }).click();
   await page.getByRole('option', { name }).click();
   await expect(page.getByTestId('canvas-panel')).toContainText('version 1');
-  await expect(page.getByTestId('canvas-panel')).toContainText('carousel');
+  await expect(frame(page).getByText('all your doors')).toBeVisible();
 });

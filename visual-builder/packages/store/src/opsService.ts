@@ -1,5 +1,5 @@
 import { apply, type ApplyOptions } from '@vb/ops';
-import type { Design, OpBatch, OpResult, OpsLogEntry, SkippedOp } from '@vb/schema';
+import type { Design, OpBatch, OpResult, OpsLogEntry, ProjectMeta, SkippedOp } from '@vb/schema';
 import { KeyedMutex } from './mutex.ts';
 import type { Storage } from './storage.ts';
 
@@ -11,8 +11,9 @@ export function withProjectLock<T>(store: Storage, projectId: string, fn: () => 
 }
 
 export type ApplyBatchResult =
-  | { status: 200; result: OpResult; design: Design }
-  | { status: 409; latest: Design }
+  /** `repeated`: this batch was saved before, and its answer was lost; nothing is applied twice. */
+  | { status: 200; result: OpResult; design: Design; meta: ProjectMeta; repeated?: true }
+  | { status: 409; latest: Design; meta: ProjectMeta }
   | { status: 400; skipped: SkippedOp[] };
 
 export type ApplyBatchOptions = {
@@ -23,12 +24,21 @@ export type ApplyBatchOptions = {
   autoLock?: boolean;
 };
 
-/** The single "apply a batch" service: stale check, apply, save a version, log the entry. */
+/** The answer to a batch that is already saved, or null. The version's own record covers a stop between its save and its log line. */
+async function savedBefore(store: Storage, meta: ProjectMeta, batchId: string): Promise<OpResult | null> {
+  const entry = (await store.readOpsLog(meta.id)).find((e) => e.batchId === batchId);
+  if (entry) return { version: entry.version, applied: entry.applied, skipped: entry.skipped, entryId: entry.id };
+  return (await store.versionInfo(meta.id, meta.latest))?.batchId === batchId ? { version: meta.latest, applied: [], skipped: [], entryId: null } : null;
+}
+
+/** The single "apply a batch" service: repeat and stale check, apply, save a version, log the entry. */
 export function applyBatch(store: Storage, projectId: string, batch: OpBatch, opts: ApplyBatchOptions): Promise<ApplyBatchResult> {
   return withProjectLock(store, projectId, async () => {
     const meta = await store.getProject(projectId);
     const design = await store.loadDesign(projectId);
-    if (batch.baseVersion !== meta.head) return { status: 409, latest: design };
+    const before = batch.batchId ? await savedBefore(store, meta, batch.batchId) : null;
+    if (before) return { status: 200, result: before, design, meta, repeated: true };
+    if (batch.baseVersion !== meta.head) return { status: 409, latest: design, meta };
 
     const out = apply(design, batch.ops, {
       author: batch.author,
@@ -40,14 +50,14 @@ export function applyBatch(store: Storage, projectId: string, batch: OpBatch, op
       if (blocking.length > 0) return { status: 400, skipped: out.skipped };
     }
     if (out.applied.length === 0) {
-      return { status: 200, result: { version: meta.head, applied: [], skipped: out.skipped, entryId: null }, design };
+      return { status: 200, result: { version: meta.head, applied: [], skipped: out.skipped, entryId: null }, design, meta };
     }
 
-    const saved = await store.saveVersion(projectId, out.design, { author: batch.author, ...(batch.label ? { label: batch.label } : {}) });
+    const saved = await store.saveVersion(projectId, out.design, { author: batch.author, ...(batch.label ? { label: batch.label } : {}), ...(batch.batchId ? { batchId: batch.batchId } : {}) });
     const entryId = `e${(await store.readOpsLog(projectId)).length + 1}`;
     const entry: OpsLogEntry = {
       id: entryId, version: saved.head, baseVersion: batch.baseVersion, author: batch.author, at: new Date().toISOString(),
-      ...(batch.label ? { label: batch.label } : {}),
+      ...(batch.label ? { label: batch.label } : {}), ...(batch.batchId ? { batchId: batch.batchId } : {}),
       ops: batch.ops, applied: out.applied, skipped: out.skipped, inverse: out.inverse,
     };
     await store.appendOps(projectId, entry);
@@ -55,6 +65,7 @@ export function applyBatch(store: Storage, projectId: string, batch: OpBatch, op
       status: 200,
       result: { version: saved.head, applied: out.applied, skipped: out.skipped, entryId },
       design: { ...out.design, version: saved.head },
+      meta: saved,
     };
   });
 }

@@ -6,8 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { useCanvasStore } from '../canvas/canvasStore.ts';
-import { usePreviewStore } from '../canvas/usePreview.ts';
+import { startCropping, stopCropping } from '../editor/crop.ts';
+import { commit as finish, live as show } from '../editor/live.ts';
+import { useEditor } from '../editor/store.ts';
 import { useProject } from '../state/projectStore.ts';
 import { PanelTitle, SliderRow } from './controls.tsx';
 import { cropBox, frameForRatio, type Ratio } from './imageMath.ts';
@@ -22,10 +23,8 @@ export function ImagePanel({ nodeId }: { nodeId: string }) {
   const design = useProject((s) => s.design);
   const assets = useProject((s) => s.assets);
   const meta = useProject((s) => s.meta);
-  const preview = usePreviewStore((s) => s.previewDesign);
-  const cropNodeId = useCanvasStore((s) => s.cropNodeId);
-  const shown = preview ?? design;
-  const node = shown ? (findNode(shown, nodeId)?.node as ImageNode | undefined) : undefined;
+  const cropping = useEditor((s) => s.cropping === nodeId);
+  const node = design ? (findNode(design, nodeId)?.node as ImageNode | undefined) : undefined;
   if (!design || !meta || !node || node.type !== 'image') return null;
 
   const asset = assets[node.asset];
@@ -35,8 +34,8 @@ export function ImagePanel({ nodeId }: { nodeId: string }) {
   const box = cropBox(crop, node.frame);
   const filters = node.filters ?? { brightness: 100, contrast: 100, saturation: 100 };
   const set = (path: string, value: unknown): Operation => ({ op: 'set', id: nodeId, path, value });
-  const live = (op: Operation) => usePreviewStore.getState().preview([op]);
-  const commit = (label: string) => () => void usePreviewStore.getState().commit(label);
+  const live = (op: Operation) => show([op]);
+  const commit = (label: string) => () => finish(label);
   const now = (ops: Operation[], label: string) => void useProject.getState().applyOps(ops, label);
   const tokens = Object.keys(design.tokens).filter((k) => !/-(dark|light)$/.test(k));
   const flipped = node.flip ? { transform: 'scaleX(-1)' } : undefined;
@@ -62,8 +61,8 @@ export function ImagePanel({ nodeId }: { nodeId: string }) {
       <div className="flex flex-wrap gap-1.5">
         <UploadButton label="Replace image" onUploaded={(a) => now([set('asset', a.id)], 'Replace image')} />
         <Button
-          size="sm" variant={cropNodeId === nodeId ? 'secondary' : 'outline'} aria-pressed={cropNodeId === nodeId}
-          onClick={() => useCanvasStore.getState().setCropNode(cropNodeId === nodeId ? null : nodeId)}
+          size="sm" variant={cropping ? 'secondary' : 'outline'} aria-pressed={cropping}
+          onClick={() => (cropping ? stopCropping() : startCropping(nodeId))}
         >
           <Move /> Reposition
         </Button>

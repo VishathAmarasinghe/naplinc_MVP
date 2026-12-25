@@ -22,7 +22,6 @@ async function toWords(page: Page, request: APIRequestContext, name: string) {
   expect(res.status()).toBe(201);
   const { id } = (await res.json()) as { id: string };
   await open(page, name);
-  await expect(page.getByRole('radiogroup', { name: 'Engine' }).getByRole('radio', { name: 'Two agents' })).toHaveAttribute('aria-checked', 'true');
   await page.getByLabel('Message').fill(NOTES);
   await page.getByRole('button', { name: 'Send' }).click();
   const words = page.getByRole('region', { name: 'Words review' });

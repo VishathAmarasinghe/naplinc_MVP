@@ -13,3 +13,4 @@ export { brandParts, brandWordOps, isWords, knownWords, shownOps, signedAs, text
 export { alternateOf, alternateOps, backgroundOps, fontOps, lookTrial, paletteOps, type Scope } from './look.ts';
 export { templateLookOps } from './templateLook.ts';
 export { readableOps } from './readable.ts';
+export { canMirrorNode, decorationNode, mirrorOps, spotBox, withGradient, withPattern, type Spot } from './decorate.ts';

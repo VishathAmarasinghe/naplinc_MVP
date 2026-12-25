@@ -1,0 +1,82 @@
+import { deleteParts, group, isGroup, setPinned, ungroup } from './actions.ts';
+import { chooseFile, replacePicture, uploadPicture } from './add.ts';
+import { align, spread, type Edge } from './align.ts';
+import { askInChat } from './chat.ts';
+import { canPaste, copyParts, duplicate, pasteParts } from './copies.ts';
+import { isPicture, startCropping } from './crop.ts';
+import { settleGestures } from './gestures.ts';
+import { shiftLayer, siblings, type Step } from './layers.ts';
+import { isPinned, useEditor } from './store.ts';
+import { putStyle, startPainting, styleKind } from './style.ts';
+
+/** What a right-click and the "more" button offer for the same thing. */
+
+export type Entry =
+  | { kind: 'item'; label: string; keys?: string; run: () => void; off?: boolean; danger?: boolean; ticked?: boolean }
+  | { kind: 'sub'; label: string; entries: Entry[]; off?: boolean }
+  | { kind: 'line' };
+type Opens = { showLayers(): void; showGround(): void; margins: boolean; setMargins(on: boolean): void };
+
+const item = (label: string, run: () => void, more: Partial<Extract<Entry, { kind: 'item' }>> = {}): Entry => ({ kind: 'item', label, run: () => { settleGestures(); run(); }, ...more });
+const LINE: Entry = { kind: 'line' };
+const sub = (label: string, entries: Entry[], off = false): Entry => ({ kind: 'sub', label, entries, off });
+
+const EDGES: [Edge, string][] = [['left', 'Left'], ['center', 'Centre'], ['right', 'Right'], ['top', 'Top'], ['middle', 'Middle'], ['bottom', 'Bottom']];
+const aligning = (label: string, ids: string[]) => sub(label, EDGES.map(([edge, name]) => item(name, () => align(ids, edge))));
+
+export async function pickPictureFor(id: string): Promise<void> {
+  const file = await chooseFile();
+  const asset = file && (await uploadPicture(file));
+  if (asset) replacePicture(id, asset);
+}
+
+function layering(id: string, opens: Opens): Entry {
+  const order = siblings(id);
+  const at = order.findIndex((x) => x.id === id);
+  const step = (label: string, to: Step, keys: string, off: boolean) => item(label, () => shiftLayer(id, to), { keys, off });
+  const [top, bottom] = [at === order.length - 1, at === 0];
+  return sub('Layer', [
+    step('Bring to front', 'front', '⌥⌘]', top), step('Bring forward', 'forward', '⌘]', top), step('Send backward', 'backward', '⌘[', bottom), step('Send to back', 'back', '⌥⌘[', bottom),
+    LINE, item('Show layers', opens.showLayers),
+  ]);
+}
+
+const paste = () => item('Paste', () => { pasteParts(); }, { keys: '⌘V', off: !canPaste() });
+
+function forParts(ids: string[], opens: Opens): Entry[] {
+  if (ids.some(isPinned)) return [item('Copy', () => copyParts(ids), { keys: '⌘C' }), LINE, item('Unlock', () => setPinned(ids, false), { keys: '⌥⇧L' })];
+  const copy = item('Copy', () => copyParts(ids), { keys: '⌘C' });
+  const last = [item('Duplicate', () => duplicate(ids), { keys: '⌘D' }), item('Delete', () => deleteParts(ids), { keys: '⌫', danger: true })];
+  const lock = item('Lock', () => setPinned(ids, true), { keys: '⌥⇧L' });
+  const ask = item('Ask in chat', () => askInChat());
+  if (ids.length > 1) {
+    return [
+      copy, paste(), ...last, LINE,
+      isGroup(ids) ? item('Ungroup', () => ungroup(ids), { keys: '⇧⌘G' }) : item('Group', () => group(ids), { keys: '⌘G' }),
+      aligning('Align', ids),
+      sub('Spread evenly', [item('Side by side', () => spread(ids, 'x')), item('One below the other', () => spread(ids, 'y'))], ids.length < 3),
+      LINE, lock,
+    ];
+  }
+  const id = ids[0]!;
+  const { painting } = useEditor.getState();
+  const style = styleKind(id);
+  return [
+    ask, LINE, copy,
+    ...(style ? [item('Copy style', () => startPainting(id), { keys: '⌥⌘C' })] : []),
+    ...(painting && painting.kind === style ? [item('Put style', () => { putStyle([id], painting); useEditor.setState({ painting: null }); }, { keys: '⌥⌘V' })] : []),
+    paste(), ...last, LINE,
+    ...(isPicture(id) ? [item('Replace picture', () => void pickPictureFor(id)), item('Move inside its frame', () => startCropping(id)), LINE] : []),
+    layering(id, opens), aligning('Align to page', ids), LINE, lock,
+  ];
+}
+
+export function entriesNow(opens: Opens): Entry[] {
+  const { chosen, pageId } = useEditor.getState();
+  if (chosen.length) return forParts(chosen, opens);
+  if (!pageId) return [];
+  return [
+    paste(), LINE,
+    item('Change background', opens.showGround), item('Show margins', () => opens.setMargins(!opens.margins), { ticked: opens.margins }),
+  ];
+}

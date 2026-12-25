@@ -52,11 +52,11 @@ test('page strip switches pages', async ({ page, request }) => {
 
 test('canvas stays hidden until its fonts have loaded', async ({ page, request }) => {
   const name = `Fonts ${Date.now()}`;
-  await seedProject(request, name);
+  const { id } = await seedProject(request, name);
   let release!: () => void;
   const gate = new Promise<void>((r) => { release = r; });
   await page.route('**/files/fonts/**', async (route) => { await gate; await route.continue(); });
-  await open(page, name);
+  await page.goto(`/#/p/${id}`);
   const iframe = page.getByTestId('canvas-frame');
   await expect(iframe).toBeAttached();
   await page.waitForTimeout(300);

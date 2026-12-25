@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { contrastRatio } from '@vb/schema';
+import { openPanel } from './kit.ts';
 import { frame, open, seedProject } from './helpers.ts';
 
 const hex = (rgb: string) => '#' + rgb.match(/\d+/g)!.slice(0, 3).map((n) => Number(n).toString(16).padStart(2, '0')).join('').toUpperCase();
@@ -18,6 +19,7 @@ test('S17: text tone switches with darkening and contrast estimate passes at eac
   await seedProject(request, name); // photo a1 has brightness 0.8
   await open(page, name);
   await expect(frame(page).getByText('all your doors')).toBeVisible();
+  await openPanel(page, 'Background');
   const bg = page.getByRole('region', { name: 'Background' });
 
   // Picture with 55% darkening: about 0.8 × 0.45 = 0.36 bright, so light text.
@@ -54,6 +56,7 @@ test('text tone can be forced', async ({ page, request }) => {
   await seedProject(request, name);
   await open(page, name);
   await expect(frame(page).getByText('all your doors')).toBeVisible();
+  await openPanel(page, 'Background');
   await page.getByRole('combobox', { name: 'Text tone' }).click();
   await page.getByRole('option', { name: 'Dark text' }).click();
   await expect.poll(() => headline(page)).toMatch(/^#(?!FFFFFF)[0-9A-F]{6}$/);

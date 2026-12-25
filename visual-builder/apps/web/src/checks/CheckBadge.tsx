@@ -15,6 +15,7 @@ const NONE: never[] = [];
 /**
  * Green when the page passes; red with the first problem otherwise, with Auto-fit when it is overflow Auto-fit can work on
  * and "Fix in chat", which sends the problem's check id so the agent has to clear that one.
+ * Its height never changes, and more to say stands over the canvas: the post must not jump while somebody works on it.
  */
 export function CheckBadge({ pageId }: { pageId: string }) {
   const items = useChecks((s) => (s.pageId === pageId ? s.items : NONE));
@@ -27,7 +28,7 @@ export function CheckBadge({ pageId }: { pageId: string }) {
   const ctx = useRenderCtx('canvas');
   const [fitting, setFitting] = useState(false);
   const [splitNeeded, setSplitNeeded] = useState(false);
-  if (!measured) return null;
+  if (!measured) return <div className="h-9" />;
   const first = items[0];
   const offerFit = !!first && isFitIssue(first) && fitIds.includes(checkId(first));
 
@@ -47,19 +48,20 @@ export function CheckBadge({ pageId }: { pageId: string }) {
   };
 
   return (
-    <div className="space-y-1">
+    <div className="relative">
       <div
         role="status"
         data-testid="check-badge"
         data-state={first ? 'error' : 'pass'}
         data-ms={lastMs === null ? undefined : Math.round(lastMs)}
         className={cn(
-          'flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs',
+          'flex h-9 items-center gap-2 rounded-md border px-2.5 text-xs',
           first ? 'border-red-300 bg-red-50 text-red-900' : 'border-emerald-300 bg-emerald-50 text-emerald-900',
         )}
       >
         {first ? <CircleAlert className="size-3.5 shrink-0" /> : <CircleCheck className="size-3.5 shrink-0" />}
         <span className="min-w-0 flex-1 truncate">{first ? first.message : 'All checks pass'}</span>
+        {photo && <span className="shrink-0 opacity-70 max-xl:hidden">Contrast is estimated over photos</span>}
         {first && items.length > 1 && <span className="shrink-0 text-red-700/80">+{items.length - 1} more</span>}
         {offerFit && (
           <Button size="xs" variant="outline" disabled={fitting || !ctx} onClick={() => void fit()}>
@@ -73,12 +75,11 @@ export function CheckBadge({ pageId }: { pageId: string }) {
         )}
       </div>
       {splitNeeded && offerFit && (
-        <div className="flex items-center gap-2 text-xs">
+        <div className="absolute inset-x-0 bottom-full z-30 mb-3 flex items-center gap-2 rounded-md border bg-card px-2.5 py-2 text-xs shadow-lg">
           <span>No text size clears this, so nothing was changed. Split the page in two, or shorten the text?</span>
           <Button size="xs" variant="outline" disabled title="Splitting pages comes later">Split</Button>
         </div>
       )}
-      {photo && <p className="text-[11px] text-muted-foreground">Contrast is estimated over photos</p>}
     </div>
   );
 }

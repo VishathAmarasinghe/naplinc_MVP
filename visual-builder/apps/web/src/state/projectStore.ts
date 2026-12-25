@@ -1,7 +1,10 @@
 import { create } from 'zustand';
-import type { Asset, BrandKit, Design, Operation, OpResult, ProjectMeta, SkippedOp } from '@vb/schema';
-import { findNode } from '@vb/ops';
-import { api, ApiError } from '../api.ts';
+import type { Asset, BrandKit, Design, Operation, OpResult, ProjectMeta } from '@vb/schema';
+import { api } from '../api.ts';
+import { lastSaved } from '../editor/api.ts';
+import { settleGestures } from '../editor/gestures.ts';
+import { allSaved, closeProject, edit, goTo, openProject, redo, select, selectGround, selectItem, takeNewest, undo, useEditor } from '../editor/store.ts';
+import { stopTyping } from '../editor/typing.ts';
 
 export type Selection = { nodeId: string; itemId?: string } | null;
 
@@ -13,9 +16,9 @@ export type ProjectState = {
   design: Design | null;
   assets: Record<string, Asset>;
   brand: BrandKit | null;
+  /** The one selected part; null when nothing, several parts or the page itself is selected. */
   selection: Selection;
   currentPageId: string | null;
-  lastResult: OpResult | null;
   toast: string | null;
   /** Why the last batch was refused, until the next one is saved (shown inline by the Debug panel). */
   lastError: string | null;
@@ -33,8 +36,9 @@ export type ProjectActions = {
   goHome(): Promise<void>;
   /** Opens what the address names (a reload, the browser's Back and Forward). */
   followAddress(): Promise<void>;
-  /** Re-reads the open project after a change made elsewhere (the agent); keeps the page and the selection when they still exist. */
+  /** Re-reads the open project after a change made elsewhere (the agent); waiting edits stay on top. */
   reloadDesign(): Promise<void>;
+  /** An edit, shown at once. Resolves when it is saved; null when it was refused. */
   applyOps(ops: Operation[], label?: string): Promise<OpResult | null>;
   undo(): Promise<void>;
   redo(): Promise<void>;
@@ -43,11 +47,9 @@ export type ProjectActions = {
   showToast(message: string | null): void;
 };
 
-export const STALE_TOAST = 'The design changed elsewhere; reloaded the latest version';
-
 export const initialProjectState = (): ProjectState => ({
   starting: true, projects: [], meta: null, design: null, assets: {}, brand: null,
-  selection: null, currentPageId: null, lastResult: null, toast: null, lastError: null,
+  selection: null, currentPageId: null, toast: null, lastError: null,
 });
 
 /** The open project stands in the address (`#/p/<id>`), so a reload keeps it and Back leads to the start page. */
@@ -60,42 +62,18 @@ function setAddress(id: string | null) {
 let opening = 0;
 const errorMessage = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-let opsQueue: Promise<unknown> = Promise.resolve();
+/** Half-done work is finished and everything is on the server; false when there is no connection. */
+export async function settled(ms?: number): Promise<boolean> {
+  settleGestures();
+  stopTyping();
+  return allSaved(ms);
+}
 
-export const useProject = create<ProjectState & ProjectActions>()((set, get) => {
-  async function sendOps(ops: Operation[], label: string | undefined, projectId: string | undefined): Promise<OpResult | null> {
-    const { meta, design } = get();
-    if (!meta || !design || meta.id !== projectId) return null; // the project changed while this batch waited
-    try {
-      const res = await api.applyOps(meta.id, { baseVersion: design.version, author: 'user', ops, ...(label ? { label } : {}) });
-      if (get().meta?.id !== meta.id) return null; // switched project while it was saving
-      const { design: saved, ...result } = res;
-      const cur = get().meta!;
-      const nextMeta = result.entryId === null ? cur : { ...cur, head: result.version, latest: result.version, undo: [...cur.undo, cur.head], redo: [] };
-      set({ design: saved, lastResult: result, meta: nextMeta, lastError: null });
-      return result;
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 409) {
-        const latest = (e.body as { latest?: Design }).latest ?? null;
-        set({ design: latest ?? get().design, toast: STALE_TOAST, lastError: STALE_TOAST });
-        try {
-          const fresh = await api.getProject(meta.id);
-          set({ meta: fresh.meta, design: fresh.design, assets: fresh.assets });
-        } catch {
-          // Keep the design from the 409 body.
-        }
-      } else if (e instanceof ApiError && e.status === 400) {
-        const skipped = (e.body as { skipped?: SkippedOp[] }).skipped;
-        const message = skipped?.[0]?.message ?? e.message;
-        set({ toast: message, lastError: message });
-      } else {
-        set({ toast: errorMessage(e), lastError: errorMessage(e) });
-      }
-      return null;
-    }
-  }
-
-  return {
+/**
+ * What the app outside the canvas knows of the open project. The editor store holds the design and saves the edits;
+ * this store repeats its newest state and adds the list of projects, opening and closing.
+ */
+export const useProject = create<ProjectState & ProjectActions>()((set, get) => ({
   ...initialProjectState(),
 
   async init() {
@@ -139,11 +117,11 @@ export const useProject = create<ProjectState & ProjectActions>()((set, get) => 
   async load(id) {
     const mine = ++opening;
     try {
-      await opsQueue; // an edit still being saved belongs to the project that is open now
-      const { meta, design, assets } = await api.getProject(id);
-      if (mine !== opening) return;
-      set({ meta, design, assets, selection: null, lastResult: null, currentPageId: design.pages[0]?.id ?? null });
-      setAddress(id);
+      await settled(3000); // what is not saved by then waits in this browser until the project is opened again
+      const bundle = await api.getProject(id);
+      const { brand } = get();
+      if (mine !== opening || !brand) return;
+      if (await openProject(bundle, brand, () => mine === opening)) setAddress(id);
     } catch (e) {
       if (mine !== opening) return;
       set({ toast: errorMessage(e) });
@@ -153,9 +131,10 @@ export const useProject = create<ProjectState & ProjectActions>()((set, get) => 
 
   async goHome() {
     const mine = ++opening;
-    await opsQueue;
+    await settled(3000);
     if (mine !== opening) return;
-    set({ meta: null, design: null, assets: {}, selection: null, currentPageId: null, lastResult: null, lastError: null });
+    closeProject();
+    set({ meta: null, design: null, assets: {}, selection: null, currentPageId: null, lastError: null });
     setAddress(null);
   },
 
@@ -165,66 +144,42 @@ export const useProject = create<ProjectState & ProjectActions>()((set, get) => 
     await (id ? get().load(id) : get().goHome());
   },
 
-  async reloadDesign() {
+  reloadDesign: takeNewest,
+
+  async applyOps(ops, label) {
+    set({ lastError: null });
     const id = get().meta?.id;
-    if (!id) return;
-    try {
-      const { meta, design, assets } = await api.getProject(id);
-      if (get().meta?.id !== id) return;
-      const { currentPageId, selection } = get();
-      set({
-        meta, design, assets,
-        currentPageId: design.pages.some((pg) => pg.id === currentPageId) ? currentPageId : design.pages[0]?.id ?? null,
-        selection: selection && findNode(design, selection.nodeId) ? selection : null,
-      });
-    } catch (e) {
-      set({ toast: errorMessage(e) });
-    }
+    if (!edit(ops, label ? { label } : {})) return null;
+    const saved = await allSaved();
+    if (get().meta?.id !== id || get().lastError) return null;
+    // Without a connection the edit stands on the screen and waits in the queue.
+    return (saved && lastSaved()) || { version: get().design?.version ?? 0, applied: ops, skipped: [], entryId: null };
   },
 
-  applyOps(ops, label) {
-    // One batch at a time: each is sent on the version the previous one produced, never two on the same base.
-    const projectId = get().meta?.id;
-    const run = opsQueue.then(() => sendOps(ops, label, projectId));
-    opsQueue = run.catch(() => null);
-    return run;
-  },
-
-  async undo() {
-    await step(get, set, 'undo');
-  },
-
-  async redo() {
-    await step(get, set, 'redo');
-  },
+  async undo() { settleGestures(); stopTyping(); undo(); await allSaved(); },
+  async redo() { settleGestures(); stopTyping(); redo(); await allSaved(); },
 
   select(sel) {
-    set({ selection: sel });
+    const root = get().design?.pages.some((p) => p.root.id === sel?.nodeId);
+    if (sel && root) selectGround();
+    else if (sel?.itemId) selectItem(sel.nodeId, sel.itemId);
+    else select(sel?.nodeId ?? null);
   },
 
-  setPage(id) {
-    set({ currentPageId: id, selection: null });
-  },
+  setPage: (id) => goTo(id),
 
   showToast(message) {
     set({ toast: message });
   },
-};
-});
+}));
 
-async function step(
-  get: () => ProjectState & ProjectActions,
-  set: (s: Partial<ProjectState>) => void,
-  action: 'undo' | 'redo',
-): Promise<void> {
-  const { meta } = get();
-  if (!meta) return;
-  try {
-    const r = await api[action](meta.id);
-    const pageStillThere = r.design.pages.some((p) => p.id === get().currentPageId);
-    set({ meta: r.meta, design: r.design, selection: null, ...(pageStillThere ? {} : { currentPageId: r.design.pages[0]?.id ?? null }) });
-  } catch (e) {
-    if (e instanceof ApiError && e.status === 409) return; // nothing to undo or redo
-    set({ toast: errorMessage(e) });
-  }
-}
+useEditor.subscribe((now, was) => {
+  if (now.notice && now.notice !== was.notice) useProject.setState({ toast: now.notice.text, lastError: now.notice.text });
+  if (!now.loaded || !now.view) return;
+  const { selection: old } = useProject.getState();
+  const same = old?.nodeId === (now.selection ?? undefined) && old?.itemId === (now.item ?? undefined);
+  useProject.setState({
+    design: now.view.design, meta: now.view.meta, assets: now.loaded.assets, currentPageId: now.pageId,
+    ...(same ? {} : { selection: now.selection ? { nodeId: now.selection, ...(now.item ? { itemId: now.item } : {}) } : null }),
+  });
+});

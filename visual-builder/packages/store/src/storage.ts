@@ -14,7 +14,7 @@ export class NotFoundError extends Error {
   }
 }
 
-export type VersionInfo = { version: number; at: string; author: 'user' | 'agent'; label?: string };
+export type VersionInfo = { version: number; at: string; author: 'user' | 'agent'; label?: string; batchId?: string };
 
 /** The only writer of files. Every method validates project ids and relative paths. */
 export interface Storage {
@@ -25,10 +25,12 @@ export interface Storage {
   createProject(input: { name: string; design: Design }): Promise<ProjectMeta>;
   getProject(id: string): Promise<ProjectMeta>;
   loadDesign(id: string): Promise<Design>;
-  saveVersion(id: string, design: Design, opts: { author: 'user' | 'agent'; label?: string }): Promise<ProjectMeta>;
+  saveVersion(id: string, design: Design, opts: { author: 'user' | 'agent'; label?: string; batchId?: string }): Promise<ProjectMeta>;
   undo(id: string): Promise<{ meta: ProjectMeta; design: Design } | null>;
   redo(id: string): Promise<{ meta: ProjectMeta; design: Design } | null>;
   listVersions(id: string): Promise<VersionInfo[]>;
+  /** Who made a version, when and why; null when nothing was noted. */
+  versionInfo(id: string, n: number): Promise<VersionInfo | null>;
   loadVersion(id: string, n: number): Promise<Design>;
   restoreVersion(id: string, n: number): Promise<{ meta: ProjectMeta; design: Design }>;
   appendOps(id: string, entry: OpsLogEntry): Promise<void>;

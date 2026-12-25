@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { mix } from '@vb/schema';
+import { openPanel } from './kit.ts';
 import { frame, open, seedProject } from './helpers.ts';
 
 const rgb = (hex: string) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
@@ -15,6 +16,7 @@ test('S13: changing accent recolours every linked part including accent-dark', a
   await open(page, name);
   await expect(frame(page).getByText('all your doors')).toBeVisible();
 
+  await openPanel(page, 'Colours');
   const theme = page.getByRole('region', { name: 'Theme' });
   await theme.getByLabel('accent', { exact: true }).fill('#00aa88');
   await expect(page.getByText('version 3')).toBeVisible();
@@ -31,6 +33,7 @@ test('switching to light theme changes --bg on the page wrapper', async ({ page,
   await seedProject(request, name);
   await open(page, name);
   await expect(frame(page).getByText('all your doors')).toBeVisible();
+  await openPanel(page, 'Colours');
   const bg = () => frame(page).locator('[data-vb-page]').evaluate((el) => getComputedStyle(el).getPropertyValue('--bg').trim().toUpperCase());
   expect(await bg()).toBe('#14122B');
   await page.getByRole('region', { name: 'Theme' }).getByRole('combobox', { name: 'Theme' }).click();

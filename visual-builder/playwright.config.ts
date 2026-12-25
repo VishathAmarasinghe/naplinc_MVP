@@ -13,10 +13,10 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   use: { baseURL: `http://127.0.0.1:${ports.web}`, trace: 'retain-on-failure' },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } }],
   webServer: {
-    // A fresh workspace each run: copies of the brand kit and model routing, plus synced icons and fonts.
-    command: `rm -rf ${workspace} && mkdir -p ${workspace} && cp workspace/brand.json workspace/models.json workspace/cliches.json ${workspace}/ && VB_WORKSPACE=${workspace} npm run sync-assets && npm run dev:e2e`,
+    // A fresh workspace each run: copies of the brand kit and model routing, plus icons and fonts (copied when this folder has them, so that a run needs no download).
+    command: `rm -rf ${workspace} && mkdir -p ${workspace} && cp workspace/brand.json workspace/models.json workspace/cliches.json ${workspace}/ && (cp -R workspace/fonts workspace/icons ${workspace}/ || true) && VB_WORKSPACE=${workspace} npm run sync-assets && npm run dev:e2e`,
     // Through the web proxy: answers 502 until the API server (which starts Chromium first) is listening.
     url: `http://127.0.0.1:${ports.web}/api/projects`,
     // The model is scripted (no OpenAI calls): the queue answers chat.spec.ts, routes answer the generation graph (generate.spec.ts).

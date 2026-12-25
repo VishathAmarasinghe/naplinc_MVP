@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { clickPart, frame, open, seedProject, selection } from './helpers.ts';
 
-test('S22: valid change applies; invalid JSON rejected with message; unknown style rejected by server; design unchanged', async ({ page, request }) => {
+test('S22: valid change applies; invalid JSON rejected with message; unknown style rejected; design unchanged', async ({ page, request }) => {
   const name = `Debug ${Date.now()}`;
   const meta = await seedProject(request, name);
   const saved = async () => (await (await request.get(`/api/projects/${meta.id}`)).json()).design;
@@ -31,14 +31,14 @@ test('S22: valid change applies; invalid JSON rejected with message; unknown sty
   await expect(debug.getByRole('alert')).toHaveText('Line 4: Unexpected token }');
   expect(posts).toBe(0);
 
-  // A style the allowlist refuses: the server's reason, design unchanged.
+  // A style the allowlist refuses: the reason is shown, nothing is sent, design unchanged.
   const current = JSON.parse(JSON.stringify(v2.pages[0].root.children[0]));
   current.style = { ...current.style, filter: 'blur(4px)' };
   await editor.fill(JSON.stringify(current, null, 2));
   await debug.getByRole('button', { name: 'Apply' }).click();
   await expect(debug.getByRole('alert')).toContainText('filter');
   await expect(debug.getByRole('alert')).toContainText('not allowed');
-  expect(posts).toBe(1);
+  expect(posts).toBe(0);
   expect(await saved()).toEqual(v2);
   await expect(page.getByText('version 2')).toBeVisible();
 });
