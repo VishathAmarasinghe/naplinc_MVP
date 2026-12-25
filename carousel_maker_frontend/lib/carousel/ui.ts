@@ -16,6 +16,9 @@ type Ui = {
   /** The colour of the background is being chosen. */
   groundOpen: boolean;
   history: boolean;
+  export: boolean;
+  /** The list of what is wrong with the slides. */
+  toCheck: boolean;
   /** The gallery of templates is open, at this one or at all of them. */
   templates: { slug: string | null; /** Its slides with the user's words, at once. */ review?: true } | null;
   /** What a click on a look changes: every slide, or the open one. */
@@ -23,5 +26,5 @@ type Ui = {
   /** The linked part that is changed on this slide only. */
   here: string | null;
 };
-export const useUi = create<Ui>()(() => ({ panel: 'templates', left: null, position: false, chat: null, margins: false, groundOpen: false, history: false, templates: null, scope: 'all', here: null }));
+export const useUi = create<Ui>()(() => ({ panel: 'templates', left: null, position: false, chat: null, margins: false, groundOpen: false, history: false, export: false, toCheck: false, templates: null, scope: 'all', here: null }));
 export const openPanel = (panel: Panel): void => useUi.setState({ panel, left: true, position: false });

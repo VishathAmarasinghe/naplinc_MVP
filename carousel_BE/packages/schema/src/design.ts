@@ -75,6 +75,20 @@ export type PatternLayer = z.infer<typeof PatternLayerSchema>;
 export const FillingSchema = z.discriminatedUnion('type', [GradientSchema, PatternLayerSchema]);
 export type Filling = z.infer<typeof FillingSchema>;
 
+/**
+ * An effect on the letters of a whole text (docs/carousel-frontend-plan.md 5.3b). Sizes are shares of the text size, so they
+ * grow with it. `hollow` draws the edge of the letters in the colour of the text and leaves them empty.
+ */
+export const EFFECT_KINDS = ['shadow', 'outline', 'hollow'] as const;
+export const EFFECT_LIMITS = { width: [0.005, 0.2], distance: [0, 0.3], blur: [0, 0.6], strength: [0.05, 1] } as const;
+const share = ([lo, hi]: readonly [number, number]) => z.number().min(lo).max(hi);
+export const TextEffectSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('shadow'), color: ColorSchema, distance: share(EFFECT_LIMITS.distance), blur: share(EFFECT_LIMITS.blur), strength: share(EFFECT_LIMITS.strength) }).strict(),
+  z.object({ kind: z.literal('outline'), color: ColorSchema, width: share(EFFECT_LIMITS.width) }).strict(),
+  z.object({ kind: z.literal('hollow'), width: share(EFFECT_LIMITS.width) }).strict(),
+]);
+export type TextEffect = z.infer<typeof TextEffectSchema>;
+
 const baseShape = {
   id: z.string().min(1),
   name: z.string().min(1).max(MAX_NAME).optional(),
@@ -137,6 +151,8 @@ export type ElementNode = BaseNode & {
   anchor?: Anchor;
   /** A gradient or a pattern over the colour of a box or of a shape in a drawing. */
   filling?: Filling;
+  /** On the letters of a text. */
+  effect?: TextEffect;
   children?: Node[];
 };
 
@@ -211,6 +227,7 @@ export const ElementNodeSchema: z.ZodType<ElementNode, z.ZodTypeDef, unknown> = 
     list: z.enum(LIST_KINDS).optional(),
     anchor: z.enum(ANCHORS).optional(),
     filling: FillingSchema.optional(),
+    effect: TextEffectSchema.optional(),
     children: z.array(NodeSchema).optional(),
   }).strict().superRefine((n, ctx) => {
     if (n.runs !== undefined && n.children !== undefined) {

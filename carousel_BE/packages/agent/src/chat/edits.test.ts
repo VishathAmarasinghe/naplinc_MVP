@@ -5,7 +5,7 @@ import { both, claimRoute, designerRoute, directions, draw, FOOTER, LETTER, said
 import { textsOf } from '../edit/carousel.ts';
 import { commitDraft } from '../edit/commit.ts';
 import { Draft } from '../edit/draft.ts';
-import { altTexts, POST_TEXT_FILE } from '../export/postText.ts';
+import { altTexts } from '../export/postText.ts';
 import { resumeRun, startRun } from '../graph/runs.ts';
 import type { FakeResponse } from '../models/fake.ts';
 import { styleSheetOf } from '../review/problems.ts';
@@ -244,7 +244,10 @@ test('a slide that cannot be drawn leaves the carousel as it was', async () => {
 test('"A shorter post text": the text beside the carousel changes, no slide does', async () => {
   const { design } = await ask('Make the post text shorter', [turn('write_post_text', { text: 'Where is your main tap?' })]);
   expect(changed(design)).toEqual([]);
-  expect((await t.rt.store.readProjectFile(t.projectId, POST_TEXT_FILE))!.toString('utf8').trim()).toBe('Where is your main tap?');
+  expect((await t.rt.store.readSide(t.projectId, 'post'))!.toString('utf8').trim()).toBe('Where is your main tap?');
+  // It is a version, so undo takes it back.
+  await t.rt.store.undo(t.projectId);
+  expect((await t.rt.store.readSide(t.projectId, 'post'))?.toString('utf8').trim()).not.toBe('Where is your main tap?');
 });
 
 // ── Next to the user's own work (docs/carousel-frontend-plan.md 5.10, A) ──────────────────────────────────────────

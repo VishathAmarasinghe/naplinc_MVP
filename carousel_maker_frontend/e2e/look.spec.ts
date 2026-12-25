@@ -48,7 +48,7 @@ for (const { name } of projects()) {
     // The warning can be answered with one click.
     const hard = await page.evaluate(() => window.__carousel.reading().texts);
     if (hard.some((t) => t.use)) {
-      await page.locator('[data-hard-to-read]').click();
+      await page.locator('[data-problems]').click();
       await page.getByRole('button', { name: /^Make .* readable$/ }).click();
       await read(page);
       const left = await page.evaluate(() => window.__carousel.reading().texts);

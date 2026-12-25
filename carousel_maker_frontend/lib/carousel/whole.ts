@@ -1,7 +1,7 @@
 'use client';
 
 import { pageNow, setStage } from '@vb/hands';
-import { alternateOps, apply, backgroundOps, deepEqual, fontOps, lookTrial, paletteOps, recolorOps, withGradient, withPattern, withPicture, type Scope } from '@vb/ops';
+import { alternateOps, apply, backgroundOps, cornerOps, lineOps, deepEqual, fontOps, lookTrial, paletteOps, recolorOps, withGradient, withPattern, withPicture, type Scope } from '@vb/ops';
 import { surprise, type Alternate, type Asset, type BackgroundLayer, type Color, type Design, type FontChoice, type FontPair, type FontRole, type Gradient, type Hex, type Operation, type PaletteColors, type PatternLayer } from '@vb/schema';
 import { settleGestures } from './gestures';
 import { askReading } from './reading';
@@ -22,6 +22,8 @@ export const looks = {
   palette: PALETTE, fonts: FONTS, ground: GROUND,
   gradient: (g: Gradient | null) => GROUND((l) => withGradient(l, g)),
   pattern: (p: PatternLayer | null) => GROUND((l) => withPattern(l, p)),
+  corners: (to: number): Make => (d) => cornerOps(d, to),
+  lines: (to: number): Make => (d) => lineOps(d, to),
 };
 
 /** What is half done goes into the queue before something else begins. */

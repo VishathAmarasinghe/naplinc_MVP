@@ -3,6 +3,7 @@ import {
   type BackgroundLayer, type Color, type Design, type ElementNode, type Filling, type Hex, type IconNode, type ImageNode, type Node, type Operation, type Page, type Run, type StyleSheet,
 } from '@vb/schema';
 import { deepEqual } from './inverse.ts';
+import { sheetSizesAfter } from './same.ts';
 
 /**
  * Colours and fonts written as fixed values that are exactly those of the palette get their name instead, so that the
@@ -66,6 +67,7 @@ export function connectOps(design: Design, page: Page): Operation[] {
       }
     }
     if (n.filling) { const f = layerNamed(n.filling, tokens, false); if (!deepEqual(f, n.filling)) set(n.id, 'filling', f); }
+    if (n.effect && 'color' in n.effect) { const c = named(n.effect.color, tokens, 'line'); if (c !== n.effect.color) set(n.id, 'effect', { ...n.effect, color: c }); }
     if (n.runs) {
       const runs = n.runs.map((r): Run => ({
         ...r, ...(r.color ? { color: named(r.color, tokens, 'words') } : {}), ...(r.highlight ? { highlight: { ...r.highlight, color: named(r.highlight.color, tokens, 'line') } } : {}),
@@ -90,7 +92,7 @@ export function fixedColors(design: Design): { color: Hex; count: number }[] {
   const count = new Map<Hex, number>();
   for (const page of design.pages) {
     const tokens = pageTokens(design, page);
-    const text = JSON.stringify([page.background, [...walkNodes(page.root)].map((n) => { const e = n as ElementNode & { color?: string; tint?: unknown; fade?: unknown }; return [e.style, e.attrs, e.runs?.map((r) => [r.color, r.highlight?.color]), e.filling, e.color, e.tint, e.fade]; })]);
+    const text = JSON.stringify([page.background, [...walkNodes(page.root)].map((n) => { const e = n as ElementNode & { color?: string; tint?: unknown; fade?: unknown }; return [e.style, e.attrs, e.runs?.map((r) => [r.color, r.highlight?.color]), e.filling, e.effect, e.color, e.tint, e.fade]; })]);
     for (const [m] of text.matchAll(HEX)) { const c = m.toUpperCase() as Hex; if (!nameOf(c, tokens, 'ground')) count.set(c, (count.get(c) ?? 0) + 1); }
   }
   return [...count].map(([color, n]) => ({ color, count: n })).sort((a, b) => b.count - a.count);
@@ -106,7 +108,7 @@ export function recolorOps(design: Design, from: Hex, to: Color): Operation[] {
       const n = node as ElementNode & Record<string, unknown>;
       const out: Operation[] = [];
       for (const group of ['style', 'attrs'] as const) for (const [k, v] of Object.entries(n[group] ?? {})) { const next = v.replace(re, css); if (next !== v) out.push({ op: 'set', id: n.id, path: `${group}.${k}`, value: next }); }
-      for (const k of ['filling', 'color', 'tint', 'fade']) if (n[k] !== undefined && !(node.type === 'block')) { const next = deep(n[k]); if (!deepEqual(next, n[k])) out.push({ op: 'set', id: n.id, path: k, value: next }); }
+      for (const k of ['filling', 'effect', 'color', 'tint', 'fade']) if (n[k] !== undefined && !(node.type === 'block')) { const next = deep(n[k]); if (!deepEqual(next, n[k])) out.push({ op: 'set', id: n.id, path: k, value: next }); }
       if (n.runs) { const next = deep(n.runs); if (!deepEqual(next, n.runs)) out.push({ op: 'setRuns', id: n.id, runs: next, counted: true }); }
       return out;
     }),
@@ -126,6 +128,6 @@ export function sheetAfter(sheet: StyleSheet, before: Design, after: Design): St
     // A picture belongs to one slide, not to the ground all of them share.
     return first?.length && !first.some((l) => l.type === 'image') && rest.every((l) => deepEqual(l, first)) ? { ...b, layers: first } : b;
   });
-  const next: StyleSheet = { ...sheet, theme: after.theme, tokens: after.tokens, fonts, backgrounds };
+  const next: StyleSheet = { ...sheet, theme: after.theme, tokens: after.tokens, fonts, backgrounds, ...sheetSizesAfter(sheet, before, after) };
   return deepEqual(next, sheet) ? null : next;
 }

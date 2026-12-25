@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { layoutCheck, readingCheck, type Runtime } from '@vb/agent';
+import { layoutCheck, lookOver, readingCheck, type Runtime } from '@vb/agent';
 import { assertProjectId } from '@vb/store';
 
 const Body = z.object({ pages: z.array(z.string()).optional() }).strict();
@@ -15,6 +15,14 @@ export function checkRoutes(rt: Runtime): Hono {
     const { pages } = Body.parse(await c.req.json().catch(() => ({})) ?? {});
     const design = await rt.store.loadDesign(id);
     return c.json({ version: design.version, texts: await readingCheck(rt, id, design, pages) });
+  });
+  // Everything a person would want to know about the slides, each with a repair where code has one. Asked while they edit.
+  app.post('/:id/problems', async (c) => {
+    const id = c.req.param('id');
+    assertProjectId(id);
+    const { pages } = Body.parse(await c.req.json().catch(() => ({})) ?? {});
+    const design = await rt.store.loadDesign(id);
+    return c.json({ version: design.version, problems: await lookOver(rt, id, design, pages) });
   });
   return app.post('/:id/check', async (c) => {
     const id = c.req.param('id');

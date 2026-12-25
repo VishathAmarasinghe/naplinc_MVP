@@ -18,7 +18,8 @@ import { lookAgain, useChat } from '@/lib/carousel/chat/chat';
 import { useStage } from '@/lib/carousel/stage';
 import { Making } from './making/making';
 import { ChatSidebar } from './chat/chat-sidebar';
-import { HardToRead } from './hard-to-read';
+import { ExportButton, ExportDialog } from './export-dialog';
+import { ToCheck } from './to-check';
 import { HistoryDialog } from './history';
 import { TemplateDialog } from './template-dialog';
 import { LeftSidebar } from './left-sidebar';
@@ -101,6 +102,7 @@ export function Editor({ projectId }: { projectId: string }) {
               <Notices />
             </div>
             <HistoryDialog />
+            <ExportDialog />
             <TemplateDialog />
           </>
         ) : (
@@ -124,11 +126,12 @@ function TopBar({ chat, onChat, making }: { chat: boolean; onChat: () => void; /
       {making ? null : <SaveState />}
       <div className="ml-auto flex shrink-0 items-center gap-1">
         {making ? null : <>
-        <HardToRead />
+        <ToCheck />
         <Button variant="secondary" size="sm" className="mx-1" aria-label="Surprise me" title={`New colours, fonts and background for ${scope === 'all' ? 'all slides' : 'this slide'}`} onClick={surpriseMe}><Dices /><span className="hidden xl:inline">Surprise me</span></Button>
         <Button variant="ghost" size="icon" aria-label="Versions" title="Older versions" onClick={() => useUi.setState({ history: true })}><History /></Button>
         <Button variant="ghost" size="icon" aria-label="Undo" title="Undo (⌘Z)" disabled={!canUndo} onClick={doUndo}><Undo2 /></Button>
         <Button variant="ghost" size="icon" aria-label="Redo" title="Redo (⇧⌘Z)" disabled={!canRedo} onClick={doRedo}><Redo2 /></Button>
+        <ExportButton />
         </>}
         {chat ? null : <Button variant="ghost" size="icon" aria-label="Show the chat" title={working ? 'The agents are working' : undefined} onClick={onChat}>{working ? <LoaderCircle className="animate-spin" /> : <MessageSquare />}</Button>}
       </div>

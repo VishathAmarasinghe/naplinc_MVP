@@ -1,10 +1,10 @@
 'use client';
 
 import { backToPlace, canMirror, fieldFor, fillingOf, fillTarget, group, isGroup, isPinned, isShifted, kindOf, linkOf, mirror, nameAll, nameOf, nodeOf, pageNow, setFilling, setPinned, slidesOf, styleKind, tokensNow, ungroup } from '@vb/hands';
-import type { ElementNode, IconNode, ImageNode, Run } from '@vb/schema';
+import { EFFECT_LIMITS, type Color, type ElementNode, type IconNode, type ImageNode, type Run, type TextEffect } from '@vb/schema';
 import {
   AlignCenter, AlignLeft, AlignRight, Baseline, Blend, Bold, CaseUpper, Check, ChevronDown, Crop, FlipHorizontal2, Group, Highlighter, ImageUp, Italic, Link2, List, ListOrdered, Lock, Minus, Move, PaintBucket, PaintRoller, Plus,
-  Shapes, SlidersHorizontal, Square, SquareDashedBottom, SquareRoundCorner, MessageSquare, Strikethrough, Trash2, Underline, Undo2, Ungroup,
+  Shapes, SlidersHorizontal, Square, SquareDashedBottom, SquareRoundCorner, MessageSquare, Sparkles, Strikethrough, Trash2, Underline, Undo2, Ungroup,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
@@ -12,7 +12,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { deleteParts, setBackground } from '@/lib/carousel/actions';
 import { learnIcons, notify, useCarousel, useLive } from '@/lib/carousel/store';
 import { startCropping, stopCropping } from '@/lib/carousel/crop';
-import { fontOptions, hasLine, lookOf, setColor, setField, setLook, setWhole, toggleLine, type LookNow } from '@/lib/carousel/look';
+import { fontOptions, hasLine, lookOf, setColor, setEffect, setField, setLook, setWhole, toggleLine, type LookNow } from '@/lib/carousel/look';
 import { pickPictureFor } from '@/lib/carousel/menu';
 import { startPainting } from '@/lib/carousel/painting';
 import { boxLook, drawnColors, setBorder, setDrawnColor, setFill, setIconColor, setRadius, setStroke, strokeOf } from '@/lib/carousel/surface';
@@ -22,7 +22,8 @@ import { cn } from '@/lib/utils';
 import { askInChat } from '@/lib/carousel/chat/chat';
 import { ColorPicker } from './color-picker';
 import { FillingChoice } from './filling';
-import { Line, Slide, Tool, tool } from './fields';
+import { onlyHere, takeForAll, useSame } from '@/lib/carousel/same';
+import { Choice, Line, Slide, Tool, tool } from './fields';
 import { IconSearch } from './icon-search';
 
 function Pop({ label, icon, children, className, on }: { label: string; icon: React.ReactNode; children: React.ReactNode; className?: string; on?: boolean }) {
@@ -57,7 +58,7 @@ export function PartBar() {
   if (!tools) return null;
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-3 z-40 flex justify-center px-2">
+    <div className="pointer-events-none absolute inset-x-0 top-3 z-40 flex flex-col items-center gap-2 px-2">
       <div
         role="toolbar"
         aria-label="Selected part"
@@ -67,6 +68,19 @@ export function PartBar() {
         {tools}
         {chosen.length && !painting && !cropping ? <><Line /><PositionButton /><Tool label="Ask in chat" onClick={() => askInChat()}><MessageSquare /></Tool></> : null}
       </div>
+      {chosen.length === 1 && !painting && !cropping ? <OnlyHere id={chosen[0]!} /> : null}
+    </div>
+  );
+}
+
+/** After a change that other slides could have too. Without an answer it stays on this slide. */
+function OnlyHere({ id }: { id: string }) {
+  const offer = useSame((s) => s.offer);
+  if (offer?.id !== id) return null;
+  return (
+    <div role="group" aria-label="Where to change it" className="pointer-events-auto flex items-center gap-1 rounded-full border border-border bg-card/95 p-1 text-xs shadow-lg backdrop-blur-sm" onMouseDown={(e) => e.preventDefault()}>
+      <button type="button" className="rounded-full px-3 py-1 hover:bg-muted" onClick={onlyHere}>Only here</button>
+      <button type="button" className="rounded-full bg-primary/15 px-3 py-1 font-medium text-primary hover:bg-primary/25" onClick={takeForAll}>All {offer.name}</button>
     </div>
   );
 }
@@ -299,8 +313,39 @@ function TextTools({ id, look }: { id: string; look: LookNow }) {
           <Tool label="List with dots" on={node.list === 'bullet'} onClick={() => list('bullet')}><List /></Tool>
           <Tool label="List with numbers" on={node.list === 'number'} onClick={() => list('number')}><ListOrdered /></Tool>
           <Pop label="Text box" icon={<Baseline />}><TextBox id={id} /></Pop>
+          <Pop label="Text effect" icon={<Sparkles />} on={!!node.effect}><Effects id={id} now={node.effect} /></Pop>
         </>
       )}
+    </>
+  );
+}
+
+const EFFECTS: Record<TextEffect['kind'], TextEffect> = {
+  shadow: { kind: 'shadow', color: '$ink', distance: 0.05, blur: 0.08, strength: 0.35 },
+  // Not the first accent colour: words are often marked with it, and would run together.
+  outline: { kind: 'outline', color: '$accent2', width: 0.03 },
+  hollow: { kind: 'hollow', width: 0.025 },
+};
+/** Under pale letters a shadow in the colour of the text would only blur them. */
+function startOf(kind: TextEffect['kind'], id: string): TextEffect {
+  const e = EFFECTS[kind];
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt((tokensNow(id).ink ?? '#000000').slice(i, i + 2), 16));
+  return e.kind === 'shadow' && r! * 0.3 + g! * 0.59 + b! * 0.11 > 128 ? { ...e, color: '$accent2', strength: 0.8 } : e;
+}
+const EFFECT_NAMES = [{ value: 'none', name: 'None' }, { value: 'shadow', name: 'Shadow' }, { value: 'outline', name: 'Outline' }, { value: 'hollow', name: 'Hollow' }] as const;
+function Effects({ id, now }: { id: string; now: TextEffect | undefined }) {
+  const real = (c: string) => (c.startsWith('$') ? tokensNow(id)[c.slice(1)] ?? '#000000' : c);
+  const slide = (label: string, key: 'width' | 'distance' | 'blur' | 'strength', value: number, next: (v: number) => TextEffect) => {
+    const [min, max] = EFFECT_LIMITS[key];
+    return <Slide label={label} min={min} max={max} step={0.005} value={value} show={`${Math.round(value * 100)}%`} onChange={(v) => setEffect(id, next(v), true)} />;
+  };
+  return (
+    <>
+      <Choice label="Text effect" value={now?.kind ?? 'none'} options={EFFECT_NAMES} onValue={(v) => setEffect(id, v === 'none' ? undefined : startOf(v, id))} />
+      {now?.kind === 'shadow' ? <>{slide('Distance', 'distance', now.distance, (distance) => ({ ...now, distance }))}{slide('Softness', 'blur', now.blur, (blur) => ({ ...now, blur }))}{slide('Strength', 'strength', now.strength, (strength) => ({ ...now, strength }))}</> : null}
+      {now?.kind === 'outline' || now?.kind === 'hollow' ? slide('Thickness', 'width', now.width, (width) => ({ ...now, width })) : null}
+      {now && 'color' in now ? <ColorPicker now={real(now.color)} onPick={(v) => setEffect(id, { ...now, color: v as Color })} /> : null}
+      {now?.kind === 'hollow' ? <p className="text-xs text-muted-foreground">Its line has the colour of the text. Best for large titles.</p> : null}
     </>
   );
 }
