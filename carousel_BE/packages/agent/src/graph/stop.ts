@@ -51,6 +51,16 @@ export function stopRun(runId: string): boolean {
 /** Whether the run streams in this process now (a stopped one that is ending does not count). */
 export const isStreaming = (runId: string): boolean => switches.get(runId)?.signal.aborted === false;
 
+/** `work`, or RunStoppedError as soon as the run is stopped: nobody waits a minute for an answer that is not wanted. */
+export async function untilStopped<T>(runId: string, work: (signal?: AbortSignal) => Promise<T>): Promise<T> {
+  const signal = switches.get(runId)?.signal;
+  if (!signal) return work();
+  if (signal.aborted) throw new RunStoppedError(runId);
+  let stop: () => void = () => {};
+  const stopped = new Promise<never>((_, no) => { stop = () => no(new RunStoppedError(runId)); signal.addEventListener('abort', stop, { once: true }); });
+  try { return await Promise.race([work(signal), stopped]); } finally { signal.removeEventListener('abort', stop); }
+}
+
 /** Throws RunStoppedError when the run was stopped. */
 export function stopIfAsked(runId: string): void {
   if (switches.get(runId)?.signal.aborted) throw new RunStoppedError(runId);

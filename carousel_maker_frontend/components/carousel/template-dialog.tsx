@@ -5,6 +5,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { askInChat } from '@/lib/carousel/chat/chat';
 import { useCarousel } from '@/lib/carousel/store';
 import { askPlan, takeLook, takePlan, useTemplates } from '@/lib/carousel/templates';
 import { useUi } from '@/lib/carousel/ui';
@@ -79,7 +80,7 @@ function Review({ template, onBack, onDone }: { template: GalleryTemplate; onBac
   return (
     <>
       <DialogHeader><DialogTitle>{template.name} with your words</DialogTitle>{own ? <p className="text-xs text-muted-foreground">{own === 1 ? 'One slide keeps' : `${own} slides keep`} the layout {own === 1 ? 'it has' : 'they have'} and take{own === 1 ? 's' : ''} only the look.</p> : null}</DialogHeader>
-      <DialogBody>{found && ctx ? <TemplateReview before={found.before} after={found.after} ctx={ctx} slides={found.plan.slides} choices={choices} onChoices={again} busy={busy} /> : error ? null : <Wait>Putting your words into the slides</Wait>}</DialogBody>
+      <DialogBody>{found && ctx ? <TemplateReview before={found.before} after={found.after} ctx={ctx} slides={found.plan.slides} choices={choices} onChoices={again} busy={busy} onShorten={(text, slide) => { onDone(); askInChat(`Shorten these words on slide ${slide}, so that they fit the slides of the template “${template.name}”: “${text}”`); }} /> : error ? null : <Wait>Putting your words into the slides</Wait>}</DialogBody>
       <ReviewFooter busy={busy && !!found} error={error}>
         <Button variant="ghost" onClick={onBack}><ArrowLeft /> Back</Button>
         {error ? <Button variant="secondary" onClick={() => again(choices)}>Try again</Button> : null}

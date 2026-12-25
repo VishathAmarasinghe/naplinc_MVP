@@ -67,7 +67,7 @@ describe('startLangfuse', () => {
 test('a chat edit: the agent holds its model calls and tools side by side, with the screenshot it saw', async () => {
   const env = await testEnv({ responses: [
     new FakeToolTurn([{ name: 'read_part', args: { part: 'n2' } }]),
-    new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Accent', ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] } }]),
+    new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Accent', asked: null, ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] } }]),
     new FakeToolTurn([{ name: 'screenshot', args: { pageId: 'p1', detail: 'low', hideText: false } }]), 'Made it orange.',
   ] });
   try {

@@ -20,9 +20,10 @@ export function comparable(d: Design): unknown {
   delete copy.lockedTokens;
   const strip = (n: Record<string, any>) => {
     delete n.locked;
+    delete n.mine;
     for (const c of n.children ?? []) strip(c);
   };
-  for (const p of copy.pages) strip(p.root);
+  for (const p of copy.pages) { delete p.locked; strip(p.root); }
   return copy;
 }
 

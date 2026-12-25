@@ -1,7 +1,7 @@
 import { Command } from '@langchain/langgraph';
 import type { RunEvent, RunStatus, Storyline } from '@vb/schema';
 import type { Storage } from '@vb/store';
-import { newRunId } from '../chat/runRegistry.ts';
+import { newRunId } from '../chat/jobs.ts';
 import type { RunInput } from '../nodes/ingest.ts';
 import type { Runtime } from '../runtime.ts';
 import { teamGraph, type TeamGraph } from '../team/graph.ts';

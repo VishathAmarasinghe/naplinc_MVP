@@ -1,6 +1,6 @@
-import { COST_CAP_USD, type CheckItem, type Design } from '@vb/schema';
+import { COST_CAP_USD, type CheckItem, type Design, type RunEvent } from '@vb/schema';
 import { withProjectLock } from '@vb/store';
-import { runAgent } from '../agent/runAgent.ts';
+import { runAgent, type AgentInput } from '../agent/runAgent.ts';
 import { Draft } from '../edit/draft.ts';
 import { ModelUnavailableError, RunBudget } from '../models/budget.ts';
 import { claimCheck, claimNote } from '../nodes/claimCheck.ts';
@@ -13,12 +13,14 @@ import { stepName } from '../trace/names.ts';
 import { agentTools } from '../tools/registry.ts';
 import type { EventSink, LoopState } from '../tools/types.ts';
 import { activeRun, ResumeError, resumeRun, type ResumeValue } from '../graph/runs.ts';
-import { OutOfCreditsError } from '../graph/stop.ts';
+import { OutOfCreditsError, openSwitch, RunStoppedError } from '../graph/stop.ts';
+import { toPng } from '@vb/assets';
+import { findNode } from '@vb/ops';
 import { BUSY_REPLY, replyForRun } from '../tools/generate.ts';
 import { runLogSink, writeRunMetrics } from '../metrics/metrics.ts';
-import { appendChat, readChat } from './chatLog.ts';
+import { addEntry, changeEvent, changesIn, openChat, readChat, type About } from './conversations.ts';
 import { pickFromText } from './pickText.ts';
-import { shortcut, type ChatInput } from './shortcuts.ts';
+import { selectedParts, shortcut, type ChatInput } from './shortcuts.ts';
 
 export type { ChatInput } from './shortcuts.ts';
 
@@ -26,6 +28,32 @@ const SELECT_FIRST = 'Select a part on the canvas first, then ask again.';
 const NOT_YET = "That isn't available yet in this prototype.";
 
 const SUMMARY_LINES = 10;
+/** What the agent remembers of the conversation. Its older thinking is kept for people, not sent again: it would make every message dearer. */
+const RECENT_MESSAGES = 6;
+const EARLIER_CHANGES = 12;
+
+/** The uploaded pictures of the message, small enough for the agent to look at. */
+async function sentPictures(rt: Runtime, input: ChatInput): Promise<NonNullable<AgentInput['pictures']>> {
+  if (!input.pictures?.length) return [];
+  const assets = await rt.store.listAssets(input.projectId);
+  return (await Promise.all(input.pictures.map(async (id, i) => {
+    const a = assets[id];
+    const file = a && await rt.store.readProjectFile(input.projectId, `assets/${a.preview}`);
+    return file ? [{ id, name: a.alt ?? `Picture ${i + 1}`, width: a.width, height: a.height, image: { png: await toPng(file, PICTURE_WIDTH), detail: 'low' as const, caption: id } }] : [];
+  }))).flat();
+}
+const PICTURE_WIDTH = 768;
+
+/** What the message was about, by names that stay readable when the parts are gone. */
+function aboutOf(input: ChatInput, design: Design, pictures: { id: string; name: string }[]): About | null {
+  const no = design.pages.findIndex((p) => p.id === input.pageId) + 1;
+  const parts = selectedParts(input).flatMap((id) => { const n = findNode(design, id)?.node; return n ? [{ id, name: n.name ?? n.role ?? 'Part' }] : []; });
+  const about: About = {
+    ...(no ? { slide: { id: input.pageId!, no } } : {}), ...(parts.length ? { parts } : {}),
+    ...(pictures.length ? { pictures: pictures.map(({ id, name }) => ({ id, name })) } : {}), ...(input.files?.length ? { files: input.files } : {}),
+  };
+  return Object.keys(about).length ? about : null;
+}
 
 /** Counts, then the first problems as `id · name · problem · measured`. */
 function checkSummary(items: CheckItem[]): string {
@@ -96,16 +124,24 @@ export async function handleChatMessage(rt: Runtime, input: ChatInput, sink: Eve
 
 async function answerMessage(rt: Runtime, input: ChatInput, sink: EventSink): Promise<{ reply?: string; error?: string }> {
   // The chat's own events are logged for runs/<id>/metrics.json; a generation run it answers logs its own.
-  const out = runLogSink(rt.store, input.projectId, input.runId, sink);
+  const seen: RunEvent[] = [];
+  const out = runLogSink(rt.store, input.projectId, input.runId, { emit: (e) => { seen.push(e); sink.emit(e); } });
+  const stop = openSwitch(input.runId);
   const startedAt = new Date().toISOString();
   out.mark({ type: 'run_status', status: 'running' });
   let failed = false;
   const answer: { reply?: string; error?: string } = {};
+  let chatId: string | undefined;
   const budget = new RunBudget(COST_CAP_USD);
   try {
-    const recentChat = (await readChat(rt.store, input.projectId)).slice(-6).map((m) => ({ role: m.role, text: m.text }));
-    await appendChat(rt.store, input.projectId, { role: 'user', text: input.message, runId: input.runId });
     const design = await rt.store.loadDesign(input.projectId);
+    const pictures = await sentPictures(rt, input);
+    chatId = await openChat(rt.store, input.projectId, input.chatId, input.message);
+    // Only this conversation: a new one is a fresh start.
+    const talk = (await readChat(rt.store, input.projectId, chatId)).filter((m) => m.role !== 'note');
+    const recentChat = talk.slice(-RECENT_MESSAGES).map((m) => ({ role: m.role, text: m.text }));
+    const about = aboutOf(input, design, pictures);
+    await addEntry(rt.store, input.projectId, chatId, { role: 'user', text: input.message, runId: input.runId, ...(about ? { about } : {}) });
     const waiting = await activeRun(rt.store, input.projectId);
     const cut = waiting?.status === 'interrupted' ? null : shortcut(input, design);
     let reply: string;
@@ -121,7 +157,7 @@ async function answerMessage(rt: Runtime, input: ChatInput, sink: EventSink): Pr
       } else reply = BUSY_REPLY;
     } else if (cut?.kind === 'undo') {
       const restored = await withProjectLock(rt.store, input.projectId, () => rt.store.undo(input.projectId));
-      if (restored) out.emit({ type: 'ops_applied', result: { version: restored.meta.head, applied: [], skipped: [], entryId: null }, author: 'agent' });
+      if (restored) out.emit(changeEvent({ version: restored.meta.head, applied: [], skipped: [], entryId: null }, `Back to version ${restored.meta.head}`));
       reply = restored ? `Restored version ${restored.meta.head}.` : 'Nothing to undo.';
     } else if (cut?.kind === 'stale_selection') {
       reply = SELECT_FIRST;
@@ -138,8 +174,8 @@ async function answerMessage(rt: Runtime, input: ChatInput, sink: EventSink): Pr
     } else {
       const { problems, summary } = await problemsFor(rt, input, design);
       const r = await runAgent(await projectRuntime(rt, input.projectId), {
-        projectId: input.projectId, runId: input.runId, message: input.message, platform: input.platform, selection: input.selection,
-        recentChat, lastCheckSummary: summary, problems, design, sink: out, budget,
+        projectId: input.projectId, runId: input.runId, message: input.message, platform: input.platform, selection: input.selection, parts: selectedParts(input).filter((id) => findNode(design, id)), pageId: input.pageId, pictures,
+        earlier: talk.flatMap((m) => m.changes ?? []).slice(-EARLIER_CHANGES), recentChat, lastCheckSummary: summary, problems, design, sink: out, budget,
       });
       // The edit is saved by now: a check that breaks must not read as a failed edit. The export checks again.
       const note = await checkWords(rt, input, design, budget, out).catch((e: unknown) => { console.error('[claim_check]', e); return null; });
@@ -147,13 +183,24 @@ async function answerMessage(rt: Runtime, input: ChatInput, sink: EventSink): Pr
     }
     answer.reply = reply;
     for (const text of chunks(reply)) out.emit({ type: 'message_delta', text });
-    await appendChat(rt.store, input.projectId, { role: 'assistant', text: reply, runId: input.runId });
+    const changes = changesIn(seen);
+    await addEntry(rt.store, input.projectId, chatId, { role: 'assistant', text: reply, runId: input.runId, ...(changes.length ? { changes } : {}) });
   } catch (err) {
+    if (err instanceof RunStoppedError && !(err instanceof OutOfCreditsError)) {
+      const changes = changesIn(seen);
+      const reply = changes.length ? 'Stopped. What was saved before stays; you can undo it.' : 'Stopped. Nothing was changed.';
+      answer.reply = reply;
+      out.emit({ type: 'message_delta', text: reply });
+      await addEntry(rt.store, input.projectId, chatId!, { role: 'assistant', text: reply, runId: input.runId, ...(changes.length ? { changes } : {}) });
+    } else {
     failed = true;
     answer.error = err instanceof Error ? err.message : String(err);
     const unavailable = err instanceof ModelUnavailableError;
     if (!unavailable) console.error('[chat]', err);
     out.emit({ type: 'error', error: { node: 'chat', message: err instanceof OutOfCreditsError ? 'The OpenAI account has no credits left; nothing was changed' : unavailable ? 'The model did not respond; try again' : 'Something went wrong; nothing was changed', retryable: unavailable } });
+    }
+  } finally {
+    stop.close();
   }
   out.emit({ type: 'cost_update', totalUsd: budget.totalUsd });
   out.emit({ type: 'done' });

@@ -33,8 +33,7 @@ test('POST /api/chat streams RunEvents as SSE data lines ending with done', () =
   expect(events.at(-1)).toEqual({ type: 'run_status', runId, status: 'done' });
   const log = await (await app.request(`/api/projects/${env.projectId}/runs/${runId}/events`)).json() as RunEvent[];
   expect(log.map((e) => e.type)).toEqual(['run_status', 'message_delta', 'cost_update', 'done', 'run_status']);
-  const chat = await (await app.request(`/api/projects/${env.projectId}/chat`)).json() as { role: string; text: string }[];
-  expect(chat.map((m) => [m.role, m.text])).toEqual([['user', 'hi'], ['assistant', 'Hello! Select a part to edit.']]);
+  expect((await readChat(env.rt.store, env.projectId)).map((m) => [m.role, m.text])).toEqual([['user', 'hi'], ['assistant', 'Hello! Select a part to edit.']]);
 }));
 
 test('second message while a run is active -> 409 busy', () => withApp(['done'], async (env, app) => {
@@ -55,7 +54,7 @@ test('second message while a run is active -> 409 busy', () => withApp(['done'],
 
 test('client abort mid-stream: run completes, the version is saved and chat.jsonl has the assistant reply', () => withApp([
   // a colour change moves nothing, so no design review runs (bolder text is wider since Outfit 800 is installed)
-  new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Accent', ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] } }]),
+  new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Accent', asked: null, ops: [{ op: 'set', id: 'n2', path: 'style.color', valueJson: '"$accent"' }] } }]),
   new FakeToolTurn([{ name: 'check_layout', args: { pages: [] } }]),
   'Made it bolder.',
 ], async (env, app) => {

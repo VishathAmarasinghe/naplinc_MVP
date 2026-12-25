@@ -22,6 +22,8 @@ export type ApplyBatchOptions = {
   tolerateConflicts?: boolean;
   /** false: a user batch does not lock what it touches (reverting an agent change). */
   autoLock?: boolean;
+  /** Agent ops that may change what was edited by hand (see ApplyOptions). */
+  asked?: ApplyOptions['asked'];
   /** What the change does to the style sheet and the slide information, when it does anything. */
   sides?: (change: { before: Design; design: Design; applied: Operation[] }) => SaveOptions['sides'] | Promise<SaveOptions['sides']>;
 };
@@ -46,6 +48,7 @@ export function applyBatch(store: Storage, projectId: string, batch: OpBatch, op
       author: batch.author,
       ...(opts.validateBlock ? { validateBlock: opts.validateBlock } : {}),
       ...(opts.autoLock === false ? { autoLock: false } : {}),
+      ...(opts.asked ? { asked: opts.asked } : {}),
     });
     if (batch.author === 'user') {
       const blocking = out.skipped.filter((s) => !(opts.tolerateConflicts && s.reason === 'conflict'));

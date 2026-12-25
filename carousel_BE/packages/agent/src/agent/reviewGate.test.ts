@@ -12,7 +12,7 @@ import { runAgent, type AgentInput } from './runAgent.ts';
 
 afterAll(closeSharedMeasurer);
 
-const edit = (ops: unknown[], summary = 'Edit') => new FakeToolTurn([{ name: 'apply_edit', args: { summary, ops } }]);
+const edit = (ops: unknown[], summary = 'Edit') => new FakeToolTurn([{ name: 'apply_edit', args: { summary, asked: null, ops } }]);
 const size = (id: string, px: number, summary = 'Edit') => edit([{ op: 'set', id, path: 'style.font-size', valueJson: `"${px}px"` }], summary);
 const colour = (id: string, token: string) => edit([{ op: 'set', id, path: 'style.color', valueJson: `"$${token}"` }], 'Recolour');
 const scores = (v: number) => ({ hierarchy: v, focus: v, balance: v, typography: v, spacing: v, polish: v });

@@ -3,6 +3,7 @@
 import { addSlide, deleteParts, deleteSlide, duplicateSlide, group, isGroup, setPinned, ungroup } from './actions';
 import { chooseFile, replacePicture, uploadPicture } from './add';
 import { align, spread, type Edge } from './align';
+import { askInChat, redrawInChat } from './chat/chat';
 import { canPaste, copyParts, duplicate, pasteParts } from './copies';
 import { isPicture, startCropping } from './crop';
 import { settleGestures } from './gestures';
@@ -49,9 +50,10 @@ function forParts(ids: string[], opens: Opens): Entry[] {
   const copy = item('Copy', () => copyParts(ids), { keys: '⌘C' });
   const last = [item('Duplicate', () => duplicate(ids), { keys: '⌘D' }), item('Delete', () => deleteParts(ids), { keys: '⌫', danger: true })];
   const lock = item('Lock', () => setPinned(ids, true), { keys: '⌥⇧L' });
+  const ask = item('Ask in chat', () => askInChat());
   if (ids.length > 1) {
     return [
-      copy, paste(), ...last, LINE,
+      ask, LINE, copy, paste(), ...last, LINE,
       isGroup(ids) ? item('Ungroup', () => ungroup(ids), { keys: '⇧⌘G' }) : item('Group', () => group(ids), { keys: '⌘G' }),
       aligning('Align', ids),
       sub('Spread evenly', [item('Side by side', () => spread(ids, 'x')), item('One below the other', () => spread(ids, 'y'))], ids.length < 3),
@@ -62,7 +64,7 @@ function forParts(ids: string[], opens: Opens): Entry[] {
   const { painting } = useCarousel.getState();
   const style = styleKind(id);
   return [
-    copy,
+    ask, LINE, copy,
     ...(style ? [item('Copy style', () => startPainting(id), { keys: '⌥⌘C' })] : []),
     ...(painting && painting.kind === style ? [item('Put style', () => { putStyle([id], painting); useCarousel.setState({ painting: null }); }, { keys: '⌥⌘V' })] : []),
     paste(), ...last, LINE,
@@ -78,6 +80,7 @@ export function forSlide(pageId: string): Entry[] {
   return [
     item('Add an empty slide', () => addSlide(pageId)),
     item('Duplicate slide', () => duplicateSlide(pageId)),
+    item('Redraw this slide in chat', () => redrawInChat(pageId)),
     item('Delete slide', () => deleteSlide(pageId), { danger: true, off: at <= 0 || at === pages.length - 1 }),
   ];
 }

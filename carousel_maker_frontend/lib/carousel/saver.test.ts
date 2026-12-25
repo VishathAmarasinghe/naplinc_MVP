@@ -3,7 +3,7 @@ import { apply } from '@vb/ops';
 import type { Design, OpBatch, Operation, ProjectMeta } from '@vb/schema';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { ApiError, type Saved } from './api';
-import { Saver, type QueueItem, type SaverView } from './saver';
+import { mergeOps, Saver, type QueueItem, type SaverView } from './saver';
 
 const sample = JSON.parse(readFileSync(new URL('../../../carousel_BE/packages/schema/fixtures/sample-design.json', import.meta.url), 'utf8')) as Design;
 const later = (ms = 0) => new Promise((r) => setTimeout(r, ms));
@@ -219,4 +219,10 @@ describe('Saver', () => {
     expect({ ...view.design, version: 0 }).toEqual({ ...server.versions[0], version: 0 });
     expect(notices).toEqual([]);
   });
+});
+
+test('the steps of one slider become one change of the look', () => {
+  const ground = (opacity: number): Operation => ({ op: 'setBackground', pageId: 'p1', layers: [{ type: 'overlay', color: '$ink', opacity }] });
+  const theme = (bg: `#${string}`): Operation => ({ op: 'setTheme', theme: 'own', tokens: { bg } });
+  expect(mergeOps([{ op: 'connect' }, theme('#000000'), ground(0.1)], [{ op: 'connect' }, theme('#111111'), ground(0.2)])).toEqual([{ op: 'connect' }, theme('#111111'), ground(0.2)]);
 });

@@ -1,12 +1,11 @@
 'use client';
 
-import { chainOf, findNode, findPage } from '@vb/ops';
+import { chainOf, findNode, findPage, linkedAround, spread } from '@vb/ops';
 import { collectAssetIds, collectIconNames, type RenderCtx } from '@vb/renderer';
 import { pageTokens, walkNodes, type Asset, type BrandKit, type Design, type Node, type Operation, type Page } from '@vb/schema';
 import { create } from 'zustand';
 import { api, ApiError, type ProjectBundle, type SheetLines } from './api';
 import type { Box, Frame } from './geometry';
-import { linkedAround, spread } from './links';
 import { newId, Saver, type SaverView } from './saver';
 import type { Gap, Guide } from './snap';
 import type { StyleCopy } from './style';
@@ -188,6 +187,19 @@ export async function lookForChanges(): Promise<void> {
   if (saver.view.waiting) return;
   const now = await api.getProject(loaded.projectId).catch(() => null);
   if (now && get().loaded?.projectId === loaded.projectId) takeOver(now);
+}
+
+/** The version the agents just made, with the user's waiting edits on top of it. */
+export async function takeNewest(): Promise<void> {
+  const id = get().loaded?.projectId;
+  for (let i = 0; id && i < 5; i++) {
+    await saver?.flush(3000);
+    const before = get().view?.meta.head;
+    const now = await api.getProject(id).catch(() => null);
+    if (get().loaded?.projectId !== id) return;
+    // An edit that was saved while the answer was on its way is newer than the answer.
+    if (now && get().view?.meta.head === before && !get().view?.waiting) { takeOver(now); return; }
+  }
 }
 
 /** The carousel as the server has it now, with what belongs to that version. */

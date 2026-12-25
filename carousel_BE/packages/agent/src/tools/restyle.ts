@@ -1,13 +1,16 @@
 import { restyleDesign } from '@vb/checks';
-import { deepEqual, subtreeHasLock } from '@vb/ops';
-import { FONT_ROLES, isFontLock, RestyleArgsSchema, type Design, type ElementNode, type Node, type Operation, type RestyleArgs, type StyleSheet } from '@vb/schema';
+import { alternateOf, deepEqual, subtreeHasLock } from '@vb/ops';
+import {
+  ALL_PALETTES, alternateTokens, FONT_ROLES, isFontLock, pageFonts, pageTokens, paletteTokens, RestyleArgsSchema,
+  type Design, type ElementNode, type FontRole, type Node, type Operation, type RestyleArgs, type StyleSheet,
+} from '@vb/schema';
 import { carouselNow } from '../edit/carousel.ts';
 import { untrusted } from '../prompts/untrusted.ts';
-import { styleSheetOf } from '../review/problems.ts';
+import { sheetFor } from '../edit/madeSheet.ts';
 import { restyledSheet } from '../team/design/sheet.ts';
+import { faintLines } from './applyEdit.ts';
+import { askedFor, heldTargets, openedLine } from './asked.ts';
 import { textOutput, type AgentTool } from './types.ts';
-
-export const NO_SHEET = 'This design was made without a style sheet, so this tool cannot change it. Use apply_edit.';
 
 type Any = Node & { style?: Record<string, string>; attrs?: Record<string, string>; color?: string; runs?: unknown; children?: Node[] };
 
@@ -24,10 +27,10 @@ function fieldOps(from: Node, to: Node): Operation[] {
 }
 
 /** The change from one look to the next as operations, so it can be undone and what the user set by hand stays. */
-export function restyleOps(design: Design, from: StyleSheet, to: StyleSheet): Operation[] {
+export function restyleOps(design: Design, from: StyleSheet, to: StyleSheet, asked = false): Operation[] {
   const next = restyleDesign(design, from, to);
   const colours = !deepEqual(design.tokens, to.tokens);
-  const byHand = design.lockedTokens.some((t) => !isFontLock(t));
+  const byHand = !asked && design.lockedTokens.some((t) => !isFontLock(t));
   return [
     ...(!colours ? [] : byHand
       ? Object.entries(to.tokens).filter(([k, v]) => design.tokens[k] !== undefined && design.tokens[k] !== v).map(([name, value]): Operation => ({ op: 'setToken', name, value, deriveVariants: false }))
@@ -43,30 +46,82 @@ export function restyleOps(design: Design, from: StyleSheet, to: StyleSheet): Op
   ];
 }
 
+/** Slides with colours or fonts of their own after a change for all: every second slide goes on alternating, the others follow. */
+function ownLookOps(design: Design, to: StyleSheet, args: RestyleArgs, changed: { colours: boolean; fonts: FontRole[] }): { follow: Operation[]; ops: Operation[] } {
+  const tokens = { ...design.tokens, ...to.tokens };
+  const set = args.everySecond;
+  const follow: Operation[] = [];
+  const ops: Operation[] = [];
+  design.pages.forEach((p, i) => {
+    const kind = set === null ? alternateOf(design, p) : set !== 'off' && i % 2 ? set : null;
+    const next = kind ? alternateTokens(tokens, kind) : null;
+    if ((set !== null || (changed.colours && p.tokens)) && !deepEqual(p.tokens ?? null, next)) (set === null && kind ? follow : ops).push({ op: 'setPage', pageId: p.id, tokens: next });
+    if (p.fonts && changed.fonts.some((r) => p.fonts![r])) {
+      const left = Object.fromEntries(Object.entries(p.fonts).filter(([r]) => !changed.fonts.includes(r as FontRole)));
+      ops.push({ op: 'setPage', pageId: p.id, fonts: Object.keys(left).length ? left : null });
+    }
+  });
+  return { follow, ops };
+}
+
+const refused = (problems: string[]) => textOutput(`Nothing was changed:\n${problems.map((p) => `- ${p}`).join('\n')}`);
+
 /** The same words and drawings in a new style sheet, on every slide at once (docs/carousel-plan.md phase 3). Code does it: no model draws anything. */
 export const restyleTool: AgentTool<RestyleArgs> = {
   name: 'restyle',
-  description: 'Change the style sheet: colours, fonts, text sizes by job, line width, corners. Code applies it to every slide; words, drawings and places stay. Use it for "change the colour everywhere", "another title font", "bigger titles", "make it warmer". What the user set by hand stays.',
+  description: 'Change the style sheet: colours or a ready palette, fonts, text sizes by job, line width, corners, every second slide in other colours. Code applies it to every slide; words, drawings and places stay. With pageId, one slide gets colours or fonts of its own. Use it for "change the colour everywhere", "another title font", "bigger titles", "make it warmer". What the user set by hand stays, unless you quote the words that ask for it.',
   schema: RestyleArgsSchema,
   label: (a) => `Restyling: ${a.summary}`,
-  async run(args, s) {
+  async run(raw, s) {
+    const wish = askedFor(raw.asked, s.message);
+    const palette = raw.palette === null ? null : ALL_PALETTES.find((p) => p.slug === raw.palette!.trim().toLowerCase());
+    const problems = [
+      ...(palette === undefined ? [`There is no palette "${raw.palette}". The palettes are ${ALL_PALETTES.map((p) => p.slug).join(', ')}.`] : []),
+      ...([raw.palette, raw.theme, raw.colors].filter((x) => x !== null).length > 1 ? ['Give only one of palette, theme and colors.'] : []),
+      ...(raw.pageId !== null && (raw.sizes || raw.line !== null || raw.corner !== null || raw.everySecond) ? ['One slide can have its own colours and fonts. Sizes, lines, corners and "every second slide" are for the whole carousel; change a single part with apply_edit.'] : []),
+    ];
+    const start = s.draft.design;
+    const page = raw.pageId === null ? null : start.pages.find((p) => p.id === raw.pageId);
+    if (page === undefined) problems.push(`There is no slide "${raw.pageId}". The slides are ${start.pages.map((p) => p.id).join(', ')}.`);
+    if (problems.length) return refused(problems);
+    const { bg, ink, accent, accent2 } = palette ? paletteTokens(palette.colors) : {} as Record<string, never>;
+    const args: RestyleArgs = palette ? { ...raw, colors: { bg: bg!, ink: ink!, accent: accent!, accent2: accent2! } } : raw;
+
+    const all = await sheetFor(s.rt, s.projectId, start, s.draft.sheet);
+    if (!all) return textOutput('The style of this carousel cannot be read, so this tool cannot change it. Use apply_edit.');
+    const carousel = await carouselNow(s.rt, s.projectId, start);
+    const titles = carousel.story.slides.map((x) => x.title.text);
+    const now: StyleSheet = page ? { ...all, tokens: { ...all.tokens, ...pageTokens(start, page) }, fonts: { ...all.fonts, ...pageFonts(start, page) } } : all;
+    const { sheet, problems: wrong, notes } = restyledSheet(now, args, { brand: s.rt.brand, locked: wish.asked || page ? [] : start.lockedTokens, titles: titles.slice(1, -1), coverTitle: titles[0] ?? '' });
+    if (wrong.length) return refused(wrong);
+    const colours = !deepEqual(now.tokens, sheet.tokens);
+    const fonts = FONT_ROLES.filter((r) => !deepEqual(now.fonts[r], sheet.fonts[r]));
+
+    // Colours written as fixed values that are those of the palette follow it from now on.
+    const snap = s.draft.snapshot();
+    if (colours) s.draft.apply([{ op: 'connect' }]);
     const design = s.draft.design;
-    const now = await styleSheetOf(s.rt, s.projectId, design, s.draft.sheet);
-    if (!now) return textOutput(NO_SHEET);
-    const carousel = await carouselNow(s.rt, s.projectId, design);
-    const titles = carousel?.story.slides.map((x) => x.title.text) ?? [];
-    const { sheet, problems, notes } = restyledSheet(now, args, { brand: s.rt.brand, locked: design.lockedTokens, titles: titles.slice(1, -1), coverTitle: titles[0] ?? '' });
-    if (problems.length) return textOutput(`Nothing was changed:\n${problems.map((p) => `- ${p}`).join('\n')}`);
-    const ops = restyleOps(design, now, sheet);
-    if (!ops.length) return textOutput(['The carousel looks like this already: nothing to change.', ...notes].join('\n'));
-    const out = s.draft.apply(ops);
-    s.draft.sheet = sheet;
+    const own = page ? null : ownLookOps(design, sheet, args, { colours, fonts });
+    const ops: Operation[] = page
+      ? (colours || fonts.length ? [{ op: 'setPage', pageId: page.id, ...(colours ? { tokens: sheet.tokens } : {}), ...(fonts.length ? { fonts: sheet.fonts } : {}) }] : [])
+      : [...restyleOps(design, now, sheet, wish.asked), ...own!.ops];
+    if (!ops.length && !own?.follow.length) { s.draft.restore(snap); return textOutput(['The carousel looks like this already: nothing to change.', ...notes, wish.note].filter(Boolean).join('\n')); }
+    // A wish for the whole carousel opens its colours and fonts. What was set on one part by hand is left and named.
+    const looks = new Set<Operation['op']>(['setTheme', 'setToken', 'setFont', 'setPage', 'setBackground']);
+    const follow = new Set(own?.follow ?? []);
+    const out = s.draft.apply([...ops, ...follow], (op) => follow.has(op) || (wish.asked && looks.has(op.op)));
+    if (!page) s.draft.sheet = sheet;
     s.skipped.push(...out.skipped);
-    const errors = await s.draft.newErrors(s.draft.design.pages.map((p) => p.id));
-    const byHand = [...new Set(out.skipped.filter((k) => k.reason === 'locked').flatMap((k) => ('id' in k.op ? [k.op.id] : [])))];
+    const pages = page ? [page.id] : design.pages.map((p) => p.id);
+    const errors = await s.draft.newErrors(pages);
+    const named = new Set(errors.filter((e) => e.check === 'contrast').map((e) => e.nodeId));
+    const faint = (await s.draft.newHardToRead(pages)).filter((t) => !named.has(t.nodeId));
+    const byHand = heldTargets(out);
     return textOutput([
-      `Restyled ${s.draft.design.pages.length} slides: ${args.summary}`, ...notes,
+      out.applied.length ? `Restyled ${page ? page.id : `${pages.length} slides`}: ${args.summary}` : 'Nothing was changed.', ...notes, wish.note,
+      openedLine({ opened: out.opened.filter((o) => !(o.op.op === 'setPage' && own?.follow.some((f) => f.op === 'setPage' && f.pageId === (o.op as { pageId: string }).pageId))) }),
       byHand.length ? `Edited by hand, so left as they are: ${byHand.join(', ')}.` : '',
+      faint.length ? `Hard to read now:\n${faintLines(faint).map((l) => `- ${l}`).join('\n')}` : '',
       errors.length ? `New layout errors, fix them with apply_edit:\n${errors.map((e) => `- ${untrusted(`${e.pageId} ${e.nodeId} "${e.nodeName}": ${e.message}`, 'checks')}`).join('\n')}` : 'No new layout errors.',
     ].filter(Boolean).join('\n'));
   },

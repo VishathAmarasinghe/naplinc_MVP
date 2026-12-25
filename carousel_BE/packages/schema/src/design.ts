@@ -99,6 +99,8 @@ const baseShape = {
   over: z.boolean().optional(),
   /** The part of the user's brand this part shows (ownBrand.ts), so that a new name or photo finds it. */
   brand: z.enum(BRAND_PARTS).optional(),
+  /** The user put this part on the slide: it stays when an agent draws the slide again. */
+  mine: z.literal(true).optional(),
 };
 
 type BaseNode = {
@@ -115,6 +117,7 @@ type BaseNode = {
   link?: string;
   over?: boolean;
   brand?: BrandPartKind;
+  mine?: true;
 };
 
 export const LIST_KINDS = ['bullet', 'number'] as const;
@@ -233,6 +236,10 @@ export const NodeSchema: z.ZodType<Node, z.ZodTypeDef, unknown> = z.lazy(once(()
   z.union([ImageNodeSchema, IconNodeSchema, BlockNodeSchema, SpacerNodeSchema, ElementNodeSchema]),
 )) as z.ZodType<Node, z.ZodTypeDef, unknown>;
 
+/** What of a slide the user chose by hand, for that slide or for all: an agent leaves it unless the user asks for a change. */
+export const PAGE_LOCKS = ['background', 'tokens', 'fonts'] as const;
+export type PageLock = (typeof PAGE_LOCKS)[number];
+
 /** What can lie behind a slide, from the bottom up, in any order and number. */
 export const BACKGROUND_LAYERS_MAX = 12;
 export const BackgroundLayerSchema = z.discriminatedUnion('type', [
@@ -256,6 +263,7 @@ export const PageSchema = z.object({
   /** Colours and fonts only this slide has; everything else comes from the design. */
   tokens: z.record(HexSchema).optional(),
   fonts: DesignFontsSchema.optional(),
+  locked: z.array(z.enum(PAGE_LOCKS)).optional(),
   root: ElementNodeSchema,
 }).strict();
 export type Page = z.infer<typeof PageSchema>;

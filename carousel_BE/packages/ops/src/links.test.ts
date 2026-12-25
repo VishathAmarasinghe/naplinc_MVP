@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Design, Operation } from '@vb/schema';
-import { copiesOf, linkedAround, spread } from './links';
-import { mergeOps } from './saver';
+import { copiesOf, linkedAround, spread } from './links.ts';
 
 const part = (id: string) => ({ id, tag: 'svg', link: 'l1', children: [{ id: `${id}a`, tag: 'path' }, { id: `${id}b`, tag: 'g', children: [{ id: `${id}c`, tag: 'path' }] }] });
 const design = { pages: ['p1', 'p2', 'p3'].map((id, i) => ({ id, background: [], root: { id: `r${i}`, tag: 'div', children: [part(`x${i}`), { id: `t${i}`, tag: 'p' }] } })) } as unknown as Design;
@@ -25,8 +24,10 @@ describe('linked parts', () => {
   });
 });
 
-test('the steps of one slider become one change of the look', () => {
-  const ground = (opacity: number): Operation => ({ op: 'setBackground', pageId: 'p1', layers: [{ type: 'overlay', color: '$ink', opacity }] });
-  const theme = (bg: `#${string}`): Operation => ({ op: 'setTheme', theme: 'own', tokens: { bg } });
-  expect(mergeOps([{ op: 'connect' }, theme('#000000'), ground(0.1)], [{ op: 'connect' }, theme('#111111'), ground(0.2)])).toEqual([{ op: 'connect' }, theme('#111111'), ground(0.2)]);
+test('a part that is drawn anew keeps its link, and so do its copies', () => {
+  const out = spread(design, [{ op: 'replace', id: 'x0', node: { id: 'new', tag: 'svg', children: [{ id: 'newa', tag: 'circle' }] } }], () => false);
+  expect(out.map((o) => ('id' in o ? o.id : ''))).toEqual(['x0', 'x1', 'x2']);
+  const nodes = out.flatMap((o) => (o.op === 'replace' ? [o.node] : []));
+  expect(nodes.every((n) => n.link === 'l1')).toBe(true);
+  expect(new Set(nodes.flatMap((n) => [n.id, ...((n as { children?: { id: string }[] }).children ?? []).map((c) => c.id)])).size).toBe(6);
 });

@@ -1,5 +1,7 @@
 import { z } from 'zod';
+import { ALTERNATES } from '../palettes.ts';
 import { TEXT_KINDS } from '../team.ts';
+import { askedField } from './edit.ts';
 
 
 /** Argument schemas of the chat agent's tools (strict: no optional fields). */
@@ -28,6 +30,10 @@ const sizeOrNull = () => z.number().nullable();
 /** A new style sheet for the finished carousel. null keeps what is there. */
 export const RestyleArgsSchema = z.object({
   summary: z.string().describe('One short line for the user, e.g. "Warm colours, a serif title".'),
+  asked: askedField(),
+  pageId: z.string().nullable().describe('One slide that gets colours or fonts of its own; null for the whole carousel.'),
+  palette: z.string().nullable().describe('A ready palette by name, or null. Not together with theme or colors.'),
+  everySecond: z.enum([...ALTERNATES, 'off']).nullable().describe('Every second slide on the accent colour ("accent") or on a light tone of it ("tint"); "off" ends it; null keeps it as it is.'),
   theme: z.string().nullable().describe('A theme of the brand by name, or null. Not together with colors.'),
   colors: z.object({ bg: hexOrNull(), ink: hexOrNull(), accent: hexOrNull(), accent2: hexOrNull() }).strict().nullable().describe('Colours of its own; shades between them follow by themselves.'),
   fonts: z.object({ heading: fontOrNull(), secondary: fontOrNull(), body: fontOrNull(), accent: fontOrNull() }).strict().nullable(),
@@ -38,6 +44,7 @@ export type RestyleArgs = z.infer<typeof RestyleArgsSchema>;
 
 export const EditSlidesArgsSchema = z.object({
   summary: z.string().describe('One short line for the user, e.g. "Slides 3 and 5 swapped".'),
+  asked: askedField(),
   changes: z.array(z.discriminatedUnion('op', [
     z.object({ op: z.literal('move'), pageId: z.string(), afterPageId: z.string().describe('The slide it comes after.') }).strict(),
     z.object({ op: z.literal('swap'), pageId: z.string(), withPageId: z.string() }).strict(),

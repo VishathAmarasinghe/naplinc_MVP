@@ -212,3 +212,17 @@
   height: 1em;
   stroke: currentColor;
 }
+
+/* The light that runs over a line of the chat while an agent works at it. */
+@keyframes vb-shimmer {
+  from { background-position: 100% center; }
+  to { background-position: 0% center; }
+}
+.vb-shimmer {
+  animation-name: vb-shimmer;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vb-shimmer { animation: none; color: hsl(var(--muted-foreground)); background: none !important; }
+}

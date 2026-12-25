@@ -8,3 +8,5 @@ export async function pixelsOf(picture: Buffer): Promise<{ data: Uint8Array; wid
   const { data, info } = await sharp(picture).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   return { data, width: info.width, height: info.height };
 }
+/** Never larger than it is. */
+export const toPng = (data: Buffer, width: number): Promise<Buffer> => sharp(data).resize({ width, withoutEnlargement: true }).png().toBuffer();

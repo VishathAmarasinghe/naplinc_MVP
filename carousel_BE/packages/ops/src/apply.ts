@@ -1,7 +1,7 @@
 import {
   allIds, arrangeFooter, DesignSchema, fontLock, fontProblem, FOOTER_NOTE_NAME, footerOf, footerParts, footerText, isFontLock, MAX_PAGES, mix, OperationSchema, paletteProblem, paletteTokens,
   type BlockName, type BlockNode, type Claim, type Design, type ElementNode, type Hex, type Node, type Operation,
-  type Page, type SkippedOp, type SkipReason, type SpacerNode,
+  type Page, type PageLock, type SkippedOp, type SkipReason, type SpacerNode,
 } from '@vb/schema';
 import type { ZodError } from 'zod';
 import { allocId, bumpNextId } from './ids.ts';
@@ -17,12 +17,18 @@ export type ApplyOptions = {
   author: 'user' | 'agent';
   /** User ops lock the fields they touch unless this is false (reverting an agent change). */
   autoLock?: boolean;
+  /** Agent ops the user asked for in so many words: they change also what was edited by hand, never what was locked as a whole. */
+  asked?: (op: Operation) => boolean;
   /** Returns an error message for invalid block data, or null. */
   validateBlock?: (block: BlockName, data: unknown) => string | null;
 };
 
 /** `design.version` is not changed here; the store sets it. */
-export type ApplyOutcome = { design: Design; applied: Operation[]; skipped: SkippedOp[]; inverse: Operation[] };
+export type ApplyOutcome = {
+  design: Design; applied: Operation[]; skipped: SkippedOp[]; inverse: Operation[];
+  /** Of the applied ones, those that changed something edited by hand because the user asked for it, and what that was. */
+  opened: { op: Operation; message: string }[];
+};
 
 class OpError extends Error {
   constructor(readonly reason: SkipReason, message: string) {
@@ -54,6 +60,7 @@ export function apply(design: Design, ops: Operation[], opts: ApplyOptions): App
   const applied: Operation[] = [];
   const skipped: SkippedOp[] = [];
   const inverses: Operation[][] = [];
+  const opened: ApplyOutcome['opened'] = [];
 
   for (const raw of ops) {
     const parsed = OperationSchema.safeParse(raw);
@@ -64,7 +71,7 @@ export function apply(design: Design, ops: Operation[], opts: ApplyOptions): App
     const op = parsed.data as Operation;
     const draft = structuredClone(current);
     try {
-      if (opts.author === 'agent') checkLocks(draft, op);
+      const held = opts.author === 'agent' ? heldBy(draft, op, opts.asked?.(raw) ?? false) : null;
       const { inverse, recorded } = execute(draft, op, opts);
       if (opts.author === 'user' && opts.autoLock !== false) autoLock(draft, recorded);
       bumpNextId(draft);
@@ -72,13 +79,14 @@ export function apply(design: Design, ops: Operation[], opts: ApplyOptions): App
       if (!check.success) fail('invalid', issueMessage(check.error));
       current = draft;
       applied.push(recorded);
+      if (held) opened.push({ op: recorded, message: held });
       inverses.push(inverse);
     } catch (e) {
       if (!(e instanceof OpError)) throw e;
       skipped.push({ op, reason: e.reason, message: e.message });
     }
   }
-  return { design: current, applied, skipped, inverse: combineInverses(inverses) };
+  return { design: current, applied, skipped, inverse: combineInverses(inverses), opened };
 }
 
 // ---------- locks ----------
@@ -89,13 +97,36 @@ function pinnedAt(d: Design, id: string): Node | undefined {
   return hit ? chainOf(hit.page.root, id).find((n) => n.pinned) : undefined;
 }
 
-function checkLocks(d: Design, op: Operation): void {
+const hasPinned = (n: Node): boolean => !!n.pinned || (isElement(n) && (n.children ?? []).some(hasPinned));
+
+/** Fails on a locked part. What was only edited by hand is changed when the user `asked` for it: then the return value says what it was. */
+function heldBy(d: Design, op: Operation, asked: boolean): string | null {
+  checkPinned(d, op);
+  try { checkLocks(d, op); } catch (e) {
+    if (asked && e instanceof OpError) return e.message;
+    throw e;
+  }
+  return null;
+}
+
+function checkPinned(d: Design, op: Operation): void {
   const named = 'id' in op ? [op.id] : op.op === 'insert' ? [op.parentId] : [];
   for (const id of op.op === 'move' ? [op.id, op.parentId] : named) {
     const pinned = pinnedAt(d, id);
     if (pinned) fail('locked', `${pinned.id} was locked by the user`);
   }
+  const inside = op.op === 'deletePage' ? findPage(d, op.pageId)?.page.root : op.op === 'delete' || op.op === 'replace' || op.op === 'scale' ? findNode(d, op.id)?.node : undefined;
+  if (inside && hasPinned(inside)) fail('locked', `${'id' in op ? op.id : op.op === 'deletePage' ? op.pageId : ''} holds a part that the user locked`);
+}
+
+function checkLocks(d: Design, op: Operation): void {
   switch (op.op) {
+    case 'setBackground': case 'setPage': {
+      const locked = findPage(d, op.pageId)?.page.locked ?? [];
+      const held = op.op === 'setBackground' ? (locked.includes('background') ? 'background' : null) : (['tokens', 'fonts'] as const).find((k) => op[k] !== undefined && locked.includes(k));
+      if (held) fail('locked', `the ${held === 'tokens' ? 'colours' : held} of ${op.pageId} ${held === 'background' ? 'was' : 'were'} chosen by hand`);
+      return;
+    }
     case 'delete': case 'replace': case 'scale': {
       const hit = findNode(d, op.id);
       if (hit && subtreeHasLock(hit.node)) fail('locked', `${op.op} of ${op.id} touches locked parts`);
@@ -130,6 +161,15 @@ function autoLock(d: Design, op: Operation): void {
   const names = op.op === 'setToken' ? [op.name] : op.op === 'setPalette' ? Object.keys(op.colors) : op.op === 'setFont' ? [fontLock(op.role)] : null;
   if (names) {
     for (const name of names) if (!d.lockedTokens.includes(name)) d.lockedTokens.push(name);
+    return;
+  }
+  if (op.op === 'insert') { const added = findNode(d, op.node.id)?.node; if (added) added.mine = true; return; }
+  if (op.op === 'setBackground' || op.op === 'setPage') {
+    const page = findPage(d, op.pageId)?.page;
+    if (!page) return;
+    const [on, off]: [PageLock[], PageLock[]] = op.op === 'setBackground' ? [['background'], []] : [(['tokens', 'fonts'] as const).filter((k) => op[k]), (['tokens', 'fonts'] as const).filter((k) => op[k] === null)];
+    const locked = [...new Set([...(page.locked ?? []).filter((k) => !off.includes(k)), ...on])];
+    if (locked.length) page.locked = locked; else delete page.locked;
     return;
   }
   if (!['set', 'setRuns', 'blockItem', 'move', 'free', 'attach'].includes(op.op)) return;
@@ -543,7 +583,7 @@ function execute(d: Design, op: Operation, opts: ApplyOptions): Exec {
         const removed = syncFooterNote(d, page, op.footerNote ?? null, op.noteId);
         if (removed) inverse.noteId = removed;
       }
-      for (const key of ['tokens', 'fonts'] as const) {
+      for (const key of ['tokens', 'fonts', 'locked'] as const) {
         if (!has(op, key)) continue;
         (inverse as Record<string, unknown>)[key] = clone(page[key]) ?? null;
         const value = op[key];

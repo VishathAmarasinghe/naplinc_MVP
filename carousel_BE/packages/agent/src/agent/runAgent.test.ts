@@ -12,7 +12,7 @@ import { runAgent, type AgentInput } from './runAgent.ts';
 afterAll(closeSharedMeasurer);
 
 const rate = () => Object.assign(new Error('rate limited'), { status: 429 });
-const edit = (ops: unknown[], summary = 'Edit') => new FakeToolTurn([{ name: 'apply_edit', args: { summary, ops } }]);
+const edit = (ops: unknown[], summary = 'Edit') => new FakeToolTurn([{ name: 'apply_edit', args: { summary, asked: null, ops } }]);
 const bigger = edit([{ op: 'set', id: 'n2', path: 'style.font-size', valueJson: '"96px"' }], 'Bigger headline');
 /** Shrinks the headline: nothing moves into the footer zone, so apply_edit keeps it (a bigger one is refused there). */
 const smaller = edit([{ op: 'set', id: 'n2', path: 'style.font-size', valueJson: '"56px"' }], 'Smaller headline');
@@ -40,7 +40,9 @@ describe('runAgent', () => {
     expect(r.result?.applied).toHaveLength(1);
     expect((await env.rt.store.listVersions(env.projectId)).length).toBe(2);
     expect((await env.rt.store.readOpsLog(env.projectId)).at(-1)?.label).toBe('Accent headline');
-    expect(env.events.map((e) => (e.type === 'step_started' || e.type === 'step_done' ? `${e.type}:${e.node}` : e.type))).toEqual([
+    expect(env.events.filter((e) => e.type === 'agent_step' || e.type === 'agent_tool_result').map((e) => `${e.type}:${(e as { tool: string }).tool}`)).toEqual(['read_design', 'apply_edit', 'screenshot'].flatMap((x) => [`agent_step:${x}`, `agent_tool_result:${x}`]));
+    expect(env.events.find((e) => e.type === 'ops_applied')).toMatchObject({ label: 'Accent headline', said: { applied: [expect.stringContaining('Headline')], skipped: [] } });
+    expect(env.events.filter((e) => !e.type.startsWith('agent_')).map((e) => (e.type === 'step_started' || e.type === 'step_done' ? `${e.type}:${e.node}` : e.type))).toEqual([
       'step_started:read_design', 'step_done:read_design', 'step_started:apply_edit', 'step_done:apply_edit',
       'step_started:screenshot', 'step_done:screenshot', 'ops_applied',
     ]);
@@ -59,11 +61,12 @@ describe('runAgent', () => {
     expect((after.content as { type: string }[]).some((p) => p.type === 'image_url')).toBe(true);
   }), 60000);
 
-  test('text alongside tool calls is emitted as agent_note', () => withEnv([
-    new FakeToolTurn([{ name: 'read_design', args: {} }], 'Let me read the design first.'), 'Done.',
+  test('what the agent thinks and says beside a tool call is an event, and its thought goes back with the next step', () => withEnv([
+    new FakeToolTurn([{ name: 'read_design', args: {} }], 'Let me read the design first.', 'They want to know what is there.'), 'Done.',
   ], async (env) => {
     await run(env);
-    expect(env.events[0]).toEqual({ type: 'agent_note', text: 'Let me read the design first.' });
+    expect(env.events[0]).toMatchObject({ type: 'agent_step', agent: 'chat', tool: 'read_design', text: 'Let me read the design first.', thinking: 'They want to know what is there.' });
+    expect(JSON.stringify(env.fake.calls[1])).toContain('sealed:They want to know what is there.');
   }), 60000);
 
   test('a model that calls tools forever stops after 8, gets one call with no tools, commits, stopped "steps"', () => withEnv([
@@ -93,7 +96,7 @@ describe('runAgent', () => {
   }), 60000);
 
   test('ops on a locked field: the reply comes from the model and the commit result lists the skipped op', () => withEnv([
-    edit([{ op: 'setRuns', id: 'n2', runs: [{ text: 'Punchier', mark: null, bold: null, italic: null }] }, { op: 'set', id: 'n9', path: 'style.color', valueJson: '"$accent"' }]),
+    edit([{ op: 'setRuns', id: 'n2', runs: [{ text: 'Punchier', mark: null, bold: null, italic: null, underline: null, strike: null, color: null, highlight: null }] }, { op: 'set', id: 'n9', path: 'style.color', valueJson: '"$accent"' }]),
     'I left the headline alone because you edited it by hand.',
   ], async (env) => {
     const r = await run(env);
@@ -151,7 +154,7 @@ describe('runAgent', () => {
     expect(system).toMatch(/- carousel-design: \S/);
     expect(system).not.toMatch(/- design-review:/);
     const trace = (await env.rt.store.readProjectFile(env.projectId, 'runs/r1/trace.jsonl'))!.toString().trim().split('\n').map((l) => JSON.parse(l));
-    expect(trace[0]).toMatchObject({ node: 'chat_agent', promptVersion: '8' });
+    expect(trace[0]).toMatchObject({ node: 'chat_agent', promptVersion: '9' });
   }), 60000);
 });
 

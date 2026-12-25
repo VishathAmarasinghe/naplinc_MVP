@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { createRunRegistry, ResumeError, type Runtime } from '@vb/agent';
+import { Jobs, ResumeError, type Runtime } from '@vb/agent';
 import { ZodError } from 'zod';
 import { emptyIconIndex, type IconIndex } from '@vb/assets';
 import { validateBlockData } from '@vb/blocks';
@@ -11,6 +11,7 @@ import { assetRoutes } from './routes/assets.ts';
 import { ownPagesOnly } from './guard.ts';
 import { brandRoutes, projectBrandRoutes } from './routes/brand.ts';
 import { chatRoutes } from './routes/chat.ts';
+import { conversationRoutes } from './routes/chats.ts';
 import { checkRoutes } from './routes/check.ts';
 import { exportRoutes } from './routes/export.ts';
 import { fileRoutes } from './routes/files.ts';
@@ -40,12 +41,13 @@ export function createApp(input: AppDeps): Hono {
   app.route('/api/projects', runRoutes(deps.store));
   app.route('/api/projects', conceptRoutes(deps.store));
   if (deps.runtime) {
-    // One registry: a chat message and a resume never run at once in the same project.
-    const registry = createRunRegistry();
+    // One list: a chat message and an answer on a card never run at once in the same carousel.
+    const jobs = new Jobs();
+    app.route('/api/projects', conversationRoutes(deps.store, jobs));
     app.route('/api/projects', checkRoutes(deps.runtime));
     app.route('/api/projects', exportRoutes(deps.runtime));
-    app.route('/api', chatRoutes(deps.runtime, registry));
-    app.route('/api', runActionRoutes(deps.runtime, registry));
+    app.route('/api', chatRoutes(deps.runtime, jobs));
+    app.route('/api', runActionRoutes(deps.runtime, jobs));
   }
   app.route('/api/brand', brandRoutes(deps));
   app.route('/api/themes', themeRoutes());

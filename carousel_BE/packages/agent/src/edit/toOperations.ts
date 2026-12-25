@@ -1,3 +1,4 @@
+import { keepFormat, type NewRun } from './keepFormat.ts';
 import { createIdGen, sanitise, toDesignPart, type IconSearch, type IdGen } from '@vb/converter';
 import { findNode } from '@vb/ops';
 import { ALLOW, FOOTER_MANAGED, FOOTER_NOTE_MAX_WORDS, footerIds, type Design, type ElementNode, type InsertHtmlOp, type LlmOp, type LostItem, type Operation, type Run } from '@vb/schema';
@@ -29,6 +30,20 @@ type EditOp = LlmOp | InsertHtmlOp;
 const parse = (json: string, field: string): { ok: true; value: unknown } | { ok: false; reason: string } => {
   try { return { ok: true, value: JSON.parse(json) }; } catch (e) { return { ok: false, reason: `${field} is not valid JSON: ${(e as Error).message}` }; }
 };
+
+type LlmRun = Extract<LlmOp, { op: 'setRuns' }>['runs'][number];
+const NONE = 'none';
+const percent = (n: number) => Math.min(100, Math.max(0, Math.round(n)));
+/** What the model said of a run; what it left open stays as it was on the words that stay. A colour that is none is said by the check of the op. */
+function toRun(r: LlmRun): NewRun {
+  const h = r.highlight;
+  const run = {
+    text: r.text, ...(r.mark ? { mark: r.mark } : {}), ...(r.color && r.color !== NONE ? { color: r.color } : {}),
+    ...(h && h.color !== NONE ? { highlight: { color: h.color, radius: percent(h.radius), spread: percent(h.spread) } } : {}),
+    ...Object.fromEntries((['bold', 'italic', 'underline', 'strike'] as const).flatMap((k) => (r[k] === null ? [] : [[k, r[k]]]))),
+  } as Run;
+  return { run, keep: (['color', 'highlight', 'bold', 'italic', 'underline', 'strike'] as const).filter((k) => r[k] === null) };
+}
 
 type Point = { x: number; y: number };
 
@@ -89,12 +104,7 @@ export function toOperations(ops: EditOp[], design: Design, env: ToOperationsEnv
         break;
       }
       case 'setRuns':
-        out.push({
-          op: 'setRuns', id: op.id,
-          runs: op.runs.map((r): Run => ({
-            text: r.text, ...(r.mark ? { mark: r.mark } : {}), ...(r.bold !== null ? { bold: r.bold } : {}), ...(r.italic !== null ? { italic: r.italic } : {}),
-          })),
-        });
+        out.push({ op: 'setRuns', id: op.id, runs: keepFormat((findNode(design, op.id)?.node as ElementNode | undefined)?.runs ?? [], op.runs.map(toRun)) });
         break;
       case 'delete': out.push({ op: 'delete', id: op.id }); break;
       case 'replaceHtml': {

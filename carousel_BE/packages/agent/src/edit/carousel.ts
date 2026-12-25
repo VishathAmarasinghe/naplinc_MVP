@@ -94,11 +94,19 @@ export function slideNow(design: Design, index: number, saved: StorySlide | unde
   };
 }
 
-/** The storyline of the carousel as it is now, its slides named by their page ids; null for a design nobody wrote one for. */
-export async function carouselNow(rt: Runtime, projectId: string, design: Design): Promise<{ story: Storyline; saved: Record<string, SavedSlide> } | null> {
+/** The storyline of a carousel nobody wrote one for (a template, pasted text): what its slides say. */
+const storyFrom = (design: Design): Storyline => {
+  const said = design.pages.map((_, i) => slideNow(design, i, undefined, null).title.text);
+  return {
+    audience: 'the readers of this carousel (nobody wrote down who they are)', coreMessage: said[0]!, angle: 'as on the slides', tone: 'as on the slides', contentShape: 'other', topicTags: ['carousel'], promise: said[0]!, payoff: said.at(-1)!, callToAction: null, mustInclude: [], priorities: '',
+    coverOptions: [], slides: [], version: 1,
+  };
+};
+
+/** The storyline of the carousel as it is now, its slides named by their page ids. */
+export async function carouselNow(rt: Runtime, projectId: string, design: Design): Promise<{ story: Storyline; saved: Record<string, SavedSlide> }> {
   const parsed = StorylineSchema.safeParse(await readJson(rt, projectId, STORYLINE_FILE));
-  if (!parsed.success) return null;
-  const story = parsed.data;
+  const story = parsed.success ? parsed.data : storyFrom(design);
   const saved = await readSlides(rt, projectId);
   const jobs = stepsOf(design, saved);
   const slides = design.pages.map((p, i) => slideNow(design, i, saved[p.id]?.slide, jobs(p.id)));

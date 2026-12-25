@@ -7,12 +7,12 @@ import { closeSharedMeasurer, nodeById, testEnv } from '../../../../packages/age
 afterAll(closeSharedMeasurer);
 
 const runsText = (n: unknown) => (n as TextNode).runs.map((r) => r.text).join('');
-const run = (text: string) => ({ text, mark: null, bold: null, italic: null });
+const run = (text: string) => ({ text, mark: null, bold: null, italic: null, underline: null, strike: null, color: null, highlight: null });
 
 test('S11: hand-edited title is unchanged after "make all text punchier"; the card lists it as skipped', async () => {
   const env = await testEnv({ responses: [
     new FakeToolTurn([{ name: 'read_design', args: {} }]),
-    new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Punchier text', ops: [
+    new FakeToolTurn([{ name: 'apply_edit', args: { summary: 'Punchier text', asked: null, ops: [
       { op: 'setRuns', id: 'n2', runs: [run('Every door. One key.')] },
       { op: 'setRuns', id: 'n10', runs: [run('Source: Sonar, 2026')] },
     ] } }]),

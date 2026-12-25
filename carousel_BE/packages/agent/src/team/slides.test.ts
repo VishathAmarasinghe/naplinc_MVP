@@ -115,7 +115,7 @@ test('while slides are drawn at the same time the words and the shared footer ar
   const move = (id: string) => edit([{ op: 'set', id, path: 'style.opacity', valueJson: '0.9' }], REVIEW, 'p3');
   const scripts = scriptRoute({
     'slide:p3': [draw({ slideId: 'p3' }), turn('message_content', { slideId: 'p3', message: ASK, attachParts: [] }), move('n20006'), submit(), submit()],
-    'polish:c1': [edit([{ op: 'setRuns', id: 'n10010', runs: [{ text: '@naplinc', mark: null, bold: null, italic: null }] }]), submit(), submit()],
+    'polish:c1': [edit([{ op: 'setRuns', id: 'n10010', runs: [{ text: '@naplinc', mark: null, bold: null, italic: null, underline: null, strike: null, color: null, highlight: null }] }]), submit(), submit()],
   });
   const t = await teamEnv(WORDS, { scripts });
   try {

@@ -27,7 +27,7 @@ export default defineConfig({
       reuseExistingServer: !!process.env.E2E_REUSE,
       cwd: '../carousel_BE', url: `http://127.0.0.1:${api}/api/projects`, timeout: 90_000,
       command: `npx tsx scripts/test-workspace.ts "${workspace}" && npx tsx apps/server/src/index.ts`,
-      env: { VB_WORKSPACE: workspace, VB_PORT: String(api), VB_FAKE_MODEL: 'apps/server/test/fixtures/fake-edit.json' },
+      env: { VB_WORKSPACE: workspace, VB_PORT: String(api), VB_FAKE_MODEL: 'apps/server/test/fixtures/fake-edit.json', VB_FAKE_ROUTES: 'apps/server/test/fixtures/fake-chat.ts' },
     },
     {
       reuseExistingServer: !!process.env.E2E_REUSE,

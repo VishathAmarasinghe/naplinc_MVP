@@ -6,11 +6,11 @@ describe('outlineDesign', () => {
   test('outline lists every named and text node with id, role, size, colour and text', () => {
     const out = outlineDesign(sampleDesign((d) => { nodeById(d, 'n9').style = { color: '$accent', 'font-size': '30px' }; }));
     const lines = out.split('\n');
-    expect(lines[0]).toBe('page p1 (1 of 2)');
+    expect(lines[0]).toMatch(/^page p1 \(1 of 2\); background: /);
     expect(out).toContain('n1 "Page" div');
     expect(out).toContain('  n2 [title] "Headline" h1 72px — "One key opens all your doors"');
     expect(out).toContain('    n9 [label] p 30px $accent — "Your key"');
-    expect(out).toContain('page p11 (2 of 2)');
+    expect(out).toContain('page p11 (2 of 2); background: ');
     expect(out).toContain('n16 [body] "Body" p — "Pick the task you repeat most. Automate that first."');
     expect(out).not.toMatch(/\bn6\b/);   // an unnamed icon carries no text
   });

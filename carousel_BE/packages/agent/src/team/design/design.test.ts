@@ -78,7 +78,7 @@ test('three looks, two drawn slides, a hard look, a finished carousel: measured 
 test('changed words and a missing required text block the page; an edit with the right words frees it', async () => {
   await designed([
     plan(), cover(), draw({ html: tapPage({ headline: 'One tap feeds your whole home', line: '' }) }), submit(),
-    edit([{ op: 'setRuns', id: 'n10002', runs: [{ text: 'One tap feeds three places', mark: null, bold: null, italic: null }] }, { op: 'insertHtml', parentId: 'n10001', afterId: null, html: '<p data-name="Proof" data-role="body" style="position:absolute;left:64px;top:1120px;width:952px;font-size:34px;line-height:1.35;color:var(--ink)">Closed for a day, it saved 40 litres</p>' }]),
+    edit([{ op: 'setRuns', id: 'n10002', runs: [{ text: 'One tap feeds three places', mark: null, bold: null, italic: null, underline: null, strike: null, color: null, highlight: null }] }, { op: 'insertHtml', parentId: 'n10001', afterId: null, html: '<p data-name="Proof" data-role="body" style="position:absolute;left:64px;top:1120px;width:952px;font-size:34px;line-height:1.35;color:var(--ink)">Closed for a day, it saved 40 litres</p>' }]),
     submit(), submit(),
   ], ({ s, read }) => {
     for (const seen of [read(3), read(4)]) {
@@ -125,7 +125,7 @@ test('going back restores the earlier version exactly, and the page goes on from
 });
 
 test('out of steps: the last version that nothing blocks is used, not the last one', async () => {
-  const wrong = (n: number) => edit([{ op: 'setRuns', id: 'n10006', runs: [{ text: `Kitchen and cellar and attic ${n}`, mark: null, bold: null, italic: null }] }]);
+  const wrong = (n: number) => edit([{ op: 'setRuns', id: 'n10006', runs: [{ text: `Kitchen and cellar and attic ${n}`, mark: null, bold: null, italic: null, underline: null, strike: null, color: null, highlight: null }] }]);
   await designed([plan(), cover(), draw(), ...Array.from({ length: TEAM_LIMITS.draftSteps - 2 }, (_, i) => wrong(i))], ({ s, read }) => {
     expect(read(TEAM_LIMITS.draftSteps)).toContain('1 step left. Solve what is blocked, then submit your best versions.');
     expect(s.drafts.c1).toMatchObject({ used: { p1: 1, p2: 1 }, submitted: false, stopped: 'steps' });

@@ -15,7 +15,7 @@ test('undo_last_version restores, rebases the draft and emits ops_applied; refus
     const out = await undoLastVersionTool.run({}, s);
     expect(out.text).toBe('Restored version 1.');
     expect(s.draft.base.version).toBe(1);
-    expect(env.events).toEqual([{ type: 'ops_applied', result: { version: 1, applied: [], skipped: [], entryId: null }, author: 'agent' }]);
+    expect(env.events).toEqual([{ type: 'ops_applied', result: { version: 1, applied: [], skipped: [], entryId: null }, author: 'agent', label: 'Back to version 1' }]);
     s.draft.apply([{ op: 'set', id: 'n2', path: 'style.font-size', value: '80px' }]);
     expect((await undoLastVersionTool.run({}, s)).text).toMatch(/^Refused: this message already changed the design/);
   } finally { await env.cleanup(); }

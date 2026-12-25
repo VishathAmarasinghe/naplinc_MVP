@@ -199,6 +199,10 @@ const talkOf = (out: Draft, work: DesignWork, afterPick: DraftTalk['afterPick'])
   designTalk: out.designTalk, contentTalk: out.contentTalk, words: out.words, messages: out.messages, work, afterPick,
 });
 
+const SLIDE_EVENTS = new Set<RunEvent['type']>(['step_started', 'step_done', 'agent_step', 'agent_tool_result', 'agent_message', 'draft_updated', 'copy_saved']);
+/** Several slides are drawn at once, so everything an agent does for one says which. */
+const ofSlide = (emit: (e: RunEvent) => void, slideId: string) => (e: RunEvent) => emit(SLIDE_EVENTS.has(e.type) ? { ...e, slideId } as RunEvent : e);
+
 const emitterOf = (config: LangGraphRunnableConfig) => (e: RunEvent) => { config.writer?.(e); };
 
 /** One look: its cover and its first content slide, from the first drawing to something the user can pick. It never throws for a bad slide. */
@@ -247,7 +251,7 @@ export function slidesToDraw(s: TeamState, conceptId: string): string[] {
  */
 export async function slideNode(rt: Runtime, opts: GraphOptions, s: TeamState, conceptId: string, slideId: string, budget: RunBudget, config: LangGraphRunnableConfig, /** What the user wants of a slide of the finished carousel, and that slide as it is. */ change: { text: string; image: ImageRef | null } | null = null): Promise<TeamUpdate> {
   return inTurn(s.runId, TEAM_LIMITS.slidesAtOnce, config.signal, async () => {
-    const emit = emitterOf(config);
+    const emit = ofSlide(emitterOf(config), slideId);
     const concept = s.concepts.find((c) => c.id === conceptId)!;
     const { words, work: look } = s.talks[conceptId]!;
     const env: Env = { rt, s, conceptId, stage: 'slide', budget, emit, opts };

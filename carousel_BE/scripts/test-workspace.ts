@@ -1,5 +1,5 @@
 /**
- * A throwaway workspace for the canvas tests of carousel_maker_frontend: copies of the real carousels that have all their
+ * A throwaway workspace for the canvas tests of carousel_maker_frontend: copies of the carousels the agents drew that have all their
  * slides, plus filled templates. Usage: tsx scripts/test-workspace.ts <folder>. The real workspace is only read.
  */
 import { cp, mkdir, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
@@ -29,7 +29,8 @@ const store = new FileStore(out);
 const made: { id: string; name: string; from: string }[] = [];
 for (const id of (await readdir(join(real, 'projects'))).sort()) {
   const file = join(real, 'projects', id, 'design.json');
-  if (!existsSync(file)) continue;
+  // Those the agents drew. What somebody makes from a template in the real workspace must not change the tests.
+  if (!existsSync(file) || !existsSync(join(real, 'projects', id, 'source', 'storyline.json'))) continue;
   const design = JSON.parse(await readFile(file, 'utf8')) as Design;
   if (design.pages.length < 4) continue;
   const meta = await store.createProject({ name: `Real ${made.length + 1}`, design });

@@ -31,9 +31,11 @@ export { runAgent, type AgentInput, type AgentResult } from './agent/runAgent.ts
 export { buildRequestMessage } from './agent/context.ts';
 export { handleChatMessage, type ChatInput } from './chat/handleMessage.ts';
 export { shortcut, type Shortcut } from './chat/shortcuts.ts';
-export { appendChat, readChat, type ChatEntry } from './chat/chatLog.ts';
-export { createRunRegistry, newRunId, type RunRegistry } from './chat/runRegistry.ts';
-export { recordingSink } from './chat/events.ts';
+export {
+  addEntry, answerLine, changeChat, CHAT_ID, chatPage, noteInChat, noteUndone, openChat, readChat, readEvents, searchChats,
+  type About, type ChatEntry, type ChatInfo, type ChatTurn,
+} from './chat/conversations.ts';
+export { Jobs, newRunId, type Job } from './chat/jobs.ts';
 export { fakeResponsesFromJson, fakeChatFactoryFromFile, type FakeRouteModule } from './models/fakeFile.ts';
 export { designReview, reviewPasses, measuredText, REVIEW_MAX_PAGES, type DesignReviewArgs, type DesignReviewResult } from './review/designReview.ts';
 export { createSkillLoader, type Skill, type SkillLoader } from './skills/loader.ts';
@@ -64,3 +66,4 @@ export { STORYLINE_FILE } from './team/content/words.ts';
 export { pageWords, wholeWords } from './team/storyline.ts';
 export { failedEntry, formatBatchReport, scenarioEntry, type BatchReport, type ScenarioEntry } from './scenarios/report.ts';
 export type { CriterionResult } from './scenarios/runScenario.ts';
+export { styleSheetAfter } from './edit/sheetSide.ts';
