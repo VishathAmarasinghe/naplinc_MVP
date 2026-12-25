@@ -78,7 +78,7 @@
   "agentNotes": {
     "avoidWhen": "There is no real share.",
     "keep": "The number of coloured figures equals the share.",
-    "watchOut": "Colour the figures from the real value."
+    "watchOut": "Put the real share into the chart, and the same share into the headline."
   },
   "layouts": [
     {
@@ -86,6 +86,7 @@
       "html": "post.html",
       "use": "A share out of ten or twenty people, shown as people instead of a percentage",
       "needs": "data",
+      "live": true,
       "slots": {
         "Headline": {
           "max": 34

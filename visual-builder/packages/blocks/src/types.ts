@@ -11,6 +11,8 @@ export type BlockEnv = {
   icon: (name: string) => string | undefined;
   /** Colours for the block, hex or `$token`. */
   palette: string[];
+  /** The width the block was given on the page, in px, when it has one of its own. */
+  width?: number;
   /** The block is stretched to the height its page leaves it: rows, panels and plots grow with it. */
   fill?: boolean;
 };
@@ -30,6 +32,10 @@ export type BlockDef<T> = {
   fixedIcons?: readonly string[];
   /** Valid data, used by tests and the canvas "add block" menu. */
   sample: T;
+  /** Why this design cannot draw this (valid) data, in words for the user, or null. */
+  fits?(data: T, design: string): string | null;
+  /** The words and numbers a reader sees, when the data holds more than that. */
+  texts?(data: T, design: string): string[];
   /** Pure: the same input gives the same HTML. Lays out at 100% of the container width. */
   render(data: T, design: string, env: BlockEnv): string;
 };

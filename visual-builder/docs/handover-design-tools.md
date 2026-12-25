@@ -2,7 +2,7 @@
 
 *Written 2026-12-25 for the next session. Read this first, then `design-tools-and-templates-plan.md` (the approved plan) and `template-index.md`.*
 
-> **Phase 2a is built, tested and on `main` (2026-12-25).** What was built, the choices made and the test results are in `handover-phase-2a.md`. **Phase 2b is built, tested and on `main`**: `handover-phase-2b.md`. Next is 2c, only on the owner's command.
+> **Phase 2a is built, tested and on `main` (2026-12-25).** What was built, the choices made and the test results are in `handover-phase-2a.md`. **Phase 2b is built, tested and on `main`**: `handover-phase-2b.md`. **Phase 2c (charts and tables) is built, tested and on `main`**: `handover-phase-2c.md`.
 
 ## Where to work
 
@@ -28,8 +28,8 @@ Commits: d9b1702 (base and templates), a694abc (merge of main), 3d6a56e (index).
 
 ## What is not done
 
-- No panels yet for charts and tables (2c). The agents do not use templates.
-- In data templates the drawing (bars, rings, lines) does not follow a changed number. The gallery says so.
+- The agents do not use templates, and do not know the blocks `chart` and `table` (phase 4).
+- In six data templates the chart follows its numbers (`"live": true` in their layout). In the other data templates the drawing does not; the gallery says which it is.
 - Phase 1 rest: `checks`, `store`, `assets` and part of `schema` are still the visual builder's own versions.
 - Each template has one layout; the plan allowed up to three (few or many points).
 - `carousel_BE` changed `ops` and `schema` again after 1328729 (in 1456b7e); those changes are not taken over.

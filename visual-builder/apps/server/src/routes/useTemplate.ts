@@ -19,6 +19,7 @@ const json = async (c: Context): Promise<unknown> => { try { return await c.req.
 
 /** What the sample page shows that is not true of the user. */
 function watchOut(t: CatalogEntry): string[] {
+  if (t.layouts[0]!.live) return ['The numbers are samples. Click the chart and put in your own: the drawing follows them. Look at the words around it too, some of them name a number.'];
   return [
     ...(t.filters.contentShapes.includes('data') || t.layouts[0]!.needs === 'data' ? ['The numbers are samples, and the drawing does not move with them. Before you post it, put in your own numbers and make the drawing fit them.'] : []),
     ...(t.filters.needsPhoto ? ['A drawn figure stands where your photo belongs.'] : []),

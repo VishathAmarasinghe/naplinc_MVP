@@ -1,3 +1,4 @@
+import { blockTexts } from '@vb/blocks';
 import { FOOTER_NAME, type Design, type Node } from '@vb/schema';
 
 /** A text of the design as the claim check sees it. */
@@ -47,7 +48,7 @@ export function claimTexts(design: Design): ClaimText[] {
     const walk = (n: Node) => {
       if (n.name === FOOTER_NAME || n.role === 'brand') return;
       if ('runs' in n && Array.isArray(n.runs)) add(n, norm(n.runs.map((r) => r.text).join('')), false);
-      if ('type' in n && n.type === 'block') add(n, norm(blockPieces(n.data).join(' · ')), true);
+      if ('type' in n && n.type === 'block') add(n, norm((blockTexts(n.block, n.data, n.design) ?? blockPieces(n.data)).join(' · ')), true);
       if ('children' in n && Array.isArray(n.children)) (n.children as Node[]).forEach(walk);
     };
     walk(page.root);

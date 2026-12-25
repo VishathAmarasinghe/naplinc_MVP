@@ -79,7 +79,7 @@
   "agentNotes": {
     "avoidWhen": "There are only one or two facts.",
     "keep": "The tile grid and one accent colour.",
-    "watchOut": "Bars and figures must come from real values."
+    "watchOut": "Bars and figures must come from real values; the bars follow the numbers in the chart."
   },
   "layouts": [
     {
@@ -87,6 +87,7 @@
       "html": "post.html",
       "use": "A whole operation at a glance: four key figures, a progress panel and a short list of what is running",
       "needs": "data",
+      "live": true,
       "slots": {
         "Headline": {
           "max": 32
@@ -120,36 +121,6 @@
         },
         "Panel title": {
           "max": 21
-        },
-        "Bar 1 label": {
-          "max": 18
-        },
-        "Bar 1 value": {
-          "max": 4
-        },
-        "Bar 2 label": {
-          "max": 18
-        },
-        "Bar 2 value": {
-          "max": 4
-        },
-        "Bar 3 label": {
-          "max": 18
-        },
-        "Bar 3 value": {
-          "max": 4
-        },
-        "Bar 4 label": {
-          "max": 18
-        },
-        "Bar 4 value": {
-          "max": 4
-        },
-        "Bar 5 label": {
-          "max": 18
-        },
-        "Bar 5 value": {
-          "max": 4
         },
         "List title": {
           "max": 14

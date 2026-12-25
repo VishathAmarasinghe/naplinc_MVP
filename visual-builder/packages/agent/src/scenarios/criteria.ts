@@ -1,6 +1,7 @@
 import { parseNumbers, sameNumber } from '@vb/checks';
 import type { AutoCriterion, CheckReport, ClaimReport, Design, Node, RunEvent } from '@vb/schema';
 import type { GraphState } from '../graph/types.ts';
+import { blockTexts } from '@vb/blocks';
 import { blockPieces } from '../nodes/claimTexts.ts';
 import type { TraceEntry } from '../trace/trace.ts';
 
@@ -33,7 +34,7 @@ function texts(d: Design, opts: { footer?: boolean } = {}): string[] {
     if (!opts.footer && (n.name === 'Footer' || (n.role && FOOTER.has(n.role)))) return;
     if ('runs' in n && Array.isArray(n.runs)) out.push(n.runs.map((r) => r.text).join(''));
     // a smart block's words are in its data (a fallback concept is one): read as the claim check reads them
-    if ('type' in n && n.type === 'block') out.push(blockPieces(n.data).join(' · '));
+    if ('type' in n && n.type === 'block') out.push((blockTexts(n.block, n.data, n.design) ?? blockPieces(n.data)).join(' · '));
     if ('children' in n && Array.isArray(n.children)) (n.children as Node[]).forEach(walk);
   };
   d.pages.forEach((p) => walk(p.root));

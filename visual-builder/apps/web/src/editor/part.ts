@@ -20,8 +20,8 @@ export function omit<T extends object, K extends keyof T>(o: T, ...keys: K[]): O
   return out;
 }
 
-/** Fields compared one by one; the others are saved whole. */
-const GROUPS = ['style', 'attrs', 'position', 'frame'];
+/** Fields compared one by one; the others are saved whole. `data`: of a block. */
+const GROUPS = ['style', 'attrs', 'position', 'frame', 'data'];
 
 export class LivePart {
   draft: Node;

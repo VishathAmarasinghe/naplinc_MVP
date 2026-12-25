@@ -1,5 +1,13 @@
 export * from './types.ts';
 export * from './palettes.ts';
-export { getBlock, validateBlockData, blockDescriptionsForPrompt, UnknownBlockError } from './registry.ts';
+export { getBlock, validateBlockData, blockDescriptionsForPrompt, blockTexts, UnknownBlockError } from './registry.ts';
 export { brandToFill, iconBox, svgFill } from './common.ts';
 export { blockItemsProblem, blockLimitLine, blockLimitsForPrompt } from './limits.ts';
+export * from './charts/data.ts';
+export * from './charts/kinds.ts';
+export { chartSample } from './charts/samples.ts';
+export { plainNumber, readNumber, shortNumber } from './charts/numbers.ts';
+export { chartColors, type ChartColor } from './blocks/chart.ts';
+export { partPaints } from './charts/colors.ts';
+export * from './tables/data.ts';
+export { tableSample } from './tables/samples.ts';

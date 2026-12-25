@@ -352,7 +352,7 @@ Three steps. You look at the result after each one. No paid runs.
 
 **Done when** every palette and background on 20 real posts stays readable or warns; every shape, frame and block can be added, recoloured and undone; the export equals the canvas.
 
-**2c: charts and tables**
+**2c: charts and tables** (*built 2026-12-25, see `handover-phase-2c.md`*)
 - Panels Charts and Tables with 12 kinds and 6 styles, and the small table for the numbers.
 - New kinds are not offered to the agents yet; that comes with their new texts in phase 4.
 - Then the simple fixed drawings in the data templates (bars, rings, lines) are replaced by real charts where the look allows it. The others keep the note in the gallery that the drawing does not follow the numbers.

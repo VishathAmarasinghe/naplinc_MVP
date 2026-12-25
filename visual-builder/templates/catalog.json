@@ -682,7 +682,7 @@
       "status": "ready_to_publish",
       "check": {
         "ok": true,
-        "hash": "34ccbb2b58d67100",
+        "hash": "bdcff2675f2ed89f",
         "problems": []
       },
       "family": "counted-people-share",
@@ -761,7 +761,7 @@
       "agentNotes": {
         "avoidWhen": "There is no real share.",
         "keep": "The number of coloured figures equals the share.",
-        "watchOut": "Colour the figures from the real value."
+        "watchOut": "Put the real share into the chart, and the same share into the headline."
       },
       "preview": "counted-people-share/previews/all.png",
       "layouts": [
@@ -770,6 +770,7 @@
           "html": "counted-people-share/post.html",
           "use": "A share out of ten or twenty people, shown as people instead of a percentage",
           "needs": "data",
+          "live": true,
           "slots": {
             "Headline": {
               "max": 34
@@ -1801,7 +1802,7 @@
       "status": "ready_to_publish",
       "check": {
         "ok": true,
-        "hash": "e6beafa9a788fe0b",
+        "hash": "4df1f11587aa3891",
         "problems": []
       },
       "family": "gauge-one-number",
@@ -1879,7 +1880,7 @@
       "agentNotes": {
         "avoidWhen": "There is no real number.",
         "keep": "The gauge length must equal the number.",
-        "watchOut": "Draw the arc again from the real value."
+        "watchOut": "Put the real value into the chart; the gauge follows it."
       },
       "preview": "gauge-one-number/previews/all.png",
       "layouts": [
@@ -1888,12 +1889,10 @@
           "html": "gauge-one-number/post.html",
           "use": "One percentage that carries the whole post, with a sentence on what it means and the source",
           "needs": "data",
+          "live": true,
           "slots": {
             "Headline": {
               "max": 46
-            },
-            "Big number": {
-              "max": 4
             },
             "Meaning": {
               "max": 80
@@ -5160,7 +5159,7 @@
       "status": "ready_to_publish",
       "check": {
         "ok": true,
-        "hash": "724e09ad505fa796",
+        "hash": "72c43a5f1fd2c802",
         "problems": []
       },
       "family": "ranked-bars-report",
@@ -5237,7 +5236,7 @@
       "agentNotes": {
         "avoidWhen": "There are no real amounts.",
         "keep": "Bars in order and one highlight.",
-        "watchOut": "Every bar length must follow the real value."
+        "watchOut": "Put the real values into the chart, largest first; the highlight belongs to the first."
       },
       "preview": "ranked-bars-report/previews/all.png",
       "layouts": [
@@ -5246,6 +5245,7 @@
           "html": "ranked-bars-report/post.html",
           "use": "Four to six amounts compared, ranked from most to least, with the winner marked",
           "needs": "data",
+          "live": true,
           "slots": {
             "Report name": {
               "max": 17
@@ -5255,36 +5255,6 @@
             },
             "Headline": {
               "max": 42
-            },
-            "Row 1 label": {
-              "max": 34
-            },
-            "Row 1 value": {
-              "max": 4
-            },
-            "Row 2 label": {
-              "max": 34
-            },
-            "Row 2 value": {
-              "max": 4
-            },
-            "Row 3 label": {
-              "max": 34
-            },
-            "Row 3 value": {
-              "max": 4
-            },
-            "Row 4 label": {
-              "max": 34
-            },
-            "Row 4 value": {
-              "max": 4
-            },
-            "Row 5 label": {
-              "max": 34
-            },
-            "Row 5 value": {
-              "max": 4
             },
             "Takeaway": {
               "max": 58
@@ -5801,7 +5771,7 @@
       "status": "ready_to_publish",
       "check": {
         "ok": true,
-        "hash": "88437739d095b471",
+        "hash": "f3db23013e5e7457",
         "problems": []
       },
       "family": "ring-share-split",
@@ -5880,7 +5850,7 @@
       "agentNotes": {
         "avoidWhen": "The parts do not make one whole.",
         "keep": "The legend in the order of the ring.",
-        "watchOut": "The ring parts must equal the values."
+        "watchOut": "Put the real values into the chart; its parts must make one whole."
       },
       "preview": "ring-share-split/previews/all.png",
       "layouts": [
@@ -5889,15 +5859,10 @@
           "html": "ring-share-split/post.html",
           "use": "A whole divided into three shares, each with a name and a reason",
           "needs": "data",
+          "live": true,
           "slots": {
             "Headline": {
               "max": 38
-            },
-            "Centre": {
-              "max": 14
-            },
-            "Share 1": {
-              "max": 4
             },
             "Share 1 name": {
               "max": 12
@@ -5905,17 +5870,11 @@
             "Share 1 text": {
               "max": 46
             },
-            "Share 2": {
-              "max": 4
-            },
             "Share 2 name": {
               "max": 12
             },
             "Share 2 text": {
               "max": 46
-            },
-            "Share 3": {
-              "max": 4
             },
             "Share 3 name": {
               "max": 12
@@ -5946,7 +5905,7 @@
       "status": "ready_to_publish",
       "check": {
         "ok": true,
-        "hash": "551044e50f5f4fb7",
+        "hash": "de119489d92b4ba2",
         "problems": []
       },
       "family": "rising-line-trend",
@@ -6022,7 +5981,7 @@
       "agentNotes": {
         "avoidWhen": "There are no real values over time.",
         "keep": "One line and one named point.",
-        "watchOut": "Draw the line from the real values."
+        "watchOut": "Put the real values into the chart, then move the tag to the turning point."
       },
       "preview": "rising-line-trend/previews/all.png",
       "layouts": [
@@ -6031,6 +5990,7 @@
           "html": "rising-line-trend/post.html",
           "use": "A change over five to six moments, with the turning point named on the line",
           "needs": "data",
+          "live": true,
           "slots": {
             "Headline": {
               "max": 40
@@ -6040,24 +6000,6 @@
             },
             "Turning point": {
               "max": 18
-            },
-            "Month 1": {
-              "max": 4
-            },
-            "Month 2": {
-              "max": 4
-            },
-            "Month 3": {
-              "max": 4
-            },
-            "Month 4": {
-              "max": 4
-            },
-            "Month 5": {
-              "max": 4
-            },
-            "Month 6": {
-              "max": 4
             },
             "Source": {
               "max": 34
@@ -7209,7 +7151,7 @@
       "status": "ready_to_publish",
       "check": {
         "ok": true,
-        "hash": "47fbf8d5f496d0c0",
+        "hash": "c3c08aa0622d30da",
         "problems": []
       },
       "family": "stat-tiles-dashboard",
@@ -7289,7 +7231,7 @@
       "agentNotes": {
         "avoidWhen": "There are only one or two facts.",
         "keep": "The tile grid and one accent colour.",
-        "watchOut": "Bars and figures must come from real values."
+        "watchOut": "Bars and figures must come from real values; the bars follow the numbers in the chart."
       },
       "preview": "stat-tiles-dashboard/previews/all.png",
       "layouts": [
@@ -7298,6 +7240,7 @@
           "html": "stat-tiles-dashboard/post.html",
           "use": "A whole operation at a glance: four key figures, a progress panel and a short list of what is running",
           "needs": "data",
+          "live": true,
           "slots": {
             "Headline": {
               "max": 32
@@ -7331,36 +7274,6 @@
             },
             "Panel title": {
               "max": 21
-            },
-            "Bar 1 label": {
-              "max": 18
-            },
-            "Bar 1 value": {
-              "max": 4
-            },
-            "Bar 2 label": {
-              "max": 18
-            },
-            "Bar 2 value": {
-              "max": 4
-            },
-            "Bar 3 label": {
-              "max": 18
-            },
-            "Bar 3 value": {
-              "max": 4
-            },
-            "Bar 4 label": {
-              "max": 18
-            },
-            "Bar 4 value": {
-              "max": 4
-            },
-            "Bar 5 label": {
-              "max": 18
-            },
-            "Bar 5 value": {
-              "max": 4
             },
             "List title": {
               "max": 14

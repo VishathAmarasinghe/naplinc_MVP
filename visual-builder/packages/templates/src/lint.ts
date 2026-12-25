@@ -17,6 +17,7 @@ export function lintSlide(html: string, slide: TemplateSlide): string[] {
   const out: string[] = [];
   for (const l of sanitise(html).lost) out.push(`${l.where}: ${l.what} is dropped (${l.reason})`);
   const texts = new Map<string, string>();
+  let charts = 0;
 
   const checkValue = (where: string, prop: string, value: string, icon: boolean) => {
     const v = value.trim();
@@ -34,6 +35,13 @@ export function lintSlide(html: string, slide: TemplateSlide): string[] {
       const el = n as P5Element;
       const name = attr(el, 'data-name');
       const where = `${slide.html}, ${name ?? `${el.tagName} in ${above}`}`;
+      const block = attr(el, 'data-block');
+      if (block !== undefined) {
+        if (/"block"\s*:\s*"chart"/.test(block)) charts++;
+        const fixed = /#[0-9a-f]{6}\b/i.exec(block);
+        if (fixed) out.push(`${where}: ${fixed[0]} in its data is a fixed colour; use a theme colour like $ink`);
+        for (const m of block.matchAll(/"\$([\w-]+)"/g)) if (!TOKENS.has(m[1]!)) out.push(`${where}: $${m[1]} is not a theme colour`);
+      }
       if (name) texts.set(name, textOf(el).replace(/\s+/g, ' ').trim());
       for (const a of el.attrs) {
         if (a.name === 'style') for (const [p, v] of parseStyle(a.value)) checkValue(where, p, v, attr(el, 'data-icon') !== undefined);
@@ -43,6 +51,7 @@ export function lintSlide(html: string, slide: TemplateSlide): string[] {
     }
   };
   walk(parseHtml(html), 'the page');
+  if (charts > 0 !== !!slide.live) out.push(`${slide.html}: ${charts ? 'has a chart, so its layout needs "live": true' : 'has "live": true but no chart block'}`);
 
   for (const [name, { max }] of Object.entries(slide.slots)) {
     const text = texts.get(name);

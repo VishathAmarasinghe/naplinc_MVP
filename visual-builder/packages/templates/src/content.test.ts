@@ -22,6 +22,16 @@ test('the catalog lists every template and all of them passed the check', () => 
   expect(catalog.templates.filter((t) => !t.check.ok).map((t) => t.slug)).toEqual([]);
 });
 
+test('a chart in a template needs its mark, and only colours of the theme', () => {
+  const t = all.find((x) => x.slug === 'ranked-bars-report')!;
+  const layout = t.info.layouts[0]!;
+  const { live: _live, ...unmarked } = layout;
+  expect(lintSlide(t.html[layout.id]!, unmarked).join()).toContain('needs "live": true');
+  expect(lintSlide('<p>x</p>', { ...layout, slots: {} }).join()).toContain('no chart block');
+  expect(lintSlide(t.html[layout.id]!.replace('"$accent2"', '"#112233"'), layout).join()).toContain('#112233');
+  expect(lintSlide(t.html[layout.id]!.replace('"$accent2"', '"$pink"'), layout).join()).toContain('$pink is not a theme colour');
+});
+
 // A user's post must never carry Naplinc's name, whichever template it starts from.
 test.each(all.map((t) => [t.slug, t] as const))('%s: follows the theme, and the author of a post replaces ours', (_slug, t) => {
   for (const layout of t.info.layouts) {

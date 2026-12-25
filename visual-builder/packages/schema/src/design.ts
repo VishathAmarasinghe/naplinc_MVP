@@ -7,11 +7,11 @@ import { type Hex, isHex } from './color.ts';
 import { BRAND_PARTS, type BrandPartKind } from './brandParts.ts';
 import { FRAME_SHAPES } from './frames.ts';
 import { FADES, PATTERN_SLUGS, TEXTURE_SLUGS } from './patterns.ts';
-import { BLOCK_NAMES, CANVAS, FILTER_RANGE, FOOTER_NOTE_MAX_CHARS, MAX_NAME, MAX_PAGES, NODE_ROLES, ZOOM_RANGE } from './constants.ts';
+import { ALL_BLOCK_NAMES, CANVAS, FILTER_RANGE, FOOTER_NOTE_MAX_CHARS, MAX_NAME, MAX_PAGES, NODE_ROLES, ZOOM_RANGE } from './constants.ts';
 
 export type TokenRef = `$${string}`;
 export type Color = Hex | TokenRef;
-export type BlockName = (typeof BLOCK_NAMES)[number];
+export type BlockName = (typeof ALL_BLOCK_NAMES)[number];
 export type NodeRole = (typeof NODE_ROLES)[number];
 
 export const HexSchema = z.custom<Hex>((v) => isHex(v), { message: 'expected a 6-digit hex colour like #FFC94A' });
@@ -168,7 +168,7 @@ export type IconNode = z.infer<typeof IconNodeSchema>;
 export const BlockNodeSchema = z.object({
   ...baseShape,
   type: z.literal('block'),
-  block: z.enum(BLOCK_NAMES),
+  block: z.enum(ALL_BLOCK_NAMES),
   design: z.string().min(1),
   palette: z.string().min(1).optional(),
   /** Stretched to the height left on its page (the fallback page puts a headline above it). */

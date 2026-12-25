@@ -354,7 +354,7 @@ export function checkEmptyRows(m: PageMeasurement, mode: CheckMode): CheckItem[]
 }
 
 const FOOTER_ROLES = new Set(['brand', 'source']);
-const SKIP_KEYS = new Set(['id', 'icon', 'image', 'asset', 'color', 'design', 'palette', 'factId']);
+const SKIP_KEYS = new Set(['id', 'icon', 'image', 'asset', 'color', 'design', 'palette', 'factId', 'show', 'ink', 'track', 'align']);
 const norm = (t: string) => t.replace(/\s+/g, ' ').trim();
 
 type PageText = { id: string; role?: string; text: string; /** A block's texts one by one. */ pieces?: string[] };

@@ -19,7 +19,11 @@ test('the gallery lists every published template, and each has a picture', async
   const app = appWith();
   const list = await (await app.request('/api/templates/gallery')).json() as PostTemplateCard[];
   expect(list).toHaveLength((await shelf.list()).length);
-  expect(list.find((t) => t.slug === 'ranked-bars-report')!.watchOut.join()).toContain('numbers are samples');
+  // A chart follows its numbers; a drawing of amounts does not, and the note says which it is.
+  expect(list.find((t) => t.slug === 'ranked-bars-report')!.watchOut.join()).toContain('the drawing follows them');
+  const live = new Set((await shelf.list()).filter((t) => t.layouts[0]!.live).map((t) => t.slug));
+  expect(live.size).toBe(6);
+  for (const t of list) if (!live.has(t.slug)) expect(t.watchOut.join(), t.slug).not.toContain('follows them');
   const res = await app.request(list[0]!.picture);
   expect(res.headers.get('content-type')).toBe('image/jpeg');
   expect(Buffer.from(await res.arrayBuffer()).subarray(0, 2).toString('hex')).toBe('ffd8');

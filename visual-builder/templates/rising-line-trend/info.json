@@ -75,7 +75,7 @@
   "agentNotes": {
     "avoidWhen": "There are no real values over time.",
     "keep": "One line and one named point.",
-    "watchOut": "Draw the line from the real values."
+    "watchOut": "Put the real values into the chart, then move the tag to the turning point."
   },
   "layouts": [
     {
@@ -83,6 +83,7 @@
       "html": "post.html",
       "use": "A change over five to six moments, with the turning point named on the line",
       "needs": "data",
+      "live": true,
       "slots": {
         "Headline": {
           "max": 40
@@ -92,24 +93,6 @@
         },
         "Turning point": {
           "max": 18
-        },
-        "Month 1": {
-          "max": 4
-        },
-        "Month 2": {
-          "max": 4
-        },
-        "Month 3": {
-          "max": 4
-        },
-        "Month 4": {
-          "max": 4
-        },
-        "Month 5": {
-          "max": 4
-        },
-        "Month 6": {
-          "max": 4
         },
         "Source": {
           "max": 34

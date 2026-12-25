@@ -25,10 +25,14 @@ export const PIXEL_DIFF_MAX_PERCENT = 0.1;
 export const REVIEW_MIN_SCORE = 3;
 export const REVIEW_MIN_AVG = 3.5;
 
+/** The blocks the agents know. */
 export const BLOCK_NAMES = [
   'bigStat', 'dotGrid', 'ring', 'compare', 'barChart',
   'timeline', 'numberedList', 'beforeAfter', 'tree', 'twoColumnBrief',
 ] as const;
+/** Blocks a person adds by hand. The agents are not told about them (their prompts and answer formats use BLOCK_NAMES). */
+export const HAND_BLOCK_NAMES = ['chart', 'table'] as const;
+export const ALL_BLOCK_NAMES = [...BLOCK_NAMES, ...HAND_BLOCK_NAMES] as const;
 
 export const NODE_ROLES = [
   'headline', 'title', 'subtitle', 'body', 'caption', 'label', 'number', 'source', 'brand', 'decoration', 'group',

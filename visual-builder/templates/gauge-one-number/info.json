@@ -77,7 +77,7 @@
   "agentNotes": {
     "avoidWhen": "There is no real number.",
     "keep": "The gauge length must equal the number.",
-    "watchOut": "Draw the arc again from the real value."
+    "watchOut": "Put the real value into the chart; the gauge follows it."
   },
   "layouts": [
     {
@@ -85,12 +85,10 @@
       "html": "post.html",
       "use": "One percentage that carries the whole post, with a sentence on what it means and the source",
       "needs": "data",
+      "live": true,
       "slots": {
         "Headline": {
           "max": 46
-        },
-        "Big number": {
-          "max": 4
         },
         "Meaning": {
           "max": 80

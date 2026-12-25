@@ -1,17 +1,17 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getBlock } from '@vb/blocks';
 import { lineNode } from '@vb/ops';
-import { renderNode, tokensCss } from '@vb/renderer';
-import { BLOCK_NAMES, CURVES, DECORATIONS, LINES, SHAPE_GROUPS, SHAPES, type BlockName, type BlockNode, type Node, type ShapeGroup } from '@vb/schema';
+import { BLOCK_NAMES, CURVES, DECORATIONS, LINES, SHAPE_GROUPS, SHAPES, type BlockName, type BlockNode, type ShapeGroup } from '@vb/schema';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { addBlock, addCurve, addEmoji, addIcon, addLine, addShape, iconsOf } from '../editor/add.ts';
 import { addDecoration } from '../editor/decorate.ts';
 import { blockName } from '../editor/names.ts';
-import { learnIcons, tokensNow, useEditor } from '../editor/store.ts';
+import { learnIcons, useEditor } from '../editor/store.ts';
 import { IconSearch } from '../editor/ui/icon-search.tsx';
 import { PictureButton, Some } from '../editor/ui/filling.tsx';
 import { PanelTitle } from './controls.tsx';
+import { PartPicture } from './PartPicture.tsx';
 
 const EMOJI = [...'😀😍🤔🎉🔥✨💡🚀✅❌⚠️📌📈📉💰🎯👉👇👏💪❤️⭐🧠🛠️'.matchAll(/\p{Extended_Pictographic}️?/gu)].map((m) => m[0]);
 
@@ -19,29 +19,10 @@ const Drawing = ({ w, h, d, line }: { w: number; h: number; d: string; line?: nu
   <svg viewBox={`${-w * 0.06} ${-h * 0.06} ${w * 1.12} ${h * 1.12}`} className="aspect-square w-full p-2 text-foreground/75" aria-hidden><path d={d} {...(line ? { fill: 'none', stroke: 'currentColor', strokeWidth: line * 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' } : { fill: 'currentColor' })} /></svg>
 );
 
-/** A part drawn small, in the colours and fonts of the post. */
-function PartPicture({ node, w, h, fit }: { node: Node; w: number; h: number; /** All of it is seen, in the middle. */ fit?: boolean }) {
-  const ctx = useEditor((s) => s.loaded!.ctx);
-  const tokens = tokensNow();
-  const html = useMemo(() => renderNode(node, { ctx, tokens, isRoot: false }), [node, ctx, tokens]);
-  const box = useRef<HTMLSpanElement>(null);
-  const [inner, setInner] = useState(h);
-  useLayoutEffect(() => { const all = box.current?.querySelector<HTMLElement>('[data-inner]'); if (fit && all) setInner(all.scrollHeight); }, [fit, html]);
-  const k = Math.min(1, h / inner);
-  return (
-    <span className="relative flex w-full items-center justify-center overflow-hidden" style={{ aspectRatio: `${w} / ${h}`, containerType: 'inline-size' }}>
-      <span
-        ref={box} aria-hidden className="pointer-events-none absolute top-0 left-0 block text-left" style={{ width: w, height: h, transformOrigin: '0 0', transform: `scale(calc(100cqw / ${w}px))` }}
-        // Our own sample parts through our own renderer.
-        dangerouslySetInnerHTML={{ __html: `<div style="position:absolute;inset:0;overflow:hidden;${tokensCss(tokens)};background:var(--bg);color:var(--ink)">${fit ? `<div data-inner style="position:absolute;left:0;right:0;top:50%;padding:40px;transform:translateY(-50%) scale(${k})">${html}</div>` : html}</div>` }}
-      />
-    </span>
-  );
-}
-
 const LINE_NODES = LINES.map((l) => ({ line: l, node: lineNode(l.name, l.look, `sample-${l.slug}`, { x: 40, y: 40, w: 200 }, '$ink') }));
-/** Bars, rings and numbers are shown too: they are the charts there are today. */
-const BLOCK_NODES = (BLOCK_NAMES as readonly BlockName[]).map((block) => ({ block, node: { id: `sample-${block}`, type: 'block', block, design: getBlock(block).designs[0]!, data: getBlock(block).sample } as BlockNode }));
+/** Bars and rings are under Charts, where more can be set. The older blocks for them still work in posts that have them. */
+const IN_CHARTS: readonly BlockName[] = ['barChart', 'ring'];
+const BLOCK_NODES = (BLOCK_NAMES as readonly BlockName[]).filter((b) => !IN_CHARTS.includes(b)).map((block) => ({ block, node: { id: `sample-${block}`, type: 'block', block, design: getBlock(block).designs[0]!, data: getBlock(block).sample } as BlockNode }));
 
 type Kind = 'shapes' | 'lines' | 'decorations' | 'icons' | 'emoji' | 'blocks';
 const KINDS: [Kind, string][] = [['shapes', 'Shapes'], ['lines', 'Lines'], ['icons', 'Icons'], ['blocks', 'Infographics'], ['decorations', 'Decorations'], ['emoji', 'Emoji']];

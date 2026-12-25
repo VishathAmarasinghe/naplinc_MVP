@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp, FlipHorizontal2, Group, LockOpen, Ungroup } from 'lucide-react';
 import { isElement } from '@vb/ops';
-import type { IconNode, Node } from '@vb/schema';
+import type { BlockNode, IconNode, Node } from '@vb/schema';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { moveInRow, neighbourOps } from '../editor/order.ts';
@@ -17,9 +17,11 @@ import { FillingChoice } from '../editor/ui/filling.tsx';
 import { LineFields } from '../editor/ui/line-fields.tsx';
 import { BlockPanel } from './BlockPanel.tsx';
 import { BoxPanel } from './BoxPanel.tsx';
+import { ChartPanel } from './ChartPanel.tsx';
 import { Fold, PanelTitle } from './controls.tsx';
 import { IconPicker } from './IconPicker.tsx';
 import { ImagePanel } from './ImagePanel.tsx';
+import { TablePanel } from './TablePanel.tsx';
 import { StylePanel } from './StylePanel.tsx';
 
 /** Everything that can be set about the selected part, by its kind. */
@@ -57,7 +59,7 @@ export function PartPanel() {
       {text ? <StylePanel key={id} nodeId={id} /> : null}
       {kind === 'image' ? <ImagePanel nodeId={id} /> : null}
       {kind === 'icon' ? <IconSettings id={id} node={node as IconNode} /> : null}
-      {kind === 'block' ? <BlockPanel nodeId={id} {...(item ? { itemId: item } : {})} /> : null}
+      {kind !== 'block' ? null : (node as BlockNode).block === 'chart' ? <ChartPanel key={id} node={node as BlockNode} item={item} /> : (node as BlockNode).block === 'table' ? <TablePanel key={id} node={node as BlockNode} item={item} /> : <BlockPanel nodeId={id} {...(item ? { itemId: item } : {})} />}
       {isElement(node) && !look?.inDrawing && node.tag !== 'svg' ? <BoxPanel nodeId={id} isRoot={false} /> : null}
       {isElement(node) && !text && style !== 'shape' ? <DrawingSettings id={id} /> : null}
       {!text && fillTarget(id) ? <Fold label="Gradient or pattern" open={!!fillingOf(id)}><FillingChoice value={fillingOf(id)} onValue={(f, slider) => setFilling(id, f, slider)} /></Fold> : null}

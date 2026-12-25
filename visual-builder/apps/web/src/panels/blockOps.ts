@@ -54,7 +54,11 @@ export function canAdd(block: BlockNode, listPath: string): boolean {
 
 export function canRemove(block: BlockNode, listPath: string): boolean {
   const spec = getBlock(block.block).lists[listPath];
-  return !!spec && listAt(block, listPath).length > spec.min;
+  const now = listAt(block, listPath);
+  if (!spec || now.length <= spec.min) return false;
+  // Some kinds of charts need more rows than others.
+  const { fits } = getBlock(block.block);
+  return !fits || !fits({ ...(block.data as object), [listPath]: now.slice(1) }, block.design);
 }
 
 /** The list holding an item, and its index there. */

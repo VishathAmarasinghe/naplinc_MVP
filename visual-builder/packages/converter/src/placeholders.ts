@@ -1,4 +1,4 @@
-import { BLOCK_NAMES, ICON_SIZE_RANGE, type BlockName, type BlockNode, type ElementNode, type IconNode, type ImageNode, type LostItem } from '@vb/schema';
+import { ALL_BLOCK_NAMES, ICON_SIZE_RANGE, type BlockName, type BlockNode, type ElementNode, type IconNode, type ImageNode, type LostItem } from '@vb/schema';
 import { attr, type P5Element } from './parse.ts';
 import { parseStyle } from './styleParse.ts';
 
@@ -117,7 +117,7 @@ export function placeholderToNode(el: P5Element, opts: PlaceholderOpts): { node:
   type BlockJson = { block?: unknown; design?: unknown; palette?: unknown; data?: unknown };
   let o: BlockJson | null;
   try { o = JSON.parse(raw) as BlockJson | null; } catch { o = null; }
-  if (!o || typeof o !== 'object' || !(BLOCK_NAMES as readonly string[]).includes(String(o.block)) || typeof o.design !== 'string') {
+  if (!o || typeof o !== 'object' || !(ALL_BLOCK_NAMES as readonly string[]).includes(String(o.block)) || typeof o.design !== 'string') {
     const panel: ElementNode = { ...base, tag: 'div', style: { height: '200px', background: '$panel' } };
     return { node: panel, lost: { kind: 'placeholder', what: 'data-block', where: opts.where, reason: 'block JSON is invalid or names an unknown block' } };
   }

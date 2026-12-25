@@ -1,8 +1,9 @@
 import { groundLayers, isLine, withColor } from '@vb/ops';
 import { pictureRadius } from '@vb/renderer';
-import { type Color, type ElementNode, type IconNode, type ImageNode, type Run } from '@vb/schema';
+import { TABLE_COLUMNS_MAX, TABLE_ROWS_MAX } from '@vb/blocks';
+import { type BlockNode, type Color, type ElementNode, type IconNode, type ImageNode, type Run } from '@vb/schema';
 import {
-  AlignCenter, AlignLeft, AlignRight, Blend, Bold, CaseUpper, Check, ChevronDown, Crop, FlipHorizontal2, Group, Highlighter, ImageUp, Italic, List, Lock, Minus, Move, PaintBucket, PaintRoller, Plus,
+  AlignCenter, AlignLeft, AlignRight, BetweenHorizontalEnd, BetweenVerticalEnd, Blend, Bold, CaseUpper, ChartColumn, Palette, Table2, Check, ChevronDown, Crop, FlipHorizontal2, Group, Highlighter, ImageUp, Italic, List, Lock, Minus, Move, PaintBucket, PaintRoller, Plus,
   Settings2, Shapes, SlidersHorizontal, Square, SquareDashedBottom, SquareRoundCorner, MessageSquare, Spline, Wallpaper, Strikethrough, Trash2, Undo2, Ungroup,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -25,6 +26,8 @@ import { cn } from '@/lib/utils';
 import { useLeftOpen } from './left-open.ts';
 import { askInChat } from '../chat.ts';
 import { fillTarget, fillingOf, setFilling, canMirror, mirror } from '../decorate.ts';
+import { ChartColours, KindChoice, StyleChoice, TableColours, tableOf } from '../../panels/drawn.tsx';
+import { addTableColumn, addTableRow } from '../../panels/TablePanel.tsx';
 import { ColorPicker } from './color-picker.tsx';
 import { FillingChoice } from './filling.tsx';
 import { Line, Slide, Tool, tool } from './fields.tsx';
@@ -111,7 +114,7 @@ function PartTools({ id }: { id: string }) {
       {style === 'text' && (node as ElementNode).runs ? <TextTools key={`${id}${words ? 'w' : ''}`} id={id} look={look} /> : (
         <><span className="max-w-40 truncate px-2 text-xs text-muted-foreground">{nameOf(id)}</span><Line /></>
       )}
-      {kind === 'image' ? <PictureTools id={id} node={node as ImageNode} /> : kind === 'icon' ? <IconTools id={id} node={node as IconNode} /> : style === 'shape' ? <BoxTools id={id} /> : style !== 'text' ? <DrawingTools id={id} /> : null}
+      {kind === 'image' ? <PictureTools id={id} node={node as ImageNode} /> : kind === 'icon' ? <IconTools id={id} node={node as IconNode} /> : kind === 'block' && (node as BlockNode).block === 'chart' ? <ChartTools node={node as BlockNode} /> : kind === 'block' && (node as BlockNode).block === 'table' ? <TableTools node={node as BlockNode} /> : style === 'shape' ? <BoxTools id={id} /> : style !== 'text' ? <DrawingTools id={id} /> : null}
       {style !== 'text' && fillTarget(id) ? <Pop label="Gradient or pattern" icon={<Blend />} className="max-h-[70vh] w-72 overflow-y-auto" on={!!fillingOf(id)}><FillingChoice value={fillingOf(id)} onValue={(f, slider) => setFilling(id, f, slider)} /></Pop> : null}
       {canMirror(id) ? <Tool label="Mirror" onClick={() => mirror(id)}><FlipHorizontal2 /></Tool> : null}
       <Line />
@@ -139,6 +142,26 @@ function BoxTools({ id }: { id: string }) {
         {width ? <ColorPicker now={box.borderColor} onPick={(v) => setBorder(id, width, v)} /> : null}
       </Pop>
       <Pop label="Corners" icon={<SquareRoundCorner />} className="w-56"><Slide label="Round corners" min={0} max={box.radiusMax} value={Math.round(box.radius)} show={`${Math.round(box.radius)}`} onChange={(v) => setRadius(id, v)} /></Pop>
+    </>
+  );
+}
+
+function ChartTools({ node }: { node: BlockNode }) {
+  return (
+    <>
+      <Pop label="Kind of chart" icon={<ChartColumn />} className="max-h-[70vh] w-80 overflow-y-auto"><KindChoice node={node} className="grid-cols-3" /></Pop>
+      <Pop label="Colours of the chart" icon={<Palette />} className="max-h-[70vh] w-72 overflow-y-auto"><ChartColours node={node} /></Pop>
+    </>
+  );
+}
+function TableTools({ node }: { node: BlockNode }) {
+  const { rows, columns } = tableOf(node);
+  return (
+    <>
+      <Pop label="Style of table" icon={<Table2 />} className="max-h-[70vh] w-96 overflow-y-auto"><StyleChoice node={node} /></Pop>
+      <Pop label="Colours of the table" icon={<Palette />} className="w-72"><TableColours node={node} /></Pop>
+      <Tool label={rows.length < TABLE_ROWS_MAX ? 'Add row' : `At most ${TABLE_ROWS_MAX} rows`} disabled={rows.length >= TABLE_ROWS_MAX} onClick={() => addTableRow(node)}><BetweenHorizontalEnd /></Tool>
+      <Tool label={columns.length < TABLE_COLUMNS_MAX ? 'Add column' : `At most ${TABLE_COLUMNS_MAX} columns`} disabled={columns.length >= TABLE_COLUMNS_MAX} onClick={() => addTableColumn(node)}><BetweenVerticalEnd /></Tool>
     </>
   );
 }

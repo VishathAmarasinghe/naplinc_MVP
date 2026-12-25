@@ -1,5 +1,6 @@
 import { isLine, scaleProblem } from '@vb/ops';
-import type { ElementNode, IconNode, ImageNode, Node, Operation } from '@vb/schema';
+import { CHART_HEIGHT, type ChartData } from '@vb/blocks';
+import type { BlockNode, ElementNode, IconNode, ImageNode, Node, Operation } from '@vb/schema';
 import { frameOf, isDrawn, pointOf, turn, type Frame, type Point } from './geometry.ts';
 import { Mover } from './mover.ts';
 import { isElementNode, kindOf, round, type LivePart } from './part.ts';
@@ -48,7 +49,8 @@ function stretching(node: Node, el: Element): Omit<Handles, 'turn'> {
     case 'drawing': return { sides: (node as ElementNode).attrs?.preserveAspectRatio === 'none' ? ['x', 'y'] : [], corners: 'ratio' };
     // A side lets the panel grow and what is inside keeps its size; a corner scales everything together.
     case 'group': return { sides: painted(el) ? ['x', 'y'] : ['x'], corners: scaleProblem(node) ? null : 'ratio' };
-    case 'block': return { sides: node.position ? ['x'] : [], corners: null };
+    // The words of a chart keep their size; its drawing gets higher.
+    case 'block': return { sides: [...(node.position ? ['x' as const] : []), ...(chartOf(node) ? ['y' as const] : [])], corners: null };
     case 'drawn': {
       const n = node as ElementNode;
       if (n.style?.transform) return { sides: [], corners: null };
@@ -56,6 +58,9 @@ function stretching(node: Node, el: Element): Omit<Handles, 'turn'> {
     }
   }
 }
+
+/** The data of a chart, the only block with a height of its own. */
+const chartOf = (node: Node): ChartData | null => ((node as BlockNode).block === 'chart' ? ((node as BlockNode).data as ChartData) : null);
 
 export function painted(el: Element): boolean {
   const cs = el.ownerDocument.defaultView!.getComputedStyle(el);
@@ -208,7 +213,13 @@ export class Sizer {
         if (this.handle.x) part.set('style.width', `${round(css.w * kx)}px`);
         if (this.handle.y) part.set('style.height', `${round(css.h * ky)}px`);
         return;
-      case 'block': { const { position } = this.node; if (position) part.set('position.w', round(position.w * kx)); return; }
+      case 'block': {
+        const { position } = this.node;
+        const chart = chartOf(this.node);
+        if (position && this.handle.x) part.set('position.w', round(position.w * kx));
+        if (chart && this.handle.y) part.set('data.height', Math.round(Math.min(CHART_HEIGHT[1], Math.max(CHART_HEIGHT[0], chart.height + css.h * (ky - 1)))));
+        return;
+      }
       case 'line': {
         // The drawing gets as many units more as it gets wider, so nothing in it is stretched.
         const box = ((this.node as ElementNode).attrs?.viewBox ?? '').trim().split(/[\s,]+/).map(Number);

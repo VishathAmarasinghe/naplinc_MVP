@@ -16,7 +16,7 @@ function problem(node: BlockNode): string | null {
     if (e instanceof UnknownBlockError) return e.message;
     throw e;
   }
-  const invalid = validateBlockData(node.block, node.data);
+  const invalid = validateBlockData(node.block, node.data, node.design);
   if (invalid) return invalid;
   if (!def.designs.includes(node.design)) return `design "${node.design}" is not one of ${def.designs.join(', ')}`;
   return null;
@@ -35,7 +35,7 @@ export function renderBlock(node: BlockNode, env: NodeEnv): string {
   const def = getBlock(node.block);
   const html = def.render(node.data, node.design, {
     blockId: node.id, tokens: env.tokens, brand: node.fill ? brandToFill(env.ctx.brand, node.data) : env.ctx.brand, icon: env.ctx.icon, palette: paletteFor(node.palette),
-    ...(node.fill && !node.position ? { fill: true } : {}),
+    ...(node.fill && !node.position ? { fill: true } : {}), ...(node.position?.w ? { width: node.position.w } : {}),
   });
   return `${open}${styleAttr(nodeCss(node, env, own))}>${html}</div>`;
 }

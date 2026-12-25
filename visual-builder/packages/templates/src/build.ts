@@ -101,6 +101,8 @@ export async function checkTemplate(root: string, t: Template, studio: Studio): 
   const looks: Buffer[][] = [[], ...LOOKS.map(() => [])];
   for (const l of layouts) {
     const { design, lost, roundTrip } = await templateToDesign(t, { ...args, layout: l.id });
+    // A block that cannot be drawn stands on the page as a red box.
+    for (const m of renderPage(design, 'p1', ctx).matchAll(/data-vb-block-error[^>]*>([^<]*)/g)) problems.push(`${l.html}: ${m[1]}`);
     problems.push(...lost.map((x) => `${l.html}, ${x.where}: ${x.what} (${x.reason})`));
     for (const r of roundTrip) if (r.percent > PIXEL_DIFF_MAX_PERCENT) problems.push(`${l.html}: the editable version differs from the HTML by ${r.percent.toFixed(2)}%`);
     problems.push(...await layoutOf(design, l.html, 'sample words'), ...await layoutOf(filled(design, l), l.html, 'slots full'));

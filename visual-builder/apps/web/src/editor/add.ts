@@ -1,7 +1,7 @@
 import { getBlock } from '@vb/blocks';
 import { collectIconNames } from '@vb/renderer';
 import { copyNode, decorationNode, lineNode } from '@vb/ops';
-import { CANVAS, EMPTY_PICTURE, gridBoxes, walkNodes, type Asset, type BlockName, type BlockNode, type CURVES, type Design, type ElementNode, type IconNode, type ImageNode, type Node, type Operation, type PictureFrame, type PictureGrid, type ReadyLine, type Shape } from '@vb/schema';
+import { CANVAS, ColorSchema, EMPTY_PICTURE, gridBoxes, walkNodes, type Asset, type BlockName, type BlockNode, type CURVES, type Design, type ElementNode, type IconNode, type ImageNode, type Node, type Operation, type PictureFrame, type PictureGrid, type ReadyLine, type Shape } from '@vb/schema';
 import { api, ApiError } from './api.ts';
 import { topLayer } from './copies.ts';
 import { settleGestures } from './gestures.ts';
@@ -114,13 +114,20 @@ export function addTextGroup(g: TextGroup): void {
 /** The icons a part shows. */
 export const iconsOf = (node: Node): string[] => collectIconNames({ pages: [{ root: { id: 'x', tag: 'div', children: [node] } }] } as unknown as Design);
 
-/** One of the infographic blocks with words to replace. It stands free on the page. */
-export function addBlock(block: BlockName): void {
+/** A chart or a table with its examples, in words that can be read on this page. */
+export function addDrawn(block: 'chart' | 'table', design: string, name: string, data: Record<string, unknown>): void {
+  const ink = ColorSchema.safeParse(inkHere());
+  addBlock(block, { design, name, data: { ...data, ...(ink.success && ink.data !== '$ink' ? { ink: ink.data } : {}) } });
+}
+
+/** One of the blocks with words to replace. It stands free on the page. */
+export function addBlock(block: BlockName, own?: { design: string; name: string; data: unknown }): void {
   const def = getBlock(block);
+  const name = own?.name ?? blockName(block);
   const w = 860;
-  const node = { id: newPartId(), type: 'block', name: blockName(block), block, design: def.designs[0]!, data: structuredClone(def.sample), position: { ...free(w, 420), w } } as BlockNode;
+  const node = { id: newPartId(), type: 'block', name, block, design: own?.design ?? def.designs[0]!, data: structuredClone(own?.data ?? def.sample), position: { ...free(w, 420), w } } as BlockNode;
   const fresh = copyNode(node, node.id).node as BlockNode;
-  const [label, key] = [`Add ${blockName(block).toLowerCase()}`, `add:${node.id}`];
+  const [label, key] = [`Add ${name.toLowerCase()}`, `add:${node.id}`];
   if (!insert({ ...fresh, position: node.position! }, label, key)) return;
   middle(node.id, label, key);
   closeEdit(key);

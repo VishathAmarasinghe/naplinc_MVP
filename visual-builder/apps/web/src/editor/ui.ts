@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { useEditor } from './store.ts';
 
 /** How the editor is arranged on this screen. Only the width of the chat is remembered. */
-export type Panel = 'templates' | 'text' | 'elements' | 'pictures' | 'colours' | 'fonts' | 'background' | 'layers';
+export type Panel = 'templates' | 'text' | 'elements' | 'charts' | 'tables' | 'pictures' | 'colours' | 'fonts' | 'background' | 'layers';
 export const CHAT = { min: 300, start: 340, max: 560 };
 export const chatWidth = (w: number): number => Math.round(Math.min(CHAT.max, Math.max(CHAT.min, w)));
 

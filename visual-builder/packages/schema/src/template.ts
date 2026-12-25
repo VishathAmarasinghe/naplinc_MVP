@@ -30,6 +30,8 @@ const SlideSchema = z.object({
   /** What the slide is for, for the agent. */
   use: z.string().min(1),
   needs: z.enum(TEMPLATE_NEEDS).optional(),
+  /** Its drawing is a chart that follows its numbers (a `chart` block), so nothing has to be drawn again for other ones. */
+  live: z.literal(true).optional(),
   /**
    * The texts to replace, by their data-name, with the most characters each can hold. `author` marks the ones that say
    * whose post it is: the template shows Naplinc there, a post its own author.

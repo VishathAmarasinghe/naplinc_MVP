@@ -17,6 +17,6 @@ export function colorName(token: string): string {
 }
 
 const BLOCKS: Record<string, string> = {
-  barChart: 'Bar chart', timeline: 'Timeline', numberedList: 'Steps', beforeAfter: 'Before and after', compare: 'Comparison', tree: 'Tree', bigStat: 'Big number', dotGrid: 'Dot grid', ring: 'Ring', twoColumnBrief: 'Two columns',
+  barChart: 'Bar chart', timeline: 'Timeline', numberedList: 'Steps', beforeAfter: 'Before and after', compare: 'Comparison', tree: 'Tree', bigStat: 'Big number', dotGrid: 'Dot grid', ring: 'Ring', twoColumnBrief: 'Two columns', chart: 'Chart', table: 'Table',
 };
 export const blockName = (block: string): string => BLOCKS[block] ?? plainName(block);

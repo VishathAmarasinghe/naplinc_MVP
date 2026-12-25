@@ -132,8 +132,8 @@ test('every infographic block comes in the middle with its own ids, can be made 
   const { id, p } = await empty(page, request);
   await tab(page, 'Infographics');
   const buttons = page.getByRole('region', { name: 'Add elements' }).locator('.grid button');
-  expect(await buttons.count()).toBe(10);
-  for (let i = 0; i < 10; i++) {
+  expect(await buttons.count()).toBe(8);
+  for (let i = 0; i < 8; i++) {
     await buttons.nth(i).click();
     const b = (await boxes(page, p))[await only(page)]!;
     expect(b[1], `block ${i}`).toBeGreaterThanOrEqual(0);

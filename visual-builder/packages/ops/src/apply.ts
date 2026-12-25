@@ -17,8 +17,8 @@ export type ApplyOptions = {
   author: 'user' | 'agent';
   /** User ops lock the fields they touch unless this is false (reverting an agent change). */
   autoLock?: boolean;
-  /** Returns an error message for invalid block data, or null. */
-  validateBlock?: (block: BlockName, data: unknown) => string | null;
+  /** Returns an error message for invalid block data, or for data its design cannot draw, or null. */
+  validateBlock?: (block: BlockName, data: unknown, design?: string) => string | null;
 };
 
 /** `design.version` is not changed here; the store sets it. */
@@ -210,7 +210,7 @@ function dropMissingClaims(d: Design): Claim[] | null {
 }
 
 function validateBlockData(node: BlockNode, opts: ApplyOptions): void {
-  const msg = opts.validateBlock?.(node.block, node.data);
+  const msg = opts.validateBlock?.(node.block, node.data, node.design);
   if (msg) fail('invalid', msg);
 }
 
@@ -235,7 +235,7 @@ function execute(d: Design, op: Operation, opts: ApplyOptions): Exec {
         const container = (node as unknown as Record<string, Record<string, unknown> | undefined>)[segs[0]];
         if (container && Object.keys(container).length === 0) delete (node as unknown as Record<string, unknown>)[segs[0]];
       }
-      if (nodeKind(node) === 'block' && segs[0] === 'data') validateBlockData(node as BlockNode, opts);
+      if (nodeKind(node) === 'block' && (segs[0] === 'data' || segs[0] === 'design')) validateBlockData(node as BlockNode, opts);
       return done([{ op: 'set', id: op.id, path: op.path, value: old, expect: clone(op.value) }]);
     }
 

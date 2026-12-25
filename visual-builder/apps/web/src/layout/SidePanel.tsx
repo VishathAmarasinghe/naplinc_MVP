@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Image, Layers, LayoutTemplate, Palette, Shapes, Type, Wallpaper, X, ALargeSmall } from 'lucide-react';
+import { ChartColumn, Image, Layers, LayoutTemplate, Palette, Shapes, Table2, Type, Wallpaper, X, ALargeSmall } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { nameAll } from '../editor/slides.ts';
@@ -10,6 +10,7 @@ import { LayersList } from '../editor/ui/layers-list.tsx';
 import { useLeftOpen } from '../editor/ui/left-open.ts';
 import { PositionPanel } from '../editor/ui/position-panel.tsx';
 import { BackgroundPanel } from '../panels/BackgroundPanel.tsx';
+import { ChartsPanel, TablesPanel } from '../panels/ChartsPanel.tsx';
 import { ColoursPanel } from '../panels/ColoursPanel.tsx';
 import { ElementsPanel } from '../panels/ElementsPanel.tsx';
 import { FontsPanel } from '../panels/FontsPanel.tsx';
@@ -22,6 +23,8 @@ const PANELS: { id: Panel; name: string; Icon: typeof Image; line?: true }[] = [
   { id: 'templates', name: 'Templates', Icon: LayoutTemplate },
   { id: 'text', name: 'Text', Icon: Type },
   { id: 'elements', name: 'Elements', Icon: Shapes },
+  { id: 'charts', name: 'Charts', Icon: ChartColumn },
+  { id: 'tables', name: 'Tables', Icon: Table2 },
   { id: 'pictures', name: 'Photos', Icon: Image },
   { id: 'colours', name: 'Colours', Icon: Palette, line: true },
   { id: 'fonts', name: 'Fonts', Icon: ALargeSmall },
@@ -35,6 +38,8 @@ function Body({ panel }: { panel: Panel }) {
   if (panel === 'templates') return <TemplateGallery />;
   if (panel === 'text') return <TextPanel />;
   if (panel === 'elements') return <ElementsPanel />;
+  if (panel === 'charts') return <ChartsPanel />;
+  if (panel === 'tables') return <TablesPanel />;
   if (panel === 'pictures') return <PicturesPanel />;
   if (panel === 'colours') return <ColoursPanel />;
   if (panel === 'fonts') return <FontsPanel />;
