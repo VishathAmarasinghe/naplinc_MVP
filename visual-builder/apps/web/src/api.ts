@@ -1,4 +1,4 @@
-import type { Asset, BrandKit, ClaimReport, CopyChange, CopySheet, Design, Engine, Fact, OpBatch, OpResult, OpsLogEntry, ProjectMeta, RunEvent } from '@vb/schema';
+import type { Asset, BrandKit, ClaimReport, CopyChange, CopySheet, Design, Engine, Fact, OpBatch, OpResult, OpsLogEntry, PostTemplateCard, ProjectMeta, RecentWork, RunEvent, TemplateSearch } from '@vb/schema';
 
 export class ApiError extends Error {
   constructor(readonly status: number, readonly body: unknown) {
@@ -85,6 +85,7 @@ const run = (id: string, runId: string) => `${p(id)}/runs/${encodeURIComponent(r
 /** One typed function per server endpoint; each throws ApiError on a non-2xx response. */
 export const api = {
   listProjects: () => request<ProjectMeta[]>('GET', '/api/projects'),
+  recentWorks: () => request<RecentWork[]>('GET', '/api/projects/recent'),
   createProject: (input: { name: string; format: 'single' | 'carousel'; design?: Design }) => request<ProjectMeta>('POST', '/api/projects', input),
   getProject: (id: string) => request<ProjectBundle>('GET', p(id)),
   applyOps: (id: string, batch: OpBatch) => request<OpsResponse>('POST', `${p(id)}/ops`, batch),
@@ -119,6 +120,10 @@ export const api = {
   acceptClaim: (id: string, partId: string, accept: boolean) => request<ClaimReport>('POST', `${p(id)}/claims/accept`, { partId, accept }),
   /** 409 claims_open with the report while a text is overstated or unsupported. */
   exportPng: (id: string) => request<{ version: number; files: ExportFile[] }>('POST', `${p(id)}/export`, { format: 'png' }),
+  templates: () => request<PostTemplateCard[]>('GET', '/api/templates/gallery'),
+  /** Asks OpenAI for one small embedding: only on the user's Enter, never while typing. */
+  searchTemplates: (text: string) => request<TemplateSearch>('POST', '/api/templates/gallery/search', { text }),
+  startFromTemplate: (slug: string, name: string) => request<ProjectMeta>('POST', `/api/templates/${encodeURIComponent(slug)}/start`, { name }),
   getBrand: () => request<BrandKit>('GET', '/api/brand'),
   searchIcons: (q: string, limit = 24) => request<{ name: string; score: number }[]>('GET', `/api/icons/search?q=${encodeURIComponent(q)}&limit=${limit}`),
   iconSvgs: (names: string[]) => request<Record<string, string>>('GET', `/api/icons/svg?names=${names.map(encodeURIComponent).join(',')}`),

@@ -1,11 +1,14 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const workspace = '.tmp-e2e-workspace';
+// E2E_SLOT=1, 2, … gives a run its own ports, workspace and results, so parts of the suite can run at the same time.
+const slot = Number(process.env.E2E_SLOT || 0);
+const workspace = `.tmp-e2e-workspace${slot || ''}`;
 // Own ports, so the e2e run never collides with a dev server on 8787/5173.
-const ports = { server: '8788', web: '5174' };
+const ports = { server: String(8788 + slot * 10), web: String(5174 + slot * 10) };
 
 export default defineConfig({
   testDir: 'apps/web/e2e',
+  outputDir: `test-results${slot ? `/${slot}` : ''}`,
   fullyParallel: false,
   workers: 1,
   reporter: 'list',

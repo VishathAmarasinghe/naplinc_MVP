@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bagOfWordsEmbed, checkLangfuse, createRuntime, fakeChatFactoryFromFile, generateTool, type FakeRouteModule, recoverRuns, registerAgentTool, restyleTool, startLangfuse, stopLangfuse } from '@vb/agent';
 import { pixelDiff } from '@vb/measure/node';
-import { indexSettings, startTemplateIndex, studioIcons } from '@vb/templates';
+import { indexSettings, startTemplateIndex, studioIcons, templateShelf } from '@vb/templates';
 import { createApp } from './app.ts';
 import { loadEnv } from './env.ts';
 import { ensureWorkspace, readBrand } from './workspace.ts';
@@ -38,8 +38,9 @@ if (recovered.interrupted || recovered.failed || recovered.stopped) console.warn
 registerAgentTool(generateTool);
 registerAgentTool(restyleTool);
 const { icons } = runtime;
-const templates = fakeModel ? undefined : startTemplateIndex(indexSettings(process.cwd()), { brand, icons: studioIcons(icons), measurer: runtime.measurer, diff: pixelDiff });
-const app = createApp({ store: runtime.store, brand, icons, runtime, ...(templates ? { templates } : {}) });
+const templateSettings = indexSettings(process.cwd());
+const templates = fakeModel ? undefined : startTemplateIndex(templateSettings, { brand, icons: studioIcons(icons), measurer: runtime.measurer, diff: pixelDiff });
+const app = createApp({ store: runtime.store, brand, icons, runtime, shelf: templateShelf(templateSettings.catalog), ...(templates ? { templates } : {}) });
 
 const shutdown = () => { templates?.close(); void Promise.allSettled([runtime.measurer.close(), stopLangfuse()]).finally(() => process.exit(0)); };
 process.once('SIGINT', shutdown);

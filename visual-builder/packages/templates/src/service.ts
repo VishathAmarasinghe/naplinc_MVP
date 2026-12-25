@@ -4,7 +4,7 @@ import { buildCatalog, type Studio } from './build.ts';
 import { openaiEmbedder, type Embedder } from './embed.ts';
 import { qdrantStore, type VectorStore } from './qdrant.ts';
 import { templateLibrary, type TemplateLibrary } from './library.ts';
-import { findTemplates, type FindResult, type FindTemplates } from './search.ts';
+import { findTemplates, rankTemplates, type FindResult, type FindTemplates } from './search.ts';
 import type { IndexSettings } from './settings.ts';
 import { syncIndex, type SyncResult } from './sync.ts';
 
@@ -12,6 +12,8 @@ export type SyncReport = SyncResult & { at: string; ok: boolean };
 export type TemplateIndex = {
   sync(): Promise<SyncReport>;
   find(query: FindTemplates): Promise<FindResult>;
+  /** The ids of all templates for a user's own words, best first. Asks OpenAI for one embedding, once per wording. */
+  rank(text: string): Promise<string[]>;
   last(): SyncReport | null;
   /** What the design agent works with. */
   library: TemplateLibrary;
@@ -81,8 +83,10 @@ export function startTemplateIndex(settings: IndexSettings, studio: Studio, over
 
   const deps = { catalog: settings.catalog, store, embedder };
   const find = (query: FindTemplates) => findTemplates(query, deps);
+  const asked = new Map<string, number[]>();
   return {
     sync, last: () => last, find,
+    rank: (text) => rankTemplates(text, { store, embedder, asked }),
     library: templateLibrary(settings.catalog, { find }),
     settings: { catalog: settings.catalog, collection: settings.collection, embeddingModel: settings.embeddingModel },
     close: () => { closed = true; clearTimeout(retry); clearTimeout(settle); watcher?.close(); },

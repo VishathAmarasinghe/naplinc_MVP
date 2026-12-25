@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { mkdir, readdir } from 'node:fs/promises';
+import { mkdir, readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { AssetSchema, DesignSchema, ProjectMetaSchema, type Asset, type Design, type OpsLogEntry, type ProjectMeta } from '@vb/schema';
 import { appendLine, readIfExists, writeFileAtomic, writeJsonAtomic } from './atomic.ts';
@@ -47,6 +47,15 @@ export class FileStore implements Storage {
       if (parsed?.success) metas.push(parsed.data);
     }
     return metas.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id));
+  }
+
+  /** `project.json` is written last with every new, undone and restored version, so its time is the time of the change. */
+  async listRecent(): Promise<{ meta: ProjectMeta; changedAt: string }[]> {
+    const all = await Promise.all((await this.listProjects()).map(async (meta) => {
+      const changed = await stat(this.file(meta.id, 'project.json')).then((s) => s.mtime.toISOString(), () => meta.createdAt);
+      return { meta, changedAt: changed };
+    }));
+    return all.sort((a, b) => b.changedAt.localeCompare(a.changedAt) || a.meta.id.localeCompare(b.meta.id));
   }
 
   async createProject(input: { name: string; design: Design }): Promise<ProjectMeta> {

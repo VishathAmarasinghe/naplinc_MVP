@@ -6,6 +6,8 @@ import { api, ApiError } from '../api.ts';
 export type Selection = { nodeId: string; itemId?: string } | null;
 
 export type ProjectState = {
+  /** Until the first load is done: nothing is known yet, also not that no project is open. */
+  starting: boolean;
   projects: ProjectMeta[];
   meta: ProjectMeta | null;
   design: Design | null;
@@ -22,8 +24,15 @@ export type ProjectState = {
 export type ProjectActions = {
   init(): Promise<void>;
   refreshProjects(): Promise<void>;
-  createProject(name: string, format: 'single' | 'carousel'): Promise<void>;
+  /** A new, empty single post, opened. */
+  createProject(name: string): Promise<void>;
+  /** A new single post with the template's sample words, opened. False when it could not be made. */
+  startFromTemplate(slug: string, name: string): Promise<boolean>;
   load(id: string): Promise<void>;
+  /** Closes the open project: the start page shows. */
+  goHome(): Promise<void>;
+  /** Opens what the address names (a reload, the browser's Back and Forward). */
+  followAddress(): Promise<void>;
   /** Re-reads the open project after a change made elsewhere (the agent); keeps the page and the selection when they still exist. */
   reloadDesign(): Promise<void>;
   applyOps(ops: Operation[], label?: string): Promise<OpResult | null>;
@@ -35,14 +44,20 @@ export type ProjectActions = {
 };
 
 export const STALE_TOAST = 'The design changed elsewhere; reloaded the latest version';
-const LAST_PROJECT_KEY = 'vb.projectId';
 
 export const initialProjectState = (): ProjectState => ({
-  projects: [], meta: null, design: null, assets: {}, brand: null,
+  starting: true, projects: [], meta: null, design: null, assets: {}, brand: null,
   selection: null, currentPageId: null, lastResult: null, toast: null, lastError: null,
 });
 
-const storage = (): Storage | null => (typeof localStorage === 'undefined' ? null : localStorage);
+/** The open project stands in the address (`#/p/<id>`), so a reload keeps it and Back leads to the start page. */
+const addressed = (): string | null => (typeof location === 'undefined' ? null : /^#\/p\/([a-z0-9-]{1,64})$/.exec(location.hash)?.[1] ?? null);
+function setAddress(id: string | null) {
+  if (typeof location === 'undefined' || addressed() === id) return;
+  history.pushState(null, '', id ? `#/p/${id}` : location.pathname + location.search);
+}
+/** The newest wish to open or close a project; an older one that answers late is dropped. */
+let opening = 0;
 const errorMessage = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 let opsQueue: Promise<unknown> = Promise.resolve();
@@ -87,10 +102,11 @@ export const useProject = create<ProjectState & ProjectActions>()((set, get) => 
     try {
       const [brand, projects] = await Promise.all([api.getBrand(), api.listProjects()]);
       set({ brand, projects });
-      const last = storage()?.getItem(LAST_PROJECT_KEY);
-      if (last && projects.some((p) => p.id === last)) await get().load(last);
+      await get().followAddress();
     } catch (e) {
       set({ toast: `Could not reach the server: ${errorMessage(e)}` });
+    } finally {
+      set({ starting: false });
     }
   },
 
@@ -98,9 +114,9 @@ export const useProject = create<ProjectState & ProjectActions>()((set, get) => 
     set({ projects: await api.listProjects() });
   },
 
-  async createProject(name, format) {
+  async createProject(name) {
     try {
-      const meta = await api.createProject({ name, format });
+      const meta = await api.createProject({ name, format: 'single' });
       await get().refreshProjects();
       await get().load(meta.id);
     } catch (e) {
@@ -108,14 +124,45 @@ export const useProject = create<ProjectState & ProjectActions>()((set, get) => 
     }
   },
 
-  async load(id) {
+  async startFromTemplate(slug, name) {
     try {
-      const { meta, design, assets } = await api.getProject(id);
-      set({ meta, design, assets, selection: null, lastResult: null, currentPageId: design.pages[0]?.id ?? null });
-      storage()?.setItem(LAST_PROJECT_KEY, id);
+      const meta = await api.startFromTemplate(slug, name);
+      await get().refreshProjects();
+      await get().load(meta.id);
+      return true;
     } catch (e) {
       set({ toast: errorMessage(e) });
+      return false;
     }
+  },
+
+  async load(id) {
+    const mine = ++opening;
+    try {
+      await opsQueue; // an edit still being saved belongs to the project that is open now
+      const { meta, design, assets } = await api.getProject(id);
+      if (mine !== opening) return;
+      set({ meta, design, assets, selection: null, lastResult: null, currentPageId: design.pages[0]?.id ?? null });
+      setAddress(id);
+    } catch (e) {
+      if (mine !== opening) return;
+      set({ toast: errorMessage(e) });
+      setAddress(get().meta?.id ?? null);
+    }
+  },
+
+  async goHome() {
+    const mine = ++opening;
+    await opsQueue;
+    if (mine !== opening) return;
+    set({ meta: null, design: null, assets: {}, selection: null, currentPageId: null, lastResult: null, lastError: null });
+    setAddress(null);
+  },
+
+  async followAddress() {
+    const id = addressed();
+    if (id === (get().meta?.id ?? null)) { opening++; return; }
+    await (id ? get().load(id) : get().goHome());
   },
 
   async reloadDesign() {

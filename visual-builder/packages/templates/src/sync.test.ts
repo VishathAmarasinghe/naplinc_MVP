@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { buildCatalog } from './build.ts';
 import { templateLibrary } from './library.ts';
-import { findTemplates } from './search.ts';
+import { findTemplates, rankTemplates } from './search.ts';
 import { startTemplateIndex, type TemplateIndex } from './service.ts';
 import { syncIndex } from './sync.ts';
 import { fakeEmbedder, fakeStudio, memoryStore, tempTemplates } from './testkit.ts';
@@ -196,5 +196,18 @@ describe('the service', () => {
     s.store.down = false;
     expect(await index.sync()).toMatchObject({ ok: true });
     expect(s.store.templates().length).toBe(1);
+  });
+});
+
+describe('a user\'s own words', () => {
+  test('are embedded once per wording, and all templates come back in order', async () => {
+    const s = await setup('one', 'two');
+    await s.run();
+    const before = s.embedder.calls.length;
+    const deps = { store: s.store, embedder: s.embedder, asked: new Map<string, number[]>() };
+    const ids = await rankTemplates('Calm list', deps);
+    expect(ids).toEqual(s.store.templates());
+    expect(await rankTemplates(' calm LIST ', deps)).toEqual(ids);
+    expect(s.embedder.calls.slice(before)).toEqual([['calm list']]);
   });
 });

@@ -54,3 +54,29 @@ export async function findTemplates(query: FindTemplates, deps: { catalog: strin
     return { ranked: false, found: fit.map((template) => ({ score: null, template })), problem: (e as Error).message };
   }
 }
+
+const ASKED_MAX = 200;
+
+/**
+ * Every template in the index for one text of a user, best first: the text is compared with all four descriptions, since it
+ * may name a look, a use or a mood. `asked` keeps the embeddings, so the same words are paid for once.
+ */
+export async function rankTemplates(text: string, deps: { store: VectorStore; embedder: Embedder; asked: Map<string, number[]> }): Promise<string[]> {
+  const key = text.trim().toLowerCase();
+  let vector = deps.asked.get(key);
+  if (!vector) {
+    vector = (await deps.embedder.embed([key]))[0]!;
+    if (deps.asked.size >= ASKED_MAX) deps.asked.delete(deps.asked.keys().next().value!);
+    deps.asked.set(key, vector);
+  }
+  return (await deps.store.search(Object.fromEntries(ASPECT_NAMES.map((a) => [a, vector])) as Vectors, {}, 500)).map((h) => h.id);
+}
+
+/** Without the index: the templates that hold the most of the words, best first; one that holds none is left out. */
+export function matchWords(text: string, list: CatalogEntry[]): CatalogEntry[] {
+  const words = [...new Set(text.toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) ?? [])];
+  return list.map((t) => {
+    const hay = [t.name, ...Object.values(t.embed), ...t.metadata.styleTags, ...t.metadata.useCaseTags, ...t.metadata.colorFamily, ...t.filters.contentShapes].join(' ').toLowerCase();
+    return { t, hits: words.filter((w) => hay.includes(w)).length };
+  }).filter((x) => x.hits).sort((a, b) => b.hits - a.hits).map((x) => x.t);
+}

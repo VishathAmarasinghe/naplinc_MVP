@@ -6,7 +6,7 @@ import { validateBlockData } from '@vb/blocks';
 import type { ApplyOptions } from '@vb/ops';
 import type { BrandKit } from '@vb/schema';
 import { NotFoundError, PathError, type Storage } from '@vb/store';
-import type { TemplateIndex } from '@vb/templates';
+import type { TemplateIndex, TemplateShelf } from '@vb/templates';
 import { assetRoutes } from './routes/assets.ts';
 import { brandRoutes } from './routes/brand.ts';
 import { chatRoutes } from './routes/chat.ts';
@@ -14,12 +14,14 @@ import { checkRoutes } from './routes/check.ts';
 import { exportRoutes } from './routes/export.ts';
 import { fileRoutes } from './routes/files.ts';
 import { iconRoutes } from './routes/icons.ts';
+import { recentRoutes } from './routes/recent.ts';
 import { projectRoutes } from './routes/projects.ts';
 import { conceptRoutes } from './routes/concepts.ts';
 import { runActionRoutes, runRoutes } from './routes/runs.ts';
 import { templateIndexRoutes } from './routes/templates.ts';
+import { templateUseRoutes } from './routes/useTemplate.ts';
 
-export type AppDeps = { store: Storage; brand: BrandKit; validateBlock?: ApplyOptions['validateBlock']; icons?: IconIndex; runtime?: Runtime; templates?: TemplateIndex };
+export type AppDeps = { store: Storage; brand: BrandKit; validateBlock?: ApplyOptions['validateBlock']; icons?: IconIndex; runtime?: Runtime; templates?: TemplateIndex; /** The template files, for the gallery; needs a runtime, no index. */ shelf?: TemplateShelf };
 
 export class BadRequest extends Error {}
 
@@ -27,6 +29,8 @@ export function createApp(input: AppDeps): Hono {
   // Block data is checked against the block registry unless a test passes its own validator.
   const deps: AppDeps = { ...input, validateBlock: input.validateBlock ?? validateBlockData };
   const app = new Hono();
+  // Before the project routes: "recent" is no project id.
+  if (deps.runtime) app.route('/api/projects', recentRoutes(deps.runtime));
   app.route('/api/projects', projectRoutes(deps));
   app.route('/api/projects', assetRoutes(deps));
   app.route('/api/projects', runRoutes(deps.store));
@@ -39,6 +43,7 @@ export function createApp(input: AppDeps): Hono {
     app.route('/api', chatRoutes(deps.runtime, registry));
     app.route('/api', runActionRoutes(deps.runtime, registry));
   }
+  if (deps.runtime && deps.shelf) app.route('/api/templates', templateUseRoutes(deps.runtime, deps.shelf, deps.templates));
   if (deps.templates) app.route('/api/templates', templateIndexRoutes(deps.templates));
   app.route('/api/brand', brandRoutes(deps));
   app.route('/api/icons', iconRoutes(deps.icons ?? emptyIconIndex));

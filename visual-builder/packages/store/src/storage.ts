@@ -20,6 +20,8 @@ export type VersionInfo = { version: number; at: string; author: 'user' | 'agent
 export interface Storage {
   root: string;
   listProjects(): Promise<ProjectMeta[]>;
+  /** Every project with the time of its last change, newest change first. */
+  listRecent(): Promise<{ meta: ProjectMeta; changedAt: string }[]>;
   createProject(input: { name: string; design: Design }): Promise<ProjectMeta>;
   getProject(id: string): Promise<ProjectMeta>;
   loadDesign(id: string): Promise<Design>;

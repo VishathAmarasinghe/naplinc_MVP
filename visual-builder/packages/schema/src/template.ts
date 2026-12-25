@@ -128,6 +128,14 @@ export type GalleryTemplate = {
   slides: { id: string; place: SlidePlace; use: string; needs?: TemplateSlide['needs']; picture: string }[];
 };
 
+/** A post template as the gallery of this app shows it. `about` says what it is good for, `watchOut` what a user has to change before posting. */
+export type PostTemplateCard = {
+  slug: string; name: string; about: string; useCases: string; styleTags: string[]; density: TemplateDensity;
+  points: { min: number; max: number }; watchOut: string[]; picture: string;
+};
+/** Slugs, best first. `ranked` is false when only the words themselves could be compared. */
+export type TemplateSearch = { ranked: boolean; slugs: string[] };
+
 // ── A template on a carousel that exists, or on pasted words ─────────────────────────────────────────────────────
 
 /** Taking only colours, fonts and ground, or the layouts too. */

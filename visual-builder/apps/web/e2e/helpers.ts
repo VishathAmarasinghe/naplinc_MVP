@@ -3,7 +3,7 @@ import { FileStore } from '@vb/store';
 import sample from './fixtures/sample-design.json' with { type: 'json' };
 import { makePng } from './png.ts';
 
-export const WORKSPACE = '.tmp-e2e-workspace';
+export const WORKSPACE = `.tmp-e2e-workspace${Number(process.env.E2E_SLOT || 0) || ''}`;
 export const frame = (page: Page) => page.frameLocator('[data-testid="canvas-frame"]');
 
 /** The sample design without its layout problems: the review gate fails on errors of any age, so a passing review needs it. */
@@ -30,9 +30,11 @@ export async function seedProject(request: APIRequestContext, name: string, desi
 }
 
 export async function open(page: Page, name: string) {
-  await page.goto('/');
-  await page.getByRole('combobox', { name: 'Project' }).click();
-  await page.getByRole('option', { name }).click();
+  const all = (await (await page.request.get('/api/projects')).json()) as { id: string; name: string }[];
+  // A new page each time, also when only the part after # would change.
+  await page.goto('about:blank');
+  await page.goto(`/#/p/${all.find((p) => p.name === name)!.id}`);
+  await expect(page.getByTestId('canvas-panel')).toBeVisible();
 }
 
 

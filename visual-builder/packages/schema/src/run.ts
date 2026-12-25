@@ -91,3 +91,6 @@ export const ProjectMetaSchema = z.object({
   redo: z.array(z.number().int().min(1)),
 }).strict();
 export type ProjectMeta = z.infer<typeof ProjectMetaSchema>;
+
+/** A project on the start page. `picture`: its first page, or nothing (204) while the page is empty. */
+export type RecentWork = { id: string; name: string; changedAt: string; picture: string };

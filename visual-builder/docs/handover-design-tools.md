@@ -17,25 +17,29 @@ Both are the same Git project: the first folder is a worktree of the second. Eac
 2. **72 post templates** in `templates/`, all `ready_to_publish`. See them all in `templates/overview.jpg`. At least 5 per style; all 42 structures of `skills/middle-types` are used. Layouts and drawings are our own; the words are ours, with Naplinc / @naplinc as author, which a user's name replaces.
 3. **Search index** in Qdrant, collection `post_templates`, 72 entries, kept in line with `status` in `info.json`. First measure: 29 of 30 searches right in the first three (goal 27). The one miss had an unclear description; it was rewritten.
 4. **Server:** `GET /api/templates`, `POST /api/templates/sync`, `POST /api/templates/search`.
+5. **Gallery, part 1** (built 2026-12-25, waits for the owner's look). Icon strip and Templates panel (`apps/web/src/layout/SidePanel.tsx`, `apps/web/src/templates/`). Filters for style and amount of text, search by words on Enter, large preview, "Start with this". Server: `apps/server/src/routes/useTemplate.ts` (`GET /api/templates/gallery`, `POST /api/templates/gallery/search`, `GET /api/templates/:slug/picture`, `POST /api/templates/:slug/start`). The same wording is embedded once per server run; without the index the words themselves are compared.
+6. **Start page** (built 2026-12-25 from the owner's approved prototype, `docs/prototypes/start-page.html`; waits for the owner's look). `apps/web/src/start/`: a box for the idea (makes a post named after it and sends it to the two agents), recent works with pictures, templates. The app always opens here; an open post has its own address (`#/p/<id>`), so reload keeps it and Back leads home. Server: `routes/recent.ts` (`GET /api/projects/recent`, `GET /api/projects/:id/picture`). The top bar has the Naplinc mark. **New work is a single post only:** the carousel choice is gone from the app; old carousels still open and the server still accepts them.
 
 Commits: d9b1702 (base and templates), a694abc (merge of main), 3d6a56e (index).
 
 ## What is not done
 
-- **The app shows none of this yet.** No gallery, no design panels, and the agents do not use templates.
+- No design panels, and the agents do not use templates.
+- In data templates the drawing (bars, rings, lines) does not follow a changed number. The gallery says so.
+- The chat is still 40% wide; the plan's 380px with dragging is not built.
 - Phase 1 rest: `checks`, `store`, `assets` and part of `schema` are still the visual builder's own versions.
 - Each template has one layout; the plan allowed up to three (few or many points).
 - `carousel_BE` changed `ops` and `schema` again after 1328729 (in 1456b7e); those changes are not taken over.
 - The numbers in the data templates are samples. The photo recap and the funnel do not say so on the page.
 - Photo templates show drawn figures where a photo belongs.
 
-## Next: the gallery (plan section 5.5 and phase 3c), no paid runs
+## Next: "Refer to a template" on the start page
 
-The owner said yes to starting it. Suggested order:
+The owner approved it in the prototype: a button in the start box opens a wide window with all templates; the post is then made like the chosen one. It is left out of the app until the agents can use a template (phase 4: new prompts, which the owner reads first, then a paid test with the price said before).
 
-1. **Server:** gallery list and pictures, and "new post from a template". Model: `carousel_BE/apps/server/src/routes/useTemplate.ts`. `templateToDesign()` in `packages/templates` already makes an editable post; always pass `author`.
-2. **App:** a gallery with style and density filters and search by words. Model: `carousel_maker_frontend/components/carousel/template-gallery.tsx`. Same kind of UI as the carousel editor (icon strip and one panel, plan section 4), built with this app's shadcn/ui. Text search asks OpenAI for one small embedding each time; filters are free.
-3. **Show the owner**, then "take only its look" and "take its layout too", with before and after. That needs `fill.ts` and `match.ts` from `carousel_BE/packages/templates`, adapted to posts.
+## The gallery, part 2 (plan section 5.5 and phase 3c), no paid runs
+
+Only after the owner has looked at part 1: "take only its look", "take its layout too" with before and after, and starting with pasted text. That needs `fill.ts` and `match.ts` from `carousel_BE/packages/templates`, adapted to posts.
 
 After that: design panels (phase 2), agents (phase 4, paid), chat and cleaning up (phase 5).
 
@@ -61,7 +65,9 @@ VB_PORT=8788 VB_WEB_PORT=5174 npx vite --config apps/web/vite.config.ts
 | `npx tsx scripts/compare-renders.ts <main visual-builder folder> <part> <of>` | Prove that saved designs still look the same; run it in parts |
 | `npx tsc -p tsconfig.json --noEmit` and `npx vitest run` | Types and tests |
 
-Run the tests in three parts at once: `packages/agent`; the shared packages; `apps scripts` and the rest. Under load a few picture tests hit the 5-second limit; run them again alone before calling them broken.
+The browser tests: `E2E_SLOT=1 npx playwright test chat canvas …` gives a run its own ports and workspace, so parts can run beside each other and beside the app. Two at once is the most this computer takes (8 cores); four made unit tests time out.
+
+Run the unit tests in parts: `packages/agent`; the shared packages; `apps scripts` and the rest. Under load a few picture tests hit the 5-second limit; run them again alone before calling them broken.
 
 **Adding a template:** copy a folder in `templates/`, delete the `id` line and set `status` to `draft`. Colours and fonts only in `theme`; every replaceable text needs a `data-name` and a place in `slots` with its `max`. Then `npm run templates`, and publish by status.
 

@@ -9,7 +9,6 @@ import { useChat } from './chatStore.ts';
 import { ConceptPicker } from './ConceptPicker.tsx';
 import { CopyReview } from './CopyReview.tsx';
 import { EngineToggle } from './EngineToggle.tsx';
-import { FormatToggle, type Format } from './FormatToggle.tsx';
 import { PlatformToggle, type Platform } from './PlatformToggle.tsx';
 import { useGeneration } from './generationStore.ts';
 import { MessageList } from './MessageList.tsx';
@@ -57,16 +56,23 @@ function useRunCardShown(): boolean {
 export function Chat() {
   const projectId = useProject((s) => s.meta?.id);
   const selection = useProject((s) => s.selection);
-  const designFormat = useProject((s) => s.design?.format.kind);
+  /** New work is a single post; a carousel made before stays one. */
+  const format = useProject((s) => s.design?.format.kind ?? 'single');
   const { items, running, load, send } = useChat();
   const cardShown = useRunCardShown();
   const restore = useGeneration((s) => s.restore);
   const [draft, setDraft] = useState('');
-  const [format, setFormat] = useState<Format>('single');
   const [platform, setPlatform] = useState<Platform>('linkedin');
   const [engine, setEngine] = useState<Engine>('team');
 
-  useEffect(() => { if (projectId) { void load(projectId); void restore(projectId); } }, [projectId, load, restore]);
+  useEffect(() => {
+    if (!projectId) return;
+    // Its answer is streaming here already: the start page sent the first message, or the user came back to it.
+    const chat = useChat.getState();
+    if (chat.running && chat.projectId === projectId) return;
+    void load(projectId);
+    void restore(projectId);
+  }, [projectId, load, restore]);
   // A run designing with no stream open here (this tab was reloaded mid-run): check on it until it waits or ends.
   const designing = useGeneration((s) => s.designing);
   const polishing = useGeneration((s) => Boolean(s.polishing));
@@ -76,7 +82,6 @@ export function Chat() {
     const t = setInterval(() => void refresh(), 3000);
     return () => clearInterval(t);
   }, [designing, polishing, running, refresh]);
-  useEffect(() => { if (designFormat) setFormat(designFormat); }, [projectId, designFormat]);
 
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
@@ -100,12 +105,11 @@ export function Chat() {
             className="max-h-40 min-h-10 resize-none" />
           <Button type="submit" size="icon" aria-label="Send" disabled={!projectId || running || !draft.trim()}><ArrowUp /></Button>
         </div>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs text-muted-foreground">{selection ? `About: ${selection.nodeId}${selection.itemId ? `/${selection.itemId}` : ''}` : 'Nothing selected'}</p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {format === 'single' && <EngineToggle value={engine} onChange={setEngine} disabled={!projectId || running} />}
             <PlatformToggle value={platform} onChange={setPlatform} disabled={!projectId || running} />
-            <FormatToggle value={format} onChange={setFormat} disabled={!projectId || running} />
           </div>
         </div>
       </form>

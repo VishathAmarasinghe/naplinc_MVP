@@ -46,11 +46,7 @@ export function CanvasPanel() {
           </div>
           <PageStrip />
         </>
-      ) : (
-        <div className="flex flex-1 items-center justify-center">
-          <p className="text-sm text-muted-foreground">Create or choose a project to start.</p>
-        </div>
-      )}
+      ) : null}
     </section>
   );
 }

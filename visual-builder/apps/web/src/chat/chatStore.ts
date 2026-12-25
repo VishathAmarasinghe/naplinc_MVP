@@ -3,6 +3,7 @@ import type { RunEvent } from '@vb/schema';
 import { api, ApiError, type Engine, type ResumeValue } from '../api.ts';
 import { useProject } from '../state/projectStore.ts';
 import { finishWork } from './agentWork.ts';
+import { nameFrom } from '../start/works.ts';
 import { newTurn, reduceRun, type AssistantTurn } from './runReducer.ts';
 import { useGeneration } from './generationStore.ts';
 import { postChat, postEvents } from './sse.ts';
@@ -20,6 +21,8 @@ type ChatState = {
   /** Bumped when a run ends, so views of the run reload. */
   runSeq: number;
   load(projectId: string): Promise<void>;
+  /** The start page: a new post named after the message, opened, with the message sent to the two agents. False when no post could be made. */
+  startPost(message: string, platform: string): Promise<boolean>;
   /** `problems`: check ids the request is about ("Fix in chat" on a warning). `engine`: the system for a new design. */
   send(message: string, format?: 'single' | 'carousel', platform?: string, problems?: string[], engine?: Engine): Promise<void>;
   /** Answers the generation run's card; its events stream into a new assistant turn. */
@@ -30,6 +33,8 @@ type ChatState = {
 };
 
 let nextId = 1;
+/** The newest project or answer the chat follows: an older one still streaming (its project was left) ends without touching this one. */
+let following = 0;
 const BUSY = 'Another request is still running on this project. Wait for it to finish, then send again.';
 
 /**
@@ -76,19 +81,20 @@ export const useChat = create<ChatState>((set, get) => {
 
   /** Streams a run's answer (a resume or a continue) into the assistant turn `turnId`. */
   const stream = async (projectId: string, turnId: number, path: string, body: unknown) => {
+    const mine = ++following;
     try {
       await postEvents(path, body, (e) => {
-        if (get().projectId !== projectId) return;
+        if (get().projectId !== projectId || mine !== following) return;
         updateTurn(turnId, (t) => reduceRun(t, e));
         useGeneration.getState().onEvent(e);
         if (e.type === 'ops_applied') void useProject.getState().reloadDesign();
       });
     } catch (e) {
       updateTurn(turnId, (t) => ({ ...t, error: resumeError(e) }));
-      await useGeneration.getState().restore(projectId);
+      if (mine === following) await useGeneration.getState().restore(projectId);
     } finally {
       updateTurn(turnId, (t) => ({ ...t, running: false, steps: t.steps.map((s) => ({ ...s, done: true })), work: finishWork(t.work) }));
-      set({ running: false, runSeq: get().runSeq + 1 });
+      if (mine === following) set({ running: false, runSeq: get().runSeq + 1 });
     }
   };
 
@@ -96,10 +102,14 @@ export const useChat = create<ChatState>((set, get) => {
     projectId: null, items: [], running: false, undone: {}, lastRunId: null, runSeq: 0,
 
     async load(projectId) {
-      set({ projectId, items: [], undone: {}, lastRunId: null });
+      // Back in the project whose answer is still streaming here: it goes on.
+      if (get().projectId === projectId && get().running) return;
+      const mine = ++following;
+      set({ projectId, items: [], undone: {}, lastRunId: null, running: false });
+      const stale = () => get().projectId !== projectId || mine !== following;
       try {
         const log = await api.getChat(projectId);
-        if (get().projectId !== projectId) return;
+        if (stale()) return;
         set({
           items: log.map((m) => (m.role === 'user'
             ? { id: nextId++, role: 'user' as const, text: m.text }
@@ -107,23 +117,45 @@ export const useChat = create<ChatState>((set, get) => {
           lastRunId: log.at(-1)?.runId ?? null,
         });
         const work = await restoredWork(projectId, log.map((m) => m.runId));
-        if (work && get().projectId === projectId) set({ items: [...get().items, { id: nextId++, role: 'assistant', turn: work }] });
+        if (work && !stale()) set({ items: [...get().items, { id: nextId++, role: 'assistant', turn: work }] });
       } catch {
         // No chat log yet: start empty.
       }
+    },
+
+    async startPost(message, platform) {
+      const project = useProject.getState();
+      let id: string;
+      try {
+        id = (await api.createProject({ name: nameFrom(message, project.projects.map((p) => p.name)), format: 'single' })).id;
+        await project.refreshProjects();
+      } catch (e) {
+        project.showToast(e instanceof Error ? e.message : String(e));
+        return false;
+      }
+      // Marked as running until the message is sent: the chat panel that appears with the project leaves it alone.
+      following++;
+      set({ projectId: id, items: [], undone: {}, lastRunId: null, running: true });
+      await useGeneration.getState().restore(id);
+      await project.load(id);
+      if (get().projectId !== id) return true;
+      set({ running: false });
+      if (useProject.getState().meta?.id === id) void get().send(message, 'single', platform, undefined, 'team');
+      return true;
     },
 
     async send(message, format, platform, problems, engine) {
       const project = useProject.getState();
       const projectId = project.meta?.id;
       if (!projectId || !project.design || get().running || !message.trim()) return;
+      const mine = ++following;
       const turnId = nextId + 1;
       set({ running: true, items: [...get().items, { id: nextId++, role: 'user', text: message }, { id: nextId++, role: 'assistant', turn: newTurn() }] });
       try {
         await postChat(
           { projectId, message, selection: project.selection, format: format ?? project.design.format.kind, ...(platform ? { platform } : {}), ...(problems?.length ? { problems } : {}), ...(engine ? { engine } : {}) },
           (e) => {
-            if (get().projectId !== projectId) return;
+            if (get().projectId !== projectId || mine !== following) return;
             updateTurn(turnId, (t) => reduceRun(t, e));
             useGeneration.getState().onEvent(e);
             if (e.type === 'run_status') set({ lastRunId: e.runId });
@@ -135,7 +167,7 @@ export const useChat = create<ChatState>((set, get) => {
         updateTurn(turnId, (t) => ({ ...t, error: msg }));
       } finally {
         updateTurn(turnId, (t) => ({ ...t, running: false, steps: t.steps.map((s) => ({ ...s, done: true })), work: finishWork(t.work) }));
-        set({ running: false, runSeq: get().runSeq + 1 });
+        if (mine === following) set({ running: false, runSeq: get().runSeq + 1 });
       }
     },
 

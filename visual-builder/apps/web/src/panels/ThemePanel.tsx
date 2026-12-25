@@ -42,18 +42,21 @@ export function ThemePanel() {
   const tokens = (preview ?? design).tokens;
   const base = Object.keys(tokens).filter((k) => !/-(dark|light)$/.test(k));
   const themes = Object.keys(brand.themes);
+  // A post made from a template has that template's colours, which are none of the brand's themes.
+  const own = design.theme in brand.themes ? [] : [{ value: design.theme, label: 'From the template' }];
+  const items = [...own, ...themes.map((t) => ({ value: t, label: t }))];
 
   return (
     <section aria-label="Theme" className="space-y-3">
       <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Theme</h3>
       <Select
-        items={themes.map((t) => ({ value: t, label: t }))}
+        items={items}
         value={design.theme}
-        onValueChange={(t) => t && t !== design.theme && void useProject.getState().applyOps([{ op: 'setTheme', theme: t as string, tokens: themeTokens(brand, t as string) }], 'Theme')}
+        onValueChange={(t) => t && t !== design.theme && t in brand.themes && void useProject.getState().applyOps([{ op: 'setTheme', theme: t as string, tokens: themeTokens(brand, t as string) }], 'Theme')}
       >
         <SelectTrigger aria-label="Theme" className="h-7 w-full"><SelectValue /></SelectTrigger>
         <SelectContent>
-          {themes.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+          {items.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
         </SelectContent>
       </Select>
       <div className="grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1.5">
