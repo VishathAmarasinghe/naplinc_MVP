@@ -32,6 +32,8 @@ export const SOURCE_MAX_CHARS = 60_000;
 export const FILE_MAX_BYTES = 10 * 1024 * 1024;
 export const FILE_MAX_PAGES = 100;
 export const FILES_PER_RUN = 5;
+/** A message to the agents. The first one of a carousel may be a page of notes. */
+export const MESSAGE_MAX = 12_000;
 /** The hard stop of one run, and of one chat message. */
 export const COST_CAP_USD = 1.0;
 export const PIXEL_DIFF_MAX_PERCENT = 0.1;

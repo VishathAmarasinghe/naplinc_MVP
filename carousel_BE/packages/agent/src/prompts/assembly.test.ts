@@ -85,7 +85,7 @@ test('no prompt or skill the agents read speaks of what is gone: single posts, s
     ...readdirSync(PROMPTS_DIR).filter((f) => f.endsWith('.md')).map((f) => join(PROMPTS_DIR, f)),
     ...readdirSync(SKILLS_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => join(SKILLS_DIR, d.name, 'SKILL.md')),
   ];
-  expect(files.length).toBe(14);
+  expect(files.length).toBe(15);
   const gone = [/\bsave_copy\b/, /single[- ]post/i, /social post\b/i, /smart[- ]block/i, /block catalogue/i, /\bblockJson\b/, /numberedList|bigStat/, /\brestyle\.md\b/, /social-post-design/, /footerNote/, /Footer \(code\)/, /cannot search the web/i, /\bEngine\b/];
   for (const f of files) {
     const text = readFileSync(f, 'utf8').replace(/^<!--.*-->/, '');

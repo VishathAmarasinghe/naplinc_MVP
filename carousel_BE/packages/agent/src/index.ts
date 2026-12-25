@@ -41,6 +41,7 @@ export { fakeResponsesFromJson, fakeChatFactoryFromFile, type FakeRouteModule } 
 export { designReview, reviewPasses, measuredText, REVIEW_MAX_PAGES, type DesignReviewArgs, type DesignReviewResult } from './review/designReview.ts';
 export { createSkillLoader, type Skill, type SkillLoader } from './skills/loader.ts';
 export type { GraphOptions } from './graph/steps.ts';
+export { CopyEditsSchema, saveWordsDraft, wordsDraft, WordsDraftSchema, type WordsDraft } from './graph/wordsDraft.ts';
 export { startRun, resumeRun, continueRun, finishPolish, stoppedRun, checkResume, cancelRun, activeRun, recoverRuns, readRunRecord, projectOfRun, ResumeError, type ResumeValue, type RunRecord } from './graph/runs.ts';
 export { designHash } from './graph/designHash.ts';
 export { pickConceptPayload } from './graph/interrupts.ts';

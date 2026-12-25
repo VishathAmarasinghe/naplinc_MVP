@@ -1,4 +1,5 @@
-import { BLOCK_NAMES, ICON_SIZE_RANGE, type BlockName, type BlockNode, type ElementNode, type IconNode, type ImageNode, type LostItem } from '@vb/schema';
+import { decorationNode, patternInside } from '@vb/ops';
+import { BLOCK_NAMES, DECORATIONS, ICON_SIZE_RANGE, PATTERNS, type BlockName, type BlockNode, type Decoration, type ElementNode, type Filling, type IconNode, type ImageNode, type LostItem } from '@vb/schema';
 import { attr, type P5Element } from './parse.ts';
 import { parseStyle } from './styleParse.ts';
 
@@ -82,7 +83,38 @@ export function placingStyle(el: P5Element, node: { type?: string; frame?: { w: 
   };
 }
 
-export const isPlaceholder = (el: P5Element) => ['data-image', 'data-icon', 'data-block'].some((a) => attr(el, a) !== undefined);
+export const isPlaceholder = (el: P5Element) => ['data-image', 'data-icon', 'data-decoration', 'data-block'].some((a) => attr(el, a) !== undefined);
+
+/** By its name in the list, or as it is written for people. */
+const bySlug = <T extends { slug: string; name: string }>(list: readonly T[], asked: string): T | undefined => {
+  const key = asked.trim().toLowerCase();
+  return list.find((x) => x.slug === key || x.name.toLowerCase() === key);
+};
+
+/** A decoration of the library, as the editor puts it on a slide: with the colour and the place it was given, in its own proportions. */
+function decorationOf(asked: string, style: Record<string, string>, base: { id: string; name?: string }, where: string): { node: ElementNode; lost?: LostItem } {
+  const hit: Decoration | undefined = bySlug(DECORATIONS, asked);
+  const d = hit ?? DECORATIONS.find((x) => x.slug === 'disc')!;
+  const [w, h] = [px(style['width']), px(style['height'])];
+  const box = { x: 0, y: 0, w: w ?? (h ? (h * d.w) / d.h : d.w), h: h ?? (w ? (w * d.h) / d.w : d.h) };
+  const made = decorationNode(d, base.id, box);
+  const { position: _p, left: _l, top: _t, ...size } = made.style!;
+  const placed = Object.fromEntries(Object.entries(style).filter(([k]) => PLACING.test(k)).map(([k, v]) => [k, tokenise(v)]));
+  const color = colorOf(style['color']);
+  const node: ElementNode = {
+    ...made, name: base.name ?? d.name, style: { ...size, ...placed },
+    ...(color ? { children: made.children!.map((c) => ({ ...c, attrs: Object.fromEntries(Object.entries((c as ElementNode).attrs!).map(([k, v]) => [k, v === '$accent' ? color : v])) }) as ElementNode) } : {}),
+  };
+  return hit ? { node } : { node, lost: { kind: 'placeholder', what: `data-decoration="${asked}"`, where, reason: `there is no decoration of this name; a disc stands in. Names: ${DECORATIONS.map((x) => x.slug).join(', ')}` } };
+}
+
+/** The pattern a box or a shape is filled with (`data-pattern="dots"`), over its own colour. */
+export function patternOf(el: P5Element, where: string): { filling: Filling } | { lost: LostItem } | null {
+  const asked = attr(el, 'data-pattern');
+  if (asked === undefined) return null;
+  const hit = bySlug(PATTERNS, asked);
+  return hit ? { filling: patternInside(hit.slug) } : { lost: { kind: 'placeholder', what: `data-pattern="${asked}"`, where, reason: `there is no pattern of this name. Names: ${PATTERNS.map((x) => x.slug).join(', ')}` } };
+}
 
 /**
  * The typed node a placeholder element stands for (image, icon, block), or a panel div when it cannot be resolved
@@ -113,6 +145,8 @@ export function placeholderToNode(el: P5Element, opts: PlaceholderOpts): { node:
     const node: IconNode = { ...base, type: 'icon', icon: (hit ?? 'tabler:circle') as IconNode['icon'], size: iconSize(style), color: (colorOf(style['color']) ?? '$ink') as IconNode['color'] };
     return hit ? { node } : { node, lost: { kind: 'placeholder', what: `data-icon="${icon}"`, where: opts.where, reason: 'no icon found for this meaning; a circle stands in' } };
   }
+  const wanted = attr(el, 'data-decoration');
+  if (wanted !== undefined) return decorationOf(wanted, style, base, opts.where);
   const raw = attr(el, 'data-block') ?? '';
   type BlockJson = { block?: unknown; design?: unknown; palette?: unknown; data?: unknown };
   let o: BlockJson | null;

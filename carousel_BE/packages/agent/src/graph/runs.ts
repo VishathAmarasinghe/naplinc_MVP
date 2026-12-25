@@ -10,7 +10,8 @@ import { TEAM_ANSWERS, TEAM_CONTINUE, TEAM_FIRST_PART, TEAM_ROOT } from '../trac
 import { runLogSink, writeRunMetrics } from '../metrics/metrics.ts';
 import type { EventSink } from '../tools/types.ts';
 import { budgetFor, forgetBudget, restoreBudget } from './steps.ts';
-import { ResumeError, validateResume, type InterruptKind, type InterruptValue, type ResumeValue } from './interrupts.ts';
+import { ResumeError, type pickConceptPayload, validateResume, type InterruptKind, type InterruptValue, type ResumeValue } from './interrupts.ts';
+import { type WordsDraft } from './wordsDraft.ts';
 import { askWrapUp, clearWrapUp, isStreaming, openSwitch, OutOfCreditsError, stopRun } from './stop.ts';
 import type { GraphState } from './types.ts';
 
@@ -24,7 +25,20 @@ export type RunRecord = {
   restarts?: number;
   /** The draft the user picked, which the designer polishes now (or after the question that follows the pick). */
   polishing?: string;
+  /** What is known of the slides since the pick, so the screen can show them before the first new one is drawn. */
+  drawing?: { conceptId: string; slides: { id: string; title: string }[]; pictures: Record<string, string> };
+  /** What the user changed in the words and did not send yet. */
+  draft?: WordsDraft;
 };
+
+/** The slides of the picked look. A mixed cover is drawn again, so its old picture is not shown as if it were the one. */
+function drawingOf(data: unknown, conceptId: string, mix: boolean): NonNullable<RunRecord['drawing']> {
+  const shown = data as Partial<ReturnType<typeof pickConceptPayload>> | undefined;
+  const slides = shown?.slides ?? [];
+  const pictures = { ...shown?.concepts?.find((c) => c.id === conceptId)?.pictures };
+  if (mix && slides[0]) delete pictures[slides[0].id];
+  return { conceptId, slides, pictures };
+}
 
 const recordPath = (runId: string) => `runs/${runId}/run.json`;
 const LATEST = 'runs/latest-generation.json';
@@ -214,7 +228,7 @@ export async function resumeRun(rt: Runtime, runId: string, value: ResumeValue, 
   const graph = graphOf(rt, opts);
   const { record } = await checkResume(rt, runId, value, { graph });
   const log = logged(rt, record.projectId, runId, sink);
-  const picked = value.kind === 'pick_concept' && value.action === 'pick' ? { polishing: value.conceptId } : {};
+  const picked = value.kind === 'pick_concept' && value.action !== 'more' ? { polishing: value.conceptId, drawing: drawingOf(record.interrupt?.data, value.conceptId, value.action === 'mix') } : {};
   const running = await setStatus(rt, log, { ...record, ...picked }, 'running');
   const state = (await graph.getState(threadOf(runId))).values as GraphState;
   await restoreBudget(rt, state);

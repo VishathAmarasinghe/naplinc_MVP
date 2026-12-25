@@ -1,13 +1,13 @@
 import { CANVAS, type BackgroundLayer, type DesignFonts, type Hex } from '@vb/schema';
-import { MARK_CSS, pageTextTone, renderBackground, renderNode, renderShell, toneVars, type NodeEnv, type RenderCtx } from '@vb/renderer';
-import { attr, isElement, parseHtml, replaceWith, serializeHtml, type P5Element, type P5Node, type P5Parent } from './parse.ts';
-import { isPlaceholder, pageIcons, placeholderToNode, placingStyle, type IconSearch } from './placeholders.ts';
+import { fillingStyle, MARK_CSS, pageTextTone, renderBackground, renderNode, renderShell, toneVars, type NodeEnv, type RenderCtx } from '@vb/renderer';
+import { attr, isElement, isSvg, parseHtml, replaceWith, serializeHtml, type P5Element, type P5Node, type P5Parent } from './parse.ts';
+import { isPlaceholder, pageIcons, patternOf, placeholderToNode, placingStyle, type IconSearch } from './placeholders.ts';
 
 const ROOT_LAYOUT = `position:absolute;left:0;top:0;width:${CANVAS.w}px;height:${CANVAS.h}px`;
 
-function setStyle(el: P5Element, css: string): void {
+function setStyle(el: P5Element, css: string, last = false): void {
   const own = attr(el, 'style');
-  const value = own ? `${css};${own}` : css;
+  const value = !own ? css : last ? `${own};${css}` : `${css};${own}`;
   const a = el.attrs.find((x) => x.name === 'style');
   if (a) a.value = value;
   else el.attrs.push({ name: 'style', value });
@@ -37,6 +37,8 @@ export function hydrateBaseline(sanitisedHtml: string, args: {
       }
       const mark = attr(n, 'data-mark');
       if (n.tagName === 'span' && (mark === 'accent' || mark === 'primary')) setStyle(n, MARK_CSS[mark]);
+      const pattern = patternOf(n, '');
+      if (pattern && 'filling' in pattern && !isSvg(n)) setStyle(n, Object.entries(fillingStyle(pattern.filling, args.tokens)).map(([k, v]) => `${k}:${v}`).join(';'), true);
       walk(n);
     }
   };

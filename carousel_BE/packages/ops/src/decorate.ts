@@ -1,4 +1,4 @@
-import { CANVAS, type BackgroundLayer, type Color, type Decoration, type ElementNode, type Filling, type Gradient, type Node, type Operation, type PatternLayer } from '@vb/schema';
+import { CANVAS, GRADIENTS, type BackgroundLayer, type Color, type Decoration, type ElementNode, type Filling, type Gradient, type GroundChoice, type Node, type Operation, type PatternLayer } from '@vb/schema';
 import { isElement } from './tree.ts';
 
 /** Decorations and the layers behind a slide: what follows from the design alone, the same for the canvas and the agents. */
@@ -70,4 +70,15 @@ export const withPicture = (layers: BackgroundLayer[], asset: string | null, ove
 export function onTop(layers: BackgroundLayer[], type: BackgroundLayer['type']): BackgroundLayer[] {
   const up = (l: BackgroundLayer) => (type === 'pattern' ? isPattern(l) : l.type === type || (type === 'image' && l.type === 'overlay'));
   return [...layers.filter((l) => !up(l)), ...layers.filter(up)];
+}
+
+/** The background a user picked before the carousel is made, as the panels would make it. */
+export function groundOf({ kind, name }: GroundChoice): BackgroundLayer[] {
+  const base: BackgroundLayer[] = [{ type: 'solid', color: '$bg' }];
+  switch (kind) {
+    case 'plain': return base;
+    case 'gradient': return withGradient(base, GRADIENTS.find((g) => g.slug === name)?.layer ?? null);
+    case 'pattern': return withPattern(base, readyPattern(name as PatternLayer['pattern']));
+    case 'texture': return withTexture(base, readyTexture(name as Texture['texture']));
+  }
 }

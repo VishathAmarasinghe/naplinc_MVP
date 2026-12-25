@@ -7,10 +7,13 @@ import { api, ApiError, type About, type Answer, type ChatInfo, type ChatTurn, t
 import { settleGestures } from '../gestures';
 import { askReading } from '../reading';
 import { newId } from '../saver';
-import { allSaved, choose, goTo, notify, takeNewest, undo, useCarousel } from '../store';
+import { allSaved, choose, goTo, notify, renameLocal, takeNewest, undo, useCarousel } from '../store';
 import { stopTyping } from '../typing';
 import { useUi } from '../ui';
 import { readEvents, type Numbered } from './sse';
+import { flushWords } from '../words';
+import { NEW_NAME, startOptions } from '../start';
+import { stageNow } from '../stage';
 import { endTurn, newTurn, reduceTurn, turnOf, type Change, type Turn } from './turn';
 
 /**
@@ -45,6 +48,11 @@ type State = {
   /** Goes up when the field for the message should take the keyboard. */
   focus: number;
 };
+const draftKey = (id: string) => `carousel.draft.${id}`;
+/** What was typed and not sent, also after the tab was closed. */
+export const keptDraft = (id: string): string => { try { return localStorage.getItem(draftKey(id)) ?? ''; } catch { return ''; } };
+export const keepDraft = (id: string, text: string): void => { try { if (text) localStorage.setItem(draftKey(id), text); else localStorage.removeItem(draftKey(id)); } catch { /* no storage */ } };
+
 const EMPTY = { chats: [], chatId: '', entries: [], from: 0, undone: [], live: null, run: null, stopped: null, loading: true, problem: null, list: false, draft: '', pictures: [], uploading: 0, notAbout: '' };
 export const useChat = create<State>()(() => ({ projectId: null, ...EMPTY, focus: 0 }));
 const get = useChat.getState;
@@ -72,9 +80,12 @@ useCarousel.subscribe((now, was) => {
   opened++;
   following?.abort();
   following = null;
-  set({ projectId: now.loaded?.projectId ?? null, ...EMPTY });
+  const id = now.loaded?.projectId ?? null;
+  set({ projectId: id, ...EMPTY, ...(id ? { draft: keptDraft(id) } : {}) });
   if (now.loaded) void load();
 });
+
+useChat.subscribe((now, was) => { if (now.projectId && now.projectId === was.projectId && now.draft !== was.draft) keepDraft(now.projectId, now.draft); });
 
 let loaded: Promise<void> = Promise.resolve();
 export const load = (): Promise<void> => (loaded = readAll());
@@ -160,6 +171,14 @@ function take({ n, event }: Numbered): void {
   if (!live?.entry.turn || (n !== null && n < live.entry.turn.seen)) return;
   patchLive((l) => ({ ...l, entry: { ...l.entry, turn: reduceTurn(l.entry.turn!, event) } }));
   if (event.type === 'ops_applied' && event.author === 'agent') void takeNewest();
+  // The record of the making says now what it works on.
+  if (event.type === 'run_status' && event.status === 'running') void refreshRun();
+}
+
+async function refreshRun(): Promise<void> {
+  const { projectId } = get();
+  const run = projectId ? await api.run(projectId).catch(() => null) : null;
+  if (run && get().projectId === projectId) set(run);
 }
 
 /** Follows a job that is known by its number until it ends, also through a lost connection. */
@@ -265,20 +284,36 @@ export async function send(again?: Entry): Promise<void> {
   if (!projectId || !text || live || uploading) return;
   settleGestures();
   stopTyping();
+  const stage = stageNow();
+  // The agents get the message together with what was changed in the words.
+  if (stage === 'words') await flushWords();
+  if (stage === 'start') nameFrom(projectId, text);
   const { pageId, view } = useCarousel.getState();
   const pages = view?.design.pages ?? [];
   const slide = again?.about?.slide?.id ?? pageId ?? undefined;
-  const parts = again ? (again.about?.parts ?? []).map((p) => p.id) : aboutNow();
+  const parts = again ? (again.about?.parts ?? []).map((p) => p.id) : stage === 'edit' ? aboutNow() : [];
   const sent = again?.about?.pictures ?? pictures;
-  const no = pages.findIndex((p) => p.id === slide) + 1;
+  // Until there is a carousel, no message is about one of its slides.
+  const no = stage === 'edit' ? pages.findIndex((p) => p.id === slide) + 1 : 0;
   const about: About = again?.about ?? { ...(no ? { slide: { id: slide!, no } } : {}), ...(parts.length ? { parts: parts.map((id) => ({ id, name: nameOf(id) })) } : {}), ...(sent.length ? { pictures: sent } : {}) };
   if (!again) set({ draft: '', pictures: [] });
   const ok = await start('/api/chat', {
     projectId, chat: chatId, message: text, selection: parts.length === 1 ? { nodeId: parts[0] } : null,
     ...(no ? { page: slide } : {}), ...(parts.length > 1 ? { parts } : {}), ...(sent.length ? { pictures: sent.map((p) => p.id) } : {}),
+    ...(stage === 'start' ? startOptions(projectId) : {}),
   }, { role: 'user', text, about });
   // What was not taken is not lost.
   if (!ok && !again && get().projectId === projectId && !get().draft) set({ draft: text, pictures: sent });
+}
+
+/** A new carousel is called by what it is about, until the user names it. */
+function nameFrom(projectId: string, text: string): void {
+  if (useCarousel.getState().view?.meta.name !== NEW_NAME) return;
+  const line = text.split('\n')[0]!.replace(/\s+/g, ' ').trim();
+  const name = line.length <= 60 ? line : `${line.slice(0, 60).replace(/\s+\S*$/, '')}…`;
+  if (!name) return;
+  renameLocal(name);
+  void api.rename(projectId, name).catch(() => {});
 }
 
 export const answer = (runId: string, value: Answer, text: string): Promise<boolean> => start(`/api/runs/${encodeURIComponent(runId)}/resume?chat=${get().chatId}`, value, { role: 'user', text, button: true });

@@ -9,8 +9,8 @@ import { Message, MessageContent } from '@/components/ui/message';
 import type { About } from '@/lib/carousel/api';
 import { load, loadOlder, newChat, openChat, send, showAbout, useChat, type Entry } from '@/lib/carousel/chat/chat';
 import type { Flow, Turn } from '@/lib/carousel/chat/turn';
-import { useCarousel } from '@/lib/carousel/store';
-import { AskView, ChangeView, StoppedCard, TemplateView } from './cards';
+import { useStage } from '@/lib/carousel/stage';
+import { AskView, ChangeView, OtherCarousel, StoppedCard, TemplateView } from './cards';
 import { Composer, Picture } from './composer';
 import { ChatHistory } from './history';
 import { LaneView, StepView, WordChanges } from './transcript';
@@ -44,7 +44,7 @@ function Talk() {
   const failed = useChat((s) => !!s.problem && !s.chatId);
   const elsewhere = useChat((s) => (s.live && s.live.chatId !== s.chatId ? s.chats.find((c) => c.id === s.live!.chatId)?.name ?? 'another conversation' : null));
   const entries = live?.chatId === chatId ? [...old, live.entry] : old;
-  const empty = useCarousel((s) => s.view?.design.pages.every((p) => !p.root.children?.length) ?? false);
+  const empty = useStage() === 'start';
   const box = useRef<HTMLDivElement>(null);
   const [away, setAway] = useState(false);
   const at = useRef({ away: false, first: '', height: 0, chat: '' });
@@ -136,6 +136,7 @@ function FlowView({ item: f, turn, runId }: { item: Flow; turn: Turn; runId: str
     case 'line': return <p className="flex items-center gap-1.5 text-xs text-muted-foreground">{f.done ? <><CheckIcon className="size-3.5 shrink-0" aria-hidden />{f.text}</> : <Shimmer as="span" duration={1.5}>{f.text}</Shimmer>}</p>;
     case 'change': return <ChangeView change={f.change} />;
     case 'view': return <TemplateView view={f} />;
+    case 'other': return <OtherCarousel text={f.text} />;
     case 'words': return <WordChanges changes={f.changes} />;
     case 'ask': return <AskView ask={f.ask} runId={runId} />;
   }

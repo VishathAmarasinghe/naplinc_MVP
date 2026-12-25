@@ -90,24 +90,25 @@ test('the slides of a template: seen first, a layout and a text chosen, taken as
 });
 
 test('a new carousel from sample words and from pasted text', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'New carousel' }).click();
+  // The page of a new carousel has an address of its own; the finished one gets another.
+  let start = '';
+  const begin = async () => { await page.goto('/'); await page.getByRole('button', { name: 'New carousel' }).click(); await page.waitForURL(/\/c\//); start = page.url(); };
+  await begin();
   await page.locator('[data-template="lilac-soft-arcs"]').click();
   await page.getByLabel('Your text').fill('Plan the week\n\nStart on Sunday. Write down three things that must be done.\n\nKeep one hour free\n- For calls\n- For rest\n\nTry it for a month');
   await page.getByRole('button', { name: 'See the slides' }).click();
   await reviewed(page);
   await expect(page.locator('[data-review-slide]')).toHaveCount(4);
   await page.getByRole('button', { name: 'Make this carousel' }).click();
-  await page.waitForURL(/\/c\//, { timeout: 60_000 });
+  await page.waitForURL((u) => u.pathname.startsWith('/c/') && u.href !== start, { timeout: 60_000 });
   await openCarousel(page, new URL(page.url()).pathname.split('/').pop()!);
   const said = (await words(page)).join(' ');
   for (const w of ['plan the week', 'start on sunday', 'write down three things that must be done.', 'for calls', 'for rest', 'try it for a month']) expect(said).toContain(w);
 
-  await page.goto('/');
-  await page.getByRole('button', { name: 'New carousel' }).click();
+  await begin();
   await page.locator('[data-template="black-mono-terminal"]').click();
   await page.getByRole('button', { name: 'Start with it' }).click();
-  await page.waitForURL(/\/c\//, { timeout: 60_000 });
+  await page.waitForURL((u) => u.pathname.startsWith('/c/') && u.href !== start, { timeout: 60_000 });
   expect((await openCarousel(page, new URL(page.url()).pathname.split('/').pop()!)).length).toBeGreaterThan(3);
 });
 

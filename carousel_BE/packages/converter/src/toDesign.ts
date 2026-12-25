@@ -2,7 +2,7 @@ import { NODE_ROLES, type Claim, type ElementNode, type LostItem, type Node, typ
 import { prefixDefsIds } from './defsIds.ts';
 import type { IdGen } from './ids.ts';
 import { attr, isElement, isSvg, isText, parseHtml, type P5Element, type P5Node } from './parse.ts';
-import { isPlaceholder, pageIcons, placeholderToNode, placingStyle, tokenise, type IconSearch } from './placeholders.ts';
+import { isPlaceholder, pageIcons, patternOf, placeholderToNode, placingStyle, tokenise, type IconSearch } from './placeholders.ts';
 import { wherePath } from './sanitise.ts';
 import { parseStyle } from './styleParse.ts';
 
@@ -116,7 +116,7 @@ function makeConverter(opts: Omit<ToDesignOpts, 'pageId'>) {
       if (ph.lost) lost.push(ph.lost);
       if (ph.node.name) names.add(ph.node.name);
       // A panel standing in for an unknown picture keeps its own CSS; typed nodes are placed by a box around them.
-      const place = 'type' in ph.node ? placingStyle(el, ph.node) : null;
+      const place = 'type' in ph.node && ph.node.type !== 'element' ? placingStyle(el, ph.node) : null;
       if (place) return { id: opts.ids.next('n'), tag: 'div', name: `${ph.node.name ?? ph.node.type} box`, style: place, children: [ph.node] } satisfies ElementNode;
       return ph.node;
     }
@@ -137,6 +137,10 @@ function makeConverter(opts: Omit<ToDesignOpts, 'pageId'>) {
       const attrs = el.attrs.filter((a) => !a.name.startsWith('data-') && a.name !== 'style');
       if (attrs.length) node.attrs = Object.fromEntries(attrs.map((a) => [a.name, tokenise(a.value)]));
     }
+
+    const pattern = patternOf(el, where);
+    if (pattern && 'filling' in pattern) node.filling = pattern.filling;
+    else if (pattern) lost.push(pattern.lost);
 
     const kids = el.childNodes;
     if (svg) {

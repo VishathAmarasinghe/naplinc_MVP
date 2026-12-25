@@ -30,6 +30,7 @@ const ONLY_BY_HAND: Record<string, string> = {
   'redo doRedo': 'It brings back what the user has just undone; the chat makes the change again when it is asked to.',
   restoreVersion: 'An older version is chosen from the list, by its picture.',
   renameLocal: 'The name of the project is not on the slides.',
+  newCarousel: 'Another carousel is another conversation; the chat offers it with a button.',
   redrawInChat: 'It is a message to the chat itself.',
 };
 /** One function does both, and the chat has only one half of it. */
@@ -39,10 +40,10 @@ const HALF = { setPinned: 'The chat locks. Only the user unlocks: the padlock is
 const NO_CHANGE = `
   SHAPES SIGNS SIGN_NAME ZOOMS DEFAULT_MARGIN FILTERS above activeDoc api around askInChat alternateOf boxLook boxOf canGoOver canMirror canPutStyle canType chainNow choose closeProject connectionIsBack
   contains cropOf deeper design dismiss docOf drawnColors elementFor elementOf endGesture endMarquee entriesNow fieldFor fillTarget fillingOf filtered fixedColors fontOptions forSlide formNow frameOf goBy goTo handlesOf
-  hasLine inGesture inside isBehind isDrawnText isElementNode isGroup isPicture isPinned isShifted isText keepTyping kindOf learnIcons linkOf loadBrand loadTemplates lookAgain lookForChanges lookOf looseCtx mountSlide
+  hasLine inGesture inside isBehind isDrawnText isElementNode isGroup isPicture isPinned isShifted isText keepTyping kindOf learnIcons linkOf loadBrand loadTemplates lookAgain lookForChanges lookOf mountSlide
   nameAll nameOf nodeOf notify onKeyDown onSlide openPanel openProject pageNow partsNow pick pointing pointingAt patternInside readyPattern readyTexture redraw refreshFrame select selectAll selectGround setZoom settleGestures showText
   shownOn siblings signOn slideHtml slidesOf startMarquee stepGesture stepMarquee stopCropping stopTyping strokeOf styleKind styleOfWords swatches tagName toggle tokensNow touches useBrand useCarousel useChat useFontsOf useLive
-  useReading useTemplates useUi valuesOf withGroup withTexture`;
+  useReading useTemplates useStage useUi valuesOf withGroup withTexture`;
 
 const words = (s: string) => s.split(/\s+/).filter(Boolean);
 /** What the panels, the menus and the keys import from the hands and from the editor. */

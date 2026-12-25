@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import brandJson from '../../../../workspace/brand.json' with { type: 'json' };
-import { generateTool, registerAgentTool, unregisterAgentTool } from '@vb/agent';
+import { generateTool, readRunRecord, registerAgentTool, unregisterAgentTool } from '@vb/agent';
 import { loadBrand, type RunEvent } from '@vb/schema';
 import { sampleDesign } from '../../../../packages/agent/test/helpers.ts';
 import { saveFacts, saveStory, TAP_NOTES, teamEnv, write, type TeamEnv } from '../../../../packages/agent/test/team.ts';
@@ -17,7 +17,7 @@ const appOf = (env: TeamEnv) => createApp({ store: env.rt.store, brand: loadBran
 type App = ReturnType<typeof appOf>;
 const post = (app: App, path: string, body?: unknown) => app.request(path, { method: 'POST', headers, ...(body ? { body: JSON.stringify(body) } : {}) });
 const approve = { kind: 'approve_copy', action: 'approve', version: 1, edits: [] };
-type Active = { run: { runId: string; status: string; interrupt: { kind: string; data: { facts?: unknown[]; storyline?: { slides: unknown[] }; concepts?: { id: string; thumbnail: string }[] } } } | null };
+type Active = { run: { runId: string; status: string; interrupt: { kind: string; data: { facts?: unknown[]; storyline?: { slides: unknown[] }; slides?: { id: string }[]; concepts?: { id: string; thumbnail: string; pictures: Record<string, string> }[] } } } | null };
 
 test('a run survives server restarts at the storyline and at the picker; "Use this" saves the design that was previewed or nothing', async () => {
   const first = await teamEnv([saveFacts(), saveStory(), write()], { design: empty });
@@ -32,6 +32,13 @@ test('a run survives server restarts at the storyline and at the picker; "Use th
     let app = await restart();
     const { run } = await active(app);
     expect(run).toMatchObject({ status: 'interrupted', interrupt: { kind: 'approve_copy', data: { storyline: { slides: { length: 4 } }, facts: { length: 2 } } } });
+    // What the user changes in the words is kept while they type, for this version of the words only.
+    const keep = (version: number, runId = run!.runId) => app.request(`/api/projects/${first.projectId}/runs/${runId}/words`, { method: 'PUT', headers, body: JSON.stringify({ version, edits: [{ id: 'h1', text: 'Mine' }] }) });
+    expect((await keep(1)).status).toBe(200);
+    expect((await active(app)).run).toMatchObject({ draft: { version: 1, edits: [{ id: 'h1', text: 'Mine' }] } });
+    await keep(7);
+    expect((await active(app)).run).not.toHaveProperty('draft');
+    expect((await keep(1, 'another')).status).toBe(409);
     const resume = (body: unknown) => post(app, `/api/runs/${run!.runId}/resume`, body);
     const stale = await resume({ ...approve, version: 2 });
     expect([stale.status, await stale.json()]).toEqual([409, expect.objectContaining({ error: 'copy_changed' })]);
@@ -42,6 +49,11 @@ test('a run survives server restarts at the storyline and at the picker; "Use th
     const cards = (await active(app)).run!.interrupt;
     expect(cards).toMatchObject({ kind: 'pick_concept', data: { concepts: [{ id: 'c1' }, { id: 'c2' }, { id: 'c3' }] } });
     expect((await app.request(cards.data.concepts![0]!.thumbnail)).status).toBe(200);
+    // Every slide by name, and a picture of each that is drawn.
+    expect(cards.data.slides!.map((x) => x.id)).toEqual(['p1', 'p2', 'p3', 'p4']);
+    const shots = cards.data.concepts![0]!.pictures;
+    expect(Object.keys(shots)).toEqual(['p1', 'p2']);
+    for (const url of Object.values(shots)) expect((await app.request(url)).status).toBe(200);
     const preview = (await (await app.request(`/api/projects/${first.projectId}/concepts/c2`)).json()) as { concept: { id: string }; design: { pages: unknown[] }; designHash: string };
     expect(preview).toMatchObject({ concept: { id: 'c2' }, design: { pages: { length: 2 } }, designHash: expect.stringMatching(/^[0-9a-f]{64}$/) });
     expect((await app.request(`/api/projects/${first.projectId}/concepts/c9`)).status).toBe(404);
@@ -50,6 +62,7 @@ test('a run survives server restarts at the storyline and at the picker; "Use th
     expect([other.status, await other.json()]).toEqual([409, { error: 'concept_changed', conceptId: 'c2' }]);
     const done = parseSse(await (await pick(preview.designHash)).text());
     expect(done.at(-1)).toMatchObject({ type: 'run_status', status: 'done' });
+    expect(await readRunRecord(envs.at(-1)!.rt.store, first.projectId, run!.runId)).toMatchObject({ polishing: 'c2', drawing: { conceptId: 'c2', slides: { length: 4 }, pictures: { p1: expect.any(String), p2: expect.any(String) } } });
     expect(await active(app)).toEqual({ run: null, stopped: null });
     expect((await envs.at(-1)!.rt.store.loadDesign(first.projectId)).pages.map((p) => p.root.children!.length > 0)).toEqual([true, true, true, true]);
   } finally { for (const e of envs.reverse()) await e.cleanup().catch(() => {}); }

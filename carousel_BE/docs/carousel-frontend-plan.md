@@ -1,6 +1,6 @@
 # Carousel frontend: the plan in 5 phases
 
-*Written 2026-12-24 from a reading of `visual-builder/apps/web` and `carousel_BE`, with free tests on the carousel of paid run 3 (`scenario-c2-2026-12-24t07-07-fu17tv`). Updated the same day: the owner chose `carousel_maker_frontend` and the chat in the right sidebar. **Status: approved by the owner on 2026-12-24, with the bar above the slide and the "Part" tab on the left. Phases 1 and 2 were built on 2026-12-24, see "Result" there. Phase 3 was rewritten and commanded on 2026-12-25; it is being built in the order A, B, C, D. Steps A, B and C are built and tested; C is not committed yet, see `handover-phase3-step-c.md`. Before the paid test the owner reads the new instructions of the agents. Next is step D:** since the design tools (`carousel-design-tools-plan.md`) are built, the agents must be able to use them too (new section 5.10, new steps in section 7). Backend plan: `carousel-plan.md`.*
+*Written 2026-12-24 from a reading of `visual-builder/apps/web` and `carousel_BE`, with free tests on the carousel of paid run 3 (`scenario-c2-2026-12-24t07-07-fu17tv`). Updated the same day: the owner chose `carousel_maker_frontend` and the chat in the right sidebar. **Status: approved by the owner on 2026-12-24, with the bar above the slide and the "Part" tab on the left. Phases 1 and 2 were built on 2026-12-24, see "Result" there. Phase 3 was rewritten and commanded on 2026-12-25; it is being built in the order A, B, C, D. Steps A to D are built, see "Result" under each. Next: the owner reads the new instructions of the agents, then the paid test.** Why it was rewritten: since the design tools (`carousel-design-tools-plan.md`) are built, the agents must be able to use them too (new section 5.10, new steps in section 7). Backend plan: `carousel-plan.md`.*
 
 ## 1. The goal
 
@@ -546,6 +546,24 @@ The riskiest part comes first.
 - New instructions for the design agent and the reviewer. **You read them before anything is paid.**
 
 *Done when* the whole way works with the fake model, including a reload at every step; then the paid test.
+
+**Result of step D** (built 2026-12-25; nothing was paid)
+
+- **"New carousel" opens the start page**: the box for the idea in the chat, with files, number of slides, web search, template, colours, fonts, background, name, logo and photo; the templates and the last carousels in the middle. Every option can stay open. An empty carousel that was never used is taken again, so no empty ones pile up.
+- **The words** stand in the middle, slide by slide, with the facts and sources beside them. Changes are saved while you type. A message in the chat asks for other words, and "yes, go on" approves them.
+- **The looks**: each picture shows as soon as it is drawn. Pick one, ask for three more, or take the cover of one with the slides of another; with the buttons or in the chat.
+- **The slides** fill up one by one. Until the carousel is finished there are no tools, only the pictures.
+- **A reload finds the right step**, also with a typed message, options and files. One browser test does it at every step.
+- **"Make a carousel about something else"** in a finished carousel changes nothing there. The chat offers a new one and takes the message along.
+- **The designers can use** ready palettes, gradients, patterns, textures and decorations by name, your photo, and one part that runs through all slides (a line, a wave, or a decoration half on one slide and half on the next). That part is planned once and put on every slide by code, as linked copies: you change one, all change.
+- **What you chose at the start is locked** in the finished carousel: colours, fonts, background, name, logo, photo.
+- **Rules in code**: one pattern or texture per look, not stronger than 35%, and no background on which no words can be read.
+- **Instructions to read before the paid test**: `prompts/design_agent.md` (version 13), `prompts/design_backgrounds.md` (new; sent only while the looks are planned, which keeps the main one within its length limit), `prompts/design_review.md` (version 9).
+- Tested 2026-12-25: 144 of 144 browser tests in one run, 36 of 36 editor tests, all 1297 server tests (in groups; those that ran out of time while the computer was busy passed when repeated).
+
+**Not known yet**
+- All tests use a scripted model. Whether the slides become better or only busier shows only in the paid test.
+- A ready gradient that glows in the accent colour is often refused, because words at its bright side cannot be read.
 
 **The paid test, once, at the end** (I ask first; the OpenAI account needs credits again):
 

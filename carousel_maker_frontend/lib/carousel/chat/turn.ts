@@ -10,7 +10,7 @@ export type StepItem = {
   kind: 'step'; callId: string; agent: Side; thinking: string; tool: string | null; args: Record<string, string>;
   text?: string; label?: string; result?: { text: string; ok: boolean };
 };
-export type LaneItem = StepItem | { kind: 'message'; message: TeamMessage } | { kind: 'version'; version: number; picture: string; blocked: number } | { kind: 'mark'; text: string; bad?: true };
+export type LaneItem = StepItem | { kind: 'message'; message: TeamMessage } | { kind: 'version'; /** The slide it shows. */ slideId?: string; branch: string; version: number; picture: string; blocked: number } | { kind: 'mark'; text: string; bad?: true };
 
 /** An agent at one job: the content agent at the words, the designer at the plan, at one look, or at one slide. */
 export type Lane = { key: string; title: string; items: LaneItem[]; done: boolean };
@@ -25,6 +25,7 @@ export type Flow =
   | { kind: 'lane'; key: string }
   | { kind: 'change'; change: Change }
   | { kind: 'view'; slug: string; name: string }
+  | { kind: 'other'; text: string }
   | { kind: 'words'; changes: CopyChanges }
   | { kind: 'ask'; ask: Ask };
 
@@ -107,7 +108,7 @@ function reduce(t: Turn, e: RunEvent): Turn {
       return key === 'words' ? withLane(next, key, '', (l) => ({ ...l, done: true })) : next;
     }
     case 'copy_saved': { const key = e.branch ? laneNow(t, e) ?? keyOf(e, 'content') : 'words'; return withLane(t, key, titleOf(e, key), add({ kind: 'mark', text: `Words saved (version ${e.version}): “${e.headline}”` })); }
-    case 'draft_updated': { const key = laneNow(t, e) ?? keyOf(e, 'design'); return withLane(t, key, titleOf(e, key), add({ kind: 'version', version: e.version, picture: e.thumbnail, blocked: e.blocked })); }
+    case 'draft_updated': { const key = laneNow(t, e) ?? keyOf(e, 'design'); return withLane(t, key, titleOf(e, key), add({ kind: 'version', branch: e.branch, ...(e.slideId ? { slideId: e.slideId } : {}), version: e.version, picture: e.thumbnail, blocked: e.blocked })); }
     case 'polish_done': { const key = `${e.branch}/review`; return t.lanes[key] ? withLane(t, key, '', (l) => ({ ...l, done: true })) : t; }
     case 'ops_applied': {
       if (e.author !== 'agent') return t;
@@ -117,6 +118,7 @@ function reduce(t: Turn, e: RunEvent): Turn {
     }
     // Shown once, where the last of them came.
     case 'template_view': return { ...t, flow: [...t.flow.filter((f) => f.kind !== 'view'), { kind: 'view', slug: e.slug, name: e.name }] };
+    case 'new_carousel': return { ...t, flow: [...t.flow, { kind: 'other', text: e.text }] };
     case 'copy_changes': return e.changes.length || e.newFacts.length || e.labels.length ? { ...t, flow: [...t.flow, { kind: 'words', changes: e }] } : t;
     case 'interrupt': return { ...t, flow: [...t.flow, { kind: 'ask', ask: e }] };
     case 'agent_note': return { ...t, flow: [...t.flow, { kind: 'line', node: 'note', text: e.text, done: true }] };
@@ -167,7 +169,8 @@ export const TOOLS: Record<string, string> = {
 };
 const WHO: Record<Side, string> = { content: 'Content agent', design: 'Designer', chat: 'Agent' };
 export const whoIs = (s: Side): string => WHO[s];
-export const stepLabel = (s: StepItem): string | null => s.label ?? (s.tool ? TOOLS[s.tool] ?? s.tool : null);
+/** The agents call the slides p1, p2; a person counts them. */
+export const stepLabel = (s: StepItem): string | null => s.label?.replace(/\bp(\d+)\b/g, 'slide $1') ?? (s.tool ? TOOLS[s.tool] ?? s.tool : null);
 
 /** What an agent does right now. */
 export function laneStatus(l: Lane): string {

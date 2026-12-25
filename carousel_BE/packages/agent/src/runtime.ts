@@ -39,6 +39,8 @@ export type Runtime = {
   shelf?: TemplateShelf;
   /** The logo of the carousel being made or changed, an asset of its project (look.ts). */
   logo?: LogoAsset;
+  /** The photo of who signs it. */
+  photo?: LogoAsset;
 };
 
 export type RuntimeOptions = {

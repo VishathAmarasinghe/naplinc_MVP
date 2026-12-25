@@ -72,7 +72,7 @@ describe('designReview', () => {
       const shots = (await env.rt.store.readProjectFile(env.projectId, 'runs/r1/shots.jsonl'))!.toString().trim().split('\n').map((l) => JSON.parse(l));
       expect(shots.map((s) => s.name)).toEqual(['review-1-p1.png', 'review-1-p11.png']);
       const trace = (await env.rt.store.readProjectFile(env.projectId, 'runs/r1/trace.jsonl'))!.toString().trim().split('\n').map((l) => JSON.parse(l));
-      expect(trace[0]).toMatchObject({ node: 'design_review', promptVersion: '8+design-review@6+carousel-design@4' });
+      expect(trace[0]).toMatchObject({ node: 'design_review', promptVersion: '9+design-review@6+carousel-design@4' });
     } finally { await env.cleanup(); }
   }, 60000);
 

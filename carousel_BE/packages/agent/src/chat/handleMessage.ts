@@ -1,4 +1,4 @@
-import { COST_CAP_USD, type CheckItem, type Design, type RunEvent } from '@vb/schema';
+import { COST_CAP_USD, type CheckItem, type Design, type RunEvent, type Storyline } from '@vb/schema';
 import { withProjectLock } from '@vb/store';
 import { runAgent, type AgentInput } from '../agent/runAgent.ts';
 import { Draft } from '../edit/draft.ts';
@@ -19,7 +19,8 @@ import { findNode } from '@vb/ops';
 import { BUSY_REPLY, replyForRun } from '../tools/generate.ts';
 import { runLogSink, writeRunMetrics } from '../metrics/metrics.ts';
 import { addEntry, changeEvent, changesIn, openChat, readChat, type About } from './conversations.ts';
-import { pickFromText } from './pickText.ts';
+import { pickFromText, saysYes } from './pickText.ts';
+import { wordsDraft } from '../graph/wordsDraft.ts';
 import { selectedParts, shortcut, type ChatInput } from './shortcuts.ts';
 
 export type { ChatInput } from './shortcuts.ts';
@@ -154,6 +155,12 @@ async function answerMessage(rt: Runtime, input: ChatInput, sink: EventSink): Pr
         // "Look 2", "three more", "the cover of 1 with the slides of 3" answer the card; other words wait for it.
         const choice = pickFromText(input.message);
         reply = choice ? await pickInChat(rt, waiting.runId, choice, input.projectId, sink) : PICK_REPLY;
+      } else if (waiting.interrupt?.kind === 'approve_copy') {
+        // What is written while the words wait is about the words. Their own changes go along with it.
+        const { version } = (waiting.interrupt.data as { storyline: Storyline }).storyline;
+        const edits = (await wordsDraft(rt.store, input.projectId, waiting.runId, version))?.edits ?? [];
+        const { status } = await resumeRun(rt, waiting.runId, saysYes(input.message) ? { kind: 'approve_copy', action: 'approve', version, edits } : { kind: 'approve_copy', action: 'change', version, edits, comment: input.message.slice(0, 2000) }, sink);
+        reply = await replyForRun(rt, input.projectId, waiting.runId, status);
       } else reply = BUSY_REPLY;
     } else if (cut?.kind === 'undo') {
       const restored = await withProjectLock(rt.store, input.projectId, () => rt.store.undo(input.projectId));

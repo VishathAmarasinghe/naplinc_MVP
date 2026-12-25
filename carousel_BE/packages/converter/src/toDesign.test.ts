@@ -139,3 +139,19 @@ test('a span that only sets a colour is a coloured run, so the headline stays on
   const named = toDesignPage('<div data-name="Page"><p data-name="T">a <span data-name="X" style="color:var(--accent)">b</span></p></div>', opts());
   expect((named.root.children![0] as { children?: unknown[] }).children).toBeTruthy();
 });
+
+  test('a decoration by its name keeps its place, colour and proportions; a pattern fills a box', () => {
+    const r = toDesignPage('<div data-name="Page"><div data-decoration="ring" data-name="Sun" style="position:absolute;left:800px;top:-60px;width:300px;color:var(--ink);opacity:0.3"></div><div data-name="Panel" data-pattern="dots" style="width:200px;height:90px;background:var(--panel)"></div></div>', opts());
+    const [sun, panel] = kids(r.root) as ElementNode[];
+    expect(sun).toMatchObject({ tag: 'svg', name: 'Sun', role: 'decoration', style: { position: 'absolute', left: '800px', top: '-60px', width: '300px', height: '300px', opacity: '0.3' } });
+    expect(JSON.stringify(sun!.children)).toContain('$ink');
+    expect(JSON.stringify(sun!.children)).not.toContain('$accent');
+    expect(panel!.filling).toMatchObject({ type: 'pattern', pattern: 'dots' });
+    expect(r.lost).toEqual([]);
+  });
+
+  test('a decoration or a pattern that does not exist is named, with the names there are', () => {
+    const r = toDesignPage('<div data-name="Page"><div data-decoration="unicorn"></div><div data-name="Panel" data-pattern="fur" style="width:200px;height:200px;background:var(--accent)"></div></div>', opts());
+    expect(r.lost.map((l) => l.what)).toEqual(['data-decoration="unicorn"', 'data-pattern="fur"']);
+    expect(r.lost[0]!.reason).toContain('half-circle');
+  });

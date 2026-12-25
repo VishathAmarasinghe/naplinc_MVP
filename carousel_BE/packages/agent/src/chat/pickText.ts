@@ -23,3 +23,7 @@ export function pickFromText(message: string): Extract<ResumeValue, { kind: 'pic
   const one = ONE.exec(t)?.[1];
   return one ? { kind: 'pick_concept', action: 'pick', conceptId: id(one) } : null;
 }
+
+/** "OK", "approve", "looks good": the words are approved. Anything longer says something about them. */
+export const saysYes = (text: string): boolean =>
+  /^(?:(?:ok(?:ay)?|yes|perfect|great|good|fine)[\s,.!]*)?(?:(?:i )?approved?(?: (?:it|them|the words|the storyline))?|(?:it |they |that |this )?looks? (?:good|great|fine|perfect)(?: to me)?|go (?:on|ahead)|continue|ok(?:ay)?|yes|perfect)[\s.!]*$/i.test(text.trim());

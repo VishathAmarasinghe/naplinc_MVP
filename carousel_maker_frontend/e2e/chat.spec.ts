@@ -144,37 +144,90 @@ test('the menus open the chat with the sentence begun, and a picture goes with a
   await expect(log(page).getByAltText('mine.png')).toBeVisible();
 });
 
-test('a new carousel is one conversation: words, looks and drawing, through a reload at every step', async ({ page, request }) => {
-  test.setTimeout(150_000);
-  const { id } = await (await request.post('/api/projects', { data: { name: 'New one', format: 'carousel' } })).json() as { id: string };
-  await page.goto(`/c/${id}`);
-  // Without waiting for anything.
-  await send(page, 'One tap feeds the kitchen, the bath and the garden. We closed it for a day and saved 40 litres.');
-  const words = log(page).getByRole('region', { name: 'The words' });
+test('a new carousel from the start box to the finished slides, through a reload at every step', async ({ page }) => {
+  test.setTimeout(180_000);
+  const middle = page.getByRole('main');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'New carousel' }).click();
+  await page.waitForURL(/\/c\//);
+
+  // The start box: what is typed and chosen is there after a reload.
+  await expect(middle.getByRole('region', { name: 'New carousel' }).locator('[data-template]').first()).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Tools' })).toHaveCount(0);
+  await chat(page).getByLabel('Number of slides').selectOption('4');
+  await chat(page).getByRole('switch', { name: 'Search the web' }).click();
+  await chat(page).getByRole('button', { name: 'Colours', exact: true }).click();
+  await page.getByRole('button', { name: 'Palette dark 3' }).click();
+  await chat(page).getByRole('button', { name: 'Background', exact: true }).click();
+  await page.getByRole('button', { name: 'Dots', exact: true }).click();
+  await chat(page).getByLabel('Files for the carousel').setInputFiles({ name: 'Taps.txt', mimeType: 'text/plain', buffer: Buffer.from('One tap feeds the kitchen, the bath and the garden. We closed it for a day and saved 40 litres.') });
+  await expect(chat(page).getByRole('list', { name: 'Files' })).toContainText('Taps');
+  await field(page).fill('One tap feeds the kitchen, the bath and the garden. We closed it for a day and saved 40 litres.');
+  await page.reload();
+  await expect(field(page)).toHaveValue(/^One tap feeds/);
+  await expect(chat(page).getByLabel('Number of slides')).toHaveValue('4');
+  await expect(chat(page).getByRole('list', { name: 'Files' })).toContainText('Taps');
+  const asked = page.waitForRequest((r) => r.url().endsWith('/api/chat'));
+  await field(page).press('Enter');
+  expect((await asked).postDataJSON()).toMatchObject({ slides: 4, research: 'off', files: [expect.stringMatching(/^file-/)], look: { colors: { bg: '#1A0066' }, background: { kind: 'pattern', name: 'dots' } } });
+
+  // The words: changed ones are kept without "Approve".
+  const words = middle.getByRole('region', { name: 'The words' });
   const approve = words.getByRole('button', { name: /^Approve/ });
   await expect(approve).toBeVisible({ timeout: 60_000 });
   await idle(page);
-  await expect(log(page).locator('[data-lane="words"]')).toContainText('Content agent → Designer');
-  await page.reload();
-  await expect(approve).toBeEnabled();
+  await expect(page.getByLabel('Name of the carousel')).toHaveValue(/^One tap feeds/);
   await words.getByLabel('Title of slide 2').fill('Three places, one tap');
+  await expect(words.getByRole('status')).toHaveText('Your changes are saved');
+  // Until the server has said where the carousel stands, the start box is not shown.
+  await page.route('**/runs/active', async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.continue(); });
+  await page.reload();
+  await expect(middle.getByLabel('Loading')).toBeVisible();
+  await expect(middle.getByRole('region', { name: 'New carousel' })).toHaveCount(0);
+  await expect(words.getByLabel('Title of slide 2')).toHaveValue('Three places, one tap');
+  await page.unroute('**/runs/active');
   await approve.click();
   await expect(log(page)).toContainText('You approved the words, with 1 text of your own');
+
+  // The looks, while they are drawn and when they wait.
+  const looks = middle.getByRole('region', { name: 'The looks' });
   await page.reload();
-  const looks = log(page).getByRole('region', { name: 'The looks' });
+  await expect(looks).toBeVisible({ timeout: 60_000 });
   await expect(looks.getByRole('radio')).toHaveCount(3, { timeout: 120_000 });
   await idle(page);
-  await looks.getByRole('radio', { name: 'Look 1' }).click();
-  await looks.getByRole('button', { name: 'Use look 1' }).click();
-  await expect(log(page)).toContainText('You picked look 1');
-  await expect(chat(page).getByRole('button', { name: 'Stop' })).toBeVisible();
   await page.reload();
-  await expect(log(page).locator('[data-turn]')).toHaveCount(3);
-  await expect(chat(page).getByRole('button', { name: 'Stop' })).toBeVisible();
+  await expect(looks.getByRole('radio', { name: 'Look 1' }).getByRole('img')).toHaveCount(2);
+  await looks.getByRole('radio', { name: 'Look 1' }).click();
+  await looks.getByLabel('Cover of').selectOption('c2');
+  await looks.getByRole('button', { name: 'Use look 1' }).click();
+  await expect(log(page)).toContainText('You picked the cover of look 2 with the slides of look 1');
+
+  // The slides as they come: only to look at.
+  const strip = middle.getByRole('region', { name: 'The slides so far' });
+  await expect(strip).toBeVisible();
+  await expect(strip.locator('[data-drawn]').first()).toBeVisible();
+  await page.reload();
+  await expect(strip).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Tools' })).toHaveCount(0);
   await idle(page);
   await expect.poll(() => page.evaluate(() => window.__carousel.state().view.design.pages.length)).toBeGreaterThan(3);
-  await expect(page.getByText('Nothing is drawn in this carousel yet.')).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Tools' })).toBeVisible();
   await expect(log(page).getByRole('alert')).toHaveCount(0);
-  await expect(looks.getByRole('radio')).toHaveCount(0);
   await expect(log(page).locator('[data-turn]')).toHaveCount(3);
+  // What was chosen at the start holds like a choice in the panels.
+  const made = await page.evaluate(() => window.__carousel.state().view.design) as unknown as { lockedTokens: string[]; tokens: Record<string, string>; pages: { locked?: string[]; background: { type: string }[] }[] };
+  expect(made.lockedTokens).toContain('accent');
+  expect(made.tokens.bg).toBe('#1A0066');
+  for (const p of made.pages) { expect(p.locked).toContain('background'); expect(p.background.map((l) => l.type)).toEqual(['solid', 'pattern']); }
+});
+
+test('another subject is another carousel: the words go along into its start box', async ({ page, request }) => {
+  const id = await copyOf(request, 'Real 2');
+  await openCarousel(page, id);
+  await send(page, 'do generate {}');
+  await chat(page).getByRole('button', { name: 'Make a new carousel' }).click();
+  await page.waitForURL((u) => u.pathname.startsWith('/c/') && !u.pathname.endsWith(id));
+  await expect(field(page)).toHaveValue('do generate {}');
+  await expect(chat(page).getByRole('region', { name: 'Options' })).toBeVisible();
+  await field(page).fill('');
 });

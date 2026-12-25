@@ -3,6 +3,7 @@ import { CLOSING_LAYOUT, COVER_LAYOUT, DesignSchema, TEAM_FILL_MAX_GAP, type Che
 import type { BranchState } from '../../graph/types.ts';
 import { checkNodeV1 } from '../../nodes/check.ts';
 import { drawVersion, loadDesign, versionDir, withSharedFooter } from './page.ts';
+import { joinRunning } from './running.ts';
 import { conceptOf, currentOf, forSlide, sheetOf, type DesignCtx, type DesignWork, type PageVersion } from './state.ts';
 
 /** The slides of a look as one carousel: the version each ends with, one design, one picture of all, and the plain slide that stands in for one that failed. */
@@ -60,7 +61,7 @@ export async function assemble(ctx: DesignCtx, work: DesignWork): Promise<Assemb
   const first = parts[0]!;
   const nodes = new Set<string>();
   const design = DesignSchema.parse({
-    ...first, format: { ...first.format, kind: 'carousel' }, pages: parts.flatMap((d) => d.pages),
+    ...first, format: { ...first.format, kind: 'carousel' }, pages: joinRunning(parts.flatMap((d) => d.pages)),
     claims: parts.flatMap((d) => d.claims).filter((c) => !nodes.has(c.nodeId) && nodes.add(c.nodeId)), nextId: Math.max(...parts.map((d) => d.nextId)),
   });
   const branch: BranchState = { conceptId, concept: conceptOf(w), design, lost: [], reports: [], status: 'running', roundTrip: [] };

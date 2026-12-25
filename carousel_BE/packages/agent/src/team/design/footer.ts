@@ -34,6 +34,10 @@ export function logoHow(logo: LogoAsset): string {
   return `<div data-name="Logo" data-image="${logo.asset}" style="width:${Math.round((h * logo.width) / logo.height)}px;height:${h}px"></div>, always in these proportions (${logo.width}×${logo.height}). Never redraw, recolour or cut it. When it does not read on the background, stand it on a small panel.`;
 }
 
+/** The same for the photo of the user: round, beside the name. */
+export const photoHow = (photo: LogoAsset): string =>
+  `<div data-name="Photo" data-image="${photo.asset}" style="width:96px;height:96px;border-radius:50%"></div>, 72 to 240px, beside their name or handle. Never redraw, recolour or cover it.`;
+
 export type FooterWords = {
   /** Extra allowed words, beside the approved ones. */
   texts: CopyText[];
@@ -43,7 +47,7 @@ export type FooterWords = {
   task: string;
 };
 
-export function footerWords(ctx: Pick<SlideCtx, 'rt' | 's'>): FooterWords {
+export function footerWords(ctx: Pick<SlideCtx, 'rt' | 's'> & Partial<Pick<SlideCtx, 'slide'>>): FooterWords {
   const { brand } = ctx.rt;
   const { copy } = ctx.s;
   const shows = brand.footer.showSource;
@@ -58,9 +62,10 @@ export function footerWords(ctx: Pick<SlideCtx, 'rt' | 's'>): FooterWords {
   ];
   const sourceLine = approved ?? made;
   const named = texts.filter((t) => t.kind === 'small').map((t) => `"${t.text}"`);
-  const { logo } = ctx.rt;
+  const { logo, photo } = ctx.rt;
   const task = [
     logo ? `The user's logo goes on the cover, and into the footer when it fits: ${logoHow(logo)}` : '',
+    photo ? `The user's photo goes on the closing slide, beside their name${ctx.slide?.role === 'cover' ? '; on the cover only when it stays small' : ''}: ${photoHow(photo)}` : '',
     `Words a footer may use besides the approved ones: ${named.join(', ')} and the page number.${made ? ` The source line is "${made}".` : ''}`,
     sourceLine ? `When the slide shows facts from a source, the source line ${approved ? `"${approved}" (approved words)` : `"${made}"`} must be readable on it, as a text of its own above the footer: the footer is copied to other slides, the source is not.` : '',
   ].filter(Boolean).join(' ');

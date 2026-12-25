@@ -75,6 +75,27 @@ export const SheetBackgroundSchema = z.object({
 }).strict();
 export type SheetBackground = z.infer<typeof SheetBackgroundSchema>;
 
+/**
+ * One quiet part that runs through all slides (docs/carousel-frontend-plan.md 5.10 C): a line or a wave from edge to edge, or
+ * a decoration that lies half on one slide and half on the next. It is planned once; code puts it on every slide.
+ */
+export const RUNNING_KINDS = ['line', 'wave', 'edge'] as const;
+export type RunningKind = (typeof RUNNING_KINDS)[number];
+/** The thickness of a line, the height of a wave, the width of a decoration, in px. */
+export const RUNNING_SIZE = { line: [2, 40], wave: [24, 200], edge: [160, 800] } as const satisfies Record<RunningKind, readonly [number, number]>;
+export const RUNNING_COLOURS = ['accent', 'accent2', 'panel', 'ink'] as const;
+export const RunningSchema = z.object({
+  kind: z.enum(RUNNING_KINDS),
+  /** The decoration of an "edge"; '' for the others. */
+  decoration: z.string(),
+  color: z.enum(RUNNING_COLOURS), opacity: z.number().min(0.05).max(1),
+  /** Where its middle stands. */
+  y: z.number().int().min(0).max(1350), size: z.number().int().min(2).max(800),
+}).strict();
+export type Running = z.infer<typeof RunningSchema>;
+/** The link of its copies: to the user they are one part. */
+export const RUNNING_LINK = 'running';
+
 export const StyleSheetSchema = z.object({
   version: z.literal(1),
   mood: z.string(),
@@ -89,6 +110,8 @@ export const StyleSheetSchema = z.object({
   line: within(SHEET_LIMITS.line), corner: within(SHEET_LIMITS.corner),
   drawing: z.string(), pictures: z.string(), footer: z.string(),
   backgrounds: z.array(SheetBackgroundSchema).min(1).max(SHEET_LIMITS.backgrounds),
+  /** Missing in most looks, and in carousels made before there was one. */
+  running: RunningSchema.optional(),
   closing: z.string(),
   layouts: z.array(z.object({ name: z.string().min(1), use: z.string(), sketch: z.string() }).strict()).min(SHEET_LIMITS.layoutsMin).max(SHEET_LIMITS.layoutsMax),
   /** Every slide between the cover and the closing: its layout, its background and what is drawn on it. */

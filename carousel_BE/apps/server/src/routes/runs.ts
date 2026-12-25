@@ -1,6 +1,6 @@
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
-import { activeRun, CHAT_ID, addEntry, answerLine, cancelRun, checkResume, continueRun, finishPolish, newRunId, openChat, projectOfRun, readTrace, resumeRun, stoppedRun, type EventSink, type Jobs, type ResumeValue, type Runtime } from '@vb/agent';
+import { activeRun, CHAT_ID, addEntry, answerLine, cancelRun, checkResume, continueRun, CopyEditsSchema, finishPolish, newRunId, openChat, projectOfRun, readTrace, resumeRun, saveWordsDraft, stoppedRun, type EventSink, type Jobs, type ResumeValue, type Runtime, wordsDraft, WordsDraftSchema } from '@vb/agent';
 import { assertProjectId, PathError, type Storage } from '@vb/store';
 import { streamJob } from './sse.ts';
 
@@ -26,7 +26,20 @@ export function runRoutes(store: Storage): Hono {
       assertProjectId(id);
       // `stopped`: a run a server stop broke off, which the user can continue.
       const run = await activeRun(store, id);
-      return c.json({ run, stopped: run ? null : await stoppedRun(store, id) });
+      const words = run?.status === 'interrupted' && run.interrupt?.kind === 'approve_copy' ? (run.interrupt.data as { storyline: { version: number } }).storyline : null;
+      const draft = run && words ? await wordsDraft(store, id, run.runId, words.version) : null;
+      return c.json({ run: run && draft ? { ...run, draft } : run, stopped: run ? null : await stoppedRun(store, id) });
+    })
+    // The words as the user is changing them, before "Approve".
+    .put('/:id/runs/:runId/words', async (c) => {
+      const { id, runId } = c.req.param();
+      assertProjectId(id);
+      assertRunId(runId);
+      const draft = WordsDraftSchema.parse(await c.req.json());
+      const run = await activeRun(store, id);
+      if (run?.runId !== runId || run.interrupt?.kind !== 'approve_copy') return c.json({ error: 'not_waiting_for_that' }, 409);
+      await saveWordsDraft(store, id, runId, draft);
+      return c.json({ ok: true });
     })
     .get('/:id/runs/:runId/trace', async (c) => {
       const id = c.req.param('id');
@@ -62,14 +75,13 @@ export function runRoutes(store: Storage): Hono {
     });
 }
 
-const CopyEditBody = z.object({ id: z.string().min(1).max(40), text: z.string().max(400) }).strict();
 const ResumeBody: z.ZodType<ResumeValue> = z.union([
   z.object({ kind: z.literal('question'), answer: z.string().max(2000).nullable() }).strict(),
   z.object({ kind: z.literal('pick_concept'), action: z.literal('pick'), conceptId: z.string().regex(/^c\d{1,3}$/), designHash: z.string().regex(/^[0-9a-f]{64}$/).optional() }).strict(),
   z.object({ kind: z.literal('pick_concept'), action: z.literal('mix'), conceptId: z.string().regex(/^c\d{1,3}$/), coverOf: z.string().regex(/^c\d{1,3}$/) }).strict(),
   z.object({ kind: z.literal('pick_concept'), action: z.literal('more') }).strict(),
-  z.object({ kind: z.literal('approve_copy'), action: z.literal('approve'), version: z.number().int().min(1), edits: z.array(CopyEditBody).max(40) }).strict(),
-  z.object({ kind: z.literal('approve_copy'), action: z.literal('change'), version: z.number().int().min(1), edits: z.array(CopyEditBody).max(40), comment: z.string().max(2000) }).strict(),
+  z.object({ kind: z.literal('approve_copy'), action: z.literal('approve'), version: z.number().int().min(1), edits: CopyEditsSchema }).strict(),
+  z.object({ kind: z.literal('approve_copy'), action: z.literal('change'), version: z.number().int().min(1), edits: CopyEditsSchema, comment: z.string().max(2000) }).strict(),
 ]);
 
 /** POST /runs/:runId/resume answers an interrupt and streams events like /chat; POST /runs/:runId/cancel ends a run. */

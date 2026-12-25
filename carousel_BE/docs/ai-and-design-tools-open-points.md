@@ -1,6 +1,6 @@
 # What the AI does not use yet
 
-*Written 2026-12-24, after step A of `carousel-design-tools-plan.md`. **Status: since 2026-12-25 all points are planned in `carousel-frontend-plan.md`, section 5.10 and phase 3; see the table in section 4. Steps A (the agents respect and see hand work), B (the chat) and C (the chat uses every design tool) are built since 2026-12-25. Points 1 to 5 and 12 are done for changes in the chat; for new carousels they come with step D. Nothing of it was tried with the real model yet.***
+*Written 2026-12-24, after step A of `carousel-design-tools-plan.md`. **Status: since 2026-12-25 all points are planned in `carousel-frontend-plan.md`, section 5.10 and phase 3; see the table in section 4. Steps A (the agents respect and see hand work), B (the chat) and C (the chat uses every design tool) are built since 2026-12-25. Step D (new carousels with all tools: points 1 to 5 and 12) is built since the same day. Nothing of it was tried with the real model yet.***
 
 Step A gave the user palettes, patterns, gradients, textures, decorations, linked parts and parts over the edge. The canvas and the export know all of them. The agents were left as they are, because a change of their instructions must be tested with a paid run.
 
@@ -53,7 +53,7 @@ Changed 2026-12-25: everything for the agents is now part of phase 3 of `carouse
 |---|---|
 | 7, 8, 9, 13 | Phase 3, step A |
 | 6, 14 | Phase 3, steps B and C |
-| 1, 2, 3, 4, 5, 12 | Phase 3, step D; for changes in the chat already step C |
+| 1, 2, 3, 4, 5, 12 | Built in phase 3, steps C (chat) and D (new carousels); paid run to check |
 | 10 | Later: only when somebody misses it |
 | 11 | Phase 5, with the login |
 

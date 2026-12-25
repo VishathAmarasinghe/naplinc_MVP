@@ -1,5 +1,5 @@
 import {
-  BackgroundLayerSchema, FOOTER_NOTE_MAX_CHARS, FOOTER_NOTE_MAX_WORDS, LAYOUT_PLAN_MAX_CHARS, themeTokens,
+  BackgroundLayerSchema, FOOTER_NOTE_MAX_CHARS, FOOTER_NOTE_MAX_WORDS, GRADIENTS, LAYOUT_PLAN_MAX_CHARS, PATTERN_SCALE, PATTERNS, TEXTURES, themeTokens,
   type BackgroundLayer, type BackgroundLayerLlm, type BrandKit, type Concept, type DesignDraft, type DesignLlm,
 } from '@vb/schema';
 import { JUMBO_USE } from '../../skills/fill.ts';
@@ -55,6 +55,20 @@ export function layerColour(v: string | null): string | null {
   return null;
 }
 
+/** How strong a pattern and a texture are when nobody says so, as in the panels. */
+const QUIET = { pattern: 0.15, texture: 0.12 } as const;
+/** By its name in the list, or as it is written for people. */
+const slugOf = (list: readonly { slug: string; name: string }[], asked: string | null): string | null => {
+  const key = asked?.trim().toLowerCase();
+  return list.find((x) => x.slug === key || x.name.toLowerCase() === key)?.slug ?? null;
+};
+const readyGradient = (name: string | null): BackgroundLayer | null => GRADIENTS.find((g) => g.slug === slugOf(GRADIENTS, name))?.layer ?? null;
+/** What a named layer asks for and does not exist, in words; null when all is well. */
+export function unknownLayer(l: BackgroundLayerLlm): string | null {
+  const list = l.type === 'pattern' ? PATTERNS : l.type === 'texture' ? TEXTURES : l.type === 'gradient' && present(l.name) && !(layerColour(l.from) && layerColour(l.to)) ? GRADIENTS : null;
+  return list && !slugOf(list, l.name) ? `there is no ${l.type} "${l.name ?? ''}" (${list.map((x) => x.slug).join(', ')})` : null;
+}
+
 /** "0.5,0.4" → the point to keep in view; the centre when it is missing or unreadable. */
 function focusOf(v: string | null): { x: number; y: number } {
   const [x, y] = (v ?? '').split(',').map((n) => (n.trim() === '' ? NaN : Number(n)));
@@ -70,6 +84,9 @@ export function toBackground(layers: BackgroundLayerLlm[]): BackgroundLayer[] {
   const out: BackgroundLayer[] = [];
   for (const l of layers) {
     const candidate = l.type === 'solid' ? { type: 'solid', color: layerColour(l.color) }
+      : l.type === 'gradient' && readyGradient(l.name) ? readyGradient(l.name)
+      : l.type === 'pattern' ? { type: 'pattern', pattern: slugOf(PATTERNS, l.name), color: layerColour(l.color) ?? '$ink', opacity: Math.min(l.opacity ?? QUIET.pattern, 1), ...(l.scale ? { scale: Math.min(PATTERN_SCALE[1], Math.max(PATTERN_SCALE[0], l.scale)) } : {}), ...(l.angle ? { angle: l.angle } : {}), ...(l.fade ? { fade: l.fade } : {}) }
+      : l.type === 'texture' ? { type: 'texture', texture: slugOf(TEXTURES, l.name), color: layerColour(l.color) ?? '$ink', opacity: Math.min(l.opacity ?? QUIET.texture, 1) }
       : l.type === 'gradient' ? { type: 'gradient', angle: l.angle ?? 180, from: layerColour(l.from), to: layerColour(l.to) }
         : l.type === 'dots' ? { type: 'dots', gap: l.gap, color: layerColour(l.color), opacity: l.opacity }
           : l.type === 'image' ? { type: 'image', asset: present(l.asset), focus: focusOf(l.focus) }

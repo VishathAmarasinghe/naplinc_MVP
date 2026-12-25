@@ -1,6 +1,6 @@
-import { withProjectLock } from '@vb/store';
-import type { RunEvent } from '@vb/schema';
-import { rememberLook } from '../look.ts';
+import { brandKit, withProjectLock } from '@vb/store';
+import { firstBrand, NO_WORDS, type RunEvent } from '@vb/schema';
+import { lockChoices, rememberLook } from '../look.ts';
 import type { Runtime } from '../runtime.ts';
 import type { GraphUpdate } from './state.ts';
 import type { GraphState } from './types.ts';
@@ -26,8 +26,10 @@ export async function finalizeNode(rt: Runtime, s: GraphState, emit: (e: RunEven
     return slide ? [[p.id, { slide, plan: style?.slides.find((x) => x.slideId === slide.id) ?? null }]] : [];
   })) : {};
   const sides = { slides: slidesJson(slides), ...(style ? { styles: JSON.stringify(style, null, 2) } : {}) };
+  const own = await brandKit(rt.store, firstBrand(rt.brand)).read().catch(() => ({ words: NO_WORDS, former: [] }));
+  const design = lockChoices(b.design, s.input.look, own);
   const meta = await withProjectLock(rt.store, s.projectId, () =>
-    rt.store.saveVersion(s.projectId, b.design!, { author: 'agent', label: `Concept ${id}: ${b.concept.idea}`, sides }));
+    rt.store.saveVersion(s.projectId, design, { author: 'agent', label: `Concept ${id}: ${b.concept.idea}`, sides }));
   // Later edits judge the page by its family (a big statement may keep its space).
   const { direction, idea, headline, strategy, mainVisual, style: _style, ...rest } = b.concept;
   const saved = { id, ...(direction ? { family: direction.family, theme: direction.theme } : {}), strategy, idea, headline, ...(mainVisual ? { mainVisual } : {}), ...(style ? { concept: { ...rest, direction, idea, headline, strategy, mainVisual } } : {}) };

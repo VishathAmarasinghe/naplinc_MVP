@@ -1,8 +1,9 @@
 import { createIdGen } from '@vb/converter';
-import { findNode } from '@vb/ops';
+import { findNode, groundOf } from '@vb/ops';
 import { FOOTER_ZONE, LENDERS_MAX, PAGE_FOOTER_NAME, SHEET_LIMITS, walkNodes, type Design, type ElementNode, type LookChoices, type Node, type PlanDirectionsArgs, type SheetOrigin, type StyleLlm, type StyleSheet } from '@vb/schema';
 import { hasSignature, SIGNATURE, slideOf, templateDraft, templateStyle, templateText, type Template } from '@vb/templates';
 import { RECENT_TEMPLATES, type RecentLook } from '../../look.ts';
+import { layerText } from '../../prompts/layerText.ts';
 import { convertNode } from '../../nodes/convert.ts';
 import { measureDesign } from '../../renderCtx.ts';
 import type { DesignCtx } from './state.ts';
@@ -80,7 +81,9 @@ export function styleWith(raw: StyleLlm, t: Template | null, look: LookChoices, 
       sizes: from.sizes, margin: from.margin, lineWidth: from.line, corner: from.corner, titleAlign: from.align, titleTop: titleTop ?? raw.titleTop,
       footer: hasSignature(t) ? 'the template\'s own row at the bottom, with the name and the handle' : 'none',
       // The template's slides are made for its plain ground. A second ground is for slides the designer draws.
-      backgrounds: [{ use: `${t.info.name}'s own ground`, ink: 'ink' as const, layers: [{ type: 'solid' as const, color: '$bg', angle: null, from: null, to: null, gap: null, opacity: null, asset: null, focus: null }] }, ...raw.backgrounds.slice(1)],
+      backgrounds: [{ use: `${t.info.name}'s own ground`, ink: 'ink' as const, layers: [{ type: 'solid' as const, color: '$bg', name: null, angle: null, from: null, to: null, gap: null, opacity: null, scale: null, fade: null, asset: null, focus: null }] }, ...raw.backgrounds.slice(1)],
+      // Its slides have a way of their own from one to the next.
+      running: null,
     } : {}),
   };
 }
@@ -95,6 +98,8 @@ export function choicesText(ctx: DesignCtx): string[] {
     look.colors ? `their colours, on every look (code sets them): background ${look.colors.bg}, text ${look.colors.ink}, accent ${look.colors.accent}${look.colors.accent2 ? `, second accent ${look.colors.accent2}` : ''}. So let the looks differ in everything else` : '',
     look.fonts?.heading ? `their title font, on every look (code sets it): ${look.fonts.heading.family} ${look.fonts.heading.weight}` : '',
     look.fonts?.body ? `their text font, on every look (code sets it): ${look.fonts.body.family} ${look.fonts.body.weight}` : '',
+    look.background ? `their background, on every slide of every look (code sets it): ${groundOf(look.background).map(layerText).join(', ')}. Name one background; the looks differ in everything else` : '',
+    ctx.rt.photo ? 'their photo: plan a place for it beside their name on the closing slide' : '',
     ctx.rt.logo ? 'their logo: plan a calm place for it on the cover, and in the footer when it fits' : '',
   ].filter(Boolean);
   return said.length ? [`The user chose:\n${said.map((x) => `- ${x}`).join('\n')}`] : [];

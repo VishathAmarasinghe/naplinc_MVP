@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, test } from 'vitest';
 import brandJson from '../../../workspace/brand.json' with { type: 'json' };
 import { DesignSchema, firstBrand, loadBrand, newDesign, type Node } from '@vb/schema';
 import { brandKit, FileStore } from '@vb/store';
-import { madeLook, projectRuntime, settleLook } from './look.ts';
+import { lockChoices, madeLook, projectRuntime, settleLook } from './look.ts';
 import { claimTexts } from './nodes/claimTexts.ts';
 import type { Runtime } from './runtime.ts';
 
@@ -57,4 +57,30 @@ test('a name changed on the slides is the name the agents go on with, and needs 
   const made = await rt.store.createProject({ name: 'Two', design });
   expect((await projectRuntime(rt, made.id)).brand).toMatchObject({ name: 'Ann Lee', handle: '@ann' });
   expect(claimTexts(design).map((t) => t.partId)).toEqual(['n6', 'n7', 'n8']);
+});
+
+test('the photo of the brand goes with the person\'s own name, unless they leave it out', async () => {
+  await kit().save({ revision: 0, words: words({ name: 'Ann' }) });
+  await kit().setPicture('photo', { data: Buffer.from('png'), ext: 'png', mime: 'image/png', width: 300, height: 300, brightness: 0.5 });
+  expect(await settleLook(rt, id, undefined)).toMatchObject({ photo: { asset: 'a1' } });
+  expect((await projectRuntime(rt, id)).photo).toMatchObject({ asset: 'a1' });
+  expect((await settleLook(rt, id, { name: 'Bo' }))!.photo).toBeUndefined();
+  expect((await settleLook(rt, id, { photo: false }))!.photo).toBe(false);
+  expect((await projectRuntime(rt, id)).photo).toBeUndefined();
+});
+
+test('what was chosen at the start is locked like a choice in the panels, and nothing else', () => {
+  const base = newDesign(brand, 'carousel');
+  const design = DesignSchema.parse({ ...base, nextId: 99, pages: [{ ...base.pages[0]!, root: { id: 'r1', tag: 'div', children: [
+    { id: 'n1', tag: 'h1', role: 'headline', runs: [{ text: 'What Ann says' }] }, { id: 'n2', tag: 'div', name: 'Page footer', children: [{ id: 'n3', tag: 'p', runs: [{ text: 'Ann' }] }] },
+    { id: 'n4', type: 'image', asset: 'a7', frame: { w: 90, h: 90, shape: 'oval' }, focus: { x: 0.5, y: 0.5 }, zoom: 1 },
+  ] } }] });
+  const own = firstBrand(brand);
+  expect(lockChoices(design, undefined, own)).toBe(design);
+  const d = lockChoices(design, { name: 'Ann', colors, fonts: { heading: { family: 'Lora', weight: 700 } }, background: { kind: 'pattern', name: 'dots' }, photo: { asset: 'a7', width: 1, height: 1 } }, own);
+  expect(d.lockedTokens).toEqual(expect.arrayContaining(['bg', 'ink', 'accent', 'font-heading']));
+  expect(d.lockedTokens).not.toContain('font-body');
+  expect(d.pages[0]!.locked).toEqual(['background']);
+  const [title, footer, photo] = d.pages[0]!.root.children as { locked?: string[]; children?: { locked?: string[] }[] }[];
+  expect([title!.locked, footer!.children![0]!.locked, photo!.locked]).toEqual([undefined, ['runs'], ['asset']]);
 });

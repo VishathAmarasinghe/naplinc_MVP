@@ -7,7 +7,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 const ALLOWED: Record<string, string[]> = {
   schema: [], ops: ['schema'], blocks: ['schema'], store: ['schema', 'ops'],
-  renderer: ['schema', 'blocks'], converter: ['schema', 'blocks', 'renderer'],
+  renderer: ['schema', 'blocks'], converter: ['schema', 'ops', 'blocks', 'renderer'],
   measure: ['schema'], checks: ['schema', 'renderer', 'blocks', 'measure'],
   hands: ['schema', 'ops', 'blocks', 'renderer', 'measure'],
   assets: ['schema'], templates: ['schema', 'converter', 'renderer', 'checks'],

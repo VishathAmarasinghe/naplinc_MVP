@@ -1,9 +1,9 @@
 import type { LangGraphRunnableConfig } from '@langchain/langgraph';
-import { allowlistShortForPrompt, CLOSING_LAYOUT, COVER_LAYOUT, FONT_CATALOG, MAX_GENERATED_IMAGES, PALETTES, TEAM_LIMITS, type Concept } from '@vb/schema';
+import { allowlistShortForPrompt, CLOSING_LAYOUT, COVER_LAYOUT, FONT_CATALOG, MAX_GENERATED_IMAGES, TEAM_LIMITS, type Concept } from '@vb/schema';
 import { BudgetExceededError, type RunBudget } from '../../models/budget.ts';
 import { themeForPrompt } from './draftPage.ts';
 import { familiesForPrompt } from './directionRules.ts';
-import { fontsForPrompt, innerSlides, OWN_THEME, sheetText } from './sheet.ts';
+import { fontsForPrompt, innerSlides, OWN_THEME, palettesForPrompt, sheetText } from './sheet.ts';
 import { assertFilled, platformVars } from '../../prompts/vars.ts';
 import type { Runtime } from '../../runtime.ts';
 import { brandVars, onDemandSkillList, skillText } from '../../skills/fill.ts';
@@ -71,7 +71,8 @@ export async function directionsTask(ctx: DesignCtx): Promise<string> {
     `Platform: ${p.platform}. ${p.platformNotes} The approved words win over these numbers.`,
     pictureLine(left),
     `The three differ in the idea, the main visual, the background, the colours and the fonts, not only in layout. Checked by code: each has its own strategy, its own cover family, its own kind of background and its own title font; together they use at least two post types, two materials and two sets of colours; at least one uses a theme of the brand; at most one is made of type only. Families: ${familiesForPrompt(left)}`,
-    `Colours: a theme of the brand, or "${OWN_THEME}" with four colours of your own. Ready sets to start from (background, text, accent): ${PALETTES.map((x) => `${x.slug} ${x.colors.bg} ${x.colors.ink} ${x.colors.accent}`).join('; ')}.`,
+    `Colours: a theme of the brand, or "${OWN_THEME}" with four colours of your own. Ready palettes, taken by their name in \`theme\` (background, text, accent, second accent):\n${palettesForPrompt(s.runId)}`,
+    assertFilled(rt.prompts.fill(rt.prompts.load('design_backgrounds').text.trim(), designVars()), 'design_backgrounds prompt'),
     ...choicesText(ctx),
     ...(await templatesTask(ctx)),
     ...(recent.length ? [`The user's last carousels looked like this. Make the new one look different: other colours, other title fonts, another idea.\n${recentText(recent)}`] : []),
