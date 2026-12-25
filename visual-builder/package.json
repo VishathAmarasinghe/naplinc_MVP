@@ -23,7 +23,9 @@
     "score-report": "tsx scripts/score-report.ts",
     "import-library": "tsx scripts/import-library.ts",
     "sync-assets": "tsx scripts/sync-assets.ts",
-    "templates": "tsx scripts/build-templates.ts"
+    "templates": "tsx scripts/build-templates.ts",
+    "templates:sync": "tsx scripts/sync-templates.ts",
+    "templates:measure": "tsx scripts/measure-search.ts"
   },
   "devDependencies": {
     "@fontsource/jetbrains-mono": "5.3.1",

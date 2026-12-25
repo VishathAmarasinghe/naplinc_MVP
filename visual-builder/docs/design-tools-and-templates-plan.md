@@ -4,9 +4,10 @@
 >
 > **Result so far (branch `vb/design-tools`, 2026-12-25):**
 > - Phase 1, the parts templates need: schema, operations, renderer, converter and measuring are taken over from carousel_BE at 1328729, with 83 fonts. All 577 saved designs (817 pages) look exactly the same as before: `npx tsx scripts/compare-renders.ts <older visual-builder folder>`. Still open from phase 1: checks, store and assets.
-> - Phase 3, the templates: 72 post templates in `templates/`, each with `info.json`, HTML and previews. `npm run templates` checks them and writes `catalog.json`. They stay `draft` until the owner has looked at them.
+> - Phase 3, the templates: 72 post templates in `templates/`, each with `info.json`, HTML and previews. `npm run templates` checks them and writes `catalog.json`. All are published (`ready_to_publish`).
 > - The samples T1-T23 and the Canva page gave style, structure and density only. Every layout and drawing is our own.
-> - Not built yet: search index, gallery in the app, design panels, and the agents using the templates.
+> - The search index is built: collection `post_templates`, 72 entries, 29 of 30 test searches right in the first three (docs/template-index.md).
+> - Not built yet: gallery in the app, design panels, and the agents using the templates.
 > - Section 5 planned several layouts per template. So far each template has one.
 
 

@@ -1,6 +1,6 @@
 {
   "id": "b8c8a9ee-5117-4c92-be67-d23d3c28a624",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Search Bar",
   "family": "search-bar-answers",
   "version": 1,
@@ -138,5 +138,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

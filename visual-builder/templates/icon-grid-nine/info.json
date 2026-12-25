@@ -1,6 +1,6 @@
 {
   "id": "e8793a58-edef-45b8-8248-23664ec7c6c9",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Nine Tiles",
   "family": "icon-grid-nine",
   "version": 1,
@@ -153,5 +153,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "id": "6ce31b43-cd1e-4f22-8f32-0beeb9d087d2",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Giant Marks",
   "family": "giant-marks-quote",
   "version": 1,
@@ -102,5 +102,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

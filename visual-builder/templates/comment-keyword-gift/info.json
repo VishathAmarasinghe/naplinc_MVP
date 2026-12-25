@@ -1,6 +1,6 @@
 {
   "id": "fa97e2fc-63db-44e3-a0c4-03a94435eca9",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Comment Keyword",
   "family": "comment-keyword-gift",
   "version": 1,
@@ -134,5 +134,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "id": "218e2769-2469-4fc9-84cc-c78cd21b02a9",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Growing Stairs",
   "family": "growing-stairs",
   "version": 1,
@@ -124,5 +124,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

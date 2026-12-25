@@ -1,6 +1,6 @@
 {
   "id": "d3481183-0884-4787-a3ef-d25b05d1cdc1",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Three Phones",
   "family": "three-phones-tour",
   "version": 1,
@@ -120,5 +120,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

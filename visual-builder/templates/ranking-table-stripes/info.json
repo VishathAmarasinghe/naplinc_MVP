@@ -1,6 +1,6 @@
 {
   "id": "3bff70c8-fe61-4915-a5e7-de3008bb54a0",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Ranking Table",
   "family": "ranking-table-stripes",
   "version": 1,
@@ -204,5 +204,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

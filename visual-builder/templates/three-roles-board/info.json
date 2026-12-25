@@ -1,6 +1,6 @@
 {
   "id": "70619b7e-d0c2-4367-b149-2f5683c6a900",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Three Roles",
   "family": "three-roles-board",
   "version": 1,
@@ -151,5 +151,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

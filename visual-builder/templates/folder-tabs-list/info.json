@@ -1,6 +1,6 @@
 {
   "id": "457c8e91-6963-4581-98e6-7a1c62376cac",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Folder Tabs",
   "family": "folder-tabs-list",
   "version": 1,
@@ -125,5 +125,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

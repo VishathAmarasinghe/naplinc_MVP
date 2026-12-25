@@ -1,6 +1,6 @@
 {
   "id": "e5330e77-ab41-463e-93af-3ebb0a36aa2e",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Ranked Bars",
   "family": "ranked-bars-report",
   "version": 1,
@@ -137,5 +137,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

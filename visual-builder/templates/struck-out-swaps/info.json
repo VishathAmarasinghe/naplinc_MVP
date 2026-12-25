@@ -1,6 +1,6 @@
 {
   "id": "39cbe7e8-b466-4509-afba-275171078292",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Struck Out Swaps",
   "family": "struck-out-swaps",
   "version": 1,
@@ -139,5 +139,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

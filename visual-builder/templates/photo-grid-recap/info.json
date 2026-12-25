@@ -1,6 +1,6 @@
 {
   "id": "e4fd64d0-4bb5-44dc-b6b5-7aaa31ad65bf",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Photo Grid Recap",
   "family": "photo-grid-recap",
   "version": 1,
@@ -125,5 +125,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

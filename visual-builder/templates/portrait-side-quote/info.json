@@ -1,6 +1,6 @@
 {
   "id": "b44e2b23-5e0a-4d74-9550-8df69c70e501",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Portrait Side Quote",
   "family": "portrait-side-quote",
   "version": 1,
@@ -105,5 +105,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

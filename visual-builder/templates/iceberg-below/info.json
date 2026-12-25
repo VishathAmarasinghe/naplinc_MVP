@@ -1,6 +1,6 @@
 {
   "id": "dea34a6f-c2b5-4e1d-9fc0-acc060ca4c82",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Iceberg",
   "family": "iceberg-below",
   "version": 1,
@@ -128,5 +128,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

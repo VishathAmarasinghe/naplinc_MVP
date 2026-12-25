@@ -1,6 +1,6 @@
 {
   "id": "67153727-0030-4e2b-b4f9-cc6daee29f87",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Full Photo Caption",
   "family": "full-photo-caption",
   "version": 1,
@@ -106,5 +106,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

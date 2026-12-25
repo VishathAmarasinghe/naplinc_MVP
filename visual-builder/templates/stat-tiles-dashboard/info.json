@@ -1,6 +1,6 @@
 {
   "id": "95ad31ab-feaf-4ad3-848f-4423991010fb",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Stat Tiles",
   "family": "stat-tiles-dashboard",
   "version": 1,
@@ -182,5 +182,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

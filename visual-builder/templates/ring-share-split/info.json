@@ -1,6 +1,6 @@
 {
   "id": "131fced6-2c95-4cc3-8d07-0efab6ce1c1b",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Ring Share",
   "family": "ring-share-split",
   "version": 1,
@@ -133,5 +133,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

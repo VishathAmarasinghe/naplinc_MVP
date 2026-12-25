@@ -1,6 +1,6 @@
 {
   "id": "cb22d40e-6474-430e-b5a2-3de3f430d9e8",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Open Door Role",
   "family": "open-role-door",
   "version": 1,
@@ -115,5 +115,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

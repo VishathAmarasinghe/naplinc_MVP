@@ -1,6 +1,6 @@
 {
   "id": "be2beca5-f6e7-434e-b11d-cc766521544d",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Twelve Spokes",
   "family": "twelve-spoke-fan",
   "version": 1,
@@ -180,5 +180,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

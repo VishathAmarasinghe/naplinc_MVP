@@ -1,6 +1,6 @@
 {
   "id": "0ddeaa34-1ab7-4a8f-9e48-8466ab6e1afb",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Four Part Loop",
   "family": "four-part-loop",
   "version": 1,
@@ -128,5 +128,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

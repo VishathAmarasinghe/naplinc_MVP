@@ -1,6 +1,6 @@
 {
   "id": "445f0421-80c2-45b9-8304-988f2253c12e",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Week Strip",
   "family": "week-strip-planner",
   "version": 1,
@@ -164,5 +164,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

@@ -29,6 +29,11 @@ export type Studio = {
   measurer: { measure(html: string, pageId: string): Promise<PageMeasurement>; screenshot(html: string): Promise<Buffer> };
 };
 
+/** An exact icon name means that icon; anything else is searched by meaning. */
+export const studioIcons = (index: { get(name: string): string | undefined; has(name: string): boolean; search(q: string, limit?: number): { name: `tabler:${string}` }[] }): Studio['icons'] => ({
+  get: (n) => index.get(n), search: (q) => (index.has(q) ? `tabler:${q}` : index.search(q, 1)[0]?.name ?? null),
+});
+
 const NOTE = 'Built from each info.json. Do not edit by hand: change info.json instead.';
 /** Raise when the checks change, so that every template is checked again. */
 const CHECKS_VERSION = 1;

@@ -1,6 +1,6 @@
 {
   "id": "08aa7be2-815a-4771-bea2-479f29f40f25",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Engine In And Out",
   "family": "engine-in-out",
   "version": 1,
@@ -134,5 +134,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

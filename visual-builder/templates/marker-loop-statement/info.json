@@ -1,6 +1,6 @@
 {
   "id": "35f66cab-a75a-4e0c-9ed5-ffc17df7fb4a",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Marker Loop",
   "family": "marker-loop-statement",
   "version": 1,
@@ -112,5 +112,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

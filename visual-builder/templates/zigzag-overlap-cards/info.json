@@ -1,6 +1,6 @@
 {
   "id": "fc075200-5850-434f-938f-9df4c732faa5",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Zigzag Cards",
   "family": "zigzag-overlap-cards",
   "version": 1,
@@ -132,5 +132,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

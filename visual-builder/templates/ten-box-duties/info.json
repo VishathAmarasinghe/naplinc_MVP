@@ -1,6 +1,6 @@
 {
   "id": "8f683008-bc94-4f10-a3ab-83dbcfe3853e",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Ten Boxes",
   "family": "ten-box-duties",
   "version": 1,
@@ -162,5 +162,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

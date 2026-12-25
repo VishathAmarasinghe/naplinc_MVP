@@ -1,6 +1,6 @@
 {
   "id": "37267058-be41-4a91-ae0d-ecd6ca036011",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Mess To Order",
   "family": "mess-to-order",
   "version": 1,
@@ -126,5 +126,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

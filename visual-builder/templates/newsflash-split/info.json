@@ -1,6 +1,6 @@
 {
   "id": "cccd47b3-ffee-4588-9a5b-cfcc5d3064fc",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Newsflash",
   "family": "newsflash-split",
   "version": 1,
@@ -117,5 +117,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

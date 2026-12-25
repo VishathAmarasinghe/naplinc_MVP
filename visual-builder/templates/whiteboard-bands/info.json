@@ -1,6 +1,6 @@
 {
   "id": "90c8993d-5599-4291-8193-b0806e5cf02a",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Whiteboard Bands",
   "family": "whiteboard-bands",
   "version": 1,
@@ -162,5 +162,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

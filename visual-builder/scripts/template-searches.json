@@ -1,0 +1,356 @@
+[
+ {
+  "query": {
+   "fits": "A single provocative sentence and nothing else",
+   "style": "Huge heavy lettering, flat strong colour",
+   "useCases": "Hot take on how agencies work",
+   "feel": "Loud and sure of itself"
+  },
+  "expect": [
+   "rising-stripes-statement",
+   "tall-word-column",
+   "split-diagonal-statement"
+  ]
+ },
+ {
+  "query": {
+   "fits": "A comforting short thought",
+   "style": "Lots of empty space, delicate serif, pastel shapes",
+   "useCases": "Mental health and burnout at work",
+   "feel": "Tender and slow"
+  },
+  "expect": [
+   "soft-orbs-serif"
+  ]
+ },
+ {
+  "query": {
+   "fits": "Ask followers to choose between four options",
+   "style": "Colourful cards with letters",
+   "useCases": "Audience poll about working from home",
+   "feel": "Welcoming",
+   "needs": {
+    "points": 4
+   }
+  },
+  "expect": [
+   "poll-choice-cards"
+  ]
+ },
+ {
+  "query": {
+   "fits": "What a client said about us, with their face next to it",
+   "style": "Portrait photo, elegant",
+   "useCases": "Customer testimonial for a consultant",
+   "feel": "Credible"
+  },
+  "expect": [
+   "portrait-side-quote"
+  ]
+ },
+ {
+  "query": {
+   "fits": "A long thank-you message from a customer",
+   "style": "Looks like paper and handwriting",
+   "useCases": "Customer feedback",
+   "feel": "Heartfelt"
+  },
+  "expect": [
+   "taped-letter-quote"
+  ]
+ },
+ {
+  "query": {
+   "fits": "A funny back and forth between a client and a designer",
+   "style": "Messenger screenshot look",
+   "useCases": "Freelancer humour",
+   "feel": "Light and relatable"
+  },
+  "expect": [
+   "chat-bubbles-dialogue"
+  ]
+ },
+ {
+  "query": {
+   "fits": "One percentage that surprises",
+   "style": "A meter or dial with the figure",
+   "useCases": "Findings of a survey about remote work",
+   "feel": "Matter of fact",
+   "needs": {
+    "hasPhoto": false
+   }
+  },
+  "expect": [
+   "gauge-one-number",
+   "counted-people-share"
+  ]
+ },
+ {
+  "query": {
+   "fits": "Three results of a project",
+   "style": "Big figures",
+   "useCases": "Client success story of a marketing agency",
+   "feel": "Confident"
+  },
+  "expect": [
+   "three-numbers-shelf"
+  ]
+ },
+ {
+  "query": {
+   "fits": "Six categories compared by amount, biggest first",
+   "style": "Simple chart on white",
+   "useCases": "Where marketing budgets are spent",
+   "feel": "Objective",
+   "needs": {
+    "contentShape": "data"
+   }
+  },
+  "expect": [
+   "ranked-bars-report"
+  ]
+ },
+ {
+  "query": {
+   "fits": "How revenue changed month by month after one decision",
+   "style": "Line chart, dark",
+   "useCases": "Startup growth story",
+   "feel": "Motivating"
+  },
+  "expect": [
+   "rising-line-trend"
+  ]
+ },
+ {
+  "query": {
+   "fits": "How a budget is divided into three parts",
+   "style": "Donut chart",
+   "useCases": "Personal finance advice",
+   "feel": "Considered"
+  },
+  "expect": [
+   "ring-share-split"
+  ]
+ },
+ {
+  "query": {
+   "fits": "Seven things to verify before sending a proposal",
+   "style": "Boxes to tick",
+   "useCases": "Sales freelancers preparing an offer",
+   "feel": "Helpful"
+  },
+  "expect": [
+   "clipboard-checklist"
+  ]
+ },
+ {
+  "query": {
+   "fits": "Five pieces of advice with a line of explanation each",
+   "style": "Simple icons, clean, light",
+   "useCases": "Productivity for managers",
+   "feel": "Relaxed",
+   "needs": {
+    "points": 5
+   }
+  },
+  "expect": [
+   "icon-rows-calm"
+  ]
+ },
+ {
+  "query": {
+   "fits": "Many short tips sorted into six topics to keep for later",
+   "style": "Dense reference page, coloured panels",
+   "useCases": "Excel shortcuts by task",
+   "feel": "Rich in content",
+   "needs": {
+    "density": "detailed"
+   }
+  },
+  "expect": [
+   "six-panel-sheet"
+  ]
+ },
+ {
+  "query": {
+   "fits": "The ten best podcasts in order with a reason for each",
+   "style": "Table with rank numbers",
+   "useCases": "Recommendations for marketers",
+   "feel": "Definite"
+  },
+  "expect": [
+   "ranking-table-stripes"
+  ]
+ },
+ {
+  "query": {
+   "fits": "Two ways of leading a team set against each other",
+   "style": "Two halves, strong colours",
+   "useCases": "Leadership: boss and coach",
+   "feel": "Clear cut"
+  },
+  "expect": [
+   "twin-columns-contrast"
+  ]
+ },
+ {
+  "query": {
+   "fits": "Three software products judged by the same questions",
+   "style": "Table with one winner highlighted",
+   "useCases": "Which CRM to buy",
+   "feel": "Neutral and useful"
+  },
+  "expect": [
+   "question-table-three"
+  ]
+ },
+ {
+  "query": {
+   "fits": "Right and wrong behaviour in job interviews",
+   "style": "Green and red",
+   "useCases": "Career coaching",
+   "feel": "Instructive"
+  },
+  "expect": [
+   "do-dont-lights"
+  ]
+ },
+ {
+  "query": {
+   "fits": "Common beliefs about nutrition and what is really true",
+   "style": "Bold strips",
+   "useCases": "Health coach education",
+   "feel": "Friendly but firm"
+  },
+  "expect": [
+   "myth-fact-strips"
+  ]
+ },
+ {
+  "query": {
+   "fits": "Tasks sorted by urgency and importance",
+   "style": "Matrix with four fields",
+   "useCases": "Time management",
+   "feel": "Logical"
+  },
+  "expect": [
+   "two-way-map"
+  ]
+ },
+ {
+  "query": {
+   "fits": "The history of our company by year",
+   "style": "Vertical line with dates",
+   "useCases": "Company anniversary",
+   "feel": "Sincere"
+  },
+  "expect": [
+   "rail-timeline"
+  ]
+ },
+ {
+  "query": {
+   "fits": "Four actions one after the other to launch a product",
+   "style": "Arrows, bold colour",
+   "useCases": "Method of a product team",
+   "feel": "Full of drive",
+   "needs": {
+    "contentShape": "steps"
+   }
+  },
+  "expect": [
+   "chevron-chain"
+  ]
+ },
+ {
+  "query": {
+   "fits": "A habit that keeps repeating and feeds itself",
+   "style": "Circle of arrows",
+   "useCases": "Customer feedback routine",
+   "feel": "Positive"
+  },
+  "expect": [
+   "four-part-loop"
+  ]
+ },
+ {
+  "query": {
+   "fits": "How many applicants are left after each round",
+   "style": "Narrowing shape",
+   "useCases": "Recruiting process",
+   "feel": "Strict"
+  },
+  "expect": [
+   "sieve-funnel"
+  ]
+ },
+ {
+  "query": {
+   "fits": "How data goes into a tool and what comes out",
+   "style": "Diagram with a centre and lines",
+   "useCases": "Explaining an automation product",
+   "feel": "Clever"
+  },
+  "expect": [
+   "engine-in-out"
+  ]
+ },
+ {
+  "query": {
+   "fits": "Departments and the teams under them",
+   "style": "Tree diagram with boxes",
+   "useCases": "Company structure for new employees",
+   "feel": "Formal"
+  },
+  "expect": [
+   "team-tree"
+  ]
+ },
+ {
+  "query": {
+   "fits": "The effort nobody sees behind a success",
+   "style": "Drawing with a part under water",
+   "useCases": "Life of an entrepreneur",
+   "feel": "Thoughtful"
+  },
+  "expect": [
+   "iceberg-below"
+  ]
+ },
+ {
+  "query": {
+   "fits": "We are looking for one new colleague",
+   "style": "Friendly illustration",
+   "useCases": "Job advert for a sales manager",
+   "feel": "Inviting",
+   "needs": {
+    "hasPhoto": false
+   }
+  },
+  "expect": [
+   "open-role-door"
+  ]
+ },
+ {
+  "query": {
+   "fits": "Invitation to an online talk with day and hour",
+   "style": "Festive, like an admission card",
+   "useCases": "Webinar announcement",
+   "feel": "Exciting"
+  },
+  "expect": [
+   "ticket-event-invite"
+  ]
+ },
+ {
+  "query": {
+   "fits": "Instructions to paste into an AI chat, with the reply",
+   "style": "Code window, monospaced",
+   "useCases": "ChatGPT tips for developers",
+   "feel": "Technical"
+  },
+  "expect": [
+   "terminal-window"
+  ]
+ }
+]

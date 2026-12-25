@@ -1,6 +1,6 @@
 {
   "id": "301a76be-0763-4faf-abc3-a68bf3f3dfeb",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Hub And Ten Cards",
   "family": "hub-ten-cards",
   "version": 1,
@@ -165,5 +165,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

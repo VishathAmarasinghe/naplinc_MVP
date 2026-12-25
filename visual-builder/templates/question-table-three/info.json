@@ -1,6 +1,6 @@
 {
   "id": "9d9707f8-ddf9-406b-9d57-024c8c9de412",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Question Table",
   "family": "question-table-three",
   "version": 1,
@@ -173,5 +173,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

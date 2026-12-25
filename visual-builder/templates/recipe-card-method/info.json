@@ -1,6 +1,6 @@
 {
   "id": "d9c6ab4a-d8c5-4c36-88f2-fb4d4a0cd7c7",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Recipe Card",
   "family": "recipe-card-method",
   "version": 1,
@@ -137,5 +137,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

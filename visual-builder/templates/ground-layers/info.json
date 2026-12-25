@@ -1,6 +1,6 @@
 {
   "id": "13203cf3-e9ee-454e-b55e-fecdc9edc856",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Ground Layers",
   "family": "ground-layers",
   "version": 1,
@@ -121,5 +121,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

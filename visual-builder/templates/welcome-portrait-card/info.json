@@ -1,6 +1,6 @@
 {
   "id": "bee17bd0-6f65-460c-8278-b9eb804acf1a",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Welcome Card",
   "family": "welcome-portrait-card",
   "version": 1,
@@ -118,5 +118,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

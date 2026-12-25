@@ -1,6 +1,6 @@
 {
   "id": "4dd90c8d-7501-4175-be89-c094aeb26403",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Winding Trail",
   "family": "winding-trail",
   "version": 1,
@@ -130,5 +130,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

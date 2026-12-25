@@ -1,6 +1,6 @@
 {
   "id": "e3685aa4-d6c0-4ce2-97b2-69cb6804adac",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Chat Bubbles",
   "family": "chat-bubbles-dialogue",
   "version": 1,
@@ -118,5 +118,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

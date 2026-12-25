@@ -6,6 +6,7 @@ import { validateBlockData } from '@vb/blocks';
 import type { ApplyOptions } from '@vb/ops';
 import type { BrandKit } from '@vb/schema';
 import { NotFoundError, PathError, type Storage } from '@vb/store';
+import type { TemplateIndex } from '@vb/templates';
 import { assetRoutes } from './routes/assets.ts';
 import { brandRoutes } from './routes/brand.ts';
 import { chatRoutes } from './routes/chat.ts';
@@ -16,8 +17,9 @@ import { iconRoutes } from './routes/icons.ts';
 import { projectRoutes } from './routes/projects.ts';
 import { conceptRoutes } from './routes/concepts.ts';
 import { runActionRoutes, runRoutes } from './routes/runs.ts';
+import { templateIndexRoutes } from './routes/templates.ts';
 
-export type AppDeps = { store: Storage; brand: BrandKit; validateBlock?: ApplyOptions['validateBlock']; icons?: IconIndex; runtime?: Runtime };
+export type AppDeps = { store: Storage; brand: BrandKit; validateBlock?: ApplyOptions['validateBlock']; icons?: IconIndex; runtime?: Runtime; templates?: TemplateIndex };
 
 export class BadRequest extends Error {}
 
@@ -37,6 +39,7 @@ export function createApp(input: AppDeps): Hono {
     app.route('/api', chatRoutes(deps.runtime, registry));
     app.route('/api', runActionRoutes(deps.runtime, registry));
   }
+  if (deps.templates) app.route('/api/templates', templateIndexRoutes(deps.templates));
   app.route('/api/brand', brandRoutes(deps));
   app.route('/api/icons', iconRoutes(deps.icons ?? emptyIconIndex));
   app.route('/files', fileRoutes(deps));

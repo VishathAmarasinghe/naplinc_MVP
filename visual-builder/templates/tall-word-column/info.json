@@ -1,6 +1,6 @@
 {
   "id": "05747137-7673-4a5b-9c18-3ba9d0dbeab1",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Tall Word",
   "family": "tall-word-column",
   "version": 1,
@@ -108,5 +108,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

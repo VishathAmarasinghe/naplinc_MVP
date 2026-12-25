@@ -1,6 +1,6 @@
 {
   "id": "9502189d-dd07-4e69-bd58-5d442a158dee",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Rising Stripes",
   "family": "rising-stripes-statement",
   "version": 1,
@@ -105,5 +105,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

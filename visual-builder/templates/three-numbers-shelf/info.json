@@ -1,6 +1,6 @@
 {
   "id": "da5ceece-064e-48b2-9cbd-47a3b64bd6e9",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Three Numbers",
   "family": "three-numbers-shelf",
   "version": 1,
@@ -32,7 +32,7 @@
     }
   },
   "embed": {
-    "fits": "Three figures of the same kind of weight, each with a line that says what it means.",
+    "fits": "Three key results or numbers of one project, client or period, each with a line that says what it means.",
     "style": "Three full-width shelves, each with a very wide display figure on the left and a short explanation on the right, on dark indigo.",
     "useCases": "Quarter results, case studies, a year in numbers.",
     "feel": "Proud but factual, never boasting."
@@ -121,5 +121,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:14:06.904Z"
+  }
 }

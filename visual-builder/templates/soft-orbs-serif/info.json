@@ -1,6 +1,6 @@
 {
   "id": "22bdca62-7fd6-4123-aec7-8f2c8d64fd4a",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Soft Orbs",
   "family": "soft-orbs-serif",
   "version": 1,
@@ -102,5 +102,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

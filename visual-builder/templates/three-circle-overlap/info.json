@@ -1,6 +1,6 @@
 {
   "id": "de22edc7-01ae-4d4e-8d1f-f948fb2a840f",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Three Circles",
   "family": "three-circle-overlap",
   "version": 1,
@@ -120,5 +120,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

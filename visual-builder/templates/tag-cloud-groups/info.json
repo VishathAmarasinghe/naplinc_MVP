@@ -1,6 +1,6 @@
 {
   "id": "9a9bfd6d-0858-4ab4-b047-73ca90d3dfbc",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Tag Groups",
   "family": "tag-cloud-groups",
   "version": 1,
@@ -162,5 +162,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

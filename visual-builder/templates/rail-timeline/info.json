@@ -1,6 +1,6 @@
 {
   "id": "1efe8f09-11db-47e1-86dc-48e6a18c0048",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Rail Timeline",
   "family": "rail-timeline",
   "version": 1,
@@ -145,5 +145,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:14:21.467Z"
+  }
 }

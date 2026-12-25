@@ -1,6 +1,6 @@
 {
   "id": "52cbac24-8489-407e-8b85-d3de761a146a",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Six Panel Sheet",
   "family": "six-panel-sheet",
   "version": 1,
@@ -194,5 +194,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

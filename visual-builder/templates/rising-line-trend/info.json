@@ -1,6 +1,6 @@
 {
   "id": "5f0867e9-c9bf-4784-b3c1-654603ebca2b",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Rising Line",
   "family": "rising-line-trend",
   "version": 1,
@@ -127,5 +127,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

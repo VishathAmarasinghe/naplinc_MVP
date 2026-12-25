@@ -1,6 +1,6 @@
 {
   "id": "9095e081-e4ec-4e20-b1be-303b7e694612",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Element Tiles",
   "family": "letter-tiles-elements",
   "version": 1,
@@ -219,5 +219,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

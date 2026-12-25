@@ -1,6 +1,6 @@
 {
   "id": "f329acd0-e834-4f29-b13a-98a7464f8d0e",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "One Leads",
   "family": "one-leads-stack",
   "version": 1,
@@ -126,5 +126,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

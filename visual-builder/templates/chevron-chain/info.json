@@ -1,6 +1,6 @@
 {
   "id": "512768f4-1246-4083-90c0-6b9abc446a5c",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Chevron Chain",
   "family": "chevron-chain",
   "version": 1,
@@ -123,5 +123,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

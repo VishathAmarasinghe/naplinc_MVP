@@ -1,6 +1,6 @@
 {
   "id": "549b229b-c06b-4b8a-a719-040de3f10035",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Magazine Cover",
   "family": "magazine-cover-story",
   "version": 1,
@@ -135,5 +135,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

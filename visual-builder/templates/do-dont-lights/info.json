@@ -1,6 +1,6 @@
 {
   "id": "ff7d0e09-bec5-4ba4-bb16-508051e2d093",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Do And Dont",
   "family": "do-dont-lights",
   "version": 1,
@@ -132,5 +132,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

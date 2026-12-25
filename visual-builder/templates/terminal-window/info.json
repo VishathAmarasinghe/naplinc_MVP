@@ -1,6 +1,6 @@
 {
   "id": "52a38fa4-1e3a-4fca-bc42-022bbbe01045",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Terminal Window",
   "family": "terminal-window",
   "version": 1,
@@ -122,5 +122,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

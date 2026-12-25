@@ -1,6 +1,6 @@
 {
   "id": "ef92403b-2dd5-4648-a216-a0d541f8a5d7",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Poll Cards",
   "family": "poll-choice-cards",
   "version": 1,
@@ -115,5 +115,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

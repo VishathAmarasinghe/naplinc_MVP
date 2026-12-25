@@ -1,6 +1,6 @@
 {
   "id": "2360d2a2-8bc1-4545-955f-c2a1096dbc57",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Funnel",
   "family": "sieve-funnel",
   "version": 1,
@@ -130,5 +130,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "id": "72fedc7b-879b-46cf-bffe-e7dcc3b26224",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Sliders",
   "family": "slider-extremes",
   "version": 1,
@@ -132,5 +132,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

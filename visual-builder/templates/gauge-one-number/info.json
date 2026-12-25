@@ -1,6 +1,6 @@
 {
   "id": "c4e1cdb8-c8b5-4d21-b310-c35de9946a69",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Gauge Number",
   "family": "gauge-one-number",
   "version": 1,
@@ -111,5 +111,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

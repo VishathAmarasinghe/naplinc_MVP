@@ -1,6 +1,6 @@
 {
   "id": "a2616103-6ded-494e-adcb-2dd8b7bc6699",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Split Diagonal",
   "family": "split-diagonal-statement",
   "version": 1,
@@ -115,5 +115,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

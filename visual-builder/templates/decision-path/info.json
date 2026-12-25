@@ -1,6 +1,6 @@
 {
   "id": "ffd8afce-5079-4fef-b07b-4fc5c7451183",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Decision Path",
   "family": "decision-path",
   "version": 1,
@@ -140,5 +140,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

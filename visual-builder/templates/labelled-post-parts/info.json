@@ -1,6 +1,6 @@
 {
   "id": "ad8cf4cb-64f6-4340-8fb0-2c593223fc86",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Labelled Parts",
   "family": "labelled-post-parts",
   "version": 1,
@@ -133,5 +133,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "id": "5e0ebcba-6560-4ecb-b977-12b57d3ece62",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Taped Letter",
   "family": "taped-letter-quote",
   "version": 1,
@@ -111,5 +111,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

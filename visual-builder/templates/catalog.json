@@ -5,7 +5,7 @@
       "id": "bca23587-6ca7-49f5-b468-938c20e8dd0a",
       "slug": "bookshelf-levels",
       "name": "Bookshelf",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "ae547b3dbe176d4e",
@@ -135,7 +135,7 @@
       "id": "e3685aa4-d6c0-4ce2-97b2-69cb6804adac",
       "slug": "chat-bubbles-dialogue",
       "name": "Chat Bubbles",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "20b7beb5dabd0020",
@@ -265,7 +265,7 @@
       "id": "512768f4-1246-4083-90c0-6b9abc446a5c",
       "slug": "chevron-chain",
       "name": "Chevron Chain",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "ffa4224268486a6a",
@@ -400,7 +400,7 @@
       "id": "ae60b18e-4731-4c1f-94ca-9a35d13e67d7",
       "slug": "clipboard-checklist",
       "name": "Clipboard Checklist",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "ba095612929039e3",
@@ -533,7 +533,7 @@
       "id": "fa97e2fc-63db-44e3-a0c4-03a94435eca9",
       "slug": "comment-keyword-gift",
       "name": "Comment Keyword",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "3e1402ed879e98f2",
@@ -679,7 +679,7 @@
       "id": "ae5ddf29-e05e-4cf2-ac42-7cba8fbe60ba",
       "slug": "counted-people-share",
       "name": "Counted People",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "34ccbb2b58d67100",
@@ -797,7 +797,7 @@
       "id": "ffd8afce-5079-4fef-b07b-4fc5c7451183",
       "slug": "decision-path",
       "name": "Decision Path",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "4553686f100f68f6",
@@ -949,7 +949,7 @@
       "id": "d6552e58-058b-4526-bd1b-1b42b66e069b",
       "slug": "dictionary-entries",
       "name": "Dictionary Page",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "9cbfd6318a350f5e",
@@ -1113,7 +1113,7 @@
       "id": "ff7d0e09-bec5-4ba4-bb16-508051e2d093",
       "slug": "do-dont-lights",
       "name": "Do And Dont",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "a43446587ada397b",
@@ -1257,7 +1257,7 @@
       "id": "08aa7be2-815a-4771-bea2-479f29f40f25",
       "slug": "engine-in-out",
       "name": "Engine In And Out",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "523a47ea995a3423",
@@ -1403,7 +1403,7 @@
       "id": "457c8e91-6963-4581-98e6-7a1c62376cac",
       "slug": "folder-tabs-list",
       "name": "Folder Tabs",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "d89cc7837377a592",
@@ -1540,7 +1540,7 @@
       "id": "0ddeaa34-1ab7-4a8f-9e48-8466ab6e1afb",
       "slug": "four-part-loop",
       "name": "Four Part Loop",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "f3c3eaf86937810b",
@@ -1680,7 +1680,7 @@
       "id": "67153727-0030-4e2b-b4f9-cc6daee29f87",
       "slug": "full-photo-caption",
       "name": "Full Photo Caption",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "489abd2c9d82aea8",
@@ -1798,7 +1798,7 @@
       "id": "c4e1cdb8-c8b5-4d21-b310-c35de9946a69",
       "slug": "gauge-one-number",
       "name": "Gauge Number",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "e6beafa9a788fe0b",
@@ -1921,7 +1921,7 @@
       "id": "6ce31b43-cd1e-4f22-8f32-0beeb9d087d2",
       "slug": "giant-marks-quote",
       "name": "Giant Marks",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "b67e05e1f7a08df3",
@@ -2035,7 +2035,7 @@
       "id": "13203cf3-e9ee-454e-b55e-fecdc9edc856",
       "slug": "ground-layers",
       "name": "Ground Layers",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "84d49053668e0530",
@@ -2168,7 +2168,7 @@
       "id": "218e2769-2469-4fc9-84cc-c78cd21b02a9",
       "slug": "growing-stairs",
       "name": "Growing Stairs",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "111a2a7d83dbf799",
@@ -2304,7 +2304,7 @@
       "id": "301a76be-0763-4faf-abc3-a68bf3f3dfeb",
       "slug": "hub-ten-cards",
       "name": "Hub And Ten Cards",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "86b0e033a15dd5ad",
@@ -2481,7 +2481,7 @@
       "id": "dea34a6f-c2b5-4e1d-9fc0-acc060ca4c82",
       "slug": "iceberg-below",
       "name": "Iceberg",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "f62b36a83abecac6",
@@ -2621,7 +2621,7 @@
       "id": "e8793a58-edef-45b8-8248-23664ec7c6c9",
       "slug": "icon-grid-nine",
       "name": "Nine Tiles",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "dda5fce974d7627e",
@@ -2786,7 +2786,7 @@
       "id": "d91ba416-1844-48bb-98d4-3ca6b6345bad",
       "slug": "icon-rows-calm",
       "name": "Calm Icon Rows",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "00208843a8e68a0d",
@@ -2928,7 +2928,7 @@
       "id": "ad8cf4cb-64f6-4340-8fb0-2c593223fc86",
       "slug": "labelled-post-parts",
       "name": "Labelled Parts",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "9b4229abc2acd5a7",
@@ -3073,7 +3073,7 @@
       "id": "9095e081-e4ec-4e20-b1be-303b7e694612",
       "slug": "letter-tiles-elements",
       "name": "Element Tiles",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "b2793548fa838d72",
@@ -3304,7 +3304,7 @@
       "id": "549b229b-c06b-4b8a-a719-040de3f10035",
       "slug": "magazine-cover-story",
       "name": "Magazine Cover",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "70f925931105bde8",
@@ -3451,7 +3451,7 @@
       "id": "35f66cab-a75a-4e0c-9ed5-ffc17df7fb4a",
       "slug": "marker-loop-statement",
       "name": "Marker Loop",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "52b7bc15f3267136",
@@ -3575,7 +3575,7 @@
       "id": "37267058-be41-4a91-ae0d-ecd6ca036011",
       "slug": "mess-to-order",
       "name": "Mess To Order",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "f6093210f85c7dfe",
@@ -3713,7 +3713,7 @@
       "id": "38d2b19c-edb4-4c5e-acf8-9869b8de810a",
       "slug": "myth-fact-strips",
       "name": "Myth And Fact",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "c52578e552b4d1c8",
@@ -3864,7 +3864,7 @@
       "id": "b726f6d0-849f-4c9e-bd3d-8720e6c691cf",
       "slug": "neon-tool-rows",
       "name": "Neon Tool Rows",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "e2861e6ac5788a40",
@@ -4040,7 +4040,7 @@
       "id": "cccd47b3-ffee-4588-9a5b-cfcc5d3064fc",
       "slug": "newsflash-split",
       "name": "Newsflash",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "17803632665047eb",
@@ -4169,7 +4169,7 @@
       "id": "f329acd0-e834-4f29-b13a-98a7464f8d0e",
       "slug": "one-leads-stack",
       "name": "One Leads",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "493ae3499dfc61da",
@@ -4307,7 +4307,7 @@
       "id": "cb22d40e-6474-430e-b5a2-3de3f430d9e8",
       "slug": "open-role-door",
       "name": "Open Door Role",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "a33579443878531d",
@@ -4434,7 +4434,7 @@
       "id": "e4fd64d0-4bb5-44dc-b6b5-7aaa31ad65bf",
       "slug": "photo-grid-recap",
       "name": "Photo Grid Recap",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "af246898bd2499fe",
@@ -4571,7 +4571,7 @@
       "id": "ef92403b-2dd5-4648-a216-a0d541f8a5d7",
       "slug": "poll-choice-cards",
       "name": "Poll Cards",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "8c1c8a8a990978a6",
@@ -4698,7 +4698,7 @@
       "id": "b44e2b23-5e0a-4d74-9550-8df69c70e501",
       "slug": "portrait-side-quote",
       "name": "Portrait Side Quote",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "9b4750fe9464e3a1",
@@ -4815,7 +4815,7 @@
       "id": "9d9707f8-ddf9-406b-9d57-024c8c9de412",
       "slug": "question-table-three",
       "name": "Question Table",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "086b516ff16105ff",
@@ -5000,7 +5000,7 @@
       "id": "1efe8f09-11db-47e1-86dc-48e6a18c0048",
       "slug": "rail-timeline",
       "name": "Rail Timeline",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "e355e91ee072d7bc",
@@ -5157,7 +5157,7 @@
       "id": "e5330e77-ab41-463e-93af-3ebb0a36aa2e",
       "slug": "ranked-bars-report",
       "name": "Ranked Bars",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "724e09ad505fa796",
@@ -5306,7 +5306,7 @@
       "id": "3bff70c8-fe61-4915-a5e7-de3008bb54a0",
       "slug": "ranking-table-stripes",
       "name": "Ranking Table",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "4d01e7c741cc4ad1",
@@ -5522,7 +5522,7 @@
       "id": "d9c6ab4a-d8c5-4c36-88f2-fb4d4a0cd7c7",
       "slug": "recipe-card-method",
       "name": "Recipe Card",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "d226534e5fa12b24",
@@ -5671,7 +5671,7 @@
       "id": "20ad40d8-d081-4de4-8272-a43cfd9edba9",
       "slug": "ribbon-lines-quote",
       "name": "Ribbon Lines",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "5558032dec63b43a",
@@ -5798,7 +5798,7 @@
       "id": "131fced6-2c95-4cc3-8d07-0efab6ce1c1b",
       "slug": "ring-share-split",
       "name": "Ring Share",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "88437739d095b471",
@@ -5943,7 +5943,7 @@
       "id": "5f0867e9-c9bf-4784-b3c1-654603ebca2b",
       "slug": "rising-line-trend",
       "name": "Rising Line",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "551044e50f5f4fb7",
@@ -6082,7 +6082,7 @@
       "id": "9502189d-dd07-4e69-bd58-5d442a158dee",
       "slug": "rising-stripes-statement",
       "name": "Rising Stripes",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "ec8b581ac5979c47",
@@ -6199,7 +6199,7 @@
       "id": "b8c8a9ee-5117-4c92-be67-d23d3c28a624",
       "slug": "search-bar-answers",
       "name": "Search Bar",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "a5efe241c2b9f551",
@@ -6349,7 +6349,7 @@
       "id": "2360d2a2-8bc1-4545-955f-c2a1096dbc57",
       "slug": "sieve-funnel",
       "name": "Funnel",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "cb9500604cfb9fb7",
@@ -6491,7 +6491,7 @@
       "id": "52cbac24-8489-407e-8b85-d3de761a146a",
       "slug": "six-panel-sheet",
       "name": "Six Panel Sheet",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "cdffe0072c02674a",
@@ -6697,7 +6697,7 @@
       "id": "72fedc7b-879b-46cf-bffe-e7dcc3b26224",
       "slug": "slider-extremes",
       "name": "Sliders",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "cf5d1a40f7be575b",
@@ -6841,7 +6841,7 @@
       "id": "22bdca62-7fd6-4123-aec7-8f2c8d64fd4a",
       "slug": "soft-orbs-serif",
       "name": "Soft Orbs",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "d3e3c86b4da54550",
@@ -6955,7 +6955,7 @@
       "id": "a2616103-6ded-494e-adcb-2dd8b7bc6699",
       "slug": "split-diagonal-statement",
       "name": "Split Diagonal",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "8f8afb97a3f1a227",
@@ -7082,7 +7082,7 @@
       "id": "84f3e25b-68ad-41a9-94c3-68e4ddcdcdd0",
       "slug": "stage-light-reveal",
       "name": "Stage Light",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "2604f76015fe6054",
@@ -7206,7 +7206,7 @@
       "id": "95ad31ab-feaf-4ad3-848f-4423991010fb",
       "slug": "stat-tiles-dashboard",
       "name": "Stat Tiles",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "47fbf8d5f496d0c0",
@@ -7400,7 +7400,7 @@
       "id": "9970fe7b-3e13-415e-8aec-b1f6bd8eb1d7",
       "slug": "sticky-note-wall",
       "name": "Sticky Wall",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "d1948a74e3660a4e",
@@ -7534,7 +7534,7 @@
       "id": "39cbe7e8-b466-4509-afba-275171078292",
       "slug": "struck-out-swaps",
       "name": "Struck Out Swaps",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "1b143e13f5ccdc11",
@@ -7685,7 +7685,7 @@
       "id": "9a9bfd6d-0858-4ab4-b047-73ca90d3dfbc",
       "slug": "tag-cloud-groups",
       "name": "Tag Groups",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "76aa988b9e82bb6f",
@@ -7859,7 +7859,7 @@
       "id": "05747137-7673-4a5b-9c18-3ba9d0dbeab1",
       "slug": "tall-word-column",
       "name": "Tall Word",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "e12c0f90ab1aaf88",
@@ -7979,7 +7979,7 @@
       "id": "5e0ebcba-6560-4ecb-b977-12b57d3ece62",
       "slug": "taped-letter-quote",
       "name": "Taped Letter",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "8d3fa4b88de68ce5",
@@ -8102,7 +8102,7 @@
       "id": "ef369ce5-f769-4df5-ab4e-244c6af8e95c",
       "slug": "team-tree",
       "name": "Team Tree",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "6cca64309632ba74",
@@ -8253,7 +8253,7 @@
       "id": "8f683008-bc94-4f10-a3ab-83dbcfe3853e",
       "slug": "ten-box-duties",
       "name": "Ten Boxes",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "8be6ea78dad1a7e3",
@@ -8427,7 +8427,7 @@
       "id": "52a38fa4-1e3a-4fca-bc42-022bbbe01045",
       "slug": "terminal-window",
       "name": "Terminal Window",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "1c9979fec9adf7ed",
@@ -8561,7 +8561,7 @@
       "id": "de22edc7-01ae-4d4e-8d1f-f948fb2a840f",
       "slug": "three-circle-overlap",
       "name": "Three Circles",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "fa3a48b05ce5e089",
@@ -8693,10 +8693,10 @@
       "id": "da5ceece-064e-48b2-9cbd-47a3b64bd6e9",
       "slug": "three-numbers-shelf",
       "name": "Three Numbers",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
-        "hash": "f503dd23fcfba63e",
+        "hash": "a41c3539b6b5fc1d",
         "problems": []
       },
       "family": "three-numbers-shelf",
@@ -8729,7 +8729,7 @@
         }
       },
       "embed": {
-        "fits": "Three figures of the same kind of weight, each with a line that says what it means.",
+        "fits": "Three key results or numbers of one project, client or period, each with a line that says what it means.",
         "style": "Three full-width shelves, each with a very wide display figure on the left and a short explanation on the right, on dark indigo.",
         "useCases": "Quarter results, case studies, a year in numbers.",
         "feel": "Proud but factual, never boasting."
@@ -8826,7 +8826,7 @@
       "id": "d3481183-0884-4787-a3ef-d25b05d1cdc1",
       "slug": "three-phones-tour",
       "name": "Three Phones",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "b02082026f976bf7",
@@ -8958,7 +8958,7 @@
       "id": "70619b7e-d0c2-4367-b149-2f5683c6a900",
       "slug": "three-roles-board",
       "name": "Three Roles",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "517a178d0a52c7f4",
@@ -9121,7 +9121,7 @@
       "id": "bd321d6e-657f-4618-b491-4fa5e0051826",
       "slug": "ticket-event-invite",
       "name": "Event Ticket",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "c3bf260d79d4ea7b",
@@ -9262,7 +9262,7 @@
       "id": "be2beca5-f6e7-434e-b11d-cc766521544d",
       "slug": "twelve-spoke-fan",
       "name": "Twelve Spokes",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "58ac7b613a4be0d9",
@@ -9454,7 +9454,7 @@
       "id": "cab2f051-5511-4889-ac99-8ff6fa0bf39c",
       "slug": "twin-columns-contrast",
       "name": "Twin Columns",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "61287ee28cbd5387",
@@ -9599,7 +9599,7 @@
       "id": "e6272def-7fd3-4bb9-bfb7-cf31c45b1f9a",
       "slug": "two-way-map",
       "name": "Two Way Map",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "283c7794c66a3187",
@@ -9742,7 +9742,7 @@
       "id": "445f0421-80c2-45b9-8304-988f2253c12e",
       "slug": "week-strip-planner",
       "name": "Week Strip",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "5a7595d0a429fefd",
@@ -9918,7 +9918,7 @@
       "id": "bee17bd0-6f65-460c-8278-b9eb804acf1a",
       "slug": "welcome-portrait-card",
       "name": "Welcome Card",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "8b9fbc8fffd6f65b",
@@ -10048,7 +10048,7 @@
       "id": "90c8993d-5599-4291-8193-b0806e5cf02a",
       "slug": "whiteboard-bands",
       "name": "Whiteboard Bands",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "ddf5a208c202d978",
@@ -10222,7 +10222,7 @@
       "id": "4dd90c8d-7501-4175-be89-c094aeb26403",
       "slug": "winding-trail",
       "name": "Winding Trail",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "5ee5a458f8beba1c",
@@ -10364,7 +10364,7 @@
       "id": "fc075200-5850-434f-938f-9df4c732faa5",
       "slug": "zigzag-overlap-cards",
       "name": "Zigzag Cards",
-      "status": "draft",
+      "status": "ready_to_publish",
       "check": {
         "ok": true,
         "hash": "31b7896aaa35cb33",

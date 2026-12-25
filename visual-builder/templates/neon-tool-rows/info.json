@@ -1,6 +1,6 @@
 {
   "id": "b726f6d0-849f-4c9e-bd3d-8720e6c691cf",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Neon Tool Rows",
   "family": "neon-tool-rows",
   "version": 1,
@@ -164,5 +164,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

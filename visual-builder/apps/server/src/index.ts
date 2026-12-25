@@ -3,6 +3,8 @@ import { access } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bagOfWordsEmbed, checkLangfuse, createRuntime, fakeChatFactoryFromFile, generateTool, type FakeRouteModule, recoverRuns, registerAgentTool, restyleTool, startLangfuse, stopLangfuse } from '@vb/agent';
+import { pixelDiff } from '@vb/measure/node';
+import { indexSettings, startTemplateIndex, studioIcons } from '@vb/templates';
 import { createApp } from './app.ts';
 import { loadEnv } from './env.ts';
 import { ensureWorkspace, readBrand } from './workspace.ts';
@@ -35,9 +37,11 @@ const recovered = await recoverRuns(runtime);
 if (recovered.interrupted || recovered.failed || recovered.stopped) console.warn(`[server] runs after restart: ${recovered.interrupted} waiting on the user, ${recovered.failed} stopped mid-step (failed), ${recovered.stopped} two-agent runs stopped (they can continue)`);
 registerAgentTool(generateTool);
 registerAgentTool(restyleTool);
-const app = createApp({ store: runtime.store, brand, icons: runtime.icons, runtime });
+const { icons } = runtime;
+const templates = fakeModel ? undefined : startTemplateIndex(indexSettings(process.cwd()), { brand, icons: studioIcons(icons), measurer: runtime.measurer, diff: pixelDiff });
+const app = createApp({ store: runtime.store, brand, icons, runtime, ...(templates ? { templates } : {}) });
 
-const shutdown = () => { void Promise.allSettled([runtime.measurer.close(), stopLangfuse()]).finally(() => process.exit(0)); };
+const shutdown = () => { templates?.close(); void Promise.allSettled([runtime.measurer.close(), stopLangfuse()]).finally(() => process.exit(0)); };
 process.once('SIGINT', shutdown);
 process.once('SIGTERM', shutdown);
 

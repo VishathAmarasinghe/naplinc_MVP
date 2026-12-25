@@ -1,6 +1,6 @@
 {
   "id": "ae60b18e-4731-4c1f-94ca-9a35d13e67d7",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Clipboard Checklist",
   "family": "clipboard-checklist",
   "version": 1,
@@ -121,5 +121,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }

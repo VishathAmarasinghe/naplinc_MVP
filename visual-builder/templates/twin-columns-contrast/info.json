@@ -1,6 +1,6 @@
 {
   "id": "cab2f051-5511-4889-ac99-8ff6fa0bf39c",
-  "status": "draft",
+  "status": "ready_to_publish",
   "name": "Twin Columns",
   "family": "twin-columns-contrast",
   "version": 1,
@@ -133,5 +133,9 @@
         }
       }
     }
-  ]
+  ],
+  "index": {
+    "state": "indexed",
+    "syncedAt": "2026-12-25T04:13:30.154Z"
+  }
 }
