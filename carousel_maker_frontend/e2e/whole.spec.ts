@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { boxes, copyOf, differs, drag, openCarousel, openSlide, saved } from './kit';
+import { boxes, copyOf, differs, drag, openCarousel, openPanel, openPosition, openSlide, saved } from './kit';
 
 /** Plan phase 2, "done when": a slide can be rebuilt by hand, the picture of the export equals the canvas, and any mix of edits can be taken back. */
 
@@ -21,8 +21,8 @@ test('a slide is rebuilt by hand, without the chat, and the exported picture is 
   expect((await design(page)).pages[0]!.root.children).toEqual([]);
 
   const put = async (x: number, y: number) => { for (const [k, v] of [['X', x], ['Y', y]] as const) { const f = page.getByLabel(k, { exact: true }); await f.fill(String(v)); await f.press('Enter'); } };
-  const add = async (name: string) => { await page.getByRole('tab', { name: 'add' }).click(); await page.getByRole('button', { name, exact: true }).click(); };
-  const tab = () => page.getByRole('tab', { name: 'part' }).click();
+  const add = async (name: string) => { await openPanel(page, 'Elements'); await page.getByRole('button', { name, exact: true }).click(); };
+  const tab = () => openPosition(page);
   await add('Box with round corners');
   await tab();
   await page.getByLabel('Width').fill('936'); await page.getByLabel('Width').press('Enter');
@@ -53,7 +53,7 @@ test('a slide is rebuilt by hand, without the chat, and the exported picture is 
   await tab();
   await page.getByLabel('Angle').fill('-20'); await page.getByLabel('Angle').press('Enter');
   await put(420, 900);
-  await page.getByRole('tab', { name: 'add' }).click();
+  await openPanel(page, 'Elements');
   await page.getByLabel('Search icons').fill('check');
   await page.getByRole('button', { name: /^Icon .*check/ }).first().click();
   await expect.poll(async () => { const [x] = await chosen(page); return x && page.evaluate(([p, i]) => !!window.__carousel.element(p!, i!)?.querySelector('svg'), [first, x]); }).toBe(true);
@@ -82,23 +82,24 @@ for (const [i, name] of ['Real 1', 'Real 3', 'Real 5', 'Template dark-tape-label
     let slide = pages[0]!;
     let at = await openSlide(page, slide);
     const hook = (ids: string[]) => page.evaluate((x) => window.__carousel.choose(x), ids);
+    const position = async () => { const there = await page.getByRole('button', { name: 'Position', exact: true }).count() > 0; if (there) await openPosition(page); return there; };
     const press = (k: string) => page.keyboard.press(k);
     const edits: Record<string, () => Promise<unknown>> = {
       move: async () => { const f = await page.evaluate(() => window.__carousel.live().frame); if (f) await drag(page, { x: at.x + Math.min(1070, Math.max(10, f.cx)) * at.scale, y: at.y + Math.min(1340, Math.max(10, f.cy)) * at.scale }, { x: 30 - roll() * 60, y: 30 - roll() * 60 }, 2); },
       corner: async () => { const h = page.locator('[data-handle="1,1"]'); if (!(await h.count())) return; const b = (await h.boundingBox())!; await drag(page, { x: b.x + 6, y: b.y + 6 }, { x: 14 - roll() * 30, y: 14 - roll() * 30 }, 2); },
       side: async () => { const h = page.locator('[data-handle="1,0"]'); if (!(await h.count())) return; const b = (await h.boundingBox())!; await drag(page, { x: b.x + 3, y: b.y + 9 }, { x: 20 - roll() * 50, y: 0 }, 2); },
-      turn: async () => { const f = page.getByLabel('Angle'); if (!(await f.count())) return; await f.fill(String(Math.round(roll() * 60 - 30))); await f.press('Enter'); },
+      turn: async () => { if (await position()) { const f = page.getByLabel('Angle'); if (!(await f.count())) return; await f.fill(String(Math.round(roll() * 60 - 30))); await f.press('Enter'); } },
       nudge: () => press(one(['ArrowLeft', 'Shift+ArrowDown', 'ArrowUp'])),
       duplicate: () => press(`${mod}+d`),
       forward: () => press(`${mod}+BracketRight`),
       back: () => press(`${mod}+Alt+BracketLeft`),
       group: () => press(`${mod}+g`),
-      align: async () => { const b = page.getByRole('button', { name: 'Middle edge' }); if (await b.count()) await b.click(); },
+      align: async () => { await position(); const b = page.getByRole('button', { name: 'Middle edge' }); if (await b.count()) await b.click(); },
       copy: async () => { await press(`${mod}+c`); slide = one(pages); at = await openSlide(page, slide); await press(`${mod}+v`); },
       larger: async () => { const b = page.getByRole('button', { name: 'Larger' }); if (await b.count()) await b.click(); },
       underline: async () => { const b = page.getByRole('button', { name: 'Underline' }); if (await b.count()) await b.click(); },
       list: async () => { const b = page.getByRole('button', { name: 'List with dots' }); if (await b.count()) await b.click(); },
-      hide: async () => { const b = page.locator('[data-layer]').first().getByRole('button', { name: /^(Hide|Show) / }); if (await b.count()) await b.click(); },
+      hide: async () => { await openPanel(page, 'Layers'); const b = page.locator('[data-layer]').first().getByRole('button', { name: /^(Hide|Show) / }); if (await b.count()) await b.click(); },
       lock: async () => { await press('Alt+Shift+KeyL'); await press('Alt+Shift+KeyL'); },
       remove: () => press('Delete'),
       slide: async () => { await page.getByRole('button', { name: 'Add a slide' }).click(); slide = await page.evaluate(() => window.__carousel.state().pageId); at = await openSlide(page, slide); },

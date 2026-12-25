@@ -49,6 +49,17 @@ export async function openSlide(page: Page, pageId: string): Promise<{ x: number
   throw new Error('the rail does not come to rest');
 }
 
+/** A panel of the left side, by the name under its icon. */
+export async function openPanel(page: Page, name: string): Promise<void> {
+  const b = page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name, exact: true });
+  if (await b.getAttribute('aria-expanded') !== 'true') await b.click();
+}
+/** Place and size of what is selected. */
+export async function openPosition(page: Page): Promise<void> {
+  const b = page.getByRole('button', { name: 'Position', exact: true });
+  if (await b.getAttribute('aria-pressed') !== 'true') await b.click();
+}
+
 export const boxes = (page: Page, pageId: string): Promise<Boxes> => page.evaluate((id) => window.__carousel.boxes(id), pageId);
 export const saved = (page: Page): Promise<unknown> => page.waitForFunction(() => window.__carousel.state().view.status === 'saved', null, { timeout: 120_000 });
 

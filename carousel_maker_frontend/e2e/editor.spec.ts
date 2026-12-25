@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
-import { boxes, copyOf, drag, openCarousel, openSlide, saved, type Boxes } from './kit';
+import { boxes, copyOf, drag, openCarousel, openPanel, openPosition, openSlide, saved, type Boxes } from './kit';
 
 /** Phase 2: several parts at once, turning, layers, copies, new parts, slides and versions. */
 
@@ -193,6 +193,7 @@ test('turning: steps of 1°, with Shift of 15°, a typed angle; the middle stays
   const t = await frame(page);
   near([t.cx, t.cy, t.w, t.h, t.angle], [f.cx, f.cy, f.w, f.h, 30], 'turned');
   expect((await node(page, 'na1')).angle).toBe(30);
+  await openPosition(page);
   await page.getByLabel('Angle').fill('-12');
   await page.getByLabel('Angle').press('Enter');
   const u = await frame(page);
@@ -213,6 +214,7 @@ test('turning: steps of 1°, with Shift of 15°, a typed angle; the middle stays
 test('align and spread: one part to the slide, several to each other', async ({ page }) => {
   await openSlide(page, page1);
   await choose(page, ['na1']);
+  await openPosition(page);
   await page.getByRole('button', { name: 'Centre edge' }).click();
   expect((await boxes(page, page1)).na1![0]).toBeCloseTo(440, 0);
   await choose(page, ['na1', 'na2']);
@@ -289,6 +291,7 @@ test('a shape out of a drawing can be copied too', async ({ page }) => {
 test('layers: over and under each other, the list, hide, lock, rename', async ({ page }) => {
   const at = await openSlide(page, page1);
   await choose(page, ['na2']);
+  await openPosition(page);
   await page.getByLabel('X', { exact: true }).fill('250');
   await page.getByLabel('X', { exact: true }).press('Enter');
   const top = () => page.evaluate(([p]) => { const e = window.__carousel.element(p!, 'na1')!; return e.ownerDocument.elementFromPoint(275, 290)!.closest('[data-vb-id]')!.getAttribute('data-vb-id'); }, [page1]);
@@ -298,6 +301,7 @@ test('layers: over and under each other, the list, hide, lock, rename', async ({
   expect(await top()).toBe('na1');
   await page.keyboard.press(`${mod}+BracketRight`);
   expect(await top()).toBe('na2');
+  await openPanel(page, 'Layers');
   const list = page.getByRole('list', { name: 'Layers' });
   await list.locator('[data-layer="na1"]').dragTo(list.locator('[data-layer="na4"]'));
   expect(await top()).toBe('na1');
@@ -398,6 +402,7 @@ test('lists: every line is an item while typing, and lines can be joined again',
 test('a text that is anchored at the bottom grows up', async ({ page }) => {
   const at = await openSlide(page, page1);
   await click(page, at, 200, 725);
+  await openPosition(page);
   await page.getByRole('radio', { name: 'Grows up' }).click();
   const [x, y, , h] = (await boxes(page, page1)).na3!;
   const p = on(at, 200, 725);
@@ -434,7 +439,7 @@ test('words in a drawing are typed in a box over them', async ({ page }) => {
 
 test('new parts: text, shapes, lines, icons and pictures, in the look of the carousel', async ({ page, request }) => {
   await openSlide(page, page1);
-  const add = async (name: string) => { await page.getByRole('tab', { name: 'add' }).click(); await page.getByRole('button', { name, exact: true }).click(); };
+  const add = async (name: string) => { await openPanel(page, 'Elements'); await page.getByRole('button', { name, exact: true }).click(); };
   await add('Add a title');
   await page.keyboard.type('Hello');
   await page.keyboard.press('Escape');
@@ -449,13 +454,13 @@ test('new parts: text, shapes, lines, icons and pictures, in the look of the car
     near([(await frame(page)).cx, (await frame(page)).cy], [540, 675], s, 4);
     expect((await node(page, x!)).id).toBe(x);
   }
-  await page.getByRole('tab', { name: 'add' }).click();
+  await openPanel(page, 'Elements');
   await page.getByLabel('Search icons').fill('key');
   await page.getByRole('button', { name: /^Icon .*key/ }).first().click();
   await expect.poll(async () => (await node(page, (await chosen(page))[0]!)).type).toBe('icon');
   expect(await page.evaluate(([p]) => window.__carousel.element(p!, window.__carousel.state().chosen[0]!)!.querySelector('svg') !== null, [page1])).toBe(true);
   const png = await (await request.get(`/api/projects/${id}/cover`)).body();
-  await page.getByRole('tab', { name: 'add' }).click();
+  await openPanel(page, 'Pictures');
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Upload a picture' }).click();
   await (await chooser).setFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: png });
@@ -475,7 +480,7 @@ test('new parts: text, shapes, lines, icons and pictures, in the look of the car
   expect((n.focus as { x: number }).x).toBeLessThan(0.5);
   near((await boxes(page, page1))[pic!]!, place, 'the frame', 0.1);
   await page.getByRole('button', { name: 'Done' }).click();
-  await page.getByRole('tab', { name: 'part' }).click();
+  await openPosition(page);
   await page.getByRole('radio', { name: 'Oval' }).click();
   await page.getByRole('button', { name: 'Flip' }).click();
   expect((await node(page, pic!)).flip).toBe(true);

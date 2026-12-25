@@ -10,6 +10,8 @@ const backend = process.env.CAROUSEL_BE_URL || 'http://127.0.0.1:5520';
 const nextConfig: NextConfig = {
   // Tests run beside a normal `npm run dev`, which holds a lock on its own folder.
   distDir: process.env.NEXT_DIST_DIR || '.next',
+  // Its usual corner is where the theme button of the editor is.
+  devIndicators: { position: 'bottom-right' },
   // The packages lie beside this app, not in its node_modules.
   experimental: {
     externalDir: true,

@@ -62,8 +62,6 @@ export function addDecoration(d: Decoration): void {
   if (!edit(ops, { label: `Add ${d.name.toLowerCase()}`, raw: true })) return;
   redraw(pageId, true);
   select(mine);
-  // Whoever adds one part often adds another.
-  useUi.setState({ tab: { tab: 'design', for: mine } });
   askReading();
 }
 

@@ -11,7 +11,6 @@ import { groundOf, readsOnGround } from './room';
 import { activeDoc, elementFor, redraw } from './slides';
 import { edit, learn, learnIcons, nodeOf, notify, pageNow, select, useCarousel } from './store';
 import { startTyping, stopTyping } from './typing';
-import { useUi } from './ui';
 
 /** New parts, in the fonts, sizes and colours the carousel already has. They stand in the middle of the slide, on top. */
 
@@ -44,8 +43,6 @@ function insert(node: Node, label: string): string | null {
   if (!edit([op], { label })) return null;
   redraw(page.id, true);
   select(node.id);
-  // Whoever adds one part often adds another.
-  if (useUi.getState().tab?.tab === 'add') useUi.setState({ tab: { tab: 'add', for: node.id } });
   return node.id;
 }
 

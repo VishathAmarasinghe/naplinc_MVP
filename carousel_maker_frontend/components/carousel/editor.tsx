@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, CloudOff, History, LoaderCircle, MessageSquare, PanelLeftOpen, PanelRightClose, Redo2, Undo2, X } from 'lucide-react';
+import { Check, CloudOff, Dices, History, LoaderCircle, MessageSquare, PanelRightClose, Redo2, Undo2, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useMediaQuery } from 'usehooks-ts';
@@ -11,8 +11,10 @@ import { doRedo, doUndo, onCopy, onKeyDown, onPaste } from '@/lib/carousel/keys'
 import { closeProject, connectionIsBack, dismiss, lookForChanges, notify, openProject, renameLocal, useCarousel } from '@/lib/carousel/store';
 import { keepTyping } from '@/lib/carousel/typing';
 import { useUi } from '@/lib/carousel/ui';
+import { surpriseMe } from '@/lib/carousel/whole';
 import { cn } from '@/lib/utils';
 import '@/lib/carousel/testing';
+import { HardToRead } from './hard-to-read';
 import { HistoryDialog } from './history';
 import { TemplateDialog } from './template-dialog';
 import { LeftSidebar } from './left-sidebar';
@@ -27,12 +29,13 @@ export function Editor({ projectId }: { projectId: string }) {
   const problem = useCarousel((s) => s.problem);
   const wide = useMediaQuery('(min-width: 1280px)', { initializeWithValue: false, defaultValue: true });
   const canDrag = useMediaQuery('(min-width: 1024px)', { initializeWithValue: false, defaultValue: true });
-  const left = useUi((s) => s.left);
   const chat = useUi((s) => s.chat);
-  const setLeft = (on: boolean) => useUi.setState({ left: on });
-  const setChat = (on: boolean) => useUi.setState({ chat: on });
-  const showLeft = left ?? wide;
-  const showChat = chat ?? canDrag;
+  const panelOpen = useUi((s) => s.left) ?? wide;
+  const positionOpen = useUi((s) => s.position);
+  const beside = useMediaQuery('(min-width: 768px)', { initializeWithValue: false, defaultValue: true });
+  // In a small window one side at a time, so that the slide stays in full view: a panel folds the chat away, the chat closes the panel.
+  const setChat = (on: boolean) => useUi.setState({ chat: on, ...(on && !wide ? { left: false, position: false } : {}) });
+  const showChat = (wide || !(panelOpen || positionOpen)) && (chat ?? canDrag);
 
   useEffect(() => { void openProject(projectId); return closeProject; }, [projectId]);
   useEffect(() => {
@@ -68,11 +71,11 @@ export function Editor({ projectId }: { projectId: string }) {
   }
   return (
     <div className="flex h-svh w-full overflow-hidden bg-background">
-      {showLeft ? <LeftSidebar onFold={() => setLeft(false)} /> : null}
+      <LeftSidebar open={panelOpen} beside={beside} />
       <main className="relative flex min-w-0 flex-1 flex-col bg-muted/30">
         {ready ? (
           <>
-            <TopBar left={showLeft} chat={showChat} onLeft={() => setLeft(true)} onChat={() => setChat(true)} />
+            <TopBar chat={showChat} onChat={() => setChat(true)} />
             <div className="relative flex min-h-0 flex-1 flex-col">
               <PartBar />
               <SlideRail canDrag={canDrag} />
@@ -91,15 +94,17 @@ export function Editor({ projectId }: { projectId: string }) {
   );
 }
 
-function TopBar({ left, chat, onLeft, onChat }: { left: boolean; chat: boolean; onLeft: () => void; onChat: () => void }) {
+function TopBar({ chat, onChat }: { chat: boolean; onChat: () => void }) {
+  const scope = useUi((s) => s.scope);
   const canUndo = useCarousel((s) => s.view?.canUndo ?? false);
   const canRedo = useCarousel((s) => s.view?.canRedo ?? false);
   return (
     <header className="z-30 flex h-[57px] shrink-0 items-center gap-3 border-b border-border bg-card px-4">
-      {left ? null : <Button variant="ghost" size="icon" aria-label="Show the sidebar" onClick={onLeft}><PanelLeftOpen /></Button>}
       <ProjectName />
       <SaveState />
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ml-auto flex shrink-0 items-center gap-1">
+        <HardToRead />
+        <Button variant="secondary" size="sm" className="mx-1" aria-label="Surprise me" title={`New colours, fonts and background for ${scope === 'all' ? 'all slides' : 'this slide'}`} onClick={surpriseMe}><Dices /><span className="hidden xl:inline">Surprise me</span></Button>
         <Button variant="ghost" size="icon" aria-label="Versions" title="Older versions" onClick={() => useUi.setState({ history: true })}><History /></Button>
         <Button variant="ghost" size="icon" aria-label="Undo" title="Undo (⌘Z)" disabled={!canUndo} onClick={doUndo}><Undo2 /></Button>
         <Button variant="ghost" size="icon" aria-label="Redo" title="Redo (⇧⌘Z)" disabled={!canRedo} onClick={doRedo}><Redo2 /></Button>

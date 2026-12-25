@@ -5,11 +5,11 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { entriesNow, type Entry } from '@/lib/carousel/menu';
 import { useCarousel } from '@/lib/carousel/store';
-import { selectionKey, useUi } from '@/lib/carousel/ui';
+import { openPanel, useUi } from '@/lib/carousel/ui';
 
 export function openEntries(): Entry[] {
   return entriesNow({
-    showLayers: () => useUi.setState({ left: true, tab: { tab: 'part', for: selectionKey(useCarousel.getState().chosen) } }),
+    showLayers: () => openPanel('layers'),
     showGround: () => { useCarousel.setState({ ground: true }); useUi.setState({ groundOpen: true }); },
     margins: useUi.getState().margins,
     setMargins: (margins) => useUi.setState({ margins }),

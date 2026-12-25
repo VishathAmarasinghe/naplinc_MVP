@@ -40,10 +40,10 @@ export function PictureButton({ label, on, onClick, children, ...pointer }: { la
 export function Some<T>({ list, first = FIRST, className, children }: { list: readonly T[]; first?: number; className: string; children: (x: T) => React.ReactNode }) {
   const [all, setAll] = useState(false);
   return (
-    <>
+    <div className="space-y-2.5">
       <div className={className}>{(all ? list : list.slice(0, first)).map(children)}</div>
-      {list.length > first ? <button type="button" onClick={() => setAll(!all)} className="text-xs text-primary hover:underline">{all ? 'Show fewer' : `Show all ${list.length}`}</button> : null}
-    </>
+      {list.length > first ? <button type="button" onClick={() => setAll(!all)} className="block text-xs text-primary hover:underline">{all ? 'Show fewer' : `Show all ${list.length}`}</button> : null}
+    </div>
   );
 }
 

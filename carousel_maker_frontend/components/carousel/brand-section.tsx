@@ -56,7 +56,7 @@ function KitForm({ kit }: { kit: OwnBrand }) {
   const field = ({ key, label, max, hint }: (typeof FIELDS)[number]) => {
     const problem = wrong(key);
     return (
-      <label key={key} className="block space-y-1 text-xs"><span>{label}</span>
+      <label key={key} className="block space-y-1 text-xs"><span className="block">{label}</span>
         <Input value={words[key]} maxLength={max} placeholder={hint} aria-label={label} aria-invalid={!!problem} autoComplete="off" spellCheck={false} onChange={(e) => setWords({ ...words, [key]: e.target.value })} />
         {problem ? <span className="block text-destructive">{label} {problem}.</span> : null}
       </label>
@@ -65,8 +65,8 @@ function KitForm({ kit }: { kit: OwnBrand }) {
   return (
     <form className="space-y-3" aria-label="Your brand" onSubmit={(e) => { e.preventDefault(); save(); }}>
       <p className="text-xs text-muted-foreground">Entered once, used in every new carousel.</p>
-      <div className="flex gap-3"><Picture which="photo" kit={kit} busy={busy} onFile={picture} /><div className="min-w-0 flex-1 space-y-2">{FIELDS.slice(0, 2).map(field)}</div></div>
-      <div className="flex gap-3"><Picture which="logo" kit={kit} busy={busy} onFile={picture} /><div className="min-w-0 flex-1 space-y-2">{FIELDS.slice(2).map(field)}</div></div>
+      <div className="flex items-center gap-3"><Picture which="photo" kit={kit} busy={busy} onFile={picture} /><div className="min-w-0 flex-1 space-y-2">{FIELDS.slice(0, 2).map(field)}</div></div>
+      <div className="flex items-center gap-3"><Picture which="logo" kit={kit} busy={busy} onFile={picture} /><div className="min-w-0 flex-1 space-y-2">{FIELDS.slice(2).map(field)}</div></div>
       <Button type="submit" size="sm" className="w-full" disabled={busy || !changed || !checked.success}>{busy ? <LoaderCircle className="animate-spin" /> : null}Save and use here</Button>
     </form>
   );
@@ -126,7 +126,7 @@ function OnTheSlides({ kit }: { kit: OwnBrand }) {
       <section className="space-y-2">
         <Title>Signs</Title>
         {SIGNS.map((s) => (
-          <div key={s} className="flex items-center justify-between gap-2 text-xs">
+          <div key={s} className="flex items-center justify-between gap-1 text-xs whitespace-nowrap">
             <span>{s === 'engage' ? 'Like and comment' : SIGN_NAME[s]}</span>
             <span className="flex gap-1">{zones.map((z) => {
               const on = signOn(parts, z.ids, s);

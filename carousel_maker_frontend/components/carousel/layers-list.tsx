@@ -63,8 +63,8 @@ export function LayersList() {
   const list = rows(page.root, 0);
   return (
     <div className="space-y-2">
-      <button type="button" aria-pressed={overlapping} disabled={!chosen.length} onClick={() => setOverlapping(!overlapping)} className={cn('rounded-md border border-border px-2 py-1 text-xs disabled:opacity-50', overlapping ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:text-primary')}>Overlapping</button>
-      {list.length ? <ul aria-label="Layers">{list}</ul> : <p className="text-sm text-muted-foreground">Nothing is on this slide yet.</p>}
+      {chosen.length ? <button type="button" aria-pressed={overlapping} onClick={() => setOverlapping(!overlapping)} className={cn('rounded-md border border-border px-2 py-1 text-xs', overlapping ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:text-primary')}>Only what overlaps it</button> : null}
+      {list.length ? <ul aria-label="Layers" className="-mx-1.5">{list}</ul> : <p className="text-sm text-muted-foreground">Nothing is on this slide yet.</p>}
     </div>
   );
 }

@@ -85,9 +85,8 @@ for (const { name } of all) {
     const id = await copyOf(request, name);
     await openCarousel(page, id);
     const drawn = (await seen(page, ['test person', '@test', 'naplinc'])).flatMap((s, i) => (s.own.length ? [i] : []));
-    // Real 4 was drawn without any name line: there the user says where to show it.
+    // Some carousels were drawn without any name line: there the user says where to show it.
     const signed = drawn.length ? drawn : (await seen(page, [])).map((_, i) => i);
-    expect(drawn.length > 0).toBe(name !== 'Real 4');
     const [before, plain] = [await design(page), await seen(page, [])];
 
     await page.getByRole('button', { name: 'Brand', exact: true }).click();

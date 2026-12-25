@@ -3,25 +3,25 @@
 import { create } from 'zustand';
 
 /** How the editor is arranged on this screen. Nothing of it is saved with the carousel. */
-export type Tab = 'design' | 'add' | 'part';
+export type Panel = 'templates' | 'colours' | 'fonts' | 'background' | 'brand' | 'elements' | 'pictures' | 'layers';
 type Ui = {
-  /** null: what the window has room for. */
+  /** The panel beside the icons. It only changes when the user says so, never because something is selected. */
+  panel: Panel;
+  /** Whether it is open; null: what the window has room for. */
   left: boolean | null;
+  /** Place and size of what is selected, shown over the panel until it is closed or nothing is selected. */
+  position: boolean;
   chat: boolean | null;
-  /** A tab chosen by hand holds until something else is selected. */
-  tab: { tab: Tab; for: string } | null;
   margins: boolean;
   /** The colour of the background is being chosen. */
   groundOpen: boolean;
   history: boolean;
   /** The gallery of templates is open, at this one or at all of them. */
   templates: { slug: string | null } | null;
-  /** What a click in the Design tab changes: every slide, or the open one. */
+  /** What a click on a look changes: every slide, or the open one. */
   scope: 'all' | 'one';
   /** The linked part that is changed on this slide only. */
   here: string | null;
-  /** The open parts of the Design tab. */
-  sections: string[];
 };
-export const useUi = create<Ui>()(() => ({ left: null, chat: null, tab: null, margins: false, groundOpen: false, history: false, templates: null, scope: 'all', here: null, sections: ['template', 'colours'] }));
-export const selectionKey = (chosen: string[]): string => chosen.join(' ');
+export const useUi = create<Ui>()(() => ({ panel: 'templates', left: null, position: false, chat: null, margins: false, groundOpen: false, history: false, templates: null, scope: 'all', here: null }));
+export const openPanel = (panel: Panel): void => useUi.setState({ panel, left: true, position: false });

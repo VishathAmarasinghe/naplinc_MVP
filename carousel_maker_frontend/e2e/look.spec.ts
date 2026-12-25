@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { boxes, copyOf, differs, drag, openCarousel, openSlide, projects, saved } from './kit';
+import { boxes, copyOf, differs, drag, openCarousel, openPanel, openPosition, openSlide, projects, saved } from './kit';
 
 /** Design tools, step A: the look of a whole carousel by hand, decorations over the edge and on several slides. */
 
@@ -9,7 +9,6 @@ type Part = { id: string; name?: string; link?: string; over?: boolean; angle?: 
 type D = { theme: string; tokens: Record<string, string>; fonts?: Record<string, { family: string }>; pages: { id: string; tokens?: Record<string, string>; background: { type: string; pattern?: string; opacity?: number }[]; root: Part }[] };
 const design = (page: Page): Promise<D> => page.evaluate(() => window.__carousel.state().view.design as unknown as D);
 const undo = (page: Page) => page.getByRole('button', { name: 'Undo', exact: true }).click();
-const section = async (page: Page, name: string) => { const b = page.getByRole('button', { name, exact: true }); if (await b.getAttribute('aria-expanded') !== 'true') await b.click(); };
 const read = (page: Page) => page.waitForFunction(() => !window.__carousel.reading().asking && window.__carousel.state().view.status === 'saved', null, { timeout: 60_000 });
 const ground = (page: Page, pageId: string) => page.evaluate((id) => getComputedStyle((document.querySelector(`[data-slide="${id}"] iframe`) as HTMLIFrameElement).contentDocument!.querySelector('[data-vb-page]')!).getPropertyValue('--bg').trim(), pageId);
 const look = ({ theme, tokens, fonts, pages }: D) => ({ theme, tokens, fonts, pages });
@@ -21,6 +20,7 @@ for (const { name } of projects()) {
     await openSlide(page, first!);
     const before = look(await design(page));
 
+    await openPanel(page, 'Colours');
     // Pointing shows it, going away takes it back, nothing is changed.
     const was = await ground(page, first!);
     const dark = page.getByRole('button', { name: 'Neon 1', exact: true });
@@ -34,9 +34,9 @@ for (const { name } of projects()) {
     await page.mouse.move(700, 20);
     const painted = await design(page);
     expect(painted.theme).toBe('neon-1');
-    await section(page, 'Fonts');
+    await openPanel(page, 'Fonts');
     await page.getByRole('button', { name: 'Playfair Display with Chivo' }).click();
-    await section(page, 'Background');
+    await openPanel(page, 'Background');
     await page.getByRole('button', { name: 'Grid', exact: true }).click();
     await page.getByRole('button', { name: 'Glow in the corner' }).click();
     await page.mouse.move(700, 20);
@@ -48,6 +48,7 @@ for (const { name } of projects()) {
     // The warning can be answered with one click.
     const hard = await page.evaluate(() => window.__carousel.reading().texts);
     if (hard.some((t) => t.use)) {
+      await page.locator('[data-hard-to-read]').click();
       await page.getByRole('button', { name: /^Make .* readable$/ }).click();
       await read(page);
       const left = await page.evaluate(() => window.__carousel.reading().texts);
@@ -71,6 +72,7 @@ test('only this slide, every second slide, own colours and a layer by hand', asy
   const id = await copyOf(request, 'Real 1');
   const ids = await openCarousel(page, id);
   await openSlide(page, ids[1]!);
+  await openPanel(page, 'Colours');
   await page.getByRole('radio', { name: 'Only this slide' }).click();
   await page.getByRole('button', { name: 'Vibrant 1', exact: true }).click();
   let d = await design(page);
@@ -90,7 +92,7 @@ test('only this slide, every second slide, own colours and a layer by hand', asy
   await page.getByText('The text is hard to read on the background.').getByRole('button').click();
   await expect(page.getByText('The text is hard to read on the background.')).toBeHidden();
 
-  await section(page, 'Background');
+  await openPanel(page, 'Background');
   await page.getByRole('button', { name: 'Waves', exact: true }).click();
   await page.locator('[data-ground-layer="pattern"]').getByRole('button', { name: 'Waves', exact: true }).click();
   const strength = page.locator('[data-ground-layer="pattern"]').getByRole('slider', { name: 'Strength' });
@@ -112,14 +114,14 @@ test('a decoration on all slides, over the edge, changed everywhere or only here
   const ids = await openCarousel(page, id);
   await openSlide(page, ids[1]!);
   const before = look(await design(page));
-  await section(page, 'Decorations');
+  await openPanel(page, 'Elements');
   await page.getByRole('button', { name: 'Ring', exact: true }).click();
   const rings = async () => (await design(page)).pages.map((p) => p.root.children!.filter((c) => c.name === 'Ring'));
   let r = await rings();
   expect(r.every((x) => x.length === 1)).toBe(true);
   expect(new Set(r.flat().map((x) => x.link)).size).toBe(1);
 
-  await page.getByRole('tab', { name: 'part' }).click();
+  await openPosition(page);
   await page.getByRole('button', { name: 'Place: bottom left' }).click();
   r = await rings();
   expect(new Set(r.flat().map((x) => `${x.style!.left} ${x.style!.top}`)).size).toBe(1);
@@ -134,10 +136,10 @@ test('a decoration on all slides, over the edge, changed everywhere or only here
   expect(look(await design(page))).toEqual(before);
 
   // One on this slide, half on the next.
-  await page.getByRole('tab', { name: 'design' }).click();
+  await openPanel(page, 'Elements');
   await page.getByRole('radio', { name: 'Only this slide' }).click();
   await page.getByRole('button', { name: 'Burst', exact: true }).click();
-  await page.getByRole('tab', { name: 'part' }).click();
+  await openPosition(page);
   await page.getByRole('button', { name: 'Half on the next slide' }).click();
   const burst = (await design(page)).pages[1]!.root.children!.find((c) => c.name === 'Burst')!;
   expect(burst.over).toBe(true);
@@ -162,8 +164,8 @@ test('a gradient in a shape, a mirror, an emoji and an SVG drawing', async ({ pa
   const id = await copyOf(request, 'Real 3');
   const ids = await openCarousel(page, id);
   await openSlide(page, ids[0]!);
+  await openPanel(page, 'Elements');
   await page.getByRole('radio', { name: 'Only this slide' }).click();
-  await section(page, 'Decorations');
   await page.getByRole('button', { name: 'Half circle', exact: true }).click();
   await page.getByRole('button', { name: 'Gradient or pattern' }).click();
   await page.getByRole('button', { name: 'Soft slope' }).last().click();
@@ -172,9 +174,9 @@ test('a gradient in a shape, a mirror, an emoji and an SVG drawing', async ({ pa
   const shape = (await design(page)).pages[0]!.root.children!.find((c) => c.name === 'Half circle')!.children![0] as Part & { filling?: { type: string }; attrs: Record<string, string> };
   expect(shape.filling?.type).toBe('gradient');
   expect(shape.attrs.transform).toContain('scale(-1 1)');
-  await page.getByRole('tab', { name: 'add' }).click();
+  await openPanel(page, 'Elements');
   await page.getByRole('button', { name: 'Add 🚀' }).click();
-  await page.getByRole('tab', { name: 'add' }).click();
+  await openPanel(page, 'Pictures');
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Upload a picture or SVG drawing' }).click();
   await (await chooser).setFiles({ name: 'mark.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20"><path d="M0 0H40V20Z" fill="#E4572E"/></svg>') });

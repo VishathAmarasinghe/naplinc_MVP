@@ -45,7 +45,7 @@ export function Choice<T extends string>({ label, value, options, onValue }: { l
       {options.map((o) => (
         <button
           key={o.value} type="button" role="radio" aria-checked={value === o.value} aria-label={o.name} title={o.name} onClick={() => onValue(o.value)}
-          className={cn('flex h-7 flex-1 items-center justify-center rounded-md text-xs transition-colors [&_svg]:size-4', value === o.value ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:text-primary')}
+          className={cn('flex h-7 min-w-fit flex-1 items-center justify-center rounded-md px-1.5 text-xs whitespace-nowrap transition-colors [&_svg]:size-4', value === o.value ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:text-primary')}
         >{o.icon ?? o.name}</button>
       ))}
     </div>

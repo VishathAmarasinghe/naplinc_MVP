@@ -143,9 +143,10 @@ test('the bar changes size, font, alignment and transparency, and undo takes the
   await page.getByRole('button', { name: 'Larger' }).click();
   await page.getByRole('button', { name: 'Larger' }).click();
   expect(parseFloat(await css(page, part, 'font-size'))).toBe(size + 2);
+  await page.getByRole('button', { name: 'Alignment and spacing' }).click();
   await page.getByRole('button', { name: 'Align center' }).click();
   expect(await css(page, part, 'text-align')).toBe('center');
-  await page.getByRole('button', { name: 'Font' }).click();
+  await page.getByRole('button', { name: 'Font', exact: true }).click();
   await page.getByLabel('Find a font').fill('Playfair Display');
   await page.getByRole('button', { name: 'Playfair Display' }).click();
   expect(await css(page, part, 'font-family')).toContain('Playfair Display');

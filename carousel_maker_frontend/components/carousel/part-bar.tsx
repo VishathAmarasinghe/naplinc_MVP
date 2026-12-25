@@ -2,8 +2,8 @@
 
 import type { ElementNode, IconNode, ImageNode, Run } from '@vb/schema';
 import {
-  AlignCenter, AlignLeft, AlignRight, Baseline, Blend, Bold, CaseUpper, Check, ChevronDown, Crop, FlipHorizontal2, Group, Highlighter, ImageUp, Italic, Link2, List, ListOrdered, Lock, Minus, PaintBucket, PaintRoller, Plus,
-  Shapes, SlidersHorizontal, Square, SquareDashedBottom, SquareRoundCorner, Strikethrough, Trash2, Underline, Undo2, Ungroup, WholeWord,
+  AlignCenter, AlignLeft, AlignRight, Baseline, Blend, Bold, CaseUpper, Check, ChevronDown, Crop, FlipHorizontal2, Group, Highlighter, ImageUp, Italic, Link2, List, ListOrdered, Lock, Minus, Move, PaintBucket, PaintRoller, Plus,
+  Shapes, SlidersHorizontal, Square, SquareDashedBottom, SquareRoundCorner, Strikethrough, Trash2, Underline, Undo2, Ungroup,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
@@ -18,7 +18,7 @@ import { nameAll, nameOf } from '@/lib/carousel/slides';
 import { startPainting, styleKind } from '@/lib/carousel/style';
 import { boxLook, drawnColors, setBorder, setDrawnColor, setFill, setIconColor, setRadius, setStroke, strokeOf } from '@/lib/carousel/surface';
 import { setList, styleOfWords, styleWords } from '@/lib/carousel/typing';
-import { selectionKey, useUi } from '@/lib/carousel/ui';
+import { useUi } from '@/lib/carousel/ui';
 import { cn } from '@/lib/utils';
 import { slidesOf, fillTarget, fillingOf, setFilling, canMirror, mirror } from '@/lib/carousel/decorate';
 import { ColorPicker } from './color-picker';
@@ -58,7 +58,7 @@ export function PartBar() {
   if (!tools) return null;
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-3 z-40 flex justify-center px-4">
+    <div className="pointer-events-none absolute inset-x-0 top-3 z-40 flex justify-center px-2">
       <div
         role="toolbar"
         aria-label="Selected part"
@@ -66,9 +66,16 @@ export function PartBar() {
         onMouseDown={(e) => { if (!(e.target as HTMLElement).closest('input')) e.preventDefault(); }}
       >
         {tools}
+        {chosen.length && !painting && !cropping ? <><Line /><PositionButton /></> : null}
       </div>
     </div>
   );
+}
+
+/** Place, size and alignment open on the left, over the panel that is there. */
+function PositionButton() {
+  const on = useUi((s) => s.position);
+  return <button type="button" title="Place, size and alignment" aria-pressed={on} className={cn(tool(on), 'px-2 text-xs font-medium')} onClick={() => useUi.setState({ position: !on })}><Move />Position</button>;
 }
 
 function SeveralTools({ ids }: { ids: string[] }) {
@@ -99,7 +106,7 @@ function PartTools({ id }: { id: string }) {
       {kind === 'image' ? <PictureTools id={id} node={node as ImageNode} /> : kind === 'icon' ? <IconTools id={id} node={node as IconNode} /> : style === 'shape' ? <BoxTools id={id} /> : style !== 'text' ? <DrawingTools id={id} /> : null}
       {style !== 'text' && fillTarget(id) ? <Pop label="Gradient or pattern" icon={<Blend />} className="max-h-[70vh] w-72 overflow-y-auto" on={!!fillingOf(id)}><FillingChoice value={fillingOf(id)} onValue={(f, slider) => setFilling(id, f, slider)} /></Pop> : null}
       {canMirror(id) ? <Tool label="Mirror" onClick={() => mirror(id)}><FlipHorizontal2 /></Tool> : null}
-      {linked ? <button type="button" title="A change is made on all of them. Choose “only here” under Part." className={cn(tool(), 'px-2 text-xs')} onClick={() => useUi.setState({ tab: { tab: 'part', for: selectionKey([id]) } })}><Link2 />{slidesOf(linked.id).length} slides</button> : null}
+      {linked ? <button type="button" title="A change is made on all of them. Choose “only here” under Position." className={cn(tool(), 'px-2 text-xs')} onClick={() => useUi.setState({ position: true })}><Link2 />{slidesOf(linked.id).length} slides</button> : null}
       <Line />
       {kind === 'element' ? (
         <Pop label="Transparency" icon={<SquareDashedBottom />} className="w-56">
@@ -277,18 +284,21 @@ function TextTools({ id, look }: { id: string; look: LookNow }) {
         <>
           <Tool label="Italic" on={italic} onClick={() => (words ? styleWords(id, { italic: italic ? undefined : true }, 'Italic') : setWhole(id, 'font-style', italic ? 'normal' : 'italic', 'italic', 'Italic'))}><Italic /></Tool>
           <Tool label="Underline" on={hasLine(id, 'underline')} onClick={() => toggleLine(id, 'underline')}><Underline /></Tool>
-          <Tool label="Strike through" on={hasLine(id, 'strike')} onClick={() => toggleLine(id, 'strike')}><Strikethrough /></Tool>
-          <Tool label="Capitals" on={look.caps} onClick={() => setLook(id, { 'text-transform': look.caps ? 'none' : 'uppercase' }, 'Capitals')}><CaseUpper /></Tool>
           <Line />
-          {([['left', AlignLeft], ['center', AlignCenter], ['right', AlignRight]] as const).map(([a, Icon]) => (
-            <Tool key={a} label={`Align ${a}`} on={look.align === a} onClick={() => setLook(id, { 'text-align': a }, 'Align text')}><Icon /></Tool>
-          ))}
-          <Tool label="List with dots" on={node.list === 'bullet'} onClick={() => list('bullet')}><List /></Tool>
-          <Tool label="List with numbers" on={node.list === 'number'} onClick={() => list('number')}><ListOrdered /></Tool>
-          <Pop label="Spacing" icon={<WholeWord />}>
+          <Pop label="Alignment and spacing" icon={look.align === 'center' ? <AlignCenter /> : look.align === 'right' ? <AlignRight /> : <AlignLeft />}>
+            <div className="flex items-center gap-0.5">
+              {([['left', AlignLeft], ['center', AlignCenter], ['right', AlignRight]] as const).map(([a, Icon]) => (
+                <Tool key={a} label={`Align ${a}`} on={look.align === a} onClick={() => setLook(id, { 'text-align': a }, 'Align text')}><Icon /></Tool>
+              ))}
+              <Line />
+              <Tool label="Strike through" on={hasLine(id, 'strike')} onClick={() => toggleLine(id, 'strike')}><Strikethrough /></Tool>
+              <Tool label="Capitals" on={look.caps} onClick={() => setLook(id, { 'text-transform': look.caps ? 'none' : 'uppercase' }, 'Capitals')}><CaseUpper /></Tool>
+            </div>
             <Slide label="Between letters" min={-0.1} max={0.5} step={0.005} value={look.letter} show={`${Math.round(look.letter * 1000)}`} onChange={(v) => setLook(id, { 'letter-spacing': `${v}em` }, 'Change letter spacing', 'letter')} />
             <Slide label="Between lines" min={0.7} max={2.5} step={0.01} value={look.line} show={look.line.toFixed(2)} onChange={(v) => setLook(id, { 'line-height': String(v) }, 'Change line spacing', 'line')} />
           </Pop>
+          <Tool label="List with dots" on={node.list === 'bullet'} onClick={() => list('bullet')}><List /></Tool>
+          <Tool label="List with numbers" on={node.list === 'number'} onClick={() => list('number')}><ListOrdered /></Tool>
           <Pop label="Text box" icon={<Baseline />}><TextBox id={id} /></Pop>
         </>
       )}
