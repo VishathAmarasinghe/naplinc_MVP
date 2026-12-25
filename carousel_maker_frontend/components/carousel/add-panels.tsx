@@ -1,9 +1,10 @@
 'use client';
 
+import { addEmoji, addIcon, addPicture, addShape, type ShapeKind, type TextKind } from '@vb/hands';
 import { Circle, ImagePlus, LoaderCircle, Minus, MoveRight, Square, Squircle } from 'lucide-react';
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
-import { addEmoji, addIcon, addPicture, addShape, addText, chooseFile, uploadPicture, type ShapeKind, type TextKind } from '@/lib/carousel/add';
+import { addTextToType, chooseFile, uploadPicture } from '@/lib/carousel/add';
 import { useCarousel } from '@/lib/carousel/store';
 import { Title } from './fields';
 import { IconSearch } from './icon-search';
@@ -21,7 +22,7 @@ export function ElementsPanel() {
     <div className="space-y-6">
       <section className="space-y-2">
         <Title>Text</Title>
-        {TEXTS.map(([kind, name, look]) => <button key={kind} type="button" onClick={() => addText(kind)} className={`w-full rounded-lg border border-border px-3 py-2 text-left hover:border-primary/50 hover:text-primary ${look}`}>{name}</button>)}
+        {TEXTS.map(([kind, name, look]) => <button key={kind} type="button" onClick={() => addTextToType(kind)} className={`w-full rounded-lg border border-border px-3 py-2 text-left hover:border-primary/50 hover:text-primary ${look}`}>{name}</button>)}
       </section>
       <section className="space-y-2">
         <Title>Shapes</Title>

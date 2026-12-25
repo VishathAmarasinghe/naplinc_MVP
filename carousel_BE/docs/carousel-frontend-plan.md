@@ -1,6 +1,6 @@
 # Carousel frontend: the plan in 5 phases
 
-*Written 2026-12-24 from a reading of `visual-builder/apps/web` and `carousel_BE`, with free tests on the carousel of paid run 3 (`scenario-c2-2026-12-24t07-07-fu17tv`). Updated the same day: the owner chose `carousel_maker_frontend` and the chat in the right sidebar. **Status: approved by the owner on 2026-12-24, with the bar above the slide and the "Part" tab on the left. Phases 1 and 2 were built on 2026-12-24, see "Result" there. Phase 3 was rewritten and commanded on 2026-12-25; it is being built in the order A, B, C, D. Steps A and B are built; the owner looks at the chat before C:** since the design tools (`carousel-design-tools-plan.md`) are built, the agents must be able to use them too (new section 5.10, new steps in section 7). Backend plan: `carousel-plan.md`.*
+*Written 2026-12-24 from a reading of `visual-builder/apps/web` and `carousel_BE`, with free tests on the carousel of paid run 3 (`scenario-c2-2026-12-24t07-07-fu17tv`). Updated the same day: the owner chose `carousel_maker_frontend` and the chat in the right sidebar. **Status: approved by the owner on 2026-12-24, with the bar above the slide and the "Part" tab on the left. Phases 1 and 2 were built on 2026-12-24, see "Result" there. Phase 3 was rewritten and commanded on 2026-12-25; it is being built in the order A, B, C, D. Steps A, B and C are built and tested; C is not committed yet, see `handover-phase3-step-c.md`. Before the paid test the owner reads the new instructions of the agents. Next is step D:** since the design tools (`carousel-design-tools-plan.md`) are built, the agents must be able to use them too (new section 5.10, new steps in section 7). Backend plan: `carousel-plan.md`.*
 
 ## 1. The goal
 
@@ -520,6 +520,26 @@ The riskiest part comes first.
 - "Use its slides too" opens the before and after view that exists.
 
 *Done when* every row of 5.10 B has a test with the fake model: the same wish by hand and by chat gives the same slides, and one undo brings them back. **A list compares every function of the panels with the chat; a function without a tool must stand there with a reason.** So nothing is forgotten when a panel grows.
+
+**Result of step C** (built 2026-12-25; nothing was paid)
+
+- **Seven new tools of the chat agent**: `background`, `add_part`, `arrange`, `brand`, `use_template`, `make_readable`, `make_picture`. `edit_slides` can also copy a slide and add an empty one.
+- **One code for hand and chat.** The code that changes parts moved from the editor into a package of its own, `carousel_BE/packages/hands`. The editor uses it on its canvas. The server runs the same code in its own browser. The panels work as before.
+- **Proof that both do the same**: `e2e/chat-tools.spec.ts`, `e2e/chat-parts.spec.ts` and one test in `brand-kit.spec.ts` click something, take it back, ask the chat for it and compare the slides; then Undo in the chat brings the old slides back. Every row of 5.10 B that changes the slides is compared, except a new picture (`make_picture`) and a text that is shortened: those have no click that does the same. `chat/tools.test.ts` in the agent package has a test for every row of 5.10 B.
+- **The list of all functions** is a test: `lib/carousel/chat/panels.test.ts`. A new function in a panel fails there until it has a tool or a reason. Only by hand are: unlocking, writing the brand itself, choosing a file, the clipboard, "Surprise me", redo, and choosing an older version. The chat can lock a part, but never unlock one.
+- **"Use its slides too"** opens the before and after view after the answer. The user decides there; the chat changes nothing. The line in the chat opens it again later.
+- **A picture costs $0.06.** The agent must say the price first. Code checks that the price was named and that the user said yes, and makes at most one picture per message.
+- **The instructions are version 10** (`prompts/chat_agent.md`). They also say when not to use a tool: at most one pattern or texture, and a decoration only when it is asked for.
+
+**Found by the comparison, and put right**
+- A ready palette chosen in the chat also changed text sizes and thin lines. Now it changes only the colours, as in the panel. The same is true for own colours and fonts.
+- After a change by the chat the editor did not look for words that are hard to read. Now it does.
+- An icon asked for by a word ("rocket") was never added, only one with its full name. Now both work.
+- A pattern in a box had another colour and strength than from the panel. Now it is the same, and a pattern that is there keeps how it looks.
+
+**Not known yet**
+- All tests use a scripted model. Whether the real model chooses the right tool, and few of them, shows only in the paid test.
+- Making a picture was tested with a made-up answer of the picture model, not in the browser tests.
 
 **Step D: making a new carousel in the app, with all tools** (5.10 C)
 - Start box, storyline, three looks, mixing, drawing progress, stop and continue. Items 13, 14 (templates), 18, 35, 36.

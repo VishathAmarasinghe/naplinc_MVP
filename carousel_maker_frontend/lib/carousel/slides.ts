@@ -1,12 +1,9 @@
 'use client';
 
+import { around, asFrame, type Box, boxOf, elementFor, frameOf, morphPage, parentPart, setStage, unionOf } from '@vb/hands';
 import { renderPage } from '@vb/renderer';
 import type { Design } from '@vb/schema';
-import { around, frameOf, boxOf, unionOf, type Box, type Frame, type Point } from './geometry';
-import { morphPage } from './morph';
-import { LivePart } from './part';
-import { elementOf, idOf, parentPart } from './pick';
-import { nodeOf, tokensNow, useCarousel, useLive } from './store';
+import { useCarousel, useLive } from './store';
 
 /** The slides on the screen, each a document of its own, drawn by the backend's renderer. */
 
@@ -59,22 +56,13 @@ export function showTrial(pageId: string, trial: Design): void {
   shown.delete(doc);
 }
 
-export const docOf = (pageId: string | null): Document | null => (pageId && docs.get(pageId)) || null;
-export const activeDoc = (): Document | null => docOf(useCarousel.getState().pageId);
-export const elementFor = (id: string | null): Element | null => { const doc = activeDoc(); return id && doc ? elementOf(doc, id) : null; };
 
-export const asFrame = (b: Box): Frame => ({ cx: b.x + b.w / 2, cy: b.y + b.h / 2, w: b.w, h: b.h, angle: 0 });
 
 export function refreshFrame(): void {
   const frames = useCarousel.getState().chosen.map(elementFor).filter((el) => !!el).map((el) => frameOf(el!));
   useLive.setState({ frames, frame: frames.length > 1 ? asFrame(unionOf(frames.map(around))) : frames[0] ?? null });
 }
 
-/** A part to be changed live, or null when it is not on the open slide. */
-export function livePart(id: string): LivePart | null {
-  const [el, node, { view, loaded }] = [elementFor(id), nodeOf(id), useCarousel.getState()];
-  return el && node && view && loaded ? new LivePart(el, node, loaded.ctx, tokensNow(id)) : null;
-}
 
 /** Boxes of the other parts that these can line up with: those beside them, and the boxes around them. */
 export function neighbours(ids: string[]): Box[] {
@@ -93,16 +81,4 @@ export function neighbours(ids: string[]): Box[] {
     .filter((b) => b.w > 0 && b.h > 0 && (b.w < page.width - 2 || b.h < page.height - 2));
 }
 
-export const nameOf = (id: string): string => {
-  const node = nodeOf(id);
-  if (!node) return '';
-  const kind = 'type' in node && node.type && node.type !== 'element' ? node.type : 'tag' in node ? (node.runs ? 'text' : node.tag === 'svg' ? 'drawing' : 'part') : 'part';
-  const label = node.name ?? node.role ?? kind;
-  return label.charAt(0).toUpperCase() + label.slice(1);
-};
-
-/** “Title”, or “3 parts”. */
-export const nameAll = (ids: string[]): string => (ids.length === 1 ? nameOf(ids[0]!) : `${ids.length} parts`);
-
-export type { Point };
-export { idOf };
+setStage({ docOf: (pageId) => (pageId && docs.get(pageId)) || null, redraw });

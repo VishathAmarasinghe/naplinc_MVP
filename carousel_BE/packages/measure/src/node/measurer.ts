@@ -10,6 +10,8 @@ export interface Measurer {
   screenshot(html: string, opts?: { hideText?: boolean; onlyText?: boolean }): Promise<Buffer>;
   /** One page per html, 1080x1350 px, backgrounds printed. */
   pdf(htmls: string[]): Promise<Buffer>;
+  /** Calls the function `call` that `script` leaves behind, in an empty page that can read the same files. */
+  run(script: string, call: string, input: unknown): Promise<unknown>;
   close(): Promise<void>;
 }
 
@@ -103,6 +105,17 @@ export async function createMeasurer(opts: MeasurerOptions): Promise<Measurer> {
         });
       }
       return p.pdf({ width: `${CANVAS.w}px`, height: `${CANVAS.h}px`, printBackground: true, margin: { top: '0', right: '0', bottom: '0', left: '0' } });
+    }),
+    run: (script, call, input) => withPage(async (p) => {
+      await p.goto('about:blank');
+      await p.setContent('<!doctype html><html><head></head><body style="margin:0"></body></html>');
+      await p.addScriptTag({ content: script });
+      try {
+        return await p.evaluate(([name, data]) => (globalThis as unknown as Record<string, (x: unknown) => unknown>)[name as string]!(data), [call, input] as const);
+      } finally {
+        // The next one gets a page without what this one left.
+        await p.goto('about:blank');
+      }
     }),
     close: async () => { await browser.close(); },
   };

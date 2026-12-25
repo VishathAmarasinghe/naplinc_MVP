@@ -1,23 +1,13 @@
 'use client';
 
+import { elementFor, fieldFor, isDrawn, nodeOf } from '@vb/hands';
 import type { Design, ElementNode, FontRole, Operation, Run } from '@vb/schema';
 import { FONT_CATALOG, FONT_ROLES, resolveFonts, walkNodes, type BrandKit } from '@vb/schema';
-import { isDrawn } from './geometry';
-import { elementFor } from './slides';
 import { anchored } from './anchor';
-import { isElementNode } from './part';
-import { chainNow, edit, nodeOf } from './store';
+import { edit } from './store';
 import { hasWords, styleOfWords, styleWords } from './typing';
 
 /** Reading and setting how a text looks: what the bar above the slide needs. */
-
-/** Words in a drawing keep their look in attributes, other texts in their style. */
-export function fieldFor(id: string, css: string): string {
-  const [node, el] = [nodeOf(id) as ElementNode | null, elementFor(id)];
-  const inDrawing = !!el && isDrawn(el);
-  const name = inDrawing && css === 'color' ? 'fill' : css;
-  return inDrawing && node?.style?.[css] === undefined ? `attrs.${name}` : `style.${css}`;
-}
 
 export function setLook(id: string, values: Record<string, string | undefined>, label: string, key?: string): void {
   const ops = Object.entries(values).map(([css, value]): Operation => ({ op: 'set', id, path: fieldFor(id, css), value }));
@@ -27,12 +17,6 @@ export function setLook(id: string, values: Record<string, string | undefined>, 
 /** One change of anything else that belongs to a part: a picture's zoom, the colour of an icon. */
 export function setField(id: string, path: string, value: unknown, label: string, slider = false): void {
   edit([{ op: 'set', id, path, value }], { label, ...(slider ? { key: `field:${id}:${path}` } : {}) });
-}
-
-/** What the part, or the nearest box around it, says about a property, in its own words: a colour of the palette stays one. */
-export function said(id: string, css: string): string | undefined {
-  for (const n of chainNow(id)) if (isElementNode(n) && n.style?.[css] !== undefined) return n.style[css];
-  return undefined;
 }
 
 /** The look of the whole text; words that had their own value for it follow. */

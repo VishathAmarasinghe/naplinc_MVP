@@ -1,6 +1,6 @@
 import { CANVAS, contrastRatio } from '@vb/schema';
-import { boxOf, isDrawn, touches, type Box } from './geometry';
-import { empty, isText } from './pick';
+import { boxOf, isDrawn, touches, type Box } from './geometry.ts';
+import { empty, isText } from './pick.ts';
 
 /** Where there is room on a slide: what is really painted counts, not the boxes around it. */
 

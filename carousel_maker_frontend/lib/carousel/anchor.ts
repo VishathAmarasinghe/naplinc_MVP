@@ -1,11 +1,9 @@
 'use client';
 
+import { elementFor, frameOf, livePart, Mover, newKey, nodeOf, type Point, pointOf } from '@vb/hands';
 import type { ElementNode } from '@vb/schema';
-import { frameOf, pointOf, type Point } from './geometry';
-import { Mover } from './mover';
-import { elementFor, livePart, redraw } from './slides';
-import { closeEdit, edit, nodeOf, useCarousel } from './store';
-import { newKey } from './ids';
+import { redraw } from './slides';
+import { closeEdit, edit, useCarousel } from './store';
 
 /** Where a text grows: the edge its anchor names stays where it is on the slide when its words need more or less room. */
 

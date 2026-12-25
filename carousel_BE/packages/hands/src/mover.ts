@@ -1,6 +1,6 @@
 import type { Operation } from '@vb/schema';
-import { boxOf, isDrawn, type Point } from './geometry';
-import { isElementNode, LivePart, round } from './part';
+import { boxOf, isDrawn, type Point } from './geometry.ts';
+import { isElementNode, LivePart, round } from './part.ts';
 
 /**
  * Moves one part anywhere on its slide without shifting anything else, whatever way it was placed:

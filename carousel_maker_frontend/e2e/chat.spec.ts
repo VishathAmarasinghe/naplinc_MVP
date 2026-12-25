@@ -75,7 +75,7 @@ test('a hand edit made just before the message is saved first, and one made whil
 test('a reload in the middle goes on where it was; another conversation says who works, and Stop ends it', async ({ page, request }) => {
   await openCarousel(page, await copyOf(request, 'Real 1'));
   await send(page, 'Read it slowly');
-  await expect(log(page).locator('[data-tool="read_design"]')).toBeVisible();
+  await expect(log(page).locator('[data-tool="read_design"]')).toBeVisible({ timeout: 20_000 }); // its answer takes 3 s
   await page.reload();
   await expect(log(page).locator('[data-tool="read_design"]')).toBeVisible();
   await expect(chat(page).getByRole('button', { name: 'Stop' })).toBeVisible();

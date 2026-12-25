@@ -1,12 +1,12 @@
 'use client';
 
+import { nameAll } from '@vb/hands';
 import { ArrowLeft, Blocks, Image as Picture, Layers, LayoutTemplate, PaintbrushVertical, Palette, Type, UserRound, X } from 'lucide-react';
 import Link from 'next/link';
 import { Fragment, useEffect } from 'react';
 import { ThemeToggle } from '@/components/app-shell/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { nameAll } from '@/lib/carousel/slides';
 import { useCarousel } from '@/lib/carousel/store';
 import { openPanel, useUi, type Panel } from '@/lib/carousel/ui';
 import { cn } from '@/lib/utils';

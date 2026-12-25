@@ -1,5 +1,5 @@
 export { createRuntime, DEFAULT_PROMPTS_DIR, type Runtime, type RuntimeOptions } from './runtime.ts';
-export { madeLook } from './look.ts';
+export { madeLook, signedName } from './look.ts';
 export { serverRenderCtx, measureDesign, layoutCheck, SERVER_FILES_BASE } from './renderCtx.ts';
 export {
   createModelClient, BudgetExceededError, ModelOutputError, ModelUnavailableError, RunBudget,
@@ -17,6 +17,7 @@ export { checkLangfuse, startLangfuse, stopLangfuse, type LangfuseStatus } from 
 export { fileTraceSink, readTrace, type TraceEntry, type TraceSink } from './trace/trace.ts';
 export { Draft, touchedPages } from './edit/draft.ts';
 export { readSlides, slidesAfter } from './edit/carousel.ts';
+export { cardOf, templateNamed } from './template/cards.ts';
 export { planTemplate, type PlanInput } from './template/plan.ts';
 export { swallowed } from './template/compose.ts';
 export { paragraphsOf, PASTE_MAX, startDesign, startProject, type Started } from './template/start.ts';

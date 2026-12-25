@@ -1,10 +1,7 @@
-'use client';
-
 import type { Node, Operation } from '@vb/schema';
-import { boxOf, isDrawn, touches, type Box } from './geometry';
-import { isElementNode, kindOf } from './part';
-import { elementFor, nameAll, redraw } from './slides';
-import { chainNow, closeEdit, design, discardEdit, edit, homeOf, notify, pageNow } from './store';
+import { boxOf, isDrawn, touches, type Box } from './geometry.ts';
+import { isElementNode, kindOf } from './part.ts';
+import { chainNow, closeEdit, design, discardEdit, edit, elementFor, homeOf, nameAll, notify, pageNow, redraw } from './stage.ts';
 
 /** What lies over what. Parts of one box are ordered among each other; what is inside a part goes with it. */
 
@@ -45,12 +42,23 @@ export function target(order: { id: string; box: Box }[], id: string, step: Step
   return at + by >= 0 && at + by < order.length ? at + by : at;
 }
 
-export function shiftLayer(id: string, step: Step): void {
+/** `behind_words`: under every text beside it, but over what covers the whole slide. */
+export type LayerStep = Step | 'behind_words';
+const hasWords = (el: Element) => !!el.textContent?.trim();
+/** Its place under the lowest part with words in it, 0 the lowest. */
+function underWords(order: Item[], id: string): number {
+  const rest = order.filter((x) => x.id !== id);
+  const at = rest.findIndex((x) => hasWords(x.el));
+  return at < 0 ? order.findIndex((x) => x.id === id) : at;
+}
+
+export function shiftLayer(id: string, step: LayerStep): void {
   const order = siblings(id);
   const at = order.findIndex((x) => x.id === id);
   if (at < 0) return;
   const home = homeOf(id);
   if (home && home.id !== pageNow()?.id) { notify(`This part stands on slide ${design()!.pages.indexOf(home) + 1}. Change its layer there.`); return; }
+  if (step === 'behind_words') { toLayer(id, underWords(order, id)); return; }
   toLayer(id, target(order.map((x) => ({ id: x.id, box: boxOf(x.el) })), id, step));
 }
 

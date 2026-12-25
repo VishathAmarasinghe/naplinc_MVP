@@ -1,18 +1,14 @@
 'use client';
 
+import { canPutStyle, contains, deeper, docOf, elementOf, frameOf, type Handle, type Handles, handlesOf, isGroup, isPinned, nodeOf, pick, type Point, putStyle, withGroup } from '@vb/hands';
 import { CANVAS } from '@vb/schema';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { isGroup } from '@/lib/carousel/actions';
 import { startCopy } from '@/lib/carousel/copies';
 import { isPicture, startCropDrag, startCropping, stopCropping } from '@/lib/carousel/crop';
-import { frameOf, contains, type Point } from '@/lib/carousel/geometry';
-import { endGesture, handlesOf, inGesture, settleGestures, startMove, startSize, startTurn, stepGesture } from '@/lib/carousel/gestures';
+import { endGesture, inGesture, settleGestures, startMove, startSize, startTurn, stepGesture } from '@/lib/carousel/gestures';
 import { endMarquee, startMarquee, stepMarquee } from '@/lib/carousel/marquee';
-import { deeper, elementOf, pick } from '@/lib/carousel/pick';
-import type { Handle, Handles } from '@/lib/carousel/sizer';
-import { docOf, mountSlide, redraw, refreshFrame, slideHtml } from '@/lib/carousel/slides';
-import { choose, goTo, isPinned, nodeOf, select, selectGround, toggle, useCarousel, useLive, withGroup } from '@/lib/carousel/store';
-import { canPutStyle, putStyle } from '@/lib/carousel/style';
+import { mountSlide, redraw, refreshFrame, slideHtml } from '@/lib/carousel/slides';
+import { choose, goTo, select, selectGround, toggle, useCarousel, useLive } from '@/lib/carousel/store';
 import { canType, isDrawnText, startTyping, stopTyping } from '@/lib/carousel/typing';
 import { cn } from '@/lib/utils';
 import { Overlay } from './overlay';

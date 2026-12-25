@@ -1,5 +1,5 @@
 import type { Design } from '@vb/schema';
-import { boxOf, isDrawn, outerSvg, touches, type Box, type Point } from './geometry';
+import { boxOf, isDrawn, outerSvg, touches, type Box, type Point } from './geometry.ts';
 
 /** Which part a click means (plan 5.1): the text, or the smallest named part, under the pointer. */
 

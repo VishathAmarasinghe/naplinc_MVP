@@ -1,12 +1,13 @@
 'use client';
 
+import { nameOf, nodeOf } from '@vb/hands';
 import { create } from 'zustand';
 import { uploadPicture } from '../add';
 import { api, ApiError, type About, type Answer, type ChatInfo, type ChatTurn, type LiveJob, type RunInfo } from '../api';
 import { settleGestures } from '../gestures';
+import { askReading } from '../reading';
 import { newId } from '../saver';
-import { nameOf } from '../slides';
-import { allSaved, choose, goTo, nodeOf, notify, takeNewest, undo, useCarousel } from '../store';
+import { allSaved, choose, goTo, notify, takeNewest, undo, useCarousel } from '../store';
 import { stopTyping } from '../typing';
 import { useUi } from '../ui';
 import { readEvents, type Numbered } from './sse';
@@ -181,8 +182,15 @@ async function finish(stop: AbortController): Promise<void> {
   if (!live || !projectId) return;
   const turn = live.entry.turn && endTurn(live.entry.turn);
   set((s) => ({ live: null, ...(s.chatId === live.chatId ? { entries: [...s.entries, { ...live.entry, turn }] } : {}) }));
-  await Promise.all([takeNewest(), refreshList().catch(() => {}), api.run(projectId).then((run) => { if (get().projectId === projectId) set(run); }).catch(() => {})]);
+  await Promise.all([takeNewest().then(() => { if (get().projectId === projectId) { if (turn?.flow.some((f) => f.kind === 'change')) askReading(); showView(turn); } }), refreshList().catch(() => {}), api.run(projectId).then((run) => { if (get().projectId === projectId) set(run); }).catch(() => {})]);
 }
+
+/** The slides of a template were asked for: the view where the user decides opens with the answer, over what is on the slides now. */
+function showView(turn: Turn | null): void {
+  const view = turn?.flow.findLast((f) => f.kind === 'view');
+  if (view && turn!.text && !turn!.error && !useUi.getState().templates) openView(view.slug);
+}
+export const openView = (slug: string): void => useUi.setState({ templates: { slug, review: true } });
 
 /** Goes on watching a job that was started before this page was opened, or in another tab. */
 async function join(job: LiveJob): Promise<void> {

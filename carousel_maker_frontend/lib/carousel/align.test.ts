@@ -1,7 +1,6 @@
+import { evenly, target } from '@vb/hands';
 import { expect, test } from 'vitest';
-import { evenly } from './align';
 import { focusAt } from './crop';
-import { target } from './layers';
 
 const box = (x: number, w = 100) => ({ x, y: 0, w, h: 100 });
 

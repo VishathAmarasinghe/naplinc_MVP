@@ -1,8 +1,8 @@
-import { paragraphsOf, PASTE_MAX, planTemplate, SERVER_FILES_BASE, startDesign, startProject, type Runtime } from '@vb/agent';
+import { cardOf, paragraphsOf, PASTE_MAX, planTemplate, startDesign, startProject, templateNamed, type Runtime } from '@vb/agent';
 import { toJpeg } from '@vb/assets';
-import { MAX_PAGES, SlideChoicesSchema, TEMPLATE_TAKES, type GalleryTemplate } from '@vb/schema';
+import { MAX_PAGES, SlideChoicesSchema, TEMPLATE_TAKES } from '@vb/schema';
 import { assertProjectId, NotFoundError } from '@vb/store';
-import { galleryTemplate, type CatalogEntry, type TemplateShelf } from '@vb/templates';
+import { type CatalogEntry, type TemplateShelf } from '@vb/templates';
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import { BadRequest } from '../app.ts';
@@ -28,20 +28,8 @@ const json = async (c: Context): Promise<unknown> => { try { return await c.req.
 export function templateUseRoutes(rt: Runtime, shelf: TemplateShelf): Hono {
   const app = new Hono();
   const small = atMost(256 * 1024, 'This is too much text');
-  const drawing = { brand: rt.brand, ctx: { brand: rt.brand, icon: () => undefined, assetUrl: (id: string) => id, assets: {}, filesBaseUrl: SERVER_FILES_BASE, mode: 'export' as const } };
 
-  /** What was worked out for a template holds until its files change. */
-  const cards = new Map<string, { hash: string; card: Promise<GalleryTemplate | null> }>();
   const pictures = new Map<string, { hash: string; picture: Promise<Buffer | null> }>();
-  const cardOf = (entry: CatalogEntry): Promise<GalleryTemplate | null> => {
-    const known = cards.get(entry.slug);
-    if (known?.hash === entry.check.hash) return known.card;
-    const card = shelf.load(entry.slug).then((t) => (t ? galleryTemplate(t, entry.check.hash.slice(0, 12), drawing) : null))
-      // One template that cannot be read must not close the gallery; the next request tries again.
-      .catch((e: unknown) => { console.error(`[templates] ${entry.slug}:`, e); cards.delete(entry.slug); return null; });
-    cards.set(entry.slug, { hash: entry.check.hash, card });
-    return card;
-  };
   const entryOf = async (slug: string): Promise<CatalogEntry> => {
     const entry = (await shelf.list()).find((t) => t.slug === slug);
     if (!entry) throw new NotFoundError(`there is no template "${slug}"`);
@@ -49,12 +37,12 @@ export function templateUseRoutes(rt: Runtime, shelf: TemplateShelf): Hono {
   };
   const templateOf = async (slug: string) => {
     const entry = await entryOf(slug);
-    const [template, card] = await Promise.all([shelf.load(slug), cardOf(entry)]);
-    if (!template || !card) throw new NotFoundError(`the template "${slug}" cannot be read`);
-    return { template, card };
+    const found = await templateNamed(rt, shelf, entry);
+    if (!found) throw new NotFoundError(`the template "${slug}" cannot be read`);
+    return found;
   };
 
-  app.get('/templates/gallery', async (c) => c.json((await Promise.all((await shelf.list()).map(cardOf))).filter((x) => x !== null)));
+  app.get('/templates/gallery', async (c) => c.json((await Promise.all((await shelf.list()).map((t) => cardOf(rt, shelf, t)))).filter((x) => x !== null)));
 
   app.get('/templates/:slug/slides/:slideId/picture', async (c) => {
     const [slug, slideId] = [c.req.param('slug'), c.req.param('slideId')];
@@ -94,10 +82,10 @@ export function templateUseRoutes(rt: Runtime, shelf: TemplateShelf): Hono {
     const design = await rt.store.loadDesign(id);
     if (design.version !== input.version) return c.json({ error: 'stale', message: 'The carousel has changed meanwhile', version: design.version }, 409);
     if (input.pageId && !design.pages.some((p) => p.id === input.pageId)) throw new NotFoundError('that slide is not there any more');
-    const { template, card } = await templateOf(input.template);
+    const { template, look } = await templateOf(input.template);
     const entries = await shelf.list();
     return c.json(await planTemplate(rt, id, design, {
-      template, look: card.look, take: input.take, ...(input.pageId ? { scope: { pageId: input.pageId } } : {}), ...(input.choices ? { choices: input.choices } : {}),
+      template, look, take: input.take, ...(input.pageId ? { scope: { pageId: input.pageId } } : {}), ...(input.choices ? { choices: input.choices } : {}),
       dataLayout: async (slug, slideId) => entries.find((t) => t.slug === slug)?.slides.find((s) => s.id === slideId)?.needs === 'data',
     }));
   });

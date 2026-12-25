@@ -24,6 +24,8 @@ export const RunEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('step_started'), node: z.string(), branch: z.string().optional(), slideId: z.string().optional(), label: z.string().optional(), ms: z.number().optional(), usd: z.number().optional() }).strict(),
   z.object({ type: z.literal('step_done'), node: z.string(), branch: z.string().optional(), slideId: z.string().optional(), label: z.string().optional(), ms: z.number().optional(), usd: z.number().optional() }).strict(),
   z.object({ type: z.literal('agent_note'), text: z.string() }).strict(),
+  /** The chat worked out a template on the user's slides: the before and after view opens, where they decide. */
+  z.object({ type: z.literal('template_view'), slug: z.string(), name: z.string() }).strict(),
   z.object({ type: z.literal('message_delta'), text: z.string() }).strict(),
   z.object({ type: z.literal('interrupt'), kind: z.enum(['question', 'approve_copy', 'pick_concept']), data: z.unknown() }).strict(),
   /** Two agents: the words are ready or changed, and who wrote what to whom. */

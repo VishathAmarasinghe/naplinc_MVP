@@ -1,8 +1,8 @@
 import { scaleProblem } from '@vb/ops';
 import type { ElementNode, IconNode, ImageNode, Node, Operation } from '@vb/schema';
-import { frameOf, isDrawn, pointOf, turn, type Frame, type Point } from './geometry';
-import { Mover } from './mover';
-import { isElementNode, kindOf, round, type LivePart } from './part';
+import { frameOf, isDrawn, pointOf, turn, type Frame, type Point } from './geometry.ts';
+import { Mover } from './mover.ts';
+import { isElementNode, kindOf, round, type LivePart } from './part.ts';
 
 /** Stretching one part, as in Canva: what each handle does depends on what the part is (plan 5.3). */
 

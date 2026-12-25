@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import type { LooksData, RunInfo, WordsData } from '@/lib/carousel/api';
-import { answer, giveUp, goOn, undoChange, useChat } from '@/lib/carousel/chat/chat';
+import { answer, giveUp, goOn, openView, undoChange, useChat } from '@/lib/carousel/chat/chat';
 import type { Ask, Change } from '@/lib/carousel/chat/turn';
 import { cn } from '@/lib/utils';
 
@@ -187,6 +187,17 @@ export function ChangeView({ change: c }: { change: Change }) {
       </div>
       {asked.length || c.skipped.length ? <ul className="flex flex-col gap-0.5">{asked.map((x, i) => <li key={i}>{plain(x)}</li>)}{c.skipped.map((x, i) => <li key={`s${i}`} className="text-muted-foreground">{plain(x)}</li>)}</ul> : null}
       {after.length ? <div className="text-muted-foreground"><span className="font-medium">Also adjusted</span><ul>{after.map((x, i) => <li key={i}>{plain(x)}</li>)}</ul></div> : null}
+    </section>
+  );
+}
+
+/** The slides of a template were asked for in the chat: the user looks at them and decides. */
+export function TemplateView({ view }: { view: { slug: string; name: string } }) {
+  const busy = useBusy();
+  return (
+    <section aria-label="Template" className="flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-xs">
+      <span className="min-w-0 font-medium">The slides of {view.name}</span>
+      <Button size="xs" variant="outline" disabled={busy} onClick={() => openView(view.slug)}>See it with my words</Button>
     </section>
   );
 }

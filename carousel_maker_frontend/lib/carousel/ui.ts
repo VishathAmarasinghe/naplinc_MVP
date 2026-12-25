@@ -17,7 +17,7 @@ type Ui = {
   groundOpen: boolean;
   history: boolean;
   /** The gallery of templates is open, at this one or at all of them. */
-  templates: { slug: string | null } | null;
+  templates: { slug: string | null; /** Its slides with the user's words, at once. */ review?: true } | null;
   /** What a click on a look changes: every slide, or the open one. */
   scope: 'all' | 'one';
   /** The linked part that is changed on this slide only. */

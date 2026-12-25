@@ -1,18 +1,14 @@
 'use client';
 
+import { align, around, backToPlace, type Edge, handlesOf, isPinned, isShifted, nodeOf, placeAt, sizeTo, spread, styleKind, turnTo } from '@vb/hands';
 import { type Anchor, type ElementNode, type ImageNode } from '@vb/schema';
 import {
   AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignHorizontalSpaceAround, AlignStartHorizontal, AlignStartVertical, AlignVerticalSpaceAround,
   FoldVertical, MoveDown, MoveUp,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { backToPlace, isShifted } from '@/lib/carousel/actions';
-import { align, spread, type Edge } from '@/lib/carousel/align';
-import { around } from '@/lib/carousel/geometry';
-import { handlesOf, placeAt, sizeTo, turnTo } from '@/lib/carousel/gestures';
 import { setField } from '@/lib/carousel/look';
-import { isPinned, nodeOf, useCarousel, useLive } from '@/lib/carousel/store';
-import { styleKind } from '@/lib/carousel/style';
+import { useCarousel, useLive } from '@/lib/carousel/store';
 import { boxLook, setPadding, setRadius } from '@/lib/carousel/surface';
 import { Choice, NumberField, Slide, Title, Tool } from './fields';
 import { OnSlides } from './on-slides';

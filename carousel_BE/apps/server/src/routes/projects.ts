@@ -1,6 +1,6 @@
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
-import { activeRun, madeLook, noteInChat, noteUndone, readSlides, serverRenderCtx, slidesAfter, stoppedRun, styleSheetAfter } from '@vb/agent';
+import { activeRun, noteInChat, noteUndone, readSlides, serverRenderCtx, signedName, slidesAfter, stoppedRun, styleSheetAfter } from '@vb/agent';
 import { toJpeg } from '@vb/assets';
 import { deepEqual } from '@vb/ops';
 import { renderPage } from '@vb/renderer';
@@ -99,9 +99,7 @@ export function projectRoutes(deps: AppDeps): Hono {
   app.get('/:id', async (c) => {
     const id = c.req.param('id');
     const meta = await store.getProject(id);
-    const [design, assets, sheet, steps, look] = await Promise.all([store.loadDesign(id), store.listAssets(id), sheetLines(store, id), stepPages(store, id), madeLook(store, id)]);
-    // The name it was drawn with: by it the canvas finds the name lines nobody marked yet.
-    const signed = { name: look?.name ?? deps.brand.name, handle: look?.handle ?? (look?.name === undefined ? deps.brand.handle : '') };
+    const [design, assets, sheet, steps, signed] = await Promise.all([store.loadDesign(id), store.listAssets(id), sheetLines(store, id), stepPages(store, id), signedName(deps, id)]);
     return c.json({ meta, design, assets, sheet, steps, signed });
   });
 

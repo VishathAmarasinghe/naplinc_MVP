@@ -14,4 +14,4 @@ export { alternateOf, alternateOps, backgroundOps, fontOps, lookTrial, paletteOp
 export { templateLookOps } from './templateLook.ts';
 export { readableOps } from './readable.ts';
 export { copiesOf, linkedAround, spread } from './links.ts';
-export { canMirrorNode, decorationNode, mirrorOps, spotBox, withGradient, withPattern, type Spot } from './decorate.ts';
+export { canMirrorNode, decorationNode, mirrorOps, onTop, patternInside, readyPattern, readyTexture, spotBox, withColor, withGradient, withPattern, withPicture, withTexture, type Spot } from './decorate.ts';

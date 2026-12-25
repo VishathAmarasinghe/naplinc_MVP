@@ -1,11 +1,12 @@
 'use client';
 
-import { alternateOps, apply, backgroundOps, deepEqual, fontOps, lookTrial, paletteOps, recolorOps, withGradient, withPattern, type Scope } from '@vb/ops';
+import { pageNow, setStage } from '@vb/hands';
+import { alternateOps, apply, backgroundOps, deepEqual, fontOps, lookTrial, paletteOps, recolorOps, withGradient, withPattern, withPicture, type Scope } from '@vb/ops';
 import { surprise, type Alternate, type Asset, type BackgroundLayer, type Color, type Design, type FontChoice, type FontPair, type FontRole, type Gradient, type Hex, type Operation, type PaletteColors, type PatternLayer } from '@vb/schema';
 import { settleGestures } from './gestures';
 import { askReading } from './reading';
 import { showTrial, redraw } from './slides';
-import { design, edit, pageNow, useCarousel } from './store';
+import { design, edit, useCarousel } from './store';
 import { stopTyping } from './typing';
 import { useUi } from './ui';
 
@@ -23,11 +24,16 @@ export const looks = {
   pattern: (p: PatternLayer | null) => GROUND((l) => withPattern(l, p)),
 };
 
-/** `key`: a slider, whose steps are one undo step. */
-export function change(make: Make, label: string, key?: string): void {
+/** What is half done goes into the queue before something else begins. */
+function settleAll(): void {
   stopTyping();
   settleGestures();
   endPreview();
+}
+
+/** `key`: a slider, whose steps are one undo step. */
+export function change(make: Make, label: string, key?: string): void {
+  settleAll();
   const d = design();
   if (!d) return;
   const ops = make(d, scopeNow());
@@ -93,7 +99,7 @@ function reorder(index: number, next: (l: BackgroundLayer[], at: number) => Back
 }
 export const addLayer = (layer: BackgroundLayer): void => change(GROUND((l) => [...l, layer]), 'Add background layer');
 /** The picture with a colour over it, so that the words can still be read. */
-export const addPictureBehind = (asset: Asset): void => change(GROUND((l) => [...l.filter((x) => x.type !== 'image' && x.type !== 'overlay'), { type: 'image', asset: asset.id, focus: { x: 0.5, y: 0.5 } }, { type: 'overlay', color: '$bg', opacity: 0.7 }]), 'Picture behind the slide');
+export const addPictureBehind = (asset: Asset): void => change(GROUND((l) => withPicture(l, asset.id)), 'Picture behind the slide');
 
 // ── Surprise me ──────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -113,3 +119,5 @@ export function surpriseMe(): void {
     return ops;
   }, 'Surprise me');
 }
+
+setStage({ settle: settleAll });

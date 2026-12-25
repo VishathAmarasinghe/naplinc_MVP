@@ -130,9 +130,9 @@ export class Draft {
 const MOVE_TOLERANCE_PX = 1;
 /** Slides in another order, and the numbers that follow from it: every slide looks as it did. */
 const orderOnly = (op: Operation) => op.op === 'movePage' || op.op === 'deletePage' || (op.op === 'setRuns' && /^\s*(step\s*)?\d{1,2}(\s*(\/|of|·|–|—|-)\s*\d{1,2})?\s*[.:)]?\s*$/i.test(op.runs.map((r) => r.text).join('')));
-const COLOUR_PATHS = new Set(['style.color', 'style.background-color', 'color', 'palette']);
+const COLOUR_PATHS = new Set(['style.color', 'style.background-color', 'color', 'palette', 'attrs.fill', 'attrs.stroke', 'filling', /* how the editor handles a part */ 'name', 'group', 'pinned']);
 /** Ops that only recolour, so nothing can move: skip measuring (a theme colour touches every page). */
-const colourOnly = (op: Operation) => op.op === 'connect' || (op.op === 'setPage' && op.tokens !== undefined && op.fonts === undefined && op.footerNote === undefined) || op.op === 'setToken' || op.op === 'setTheme' || op.op === 'setPalette' || (op.op === 'set' && COLOUR_PATHS.has(op.path));
+const colourOnly = (op: Operation) => op.op === 'connect' || (op.op === 'setPage' && op.tokens !== undefined && op.fonts === undefined && op.footerNote === undefined) || op.op === 'setToken' || op.op === 'setTheme' || op.op === 'setPalette' || op.op === 'setBackground' || (op.op === 'set' && COLOUR_PATHS.has(op.path));
 /** Ops that can leave one text of a role at another size: its own size or weight, or new parts. */
 const canResizeText = (op: Operation) =>
   (op.op === 'set' && /^style(\.font(-size|-weight)?)?$/.test(op.path)) || op.op === 'insert' || op.op === 'replace' || op.op === 'addPage';

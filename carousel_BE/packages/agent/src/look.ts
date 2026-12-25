@@ -24,6 +24,12 @@ export async function madeLook(store: Runtime['store'], projectId: string): Prom
   try { return LookChoicesSchema.safeParse(JSON.parse(buf.toString('utf8'))).data; } catch { return undefined; }
 }
 
+/** The name a carousel was drawn with: by it the name lines are found that nobody marked yet. */
+export async function signedName(rt: Pick<Runtime, 'store' | 'brand'>, projectId: string): Promise<{ name: string; handle: string }> {
+  const look = await madeLook(rt.store, projectId);
+  return { name: look?.name ?? rt.brand.name, handle: look?.handle ?? (look?.name === undefined ? rt.brand.handle : '') };
+}
+
 /** The same as they are now: a name that was changed on the slides holds for everything drawn later. */
 export async function savedLook(rt: Runtime, projectId: string): Promise<LookChoices | undefined> {
   const [look, design] = await Promise.all([madeLook(rt.store, projectId), rt.store.loadDesign(projectId).catch(() => null)]);

@@ -1,11 +1,13 @@
 'use client';
 
+import { tokensNow } from '@vb/hands';
 import { layerCss, tokensCss } from '@vb/renderer';
+import { patternInside } from '@vb/ops';
 import { FADES, GRADIENT_STOPS_MAX, GRADIENTS, PATTERNS, type BackgroundLayer, type Color, type Fade, type Filling, type Gradient, type PatternLayer } from '@vb/schema';
 import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { tokensNow, useCarousel } from '@/lib/carousel/store';
+import { useCarousel } from '@/lib/carousel/store';
 import { cn } from '@/lib/utils';
 import { ColorPicker } from './color-picker';
 import { Choice, Slide } from './fields';
@@ -58,7 +60,6 @@ export function ColorButton({ label, value, onPick, className }: { label: string
   );
 }
 
-export const readyPattern = (slug: PatternLayer['pattern'], now?: PatternLayer | null): PatternLayer => ({ ...(now ?? { type: 'pattern', color: '$ink', opacity: 0.15 }), pattern: slug });
 export const patternPicture = (slug: PatternLayer['pattern']): BackgroundLayer[] => [{ type: 'pattern', pattern: slug, color: '$ink', opacity: 0.6 }];
 
 type OnFilling<T> = (next: T, slider?: boolean) => void;
@@ -126,7 +127,7 @@ export function FillingChoice({ value, onValue }: { value: Filling | null; onVal
       <p className="text-xs text-muted-foreground">Gradients</p>
       <Some list={GRADIENTS} first={4} className="grid grid-cols-4 gap-1.5">{(g) => <PictureButton key={g.slug} label={g.name} onClick={() => onValue(g.layer)}><LayerPicture layers={[g.layer]} /></PictureButton>}</Some>
       <p className="text-xs text-muted-foreground">Patterns</p>
-      <Some list={PATTERNS} className="grid grid-cols-4 gap-1.5">{(p) => <PictureButton key={p.slug} label={p.name} on={value?.type === 'pattern' && value.pattern === p.slug} onClick={() => onValue(value?.type === 'pattern' ? readyPattern(p.slug, value) : { type: 'pattern', pattern: p.slug, color: '$bg', opacity: 0.5 })}><LayerPicture layers={patternPicture(p.slug)} /></PictureButton>}</Some>
+      <Some list={PATTERNS} className="grid grid-cols-4 gap-1.5">{(p) => <PictureButton key={p.slug} label={p.name} on={value?.type === 'pattern' && value.pattern === p.slug} onClick={() => onValue(patternInside(p.slug, value))}><LayerPicture layers={patternPicture(p.slug)} /></PictureButton>}</Some>
     </div>
   );
 }

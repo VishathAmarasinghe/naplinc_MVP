@@ -5,9 +5,9 @@ import { footerOps } from '../edit/carousel.ts';
 import { touchedPages } from '../edit/draft.ts';
 import { toOperations } from '../edit/toOperations.ts';
 import { untrusted } from '../prompts/untrusted.ts';
-import type { HardToRead } from '../review/reading.ts';
 import { problemLine, styleSheetOf } from '../review/problems.ts';
 import { askedFor, openedLine } from './asked.ts';
+import { faintLines, ONE_SLIDE_ONLY, section } from './told.ts';
 import { textOutput, type AgentTool } from './types.ts';
 
 export const POLISH_KEEPS_TEXT = 'Polish keeps the text as it is';
@@ -57,19 +57,11 @@ function dropsHighlight(op: LlmOp, design: Design, message: string): string | nu
   return `keeps the highlight on "${marked.join('", "')}": give the highlighted words their mark again (mark "accent" or "primary"); only the user can ask to remove a highlight`;
 }
 
-/** "Only on slide 4": then the footer of the other slides stays as it is. */
-const ONE_SLIDE_ONLY = /\b(only|just)\b[^.?!]*\b(slide|page|this|here)\b|\b(slide|page) \d+ only\b/i;
-
 /** Slides on which a part that is the same on several was changed along. */
 const alongOn = (before: Design, ops: { id?: string }[]): string[] => {
   const links = new Set(ops.flatMap((op) => { const link = op.id && linkedAround(before, op.id)?.root.link; return link ? [link] : []; }));
   return [...new Set([...links].flatMap((l) => copiesOf(before, l).map((c) => c.pageId)))];
 };
-/** The words nobody can read now, each once. */
-export const faintLines = (texts: HardToRead[]): string[] => texts.map((t) => untrusted(`${t.pageId} ${t.nodeId} "${t.name}": ${t.message}${t.words ? `; its accent words read in ${t.words}` : t.use ? `; ${t.use} reads there` : '; a calmer background would help'}`, 'checks'));
-
-const section = (title: string, lines: string[]) => (lines.length ? `${title}:\n${lines.map((l) => `- ${l}`).join('\n')}` : '');
-
 export const applyEditTool: AgentTool<ApplyEditArgs> = {
   name: 'apply_edit',
   description: 'Apply edit operations to the working design. One call may hold many ops. The result lists what applied, what was skipped (locked or missing parts), invalid ops and any new layout errors.',

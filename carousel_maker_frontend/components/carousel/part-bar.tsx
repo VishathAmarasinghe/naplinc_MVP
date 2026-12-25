@@ -1,5 +1,6 @@
 'use client';
 
+import { backToPlace, canMirror, fieldFor, fillingOf, fillTarget, group, isGroup, isPinned, isShifted, kindOf, linkOf, mirror, nameAll, nameOf, nodeOf, pageNow, setFilling, setPinned, slidesOf, styleKind, tokensNow, ungroup } from '@vb/hands';
 import type { ElementNode, IconNode, ImageNode, Run } from '@vb/schema';
 import {
   AlignCenter, AlignLeft, AlignRight, Baseline, Blend, Bold, CaseUpper, Check, ChevronDown, Crop, FlipHorizontal2, Group, Highlighter, ImageUp, Italic, Link2, List, ListOrdered, Lock, Minus, Move, PaintBucket, PaintRoller, Plus,
@@ -8,20 +9,17 @@ import {
 import { useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { backToPlace, deleteParts, group, isGroup, isShifted, setBackground, setPinned, ungroup } from '@/lib/carousel/actions';
-import { learnIcons, isPinned, linkOf, nodeOf, notify, pageNow, tokensNow, useCarousel, useLive } from '@/lib/carousel/store';
+import { deleteParts, setBackground } from '@/lib/carousel/actions';
+import { learnIcons, notify, useCarousel, useLive } from '@/lib/carousel/store';
 import { startCropping, stopCropping } from '@/lib/carousel/crop';
-import { fieldFor, fontOptions, hasLine, lookOf, setColor, setField, setLook, setWhole, toggleLine, type LookNow } from '@/lib/carousel/look';
+import { fontOptions, hasLine, lookOf, setColor, setField, setLook, setWhole, toggleLine, type LookNow } from '@/lib/carousel/look';
 import { pickPictureFor } from '@/lib/carousel/menu';
-import { kindOf } from '@/lib/carousel/part';
-import { nameAll, nameOf } from '@/lib/carousel/slides';
-import { startPainting, styleKind } from '@/lib/carousel/style';
+import { startPainting } from '@/lib/carousel/painting';
 import { boxLook, drawnColors, setBorder, setDrawnColor, setFill, setIconColor, setRadius, setStroke, strokeOf } from '@/lib/carousel/surface';
 import { setList, styleOfWords, styleWords } from '@/lib/carousel/typing';
 import { useUi } from '@/lib/carousel/ui';
 import { cn } from '@/lib/utils';
 import { askInChat } from '@/lib/carousel/chat/chat';
-import { slidesOf, fillTarget, fillingOf, setFilling, canMirror, mirror } from '@/lib/carousel/decorate';
 import { ColorPicker } from './color-picker';
 import { FillingChoice } from './filling';
 import { Line, Slide, Tool, tool } from './fields';

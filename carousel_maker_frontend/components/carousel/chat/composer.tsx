@@ -1,12 +1,12 @@
 'use client';
 
+import { nameAll } from '@vb/hands';
 import { ArrowUp, ImagePlus, LoaderCircle, Square, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { chooseFile } from '@/lib/carousel/add';
 import { addPictures, leaveOut, removePicture, send, stopWork, useChat } from '@/lib/carousel/chat/chat';
-import { nameAll } from '@/lib/carousel/slides';
 import { useCarousel } from '@/lib/carousel/store';
 
 const pictures = (list: FileList) => Array.from(list).filter((f) => f.type.startsWith('image/'));

@@ -1,12 +1,11 @@
 'use client';
 
+import { frameOf, isPinned, kindOf, livePart, nodeOf, type Point, turn } from '@vb/hands';
 import { computeCrop } from '@vb/renderer';
 import type { ImageNode } from '@vb/schema';
-import { frameOf, turn, type Point } from './geometry';
 import { begin } from './gestures';
-import { kindOf } from './part';
-import { livePart, refreshFrame } from './slides';
-import { isPinned, nodeOf, select, useCarousel } from './store';
+import { refreshFrame } from './slides';
+import { select, useCarousel } from './store';
 
 /** Moving a picture inside its frame. */
 

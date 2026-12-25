@@ -1,5 +1,11 @@
 import type { ToolSpec } from '../models/client.ts';
 import { applyEditTool } from './applyEdit.ts';
+import { addPartTool, arrangeTool } from './arrange.ts';
+import { backgroundTool } from './background.ts';
+import { brandTool } from './brand.ts';
+import { makePictureForChatTool } from './makePicture.ts';
+import { makeReadableTool } from './makeReadable.ts';
+import { useTemplateTool } from './useTemplate.ts';
 import { checkLayoutTool } from './checkLayout.ts';
 import { readDesignTool } from './readDesign.ts';
 import { readPartTool } from './readPart.ts';
@@ -14,7 +20,7 @@ import { writePostTextTool } from './writePostText.ts';
 
 /** The tools every chat message gets, in the order the model sees them. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const BUILTIN: AgentTool<any>[] = [readDesignTool, readPartTool, checkLayoutTool, screenshotTool, applyEditTool, editSlidesTool, drawSlideTool, restyleTool, writePostTextTool, undoLastVersionTool, loadSkillTool];
+const BUILTIN: AgentTool<any>[] = [readDesignTool, readPartTool, checkLayoutTool, screenshotTool, applyEditTool, arrangeTool, addPartTool, backgroundTool, restyleTool, brandTool, useTemplateTool, makeReadableTool, makePictureForChatTool, editSlidesTool, drawSlideTool, writePostTextTool, undoLastVersionTool, loadSkillTool];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const extra = new Map<string, AgentTool<any>>();
 

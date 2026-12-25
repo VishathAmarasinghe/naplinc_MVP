@@ -1,15 +1,10 @@
 'use client';
 
+import { activeDoc, boxOf, chainNow, elementFor, inside, isElementNode, isText, nameOf, pageNow, rename, setHidden, setPinned, toLayer, touches } from '@vb/hands';
 import type { Node } from '@vb/schema';
 import { ChevronDown, ChevronRight, Eye, EyeOff, Lock, LockOpen, Type } from 'lucide-react';
 import { memo, useEffect, useRef, useState } from 'react';
-import { rename, setHidden, setPinned } from '@/lib/carousel/actions';
-import { boxOf, touches } from '@/lib/carousel/geometry';
-import { inside, toLayer } from '@/lib/carousel/layers';
-import { isElementNode } from '@/lib/carousel/part';
-import { isText } from '@/lib/carousel/pick';
-import { activeDoc, elementFor, nameOf } from '@/lib/carousel/slides';
-import { chainNow, choose, pageNow, toggle, useCarousel, useLive } from '@/lib/carousel/store';
+import { choose, toggle, useCarousel, useLive } from '@/lib/carousel/store';
 import { cn } from '@/lib/utils';
 
 const wordsOf = (n: Node): string => (isElementNode(n) && n.runs ? n.runs.map((r) => r.text).join('').replace(/\s+/g, ' ').trim() : '');

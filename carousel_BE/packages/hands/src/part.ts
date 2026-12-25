@@ -1,7 +1,7 @@
 import { getAt, scaleNode, setAt } from '@vb/ops';
 import { renderNode, type RenderCtx } from '@vb/renderer';
 import { walkNodes, type Design, type ElementNode, type Node, type Operation } from '@vb/schema';
-import { morph, syncAttributes } from './morph';
+import { morph, syncAttributes } from './morph.ts';
 
 /**
  * Changing one part live. The part's own data is changed and drawn by the renderer, on the one element it is, so what is seen

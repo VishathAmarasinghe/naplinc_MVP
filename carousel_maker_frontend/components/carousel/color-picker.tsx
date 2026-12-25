@@ -1,9 +1,10 @@
 'use client';
 
+import { tokensNow } from '@vb/hands';
 import { useMemo, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { swatches, type Swatch } from '@/lib/carousel/look';
-import { tokensNow, useCarousel } from '@/lib/carousel/store';
+import { useCarousel } from '@/lib/carousel/store';
 import { cn } from '@/lib/utils';
 
 /** First the colours of the carousel, then the ones on its slides, then any other. */

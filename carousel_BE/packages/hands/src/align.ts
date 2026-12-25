@@ -1,10 +1,8 @@
-'use client';
-
 import { CANVAS } from '@vb/schema';
-import { around, frameOf, unionOf, type Box } from './geometry';
-import { adjust } from './gestures';
-import { Mover } from './mover';
-import { nameAll } from './slides';
+import { around, frameOf, unionOf, type Box } from './geometry.ts';
+import { adjust } from './place.ts';
+import { Mover } from './mover.ts';
+import { nameAll } from './stage.ts';
 
 /** Lining parts up: one part to the slide, several to each other. */
 

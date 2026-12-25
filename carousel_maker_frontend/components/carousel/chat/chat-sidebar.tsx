@@ -10,7 +10,7 @@ import type { About } from '@/lib/carousel/api';
 import { load, loadOlder, newChat, openChat, send, showAbout, useChat, type Entry } from '@/lib/carousel/chat/chat';
 import type { Flow, Turn } from '@/lib/carousel/chat/turn';
 import { useCarousel } from '@/lib/carousel/store';
-import { AskView, ChangeView, StoppedCard } from './cards';
+import { AskView, ChangeView, StoppedCard, TemplateView } from './cards';
 import { Composer, Picture } from './composer';
 import { ChatHistory } from './history';
 import { LaneView, StepView, WordChanges } from './transcript';
@@ -135,6 +135,7 @@ function FlowView({ item: f, turn, runId }: { item: Flow; turn: Turn; runId: str
     case 'lane': { const lane = turn.lanes[f.key]; return lane ? <LaneView lane={lane} running={turn.running} /> : null; }
     case 'line': return <p className="flex items-center gap-1.5 text-xs text-muted-foreground">{f.done ? <><CheckIcon className="size-3.5 shrink-0" aria-hidden />{f.text}</> : <Shimmer as="span" duration={1.5}>{f.text}</Shimmer>}</p>;
     case 'change': return <ChangeView change={f.change} />;
+    case 'view': return <TemplateView view={f} />;
     case 'words': return <WordChanges changes={f.changes} />;
     case 'ask': return <AskView ask={f.ask} runId={runId} />;
   }

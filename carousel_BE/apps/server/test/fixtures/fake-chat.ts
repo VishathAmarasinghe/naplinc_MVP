@@ -6,6 +6,7 @@ import * as team from './fake-team.ts';
 /**
  * The browser tests of the chat (VB_FAKE_ROUTES): the two agents of fake-team.ts, and a chat agent that does what the message
  * says. "accent colour" recolours the selected part; "slowly" takes its time, for a reload in the middle, "very slowly" even more, for a stop.
+ * `do background {...}` calls that tool with these arguments.
  */
 const textOf = (x: BaseMessage) => (typeof x.content === 'string' ? x.content : JSON.stringify(x.content));
 /** The request to the chat agent, and how many of its own answers followed. */
@@ -24,6 +25,8 @@ function answer({ request, message, step }: NonNullable<ReturnType<typeof chat>>
     if (step === 0) return turn('apply_edit', { summary: 'Accent colour', asked: null, ops: [{ op: 'set', id, path: 'style.color', valueJson: '"$accent"' }] }, 'The user wants this part to stand out, and the accent colour is made for that.');
     return 'It is in the accent colour now.';
   }
+  const order = /do ([a-z_]+) (\{[^]*\})/.exec(message);
+  if (order) return step === 0 ? turn(order[1]!, JSON.parse(order[2]!)) : 'Done as you said.';
   if (step === 0 && message.includes('slowly')) return turn('read_design', {}, 'I read all slides before I say anything.');
   return `I see ${slides} slides.${request.includes('Pictures the user sent') ? ' And your picture.' : ''}`;
 }
@@ -31,6 +34,7 @@ function answer({ request, message, step }: NonNullable<ReturnType<typeof chat>>
 export const route = (m: BaseMessage[]): FakeResponse | undefined => {
   const made = team.route(m);
   if (made !== undefined) return made;
+  if (said(m).includes('# Reviewing a design')) return { ...(said(m).includes('Mode: make') ? { slides: [], character: 'not_asked' } : {}), scores: { hierarchy: 4, focus: 4, balance: 4, typography: 4, spacing: 4, polish: 4 }, findings: [], summary: 'Fine.' };
   const at = chat(m);
   return at && !said(m.slice(0, 1)).includes('You check the words') ? answer(at) : undefined;
 };

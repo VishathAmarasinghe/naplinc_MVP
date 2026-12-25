@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { copyOf, openCarousel, saved } from './kit';
+import { same } from './by-chat';
+import { copyOf, openCarousel, openPanel, saved } from './kit';
 
 /** The real brand of the server, through the form. One after the other: there is only one. */
 test.describe.configure({ mode: 'serial' });
@@ -73,4 +74,20 @@ test('a brand that was changed in another tab is not written over', async ({ pag
   await page.getByRole('button', { name: 'Save and use here' }).click();
   await expect(page.getByLabel('Your name')).toHaveValue('First');
   expect((await (await request.get('/api/brand/kit')).json() as Kit).words.name).toBe('First');
+});
+
+test('by chat as with the buttons: page numbers, whose carousel it is, the colours and fonts of the brand (plan 5.10 B)', async ({ page, request }) => {
+  test.setTimeout(150_000);
+  const { revision } = await (await request.get('/api/brand/kit')).json() as Kit;
+  const colors = { bg: '#102030', ink: '#F5F5F5', accent: '#FFB000' };
+  expect((await request.put('/api/brand/kit', { data: { revision, words: { name: 'Ann Lee', handle: '@annlee', company: 'Acme', website: '' }, colors } })).ok()).toBe(true);
+  const ids = await openCarousel(page, await copyOf(request, 'Real 3'));
+  await openPanel(page, 'Brand');
+  const idle = async () => { await page.waitForFunction(() => !!document.querySelector('[data-brand][aria-busy="false"]')); await saved(page); };
+  const middle = ids.slice(1, -1);
+  const numbers = page.getByRole('button', { name: /^Page numbers?: middle$/ });
+  const on = await numbers.getAttribute('aria-pressed') !== 'true';
+  await same(page, async () => { await numbers.click(); await idle(); }, 'brand', { asked: 'Please do brand', steps: [{ do: 'sign', sign: 'page_number', on, pageIds: middle }] });
+  await same(page, async () => { await page.getByRole('radiogroup', { name: 'Name line: middle' }).getByRole('radio', { name: 'Company' }).click(); await idle(); }, 'brand', { asked: 'Please do brand', steps: [{ do: 'name_line', show: 'company', pageIds: middle }] });
+  await same(page, async () => { await page.getByRole('button', { name: 'Use my colours and fonts' }).click(); await saved(page); }, 'brand', { asked: 'Please do brand', steps: [{ do: 'look', pageIds: null }] });
 });

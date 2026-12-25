@@ -185,7 +185,7 @@ export function restyledSheet(now: StyleSheet, args: RestyleArgs, at: { brand: B
     const own = { ...Object.fromEntries((['bg', 'ink', 'accent', 'accent2'] as const).flatMap((k) => (tokens[k] ? [[k, tokens[k]!]] : []))), ...Object.fromEntries(wanted) } as Parameters<typeof paletteTokens>[0];
     const hard = bad.length ? `${bad.join(', ')} must be six-digit hex colours` : paletteProblem(own);
     if (hard) problems.push(`Colours: ${hard}.`);
-    else [theme, tokens] = [`${OWN_THEME}-edit`, { ...tokens, ...paletteTokens(own) }];
+    else [theme, tokens] = [OWN_THEME, { ...tokens, ...paletteTokens(own) }];
   }
   if (turnsOver(now.tokens, tokens)) {
     // The deeper shade of a dark ground is a quiet one; a quarter of black on a light ground is mud.

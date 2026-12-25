@@ -1,14 +1,10 @@
 'use client';
 
+import { around, asFrame, frameOf, goesOver, type Handle, handlesFor, handlesOf, isPinned, livePart, type LivePart, Mover, nameAll, nodeOf, norm, partsOf, type Point, SCALE_MIN, scaler, setStage, Sizer, turner, unionOf } from '@vb/hands';
 import type { Operation } from '@vb/schema';
-import { around, frameOf, pointOf, turn, unionOf, type Box, type Frame, type Point } from './geometry';
-import { Mover } from './mover';
-import type { LivePart } from './part';
-import { Sizer, handlesFor, type Handle, type Handles } from './sizer';
 import { linesOf, snap, type Lines, type Snapped } from './snap';
-import { asFrame, elementFor, livePart, nameAll, neighbours, redraw, refreshFrame } from './slides';
-import { goesOver } from './over';
-import { closeEdit, discardEdit, edit, isPinned, nodeOf, useCarousel, useLive } from './store';
+import { neighbours, redraw, refreshFrame } from './slides';
+import { closeEdit, discardEdit, edit, useCarousel, useLive } from './store';
 
 /** Moving, stretching, turning and nudging what is selected. One gesture is one undo step. */
 
@@ -22,14 +18,12 @@ let nudge: { ids: string[]; pageId: string; movers: Mover[]; d: Point; timer: Re
 /** Times of the last steps in ms, layout included; the test of plan phase 1 reads them. */
 export const stepTimes: number[] = [];
 const SNAP_PX = 6;
-/** The smallest a selection can be scaled to, and a corner of 90° is easy to hit. */
-const SCALE_MIN = 0.05;
+/** A corner of 90° is easy to hit. */
 const TURN_STEP = 15;
 const TURN_SNAP = 2;
 
 const NO_SNAP: Snapped = { dx: 0, dy: 0, guides: [], gaps: [] };
 const linesFor = (ids: string[]): Lines => linesOf(neighbours(ids), useCarousel.getState().loaded?.sheet ?? null);
-const partsOf = (ids: string[]): LivePart[] => ids.filter((id) => !isPinned(id)).map(livePart).filter((p) => p !== null);
 const show = (parts: LivePart[], more: Partial<ReturnType<typeof useLive.getState>> = {}) => {
   const frames = parts.map((p) => frameOf(p.el));
   useLive.setState({ frames, frame: frames.length > 1 ? asFrame(unionOf(frames.map(around))) : frames[0] ?? null, ...more });
@@ -40,13 +34,6 @@ function finish(pageId: string, commit: () => void): void {
   commit();
   redraw(pageId, true);
   refreshFrame();
-}
-
-/** What can be done with everything selected. Several parts only scale, all together. */
-export function handlesOf(ids: string[]): Handles | null {
-  const all = ids.map((id) => { const [el, node] = [elementFor(id), nodeOf(id)]; return el && node && !isPinned(id) ? handlesFor(node, el) : null; });
-  if (!all.length || all.some((h) => !h)) return null;
-  return all.length === 1 ? all[0]! : { sides: [], corners: all.every((h) => h!.corners) ? 'ratio' : null, turn: false };
 }
 
 export function startMove(ids: string[], key?: string): boolean {
@@ -116,18 +103,6 @@ export function startSize(ids: string[], handle: Handle): boolean {
   return true;
 }
 
-/** Several parts become larger or smaller together, with the distances between them. The opposite corner stays. */
-function scaler(parts: LivePart[], handle: Handle): { box: Box; to(k: number): void; ops(): Operation[] } {
-  const box = unionOf(parts.map((p) => around(frameOf(p.el))));
-  const fixed = pointOf(asFrame(box), { x: -handle.x, y: -handle.y });
-  const sizers = parts.map((p) => new Sizer(p, { x: 1, y: 1 }, true));
-  return {
-    box,
-    to(k) { for (const s of sizers) s.scaleTo(k, { x: fixed.x + (s.start.cx - fixed.x) * k, y: fixed.y + (s.start.cy - fixed.y) * k }); },
-    ops: () => sizers.flatMap((s) => s.ops()),
-  };
-}
-
 function startScale(ids: string[], handle: Handle, pageId: string): boolean {
   const parts = partsOf(ids);
   useLive.setState({ busy: 'size', hover: null });
@@ -143,22 +118,6 @@ function startScale(ids: string[], handle: Handle, pageId: string): boolean {
     ops: () => all.ops(),
   };
   return true;
-}
-
-const norm = (deg: number) => { const d = ((deg % 360) + 540) % 360 - 180; return Math.round(d * 10) / 10 + 0; };
-/** Turns a part to an angle on the slide, around its middle. */
-function turner(part: LivePart): { start: Frame; to(angle: number): void; ops(): Operation[] } {
-  const start = frameOf(part.el);
-  const mover = new Mover(part);
-  const own = part.node.angle ?? 0;
-  return {
-    start,
-    to(angle) {
-      part.set('angle', norm(own + angle - start.angle) || undefined).show();
-      mover.to(0, 0);
-    },
-    ops: () => mover.ops(),
-  };
 }
 
 /** `from`: where the pointer took the handle, in slide pixels. */
@@ -244,52 +203,10 @@ export function endNudge(): void {
   finish(n.pageId, () => edit(goesOver(n.movers.map((m) => m.part), n.movers.flatMap((m) => m.ops())), { label: `Move ${nameAll(n.ids)}` }));
 }
 
-/** One change of place or size without a pointer: typed numbers, aligning, copies. `key`: joins the edit begun with it. */
-export function adjust(ids: string[], label: string, change: (parts: LivePart[]) => Operation[], key?: string): void {
-  endNudge();
-  const { pageId } = useCarousel.getState();
-  const parts = partsOf(ids);
-  if (!parts.length || !pageId) return;
-  const ops = change(parts);
-  finish(pageId, () => { if (ops.length) edit(ops, { label, ...(key ? { key } : {}) }); });
-}
-
-/** Typed numbers in the "Part" tab. */
-export function placeAt(ids: string[], at: { x?: number; y?: number }): void {
-  adjust(ids, `Move ${nameAll(ids)}`, (parts) => {
-    const box = unionOf(parts.map((p) => around(frameOf(p.el))));
-    return parts.flatMap((p) => { const m = new Mover(p); m.to((at.x ?? box.x) - box.x, (at.y ?? box.y) - box.y); return m.ops(); });
-  });
-}
-
-export function turnTo(id: string, angle: number): void {
-  adjust([id], `Turn ${nameAll([id])}`, ([part]) => { const t = turner(part!); t.to(angle); return t.ops(); });
-}
-
-export function sizeTo(ids: string[], to: { w?: number; h?: number }): void {
-  const can = handlesOf(ids);
-  if (!can) return;
-  adjust(ids, `Resize ${nameAll(ids)}`, (parts) => {
-    const part = parts[0]!;
-    const f = parts.length > 1 ? asFrame(unionOf(parts.map((p) => around(frameOf(p.el))))) : frameOf(part.el);
-    const side = to.w !== undefined ? 'x' : 'y';
-    const k = to.w !== undefined ? to.w / f.w : to.h! / f.h;
-    if (!(k > 0) || !Number.isFinite(k)) return [];
-    if (parts.length > 1) { const s = scaler(parts, { x: 1, y: 1 }); s.to(Math.max(SCALE_MIN, k)); return s.ops(); }
-    if (can.sides.includes(side)) {
-      const sizer = new Sizer(part, side === 'x' ? { x: 1, y: 0 } : { x: 0, y: 1 }, false);
-      sizer.to(turn(side === 'x' ? { x: f.w * (k - 1), y: 0 } : { x: 0, y: f.h * (k - 1) }, f.angle));
-      return sizer.ops();
-    }
-    if (!can.corners) return [];
-    const sizer = new Sizer(part, { x: 1, y: 1 }, true);
-    sizer.size(f.w * k, f.h * k);
-    return sizer.ops();
-  });
-}
-
 /** Everything that is half done goes into the queue: before the tab is hidden or something else begins. */
 export function settleGestures(): void {
   endNudge();
   if (gesture) endGesture(true);
 }
+
+setStage({ still: endNudge, release: () => useLive.setState({ busy: null, guides: [], gaps: [] }) });

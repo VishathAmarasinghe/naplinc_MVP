@@ -1,5 +1,6 @@
 import { validateBlockData } from '@vb/blocks';
 import type { Operation, OpResult } from '@vb/schema';
+import { slidesAfter } from './carousel.ts';
 import { styleSheetAfter } from './sheetSide.ts';
 import { applyBatch } from '@vb/store';
 import type { Runtime } from '../runtime.ts';
@@ -16,8 +17,8 @@ export async function commitDraft(rt: Runtime, draft: Draft, args: { label: stri
   const batch = (baseVersion: number) => applyBatch(rt.store, draft.projectId, { baseVersion, author: 'agent', ops, label: args.label }, {
     validateBlock: validateBlockData, asked: (op) => opened.has(op),
     sides: async ({ before, design, applied }) => {
-      const styles = await styleSheetAfter(rt.store, draft.projectId, { before, design, applied }, sheet);
-      return styles === undefined ? undefined : { styles };
+      const [slides, styles] = await Promise.all([slidesAfter(rt, draft.projectId, applied), styleSheetAfter(rt.store, draft.projectId, { before, design, applied }, sheet)]);
+      return { ...(slides === undefined ? {} : { slides }), ...(styles === undefined ? {} : { styles }) };
     },
   });
   let res = await batch(draft.base.version);
