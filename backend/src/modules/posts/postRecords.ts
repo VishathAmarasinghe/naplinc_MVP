@@ -2,6 +2,7 @@ import type { PostEventType, PostStatus, PostVersionReason, Prisma, WorkspaceMem
 import prisma from '../../shared/database/prisma';
 import { HttpError } from '../../shared/http/httpError';
 import { inBoardOrder } from '../statuses/statusRules';
+import { rankAtTop } from './boardRules';
 import { canEditPost, DEFAULT_STATUSES, type PostContent } from './postRules';
 
 /** What posts and approvals share: reading and writing the rows of one post. */
@@ -92,6 +93,15 @@ export async function addEvent(tx: Tx, postId: string, actorId: string | null, t
 
 export function firstStatus(tx: Tx, workspaceId: string, group: PostStatus['group']): Promise<PostStatus> {
   return tx.postStatus.findFirstOrThrow({ where: { workspaceId, group }, orderBy: { sequence: 'asc' } });
+}
+
+/** The place on top of a column, for every card that comes into it. */
+export async function topRank(tx: Tx, statusId: string, exceptId?: string): Promise<number> {
+  const { _max } = await tx.post.aggregate({
+    where: { statusId, archivedAt: null, id: exceptId && { not: exceptId } },
+    _max: { boardRank: true },
+  });
+  return rankAtTop(_max.boardRank, Date.now());
 }
 
 /** The statuses in board order. In a transaction that depends on them, after `lockStatuses`. */

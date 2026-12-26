@@ -12,6 +12,7 @@ import {
   lockPost,
   readStatuses,
   StaleRevision,
+  topRank,
   type PostViewer,
   type Tx,
 } from '../posts/postRecords';
@@ -80,9 +81,15 @@ async function addReviewers(tx: Tx, roundId: string, step: number, people: Asked
 }
 
 async function setStatus(tx: Tx, postId: string, statusId: string, approvedVersionId: string | null) {
+  const before = await tx.post.findUniqueOrThrow({ where: { id: postId }, select: { statusId: true } });
   await tx.post.update({
     where: { id: postId },
-    data: { statusId, approvedVersionId, revision: { increment: 1 } },
+    data: {
+      statusId,
+      approvedVersionId,
+      revision: { increment: 1 },
+      ...(before.statusId === statusId ? {} : { boardRank: await topRank(tx, statusId) }),
+    },
   });
 }
 

@@ -65,6 +65,21 @@ export const listPostsSchema = z.object({
 });
 export type ListPostsInput = z.infer<typeof listPostsSchema>;
 
+export const boardSchema = z.object({
+  authorId: z.string().optional(),
+  profileId: z.string().optional(),
+  waiting: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
+  perColumn: z.coerce.number().int().min(1).max(300).default(30),
+});
+export type BoardInput = z.infer<typeof boardSchema>;
+
+export const placeSchema = z.object({
+  statusId: z.string().min(1),
+  /** The card directly above the new place; null for the top. */
+  belowId: z.string().min(1).nullable(),
+});
+export type PlaceInput = z.infer<typeof placeSchema>;
+
 export const commentSchema = z.object({
   text: z
     .string()

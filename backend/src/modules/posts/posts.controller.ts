@@ -1,5 +1,6 @@
 import type { Request } from 'express';
 import { handle } from '../../shared/http/httpError';
+import { boardService } from './board.service';
 import { parseDraftFiles } from './draftImport';
 import { addComment, listComments, resolveComment } from './postComments.service';
 import { postsService, type PostViewer } from './posts.service';
@@ -10,11 +11,13 @@ import {
   reviewPostQuality,
 } from './postsFromRuns.service';
 import {
+  boardSchema,
   commentSchema,
   createPostSchema,
   importSchema,
   listPostsSchema,
   openRunSchema,
+  placeSchema,
   resolveSchema,
   restoreSchema,
   savePostSchema,
@@ -32,6 +35,16 @@ export const postsController = {
 
   waiting: handle(async (req, res) => {
     res.json(await postsService.waiting(viewerOf(req), req.params.workspaceId));
+  }),
+
+  board: handle(async (req, res) => {
+    res.json({ board: await boardService.read(viewerOf(req), req.params.workspaceId, boardSchema.parse(req.query)) });
+  }),
+
+  place: handle(async (req, res) => {
+    const { workspaceId, postId } = req.params;
+    await boardService.place(viewerOf(req), workspaceId, postId, placeSchema.parse(req.body));
+    res.json({ ok: true });
   }),
 
   options: handle(async (req, res) => {

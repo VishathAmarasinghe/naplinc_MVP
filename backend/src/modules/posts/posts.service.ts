@@ -20,6 +20,7 @@ import {
   postNotFound,
   StaleRevision,
   toPerson,
+  topRank,
   type LoadedPost,
   type PostViewer,
   type Tx,
@@ -70,7 +71,7 @@ const toProfile = (
     avatarUrl: row.avatarUrl,
   };
 
-const LIST_INCLUDE = {
+export const LIST_INCLUDE = {
   status: STATUS,
   author: PERSON,
   profile: PROFILE,
@@ -89,7 +90,7 @@ const DETAIL_INCLUDE = {
 
 type ListRow = Prisma.PostGetPayload<{ include: typeof LIST_INCLUDE }>;
 
-async function toListItems(viewer: PostViewer, workspaceId: string, rows: ListRow[]) {
+export async function toListItems(viewer: PostViewer, workspaceId: string, rows: ListRow[]) {
   const [approvals, comments] = await Promise.all([
     approvalOfList(viewer, workspaceId, rows),
     visibleComments(viewer, rows.map((row) => row.id)).then((where) =>
@@ -241,6 +242,7 @@ async function writeContent(
       mediaTitle: next.mediaTitle,
       profileId: next.profileId,
       statusId: status.id,
+      ...(status.id === post.statusId ? {} : { boardRank: await topRank(tx, status.id) }),
       lastEditorId: viewer.userId,
       ...(keepsApproval ? {} : { approvedVersionId: null }),
       revision: { increment: 1 },
@@ -265,10 +267,19 @@ export class PostsService {
       async (tx) => {
         await lockStatuses(tx, workspaceId, 'SHARED');
         const { id: statusId } = await firstStatus(tx, workspaceId, 'PREPARING');
+        // The first one on top, as in the file they come from
+        const lowest = await topRank(tx, statusId);
         const ids: string[] = [];
-        for (const input of inputs) {
+        for (const [i, input] of inputs.entries()) {
           const { id } = await tx.post.create({
-            data: { ...input, workspaceId, statusId, authorId: viewer.userId, lastEditorId: viewer.userId },
+            data: {
+              ...input,
+              workspaceId,
+              statusId,
+              authorId: viewer.userId,
+              lastEditorId: viewer.userId,
+              boardRank: lowest + inputs.length - 1 - i,
+            },
             select: { id: true },
           });
           const content = { text: input.text, media: [], mediaTitle: null, profileId: null };
@@ -506,6 +517,7 @@ export class PostsService {
         where: { id: postId },
         data: {
           archivedAt: archived ? new Date() : null,
+          ...(archived ? {} : { boardRank: await topRank(tx, post.statusId) }),
           ...(inReview
             ? { statusId: (await firstStatus(tx, workspaceId, 'PREPARING')).id, revision: { increment: 1 } }
             : {}),
