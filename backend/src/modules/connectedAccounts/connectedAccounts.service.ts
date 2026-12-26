@@ -4,10 +4,8 @@ import prisma from '../../shared/database/prisma';
 import { SecretUnreadableError, decryptSecret, encryptSecret, isEncrypted } from '../../shared/security/secrets';
 import { workspacesService } from '../workspaces/workspaces.service';
 
-const MANAGE_ROLES = ['OWNER', 'ADMIN', 'CONTENT_MANAGER'] as const;
-
 async function assertCanManageConnections(userId: string, workspaceId: string): Promise<void> {
-  await workspacesService.assertWorkspaceAccess(userId, workspaceId, [...MANAGE_ROLES]);
+  await workspacesService.assertCan(userId, workspaceId, 'connections.manage');
 }
 
 export class ConnectedAccountsService {
