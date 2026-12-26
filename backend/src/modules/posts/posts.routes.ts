@@ -20,6 +20,7 @@ router.use((req, res, next) =>
 router.get('/', postsController.list);
 router.post('/', postsController.create);
 router.post('/from-run', postsController.fromRun);
+router.post('/import', postsController.import);
 router.get('/options', postsController.options);
 router.get('/:postId', postsController.get);
 router.patch('/:postId', postsController.save);

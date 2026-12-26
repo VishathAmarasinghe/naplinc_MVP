@@ -79,3 +79,11 @@ export const commentSchema = z.object({
 });
 
 export const resolveSchema = z.object({ resolved: z.boolean() });
+
+export const importSchema = z.object({
+  files: z
+    .array(z.object({ name: z.string().min(1).max(300), content: z.string() }))
+    .min(1, 'Choose a file first.')
+    .max(100, 'At most 100 files can be uploaded at once.'),
+  dryRun: z.boolean(),
+});

@@ -203,6 +203,18 @@ async function main() {
     assert.match(item.thumbnailUrl, /^http/);
     assert.equal(item.commentCount, 0);
 
+    // Import: a look first, then all drafts at once
+    const files = [{ name: 'drafts.csv', content: 'text\nImport one\nImport two' }];
+    const look = await call(200, TEAM_MEMBER, 'POST', '/import', { files, dryRun: true });
+    assert.deepEqual(look.drafts.map((d: any) => d.text), ['Import one', 'Import two']);
+    assert.equal(look.created, 0);
+    assert.deepEqual(await ids('search=Import'), []);
+    assert.equal((await call(201, TEAM_MEMBER, 'POST', '/import', { files, dryRun: false })).created, 2);
+    const imported = (await call(200, TEAM_MEMBER, 'GET', '?search=Import')).items;
+    assert.deepEqual(imported.map((i: any) => [i.status.name, i.origin]), Array(2).fill(['Draft', 'IMPORT']));
+    const wrong = await call(400, TEAM_MEMBER, 'POST', '/import', { files: [{ name: 'x.pdf', content: '' }], dryRun: false });
+    assert.match(wrong.error, /x\.pdf/);
+
     // 12. The author's account is deleted
     const orphan = await make(secondWriter, 'Orphan');
     await prisma.user.delete({ where: { id: secondWriter.id } });

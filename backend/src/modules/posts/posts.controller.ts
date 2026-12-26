@@ -1,5 +1,6 @@
 import type { Request } from 'express';
 import { handle } from '../../shared/http/httpError';
+import { parseDraftFiles } from './draftImport';
 import { addComment, listComments, resolveComment } from './postComments.service';
 import { postsService, type PostViewer } from './posts.service';
 import {
@@ -11,6 +12,7 @@ import {
 import {
   commentSchema,
   createPostSchema,
+  importSchema,
   listPostsSchema,
   openRunSchema,
   resolveSchema,
@@ -46,6 +48,18 @@ export const postsController = {
 
   fromRun: handle(async (req, res) => {
     res.json(await openRunAsPost(viewerOf(req), req.params.workspaceId, openRunSchema.parse(req.body)));
+  }),
+
+  import: handle(async (req, res) => {
+    const { files, dryRun } = importSchema.parse(req.body);
+    const drafts = parseDraftFiles(files);
+    if (dryRun) {
+      res.json({ drafts, created: 0 });
+      return;
+    }
+    const inputs = drafts.map(({ text }) => ({ origin: 'IMPORT' as const, text }));
+    const ids = await postsService.createMany(viewerOf(req), req.params.workspaceId, inputs);
+    res.status(201).json({ drafts, created: ids.length });
   }),
 
   qualityReview: handle(async (req, res) => {
