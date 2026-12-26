@@ -152,6 +152,33 @@ export type PostListItem = {
   archivedAt: string | null;
 };
 
+/** What dropping a card on a status does, or why it is refused. */
+export type DropCode =
+  | 'MOVE'
+  | 'REQUEST'
+  | 'EDIT'
+  | 'SKIP'
+  | 'OVERRIDE'
+  | 'NOT_YOURS'
+  | 'NEEDS_APPROVAL'
+  | 'IS_APPROVED'
+  | 'STEP_BACK'
+  | 'NO_SKIP'
+  | 'NOT_A_STEP'
+  | 'ONLY_BY_POSTING'
+  | 'PUBLISHED';
+
+export type BoardCard = PostListItem & {
+  revision: number;
+  /** By status id, for every status but its own. Inside its own column every card can be sorted. */
+  drops: Record<string, DropCode>;
+  /** This person is asked and has not answered. */
+  waitsForMe: boolean;
+};
+export type BoardColumn = PostStatus & { total: number; cards: BoardCard[] };
+export type Board = { columns: BoardColumn[] };
+export type BoardQuery = { authorId?: string; profileId?: string; waiting?: boolean; perColumn?: number };
+
 export type PostListQuery = {
   search?: string;
   statusId?: string;
@@ -302,12 +329,27 @@ export const postsService = {
   },
 
   /** Opens a locked post for changes; ends its review or its approval. */
-  reopen(workspaceId: string, postId: string, revision: number) {
-    return postApproval(workspaceId, postId, 'edit', { revision });
+  reopen(workspaceId: string, postId: string, revision: number, statusId?: string) {
+    return postApproval(workspaceId, postId, 'edit', { revision, statusId });
   },
 
-  approveWithoutReview(workspaceId: string, postId: string, revision: number, reason: string) {
-    return postApproval(workspaceId, postId, 'override', { revision, reason });
+  approveWithoutReview(workspaceId: string, postId: string, revision: number, reason: string, statusId?: string) {
+    return postApproval(workspaceId, postId, 'override', { revision, reason, statusId });
+  },
+
+  /** Goes on to a later review step without the answers of the present one. */
+  skipStep(workspaceId: string, postId: string, revision: number, reason: string, statusId: string) {
+    return postApproval(workspaceId, postId, 'skip', { revision, reason, statusId });
+  },
+
+  async board(workspaceId: string, query: BoardQuery): Promise<Board> {
+    const { data } = await client.get<{ board: Board }>(`${base(workspaceId)}/board`, { params: query });
+    return data.board;
+  },
+
+  /** Puts a card directly below another one of its column, or on top. */
+  async place(workspaceId: string, postId: string, statusId: string, belowId: string | null): Promise<void> {
+    await client.post(`${base(workspaceId)}/${postId}/place`, { statusId, belowId });
   },
 
   remind(workspaceId: string, postId: string, reviewerId: string) {

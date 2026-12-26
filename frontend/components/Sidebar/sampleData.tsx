@@ -4,6 +4,7 @@ import { MenuSection } from './types';
 import {
   CalendarPlusIcon,
   ClipboardCheckIcon,
+  Columns3Icon,
   FilePlusIcon,
   FilesIcon,
   GalleryHorizontalEndIcon,
@@ -44,6 +45,12 @@ export const sampleMenuData: MenuSection[] = [
         icon: <FilesIcon />,
         path: '/posts',
         matchChildPaths: true,
+      },
+      {
+        id: 'board',
+        title: 'Board',
+        icon: <Columns3Icon />,
+        path: '/board',
       },
       {
         id: 'approvals',

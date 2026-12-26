@@ -28,11 +28,14 @@ function toLocalInput(date: Date): string {
 /** Who is asked in each step, with a note and a deadline. Mounted anew for each request. */
 export function RequestApprovalDialog({
   proposal,
+  hint,
   busy,
   onClose,
   onSend,
 }: {
   proposal: ApprovalProposal;
+  /** One more sentence above the form. */
+  hint?: string;
   busy: boolean;
   onClose: () => void;
   onSend: (request: Omit<ApprovalRequest, 'revision'>) => void;
@@ -71,6 +74,7 @@ export function RequestApprovalDialog({
           <DialogDescription>
             The post cannot be changed while it is in review.
             {several ? ' The steps follow each other: the next one starts when the one before is approved.' : ''}
+            {hint ? ` ${hint}` : ''}
           </DialogDescription>
         </DialogHeader>
 
