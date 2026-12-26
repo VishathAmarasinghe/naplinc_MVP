@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import app from '../../app';
+import prisma from '../../shared/database/prisma';
 import { assertLocalServices, createTestWorkspace, type TestUser } from '../../shared/testing/localDb';
 import { authService } from '../auth/auth.service';
 
@@ -80,6 +81,22 @@ async function main() {
       await expectStatus(403, CLIENT, 'POST', route, form);
     }
     assert.equal(countUploads(), before);
+
+    // Nobody gives more rights than they have
+    const invites = () =>
+      prisma.workspaceInvite.findMany({ where: { workspaceId: own.workspaceId }, orderBy: { createdAt: 'asc' } });
+    const invitee = `invitee-${own.workspaceId}@safety.test`;
+    for (const role of ['Admin', 'ADMIN', 'Content Manager']) {
+      await expectStatus(403, CONTENT_MANAGER, 'POST', 'invites', { email: invitee, role });
+    }
+    await expectStatus(403, TEAM_MEMBER, 'POST', 'invites', { email: invitee, role: 'Client' });
+    assert.equal((await invites()).length, 0);
+    await expectStatus(201, CONTENT_MANAGER, 'POST', 'invites', { email: invitee, role: 'Client' });
+    const [invite] = await invites();
+    await expectStatus(403, CONTENT_MANAGER, 'PATCH', `members/${invite.id}`, { role: 'Admin' });
+    assert.equal((await invites())[0].role, 'CLIENT');
+    await expectStatus(200, own.users.OWNER, 'PATCH', `members/${invite.id}`, { role: 'Admin' });
+    assert.equal((await invites())[0].role, 'ADMIN');
 
     // Someone from another workspace
     await expectStatus(403, other.users.OWNER, 'GET', 'brand-kits');

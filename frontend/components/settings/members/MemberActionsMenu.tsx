@@ -1,6 +1,5 @@
 'use client';
 
-import { ASSIGNABLE_ROLES } from './membersConstants';
 import type { AssignableMemberRole, Member } from './members.types';
 import { EllipsisIcon, LockIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,12 +17,21 @@ import {
 
 export interface MemberActionsMenuProps {
   member: Member;
+  /** Roles the person may give. */
+  roles: AssignableMemberRole[];
+  canManage: boolean;
   onDeactivate: () => void;
   onRoleChange: (role: AssignableMemberRole) => void;
 }
 
-export function MemberActionsMenu({ member, onDeactivate, onRoleChange }: MemberActionsMenuProps) {
-  const manageable = member.state === 'active' || member.state === 'invited';
+export function MemberActionsMenu({
+  member,
+  roles,
+  canManage,
+  onDeactivate,
+  onRoleChange,
+}: MemberActionsMenuProps) {
+  const manageable = canManage && (member.state === 'active' || member.state === 'invited');
 
   if (!manageable) {
     return <span className="pr-2 text-sm text-muted-foreground">—</span>;
@@ -55,7 +63,7 @@ export function MemberActionsMenu({ member, onDeactivate, onRoleChange }: Member
             value={member.role}
             onValueChange={(role) => onRoleChange(role as AssignableMemberRole)}
           >
-            {ASSIGNABLE_ROLES.map((role) => (
+            {roles.map((role) => (
               <DropdownMenuRadioItem key={role} value={role} closeOnClick>
                 {role}
               </DropdownMenuRadioItem>

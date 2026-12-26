@@ -3,7 +3,7 @@ import { WorkspaceMemberRole } from '@prisma/client';
 import prisma from '../../shared/database/prisma';
 import { escapeHtml, sendMail } from '../../shared/mail';
 import { config } from '../../shared/config';
-import { can, type WorkspaceAction } from './permissions';
+import { assignableRoles, can, type WorkspaceAction } from './permissions';
 
 const INVITE_EXPIRY_DAYS = 14;
 
@@ -308,9 +308,10 @@ export class WorkspacesService {
     emailRaw: string,
     roleLabel: string
   ): Promise<void> {
-    await this.assertCan(actorUserId, workspaceId, 'members.invite');
+    const { member: actor } = await this.assertCan(actorUserId, workspaceId, 'members.invite');
     const role = parseAssignableRole(roleLabel);
     if (!role) throw new Error('Invalid role');
+    if (!assignableRoles(actor.role).includes(role)) throw new Error('Forbidden');
 
     const email = emailRaw.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Invalid email');
@@ -411,9 +412,10 @@ export class WorkspacesService {
     rowId: string,
     roleLabel: string
   ): Promise<void> {
-    await this.assertCan(actorUserId, workspaceId, 'members.manage');
+    const { member: actor } = await this.assertCan(actorUserId, workspaceId, 'members.manage');
     const newRole = parseAssignableRole(roleLabel);
     if (!newRole) throw new Error('Invalid role');
+    if (!assignableRoles(actor.role).includes(newRole)) throw new Error('Forbidden');
 
     const inv = await prisma.workspaceInvite.findFirst({
       where: { id: rowId, workspaceId, status: 'PENDING' },

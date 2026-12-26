@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import type { WorkspaceMemberRole } from '@prisma/client';
-import { can, type WorkspaceAction } from './permissions';
+import { assignableRoles, can, type WorkspaceAction } from './permissions';
 
 const ROLES: WorkspaceMemberRole[] = ['OWNER', 'ADMIN', 'CONTENT_MANAGER', 'TEAM_MEMBER', 'CLIENT'];
 
@@ -23,5 +23,12 @@ for (const [action, allowed] of Object.entries(TABLE) as [WorkspaceAction, boole
   });
 }
 assert.equal(checked, 35);
+
+const BELOW_OWNER = ['ADMIN', 'CONTENT_MANAGER', 'TEAM_MEMBER', 'CLIENT'];
+assert.deepEqual(assignableRoles('OWNER'), BELOW_OWNER);
+assert.deepEqual(assignableRoles('ADMIN'), BELOW_OWNER);
+assert.deepEqual(assignableRoles('CONTENT_MANAGER'), ['TEAM_MEMBER', 'CLIENT']);
+assert.deepEqual(assignableRoles('TEAM_MEMBER'), []);
+assert.deepEqual(assignableRoles('CLIENT'), []);
 
 console.log('permissions.spec: ok');

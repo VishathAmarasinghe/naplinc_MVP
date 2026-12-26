@@ -18,6 +18,19 @@ const ALLOWED = {
 
 export type WorkspaceAction = keyof typeof ALLOWED;
 
+const ASSIGNABLE: Record<WorkspaceMemberRole, WorkspaceMemberRole[]> = {
+  OWNER: ['ADMIN', 'CONTENT_MANAGER', 'TEAM_MEMBER', 'CLIENT'],
+  ADMIN: ['ADMIN', 'CONTENT_MANAGER', 'TEAM_MEMBER', 'CLIENT'],
+  CONTENT_MANAGER: ['TEAM_MEMBER', 'CLIENT'],
+  TEAM_MEMBER: [],
+  CLIENT: [],
+};
+
+/** The roles this person may give to others. Nobody hands out more rights than they have. */
+export function assignableRoles(actor: WorkspaceMemberRole): WorkspaceMemberRole[] {
+  return ASSIGNABLE[actor];
+}
+
 export function can(role: WorkspaceMemberRole, action: WorkspaceAction): boolean {
   return ALLOWED[action].includes(role);
 }

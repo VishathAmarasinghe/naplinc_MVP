@@ -1,7 +1,6 @@
 'use client';
 
 import type { AssignableMemberRole, WorkspaceOption } from './members.types';
-import { ASSIGNABLE_ROLES } from './membersConstants';
 import { SendIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
@@ -17,7 +16,10 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 
 export interface InviteMembersSectionProps {
+  /** Workspaces where the person may invite. */
   workspaces: WorkspaceOption[];
+  /** Roles the person may give in the chosen workspace. */
+  roles: AssignableMemberRole[];
   email: string;
   role: AssignableMemberRole;
   workspaceId: string;
@@ -31,6 +33,7 @@ export interface InviteMembersSectionProps {
 
 export function InviteMembersSection({
   workspaces,
+  roles,
   email,
   role,
   workspaceId,
@@ -70,7 +73,7 @@ export function InviteMembersSection({
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                {ASSIGNABLE_ROLES.map((r) => (
+                {roles.map((r) => (
                   <SelectItem key={r} value={r}>
                     {r}
                   </SelectItem>

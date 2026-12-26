@@ -1,9 +1,9 @@
 import type { Member, WorkspaceOption } from './members.types';
 
 export const MEMBERS_WORKSPACE_OPTIONS: WorkspaceOption[] = [
-  { id: 'a1b2c3d4-e5f6-47a8-9bcd-ef0123456789', name: 'Personal Brand' },
-  { id: 'b2c3d4e5-f6a7-48b9-acde-f12345678901', name: 'Client Growth Team' },
-  { id: 'c3d4e5f6-a7b8-49c0-bdef-012345678901', name: 'Enterprise Sales' },
+  { id: 'a1b2c3d4-e5f6-47a8-9bcd-ef0123456789', name: 'Personal Brand', roleKey: 'OWNER' },
+  { id: 'b2c3d4e5-f6a7-48b9-acde-f12345678901', name: 'Client Growth Team', roleKey: 'OWNER' },
+  { id: 'c3d4e5f6-a7b8-49c0-bdef-012345678901', name: 'Enterprise Sales', roleKey: 'OWNER' },
 ];
 
 export const DEFAULT_CURRENT_WORKSPACE_ID = MEMBERS_WORKSPACE_OPTIONS[0].id;

@@ -17,4 +17,6 @@ export interface Member {
 export interface WorkspaceOption {
   id: string;
   name: string;
+  /** The signed-in person's role in this workspace. */
+  roleKey: string;
 }
