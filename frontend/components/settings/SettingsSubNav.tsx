@@ -78,7 +78,7 @@ function navIconForItem(id: string) {
       return <MessagesSquareIcon className="size-4" />;
     case 'billing-subscription':
       return <CreditCardIcon className="size-4" />;
-    case 'board-columns':
+    case 'statuses':
       return <Columns3Icon className="size-4" />;
     case 'ai-voice-profiles':
       return <SpeechIcon className="size-4" />;

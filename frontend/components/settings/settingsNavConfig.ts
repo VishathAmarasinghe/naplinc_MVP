@@ -21,7 +21,7 @@ export interface SettingsNavSectionConfig {
 /**
  * Settings navigation derived from product requirements and `database_schema.md`
  * (workspaces, workspace_members, linkedin_accounts/pages, ai_voice_profiles,
- * kanban_columns, plans, subscriptions).
+ * post_statuses, plans, subscriptions).
  */
 export const SETTINGS_NAV_SECTIONS: SettingsNavSectionConfig[] = [
   {
@@ -75,7 +75,7 @@ export const SETTINGS_NAV_SECTIONS: SettingsNavSectionConfig[] = [
         label: 'Billing & Subscription',
         segmentPath: 'workspace/billing-subscription',
       },
-      { id: 'board-columns', label: 'Board & Columns', segmentPath: 'workspace/board-columns' },
+      { id: 'statuses', label: 'Board & Statuses', segmentPath: 'workspace/statuses' },
       {
         id: 'ai-voice-profiles',
         label: 'AI Voice Profiles',
