@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
 import path from 'path';
+import { readEncryptionKey } from '../security/secrets';
 
 dotenv.config({ path: path.join(__dirname, '../../../.env') });
 
@@ -22,10 +23,15 @@ export const config = {
     port: parseInt(process.env.SMTP_PORT || '1025', 10),
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASS,
+    security: process.env.SMTP_SECURITY,
     from: process.env.MAIL_FROM || 'noreply@naplinc.com',
   },
   auth: {
     jwtSecret: process.env.JWT_SECRET || 'fallback_secret',
+    /** Encrypts LinkedIn tokens in the database. */
+    get tokenEncryptionKey() {
+      return readEncryptionKey(process.env);
+    },
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,

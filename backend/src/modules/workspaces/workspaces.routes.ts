@@ -3,6 +3,7 @@ import { authenticate } from '../auth/auth.middleware';
 import { connectedAccountsController } from '../connectedAccounts/connectedAccounts.controller';
 import { workspaceImageUploadMiddleware } from '../../shared/uploads/workspaceImageUpload';
 import { workspaceAssetUploadMiddleware } from '../../shared/uploads/workspaceAssetUpload';
+import { requireAction } from './requireAction';
 import { workspacesController } from './workspaces.controller';
 import { postGenerationController } from '../postGeneration/postGeneration.controller';
 import canvasProjectsRoutes from '../canvasProjects/canvasProjects.routes';
@@ -31,10 +32,30 @@ router.post('/upload-image', workspaceImageUploadMiddleware, (req, res) =>
 );
 router.post('/', (req, res) => workspacesController.create(req, res));
 
-router.get('/:workspaceId/members', (req, res) => workspacesController.members(req, res));
-router.get('/:workspaceId/uploads', (req, res) => workspaceUploadsController.list(req, res));
-router.post('/:workspaceId/uploads', workspaceAssetUploadMiddleware, (req, res) =>
-  workspaceUploadsController.upload(req, res)
+/** Working areas: every method needs the right to create content, and is checked before uploads and AI calls. */
+for (const area of [
+  'ghostwriter',
+  'ideation-chat',
+  'post-generation-runs',
+  'content-plans',
+  'content-repurpose',
+  'canvas-projects',
+  'canvas-templates',
+]) {
+  router.use(`/:workspaceId/${area}`, requireAction('content.create'));
+}
+
+router.get('/:workspaceId/members', requireAction('workspace.read'), (req, res) =>
+  workspacesController.members(req, res)
+);
+router.get('/:workspaceId/uploads', requireAction('workspace.read'), (req, res) =>
+  workspaceUploadsController.list(req, res)
+);
+router.post(
+  '/:workspaceId/uploads',
+  requireAction('content.create'),
+  workspaceAssetUploadMiddleware,
+  (req, res) => workspaceUploadsController.upload(req, res)
 );
 router.post('/:workspaceId/invites', (req, res) => workspacesController.invite(req, res));
 router.patch('/:workspaceId/members/:memberId', (req, res) => workspacesController.patchMember(req, res));

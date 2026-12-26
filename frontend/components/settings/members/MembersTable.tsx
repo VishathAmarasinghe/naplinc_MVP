@@ -37,11 +37,19 @@ function formatStateLabel(state: MemberState): string {
 
 export interface MembersTableProps {
   members: Member[];
+  roles: AssignableMemberRole[];
+  canManage: boolean;
   onDeactivateRequest: (member: Member) => void;
   onRoleChange: (memberId: string, role: AssignableMemberRole) => void;
 }
 
-export function MembersTable({ members, onDeactivateRequest, onRoleChange }: MembersTableProps) {
+export function MembersTable({
+  members,
+  roles,
+  canManage,
+  onDeactivateRequest,
+  onRoleChange,
+}: MembersTableProps) {
   if (members.length === 0) {
     return (
       <Empty className="border">
@@ -94,6 +102,8 @@ export function MembersTable({ members, onDeactivateRequest, onRoleChange }: Mem
             <TableCell className="text-right">
               <MemberActionsMenu
                 member={member}
+                roles={roles}
+                canManage={canManage}
                 onDeactivate={() => onDeactivateRequest(member)}
                 onRoleChange={(role) => onRoleChange(member.id, role)}
               />

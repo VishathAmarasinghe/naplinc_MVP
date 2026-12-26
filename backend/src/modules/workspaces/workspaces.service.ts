@@ -1,8 +1,9 @@
 import crypto from 'crypto';
 import { WorkspaceMemberRole } from '@prisma/client';
 import prisma from '../../shared/database/prisma';
-import { sendMail } from '../../shared/mail';
+import { escapeHtml, sendMail } from '../../shared/mail';
 import { config } from '../../shared/config';
+import { assignableRoles, can, type WorkspaceAction } from './permissions';
 
 const INVITE_EXPIRY_DAYS = 14;
 
@@ -164,17 +165,20 @@ export class WorkspacesService {
 
   async assertWorkspaceAccess(
     userId: string,
-    workspaceId: string,
-    minRoles?: WorkspaceMemberRole[]
+    workspaceId: string
   ): Promise<{ member: { id: string; role: WorkspaceMemberRole } }> {
     const member = await prisma.workspaceMember.findFirst({
       where: { userId, workspaceId, state: 'ACTIVE' },
     });
     if (!member) throw new Error('Forbidden');
-    if (minRoles?.length && !minRoles.includes(member.role)) {
-      throw new Error('Forbidden');
-    }
     return { member: { id: member.id, role: member.role } };
+  }
+
+  /** Like `assertWorkspaceAccess`, and the role must be allowed to do this (see permissions.ts). */
+  async assertCan(userId: string, workspaceId: string, action: WorkspaceAction) {
+    const access = await this.assertWorkspaceAccess(userId, workspaceId);
+    if (!can(access.member.role, action)) throw new Error('Forbidden');
+    return access;
   }
 
   async listWorkspaces(userId: string) {
@@ -304,9 +308,10 @@ export class WorkspacesService {
     emailRaw: string,
     roleLabel: string
   ): Promise<void> {
-    await this.assertWorkspaceAccess(actorUserId, workspaceId, ['OWNER', 'ADMIN', 'CONTENT_MANAGER']);
+    const { member: actor } = await this.assertCan(actorUserId, workspaceId, 'members.invite');
     const role = parseAssignableRole(roleLabel);
     if (!role) throw new Error('Invalid role');
+    if (!assignableRoles(actor.role).includes(role)) throw new Error('Forbidden');
 
     const email = emailRaw.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Invalid email');
@@ -344,14 +349,14 @@ export class WorkspacesService {
     await sendMail(
       email,
       `You have been invited to ${ws.name} on Naplinc`,
-      `<p>You have been invited to join the workspace <strong>${ws.name}</strong> as <strong>${ROLE_DISPLAY[role]}</strong>.</p>
+      `<p>You have been invited to join the workspace <strong>${escapeHtml(ws.name)}</strong> as <strong>${ROLE_DISPLAY[role]}</strong>.</p>
        <p><a href="${acceptUrl}">Sign in or create an account to accept</a> (link expires in ${INVITE_EXPIRY_DAYS} days).</p>
        <p>If you did not expect this, you can ignore this email.</p>`
     );
   }
 
   async deactivateMember(actorUserId: string, workspaceId: string, memberId: string): Promise<void> {
-    await this.assertWorkspaceAccess(actorUserId, workspaceId, ['OWNER', 'ADMIN']);
+    await this.assertCan(actorUserId, workspaceId, 'members.manage');
     const target = await prisma.workspaceMember.findFirst({
       where: { id: memberId, workspaceId },
       include: { user: true },
@@ -378,7 +383,7 @@ export class WorkspacesService {
   }
 
   async deactivateInvite(actorUserId: string, workspaceId: string, inviteId: string): Promise<void> {
-    await this.assertWorkspaceAccess(actorUserId, workspaceId, ['OWNER', 'ADMIN']);
+    await this.assertCan(actorUserId, workspaceId, 'members.manage');
     const inv = await prisma.workspaceInvite.findFirst({
       where: { id: inviteId, workspaceId, status: 'PENDING' },
     });
@@ -407,9 +412,10 @@ export class WorkspacesService {
     rowId: string,
     roleLabel: string
   ): Promise<void> {
-    await this.assertWorkspaceAccess(actorUserId, workspaceId, ['OWNER', 'ADMIN']);
+    const { member: actor } = await this.assertCan(actorUserId, workspaceId, 'members.manage');
     const newRole = parseAssignableRole(roleLabel);
     if (!newRole) throw new Error('Invalid role');
+    if (!assignableRoles(actor.role).includes(newRole)) throw new Error('Forbidden');
 
     const inv = await prisma.workspaceInvite.findFirst({
       where: { id: rowId, workspaceId, status: 'PENDING' },

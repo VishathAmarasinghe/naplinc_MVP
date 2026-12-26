@@ -7,7 +7,7 @@ import type { MemberRowDto } from '@/services/workspaceService';
 import { workspaceService } from '@/services/workspaceService';
 import { useAppSelector } from '@/store/hooks';
 import { selectAuth } from '@/store/slices/auth';
-import { ASSIGNABLE_ROLES } from './membersConstants';
+import { assignableRoles, canManageMembers } from './membersConstants';
 import { DeactivateMemberDialog } from './DeactivateMemberDialog';
 import { InviteMembersSection } from './InviteMembersSection';
 import { MembersTable } from './MembersTable';
@@ -45,7 +45,7 @@ export function MembersPage() {
   const [deactivateSubmitting, setDeactivateSubmitting] = useState(false);
 
   const [inviteEmail, setInviteEmail] = useState('');
-  const [inviteRole, setInviteRole] = useState<AssignableMemberRole>(ASSIGNABLE_ROLES[2]);
+  const [inviteRole, setInviteRole] = useState<AssignableMemberRole>('Team Member');
   const [inviteWorkspaceId, setInviteWorkspaceId] = useState('');
 
   const [expandedWsId, setExpandedWsId] = useState<string | false>(false);
@@ -56,12 +56,21 @@ export function MembersPage() {
   const workspaceOptions = useMemo<WorkspaceOption[]>(() => {
     const w = user?.workspaces;
     if (!Array.isArray(w)) return [];
-    return w.map((ws: { id: string; name: string }) => ({ id: ws.id, name: ws.name }));
+    return w.map((ws: WorkspaceOption) => ({ id: ws.id, name: ws.name, roleKey: ws.roleKey }));
   }, [user?.workspaces]);
 
+  const inviteWorkspaces = useMemo(
+    () => workspaceOptions.filter((ws) => assignableRoles(ws.roleKey).length > 0),
+    [workspaceOptions],
+  );
+  const inviteWorkspace =
+    inviteWorkspaces.find((ws) => ws.id === inviteWorkspaceId) ?? inviteWorkspaces[0];
+  const inviteRoles = assignableRoles(inviteWorkspace?.roleKey ?? '');
+  const allowedInviteRole = inviteRoles.includes(inviteRole) ? inviteRole : 'Team Member';
+
   useEffect(() => {
-    const w = user?.workspaces as WorkspaceOption[] | undefined;
-    if (!w?.length) {
+    const w = inviteWorkspaces;
+    if (!w.length) {
       setInviteWorkspaceId('');
       return;
     }
@@ -71,7 +80,7 @@ export function MembersPage() {
       if (active && w.some((x) => x.id === active)) return active;
       return w[0].id;
     });
-  }, [user?.workspaces, user?.activeWorkspaceId]);
+  }, [inviteWorkspaces, user?.activeWorkspaceId]);
 
   useEffect(() => {
     if (user?.activeWorkspaceId) {
@@ -131,7 +140,7 @@ export function MembersPage() {
     try {
       const { members } = await workspaceService.sendInvite(inviteWorkspaceId, {
         email: trimmed.toLowerCase(),
-        role: inviteRole,
+        role: allowedInviteRole,
       });
       setMembersByWorkspace((prev) => ({
         ...prev,
@@ -144,7 +153,7 @@ export function MembersPage() {
     } finally {
       setInviteSending(false);
     }
-  }, [inviteEmail, inviteRole, inviteWorkspaceId, showError, showSuccess]);
+  }, [inviteEmail, allowedInviteRole, inviteWorkspaceId, showError, showSuccess]);
 
   const handleDeactivateRequest = useCallback((workspaceId: string, member: Member) => {
     setDeactivateWorkspaceId(workspaceId);
@@ -214,12 +223,13 @@ export function MembersPage() {
           You do not have any workspaces yet. After you sign in, a default workspace is created
           automatically.
         </p>
-      ) : (
+      ) : inviteWorkspace ? (
         <InviteMembersSection
-          workspaces={workspaceOptions}
+          workspaces={inviteWorkspaces}
+          roles={inviteRoles}
           email={inviteEmail}
-          role={inviteRole}
-          workspaceId={inviteWorkspaceId || workspaceOptions[0].id}
+          role={allowedInviteRole}
+          workspaceId={inviteWorkspace.id}
           onEmailChange={setInviteEmail}
           onRoleChange={setInviteRole}
           onWorkspaceChange={setInviteWorkspaceId}
@@ -228,7 +238,7 @@ export function MembersPage() {
           }}
           isSubmitting={inviteSending}
         />
-      )}
+      ) : null}
 
       <h6 className="text-base font-semibold mb-3">Members By Workspace</h6>
 
@@ -261,6 +271,8 @@ export function MembersPage() {
               <AccordionContent>
                 <MembersTable
                   members={members}
+                  roles={assignableRoles(workspace.roleKey)}
+                  canManage={canManageMembers(workspace.roleKey)}
                   onDeactivateRequest={(member) => handleDeactivateRequest(workspace.id, member)}
                   onRoleChange={(memberId, role) => {
                     void handleRoleChange(workspace.id, memberId, role);

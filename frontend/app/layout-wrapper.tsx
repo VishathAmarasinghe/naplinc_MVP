@@ -9,7 +9,7 @@ import { getActiveIdsFromPath, navigateToMenuItem } from '../utils/routing';
 
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { getMe, logout, selectAuth, switchWorkspace } from '../store/slices/auth';
-import type { NotificationItem, TeamOption } from '../components/Topbar/types';
+import type { TeamOption } from '../components/Topbar/types';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Spinner } from '@/components/ui/spinner';
 import { useMediaQuery } from '@/hooks/use-media-query';
@@ -20,18 +20,6 @@ import { LayoutChromeProvider, useLayoutChrome } from '@/contexts/LayoutChromeCo
 interface LayoutWrapperProps {
   children: React.ReactNode;
 }
-
-const LANGUAGES = [
-  { code: 'en', name: 'English', flag: <span>🇬🇧</span> },
-  { code: 'es', name: 'Spanish', flag: <span>🇪🇸</span> },
-  { code: 'fr', name: 'French', flag: <span>🇫🇷</span> },
-];
-
-const NOTIFICATIONS: NotificationItem[] = [
-  { id: 'notifications', count: 3 },
-  { id: 'people', count: 5 },
-  { id: 'flower', count: 2 },
-];
 
 const STUDIO_URL = (process.env.NEXT_PUBLIC_STUDIO_URL || '').trim();
 
@@ -174,8 +162,6 @@ function LayoutShell({ children }: LayoutWrapperProps) {
             onTeamChange={teams.length > 1 ? handleTeamChange : undefined}
             onAddWorkspace={handleAddWorkspaceFromTopbar}
             language="en"
-            languages={LANGUAGES}
-            notifications={NOTIFICATIONS}
           />
         ) : null}
         <div

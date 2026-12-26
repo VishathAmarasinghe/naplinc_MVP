@@ -36,7 +36,7 @@ export class ConnectedAccountsController {
         return redirectToSettings(res, { linkedin_error: 'linkedin_not_configured' });
       }
       const userId = (req as any).user.id as string;
-      await workspacesService.assertWorkspaceAccess(userId, workspaceId, ['OWNER', 'ADMIN', 'CONTENT_MANAGER']);
+      await workspacesService.assertCan(userId, workspaceId, 'connections.manage');
       const state = signLinkedInOAuthState({
         userId,
         workspaceId,
@@ -72,11 +72,7 @@ export class ConnectedAccountsController {
         return redirectToSettings(res, { linkedin_error: 'invalid_state' });
       }
 
-      await workspacesService.assertWorkspaceAccess(payload.userId, payload.workspaceId, [
-        'OWNER',
-        'ADMIN',
-        'CONTENT_MANAGER',
-      ]);
+      await workspacesService.assertCan(payload.userId, payload.workspaceId, 'connections.manage');
 
       const tokenJson = await exchangeLinkedInAuthorizationCode(code);
       const accessToken = tokenJson.access_token;

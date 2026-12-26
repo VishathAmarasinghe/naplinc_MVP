@@ -1,18 +1,10 @@
 import nodemailer from 'nodemailer';
 import { config } from '../config';
+import { buildMailOptions } from './mailOptions';
 
-export const transporter = nodemailer.createTransport({
-  host: config.mail.host,
-  port: config.mail.port,
-  secure: false,
-  ignoreTLS: true,
-  auth: config.mail.user
-    ? {
-        user: config.mail.user,
-        pass: config.mail.pass,
-      }
-    : undefined,
-});
+export { escapeHtml } from './mailOptions';
+
+export const transporter = nodemailer.createTransport(buildMailOptions(config.mail));
 
 export const sendMail = async (to: string, subject: string, html: string) => {
   return await transporter.sendMail({
