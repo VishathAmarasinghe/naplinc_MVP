@@ -4,14 +4,35 @@ import { MenuSection } from './types';
 import {
   CalendarPlusIcon,
   FilePlusIcon,
+  FilesIcon,
   GalleryHorizontalEndIcon,
   LayoutDashboardIcon,
+  PenLineIcon,
   PenToolIcon,
   RefreshCwIcon,
   SettingsIcon,
 } from 'lucide-react';
 
 export const sampleMenuData: MenuSection[] = [
+  {
+    id: 'posts',
+    title: 'Posts',
+    items: [
+      {
+        id: 'write-post',
+        title: 'Write post',
+        icon: <PenLineIcon />,
+        path: '/posts/new',
+      },
+      {
+        id: 'posts-list',
+        title: 'Posts',
+        icon: <FilesIcon />,
+        path: '/posts',
+        matchChildPaths: true,
+      },
+    ],
+  },
   {
     id: 'overview',
     title: 'Overview',
