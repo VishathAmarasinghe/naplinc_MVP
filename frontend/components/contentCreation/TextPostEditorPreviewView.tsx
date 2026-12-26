@@ -691,8 +691,12 @@ export function TextPostEditorPreviewView({
         <PostQualityScorePopover
           anchorEl={qualityScoreAnchorEl}
           onClose={() => setQualityScoreAnchorEl(null)}
-          workspaceId={workspaceId}
-          runId={runId}
+          onReview={(text, signal) =>
+            postGenerationService.scoreQualityReview(workspaceId, runId, text, signal)
+          }
+          onRemediate={(input, signal) =>
+            postGenerationService.remediateQualityReview(workspaceId, runId, input, signal)
+          }
           postText={postText}
           initialQualityReview={initialQualityReview}
           onReplacePostText={(next) =>

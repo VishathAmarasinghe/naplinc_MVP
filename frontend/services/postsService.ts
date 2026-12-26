@@ -1,0 +1,266 @@
+import axios from 'axios';
+import { API_CONFIG } from '@/config/api.config';
+import type { PostQualityReviewDTO } from './postGenerationTypes';
+
+export type PostStatusGroup = 'PREPARING' | 'REVIEW' | 'READY' | 'PUBLISHED';
+export type PostOrigin = 'MANUAL' | 'GENERATION' | 'PLAN_ITEM' | 'REPURPOSE' | 'IMPORT';
+
+export type PostStatus = { id: string; group: PostStatusGroup; name: string; color: string };
+export type PostPerson = { id: string; name: string; imageUrl: string | null };
+export type PostProfile = { id: string; name: string; headline: string | null; avatarUrl: string | null };
+export type PostMediaItem = { assetId: string; altText: string; url: string; mimeType: string };
+
+export type PostContent = {
+  text: string;
+  media: PostMediaItem[];
+  mediaTitle: string | null;
+  profileId: string | null;
+};
+
+export type PostDetail = PostContent & {
+  id: string;
+  revision: number;
+  status: PostStatus;
+  author: PostPerson | null;
+  profile: PostProfile | null;
+  publishState: 'NONE' | 'SCHEDULED' | 'PUBLISHING' | 'PUBLISHED' | 'FAILED' | 'NEEDS_CHECK';
+  origin: PostOrigin;
+  generationRunId: string | null;
+  ideationSessionId: string | null;
+  generationIssues: string[];
+  qualityReview: PostQualityReviewDTO | null;
+  planItem: { id: string; title: string; description: string } | null;
+  canEdit: boolean;
+  archivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** The post in the answer to a save on an old revision. */
+export type ServerPost = PostDetail;
+
+/** What one save sends. Fields that are left out stay as they are. */
+export type PostChange = {
+  text?: string;
+  media?: { assetId: string; altText: string }[];
+  mediaTitle?: string | null;
+  profileId?: string | null;
+  statusId?: string;
+};
+
+export type PostListItem = {
+  id: string;
+  /** The first 280 characters. */
+  text: string;
+  status: PostStatus;
+  author: PostPerson | null;
+  profile: PostProfile | null;
+  origin: PostOrigin;
+  mediaCount: number;
+  thumbnailUrl: string | null;
+  commentCount: number;
+  canEdit: boolean;
+  updatedAt: string;
+  archivedAt: string | null;
+};
+
+export type PostListQuery = {
+  search?: string;
+  statusId?: string;
+  authorId?: string;
+  profileId?: string;
+  from?: string;
+  to?: string;
+  archived?: boolean;
+  cursor?: string;
+  limit?: number;
+};
+
+export type PostOptions = { statuses: PostStatus[]; authors: PostPerson[]; profiles: PostProfile[] };
+
+export type PostVersion = {
+  id: string;
+  reason: 'CREATED' | 'EDIT' | 'RESTORE' | 'APPROVAL' | 'PUBLISH';
+  author: PostPerson | null;
+  content: PostContent;
+  createdAt: string;
+};
+
+export type PostEvent = {
+  id: string;
+  type: 'CREATED' | 'EDITED' | 'STATUS_CHANGED' | 'RESTORED' | 'ARCHIVED' | 'UNARCHIVED';
+  data: { from?: string; to?: string; origin?: PostOrigin; versionCreatedAt?: string };
+  actor: PostPerson | null;
+  createdAt: string;
+};
+
+export type PostComment = {
+  id: string;
+  parentId: string | null;
+  author: PostPerson | null;
+  text: string;
+  resolvedAt: string | null;
+  createdAt: string;
+};
+
+export type ImportFile = { name: string; content: string };
+export type ImportedDraft = { source: string; text: string };
+
+export type RemediateInput = { postText: string; metricId: string; improvements: string[] };
+
+const client = axios.create({
+  baseURL: API_CONFIG.BASE_URL,
+  withCredentials: true,
+  timeout: 30_000,
+  headers: { 'Content-Type': 'application/json' },
+});
+/** AI answers and uploads take longer. */
+const SLOW = { timeout: 120_000 };
+
+const base = (workspaceId: string) => `/workspaces/${workspaceId}/posts`;
+
+/** The present post when a save was refused because someone else saved first. */
+export function conflictPost(error: unknown): ServerPost | null {
+  if (!axios.isAxiosError(error) || error.response?.status !== 409) return null;
+  return (error.response.data as { post?: ServerPost }).post ?? null;
+}
+
+export function errorStatus(error: unknown): number | null {
+  return axios.isAxiosError(error) ? (error.response?.status ?? null) : null;
+}
+
+export const postsService = {
+  async list(workspaceId: string, query: PostListQuery, signal?: AbortSignal) {
+    const { data } = await client.get<{ items: PostListItem[]; nextCursor: string | null }>(base(workspaceId), {
+      params: query,
+      signal,
+    });
+    return data;
+  },
+
+  async options(workspaceId: string): Promise<PostOptions> {
+    const { data } = await client.get<PostOptions>(`${base(workspaceId)}/options`);
+    return data;
+  },
+
+  async create(workspaceId: string, planItemId?: string): Promise<PostDetail> {
+    const { data } = await client.post<{ post: PostDetail }>(base(workspaceId), { planItemId });
+    return data.post;
+  },
+
+  async fromRun(workspaceId: string, body: { runId: string; text?: string; planItemId?: string }) {
+    const { data } = await client.post<{ post: PostDetail; created: boolean }>(`${base(workspaceId)}/from-run`, body);
+    return data;
+  },
+
+  async import(workspaceId: string, files: ImportFile[], dryRun: boolean) {
+    const { data } = await client.post<{ drafts: ImportedDraft[]; created: number }>(
+      `${base(workspaceId)}/import`,
+      { files, dryRun },
+      SLOW
+    );
+    return data;
+  },
+
+  async get(workspaceId: string, postId: string): Promise<PostDetail> {
+    const { data } = await client.get<{ post: PostDetail }>(`${base(workspaceId)}/${postId}`);
+    return data.post;
+  },
+
+  async save(workspaceId: string, postId: string, revision: number, change: PostChange): Promise<PostDetail> {
+    const { data } = await client.patch<{ post: PostDetail }>(`${base(workspaceId)}/${postId}`, {
+      revision,
+      ...change,
+    });
+    return data.post;
+  },
+
+  async archive(workspaceId: string, postId: string): Promise<PostDetail> {
+    const { data } = await client.post<{ post: PostDetail }>(`${base(workspaceId)}/${postId}/archive`);
+    return data.post;
+  },
+
+  async unarchive(workspaceId: string, postId: string): Promise<PostDetail> {
+    const { data } = await client.post<{ post: PostDetail }>(`${base(workspaceId)}/${postId}/unarchive`);
+    return data.post;
+  },
+
+  async remove(workspaceId: string, postId: string): Promise<void> {
+    await client.delete(`${base(workspaceId)}/${postId}`);
+  },
+
+  async versions(workspaceId: string, postId: string): Promise<PostVersion[]> {
+    const { data } = await client.get<{ versions: PostVersion[] }>(`${base(workspaceId)}/${postId}/versions`);
+    return data.versions;
+  },
+
+  async restore(workspaceId: string, postId: string, versionId: string, revision: number): Promise<PostDetail> {
+    const { data } = await client.post<{ post: PostDetail }>(
+      `${base(workspaceId)}/${postId}/versions/${versionId}/restore`,
+      { revision }
+    );
+    return data.post;
+  },
+
+  async events(workspaceId: string, postId: string): Promise<PostEvent[]> {
+    const { data } = await client.get<{ events: PostEvent[] }>(`${base(workspaceId)}/${postId}/events`);
+    return data.events;
+  },
+
+  async comments(workspaceId: string, postId: string): Promise<PostComment[]> {
+    const { data } = await client.get<{ comments: PostComment[] }>(`${base(workspaceId)}/${postId}/comments`);
+    return data.comments;
+  },
+
+  async addComment(
+    workspaceId: string,
+    postId: string,
+    body: { text: string; parentId?: string }
+  ): Promise<PostComment[]> {
+    const { data } = await client.post<{ comments: PostComment[] }>(`${base(workspaceId)}/${postId}/comments`, body);
+    return data.comments;
+  },
+
+  async resolveComment(
+    workspaceId: string,
+    postId: string,
+    commentId: string,
+    resolved: boolean
+  ): Promise<PostComment[]> {
+    const { data } = await client.patch<{ comments: PostComment[] }>(
+      `${base(workspaceId)}/${postId}/comments/${commentId}`,
+      { resolved }
+    );
+    return data.comments;
+  },
+
+  async qualityReview(workspaceId: string, postId: string, postText: string, signal?: AbortSignal) {
+    const { data } = await client.post<{ review: PostQualityReviewDTO }>(
+      `${base(workspaceId)}/${postId}/quality-review`,
+      { postText },
+      { ...SLOW, signal }
+    );
+    return data.review;
+  },
+
+  async remediate(workspaceId: string, postId: string, body: RemediateInput, signal?: AbortSignal) {
+    const { data } = await client.post<{ postText: string; notes: string }>(
+      `${base(workspaceId)}/${postId}/quality-review/remediate`,
+      body,
+      { ...SLOW, signal }
+    );
+    return data;
+  },
+
+  /** Stores a file of the workspace. The post keeps its id. */
+  async uploadMedia(workspaceId: string, file: File): Promise<Omit<PostMediaItem, 'altText'>> {
+    const form = new FormData();
+    form.append('file', file);
+    const { data } = await client.post<{ asset: { id: string; url: string; mimeType: string } }>(
+      `/workspaces/${workspaceId}/uploads`,
+      form,
+      { ...SLOW, headers: { 'Content-Type': 'multipart/form-data' } }
+    );
+    return { assetId: data.asset.id, url: data.asset.url, mimeType: data.asset.mimeType };
+  },
+};

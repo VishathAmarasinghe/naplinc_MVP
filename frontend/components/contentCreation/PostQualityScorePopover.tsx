@@ -2,7 +2,6 @@
 
 import * as React from 'react';
 import { Loader } from '@/components/ai';
-import { postGenerationService } from '@/services/postGenerationService';
 import type { PostQualityReviewDTO } from '@/services/postGenerationTypes';
 import { APIService } from '@/services/api';
 import { emitToast } from '@/utils/toastEvents';
@@ -28,8 +27,13 @@ import { cn } from '@/lib/utils';
 export type PostQualityScorePopoverProps = {
   anchorEl: HTMLElement | null;
   onClose: () => void;
-  workspaceId: string;
-  runId: string;
+  /** Asks the AI for a score of this text. */
+  onReview: (text: string, signal: AbortSignal) => Promise<PostQualityReviewDTO>;
+  /** Asks the AI to rewrite the text for one part of the score. */
+  onRemediate: (
+    input: { postText: string; metricId: string; improvements: string[] },
+    signal: AbortSignal,
+  ) => Promise<{ postText: string }>;
   postText: string;
   initialQualityReview?: PostQualityReviewDTO | null;
   onReplacePostText: (next: string) => void;
@@ -70,8 +74,8 @@ function verdictCopy(overall: number): { title: string; subtitle: string } {
 export function PostQualityScorePopover({
   anchorEl,
   onClose,
-  workspaceId,
-  runId,
+  onReview,
+  onRemediate,
   postText,
   initialQualityReview,
   onReplacePostText,
@@ -128,12 +132,7 @@ export function PostQualityScorePopover({
     setLoading(true);
     setError(null);
     try {
-      const next = await postGenerationService.scoreQualityReview(
-        workspaceId,
-        runId,
-        postText,
-        ac.signal,
-      );
+      const next = await onReview(postText, ac.signal);
       setReview(next);
       onReviewSaved?.(next);
     } catch (e: unknown) {
@@ -159,12 +158,7 @@ export function PostQualityScorePopover({
     setRemediatingId(metricId);
     setError(null);
     try {
-      const out = await postGenerationService.remediateQualityReview(
-        workspaceId,
-        runId,
-        { postText, metricId, improvements },
-        ac.signal,
-      );
+      const out = await onRemediate({ postText, metricId, improvements }, ac.signal);
       onReplacePostText(out.postText);
       emitToast('Draft Updated From AI Suggestions.', 'success');
     } catch (e: unknown) {
