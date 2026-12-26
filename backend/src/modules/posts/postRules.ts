@@ -56,7 +56,7 @@ export function moveProblem(from: PostStatusGroup, to: PostStatusGroup, content:
   return null;
 }
 
-function sameContent(a: PostContent, b: PostContent): boolean {
+export function sameContent(a: PostContent, b: PostContent): boolean {
   return (
     a.text === b.text &&
     a.mediaTitle === b.mediaTitle &&

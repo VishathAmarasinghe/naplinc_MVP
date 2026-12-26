@@ -4,8 +4,7 @@ import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import app from '../../app';
 import prisma from '../../shared/database/prisma';
-import { assertLocalServices, createTestWorkspace, type TestUser } from '../../shared/testing/localDb';
-import { authService } from '../auth/auth.service';
+import { assertLocalServices, callAs, createTestWorkspace, type TestUser } from '../../shared/testing/localDb';
 
 const UPLOADS = path.join(process.cwd(), 'uploads', 'workspaces');
 const countUploads = () => (fs.existsSync(UPLOADS) ? fs.readdirSync(UPLOADS).length : 0);
@@ -32,17 +31,8 @@ async function main() {
     throw error;
   });
 
-  const call = (user: TestUser, method: string, route: string, body?: object | FormData) => {
-    const form = body instanceof FormData;
-    return fetch(`${base}/${own.workspaceId}/${route}`, {
-      method,
-      headers: {
-        cookie: `token=${authService.generateToken({ id: user.id, email: user.email })}`,
-        ...(body && !form ? { 'content-type': 'application/json' } : {}),
-      },
-      body: form ? body : body && JSON.stringify(body),
-    });
-  };
+  const call = (user: TestUser, method: string, route: string, body?: object | FormData) =>
+    callAs(base, user, method, `${own.workspaceId}/${route}`, body);
   const expectStatus = async (status: number, ...args: Parameters<typeof call>) => {
     const res = await call(...args);
     const text = await res.text();

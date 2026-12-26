@@ -6,6 +6,7 @@ import { workspaceAssetUploadMiddleware } from '../../shared/uploads/workspaceAs
 import { requireAction } from './requireAction';
 import { workspacesController } from './workspaces.controller';
 import { postGenerationController } from '../postGeneration/postGeneration.controller';
+import { postsRoutes } from '../posts/posts.routes';
 import canvasProjectsRoutes from '../canvasProjects/canvasProjects.routes';
 import { canvasTemplatesRoutes } from '../canvasTemplates/canvasTemplates.routes';
 import { workspaceUploadsController } from '../workspaceUploads/workspaceUploads.controller';
@@ -134,6 +135,7 @@ router.get('/:workspaceId/post-generation-runs/:runId', (req, res) => postGenera
 router.patch('/:workspaceId/post-generation-runs/:runId', (req, res) =>
   postGenerationController.patchDraft(req, res)
 );
+router.use('/:workspaceId/posts', postsRoutes);
 router.use('/:workspaceId/canvas-projects', canvasProjectsRoutes);
 router.use('/:workspaceId/canvas-templates', canvasTemplatesRoutes);
 router.use('/:workspaceId/brand-kits', workspaceBrandKitsRoutes);

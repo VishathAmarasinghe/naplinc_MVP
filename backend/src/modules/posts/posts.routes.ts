@@ -1,0 +1,24 @@
+import { Router } from 'express';
+import { requireAction } from '../workspaces/requireAction';
+import { postsController } from './posts.controller';
+
+/** Mounted at /api/workspaces/:workspaceId/posts. Whether someone may change this one post is checked in the service. */
+const router = Router({ mergeParams: true });
+
+router.use((req, res, next) =>
+  requireAction(req.method === 'GET' ? 'posts.read' : 'posts.create')(req, res, next)
+);
+
+router.get('/', postsController.list);
+router.post('/', postsController.create);
+router.get('/options', postsController.options);
+router.get('/:postId', postsController.get);
+router.patch('/:postId', postsController.save);
+router.delete('/:postId', postsController.remove);
+router.post('/:postId/archive', postsController.archive);
+router.post('/:postId/unarchive', postsController.unarchive);
+router.get('/:postId/versions', postsController.versions);
+router.post('/:postId/versions/:versionId/restore', postsController.restore);
+router.get('/:postId/events', postsController.events);
+
+export const postsRoutes = router;

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { WorkspaceMemberRole } from '@prisma/client';
 import { config } from '../config';
 import prisma from '../database/prisma';
+import { authService } from '../../modules/auth/auth.service';
 
 const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
 
@@ -57,6 +58,33 @@ export async function createTestWorkspace(roles: WorkspaceMemberRole[], name = '
     await remove();
     throw error;
   }
+}
+
+/** An uploaded file as a database row only; nothing is written to the disk. */
+export async function createTestAsset(workspaceId: string, userId: string, mimeType: string): Promise<string> {
+  const asset = await prisma.workspaceUploadAsset.create({
+    data: {
+      workspaceId,
+      createdById: userId,
+      url: `http://localhost/uploads/workspaces/${randomUUID()}`,
+      mimeType,
+      sizeBytes: 1,
+    },
+  });
+  return asset.id;
+}
+
+/** A request to the running app, signed in as this user. */
+export function callAs(base: string, user: TestUser, method: string, path: string, body?: object | FormData) {
+  const form = body instanceof FormData;
+  return fetch(`${base}/${path}`, {
+    method,
+    headers: {
+      cookie: `token=${authService.generateToken({ id: user.id, email: user.email })}`,
+      ...(body && !form ? { 'content-type': 'application/json' } : {}),
+    },
+    body: form ? body : body && JSON.stringify(body),
+  });
 }
 
 /** The HTML of the newest email to this address, from Mailpit. */
