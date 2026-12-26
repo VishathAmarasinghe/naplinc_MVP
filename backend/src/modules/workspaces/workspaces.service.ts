@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { WorkspaceMemberRole } from '@prisma/client';
 import prisma from '../../shared/database/prisma';
-import { sendMail } from '../../shared/mail';
+import { escapeHtml, sendMail } from '../../shared/mail';
 import { config } from '../../shared/config';
 
 const INVITE_EXPIRY_DAYS = 14;
@@ -344,7 +344,7 @@ export class WorkspacesService {
     await sendMail(
       email,
       `You have been invited to ${ws.name} on Naplinc`,
-      `<p>You have been invited to join the workspace <strong>${ws.name}</strong> as <strong>${ROLE_DISPLAY[role]}</strong>.</p>
+      `<p>You have been invited to join the workspace <strong>${escapeHtml(ws.name)}</strong> as <strong>${ROLE_DISPLAY[role]}</strong>.</p>
        <p><a href="${acceptUrl}">Sign in or create an account to accept</a> (link expires in ${INVITE_EXPIRY_DAYS} days).</p>
        <p>If you did not expect this, you can ignore this email.</p>`
     );

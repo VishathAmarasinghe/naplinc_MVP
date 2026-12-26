@@ -23,6 +23,7 @@ export const config = {
     port: parseInt(process.env.SMTP_PORT || '1025', 10),
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASS,
+    security: process.env.SMTP_SECURITY,
     from: process.env.MAIL_FROM || 'noreply@naplinc.com',
   },
   auth: {
