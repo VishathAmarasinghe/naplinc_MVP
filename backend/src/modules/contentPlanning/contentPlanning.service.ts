@@ -1,3 +1,4 @@
+import type { ContentPlanItemType, Prisma } from "@prisma/client";
 import prisma from "../../shared/database/prisma";
 import type { Request, Response } from "express";
 import { workspacesService } from "../workspaces/workspaces.service";
@@ -10,6 +11,7 @@ import {
   executeAutonomousPlanningGraph,
 } from "./contentPlanning.agents";
 import { resolveExecutionPolicy } from "./contentPlanning.policy";
+import { matchPlanItems } from "./matchPlanItems";
 import { evaluatePlanQuality } from "./contentPlanning.evaluation";
 import type {
   ContentPlanningStreamEvent,
@@ -155,23 +157,66 @@ export class ContentPlanningService {
       const angle = typeof raw.angle === "string" ? raw.angle.trim() : "";
       const description = (hook || angle || title).slice(0, 8000);
       return {
-        planId,
         runId,
         sequence: index,
         title: title.slice(0, 500),
         type: this.mapLinkedInTypeToPlanItemType(raw.type),
         description,
-        status: "IDEA" as const,
       };
     });
-    await prisma.$transaction([
-      (prisma as any).contentPlanItem.deleteMany({ where: { planId } }),
-      (prisma as any).contentPlanItem.createMany({ data: rows }),
-      (prisma as any).contentPlan.update({
+    await prisma.$transaction(async (tx) => {
+      await this.replacePlanItems(tx, planId, rows, { matchPosition: false });
+      await tx.contentPlan.update({
         where: { id: planId },
         data: { status: "IN_PROGRESS" },
-      }),
-    ]);
+      });
+    });
+  }
+
+  /** Writes the rows of a plan. Rows that continue a stored item keep its id, and with it their post. */
+  private async replacePlanItems(
+    tx: Prisma.TransactionClient,
+    planId: string,
+    rows: {
+      runId: string | null;
+      sequence: number;
+      title: string;
+      type: ContentPlanItemType;
+      description: string;
+    }[],
+    options: { matchPosition: boolean }
+  ): Promise<void> {
+    const existing = await tx.contentPlanItem.findMany({
+      where: { planId },
+      orderBy: { sequence: "asc" },
+      select: { id: true, title: true },
+    });
+    const ids = matchPlanItems(existing, rows.map((row) => row.title), options);
+    await tx.contentPlanItem.deleteMany({
+      where: { planId, id: { notIn: ids.filter((id): id is string => id !== null) } },
+    });
+    for (const [index, row] of rows.entries()) {
+      const id = ids[index];
+      if (id) await tx.contentPlanItem.update({ where: { id }, data: row });
+      else await tx.contentPlanItem.create({ data: { ...row, planId } });
+    }
+  }
+
+  /** A plan for the client: each item with the post that was written from it. */
+  private withItemPosts<
+    T extends { items: { post: { id: string; status: { name: string; group: string } } | null }[] },
+  >(plan: T) {
+    return {
+      ...plan,
+      items: plan.items.map((item) => ({
+        ...item,
+        post: item.post && {
+          id: item.post.id,
+          statusName: item.post.status.name,
+          statusGroup: item.post.status.group,
+        },
+      })),
+    };
   }
 
   private async sleep(ms: number): Promise<void> {
@@ -480,6 +525,7 @@ export class ContentPlanningService {
       include: {
         items: {
           orderBy: { sequence: "asc" },
+          include: { post: { select: { id: true, status: { select: { name: true, group: true } } } } },
         },
         runs: {
           orderBy: { createdAt: "desc" },
@@ -499,7 +545,7 @@ export class ContentPlanningService {
     if (!row) {
       throw new Error("Not found");
     }
-    return row;
+    return this.withItemPosts(row);
   }
 
   async deletePlan({ userId, workspaceId, planId }: DeletePlanParams) {
@@ -634,25 +680,26 @@ export class ContentPlanningService {
         });
       }
 
-      await (tx as any).contentPlanItem.deleteMany({ where: { planId } });
-      await (tx as any).contentPlanItem.createMany({
-        data: nextPosts.map((post, index) => ({
-          planId,
+      await this.replacePlanItems(
+        tx,
+        planId,
+        nextPosts.map((post, index) => ({
           runId: latestRun?.id ?? null,
           sequence: index,
           title: post.title.slice(0, 500),
           type: this.mapManualTypeToPlanItemType(post.type),
           description: (post.angle || post.hook || post.title).slice(0, 8000),
-          status: "IDEA",
         })),
-      });
+        { matchPosition: true }
+      );
     });
 
-    return plans.findFirst({
+    const updated = await plans.findFirst({
       where: { id: planId, workspaceId },
       include: {
         items: {
           orderBy: { sequence: "asc" },
+          include: { post: { select: { id: true, status: { select: { name: true, group: true } } } } },
         },
         runs: {
           orderBy: { createdAt: "desc" },
@@ -669,6 +716,7 @@ export class ContentPlanningService {
         },
       },
     });
+    return updated && this.withItemPosts(updated);
   }
 
   async createRun({ userId, workspaceId, planId, input }: CreateRunParams) {

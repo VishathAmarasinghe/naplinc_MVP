@@ -11,6 +11,12 @@ const revision = z.number({ required_error: 'The revision is missing.' }).int().
 
 export const createPostSchema = z.object({ planItemId: z.string().min(1).nullish() });
 
+export const openRunSchema = z.object({
+  runId: z.string({ required_error: 'The generated text is missing.' }).min(1),
+  text: cleanText.optional(),
+  planItemId: z.string().min(1).nullish().transform((id) => id ?? undefined),
+});
+
 export const savePostSchema = z.object({
   revision,
   text: cleanText.optional(),

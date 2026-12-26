@@ -1,7 +1,13 @@
 import type { Request } from 'express';
 import { handle } from '../../shared/http/httpError';
 import { postsService, type PostViewer } from './posts.service';
-import { createPostSchema, listPostsSchema, restoreSchema, savePostSchema } from './posts.validation';
+import {
+  openPlanItemAsPost,
+  openRunAsPost,
+  remediatePostQuality,
+  reviewPostQuality,
+} from './postsFromRuns.service';
+import { createPostSchema, listPostsSchema, openRunSchema, restoreSchema, savePostSchema } from './posts.validation';
 
 /** Needs `authenticate` and `requireAction` before it. */
 export function viewerOf(req: Request): PostViewer {
@@ -18,9 +24,29 @@ export const postsController = {
   }),
 
   create: handle(async (req, res) => {
-    createPostSchema.parse(req.body ?? {});
-    const post = await postsService.create(viewerOf(req), req.params.workspaceId, { origin: 'MANUAL', text: '' });
-    res.status(201).json({ post });
+    const { planItemId } = createPostSchema.parse(req.body ?? {});
+    const viewer = viewerOf(req);
+    const { workspaceId } = req.params;
+    if (planItemId) {
+      const { post, created } = await openPlanItemAsPost(viewer, workspaceId, planItemId);
+      res.status(created ? 201 : 200).json({ post });
+      return;
+    }
+    res.status(201).json({ post: await postsService.create(viewer, workspaceId, { origin: 'MANUAL', text: '' }) });
+  }),
+
+  fromRun: handle(async (req, res) => {
+    res.json(await openRunAsPost(viewerOf(req), req.params.workspaceId, openRunSchema.parse(req.body)));
+  }),
+
+  qualityReview: handle(async (req, res) => {
+    const { workspaceId, postId } = req.params;
+    res.json({ review: await reviewPostQuality(viewerOf(req), workspaceId, postId, req.body?.postText) });
+  }),
+
+  remediate: handle(async (req, res) => {
+    const { workspaceId, postId } = req.params;
+    res.json(await remediatePostQuality(viewerOf(req), workspaceId, postId, req.body ?? {}));
   }),
 
   get: handle(async (req, res) => {

@@ -27,6 +27,7 @@ export type CreatePostInput = {
   generationRunId?: string;
   planItemId?: string;
   repurposeSessionId?: string;
+  qualityReview?: object;
 };
 
 type Tx = Prisma.TransactionClient;
@@ -76,7 +77,7 @@ const DETAIL_INCLUDE = {
   profile: PROFILE,
   media: MEDIA,
   planItem: { select: { id: true, title: true, description: true } },
-  generationRun: { select: { userId: true, validation: true } },
+  generationRun: { select: { userId: true, intake: true, validation: true } },
 } as const;
 
 const contentOf = (post: {
@@ -119,14 +120,15 @@ async function readDetail(viewer: PostViewer, workspaceId: string, postId: strin
   const post = await prisma.post.findFirst({ where: { id: postId, workspaceId }, include: DETAIL_INCLUDE });
   if (!post) throw new HttpError(404, 'This post does not exist or was deleted.');
 
-  const ownRun = post.generationRun?.userId === viewer.userId;
+  // The conversation behind the text is shown only to the person who had it
+  const sessionId = (post.generationRun?.intake as { ideationChatSessionId?: unknown } | null)?.ideationChatSessionId;
   const ideation =
-    ownRun &&
-    (await prisma.ideationChatSession.findFirst({
-      where: { postGenerationRunId: post.generationRunId, userId: viewer.userId, workspaceId },
-      orderBy: { createdAt: 'desc' },
-      select: { id: true },
-    }));
+    typeof sessionId === 'string'
+      ? await prisma.ideationChatSession.findFirst({
+          where: { id: sessionId, userId: viewer.userId, workspaceId },
+          select: { id: true },
+        })
+      : null;
 
   return {
     id: post.id,
@@ -141,7 +143,7 @@ async function readDetail(viewer: PostViewer, workspaceId: string, postId: strin
     publishState: post.publishState,
     origin: post.origin,
     generationRunId: post.generationRunId,
-    ideationSessionId: ideation ? ideation.id : null,
+    ideationSessionId: ideation?.id ?? null,
     generationIssues: post.revision === 0 ? issuesOf(post.generationRun?.validation) : [],
     qualityReview: post.qualityReview,
     planItem: post.planItem,
@@ -489,6 +491,10 @@ export class PostsService {
       const { count } = await tx.post.deleteMany({ where: { id: postId, archivedAt: { not: null } } });
       if (!count) throw new HttpError(400, 'Archive the post before you delete it for good.');
     });
+  }
+
+  async assertCanEdit(viewer: PostViewer, workspaceId: string, postId: string): Promise<void> {
+    assertOpen(await loadForChange(prisma, viewer, workspaceId, postId));
   }
 
   private async assertExists(workspaceId: string, postId: string): Promise<void> {

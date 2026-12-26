@@ -11,6 +11,7 @@ router.use((req, res, next) =>
 
 router.get('/', postsController.list);
 router.post('/', postsController.create);
+router.post('/from-run', postsController.fromRun);
 router.get('/options', postsController.options);
 router.get('/:postId', postsController.get);
 router.patch('/:postId', postsController.save);
@@ -19,6 +20,8 @@ router.post('/:postId/archive', postsController.archive);
 router.post('/:postId/unarchive', postsController.unarchive);
 router.get('/:postId/versions', postsController.versions);
 router.post('/:postId/versions/:versionId/restore', postsController.restore);
+router.post('/:postId/quality-review', postsController.qualityReview);
+router.post('/:postId/quality-review/remediate', postsController.remediate);
 router.get('/:postId/events', postsController.events);
 
 export const postsRoutes = router;
