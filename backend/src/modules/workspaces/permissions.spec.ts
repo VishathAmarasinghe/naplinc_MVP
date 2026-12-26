@@ -8,6 +8,9 @@ const ROLES: WorkspaceMemberRole[] = ['OWNER', 'ADMIN', 'CONTENT_MANAGER', 'TEAM
 const TABLE: Record<WorkspaceAction, boolean[]> = {
   'workspace.read': [true, true, true, true, true],
   'content.create': [true, true, true, true, false],
+  'posts.read': [true, true, true, true, false],
+  'posts.create': [true, true, true, true, false],
+  'posts.editAny': [true, true, true, false, false],
   'brandKits.manage': [true, true, true, false, false],
   'connections.manage': [true, true, true, false, false],
   'members.invite': [true, true, true, false, false],
@@ -22,7 +25,7 @@ for (const [action, allowed] of Object.entries(TABLE) as [WorkspaceAction, boole
     checked += 1;
   });
 }
-assert.equal(checked, 35);
+assert.equal(checked, 50);
 
 const BELOW_OWNER = ['ADMIN', 'CONTENT_MANAGER', 'TEAM_MEMBER', 'CLIENT'];
 assert.deepEqual(assignableRoles('OWNER'), BELOW_OWNER);

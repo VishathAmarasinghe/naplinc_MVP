@@ -9,6 +9,9 @@ const EVERYONE: WorkspaceMemberRole[] = [...WRITERS, 'CLIENT'];
 const ALLOWED = {
   'workspace.read': EVERYONE,
   'content.create': WRITERS,
+  'posts.read': WRITERS,
+  'posts.create': WRITERS,
+  'posts.editAny': EDITORS,
   'brandKits.manage': EDITORS,
   'connections.manage': EDITORS,
   'members.invite': EDITORS,

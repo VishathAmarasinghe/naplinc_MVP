@@ -147,6 +147,52 @@ enum CanvasTemplatePublishStatus {
   REJECTED
 }
 
+/// The rules look at the group of a status, never at its name.
+enum PostStatusGroup {
+  PREPARING
+  REVIEW
+  READY
+  PUBLISHED
+}
+
+enum PostPublishState {
+  NONE
+  SCHEDULED
+  PUBLISHING
+  PUBLISHED
+  FAILED
+  NEEDS_CHECK
+}
+
+enum PostOrigin {
+  MANUAL
+  GENERATION
+  PLAN_ITEM
+  REPURPOSE
+  IMPORT
+}
+
+enum PostVersionReason {
+  CREATED
+  EDIT
+  RESTORE
+  APPROVAL
+  PUBLISH
+}
+
+enum PostEventType {
+  CREATED
+  EDITED
+  STATUS_CHANGED
+  RESTORED
+  ARCHIVED
+  UNARCHIVED
+}
+
+enum NotificationType {
+  POST_COMMENT
+}
+
 model User {
   id                 String    @id @default(uuid())
   email              String    @unique
@@ -182,6 +228,13 @@ model User {
   contentPlanRuns ContentPlanRun[]
   contentPlanChatSessions ContentPlanChatSession[]
   contentPlanStepLogs AgentStepLog[]
+  authoredPosts       Post[] @relation("PostAuthor")
+  editedPosts         Post[] @relation("PostLastEditor")
+  postVersions        PostVersion[]
+  postComments        PostComment[] @relation("PostCommentAuthor")
+  resolvedPostComments PostComment[] @relation("PostCommentResolvedBy")
+  postEvents          PostEvent[]
+  notifications       Notification[]
 
   @@map("users")
 }
@@ -221,6 +274,9 @@ model Workspace {
   retrievalAudits     RetrievalAudit[]
   contentPlanChatSessions ContentPlanChatSession[]
   contentRepurposeSessions ContentRepurposeSession[]
+  postStatuses        PostStatus[]
+  posts               Post[]
+  notifications       Notification[]
 
   @@map("workspaces")
 }
@@ -324,6 +380,7 @@ model WorkspaceUploadAsset {
   createdBy User      @relation("WorkspaceUploadAssetCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
   knowledgeDocuments PlanKnowledgeDocument[]
   contentRepurposeFiles ContentRepurposeFile[]
+  postMedia PostMedia[]
 
   @@index([workspaceId, createdAt, id])
   @@index([createdById, createdAt])
@@ -373,6 +430,7 @@ model PostGenerationRun {
   user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   ghostwriterSessions  GhostwriterSession[]
   ideationChatSessions IdeationChatSession[]
+  post                 Post?
 
   @@index([workspaceId, createdAt])
   @@index([userId])
@@ -668,6 +726,7 @@ model ContentPlanItem {
 
   plan ContentPlan    @relation(fields: [planId], references: [id], onDelete: Cascade)
   run  ContentPlanRun? @relation(fields: [runId], references: [id], onDelete: SetNull)
+  post Post?
 
   @@index([planId, sequence])
   @@index([runId, sequence])
@@ -814,6 +873,7 @@ model LinkedInConnection {
 
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   connectedBy User      @relation("LinkedInConnectedBy", fields: [connectedByUserId], references: [id], onDelete: Cascade)
+  posts       Post[]
 
   @@unique([workspaceId, linkedinSub])
   @@index([workspaceId])
@@ -875,6 +935,7 @@ model ContentRepurposeSession {
   files        ContentRepurposeFile[]
   chunks       ContentRepurposeChunk[]
   chatMessages ContentRepurposeChatMessage[]
+  posts        Post[]
 
   @@index([workspaceId, createdAt])
   @@index([userId, createdAt])
@@ -950,4 +1011,149 @@ model ContentRepurposeChatMessage {
 
   @@index([sessionId, createdAt])
   @@map("content_repurpose_chat_messages")
+}
+
+model PostStatus {
+  id          String          @id @default(uuid())
+  workspaceId String
+  group       PostStatusGroup
+  name        String
+  color       String
+  sequence    Int
+  createdAt   DateTime        @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  posts     Post[]
+
+  @@unique([workspaceId, name])
+  @@map("post_statuses")
+}
+
+model Post {
+  id                 String           @id @default(uuid())
+  workspaceId        String
+  authorId           String?
+  lastEditorId       String?
+  statusId           String
+  text               String           @db.Text
+  mediaTitle         String?
+  profileId          String?
+  /// Goes up with every save. A save on an old revision is refused.
+  revision           Int              @default(0)
+  publishState       PostPublishState @default(NONE)
+  scheduledAt        DateTime?
+  publishedAt        DateTime?
+  linkedinUrl        String?
+  failureReason      String?          @db.Text
+  origin             PostOrigin
+  generationRunId    String?          @unique
+  planItemId         String?          @unique
+  repurposeSessionId String?
+  qualityReview      Json?
+  archivedAt         DateTime?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  workspace        Workspace                @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  author           User?                    @relation("PostAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  lastEditor       User?                    @relation("PostLastEditor", fields: [lastEditorId], references: [id], onDelete: SetNull)
+  /// NoAction is checked at the end of the statement, so deleting a whole workspace works.
+  status           PostStatus               @relation(fields: [statusId], references: [id], onDelete: NoAction)
+  profile          LinkedInConnection?      @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  generationRun    PostGenerationRun?       @relation(fields: [generationRunId], references: [id], onDelete: SetNull)
+  planItem         ContentPlanItem?         @relation(fields: [planItemId], references: [id], onDelete: SetNull)
+  repurposeSession ContentRepurposeSession? @relation(fields: [repurposeSessionId], references: [id], onDelete: SetNull)
+  media            PostMedia[]
+  versions         PostVersion[]
+  comments         PostComment[]
+  events           PostEvent[]
+  notifications    Notification[]
+
+  @@index([workspaceId, archivedAt, updatedAt, id])
+  @@map("posts")
+}
+
+model PostMedia {
+  id        String   @id @default(uuid())
+  postId    String
+  assetId   String
+  sequence  Int
+  altText   String   @default("") @db.Text
+  createdAt DateTime @default(now())
+
+  post  Post                 @relation(fields: [postId], references: [id], onDelete: Cascade)
+  asset WorkspaceUploadAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, sequence])
+  @@index([assetId])
+  @@map("post_media")
+}
+
+model PostVersion {
+  id        String            @id @default(uuid())
+  postId    String
+  authorId  String?
+  reason    PostVersionReason
+  /// `PostContent` in postRules.ts
+  content   Json
+  createdAt DateTime          @default(now())
+
+  post   Post  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author User? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([postId, createdAt])
+  @@map("post_versions")
+}
+
+model PostComment {
+  id           String    @id @default(uuid())
+  postId       String
+  authorId     String?
+  parentId     String?
+  text         String    @db.Text
+  resolvedAt   DateTime?
+  resolvedById String?
+  createdAt    DateTime  @default(now())
+
+  post       Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author     User?         @relation("PostCommentAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  resolvedBy User?         @relation("PostCommentResolvedBy", fields: [resolvedById], references: [id], onDelete: SetNull)
+  parent     PostComment?  @relation("PostCommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies    PostComment[] @relation("PostCommentReplies")
+
+  @@index([postId, createdAt])
+  @@map("post_comments")
+}
+
+model PostEvent {
+  id        String        @id @default(uuid())
+  postId    String
+  actorId   String?
+  type      PostEventType
+  data      Json          @default("{}")
+  createdAt DateTime      @default(now())
+
+  post  Post  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([postId, createdAt])
+  @@map("post_events")
+}
+
+model Notification {
+  id          String           @id @default(uuid())
+  userId      String
+  workspaceId String
+  type        NotificationType
+  postId      String?
+  data        Json             @default("{}")
+  readAt      DateTime?
+  createdAt   DateTime         @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  post      Post?     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
 }
