@@ -13,7 +13,10 @@ const publicBaseUrl = (process.env.API_PUBLIC_URL || `http://localhost:${port}`)
 export const config = {
   port,
   nodeEnv: process.env.NODE_ENV || 'development',
+  /** Where the links in emails lead. */
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
+  /** How many proxies stand in front of this server. */
+  trustProxyHops: Math.max(0, parseInt(process.env.TRUST_PROXY_HOPS || '0', 10) || 0),
   /** No trailing slash. Used when persisting uploaded file URLs to the database. */
   publicBaseUrl,
   database: {

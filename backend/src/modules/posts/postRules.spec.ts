@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {
   canEditPost,
+  contentLock,
   DEFAULT_STATUSES,
   mediaProblem,
   moveProblem,
@@ -30,14 +31,32 @@ assert.match(mediaProblem(['application/pdf', 'application/pdf'], 'x')!, /one PD
 assert.match(mediaProblem(['image/png', 'application/pdf'], 'x')!, /either/);
 assert.match(mediaProblem(['image/webp'], null)!, /JPG, PNG or GIF/);
 
-assert.equal(moveProblem('PREPARING', 'READY', content('Hi')), null);
-assert.equal(moveProblem('READY', 'PREPARING', content('')), null);
-assert.equal(moveProblem('PREPARING', 'READY', content('', [image])), null);
-assert.match(moveProblem('PREPARING', 'READY', content('  '))!, /empty/);
-assert.match(moveProblem('PREPARING', 'READY', content('x'.repeat(3001)))!, /3,000/);
-assert.match(moveProblem('PREPARING', 'READY', content('x'.repeat(3001), [image]))!, /3,000/);
-for (const to of ['REVIEW', 'PUBLISHED'] as const) assert.ok(moveProblem('PREPARING', to, content('Hi')));
-assert.ok(moveProblem('PUBLISHED', 'PREPARING', content('Hi')));
+assert.equal(moveProblem('READY', 'PREPARING', content(''), false), null);
+assert.equal(moveProblem('PREPARING', 'READY', content('', [image]), false), null);
+assert.match(moveProblem('PREPARING', 'READY', content('  '), false)!, /empty/);
+assert.match(moveProblem('PREPARING', 'READY', content('x'.repeat(3001)), false)!, /3,000/);
+assert.match(moveProblem('PREPARING', 'READY', content('x'.repeat(3001), [image]), false)!, /3,000/);
+
+const hi = content('Hi');
+assert.equal(moveProblem('PREPARING', 'READY', hi, false), null);
+assert.match(moveProblem('PREPARING', 'READY', hi, true)!, /needs approval/);
+assert.match(moveProblem('PREPARING', 'READY', content(''), false)!, /empty/);
+assert.equal(moveProblem('PREPARING', 'PREPARING', content(''), true), null);
+assert.equal(moveProblem('READY', 'READY', hi, true), null);
+assert.equal(moveProblem('READY', 'PREPARING', hi, false), null);
+assert.match(moveProblem('READY', 'PREPARING', hi, true)!, /Edit/);
+for (const required of [true, false]) {
+  assert.match(moveProblem('PREPARING', 'REVIEW', hi, required)!, /Request approval/);
+  for (const to of ['PREPARING', 'REVIEW', 'READY'] as const) {
+    assert.match(moveProblem('REVIEW', to, hi, required)!, /in review/);
+  }
+  assert.ok(moveProblem('READY', 'PUBLISHED', hi, required));
+  assert.ok(moveProblem('PUBLISHED', 'PREPARING', hi, required));
+}
+assert.equal(contentLock('PREPARING', true), null);
+assert.equal(contentLock('REVIEW', false), 'REVIEW');
+assert.equal(contentLock('READY', true), 'APPROVED');
+assert.equal(contentLock('READY', false), null);
 
 const now = new Date('2026-12-26T10:00:00Z');
 const minutesAgo = (n: number) => new Date(now.getTime() - n * 60_000);

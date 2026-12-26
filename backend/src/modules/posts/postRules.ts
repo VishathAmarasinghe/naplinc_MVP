@@ -42,18 +42,33 @@ export function mediaProblem(mimeTypes: string[], mediaTitle: string | null): st
   return null;
 }
 
-/** Why a post with this content may not go from one group of statuses to another. */
-export function moveProblem(from: PostStatusGroup, to: PostStatusGroup, content: PostContent): string | null {
-  if (from === 'PUBLISHED') return 'A published post cannot be moved.';
-  if (to === 'REVIEW') return 'Posts cannot be sent to review yet.';
-  if (to === 'PUBLISHED') return 'A post becomes Published only by posting it.';
-  if (to === 'READY') {
-    if (!content.text.trim() && !content.media.length) return 'The post is empty. Add text or media first.';
-    if (content.text.length > POST_TEXT_MAX) {
-      return 'The text is longer than 3,000 characters. Shorten it first.';
-    }
-  }
+/** Why this content cannot be approved or posted yet. */
+export function readyProblem(content: PostContent): string | null {
+  if (!content.text.trim() && !content.media.length) return 'The post is empty. Add text or media first.';
+  if (content.text.length > POST_TEXT_MAX) return 'The text is longer than 3,000 characters. Shorten it first.';
   return null;
+}
+
+/** Why the status of a post cannot be changed by hand from one group to another. */
+export function moveProblem(
+  from: PostStatusGroup,
+  to: PostStatusGroup,
+  content: PostContent,
+  approvalRequired: boolean
+): string | null {
+  if (from === 'PUBLISHED') return 'A published post cannot be moved.';
+  if (from === 'REVIEW') return 'This post is in review. Choose Edit to change it.';
+  if (to === 'REVIEW') return 'Choose Request approval to send a post to review.';
+  if (to === 'PUBLISHED') return 'A post becomes Published only by posting it.';
+  if (from === to) return null;
+  if (to === 'READY') return approvalRequired ? 'This post needs approval first.' : readyProblem(content);
+  return approvalRequired ? 'Choose Edit to change an approved post.' : null;
+}
+
+/** Why the content cannot be changed now. "Edit" takes the lock away. */
+export function contentLock(group: PostStatusGroup, approvalRequired: boolean): 'REVIEW' | 'APPROVED' | null {
+  if (group === 'REVIEW') return 'REVIEW';
+  return group === 'READY' && approvalRequired ? 'APPROVED' : null;
 }
 
 export function sameContent(a: PostContent, b: PostContent): boolean {

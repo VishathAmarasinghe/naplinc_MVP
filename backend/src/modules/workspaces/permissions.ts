@@ -9,9 +9,13 @@ const EVERYONE: WorkspaceMemberRole[] = [...WRITERS, 'CLIENT'];
 const ALLOWED = {
   'workspace.read': EVERYONE,
   'content.create': WRITERS,
-  'posts.read': WRITERS,
+  /** Clients read only what was sent to them, see posts/postVisibility.ts. */
+  'posts.read': EVERYONE,
+  'posts.readAll': WRITERS,
   'posts.create': WRITERS,
   'posts.editAny': EDITORS,
+  /** Approve a post without asking its reviewers. */
+  'approval.override': MANAGERS,
   'brandKits.manage': EDITORS,
   'connections.manage': EDITORS,
   'members.invite': EDITORS,

@@ -1,19 +1,14 @@
 import crypto from 'crypto';
 import { WorkspaceMemberRole } from '@prisma/client';
 import prisma from '../../shared/database/prisma';
-import { escapeHtml, sendMail } from '../../shared/mail';
-import { config } from '../../shared/config';
+import { appUrl, sendMail } from '../../shared/mail';
+import { inviteMail } from './inviteMail';
+import { ROLE_LABEL } from './roleLabels';
 import { assignableRoles, can, type WorkspaceAction } from './permissions';
 
 const INVITE_EXPIRY_DAYS = 14;
 
-export const ROLE_DISPLAY: Record<WorkspaceMemberRole, string> = {
-  OWNER: 'Owner',
-  ADMIN: 'Admin',
-  CLIENT: 'Client',
-  TEAM_MEMBER: 'Team Member',
-  CONTENT_MANAGER: 'Content Manager',
-};
+export const ROLE_DISPLAY = ROLE_LABEL;
 
 const DISPLAY_TO_ROLE: Record<string, WorkspaceMemberRole> = {
   Owner: 'OWNER',
@@ -333,7 +328,12 @@ export class WorkspacesService {
     const ws = await prisma.workspace.findUnique({ where: { id: workspaceId } });
     if (!ws) throw new Error('Workspace not found');
 
-    await prisma.workspaceInvite.create({
+    const inviter = await prisma.user.findUnique({
+      where: { id: actorUserId },
+      select: { name: true, email: true },
+    });
+
+    const invite = await prisma.workspaceInvite.create({
       data: {
         workspaceId,
         email,
@@ -345,14 +345,23 @@ export class WorkspacesService {
       },
     });
 
-    const acceptUrl = `${config.frontendUrl.replace(/\/$/, '')}/signin?invite=${encodeURIComponent(token)}`;
-    await sendMail(
-      email,
-      `You have been invited to ${ws.name} on Naplinc`,
-      `<p>You have been invited to join the workspace <strong>${escapeHtml(ws.name)}</strong> as <strong>${ROLE_DISPLAY[role]}</strong>.</p>
-       <p><a href="${acceptUrl}">Sign in or create an account to accept</a> (link expires in ${INVITE_EXPIRY_DAYS} days).</p>
-       <p>If you did not expect this, you can ignore this email.</p>`
-    );
+    try {
+      await sendMail(
+        email,
+        inviteMail({
+          inviterName: inviter?.name?.trim() || inviter?.email || 'A member',
+          workspaceName: ws.name,
+          role: ROLE_DISPLAY[role],
+          url: appUrl(`/signin?invite=${encodeURIComponent(token)}`),
+          days: INVITE_EXPIRY_DAYS,
+        })
+      );
+    } catch (error) {
+      // Nobody has the link, and a pending invite would block a second try
+      console.error('[workspaces] invite email failed:', error instanceof Error ? error.message : error);
+      await prisma.workspaceInvite.deleteMany({ where: { id: invite.id } });
+      throw new Error('The invitation email could not be sent. Please try again.');
+    }
   }
 
   async deactivateMember(actorUserId: string, workspaceId: string, memberId: string): Promise<void> {

@@ -2,6 +2,7 @@ import app from './app';
 import { config } from './shared/config';
 import { syncSchemaOnBoot } from './shared/database/syncSchemaOnBoot';
 import { initializeLangSmith } from './shared/observability/langsmith';
+import { startApprovalReminders } from './modules/approval/approvalReminders';
 import { contentRepurposeService } from './modules/contentRepurpose/contentRepurpose.service';
 import { startEmbeddedRepurposeAnalyzeWorker } from './modules/contentRepurpose/contentRepurpose.workerHost';
 import { encryptStoredTokens } from './modules/connectedAccounts/encryptStoredTokens';
@@ -13,6 +14,7 @@ assertProductionSecrets(process.env);
 syncSchemaOnBoot();
 initializeLangSmith();
 startEmbeddedRepurposeAnalyzeWorker();
+startApprovalReminders();
 
 void encryptStoredTokens(prisma, config.auth.tokenEncryptionKey)
   .then((count) => {

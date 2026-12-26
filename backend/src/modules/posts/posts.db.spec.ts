@@ -87,8 +87,9 @@ async function main() {
       (await edited()).map((e: any) => e.actor.id).sort(),
       [TEAM_MEMBER.id, CONTENT_MANAGER.id].sort()
     );
-    await call(403, CLIENT, 'GET', `/${post.id}`);
-    await call(403, CLIENT, 'GET');
+    // Nothing was sent to the client yet: an empty list, and posts that do not exist for them
+    await call(404, CLIENT, 'GET', `/${post.id}`);
+    assert.deepEqual((await call(200, CLIENT, 'GET')).items, []);
 
     // 5. Other workspaces
     const stranger = other.users.OWNER;

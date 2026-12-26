@@ -44,7 +44,7 @@ async function main() {
   const mails: string[] = [];
   (transporter as any).sendMail = async (mail: any) => {
     const result = await send(mail);
-    mails.push(mail.to);
+    mails.push(mail.to.address);
     return result;
   };
 
@@ -85,8 +85,8 @@ async function main() {
     await call(400, TEAM_MEMBER, 'POST', `${posts}/${otherPost.id}/comments`, { text: 'x', parentId: top });
     await call(400, TEAM_MEMBER, 'POST', comments, { text: '  ' });
     await call(400, TEAM_MEMBER, 'POST', comments, { text: 'x'.repeat(2001) });
-    await call(403, CLIENT, 'POST', comments, { text: 'x' });
-    await call(403, CLIENT, 'GET', comments);
+    await call(404, CLIENT, 'POST', comments, { text: 'x' });
+    await call(404, CLIENT, 'GET', comments);
     assert.equal((await call(200, TEAM_MEMBER, 'GET', `${posts}/${post.id}`)).post.revision, 0);
 
     // Solving

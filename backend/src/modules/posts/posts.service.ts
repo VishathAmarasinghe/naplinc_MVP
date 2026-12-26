@@ -1,25 +1,42 @@
-import {
-  Prisma,
-  type PostEventType,
-  type PostOrigin,
-  type PostStatus,
-  type PostVersionReason,
-  type WorkspaceMemberRole,
-} from '@prisma/client';
+import { Prisma, type PostOrigin, type PostStatus } from '@prisma/client';
 import prisma from '../../shared/database/prisma';
 import { HttpError } from '../../shared/http/httpError';
+import { runEffects } from '../approval/approvalEffects';
+import { endOpenRound, readApprovalRules, type ApprovalEffect } from '../approval/approvalRecords';
+import { approvalOfList, postsWaitingFor, readApproval } from '../approval/approvalView';
+import { can } from '../workspaces/permissions';
+import {
+  addEvent,
+  addVersion,
+  assertOpen,
+  contentOf,
+  ensureStatuses,
+  firstStatus,
+  loadForChange,
+  lockPost,
+  MEDIA,
+  PERSON,
+  postNotFound,
+  StaleRevision,
+  toPerson,
+  type LoadedPost,
+  type PostViewer,
+  type Tx,
+} from './postRecords';
 import {
   canEditPost,
-  DEFAULT_STATUSES,
+  contentLock,
   mediaProblem,
   moveProblem,
   needsVersion,
+  readyProblem,
   sameContent,
   type PostContent,
 } from './postRules';
+import { visibleComments, visiblePosts } from './postVisibility';
 import type { ListPostsInput, SavePostInput } from './posts.validation';
 
-export type PostViewer = { userId: string; role: WorkspaceMemberRole };
+export { toPerson, type PostViewer } from './postRecords';
 
 export type CreatePostInput = {
   origin: PostOrigin;
@@ -30,22 +47,11 @@ export type CreatePostInput = {
   qualityReview?: object;
 };
 
-type Tx = Prisma.TransactionClient;
-
 const EDIT_EVENT_INTERVAL_MS = 10 * 60_000;
 const LIST_TEXT_LENGTH = 280;
 
-const PERSON = { select: { id: true, name: true, email: true, imageUrl: true } } as const;
 const STATUS = { select: { id: true, group: true, name: true, color: true } } as const;
 const PROFILE = { select: { id: true, displayName: true, linkedinSub: true, headline: true, avatarUrl: true } } as const;
-const MEDIA = {
-  orderBy: { sequence: 'asc' },
-  select: { assetId: true, altText: true, asset: { select: { url: true, mimeType: true } } },
-} as const;
-
-type PersonRow = { id: string; name: string | null; email: string; imageUrl: string | null };
-export const toPerson = (row: PersonRow | null) =>
-  row && { id: row.id, name: row.name?.trim() || row.email.split('@')[0], imageUrl: row.imageUrl };
 
 const toProfile = (
   row: {
@@ -68,7 +74,7 @@ const LIST_INCLUDE = {
   author: PERSON,
   profile: PROFILE,
   media: { ...MEDIA, take: 1 },
-  _count: { select: { media: true, comments: true } },
+  _count: { select: { media: true } },
 } as const;
 
 const DETAIL_INCLUDE = {
@@ -80,19 +86,25 @@ const DETAIL_INCLUDE = {
   generationRun: { select: { userId: true, intake: true, validation: true } },
 } as const;
 
-const contentOf = (post: {
-  text: string;
-  mediaTitle: string | null;
-  profileId: string | null;
-  media: { assetId: string; altText: string }[];
-}): PostContent => ({
-  text: post.text,
-  media: post.media.map(({ assetId, altText }) => ({ assetId, altText })),
-  mediaTitle: post.mediaTitle,
-  profileId: post.profileId,
-});
+type ListRow = Prisma.PostGetPayload<{ include: typeof LIST_INCLUDE }>;
 
-function toListItem(post: Prisma.PostGetPayload<{ include: typeof LIST_INCLUDE }>, viewer: PostViewer) {
+async function toListItems(viewer: PostViewer, workspaceId: string, rows: ListRow[]) {
+  const [approvals, comments] = await Promise.all([
+    approvalOfList(viewer, workspaceId, rows),
+    visibleComments(viewer, rows.map((row) => row.id)).then((where) =>
+      prisma.postComment.groupBy({ by: ['postId'], where, _count: { id: true } })
+    ),
+  ]);
+  const commentCount = new Map(comments.map((group) => [group.postId, group._count.id]));
+  return rows.map((row) => toListItem(row, viewer, approvals.get(row.id) ?? null, commentCount.get(row.id) ?? 0));
+}
+
+function toListItem(
+  post: ListRow,
+  viewer: PostViewer,
+  approval: ListApproval | null,
+  commentCount: number
+) {
   const first = post.media[0]?.asset;
   return {
     id: post.id,
@@ -103,12 +115,14 @@ function toListItem(post: Prisma.PostGetPayload<{ include: typeof LIST_INCLUDE }
     origin: post.origin,
     mediaCount: post._count.media,
     thumbnailUrl: first?.mimeType.startsWith('image/') ? first.url : null,
-    commentCount: post._count.comments,
+    commentCount,
+    approval,
     canEdit: canEditPost(viewer.role, post.authorId === viewer.userId),
     updatedAt: post.updatedAt,
     archivedAt: post.archivedAt,
   };
 }
+type ListApproval = NonNullable<ReturnType<Awaited<ReturnType<typeof approvalOfList>>['get']>>;
 export type PostListItem = ReturnType<typeof toListItem>;
 
 function issuesOf(validation: Prisma.JsonValue | undefined): string[] {
@@ -116,9 +130,19 @@ function issuesOf(validation: Prisma.JsonValue | undefined): string[] {
   return Array.isArray(issues) ? issues.filter((issue): issue is string => typeof issue === 'string') : [];
 }
 
+/** Any content that could be approved. */
+const FITTING: PostContent = { text: 'x', media: [], mediaTitle: null, profileId: null };
+
 async function readDetail(viewer: PostViewer, workspaceId: string, postId: string) {
-  const post = await prisma.post.findFirst({ where: { id: postId, workspaceId }, include: DETAIL_INCLUDE });
-  if (!post) throw new HttpError(404, 'This post does not exist or was deleted.');
+  const post = await prisma.post.findFirst({
+    where: { id: postId, workspaceId, ...visiblePosts(viewer) },
+    include: DETAIL_INCLUDE,
+  });
+  if (!post) throw postNotFound();
+  const [approval, statuses] = await Promise.all([readApproval(viewer, post), ensureStatuses(workspaceId)]);
+  const canEdit = canEditPost(viewer.role, post.authorId === viewer.userId) && post.status.group !== 'PUBLISHED';
+  // How the text came about is for the team
+  const internal = can(viewer.role, 'posts.readAll');
 
   // The conversation behind the text is shown only to the person who had it
   const sessionId = (post.generationRun?.intake as { ideationChatSessionId?: unknown } | null)?.ideationChatSessionId;
@@ -142,38 +166,28 @@ async function readDetail(viewer: PostViewer, workspaceId: string, postId: strin
     profile: toProfile(post.profile),
     publishState: post.publishState,
     origin: post.origin,
-    generationRunId: post.generationRunId,
+    generationRunId: internal ? post.generationRunId : null,
     ideationSessionId: ideation?.id ?? null,
-    generationIssues: post.revision === 0 ? issuesOf(post.generationRun?.validation) : [],
-    qualityReview: post.qualityReview,
-    planItem: post.planItem,
-    canEdit: canEditPost(viewer.role, post.authorId === viewer.userId) && post.status.group !== 'PUBLISHED',
+    generationIssues: internal && post.revision === 0 ? issuesOf(post.generationRun?.validation) : [],
+    qualityReview: internal ? post.qualityReview : null,
+    planItem: internal ? post.planItem : null,
+    canEdit,
+    /** The statuses that a save accepts now. Whether the text fits is checked on saving. */
+    moves:
+      canEdit && !post.archivedAt
+        ? statuses
+            .filter((s) => s.id !== post.statusId && !moveProblem(post.status.group, s.group, FITTING, approval.required))
+            .map((s) => s.id)
+        : [],
+    /** Why the content cannot be changed, whoever asks. */
+    locked: contentLock(post.status.group, approval.required),
+    approval,
     archivedAt: post.archivedAt,
     createdAt: post.createdAt,
     updatedAt: post.updatedAt,
   };
 }
 export type PostDetail = Awaited<ReturnType<typeof readDetail>>;
-
-/** Someone else saved first. Becomes a 409 with the present post. */
-class StaleRevision extends Error {}
-
-/** The post for a change: in this workspace, and this person may edit it. */
-async function loadForChange(tx: Tx, viewer: PostViewer, workspaceId: string, postId: string) {
-  const post = await tx.post.findFirst({
-    where: { id: postId, workspaceId },
-    include: { status: true, media: MEDIA },
-  });
-  if (!post) throw new HttpError(404, 'This post does not exist or was deleted.');
-  if (!canEditPost(viewer.role, post.authorId === viewer.userId)) throw new HttpError(403, 'Forbidden');
-  return post;
-}
-type LoadedPost = Awaited<ReturnType<typeof loadForChange>>;
-
-function assertOpen(post: LoadedPost) {
-  if (post.archivedAt) throw new HttpError(400, 'This post is archived. Restore it first.');
-  if (post.status.group === 'PUBLISHED') throw new HttpError(400, 'A published post cannot be changed.');
-}
 
 async function mimeTypesOf(tx: Tx, workspaceId: string, media: PostContent['media']): Promise<string[]> {
   const assets = await tx.workspaceUploadAsset.findMany({
@@ -188,18 +202,10 @@ async function mimeTypesOf(tx: Tx, workspaceId: string, media: PostContent['medi
   });
 }
 
-async function addVersion(
-  tx: Tx,
-  postId: string,
-  authorId: string,
-  reason: PostVersionReason,
-  content: PostContent
-) {
-  await tx.postVersion.create({ data: { postId, authorId, reason, content } });
-}
-
-async function addEvent(tx: Tx, postId: string, actorId: string, type: PostEventType, data: object = {}) {
-  await tx.postEvent.create({ data: { postId, actorId, type, data } });
+function assertUnlocked(post: LoadedPost, approvalRequired: boolean) {
+  const lock = contentLock(post.status.group, approvalRequired);
+  if (lock === 'REVIEW') throw new HttpError(400, 'This post is in review. Choose Edit to change it.');
+  if (lock) throw new HttpError(400, 'This post is approved. Choose Edit to change it.');
 }
 
 async function latestVersion(tx: Tx, postId: string) {
@@ -219,15 +225,13 @@ async function writeContent(
   target: PostStatus
 ): Promise<void> {
   let status = target;
-  const problem = status.group === 'READY' ? moveProblem(post.status.group, 'READY', next) : null;
+  const problem = status.group === 'READY' ? readyProblem(next) : null;
   if (problem) {
     // Asked for Approved: refuse. Was Approved and no longer fits: keep the text, take the approval back.
     if (status.id !== post.statusId) throw new HttpError(400, problem);
-    status = await tx.postStatus.findFirstOrThrow({
-      where: { workspaceId: post.workspaceId, group: 'PREPARING' },
-      orderBy: { sequence: 'asc' },
-    });
+    status = await firstStatus(tx, post.workspaceId, 'PREPARING');
   }
+  const keepsApproval = status.group === 'READY' && sameContent(contentOf(post), next);
 
   const { count } = await tx.post.updateMany({
     where: { id: post.id, revision: post.revision, archivedAt: null },
@@ -237,6 +241,7 @@ async function writeContent(
       profileId: next.profileId,
       statusId: status.id,
       lastEditorId: viewer.userId,
+      ...(keepsApproval ? {} : { approvedVersionId: null }),
       revision: { increment: 1 },
     },
   });
@@ -252,21 +257,9 @@ async function writeContent(
 }
 
 export class PostsService {
-  /** Creates the four default statuses when the workspace has none. */
-  async ensureStatuses(workspaceId: string): Promise<PostStatus[]> {
-    const read = () => prisma.postStatus.findMany({ where: { workspaceId }, orderBy: { sequence: 'asc' } });
-    const found = await read();
-    if (found.length) return found;
-    await prisma.postStatus.createMany({
-      data: DEFAULT_STATUSES.map((status) => ({ ...status, workspaceId })),
-      skipDuplicates: true,
-    });
-    return read();
-  }
-
   /** Creates posts in one transaction: all of them or none. */
   async createMany(viewer: PostViewer, workspaceId: string, inputs: CreatePostInput[]): Promise<string[]> {
-    const statuses = await this.ensureStatuses(workspaceId);
+    const statuses = await ensureStatuses(workspaceId);
     const statusId = statuses.find((status) => status.group === 'PREPARING')!.id;
     return prisma.$transaction(
       async (tx) => {
@@ -301,6 +294,7 @@ export class PostsService {
     const rows = await prisma.post.findMany({
       where: {
         workspaceId,
+        AND: visiblePosts(viewer),
         archivedAt: input.archived ? { not: null } : null,
         // Prisma leaves % and _ as wildcards
         text: input.search
@@ -322,20 +316,30 @@ export class PostsService {
     const page = rows.slice(0, limit);
     const last = page[page.length - 1];
     return {
-      items: page.map((row) => toListItem(row, viewer)),
+      items: await toListItems(viewer, workspaceId, page),
       nextCursor: rows.length > limit ? `${last.updatedAt.toISOString()}_${last.id}` : null,
     };
   }
 
-  async options(workspaceId: string) {
+  /** The posts that wait for this person's answer, the most urgent first. */
+  async waiting(viewer: PostViewer, workspaceId: string) {
+    const ids = await postsWaitingFor(viewer, workspaceId);
+    const rows = await prisma.post.findMany({ where: { id: { in: ids } }, include: LIST_INCLUDE });
+    rows.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+    return { items: await toListItems(viewer, workspaceId, rows), count: rows.length };
+  }
+
+  async options(viewer: PostViewer, workspaceId: string) {
+    // Who else writes here, and for which profiles, is for the team
+    const internal = can(viewer.role, 'posts.readAll');
     const [statuses, authors, profiles] = await Promise.all([
-      this.ensureStatuses(workspaceId),
-      prisma.user.findMany({
+      ensureStatuses(workspaceId),
+      !internal ? [] : prisma.user.findMany({
         where: { authoredPosts: { some: { workspaceId } } },
         orderBy: { name: 'asc' },
         ...PERSON,
       }),
-      prisma.linkedInConnection.findMany({
+      !internal ? [] : prisma.linkedInConnection.findMany({
         where: { workspaceId, kind: 'PERSONAL' },
         orderBy: { createdAt: 'asc' },
         ...PROFILE,
@@ -348,19 +352,30 @@ export class PostsService {
     };
   }
 
-  /** Runs a change; a lost race is answered with the present post. */
-  private async change(
+  /**
+   * Runs a change with the post's row locked, then tells people what `fn` answers.
+   * A lost race is answered with the present post. Approvals use it too.
+   */
+  async change(
     viewer: PostViewer,
     workspaceId: string,
     postId: string,
-    fn: (tx: Tx) => Promise<void>
+    fn: (tx: Tx) => Promise<ApprovalEffect[] | void>
   ): Promise<PostDetail> {
+    let effects: ApprovalEffect[] | void;
     try {
-      await prisma.$transaction(fn);
+      effects = await prisma.$transaction(
+        async (tx) => {
+          await lockPost(tx, postId);
+          return fn(tx);
+        },
+        { timeout: 15_000 }
+      );
     } catch (error) {
       if (!(error instanceof StaleRevision)) throw error;
       throw new HttpError(409, 'Conflict', { post: await readDetail(viewer, workspaceId, postId) });
     }
+    await runEffects(effects ?? []);
     return readDetail(viewer, workspaceId, postId);
   }
 
@@ -377,6 +392,8 @@ export class PostsService {
         mediaTitle: input.mediaTitle === undefined ? current.mediaTitle : input.mediaTitle,
         profileId: input.profileId === undefined ? current.profileId : input.profileId,
       };
+      const { required } = await readApprovalRules(tx, workspaceId);
+      if (!sameContent(current, next)) assertUnlocked(post, required);
       const mimeTypes = await mimeTypesOf(tx, workspaceId, next.media);
       const problem = mediaProblem(mimeTypes, next.mediaTitle);
       if (problem) throw new HttpError(400, problem);
@@ -394,7 +411,7 @@ export class PostsService {
       if (input.statusId && input.statusId !== post.statusId) {
         const target = await tx.postStatus.findFirst({ where: { id: input.statusId, workspaceId } });
         if (!target) throw new HttpError(400, 'This status does not exist.');
-        const refused = moveProblem(post.status.group, target.group, next);
+        const refused = moveProblem(post.status.group, target.group, next, required);
         if (refused) throw new HttpError(400, refused);
         status = target;
       }
@@ -434,6 +451,7 @@ export class PostsService {
     return this.change(viewer, workspaceId, postId, async (tx) => {
       const post = await loadForChange(tx, viewer, workspaceId, postId);
       assertOpen(post);
+      assertUnlocked(post, (await readApprovalRules(tx, workspaceId)).required);
       const version = await tx.postVersion.findFirst({ where: { id: versionId, postId } });
       if (!version) throw new HttpError(404, 'This version does not exist.');
       if (post.revision !== revision) throw new StaleRevision();
@@ -477,34 +495,51 @@ export class PostsService {
 
   private async setArchived(viewer: PostViewer, workspaceId: string, postId: string, archived: boolean) {
     return this.change(viewer, workspaceId, postId, async (tx) => {
-      await loadForChange(tx, viewer, workspaceId, postId);
-      const { count } = await tx.post.updateMany({
-        where: { id: postId, archivedAt: archived ? null : { not: null } },
-        data: { archivedAt: archived ? new Date() : null },
+      const post = await loadForChange(tx, viewer, workspaceId, postId);
+      if (Boolean(post.archivedAt) === archived) return;
+      // A post comes back from the archive as a draft, never "in review" without anyone who was asked
+      const effects = archived ? await endOpenRound(tx, postId, viewer.userId, 'ARCHIVED') : [];
+      const inReview = archived && post.status.group === 'REVIEW';
+      await tx.post.update({
+        where: { id: postId },
+        data: {
+          archivedAt: archived ? new Date() : null,
+          ...(inReview
+            ? { statusId: (await firstStatus(tx, workspaceId, 'PREPARING')).id, revision: { increment: 1 } }
+            : {}),
+        },
       });
-      if (count) await addEvent(tx, postId, viewer.userId, archived ? 'ARCHIVED' : 'UNARCHIVED');
+      await addEvent(tx, postId, viewer.userId, archived ? 'ARCHIVED' : 'UNARCHIVED');
+      return effects;
     });
   }
 
   async remove(viewer: PostViewer, workspaceId: string, postId: string): Promise<void> {
     await prisma.$transaction(async (tx) => {
+      await lockPost(tx, postId);
       await loadForChange(tx, viewer, workspaceId, postId);
       const { count } = await tx.post.deleteMany({ where: { id: postId, archivedAt: { not: null } } });
       if (!count) throw new HttpError(400, 'Archive the post before you delete it for good.');
     });
   }
 
+  /** For the AI score and its suggestions, which are of use only while the text can be changed. */
   async assertCanEdit(viewer: PostViewer, workspaceId: string, postId: string): Promise<void> {
-    assertOpen(await loadForChange(prisma, viewer, workspaceId, postId));
+    const post = await loadForChange(prisma, viewer, workspaceId, postId);
+    assertOpen(post);
+    assertUnlocked(post, (await readApprovalRules(prisma, workspaceId)).required);
   }
 
-  private async assertExists(workspaceId: string, postId: string): Promise<void> {
-    const post = await prisma.post.findFirst({ where: { id: postId, workspaceId }, select: { id: true } });
-    if (!post) throw new HttpError(404, 'This post does not exist or was deleted.');
+  private async assertVisible(viewer: PostViewer, workspaceId: string, postId: string): Promise<void> {
+    const post = await prisma.post.findFirst({
+      where: { id: postId, workspaceId, ...visiblePosts(viewer) },
+      select: { id: true },
+    });
+    if (!post) throw postNotFound();
   }
 
-  async listVersions(workspaceId: string, postId: string) {
-    await this.assertExists(workspaceId, postId);
+  async listVersions(viewer: PostViewer, workspaceId: string, postId: string) {
+    await this.assertVisible(viewer, workspaceId, postId);
     const rows = await prisma.postVersion.findMany({
       where: { postId },
       orderBy: { createdAt: 'desc' },
@@ -532,8 +567,8 @@ export class PostsService {
     }));
   }
 
-  async listEvents(workspaceId: string, postId: string) {
-    await this.assertExists(workspaceId, postId);
+  async listEvents(viewer: PostViewer, workspaceId: string, postId: string) {
+    await this.assertVisible(viewer, workspaceId, postId);
     const rows = await prisma.postEvent.findMany({
       where: { postId },
       orderBy: { createdAt: 'desc' },

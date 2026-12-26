@@ -30,8 +30,12 @@ export const postsController = {
     res.json(await postsService.list(viewerOf(req), req.params.workspaceId, listPostsSchema.parse(req.query)));
   }),
 
+  waiting: handle(async (req, res) => {
+    res.json(await postsService.waiting(viewerOf(req), req.params.workspaceId));
+  }),
+
   options: handle(async (req, res) => {
-    res.json(await postsService.options(req.params.workspaceId));
+    res.json(await postsService.options(viewerOf(req), req.params.workspaceId));
   }),
 
   create: handle(async (req, res) => {
@@ -95,7 +99,7 @@ export const postsController = {
   }),
 
   versions: handle(async (req, res) => {
-    res.json({ versions: await postsService.listVersions(req.params.workspaceId, req.params.postId) });
+    res.json({ versions: await postsService.listVersions(viewerOf(req), req.params.workspaceId, req.params.postId) });
   }),
 
   restore: handle(async (req, res) => {
@@ -105,11 +109,11 @@ export const postsController = {
   }),
 
   events: handle(async (req, res) => {
-    res.json({ events: await postsService.listEvents(req.params.workspaceId, req.params.postId) });
+    res.json({ events: await postsService.listEvents(viewerOf(req), req.params.workspaceId, req.params.postId) });
   }),
 
   comments: handle(async (req, res) => {
-    res.json({ comments: await listComments(req.params.workspaceId, req.params.postId) });
+    res.json({ comments: await listComments(viewerOf(req), req.params.workspaceId, req.params.postId) });
   }),
 
   addComment: handle(async (req, res) => {

@@ -1,26 +1,35 @@
 import type { NotificationType } from '@prisma/client';
 import prisma from '../../shared/database/prisma';
-import { config } from '../../shared/config';
-import { escapeHtml, sendMail } from '../../shared/mail';
+import { appUrl, sendMail } from '../../shared/mail';
+import { renderMail, type Mail } from '../../shared/mail/mailTemplate';
 
 type NotifyInput = {
   userId: string;
   workspaceId: string;
   type: NotificationType;
   postId: string;
-  data: { actorName: string; excerpt: string };
+  data: { actorName: string; excerpt: string; stepName?: string };
+  /** Builds the email from the address of the post. `null`: this person gets no email from here. */
+  mail: ((url: string) => Mail) | null;
+  /** One email until the notification is read, for things that come often. */
+  once?: boolean;
 };
 
 const LIST_LENGTH = 20;
 
-const EMAIL: Record<NotificationType, (data: NotifyInput['data']) => { subject: string; html: string; button: string }> = {
-  POST_COMMENT: ({ actorName, excerpt }) => ({
-    subject: `${actorName} commented on your post`,
-    html: `<p><strong>${escapeHtml(actorName)}</strong> commented on your post:</p>
-      <blockquote>${escapeHtml(excerpt)}</blockquote>`,
-    button: 'Open the post',
-  }),
-};
+export const commentMail =
+  ({ actorName, excerpt }: { actorName: string; excerpt: string }) =>
+  (url: string): Mail =>
+    renderMail({
+      subject: `${actorName} commented on your post`,
+      preview: excerpt,
+      heading: 'New comment on your post',
+      blocks: [
+        { kind: 'quote', label: `${actorName} wrote`, text: excerpt },
+        { kind: 'button', label: 'Open the post', url },
+      ],
+      footer: 'You get this email because you wrote the post. Further comments come by email again after you have opened it.',
+    });
 
 /** Only from workspaces where this person is still a member. */
 const visibleTo = (userId: string) => ({
@@ -30,27 +39,25 @@ const visibleTo = (userId: string) => ({
 
 export class NotificationsService {
   /**
-   * Adds a notification, and sends an email unless the person still has an unread one of the same type
-   * for the same post. The email goes out in the background; an error there is only logged.
+   * Adds a notification for a member and sends the email, in the background; an error there is only logged.
    */
-  async notify(input: NotifyInput): Promise<void> {
-    const { userId, workspaceId, type, postId, data } = input;
+  async notify({ userId, workspaceId, type, postId, data, mail, once }: NotifyInput): Promise<void> {
     const member = await prisma.workspaceMember.findFirst({
       where: { userId, workspaceId, state: 'ACTIVE' },
       select: { user: { select: { email: true } } },
     });
     if (!member) return;
 
-    const alreadyTold = await prisma.notification.findFirst({
-      where: { userId, type, postId, readAt: null },
-      select: { id: true },
-    });
+    const alreadyTold =
+      once &&
+      (await prisma.notification.findFirst({
+        where: { userId, type, postId, readAt: null },
+        select: { id: true },
+      }));
     await prisma.notification.create({ data: { userId, workspaceId, type, postId, data } });
-    if (alreadyTold) return;
+    if (alreadyTold || !mail) return;
 
-    const { subject, html, button } = EMAIL[type](data);
-    const url = `${config.frontendUrl.replace(/\/+$/, '')}/posts/${postId}?workspace=${workspaceId}`;
-    void sendMail(member.user.email, subject, `${html}<p><a href="${url}">${button}</a></p>`).catch((error) =>
+    void sendMail(member.user.email, mail(appUrl(`/posts/${postId}?workspace=${workspaceId}`))).catch((error) =>
       console.error('[notifications] email failed:', error instanceof Error ? error.message : error)
     );
   }

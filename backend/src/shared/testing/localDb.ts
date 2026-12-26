@@ -87,6 +87,22 @@ export function callAs(base: string, user: TestUser, method: string, path: strin
   });
 }
 
+/** How many emails Mailpit has for this address. */
+export async function countMails(to: string): Promise<number> {
+  const base = process.env.MAILPIT_URL || 'http://localhost:8025';
+  const res = await fetch(`${base}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`);
+  return ((await res.json()) as { messages_count: number }).messages_count;
+}
+
+/** Waits for something that happens in the background, such as an email. */
+export async function eventually(what: string, check: () => Promise<boolean> | boolean, timeoutMs = 20_000) {
+  const until = Date.now() + timeoutMs;
+  while (!(await check())) {
+    if (Date.now() > until) throw new Error(`Did not happen in time: ${what}`);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
+
 /** The HTML of the newest email to this address, from Mailpit. */
 export async function readLatestMail(to: string): Promise<string> {
   const base = process.env.MAILPIT_URL || 'http://localhost:8025';

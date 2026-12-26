@@ -1,4 +1,4 @@
-import type SMTPTransport from 'nodemailer/lib/smtp-transport';
+import type SMTPPool from 'nodemailer/lib/smtp-pool';
 
 export type MailSettings = {
   host: string;
@@ -16,12 +16,19 @@ function guessSecurity({ host, port }: MailSettings): string {
   return port === 465 ? 'tls' : 'starttls';
 }
 
-export function buildMailOptions(mail: MailSettings): SMTPTransport.Options {
+export function buildMailOptions(mail: MailSettings): SMTPPool.Options {
   const security = mail.security?.trim().toLowerCase() || guessSecurity(mail);
   if (!['none', 'starttls', 'tls'].includes(security)) {
     throw new Error('SMTP_SECURITY must be none, starttls or tls.');
   }
   return {
+    // A few connections that are used again: providers refuse many new ones at once
+    pool: true,
+    maxConnections: 3,
+    // A mail server that does not answer must not keep an email waiting for minutes
+    connectionTimeout: 15_000,
+    greetingTimeout: 15_000,
+    socketTimeout: 60_000,
     host: mail.host,
     port: mail.port,
     secure: security === 'tls',

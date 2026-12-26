@@ -3,7 +3,8 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { config } from '../../shared/config';
 import prisma from '../../shared/database/prisma';
-import { sendMail } from '../../shared/mail';
+import { appUrl, sendMail } from '../../shared/mail';
+import { passwordResetMail } from './passwordResetMail';
 import { sha256 } from '../../shared/security/secrets';
 import { workspacesService } from '../workspaces/workspaces.service';
 
@@ -117,15 +118,8 @@ export class AuthService {
       },
     });
 
-    const resetUrl = `${config.frontendUrl.replace(/\/$/, '')}/reset-password?token=${encodeURIComponent(token)}`;
-
-    await sendMail(
-      user.email,
-      'Reset your Naplinc password',
-      `<p>You asked to reset your Naplinc password.</p>
-       <p><a href="${resetUrl}">Choose a new password</a> (this link expires in one hour).</p>
-       <p>If you did not request this, you can ignore this email.</p>`
-    );
+    const url = appUrl(`/reset-password?token=${encodeURIComponent(token)}`);
+    await sendMail(user.email, passwordResetMail(url));
   }
 
   async resetPasswordWithToken(token: string, newPassword: string): Promise<void> {

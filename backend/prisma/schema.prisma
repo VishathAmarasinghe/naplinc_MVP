@@ -187,10 +187,49 @@ enum PostEventType {
   RESTORED
   ARCHIVED
   UNARCHIVED
+  APPROVAL_REQUESTED
+  STEP_APPROVED
+  CHANGES_REQUESTED
+  APPROVAL_CANCELLED
+  APPROVED_WITHOUT_REVIEW
 }
 
 enum NotificationType {
   POST_COMMENT
+  APPROVAL_REQUESTED
+  APPROVAL_REMINDER
+  APPROVAL_CANCELLED
+  POST_APPROVED
+  CHANGES_REQUESTED
+}
+
+enum ApproverKind {
+  MEMBER
+  ROLE
+  EMAIL
+}
+
+enum ApprovalRoundState {
+  OPEN
+  APPROVED
+  CHANGES_REQUESTED
+  CANCELLED
+}
+
+enum ReviewDecision {
+  APPROVED
+  CHANGES_REQUESTED
+}
+
+enum ReviewChannel {
+  APP
+  LINK
+}
+
+enum ReviewMailState {
+  PENDING
+  SENT
+  FAILED
 }
 
 model User {
@@ -235,6 +274,10 @@ model User {
   resolvedPostComments PostComment[] @relation("PostCommentResolvedBy")
   postEvents          PostEvent[]
   notifications       Notification[]
+  defaultApproverOf         StatusApprover[]
+  requestedRounds           ApprovalRound[]
+  roundApprovals            RoundApprover[]
+  roundReviews              RoundReviewer[]
 
   @@map("users")
 }
@@ -277,6 +320,7 @@ model Workspace {
   postStatuses        PostStatus[]
   posts               Post[]
   notifications       Notification[]
+  approvalSettings            ApprovalSettings?
 
   @@map("workspaces")
 }
@@ -1024,6 +1068,8 @@ model PostStatus {
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   posts     Post[]
+  approvers      StatusApprover[]
+  roundApprovers RoundApprover[]
 
   @@unique([workspaceId, name])
   @@map("post_statuses")
@@ -1050,6 +1096,8 @@ model Post {
   planItemId         String?          @unique
   repurposeSessionId String?
   qualityReview      Json?
+  /// The version that may go out. Empty as soon as the content changes.
+  approvedVersionId  String?
   archivedAt         DateTime?
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt
@@ -1064,10 +1112,12 @@ model Post {
   planItem         ContentPlanItem?         @relation(fields: [planItemId], references: [id], onDelete: SetNull)
   repurposeSession ContentRepurposeSession? @relation(fields: [repurposeSessionId], references: [id], onDelete: SetNull)
   media            PostMedia[]
-  versions         PostVersion[]
+  versions         PostVersion[]            @relation("PostVersions")
+  approvedVersion  PostVersion?             @relation("PostApprovedVersion", fields: [approvedVersionId], references: [id], onDelete: SetNull)
   comments         PostComment[]
   events           PostEvent[]
   notifications    Notification[]
+  approvalRounds   ApprovalRound[]
 
   @@index([workspaceId, archivedAt, updatedAt, id])
   @@map("posts")
@@ -1098,8 +1148,10 @@ model PostVersion {
   content   Json
   createdAt DateTime          @default(now())
 
-  post   Post  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  post           Post            @relation("PostVersions", fields: [postId], references: [id], onDelete: Cascade)
   author User? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  approvedOf     Post[]          @relation("PostApprovedVersion")
+  approvalRounds ApprovalRound[]
 
   @@index([postId, createdAt])
   @@map("post_versions")
@@ -1113,8 +1165,15 @@ model PostComment {
   text         String    @db.Text
   resolvedAt   DateTime?
   resolvedById String?
+  /// The review step that was open when it was written. Clients see only comments of their own steps.
+  roundId      String?
+  step         Int?
+  /// Written with the review link sent to this address; then there is no author.
+  linkEmail    String?
   createdAt    DateTime  @default(now())
 
+  round      ApprovalRound?  @relation(fields: [roundId], references: [id], onDelete: SetNull)
+  decisionOf RoundReviewer[]
   post       Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
   author     User?         @relation("PostCommentAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   resolvedBy User?         @relation("PostCommentResolvedBy", fields: [resolvedById], references: [id], onDelete: SetNull)
@@ -1156,4 +1215,128 @@ model Notification {
 
   @@index([userId, readAt, createdAt])
   @@map("notifications")
+}
+
+/// A workspace without a row has the defaults below.
+model ApprovalSettings {
+  id                  String   @id @default(uuid())
+  workspaceId         String   @unique
+  required            Boolean  @default(false)
+  writerMayChange     Boolean  @default(true)
+  defaultDeadlineDays Int?
+  createdAt           DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("approval_settings")
+}
+
+/// A default approver of a review status.
+model StatusApprover {
+  id        String               @id @default(uuid())
+  statusId  String
+  kind      ApproverKind
+  userId    String?
+  role      WorkspaceMemberRole?
+  email     String?
+  sequence  Int
+  createdAt DateTime             @default(now())
+
+  status PostStatus @relation(fields: [statusId], references: [id], onDelete: Cascade)
+  user   User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([statusId])
+  @@map("status_approvers")
+}
+
+/// One request for approval. It is about one stored version of the post.
+model ApprovalRound {
+  id              String             @id @default(uuid())
+  postId          String
+  versionId       String
+  requestedById   String?
+  state           ApprovalRoundState @default(OPEN)
+  currentStep     Int                @default(0)
+  note            String?            @db.Text
+  dueAt           DateTime?
+  dayBeforeSentAt DateTime?
+  dueSentAt       DateTime?
+  endedAt         DateTime?
+  createdAt       DateTime           @default(now())
+
+  post        Post            @relation(fields: [postId], references: [id], onDelete: Cascade)
+  version     PostVersion     @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  requestedBy User?           @relation(fields: [requestedById], references: [id], onDelete: SetNull)
+  approvers   RoundApprover[]
+  reviewers   RoundReviewer[]
+  comments    PostComment[]
+
+  @@index([postId, createdAt])
+  @@index([state, dueAt])
+  @@map("approval_rounds")
+}
+
+/// Who must approve a step: the rule, for example "someone with the role Client".
+model RoundApprover {
+  id        String               @id @default(uuid())
+  roundId   String
+  step      Int
+  statusId  String?
+  stepName  String
+  kind      ApproverKind
+  userId    String?
+  role      WorkspaceMemberRole?
+  email     String?
+  sequence  Int
+  createdAt DateTime             @default(now())
+
+  round  ApprovalRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  status PostStatus?   @relation(fields: [statusId], references: [id], onDelete: SetNull)
+  user   User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([roundId, step])
+  @@map("round_approvers")
+}
+
+/// A person who was asked. Created when their step starts.
+model RoundReviewer {
+  id        String               @id @default(uuid())
+  roundId   String
+  step      Int
+  /// Empty for an outside address.
+  userId    String?
+  email     String
+  name      String
+  role      WorkspaceMemberRole?
+  decision  ReviewDecision?
+  channel   ReviewChannel?
+  decidedAt DateTime?
+  commentId String?
+  mailState ReviewMailState      @default(PENDING)
+  /// When the last email was handed to the mail server.
+  mailedAt  DateTime?
+  createdAt DateTime             @default(now())
+
+  round   ApprovalRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  user    User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  comment PostComment?  @relation(fields: [commentId], references: [id], onDelete: SetNull)
+  links   ReviewLink[]
+
+  @@unique([roundId, step, email])
+  @@index([userId, decision])
+  @@map("round_reviewers")
+}
+
+/// The link of one email. Only the hash of its token is stored.
+model ReviewLink {
+  id         String   @id @default(uuid())
+  reviewerId String
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  reviewer RoundReviewer @relation(fields: [reviewerId], references: [id], onDelete: Cascade)
+
+  @@index([reviewerId])
+  @@map("review_links")
 }

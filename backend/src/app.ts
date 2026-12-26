@@ -8,11 +8,16 @@ import passport from 'passport';
 import authRoutes from './modules/auth/auth.routes';
 import { authenticate } from './modules/auth/auth.middleware';
 import { notificationsRoutes } from './modules/notifications/notifications.routes';
+import { reviewRoutes } from './modules/approval/review.routes';
 import workspaceRoutes from './modules/workspaces/workspaces.routes';
 import { publicCanvasTemplatesRoutes } from './modules/canvasTemplates/canvasTemplates.routes';
+import { config } from './shared/config';
 import { configurePassport } from './shared/config/passport';
 
 const app = express();
+
+// Whose address counts for the rate limit. With 0, a sent X-Forwarded-For is ignored.
+app.set('trust proxy', config.trustProxyHops);
 
 const parseAllowedOrigins = (): string[] => {
   const csv = process.env.FRONTEND_URLS || process.env.FRONTEND_URL || 'http://localhost:3000';
@@ -61,6 +66,7 @@ app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 app.use('/api/auth', authRoutes);
 app.use('/api/workspaces', workspaceRoutes);
 app.use('/api/notifications', authenticate, notificationsRoutes);
+app.use('/api/review', reviewRoutes);
 app.use('/api/canvas-templates', publicCanvasTemplatesRoutes);
 
 // Main Root / Health Check
