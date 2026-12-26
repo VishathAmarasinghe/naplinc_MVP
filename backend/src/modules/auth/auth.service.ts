@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { config } from '../../shared/config';
 import prisma from '../../shared/database/prisma';
 import { sendMail } from '../../shared/mail';
+import { sha256 } from '../../shared/security/secrets';
 import { workspacesService } from '../workspaces/workspaces.service';
 
 export class AuthService {
@@ -111,7 +112,7 @@ export class AuthService {
     await prisma.user.update({
       where: { id: user.id },
       data: {
-        resetToken: token,
+        resetToken: sha256(token),
         resetTokenExpires: expires,
       },
     });
@@ -130,7 +131,7 @@ export class AuthService {
   async resetPasswordWithToken(token: string, newPassword: string): Promise<void> {
     const user = await prisma.user.findFirst({
       where: {
-        resetToken: token,
+        resetToken: sha256(token),
         resetTokenExpires: { gt: new Date() },
       },
     });

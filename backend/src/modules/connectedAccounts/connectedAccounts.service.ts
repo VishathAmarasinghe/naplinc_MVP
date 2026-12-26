@@ -1,5 +1,7 @@
 import { LinkedInConnectionKind } from '@prisma/client';
+import { config } from '../../shared/config';
 import prisma from '../../shared/database/prisma';
+import { SecretUnreadableError, decryptSecret, encryptSecret, isEncrypted } from '../../shared/security/secrets';
 import { workspacesService } from '../workspaces/workspaces.service';
 
 const MANAGE_ROLES = ['OWNER', 'ADMIN', 'CONTENT_MANAGER'] as const;
@@ -59,6 +61,9 @@ export class ConnectedAccountsService {
     accessTokenExpiresAt: Date | null;
   }) {
     await assertCanManageConnections(input.connectedByUserId, input.workspaceId);
+    const key = config.auth.tokenEncryptionKey;
+    const accessToken = encryptSecret(input.accessToken, key);
+    const refreshToken = input.refreshToken && encryptSecret(input.refreshToken, key);
 
     return prisma.linkedInConnection.upsert({
       where: {
@@ -76,8 +81,8 @@ export class ConnectedAccountsService {
         displayName: input.displayName,
         headline: input.headline,
         avatarUrl: input.avatarUrl,
-        accessToken: input.accessToken,
-        refreshToken: input.refreshToken,
+        accessToken,
+        refreshToken,
         accessTokenExpiresAt: input.accessTokenExpiresAt,
       },
       update: {
@@ -86,12 +91,28 @@ export class ConnectedAccountsService {
         displayName: input.displayName,
         headline: input.headline,
         avatarUrl: input.avatarUrl,
-        accessToken: input.accessToken,
-        refreshToken: input.refreshToken,
+        accessToken,
+        refreshToken,
         accessTokenExpiresAt: input.accessTokenExpiresAt,
       },
       select: { id: true },
     });
+  }
+
+  /** Throws `RECONNECT_REQUIRED` when the stored token cannot be read, for example after a key change. */
+  async getAccessToken(workspaceId: string, connectionId: string): Promise<string> {
+    const row = await prisma.linkedInConnection.findFirst({
+      where: { id: connectionId, workspaceId },
+      select: { accessToken: true },
+    });
+    if (!row) throw new Error('Connection not found');
+    if (!isEncrypted(row.accessToken)) return row.accessToken;
+    try {
+      return decryptSecret(row.accessToken, config.auth.tokenEncryptionKey);
+    } catch (error) {
+      if (error instanceof SecretUnreadableError) throw new Error('RECONNECT_REQUIRED');
+      throw error;
+    }
   }
 
   async deleteConnection(workspaceId: string, connectionId: string, userId: string): Promise<void> {

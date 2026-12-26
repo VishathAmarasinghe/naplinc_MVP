@@ -29,7 +29,8 @@
     "eval:planEditChat": "ts-node --transpile-only src/modules/contentPlanning/planEditChat/planEditChat.eval.runner.ts",
     "test:postGeneration:intake": "ts-node --transpile-only src/modules/postGeneration/postGeneration.intake.spec.ts",
     "test:postGeneration:qualityReview": "ts-node --transpile-only src/modules/postGeneration/postGeneration.qualityReview.schema.spec.ts",
-    "test:safety": "ts-node --transpile-only src/app.security.spec.ts",
+    "test:safety": "ts-node --transpile-only src/app.security.spec.ts && ts-node --transpile-only src/shared/security/secrets.spec.ts",
+    "test:safety:db": "ts-node --transpile-only src/shared/security/secrets.db.spec.ts",
     "test:contentRepurpose": "ts-node --transpile-only src/modules/contentRepurpose/lib/sectionKey.spec.ts && ts-node --transpile-only src/modules/contentRepurpose/intelligence/mergeSessionUnderstanding.spec.ts"
   },
   "dependencies": {
