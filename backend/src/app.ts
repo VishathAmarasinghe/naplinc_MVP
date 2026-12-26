@@ -6,6 +6,8 @@ import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import passport from 'passport';
 import authRoutes from './modules/auth/auth.routes';
+import { authenticate } from './modules/auth/auth.middleware';
+import { notificationsRoutes } from './modules/notifications/notifications.routes';
 import workspaceRoutes from './modules/workspaces/workspaces.routes';
 import { publicCanvasTemplatesRoutes } from './modules/canvasTemplates/canvasTemplates.routes';
 import { configurePassport } from './shared/config/passport';
@@ -58,6 +60,7 @@ app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/workspaces', workspaceRoutes);
+app.use('/api/notifications', authenticate, notificationsRoutes);
 app.use('/api/canvas-templates', publicCanvasTemplatesRoutes);
 
 // Main Root / Health Check

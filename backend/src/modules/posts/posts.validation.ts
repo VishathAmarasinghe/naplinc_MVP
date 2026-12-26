@@ -64,3 +64,18 @@ export const listPostsSchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(25),
 });
 export type ListPostsInput = z.infer<typeof listPostsSchema>;
+
+export const commentSchema = z.object({
+  text: z
+    .string()
+    .transform((text) => text.replace(/\u0000/g, '').trim())
+    .pipe(
+      z
+        .string()
+        .min(1, 'Write a comment first.')
+        .max(2000, 'A comment can be at most 2,000 characters long.')
+    ),
+  parentId: z.string().min(1).nullish().transform((id) => id ?? undefined),
+});
+
+export const resolveSchema = z.object({ resolved: z.boolean() });

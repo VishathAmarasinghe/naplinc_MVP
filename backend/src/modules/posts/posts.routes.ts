@@ -5,6 +5,14 @@ import { postsController } from './posts.controller';
 /** Mounted at /api/workspaces/:workspaceId/posts. Whether someone may change this one post is checked in the service. */
 const router = Router({ mergeParams: true });
 
+// Everyone who sees a post may comment on it
+const comments = Router({ mergeParams: true });
+comments.use(requireAction('posts.read'));
+comments.get('/', postsController.comments);
+comments.post('/', postsController.addComment);
+comments.patch('/:commentId', postsController.resolveComment);
+router.use('/:postId/comments', comments);
+
 router.use((req, res, next) =>
   requireAction(req.method === 'GET' ? 'posts.read' : 'posts.create')(req, res, next)
 );

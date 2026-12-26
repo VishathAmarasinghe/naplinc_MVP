@@ -1,5 +1,6 @@
 import type { Request } from 'express';
 import { handle } from '../../shared/http/httpError';
+import { addComment, listComments, resolveComment } from './postComments.service';
 import { postsService, type PostViewer } from './posts.service';
 import {
   openPlanItemAsPost,
@@ -7,7 +8,15 @@ import {
   remediatePostQuality,
   reviewPostQuality,
 } from './postsFromRuns.service';
-import { createPostSchema, listPostsSchema, openRunSchema, restoreSchema, savePostSchema } from './posts.validation';
+import {
+  commentSchema,
+  createPostSchema,
+  listPostsSchema,
+  openRunSchema,
+  resolveSchema,
+  restoreSchema,
+  savePostSchema,
+} from './posts.validation';
 
 /** Needs `authenticate` and `requireAction` before it. */
 export function viewerOf(req: Request): PostViewer {
@@ -83,5 +92,21 @@ export const postsController = {
 
   events: handle(async (req, res) => {
     res.json({ events: await postsService.listEvents(req.params.workspaceId, req.params.postId) });
+  }),
+
+  comments: handle(async (req, res) => {
+    res.json({ comments: await listComments(req.params.workspaceId, req.params.postId) });
+  }),
+
+  addComment: handle(async (req, res) => {
+    const { workspaceId, postId } = req.params;
+    const input = commentSchema.parse(req.body);
+    res.status(201).json({ comments: await addComment(viewerOf(req), workspaceId, postId, input) });
+  }),
+
+  resolveComment: handle(async (req, res) => {
+    const { workspaceId, postId, commentId } = req.params;
+    const { resolved } = resolveSchema.parse(req.body);
+    res.json({ comments: await resolveComment(viewerOf(req), workspaceId, postId, commentId, resolved) });
   }),
 };
