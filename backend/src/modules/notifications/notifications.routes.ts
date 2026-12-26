@@ -5,6 +5,7 @@ import { notificationsService } from './notifications.service';
 
 const readSchema = z.union([
   z.object({ all: z.literal(true) }),
+  z.object({ postId: z.string().min(1) }),
   z.object({ ids: z.array(z.string()).max(100) }),
 ]);
 
@@ -29,7 +30,7 @@ router.post(
   '/read',
   handle(async (req, res) => {
     const input = readSchema.parse(req.body);
-    await notificationsService.markRead(userIdOf(req), 'all' in input ? 'all' : input.ids);
+    await notificationsService.markRead(userIdOf(req), input);
     res.json({ count: await notificationsService.unreadCount(userIdOf(req)) });
   })
 );

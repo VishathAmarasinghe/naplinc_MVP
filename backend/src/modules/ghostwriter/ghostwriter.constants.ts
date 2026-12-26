@@ -28,4 +28,3 @@ export const GHOSTWRITER_POST_TYPE_LABELS: Record<GhostwriterPostTypeId, string>
   opinion: 'Opinion',
 };
 
-export const GHOSTWRITER_LINKEDIN_CHAR_MAX = 3000;

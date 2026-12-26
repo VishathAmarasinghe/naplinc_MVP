@@ -5,7 +5,6 @@ import { config } from '../../shared/config';
 import { OpenAINotConfiguredError } from '../postGeneration/postGeneration.llm';
 import {
   GHOSTWRITER_MAX_QUESTIONS,
-  GHOSTWRITER_LINKEDIN_CHAR_MAX,
   type GhostwriterPostTypeId,
 } from './ghostwriter.constants';
 import {
@@ -175,10 +174,8 @@ export async function runGhostwriterDraft(params: {
     new HumanMessage(buildDraftUserMessage(params)),
   ]);
 
-  let postText = raw.post_text.trim();
-  if (postText.length > GHOSTWRITER_LINKEDIN_CHAR_MAX) {
-    postText = postText.slice(0, GHOSTWRITER_LINKEDIN_CHAR_MAX).trimEnd();
-  }
+  // Never cut: the editor shows what is too long
+  const postText = raw.post_text.trim();
 
   return {
     postText,

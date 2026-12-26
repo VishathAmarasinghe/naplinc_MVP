@@ -32,7 +32,7 @@ export const notificationsService = {
   },
 
   /** Answers how many are still unread. */
-  async markRead(which: { ids: string[] } | { all: true }): Promise<number> {
+  async markRead(which: { ids: string[] } | { all: true } | { postId: string }): Promise<number> {
     const { data } = await client.post<{ count: number }>('/read', which);
     return data.count;
   },

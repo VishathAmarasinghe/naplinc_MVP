@@ -113,6 +113,20 @@ async function main() {
     await call(400, TEAM_MEMBER, 'POST', 'notifications/read', {});
     assert.equal((await fetch(`${api}/notifications`)).status, 401);
 
+    // Opening the post by its link reads its notifications, so the next comment sends an email again
+    await call(201, CONTENT_MANAGER, 'POST', `${posts}/${otherPost.id}/comments`, { text: 'Other post' });
+    await call(201, CONTENT_MANAGER, 'POST', comments, { text: 'First' });
+    for (let i = 0; i < 200 && mails.length < 3; i += 1) await wait(100);
+    assert.equal(mails.length, 3);
+    await call(200, CONTENT_MANAGER, 'POST', 'notifications/read', { postId: post.id });
+    assert.equal(await unread(TEAM_MEMBER), 2);
+    await call(200, TEAM_MEMBER, 'POST', 'notifications/read', { postId: post.id });
+    assert.equal(await unread(TEAM_MEMBER), 1, 'the other post stays unread');
+    await call(201, CONTENT_MANAGER, 'POST', comments, { text: 'Second' });
+    for (let i = 0; i < 200 && mails.length < 4; i += 1) await wait(100);
+    assert.equal(mails.length, 4);
+    await call(200, TEAM_MEMBER, 'POST', 'notifications/read', { all: true });
+
     // Mail is down: the comment is saved
     (transporter as any).sendMail = () => Promise.reject(new Error('mail host unreachable (test)'));
     await call(201, OWNER, 'POST', comments, { text: 'No mail' });
@@ -126,7 +140,7 @@ async function main() {
     assert.equal(await unread(TEAM_MEMBER), 0);
     assert.deepEqual((await call(200, TEAM_MEMBER, 'GET', 'notifications')).notifications, []);
     await call(201, OWNER, 'POST', comments, { text: 'After' });
-    assert.equal(await prisma.notification.count({ where: { userId: TEAM_MEMBER.id } }), 3);
+    assert.equal(await prisma.notification.count({ where: { userId: TEAM_MEMBER.id } }), 6);
 
     // Archived posts are read-only
     await call(200, OWNER, 'POST', `${posts}/${otherPost.id}/archive`);

@@ -32,4 +32,13 @@ assert.deepEqual(
   ]
 );
 
+// One column: nothing separates cells, and Excel leaves texts with commas unquoted
+assert.deepEqual(csv('Text\r\nHello, my friends, hello; all.\r\n"a, ""b"""\r\n'), ['Hello, my friends, hello; all.', 'a, "b"']);
+// More cells than the first row: part of a text would be lost
+assert.throws(() => csv('text,title\nOne,T\nHello, my friends,T'), /a\.csv, row 3.*quotation marks/);
+assert.deepEqual(csv('text,title\nOne,T,,\n'), ['One']);
+// Windows line breaks count twice and shift the formatting buttons
+assert.equal(parseDraftFiles([{ name: 'w.txt', content: 'a\r\nb\rc' }])[0].text, 'a\nb\nc');
+assert.deepEqual(csv('text\r\n"a\r\nb"\r\n'), ['a\nb']);
+
 console.log('draftImport.spec: ok');

@@ -78,9 +78,9 @@ export class NotificationsService {
     return prisma.notification.count({ where: { ...visibleTo(userId), readAt: null } });
   }
 
-  async markRead(userId: string, ids: string[] | 'all'): Promise<void> {
+  async markRead(userId: string, which: { all: true } | { ids: string[] } | { postId: string }): Promise<void> {
     await prisma.notification.updateMany({
-      where: { userId, readAt: null, ...(ids === 'all' ? {} : { id: { in: ids } }) },
+      where: { userId, readAt: null, ...('ids' in which ? { id: { in: which.ids } } : 'postId' in which ? { postId: which.postId } : {}) },
       data: { readAt: new Date() },
     });
   }

@@ -406,7 +406,8 @@ export class PostsService {
       if (!contentChanged) return;
 
       const now = new Date();
-      if (needsVersion(await latestVersion(tx, postId), current, now)) {
+      const isForeign = post.lastEditorId !== null && post.lastEditorId !== viewer.userId;
+      if (needsVersion(await latestVersion(tx, postId), current, now, isForeign)) {
         await addVersion(tx, postId, post.lastEditorId ?? viewer.userId, 'EDIT', current);
       }
       // Typing saves every few seconds; the history needs each person once in a while, not each save

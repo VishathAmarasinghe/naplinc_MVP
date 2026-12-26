@@ -1,6 +1,5 @@
 import { randomUUID } from 'crypto';
 import { z } from 'zod';
-import { IDEATION_CHAT_LINKEDIN_CHAR_MAX } from './ideationChat.constants';
 import { ideationChatStructuredOutput, streamIdeationChatReply } from './ideationChat.llm';
 import type { IdeationChatLlmConversationContext } from './ideationChat.memory';
 import {
@@ -231,10 +230,8 @@ export async function runIdeationChatDraft(params: {
     temperature: 0.55,
   });
 
-  let postText = raw.post_text.trim();
-  if (postText.length > IDEATION_CHAT_LINKEDIN_CHAR_MAX) {
-    postText = postText.slice(0, IDEATION_CHAT_LINKEDIN_CHAR_MAX).trimEnd();
-  }
+  // Never cut: the editor shows what is too long
+  const postText = raw.post_text.trim();
 
   return {
     postText,

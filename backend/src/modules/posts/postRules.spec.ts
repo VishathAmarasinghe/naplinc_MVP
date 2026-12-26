@@ -45,6 +45,9 @@ assert.equal(needsVersion(null, content('a'), now), true);
 assert.equal(needsVersion({ createdAt: minutesAgo(9), content: content('a') }, content('b'), now), false);
 assert.equal(needsVersion({ createdAt: minutesAgo(10), content: content('a') }, content('b'), now), true);
 assert.equal(needsVersion({ createdAt: minutesAgo(60), content: content('a') }, content('a'), now), false);
+// Someone else's text is always kept, however young the last version is
+assert.equal(needsVersion({ createdAt: minutesAgo(1), content: content('a') }, content('b'), now, true), true);
+assert.equal(needsVersion({ createdAt: minutesAgo(1), content: content('a') }, content('a'), now, true), false);
 // The database returns the keys in another order
 assert.equal(
   needsVersion(

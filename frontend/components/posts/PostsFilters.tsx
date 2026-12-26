@@ -35,10 +35,17 @@ export function toQuery({ from, to, archived, ...rest }: PostFilters): PostListQ
 function SearchField({ value, onChange }: { value: string; onChange: (search: string) => void }) {
   const [text, setText] = React.useState(value);
   const [known, setKnown] = React.useState(value);
-  // Back, or "Clear filters", changes the address from outside
+  /** What was typed here and is still on its way into the address, oldest first. */
+  const [sent, setSent] = React.useState<string[]>([]);
   if (known !== value) {
+    const arrived = sent.indexOf(value);
     setKnown(value);
-    setText(value);
+    setSent(sent.slice(arrived + 1));
+    // Back, or "Clear filters", changes the address from outside
+    if (arrived < 0) {
+      setText(value);
+      setSent([]);
+    }
   }
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   React.useEffect(
@@ -64,7 +71,7 @@ function SearchField({ value, onChange }: { value: string; onChange: (search: st
           setText(next);
           if (timer.current) clearTimeout(timer.current);
           timer.current = setTimeout(() => {
-            setKnown(next.trim());
+            setSent((present) => [...present, next.trim()]);
             onChange(next.trim());
           }, SEARCH_DELAY_MS);
         }}

@@ -50,7 +50,6 @@ export type PostGenerationRunListResponseDTO = {
   runs: PostGenerationRunListItemDTO[];
 };
 
-/** PATCH …/post-generation-runs/:runId — autosave draft body */
 export type PostQualityConfidence = 'high' | 'medium' | 'low';
 
 export type PostQualityMetricDTO = {

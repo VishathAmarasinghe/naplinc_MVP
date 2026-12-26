@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import { POST_TEXT_STORE_MAX } from './postRules';
 
-/** Postgres cannot store the NUL character. */
+/** Postgres cannot store the NUL character. Line breaks are kept as browsers count them. */
 const cleanText = z
   .string()
   .max(POST_TEXT_STORE_MAX, 'The text can be at most 10,000 characters long.')
-  .transform((text) => text.replace(/\u0000/g, ''));
+  .transform((text) => text.replace(/\u0000/g, '').replace(/\r\n?/g, '\n'));
 
 const revision = z.number({ required_error: 'The revision is missing.' }).int().min(0);
 

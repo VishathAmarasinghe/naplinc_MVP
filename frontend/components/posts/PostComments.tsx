@@ -8,6 +8,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Textarea } from '@/components/ui/textarea';
 import { formatDateTime } from '@/lib/posts/postText';
 import { APIService } from '@/services/api';
+import { notificationsService } from '@/services/notificationsService';
 import { postsService, type PostComment } from '@/services/postsService';
 import { emitToast } from '@/utils/toastEvents';
 
@@ -28,7 +29,12 @@ export function usePostComments(workspaceId: string, postId: string) {
     setFailed(false);
   }, []);
   const load = React.useCallback(
-    () => run(() => postsService.comments(workspaceId, postId)).catch(() => setFailed(true)),
+    () =>
+      run(() => postsService.comments(workspaceId, postId)).then(
+        // Whoever sees the post has read what the bell and the email told about it
+        () => notificationsService.markRead({ postId }).catch(() => {}),
+        () => setFailed(true),
+      ),
     [run, workspaceId, postId],
   );
 

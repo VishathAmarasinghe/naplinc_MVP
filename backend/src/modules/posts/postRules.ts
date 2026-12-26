@@ -70,9 +70,11 @@ export function sameContent(a: PostContent, b: PostContent): boolean {
 export function needsVersion(
   last: { createdAt: Date; content: PostContent } | null,
   current: PostContent,
-  now: Date
+  now: Date,
+  /** It was written by someone other than the person who changes it now. */
+  isForeign = false
 ): boolean {
   if (!last) return true;
   if (sameContent(last.content, current)) return false;
-  return now.getTime() - last.createdAt.getTime() >= VERSION_INTERVAL_MS;
+  return isForeign || now.getTime() - last.createdAt.getTime() >= VERSION_INTERVAL_MS;
 }

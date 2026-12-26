@@ -19,12 +19,6 @@ export type PostQualityRemediateResult = {
   notes: string;
 };
 
-function clampLinkedInLength(text: string): string {
-  const t = text.trim();
-  if (t.length <= POST_QUALITY_LINKEDIN_CHAR_MAX) return t;
-  return t.slice(0, POST_QUALITY_LINKEDIN_CHAR_MAX).trimEnd();
-}
-
 function metricTitle(metricId: PostQualityMetricId): string {
   const row = POST_QUALITY_METRICS.find((m) => m.id === metricId);
   return row?.title ?? metricId;
@@ -101,7 +95,7 @@ Rewrite the full post now.`;
   const raw = await structured.invoke([new SystemMessage(REMEDIATE_SYSTEM), new HumanMessage(user)]);
 
   return {
-    postText: clampLinkedInLength(raw.postText),
+    postText: raw.postText.trim(),
     notes: raw.notes.trim(),
   };
 }
