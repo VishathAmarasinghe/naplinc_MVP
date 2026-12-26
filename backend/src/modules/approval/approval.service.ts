@@ -38,9 +38,8 @@ import {
   stepProgress,
   type ApproverInput,
   type AskedPerson,
-
 } from './approvalRules';
-import type { AnswerInput, RequestInput } from './approval.validation';
+import type { AnswerInput, OverrideInput, RequestInput, SkipInput } from './approval.validation';
 
 /** Who answers: a signed-in member, or whoever holds the link of this reviewer. */
 export type ReviewActor = { kind: 'APP'; viewer: PostViewer } | { kind: 'LINK'; reviewerId: string };
@@ -321,12 +320,46 @@ export const approvalService = {
     });
   },
 
+  /** Goes on to a later step of the review without the answers of the present one. */
+  async skip(viewer: PostViewer, workspaceId: string, postId: string, input: SkipInput): Promise<PostDetail> {
+    if (!can(viewer.role, 'approval.override')) throw new HttpError(403, 'Forbidden');
+    return postsService.change(viewer, workspaceId, postId, async (tx) => {
+      const post = await loadPost(tx, viewer, workspaceId, postId, input.revision);
+      const round = await tx.approvalRound.findFirst({ where: { postId, state: 'OPEN' }, include: ROUND_INCLUDE });
+      if (!round) throw new HttpError(400, 'This post is not in review.');
+      const target = round.approvers.find((row) => row.statusId === input.statusId);
+      if (!target) throw new HttpError(400, 'This status is not a step of this review.');
+      if (target.step <= round.currentStep) {
+        throw new HttpError(400, 'A review only goes forward. Choose Edit to start it again.');
+      }
+      const { people } = resolveApprovers(approversOf(round, target.step), await activeMembers(tx, workspaceId), asAuthor(post.author));
+      if (!people.length) {
+        throw new HttpError(400, `Nobody can be asked in ${target.stepName}. Choose Edit and ask someone else.`);
+      }
+
+      const skipped = round.approvers.filter((row) => row.step >= round.currentStep && row.step < target.step);
+      const stepName = [...new Map(skipped.map((row) => [row.step, row.stepName])).values()].join(', ');
+      await tx.approvalRound.update({ where: { id: round.id }, data: { currentStep: target.step } });
+      await setStatus(tx, postId, input.statusId, null);
+      await addEvent(tx, postId, viewer.userId, 'STEP_SKIPPED', { stepName, to: target.stepName, reason: input.reason });
+
+      // Whoever is asked again in the new step must not read at the same time that nothing is needed
+      const released = reviewersOf(round).filter(
+        (reviewer) => !reviewer.decision && !people.some((person) => person.email === reviewer.email)
+      );
+      return [
+        { type: 'CANCELLED', reviewerIds: released.map(({ id }) => id), actorId: viewer.userId },
+        await addReviewers(tx, round.id, target.step, people),
+      ];
+    });
+  },
+
   /** Approves without asking the reviewers. */
   async override(
     viewer: PostViewer,
     workspaceId: string,
     postId: string,
-    input: { revision: number; reason: string }
+    input: OverrideInput
   ): Promise<PostDetail> {
     if (!can(viewer.role, 'approval.override')) throw new HttpError(403, 'Forbidden');
     return postsService.change(viewer, workspaceId, postId, async (tx) => {
@@ -335,9 +368,14 @@ export const approvalService = {
       const content = contentOf(post);
       const problem = readyProblem(content);
       if (problem) throw new HttpError(400, problem);
+      const chosen =
+        input.statusId &&
+        (await tx.postStatus.findFirst({ where: { id: input.statusId, workspaceId, group: 'READY' } }));
+      if (input.statusId && !chosen) throw new HttpError(400, 'Choose a status for approved posts.');
       const effects = await endOpenRound(tx, postId, viewer.userId, 'OVERRIDE');
       const version = await addVersion(tx, postId, viewer.userId, 'APPROVAL', content);
-      const status = post.status.group === 'READY' ? post.status : await firstStatus(tx, workspaceId, 'READY');
+      const status =
+        chosen || (post.status.group === 'READY' ? post.status : await firstStatus(tx, workspaceId, 'READY'));
       await setStatus(tx, postId, status.id, version.id);
       await addEvent(tx, postId, viewer.userId, 'APPROVED_WITHOUT_REVIEW', { reason: input.reason });
       return [...effects, { type: 'APPROVED', postId, actor: { userId: viewer.userId }, withoutReview: true }];

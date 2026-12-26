@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import prisma from '../../shared/database/prisma';
-import { callAs } from '../../shared/testing/localDb';
+import { callAs, countMails, eventually } from '../../shared/testing/localDb';
 import { postsService } from '../posts/posts.service';
 import { approvalService } from './approval.service';
+import { createReviewLink } from './reviewLinks';
 import { mail, named, role, runSpec, startApprovalTest, STEP_1, STEP_2 } from './testing';
 
 const CM = role('CONTENT_MANAGER');
@@ -242,6 +243,103 @@ runSpec('approval.db.spec', async () => {
     assert.equal(proposal.roles.find((r: any) => r.role === 'CLIENT').people, 2);
     const fixed = (await t.request(TEAM_MEMBER, stored.id, [CM], [mail(eva)])).post;
     assert.deepEqual(fixed.approval.round.steps[0].reviewers.map((r: any) => r.email), [ADMIN.email]);
+
+    // 20. Skip a step, with a third one
+    await t.setRequired(true, { writerMayChange: true });
+    const { statuses } = await t.call(201, ADMIN, 'POST', 'statuses', { group: 'REVIEW', name: 'Legal', color: '#0891b2' });
+    const legal = statuses.find((s: any) => s.name === 'Legal').id;
+    const rev = async (postId: string) => (await t.get(ADMIN, postId)).revision;
+    const three = async (first: object[], second: object[], third: object[]) => {
+      const made = await t.makePost(TEAM_MEMBER);
+      await t.call(201, TEAM_MEMBER, 'POST', `posts/${made.id}/approval/request`, {
+        revision: made.revision,
+        steps: [...t.steps(first, second), { statusId: legal, approvers: third }],
+      });
+      return made.id as string;
+    };
+    const skip = async (status: number, postId: string, statusId: string, more: object = {}, user = ADMIN) =>
+      t.call(status, user, 'POST', `posts/${postId}/approval/skip`, {
+        revision: await rev(postId), statusId, reason: 'Client is in a hurry', ...more,
+      });
+    const stepsOf = (view: any) => view.approval.round.steps.map((s: any) => s.skipped);
+
+    const one = await three([named(CONTENT_MANAGER), mail(eva)], [role('CLIENT')], [named(OWNER)]);
+    await t.decide(CONTENT_MANAGER, one, 'APPROVED');
+    const evaReviewer = await prisma.roundReviewer.findFirstOrThrow({ where: { email: eva, round: { postId: one } } });
+    const token = (await createReviewLink(evaReviewer.id)).split('/').pop()!;
+    const [evaMails, managerMails] = [await countMails(eva), await countMails(CONTENT_MANAGER.email)];
+    await skip(403, one, t.statusId(STEP_2), {}, CONTENT_MANAGER);
+    await skip(400, one, t.statusId(STEP_2), { reason: ' ' });
+    await skip(400, one, t.statusId(STEP_2), { reason: 'x'.repeat(501) });
+    await skip(400, one, t.statusId(STEP_1));
+    await skip(400, one, t.statusId('Approved'));
+    await skip(409, one, t.statusId(STEP_2), { revision: 0 });
+    assert.equal((await t.get(ADMIN, one)).status.name, STEP_1, 'refusals change nothing');
+    const skippedPost = (await skip(200, one, t.statusId(STEP_2))).post;
+    assert.equal(skippedPost.status.name, STEP_2);
+    assert.equal(skippedPost.approval.state, 'IN_REVIEW');
+    assert.deepEqual(stepsOf(skippedPost), [true, false, false]);
+    assert.equal(skippedPost.approval.round.steps[1].reviewers.length, 2);
+    const [skipEvent] = (await t.call(200, ADMIN, 'GET', `posts/${one}/events`)).events;
+    assert.deepEqual([skipEvent.type, skipEvent.actor.id, skipEvent.data],
+      ['STEP_SKIPPED', ADMIN.id, { stepName: STEP_1, to: STEP_2, reason: 'Client is in a hurry' }]);
+    const oldLink = await fetch(`${t.api}/review`, { headers: { 'x-review-token': token } });
+    assert.equal(oldLink.status, 410);
+    assert.match(((await oldLink.json()) as any).error, /This review step is finished/);
+    await eventually('the open reviewer is told', async () => (await countMails(eva)) === evaMails + 1);
+    assert.equal(await countMails(CONTENT_MANAGER.email), managerMails, 'whoever approved is not written to');
+    await skip(400, one, t.statusId(STEP_1));
+    // The steps after it go on as usual
+    await t.decide(CLIENT, one, 'APPROVED');
+    const finished = (await t.decide(OWNER, one, 'APPROVED')).post;
+    assert.deepEqual([finished.status.name, finished.approval.state], ['Approved', 'APPROVED']);
+    assert.deepEqual(stepsOf(finished), [true, false, false]);
+
+    // Two steps at once
+    const both = await three([CM], [role('CLIENT')], [named(OWNER), CM]);
+    const far = (await skip(200, both, legal)).post;
+    assert.equal(far.status.id, legal);
+    assert.deepEqual(stepsOf(far), [true, true, false]);
+    assert.equal((await t.call(200, ADMIN, 'GET', `posts/${both}/events`)).events[0].data.stepName, `${STEP_1}, ${STEP_2}`);
+    assert.ok(!(await t.waiting(CLIENT)).includes(both));
+    assert.equal(await prisma.notification.count({ where: { postId: both, userId: CONTENT_MANAGER.id, type: 'APPROVAL_CANCELLED' } }), 0,
+      'whoever is asked again is not told that nothing is needed');
+
+    // Nobody can be asked there
+    const lonely = await three([CM], [role('CLIENT')], [named(OWNER)]);
+    const lonelyBefore = await t.get(ADMIN, lonely);
+    await setClients('INACTIVE');
+    assert.match((await skip(400, lonely, t.statusId(STEP_2))).error, /Nobody can be asked in Client review/);
+    await setClients('ACTIVE');
+    const lonelyAfter = await t.get(ADMIN, lonely);
+    assert.deepEqual([lonelyAfter.revision, lonelyAfter.status.id, lonelyAfter.approval.round.currentStep],
+      [lonelyBefore.revision, lonelyBefore.status.id, 0]);
+
+    // Skip and approve at the same moment
+    for (let i = 0; i < 10; i += 1) {
+      const raced = await three([CM], [role('CLIENT')], [named(OWNER)]);
+      const { revision: at, approval } = await t.get(ADMIN, raced);
+      const base = `${t.api}/workspaces/${t.workspaceId}`;
+      const results = await Promise.all([
+        callAs(base, ADMIN, 'POST', `posts/${raced}/approval/skip`, { revision: at, statusId: t.statusId(STEP_2), reason: 'x' }),
+        callAs(base, CONTENT_MANAGER, 'POST', `posts/${raced}/approval/decision`, { roundId: approval.round.id, step: 0, decision: 'APPROVED' }),
+      ]);
+      assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
+      assert.equal((await t.get(ADMIN, raced)).status.name, STEP_2);
+      assert.equal(await prisma.roundReviewer.count({ where: { roundId: approval.round.id, step: 1 } }), 2);
+    }
+
+    // 21. Override into a chosen status
+    const readyList = (await t.call(201, ADMIN, 'POST', 'statuses', { group: 'READY', name: 'Ready soon', color: '#0891b2' })).statuses;
+    const soon = readyList.find((s: any) => s.name === 'Ready soon').id;
+    const overrideInto = async (status: number, statusId: string) =>
+      t.call(status, ADMIN, 'POST', `posts/${lonely}/approval/override`, { revision: await rev(lonely), reason: 'x', statusId });
+    await overrideInto(400, t.statusId('Draft'));
+    await overrideInto(400, legal);
+    await overrideInto(400, 'gone');
+    assert.equal(await openRounds(lonely), 1);
+    const chosen = (await overrideInto(200, soon)).post;
+    assert.deepEqual([chosen.status.id, chosen.approval.state], [soon, 'APPROVED_WITHOUT_REVIEW']);
 
     // Deleting a post takes its rounds along
     await t.call(200, TEAM_MEMBER, 'POST', `posts/${stored.id}/archive`);

@@ -10,6 +10,7 @@ import {
   editSchema,
   overrideSchema,
   requestSchema,
+  skipSchema,
 } from './approval.validation';
 import { postsService } from '../posts/posts.service';
 
@@ -51,6 +52,12 @@ export const approvalController = {
     const { workspaceId, postId } = req.params;
     const input = overrideSchema.parse(req.body);
     res.json({ post: await approvalService.override(viewerOf(req), workspaceId, postId, input) });
+  }),
+
+  skip: handle(async (req, res) => {
+    const { workspaceId, postId } = req.params;
+    const input = skipSchema.parse(req.body);
+    res.json({ post: await approvalService.skip(viewerOf(req), workspaceId, postId, input) });
   }),
 
   remind: handle(async (req, res) => {

@@ -13,6 +13,7 @@ router.get('/proposal', approvalController.proposal);
 router.post('/request', approvalController.request);
 router.post('/edit', approvalController.edit);
 router.post('/override', approvalController.override);
+router.post('/skip', approvalController.skip);
 router.post('/reviewers/:reviewerId/remind', approvalController.remind);
 
 export const approvalRoutes = router;

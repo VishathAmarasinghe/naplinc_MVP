@@ -74,10 +74,13 @@ export type AnswerInput = z.infer<typeof linkDecisionSchema>;
 
 export const editSchema = z.object({ revision, statusId: z.string().min(1).optional() });
 
-export const overrideSchema = z.object({
-  revision,
-  reason: z
-    .string({ required_error: 'Write a reason.' })
-    .transform(clean)
-    .pipe(z.string().min(1, 'Write a reason.').max(500, 'The reason can be at most 500 characters long.')),
-});
+const reason = z
+  .string({ required_error: 'Write a reason.' })
+  .transform(clean)
+  .pipe(z.string().min(1, 'Write a reason.').max(500, 'The reason can be at most 500 characters long.'));
+
+export const overrideSchema = z.object({ revision, reason, statusId: z.string().min(1).optional() });
+export type OverrideInput = z.infer<typeof overrideSchema>;
+
+export const skipSchema = z.object({ revision, reason, statusId: z.string().min(1) });
+export type SkipInput = z.infer<typeof skipSchema>;

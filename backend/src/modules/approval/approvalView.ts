@@ -74,9 +74,11 @@ export async function readApproval(viewer: PostViewer, post: PostRow) {
     const rows = round!.approvers.filter((row) => row.step === step);
     const approvers = rows.map(toApprover);
     const reviewers = reviewersOf(round!, step);
-    const { approved, total } = stepProgress(approvers, reviewers);
+    const { approved, total, done } = stepProgress(approvers, reviewers);
     return {
       name: rows[0].stepName,
+      /** An owner or admin went on without the answers of this step. */
+      skipped: step < round!.currentStep && !done,
       approved,
       total,
       approvers: seesAll
