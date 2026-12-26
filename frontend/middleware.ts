@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { signInPath } from './lib/postLoginRedirect';
 
 const PUBLIC_PREFIXES = ['/signin', '/signup', '/reset-password'] as const;
 
@@ -8,7 +9,7 @@ function isPublicPath(pathname: string): boolean {
 }
 
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
   const token = request.cookies.get('token')?.value;
 
   if (isPublicPath(pathname)) {
@@ -16,11 +17,7 @@ export function middleware(request: NextRequest) {
   }
 
   if (!token) {
-    const signIn = new URL('/signin', request.url);
-    if (pathname !== '/') {
-      signIn.searchParams.set('from', pathname);
-    }
-    return NextResponse.redirect(signIn);
+    return NextResponse.redirect(new URL(signInPath(pathname, search), request.url));
   }
 
   return NextResponse.next();

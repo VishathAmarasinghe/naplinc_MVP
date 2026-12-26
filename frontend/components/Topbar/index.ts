@@ -1,2 +1,2 @@
 export { Topbar } from './Topbar';
-export type { TopbarProps, TeamOption, NotificationItem } from './types';
+export type { TopbarProps, TeamOption } from './types';

@@ -1,13 +1,10 @@
 'use client';
 
 import {
-  BellIcon,
-  FlowerIcon,
   GlobeIcon,
   MoonIcon,
   SearchIcon,
   SunIcon,
-  UsersIcon,
 } from 'lucide-react';
 import { useColorMode } from '@/components/ThemeProvider';
 import { Button } from '@/components/ui/button';
@@ -23,54 +20,11 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import type { NotificationItem, TopbarProps } from './types';
+import { NotificationBell } from './NotificationBell';
+import type { TopbarProps } from './types';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 
-const NOTIFICATION_META = {
-  notifications: { label: 'Notifications', icon: BellIcon },
-  people: { label: 'People', icon: UsersIcon },
-  flower: { label: 'Updates', icon: FlowerIcon },
-} as const;
-
 const FALLBACK_TEAM = { id: '-', name: 'Workspace', plan: 'Free' };
-
-function NotificationButton({
-  item,
-  onClick,
-}: {
-  item: NotificationItem;
-  onClick?: (id: NotificationItem['id']) => void;
-}) {
-  const { label, icon: Icon } = NOTIFICATION_META[item.id];
-  const count = item.count ?? 0;
-
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon"
-            className="relative"
-            aria-label={count ? `${label}, ${count} new` : label}
-            onClick={() => (onClick ? onClick(item.id) : item.onClick?.())}
-          />
-        }
-      >
-        <Icon />
-        {count ? (
-          <span
-            aria-hidden="true"
-            className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[0.625rem] font-medium text-destructive-foreground"
-          >
-            {count > 99 ? '99+' : count}
-          </span>
-        ) : null}
-      </TooltipTrigger>
-      <TooltipContent side="bottom">{label}</TooltipContent>
-    </Tooltip>
-  );
-}
 
 export function Topbar({
   team,
@@ -83,8 +37,6 @@ export function Topbar({
   language = 'en',
   onLanguageChange,
   languages = [],
-  notifications = [],
-  onNotificationClick,
 }: TopbarProps) {
   const { mode, toggleColorMode } = useColorMode();
   const currentLanguage = languages.find((lang) => lang.code === language) ?? languages[0];
@@ -148,11 +100,7 @@ export function Topbar({
           </DropdownMenu>
         ) : null}
 
-        <div className="hidden items-center gap-1 sm:flex">
-          {notifications.map((item) => (
-            <NotificationButton key={item.id} item={item} onClick={onNotificationClick} />
-          ))}
-        </div>
+        <NotificationBell />
 
         <Tooltip>
           <TooltipTrigger

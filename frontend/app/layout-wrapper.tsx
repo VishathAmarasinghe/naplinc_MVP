@@ -14,6 +14,7 @@ import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Spinner } from '@/components/ui/spinner';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
+import { signInPath } from '@/lib/postLoginRedirect';
 import { emitToast } from '@/utils/toastEvents';
 import { LayoutChromeProvider, useLayoutChrome } from '@/contexts/LayoutChromeContext';
 
@@ -48,7 +49,7 @@ function LayoutShell({ children }: LayoutWrapperProps) {
   useEffect(() => {
     if (authInitialized && !isAuthenticated) {
       dispatch(logout());
-      router.replace('/signin');
+      router.replace(signInPath(window.location.pathname, window.location.search));
     }
   }, [authInitialized, isAuthenticated, dispatch, router]);
 

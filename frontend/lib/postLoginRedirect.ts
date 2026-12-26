@@ -35,9 +35,20 @@ export function resolvePostLoginTarget(searchParams: URLSearchParams): string {
   }
 
   const from = searchParams.get('from');
-  if (from && from.startsWith('/') && !from.startsWith('//')) {
-    return from;
-  }
+  return (from && pathInApp(from)) || '/dashboard';
+}
 
-  return '/dashboard';
+/** The path when it stays inside the app. Read as a browser does: `/\host` and `/<tab>/host` are other sites. */
+function pathInApp(from: string): string | null {
+  const app = 'http://app.invalid';
+  if (!from.startsWith('/') || !URL.canParse(from, app)) return null;
+  const url = new URL(from, app);
+  // `/.//host` becomes `//host` only here
+  if (url.origin !== app || url.pathname.startsWith('//')) return null;
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
+/** The sign-in page that afterwards returns to this address. */
+export function signInPath(pathname: string, search: string): string {
+  return pathname === '/' ? '/signin' : `/signin?${new URLSearchParams({ from: pathname + search })}`;
 }

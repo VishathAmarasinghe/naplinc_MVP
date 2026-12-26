@@ -1,11 +1,5 @@
 import { ReactNode } from 'react';
 
-export interface NotificationItem {
-  id: 'notifications' | 'people' | 'flower';
-  count?: number;
-  onClick?: () => void;
-}
-
 export interface TeamOption {
   id: string;
   name: string;
@@ -29,6 +23,4 @@ export interface TopbarProps {
   language?: string;
   onLanguageChange?: (language: string) => void;
   languages?: Array<{ code: string; name: string; flag?: ReactNode }>;
-  notifications?: NotificationItem[];
-  onNotificationClick?: (id: NotificationItem['id']) => void;
 }

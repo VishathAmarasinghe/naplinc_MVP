@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { FileXIcon } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -15,8 +16,8 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { APIService } from '@/services/api';
 import { errorStatus, postsService, type PostDetail, type PostOptions } from '@/services/postsService';
-import { useAppSelector } from '@/store/hooks';
-import { selectAuth } from '@/store/slices/auth';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { selectAuth, switchWorkspace } from '@/store/slices/auth';
 import { PostEditor } from './PostEditor';
 
 type Loaded =
@@ -104,17 +105,31 @@ export function PostMissing() {
   );
 }
 
-/** The post of the address, in the active workspace. */
+/** The post of the address. `?workspace=` names its workspace, which becomes the active one. */
 export function PostPage({ postId }: { postId: string }) {
+  const dispatch = useAppDispatch();
   const { user } = useAppSelector(selectAuth);
-  const workspaceId = user?.activeWorkspaceId as string | undefined;
-  if (!workspaceId) return <PostLoading />;
+  const wanted = useSearchParams().get('workspace');
+  const [failed, setFailed] = React.useState<string | null>(null);
+
+  const active = user?.activeWorkspaceId as string | undefined;
+  const isMember = ((user?.workspaces ?? []) as { id: string }[]).some(({ id }) => id === wanted);
+  const target = wanted && wanted !== active && isMember ? wanted : null;
+
+  React.useEffect(() => {
+    if (!target) return;
+    let cancelled = false;
+    dispatch(switchWorkspace(target))
+      .unwrap()
+      .catch(() => !cancelled && setFailed(target));
+    return () => {
+      cancelled = true;
+    };
+  }, [dispatch, target]);
+
+  if (!user || (target && failed !== target)) return <PostLoading />;
+  if (!active || (wanted && wanted !== active)) return <PostMissing />;
   return (
-    <LoadedPost
-      key={`${workspaceId}/${postId}`}
-      workspaceId={workspaceId}
-      postId={postId}
-      viewerId={user.id as string}
-    />
+    <LoadedPost key={`${active}/${postId}`} workspaceId={active} postId={postId} viewerId={user.id as string} />
   );
 }
