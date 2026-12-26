@@ -74,7 +74,7 @@ function chunkNoteText(text: string, maxChars = 1400): DoclingChunkItem[] {
     text: block,
     contextualizedText: block,
     tokenCount: Math.ceil(block.length / 4),
-    metadata: { section: "note", heading: null },
+    metadata: {},
   }));
 }
 

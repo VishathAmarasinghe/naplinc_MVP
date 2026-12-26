@@ -1,4 +1,4 @@
-import { ContentRepurposeSessionStatus } from "@prisma/client";
+import { ContentRepurposeSessionStatus, type ContentRepurposeFile } from "@prisma/client";
 import type { Response } from "express";
 import prisma from "../../shared/database/prisma";
 import { config } from "../../shared/config";
@@ -188,8 +188,8 @@ export class ContentRepurposeService {
       throw new Error(`Maximum ${maxUrls} URLs per session`);
     }
 
-    const created = [];
-    const existingForDup = [...session.files];
+    const created: ContentRepurposeFile[] = [];
+    const existingForDup: { storagePath: string }[] = [...session.files];
     for (const raw of params.urls) {
       const v = validateWebContentUrl(raw);
       if (!v.ok) throw new Error(v.message);
@@ -235,7 +235,7 @@ export class ContentRepurposeService {
       throw new Error(`Maximum ${MAX_NOTES_PER_SESSION} notes per session`);
     }
 
-    const created = [];
+    const created: ContentRepurposeFile[] = [];
     for (let i = 0; i < params.notes.length; i += 1) {
       const raw = params.notes[i]!;
       const text = String(raw.text || "").trim();

@@ -84,9 +84,8 @@ export function coercePostBrief(data: unknown): PostBrief {
 
 export async function runBriefAgent(intake: NormalizedTextPostIntake): Promise<PostBrief> {
   const user = JSON.stringify(intake, null, 2);
-  const templateAddendum = isPostTemplateId(intake.templateId ?? '')
-    ? getPostTemplateBriefAddendum(intake.templateId)
-    : '';
+  const templateId = intake.templateId ?? '';
+  const templateAddendum = isPostTemplateId(templateId) ? getPostTemplateBriefAddendum(templateId) : '';
   const raw = await chatJson({
     system: `${BRIEF_SYSTEM}${templateAddendum}`,
     user: `Create the brief from this normalized intake:\n${user}`,
