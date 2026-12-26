@@ -911,9 +911,9 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
                               </div>
                               <div className="flex gap-2 flex-wrap">
                                 <Badge variant="outline">{item.type}</Badge>
-                                <Badge variant="secondary" className={item.post ? undefined : 'capitalize'}>
-                                  {item.post?.statusName ?? item.status}
-                                </Badge>
+                                {item.post ? (
+                                  <Badge variant="secondary">{item.post.statusName}</Badge>
+                                ) : null}
                               </div>
                             </div>
                             <p className="text-sm text-muted-foreground leading-relaxed">

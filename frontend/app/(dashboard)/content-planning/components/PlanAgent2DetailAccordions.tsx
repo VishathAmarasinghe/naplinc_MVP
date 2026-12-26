@@ -1472,7 +1472,7 @@ export function PlanAgent2DetailAccordions({
                             {formatChipLabel(goal)}
                           </Badge>
                         ) : null}
-                        {wf ? <Badge variant="outline">{wf.post?.statusName ?? formatChipLabel(wf.status)}</Badge> : null}
+                        {wf?.post ? <Badge variant="outline">{wf.post.statusName}</Badge> : null}
                       </span>
                     </span>
                   </AccordionTrigger>
