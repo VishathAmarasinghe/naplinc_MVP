@@ -19,6 +19,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { OptionSelect } from '@/components/ui/option-select';
 import { Spinner } from '@/components/ui/spinner';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useLayoutChrome } from '@/contexts/LayoutChromeContext';
 import { LINKEDIN_POST_CHAR_MAX } from '@/lib/linkedinPreviewSpec';
 import { markdownEmphasisToLinkedInUnicode } from '@/lib/markdownLinkedInNormalize';
@@ -30,6 +31,8 @@ import { emitToast } from '@/utils/toastEvents';
 import { ConflictDialog } from './ConflictDialog';
 import { LinkedInPreview } from './LinkedInPreview';
 import { AddMediaButton, PostMedia, usePostMediaUpload } from './PostMedia';
+import { PostComments, usePostComments } from './PostComments';
+import { PostHistory } from './PostHistory';
 import { PostTextArea, PostTextToolbar } from './PostTextArea';
 import { StatusDot } from './StatusDot';
 import { usePostEditor } from './usePostEditor';
@@ -73,21 +76,24 @@ function readOnlyReason(post: PostDetail): string | null {
   return null;
 }
 
-/** One post: text and media on the left, preview on the right. */
+/** One post: text and media on the left, preview, comments and history on the right. */
 export function PostEditor({
   workspaceId,
   initialPost,
   options,
+  viewerId,
 }: {
   workspaceId: string;
   initialPost: PostDetail;
   options: PostOptions;
+  viewerId: string;
 }) {
   const router = useRouter();
   const { setHideChrome } = useLayoutChrome();
   const editor = usePostEditor(workspaceId, initialPost);
   const { post, setPost, draft, saveState, change, flush, retry, keepMine, takeServerPost } = editor;
   const upload = usePostMediaUpload(workspaceId, editor);
+  const comments = usePostComments(workspaceId, initialPost.id);
   const textareaRef = React.useRef<HTMLTextAreaElement | null>(null);
   const [scoreAnchor, setScoreAnchor] = React.useState<HTMLElement | null>(null);
   const [chatOpen, setChatOpen] = React.useState(false);
@@ -193,13 +199,35 @@ export function PostEditor({
         </main>
 
         <aside className="flex min-w-0 shrink-0 flex-col border-t bg-muted/30 p-4 md:w-2/5 md:max-w-140 md:overflow-auto md:border-t-0 md:border-l">
-          <LinkedInPreview
-            text={draft.text}
-            media={draft.media}
-            mediaTitle={draft.mediaTitle}
-            authorName={profile?.name ?? post.author?.name ?? 'Your name'}
-            authorImageUrl={profile ? profile.avatarUrl : (post.author?.imageUrl ?? null)}
-          />
+          <Tabs defaultValue="preview">
+            <TabsList className="mb-2 w-full">
+              <TabsTrigger value="preview">Preview</TabsTrigger>
+              <TabsTrigger value="comments">
+                Comments{comments.open ? ` (${comments.open})` : ''}
+              </TabsTrigger>
+              <TabsTrigger value="history">History</TabsTrigger>
+            </TabsList>
+            <TabsContent value="preview">
+              <LinkedInPreview
+                text={draft.text}
+                media={draft.media}
+                mediaTitle={draft.mediaTitle}
+                authorName={profile?.name ?? post.author?.name ?? 'Your name'}
+                authorImageUrl={profile ? profile.avatarUrl : (post.author?.imageUrl ?? null)}
+              />
+            </TabsContent>
+            <TabsContent value="comments">
+              <PostComments
+                state={comments}
+                viewerId={viewerId}
+                canResolveAll={post.canEdit}
+                readOnly={Boolean(post.archivedAt)}
+              />
+            </TabsContent>
+            <TabsContent value="history">
+              <PostHistory workspaceId={workspaceId} editor={editor} readOnly={readOnly} />
+            </TabsContent>
+          </Tabs>
         </aside>
       </div>
 

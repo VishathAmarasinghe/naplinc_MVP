@@ -25,7 +25,7 @@ type Loaded =
   | { kind: 'error'; message: string }
   | { kind: 'post'; post: PostDetail; options: PostOptions };
 
-function LoadedPost({ workspaceId, postId }: { workspaceId: string; postId: string }) {
+function LoadedPost({ workspaceId, postId, viewerId }: { workspaceId: string; postId: string; viewerId: string }) {
   const [loaded, setLoaded] = React.useState<Loaded>({ kind: 'loading' });
   const [attempt, setAttempt] = React.useState(0);
 
@@ -45,7 +45,14 @@ function LoadedPost({ workspaceId, postId }: { workspaceId: string; postId: stri
   }, [workspaceId, postId, attempt]);
 
   if (loaded.kind === 'post') {
-    return <PostEditor workspaceId={workspaceId} initialPost={loaded.post} options={loaded.options} />;
+    return (
+      <PostEditor
+        workspaceId={workspaceId}
+        initialPost={loaded.post}
+        options={loaded.options}
+        viewerId={viewerId}
+      />
+    );
   }
   if (loaded.kind === 'missing') return <PostMissing />;
   if (loaded.kind === 'error') {
@@ -102,5 +109,12 @@ export function PostPage({ postId }: { postId: string }) {
   const { user } = useAppSelector(selectAuth);
   const workspaceId = user?.activeWorkspaceId as string | undefined;
   if (!workspaceId) return <PostLoading />;
-  return <LoadedPost key={`${workspaceId}/${postId}`} workspaceId={workspaceId} postId={postId} />;
+  return (
+    <LoadedPost
+      key={`${workspaceId}/${postId}`}
+      workspaceId={workspaceId}
+      postId={postId}
+      viewerId={user.id as string}
+    />
+  );
 }
