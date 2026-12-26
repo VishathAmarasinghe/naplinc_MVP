@@ -35,6 +35,11 @@ try {
     throw new Error(`Overall mismatch: ${out.overallScore} vs ${expectedMean}`);
   }
 
+  const both = validLlmPayload();
+  both.metrics[0] = { ...both.metrics[0], score: 7, naReason: 'A remark.' };
+  const kept = normalizeLlmQualityReview(both, { model: 'gpt-test', postTextSha256: 'abc' }).metrics[0];
+  if (kept.score !== 7 || kept.naReason !== null) throw new Error('Expected the score to count');
+
   try {
     const dup = validLlmPayload();
     dup.metrics[4] = { ...dup.metrics[0], summary: 'Duplicate metric row.' };

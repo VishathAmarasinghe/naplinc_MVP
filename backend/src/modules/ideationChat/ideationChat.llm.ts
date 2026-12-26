@@ -1,49 +1,29 @@
-import OpenAI from 'openai';
 import { zodResponseFormat } from 'openai/helpers/zod';
 import type { z } from 'zod';
-import { config } from '../../shared/config';
-import { OpenAINotConfiguredError } from '../postGeneration/postGeneration.llm';
-
-/** Per-call ceiling; ideation chat runs 2 structured calls in parallel per turn. */
-const IDEATION_CHAT_OPENAI_TIMEOUT_MS = 90_000;
-
-let client: OpenAI | null = null;
-
-function getClient(): OpenAI {
-  if (!config.openai.apiKey) {
-    throw new OpenAINotConfiguredError();
-  }
-  if (!client) {
-    client = new OpenAI({
-      apiKey: config.openai.apiKey,
-      timeout: IDEATION_CHAT_OPENAI_TIMEOUT_MS,
-      maxRetries: 1,
-    });
-  }
-  return client;
-}
+import type { ModelStep } from '../../shared/config/models';
+import { openAiClient, stepRequest } from '../../shared/llm/llm';
 
 /**
  * OpenAI structured outputs for Ideation Chat — avoids LangChain/LangSmith tracing
  * so chat turns are not blocked when LangSmith is slow or unreachable.
  */
 export async function ideationChatStructuredOutput<T extends z.ZodTypeAny>(params: {
+  step: ModelStep;
   schema: T;
   schemaName: string;
   system: string;
   user: string;
-  temperature: number;
 }): Promise<z.infer<T>> {
-  const openai = getClient();
+  const openai = openAiClient();
+  const request = stepRequest(params.step);
   const completion = await openai.beta.chat.completions.parse({
-    model: config.llm.largeModel,
-    temperature: params.temperature,
+    ...request.params,
     messages: [
       { role: 'system', content: params.system },
       { role: 'user', content: params.user },
     ],
     response_format: zodResponseFormat(params.schema, params.schemaName),
-  });
+  }, request.options);
 
   const parsed = completion.choices[0]?.message?.parsed;
   if (parsed != null) {
@@ -56,21 +36,21 @@ export async function ideationChatStructuredOutput<T extends z.ZodTypeAny>(param
 
 /** Stream assistant reply tokens (plain text). */
 export async function streamIdeationChatReply(params: {
+  step: ModelStep;
   system: string;
   user: string;
-  temperature: number;
   onToken: (chunk: string) => void;
 }): Promise<string> {
-  const openai = getClient();
+  const openai = openAiClient();
+  const request = stepRequest(params.step);
   const stream = await openai.chat.completions.create({
-    model: config.llm.largeModel,
-    temperature: params.temperature,
+    ...request.params,
     stream: true,
     messages: [
       { role: 'system', content: params.system },
       { role: 'user', content: params.user },
     ],
-  });
+  }, request.options);
 
   let full = '';
   for await (const chunk of stream) {

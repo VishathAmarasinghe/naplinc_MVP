@@ -1011,6 +1011,7 @@ export class ContentPlanningService {
           workspaceId,
           planId,
           embedding: { not: null },
+          embeddingModel: config.openai.embeddingModel,
         },
         include: {
           document: {

@@ -42,7 +42,7 @@ const metricIdSchema = z.enum(
 export const postQualityLlmMetricSchema = z.object({
   metricId: metricIdSchema,
   score: z.number().int().min(0).max(10).nullable(),
-  naReason: z.string().nullable().optional(),
+  naReason: z.string().nullable().optional().describe('Only when score is null; otherwise null'),
   summary: z.string().min(1),
   strengths: z.array(z.string()),
   improvements: z.array(z.string()),
@@ -119,11 +119,8 @@ export function normalizeLlmQualityReview(
     }
     const naReasonRaw =
       row.naReason === undefined || row.naReason === null ? null : String(row.naReason).trim() || null;
-    const score = row.score;
-    if (score !== null && naReasonRaw) {
-      throw new Error(`Metric ${def.id}: cannot have both score and naReason`);
-    }
-    const norm = normalizeNa(score, naReasonRaw);
+    // With both a score and a reason, the score counts.
+    const norm = normalizeNa(row.score, naReasonRaw);
     return {
       metricId: def.id,
       title: def.title,

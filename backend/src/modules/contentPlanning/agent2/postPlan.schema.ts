@@ -334,13 +334,13 @@ const submitPostPlanObjectSchema = z.object({
 });
 
 /**
- * Shallow tool-input shape keeps LangChain `createAgent` inference shallow; normalize + strict validate in transform.
+ * The model sees the whole post format; its common mistakes are normalized before the check. The type is kept shallow,
+ * because LangChain's `createAgent` cannot infer through the deep one.
  */
-export const submitPostPlanSchema = z
-  .object({
-    posts: z.array(z.record(z.string(), z.unknown())).min(1).max(100),
-  })
-  .transform((o) => submitPostPlanObjectSchema.parse(normalizeSubmitPostPlanInput(o)));
+export const submitPostPlanSchema = z.preprocess(
+  normalizeSubmitPostPlanInput,
+  submitPostPlanObjectSchema
+) as unknown as z.ZodType<ContentGeneratorOutput, z.ZodTypeDef, { posts: Record<string, unknown>[] }>;
 
 export type ContentGeneratorPostItem = z.infer<typeof postItemSchema>;
 export type ContentGeneratorOutput = z.infer<typeof submitPostPlanObjectSchema>;

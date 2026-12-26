@@ -23,8 +23,6 @@ export { executeFormatDecision } from "./tools/formatDecision.tool";
 export {
   createDefaultAgent2Deps,
   Agent2OpenAINotConfiguredError,
-  agent2SummaryModel,
-  agent2LargeModel,
   parseModelJson,
 } from "./llm";
 

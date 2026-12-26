@@ -1,9 +1,9 @@
 import { HumanMessage } from "@langchain/core/messages";
 import type { BaseMessage } from "@langchain/core/messages";
-import { ChatOpenAI } from "@langchain/openai";
 import { createAgent, tool, toolCallLimitMiddleware } from "langchain";
 import { z } from "zod";
 import { config } from "../../../shared/config";
+import { stepChatModel } from "../../../shared/llm/llm";
 import type { FileUnderstanding } from "../contentRepurpose.types";
 import { normalizeUnderstandingPoints } from "../intelligence/understandingPoints";
 import type { RepurposeDeps } from "../deps";
@@ -90,8 +90,6 @@ export type CreateRepurposeFileAnalystAgentParams = {
   fileId: string;
   filename: string;
   repurposingIntent?: string | null;
-  model?: string;
-  temperature?: number;
 };
 
 export function createRepurposeFileAnalystAgent(params: CreateRepurposeFileAnalystAgentParams) {
@@ -242,12 +240,7 @@ export function createRepurposeFileAnalystAgent(params: CreateRepurposeFileAnaly
     }
   );
 
-  const model = new ChatOpenAI({
-    model: params.model ?? config.llm.largeModel,
-    temperature: params.temperature ?? 0.3,
-    apiKey: config.openai.apiKey,
-    modelKwargs: { parallel_tool_calls: false },
-  });
+  const model = stepChatModel("repurpose_file_analyst", { tools: true });
 
   return createAgent({
     model,

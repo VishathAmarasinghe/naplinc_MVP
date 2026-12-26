@@ -1,6 +1,6 @@
 import type { FormatDecisionInput, FormatDecisionOutput } from "../contracts";
 import type { Agent2Deps } from "../deps";
-import { agent2SummaryModel, parseModelJson } from "../llm";
+import { parseModelJson } from "../llm";
 import { LINKEDIN_POST_FORMAT_TYPES, type LinkedInPostFormatType } from "../postPlan.schema";
 import { AGENT2_FORMAT_DECISION_LLM_SYSTEM } from "../prompts";
 
@@ -117,8 +117,7 @@ export async function executeFormatDecision(
   }).slice(0, 12000);
 
   const res = await deps.llm.completeChat({
-    model: agent2SummaryModel(),
-    temperature: 0.2,
+    step: "format_decision",
     response_format: { type: "json_object" },
     messages: [
       { role: "system", content: sys },

@@ -1,6 +1,6 @@
 import type { ChunkSummarizerInput, ChunkSummarizerOutput } from "../contracts";
 import type { Agent2Deps } from "../deps";
-import { agent2SummaryModel, parseModelJson } from "../llm";
+import { parseModelJson } from "../llm";
 import {
   AGENT2_CHUNK_SUMMARIZER_DEFAULT_FOCUS,
   AGENT2_CHUNK_SUMMARIZER_SYSTEM,
@@ -21,8 +21,7 @@ export async function executeChunkSummarizer(
   const user = buildChunkSummarizerUserContent(bullets, input.chunk_text);
 
   const res = await deps.llm.completeChat({
-    model: agent2SummaryModel(),
-    temperature: 0.35,
+    step: "chunk_summary",
     response_format: { type: "json_object" },
     messages: [
       { role: "system", content: sys },

@@ -5,10 +5,9 @@
  */
 import { HumanMessage } from "@langchain/core/messages";
 import type { BaseMessage } from "@langchain/core/messages";
-import { ChatOpenAI } from "@langchain/openai";
 import { createAgent, tool } from "langchain";
 import { z } from "zod";
-import { config } from "../../../shared/config";
+import { stepChatModel } from "../../../shared/llm/llm";
 import type { StrategyPlannerOutput } from "./contracts";
 import type { Agent2Deps } from "./deps";
 import { createDefaultAgent2Deps } from "./llm";
@@ -66,9 +65,6 @@ export type CreateStrategyPlannerAgentParams = {
   };
   constraints?: { post_count?: number };
   documentModelsContext?: unknown;
-  /** Model id; defaults to `config.llm.largeModel` */
-  model?: string;
-  temperature?: number;
 };
 
 function buildPromptContext(params: CreateStrategyPlannerAgentParams): StrategyPlannerPromptContext {
@@ -189,13 +185,7 @@ export function createStrategyPlannerAgent(params: CreateStrategyPlannerAgentPar
     }
   );
 
-  const model = new ChatOpenAI({
-    model: params.model ?? config.llm.largeModel,
-    temperature: params.temperature ?? 0.3,
-    apiKey: config.openai.apiKey,
-    /** Reduce parallel tool fan-out; encourages sequential gather → submit. */
-    modelKwargs: { parallel_tool_calls: false },
-  });
+  const model = stepChatModel("plan_strategy", { tools: true });
 
   return createAgent({
     model,

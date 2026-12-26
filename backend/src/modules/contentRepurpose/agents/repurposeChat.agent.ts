@@ -1,9 +1,9 @@
 import { HumanMessage } from "@langchain/core/messages";
 import type { BaseMessage } from "@langchain/core/messages";
-import { ChatOpenAI } from "@langchain/openai";
 import { createAgent, tool, toolCallLimitMiddleware } from "langchain";
 import { z } from "zod";
 import { config } from "../../../shared/config";
+import { stepChatModel } from "../../../shared/llm/llm";
 import type { RepurposeDeps } from "../deps";
 import { createDefaultRepurposeDeps } from "../repurposeDeps.factory";
 import { aiMessageText, messageType } from "../../contentPlanning/agent2/lib/assistantJsonRecovery";
@@ -51,8 +51,6 @@ export type CreateRepurposeChatAgentParams = {
   workspaceId: string;
   sessionId: string;
   understandingSummary?: string | null;
-  model?: string;
-  temperature?: number;
 };
 
 export function createRepurposeChatAgent(params: CreateRepurposeChatAgentParams) {
@@ -154,12 +152,7 @@ export function createRepurposeChatAgent(params: CreateRepurposeChatAgentParams)
     }
   );
 
-  const model = new ChatOpenAI({
-    model: params.model ?? config.llm.largeModel,
-    temperature: params.temperature ?? 0.35,
-    apiKey: config.openai.apiKey,
-    modelKwargs: { parallel_tool_calls: false },
-  });
+  const model = stepChatModel("repurpose_chat", { tools: true });
 
   return createAgent({
     model,

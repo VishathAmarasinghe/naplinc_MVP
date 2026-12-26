@@ -61,7 +61,8 @@ export async function executeKnowledgeRetriever(
     };
   }
 
-  const withEmb = chunks.filter((row) => row.embedding != null);
+  // Vectors of another embedding model cannot be compared with the query's.
+  const withEmb = chunks.filter((row) => row.embedding != null && row.embeddingModel === deps.embeddingModel);
 
   const ranked = withEmb
     .map((row) => {

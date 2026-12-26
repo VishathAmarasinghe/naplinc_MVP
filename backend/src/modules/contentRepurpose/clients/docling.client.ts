@@ -1,4 +1,5 @@
 import { config } from "../../../shared/config";
+import { models } from "../../../shared/config/models";
 
 export type DoclingConvertFileInput = {
   fileId: string;
@@ -274,7 +275,7 @@ export async function doclingChunk(params: {
         options: {
           chunker: params.options?.chunker ?? "hybrid",
           tokenizer: params.options?.tokenizer ?? "openai",
-          model: params.options?.model ?? "gpt-4o",
+          model: params.options?.model ?? models.tokenizer.model,
           maxTokens: params.options?.maxTokens ?? 512,
           mergePeers: params.options?.mergePeers ?? true,
           repeatTableHeader: params.options?.repeatTableHeader ?? true,

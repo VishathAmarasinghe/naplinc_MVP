@@ -1,8 +1,6 @@
 import { randomUUID } from 'crypto';
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
-import { ChatOpenAI } from '@langchain/openai';
-import { config } from '../../shared/config';
-import { OpenAINotConfiguredError } from '../postGeneration/postGeneration.llm';
+import { stepChatModel } from '../../shared/llm/llm';
 import {
   GHOSTWRITER_MAX_QUESTIONS,
   type GhostwriterPostTypeId,
@@ -27,17 +25,6 @@ import {
   type GhostwriterQuestionLlm,
   type GhostwriterSummaryDto,
 } from './ghostwriter.schema';
-
-function createChatModel(temperature: number) {
-  if (!config.openai.apiKey) {
-    throw new OpenAINotConfiguredError();
-  }
-  return new ChatOpenAI({
-    model: config.llm.largeModel,
-    temperature,
-    apiKey: config.openai.apiKey,
-  });
-}
 
 function normalizeQuestion(raw: GhostwriterQuestionLlm): GhostwriterQuestionDto {
   const id = raw.id?.trim() || `q_${randomUUID().slice(0, 8)}`;
@@ -93,7 +80,7 @@ export async function runGhostwriterNextQuestion(params: {
     return { done: true, question: null, doneReason: 'Maximum interview length reached.' };
   }
 
-  const structured = createChatModel(0.55).withStructuredOutput(ghostwriterNextQuestionLlmSchema, {
+  const structured = stepChatModel('ghostwriter_question').withStructuredOutput(ghostwriterNextQuestionLlmSchema, {
     name: 'ghostwriter_next_question',
   });
 
@@ -118,7 +105,7 @@ export async function runGhostwriterStructuredContext(params: {
   coreIdea: string;
   answers: GhostwriterAnswerDto[];
 }): Promise<Record<string, unknown>> {
-  const structured = createChatModel(0.35).withStructuredOutput(ghostwriterStructuredContextLlmSchema, {
+  const structured = stepChatModel('ghostwriter_context').withStructuredOutput(ghostwriterStructuredContextLlmSchema, {
     name: 'ghostwriter_structured_context',
   });
 
@@ -134,7 +121,7 @@ export async function runGhostwriterSummary(params: {
   answers: GhostwriterAnswerDto[];
   structuredContext: Record<string, unknown>;
 }): Promise<GhostwriterSummaryDto> {
-  const structured = createChatModel(0.45).withStructuredOutput(ghostwriterSummaryLlmSchema, {
+  const structured = stepChatModel('ghostwriter_summary').withStructuredOutput(ghostwriterSummaryLlmSchema, {
     name: 'ghostwriter_summary',
   });
 
@@ -165,7 +152,7 @@ export async function runGhostwriterDraft(params: {
   structuredContext: Record<string, unknown>;
   summary: GhostwriterSummaryDto;
 }): Promise<{ postText: string; hookLine: string; ctaLine: string }> {
-  const structured = createChatModel(0.55).withStructuredOutput(ghostwriterDraftLlmSchema, {
+  const structured = stepChatModel('ghostwriter_draft').withStructuredOutput(ghostwriterDraftLlmSchema, {
     name: 'ghostwriter_draft',
   });
 

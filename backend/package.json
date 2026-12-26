@@ -4,11 +4,11 @@
   "description": "Modular Monolith Backend for Naplinc",
   "main": "dist/index.js",
   "scripts": {
-    "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
+    "dev": "ts-node-dev --respawn --transpile-only --watch config/models.yaml src/index.ts",
     "build": "tsc && prisma generate",
     "infra:up": "docker compose -f docker-compose.yml up -d",
     "infra:down": "docker compose -f docker-compose.yml down",
-    "worker:repurpose": "ts-node-dev --respawn --transpile-only src/workers/contentRepurposeAnalyze.worker.ts",
+    "worker:repurpose": "ts-node-dev --respawn --transpile-only --watch config/models.yaml src/workers/contentRepurposeAnalyze.worker.ts",
     "start": "node dist/index.js",
     "test:agent2": "ts-node --transpile-only src/modules/contentPlanning/agent2/runAllToolSpecs.ts",
     "test:agent2:integration": "ts-node --transpile-only src/modules/contentPlanning/agent2/tool-integration/runAll.tool.integration.spec.ts",
@@ -31,6 +31,7 @@
     "test:postGeneration:qualityReview": "ts-node --transpile-only src/modules/postGeneration/postGeneration.qualityReview.schema.spec.ts",
     "test:safety": "ts-node --transpile-only src/app.security.spec.ts && ts-node --transpile-only src/shared/security/secrets.spec.ts && ts-node --transpile-only src/shared/mail/mailOptions.spec.ts && ts-node --transpile-only src/modules/workspaces/permissions.spec.ts",
     "test:safety:db": "ts-node --transpile-only src/shared/security/secrets.db.spec.ts && ts-node --transpile-only src/modules/workspaces/inviteEmail.db.spec.ts && ts-node --transpile-only src/modules/workspaces/requireAction.db.spec.ts",
+    "test:models": "ts-node --transpile-only src/shared/llm/models.spec.ts",
     "test:posts": "ts-node --transpile-only src/modules/posts/postRules.spec.ts && ts-node --transpile-only src/modules/posts/draftImport.spec.ts && ts-node --transpile-only src/modules/posts/longAiTexts.spec.ts && ts-node --transpile-only src/modules/contentPlanning/matchPlanItems.spec.ts",
     "test:posts:db": "ts-node --transpile-only src/modules/posts/posts.db.spec.ts && ts-node --transpile-only src/modules/posts/postsFromRuns.db.spec.ts && ts-node --transpile-only src/modules/notifications/notifications.db.spec.ts",
     "test:contentRepurpose": "ts-node --transpile-only src/modules/contentRepurpose/lib/sectionKey.spec.ts && ts-node --transpile-only src/modules/contentRepurpose/intelligence/mergeSessionUnderstanding.spec.ts"
@@ -38,7 +39,7 @@
   "dependencies": {
     "@langchain/core": "^1.1.42",
     "@langchain/langgraph": "^1.2.9",
-    "@langchain/openai": "^1.4.5",
+    "@langchain/openai": "^1.9.1",
     "@prisma/client": "^6.19.3",
     "@types/word-extractor": "^1.0.6",
     "bcryptjs": "^3.0.3",
@@ -63,6 +64,7 @@
     "pg": "^8.11.3",
     "prisma": "^6.19.3",
     "word-extractor": "^1.0.4",
+    "yaml": "^2.9.1",
     "zod": "^3.25.76"
   },
   "devDependencies": {

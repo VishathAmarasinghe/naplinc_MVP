@@ -1,13 +1,5 @@
-import OpenAI from "openai";
 import { config } from "../../shared/config";
-
-function getClient(): OpenAI {
-  const key = config.openai.apiKey;
-  if (!key) {
-    throw new Error("OPENAI_NOT_CONFIGURED");
-  }
-  return new OpenAI({ apiKey: key });
-}
+import { openAiClient } from "../../shared/llm/llm";
 
 export function estimateTokenCount(text: string): number {
   return Math.max(1, Math.ceil(text.length / 4));
@@ -111,7 +103,7 @@ export async function embedTextsWithRetry(
   texts: string[],
   retries: number = 2
 ): Promise<number[][]> {
-  const client = getClient();
+  const client = openAiClient();
   const model = config.openai.embeddingModel;
   let lastError: unknown;
   for (let attempt = 0; attempt <= retries; attempt += 1) {

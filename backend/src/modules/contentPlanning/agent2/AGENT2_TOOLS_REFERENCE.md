@@ -227,7 +227,7 @@ The tools below **do not** create documents or chunks unless noted; most ingesti
 
 1. Build system prompt: JSON-only response with `summary` and `key_points`.
 2. User content = focus line + chunk text truncated to **12000** chars.
-3. Call **`deps.llm.completeChat`** with **`agent2SummaryModel()`**, `response_format: json_object`, temperature **0.35**.
+3. Call **`deps.llm.completeChat`** with step **`chunk_summary`** (`config/models.yaml`), `response_format: json_object`.
 4. Parse JSON from response (strips markdown fences via `parseModelJson`). Fallback summary from raw content if empty.
 
 ### Output
@@ -253,7 +253,7 @@ The tools below **do not** create documents or chunks unless noted; most ingesti
 
 1. System prompt asks for JSON: `title`, `summary`, `insights[]`, `importance` (0–1).
 2. User payload is JSON string of section id, title, and chunk summaries (truncated to ~14000 chars).
-3. **`deps.llm.completeChat`** with **`agent2SummaryModel()`**, JSON mode, temperature **0.35**.
+3. **`deps.llm.completeChat`** with step **`section_summary`** (`config/models.yaml`), JSON mode.
 4. Map parsed fields to output; title falls back to input section title or `"Section"`.
 
 ### Output
@@ -280,7 +280,7 @@ The tools below **do not** create documents or chunks unless noted; most ingesti
 
 1. System prompt requests JSON keys: `global_summary`, `themes`, `sections`, `strategic_signals`, `content_value`.
 2. User message includes doc ref and stringified `section_models` (truncated ~14k).
-3. **`deps.llm.completeChat`** with **`agent2LargeModel()`**, JSON mode, temperature **0.35**.
+3. **`deps.llm.completeChat`** with step **`document_summary`** (`config/models.yaml`), JSON mode.
 4. Normalize `content_value` to allowed enum; fill arrays safely.
 
 ### Output
@@ -398,7 +398,7 @@ The tools below **do not** create documents or chunks unless noted; most ingesti
 ### Processing (step by step)
 
 1. If **`prefer_llm` is false**, run **rule-based** logic first: concatenate lowercase fields (title, angle, narrative_arc, audience) and test regexes for question/poll vocabulary vs carousel vocabulary. Pick `QUESTION` or `CAROUSEL` if keyword matches **and** format is allowed; else default **`TEXT`**. If the chosen format is not allowed, fall back to **`TEXT`**. Return with **empty `secondary_options`** in this branch.
-2. If **`prefer_llm` is true** (or rules path skipped): send system + user JSON (truncated ~12k) to **`deps.llm.completeChat`** with **`agent2SummaryModel()`**, temperature **0.2**, JSON mode.
+2. If **`prefer_llm` is true** (or rules path skipped): send system + user JSON (truncated ~12k) to **`deps.llm.completeChat`** with step **`format_decision`** (`config/models.yaml`), JSON mode.
 3. Parse JSON; coerce `recommended_type` into allowed set; filter secondary options to allowed formats.
 
 ### Output

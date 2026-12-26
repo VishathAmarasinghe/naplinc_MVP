@@ -227,7 +227,7 @@ Legend:
 
 | | |
 |---|---|
-| **Deps** | `{ llm }` — uses **large** model (`agent2LargeModel`) |
+| **Deps** | `{ llm }` — uses step `document_summary` (`config/models.yaml`) |
 | **Purpose** | Document-level themes / strategic_signals / `content_value`. |
 
 | # | Test case | Input | Expect |

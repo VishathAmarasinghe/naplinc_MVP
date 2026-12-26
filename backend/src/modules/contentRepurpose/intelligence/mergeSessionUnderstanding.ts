@@ -1,5 +1,5 @@
-import OpenAI from "openai";
 import { config } from "../../../shared/config";
+import { openAiClient, stepRequest } from "../../../shared/llm/llm";
 import type { DocumentUnderstanding, FileUnderstanding } from "../contentRepurpose.types";
 import { REPURPOSE_SESSION_MERGE_SYSTEM } from "../prompts/repurposePrompts";
 import {
@@ -32,12 +32,6 @@ function deterministicMerge(files: FileUnderstanding[]): DocumentUnderstanding {
   };
 }
 
-function getOpenAI(): OpenAI | null {
-  const key = config.openai.apiKey;
-  if (!key) return null;
-  return new OpenAI({ apiKey: key });
-}
-
 /**
  * Merge per-file models into session dashboard understandingJson.
  */
@@ -54,8 +48,7 @@ export async function mergeSessionUnderstanding(
   }
 
   const deterministic = deterministicMerge(fileModels);
-  const client = getOpenAI();
-  if (!client) return deterministic;
+  if (!config.openai.apiKey) return deterministic;
 
   const payload = fileModels.map((f) => ({
     filename: f.filename,
@@ -67,9 +60,9 @@ export async function mergeSessionUnderstanding(
   }));
 
   try {
-    const res = await client.chat.completions.create({
-      model: config.llm.largeModel,
-      temperature: 0.35,
+    const { params, options } = stepRequest("repurpose_merge");
+    const res = await openAiClient().chat.completions.create({
+      ...params,
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: REPURPOSE_SESSION_MERGE_SYSTEM },
@@ -78,7 +71,7 @@ export async function mergeSessionUnderstanding(
           content: `Per-file models:\n${JSON.stringify(payload).slice(0, 14_000)}`,
         },
       ],
-    });
+    }, options);
 
     const raw = res.choices[0]?.message?.content?.trim() || "{}";
     const parsed = JSON.parse(raw) as Record<string, unknown>;

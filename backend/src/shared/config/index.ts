@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
 import path from 'path';
+import { models } from './models';
 import { readEncryptionKey } from '../security/secrets';
 
 dotenv.config({ path: path.join(__dirname, '../../../.env') });
@@ -65,15 +66,10 @@ export const config = {
       })(),
     },
   },
+  /** Models are set in config/models.yaml, see ./models. */
   openai: {
     apiKey: process.env.OPENAI_API_KEY,
-    model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
-    embeddingModel: process.env.OPENAI_EMBEDDING_MODEL || 'text-embedding-3-large',
-  },
-  llm: {
-    provider: (process.env.LLM_PROVIDER || 'openai').toLowerCase(),
-    smallModel: process.env.LLM_SMALL_MODEL || process.env.OPENAI_MODEL || 'gpt-4o-mini',
-    largeModel: process.env.LLM_LARGE_MODEL || process.env.OPENAI_MODEL || 'gpt-4o-mini',
+    embeddingModel: models.embedding.model,
   },
   langsmith: {
     enabled: process.env.LANGSMITH_TRACING === 'true' || process.env.LANGCHAIN_TRACING_V2 === 'true',
@@ -122,7 +118,7 @@ export const config = {
       process.env.CONTENT_PLAN_QUEUE_PRESSURE_REJECT_THRESHOLD || "120",
       10
     ),
-    embeddingVersion: process.env.CONTENT_PLAN_EMBEDDING_VERSION || "v2",
+    embeddingVersion: models.embedding.version,
     reindexBatchSize: parseInt(
       process.env.CONTENT_PLAN_REINDEX_BATCH_SIZE || "200",
       10

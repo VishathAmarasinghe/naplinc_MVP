@@ -1,11 +1,11 @@
 import type { PrismaClient } from "@prisma/client";
+import type { ModelStep } from "../../../shared/config/models";
 
 /** Minimal LLM surface for summarizer / aggregator / synthesizer / format_decision. */
 export type Agent2Llm = {
   completeChat: (args: {
-    model: string;
+    step: ModelStep;
     messages: { role: "system" | "user" | "assistant"; content: string }[];
-    temperature?: number;
     response_format?: { type: "json_object" };
   }) => Promise<{ content: string; model: string; finish_reason: string | null }>;
 };

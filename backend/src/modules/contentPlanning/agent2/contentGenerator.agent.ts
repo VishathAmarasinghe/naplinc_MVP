@@ -5,10 +5,9 @@
  */
 import { HumanMessage } from "@langchain/core/messages";
 import type { BaseMessage } from "@langchain/core/messages";
-import { ChatOpenAI } from "@langchain/openai";
 import { createAgent, tool } from "langchain";
 import { z } from "zod";
-import { config } from "../../../shared/config";
+import { stepChatModel } from "../../../shared/llm/llm";
 import type { ContentGeneratorOutput, StrategyPlannerOutput } from "./contracts";
 import {
   LINKEDIN_POST_FORMAT_TYPES,
@@ -54,8 +53,6 @@ export type CreateContentGeneratorAgentParams = {
   };
   /** Optional blob from upstream orchestrator (e.g. strategy-phase retrieval snapshot). */
   retrievedContextSnapshot?: unknown;
-  model?: string;
-  temperature?: number;
 };
 
 function buildPromptContext(params: CreateContentGeneratorAgentParams): ContentGeneratorPromptContext {
@@ -155,12 +152,7 @@ export function createContentGeneratorAgent(params: CreateContentGeneratorAgentP
     }
   );
 
-  const model = new ChatOpenAI({
-    model: params.model ?? config.llm.largeModel,
-    temperature: params.temperature ?? 0.35,
-    apiKey: config.openai.apiKey,
-    modelKwargs: { parallel_tool_calls: false },
-  });
+  const model = stepChatModel("plan_content", { tools: true });
 
   // TS2589: createAgent's InferAgentTools over `submitPostPlanSchema` (deep postItem) exceeds tsc's depth.
   // @ts-expect-error TS2589

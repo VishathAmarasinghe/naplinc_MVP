@@ -2,7 +2,6 @@
  * LLM-assisted routing for the content-planning orchestrator (controller logic only).
  * Returns structured JSON; does not run document/strategy/content LLM agents.
  */
-import { config } from "../../../shared/config";
 import type { Agent2Deps } from "./deps";
 import { parseModelJson } from "./llm";
 import type { OrchestratorIssue } from "./orchestratorIssues";
@@ -83,8 +82,7 @@ Policies:
 
   try {
     const res = await deps.llm.completeChat({
-      model: config.llm.smallModel,
-      temperature: 0.1,
+      step: "plan_router",
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: sys },
@@ -164,8 +162,7 @@ Policies:
 
   try {
     const res = await deps.llm.completeChat({
-      model: config.llm.smallModel,
-      temperature: 0.1,
+      step: "plan_router",
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: sys },

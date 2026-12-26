@@ -49,6 +49,7 @@ export async function runIdeationChatConversationSummary(params: {
 
   const raw = await ideationChatStructuredOutput({
     schema: ideationChatConversationSummaryLlmSchema,
+    step: 'ideation_conversation_summary',
     schemaName: 'ideation_chat_conversation_summary',
     system: IDEATION_CHAT_CONVERSATION_SUMMARY_SYSTEM,
     user: buildConversationSummaryUserMessage({
@@ -56,7 +57,6 @@ export async function runIdeationChatConversationSummary(params: {
       messages: params.messages,
       extractedContext: params.extractedContext as unknown as Record<string, unknown>,
     }),
-    temperature: 0.2,
   });
 
   return raw.summary.trim();
@@ -77,6 +77,7 @@ export async function runIdeationChatTurnStream(params: {
 
   const turnStatePromise = ideationChatStructuredOutput({
     schema: ideationChatTurnStateLlmSchema,
+    step: 'ideation_turn_state',
     schemaName: 'ideation_chat_turn_state',
     system: IDEATION_CHAT_TURN_STATE_SYSTEM,
     user: buildTurnStateUserMessage({
@@ -84,16 +85,15 @@ export async function runIdeationChatTurnStream(params: {
       extractedContext: contextPayload,
       totalUserMessageCount: params.totalUserMessageCount,
     }),
-    temperature: 0.3,
   });
 
   let content = await streamIdeationChatReply({
+    step: 'ideation_reply',
     system: IDEATION_CHAT_REPLY_STREAM_SYSTEM,
     user: buildReplyUserMessage({
       conversation: params.conversation,
       extractedContext: contextPayload,
     }),
-    temperature: 0.6,
     onToken: params.onDelta,
   });
 
@@ -142,16 +142,17 @@ export async function runIdeationChatTurn(params: {
   const [replyResult, turnState] = await Promise.all([
     ideationChatStructuredOutput({
       schema: ideationChatReplyLlmSchema,
+      step: 'ideation_reply',
       schemaName: 'ideation_chat_reply',
       system: IDEATION_CHAT_REPLY_SYSTEM,
       user: buildReplyUserMessage({
         conversation: params.conversation,
         extractedContext: contextPayload,
       }),
-      temperature: 0.6,
     }),
     ideationChatStructuredOutput({
       schema: ideationChatTurnStateLlmSchema,
+      step: 'ideation_turn_state',
       schemaName: 'ideation_chat_turn_state',
       system: IDEATION_CHAT_TURN_STATE_SYSTEM,
       user: buildTurnStateUserMessage({
@@ -159,7 +160,6 @@ export async function runIdeationChatTurn(params: {
         extractedContext: contextPayload,
         totalUserMessageCount: params.totalUserMessageCount,
       }),
-      temperature: 0.3,
     }),
   ]);
 
@@ -198,13 +198,13 @@ export async function runIdeationChatDevelopedSummary(params: {
 }): Promise<IdeationChatDevelopedSummaryDto> {
   const raw = await ideationChatStructuredOutput({
     schema: ideationChatDevelopedSummaryLlmSchema,
+    step: 'ideation_developed_summary',
     schemaName: 'ideation_chat_developed_summary',
     system: IDEATION_CHAT_DEVELOPED_SUMMARY_SYSTEM,
     user: buildDevelopedSummaryUserMessage({
       conversation: params.conversation,
       extractedContext: params.extractedContext as unknown as Record<string, unknown>,
     }),
-    temperature: 0.45,
   });
 
   return {
@@ -220,6 +220,7 @@ export async function runIdeationChatDraft(params: {
 }): Promise<{ postText: string; hookLine: string; ctaLine: string }> {
   const raw = await ideationChatStructuredOutput({
     schema: ideationChatDraftLlmSchema,
+    step: 'ideation_draft',
     schemaName: 'ideation_chat_draft',
     system: IDEATION_CHAT_DRAFT_SYSTEM,
     user: buildDraftUserMessage({
@@ -227,7 +228,6 @@ export async function runIdeationChatDraft(params: {
       extractedContext: params.extractedContext as unknown as Record<string, unknown>,
       developedSummary: params.developedSummary,
     }),
-    temperature: 0.55,
   });
 
   // Never cut: the editor shows what is too long

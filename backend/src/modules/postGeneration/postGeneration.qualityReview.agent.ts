@@ -1,7 +1,6 @@
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
-import { ChatOpenAI } from '@langchain/openai';
-import { config } from '../../shared/config';
-import { OpenAINotConfiguredError } from './postGeneration.llm';
+import { models } from '../../shared/config/models';
+import { stepChatModel } from '../../shared/llm/llm';
 import { POST_QUALITY_METRICS } from './postGeneration.qualityReview.constants';
 import {
   LINKEDIN_SPECIALIST_ROLE,
@@ -59,21 +58,13 @@ ${postText}
 }
 
 export async function runPostQualityReviewLlm(postText: string): Promise<PostQualityReviewPersisted> {
-  if (!config.openai.apiKey) {
-    throw new OpenAINotConfiguredError();
-  }
 
   const trimmed = postText.trim();
   if (!trimmed) {
     throw new Error('Post text is empty');
   }
 
-  const modelName = config.llm.largeModel;
-  const model = new ChatOpenAI({
-    model: modelName,
-    temperature: 0.35,
-    apiKey: config.openai.apiKey,
-  });
+  const model = stepChatModel('quality_review');
 
   const structured = model.withStructuredOutput(postQualityLlmOutputSchema, {
     name: 'linkedin_post_quality_review',
@@ -85,5 +76,5 @@ export async function runPostQualityReviewLlm(postText: string): Promise<PostQua
   ]);
 
   const hash = sha256Utf8(trimmed);
-  return normalizeLlmQualityReview(raw, { model: modelName, postTextSha256: hash });
+  return normalizeLlmQualityReview(raw, { model: models.steps.quality_review.model, postTextSha256: hash });
 }

@@ -87,9 +87,9 @@ export async function runBriefAgent(intake: NormalizedTextPostIntake): Promise<P
   const templateId = intake.templateId ?? '';
   const templateAddendum = isPostTemplateId(templateId) ? getPostTemplateBriefAddendum(templateId) : '';
   const raw = await chatJson({
+    step: 'post_brief',
     system: `${BRIEF_SYSTEM}${templateAddendum}`,
     user: `Create the brief from this normalized intake:\n${user}`,
-    temperature: 0.45,
   });
   return coercePostBrief(raw);
 }

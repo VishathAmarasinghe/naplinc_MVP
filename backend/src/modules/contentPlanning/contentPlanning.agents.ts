@@ -1,4 +1,3 @@
-import { ChatOpenAI } from "@langchain/openai";
 import {
   AIMessage,
   BaseMessage,
@@ -7,7 +6,8 @@ import {
   ToolMessage,
 } from "@langchain/core/messages";
 import { START, END, MessagesAnnotation, StateGraph, MemorySaver } from "@langchain/langgraph";
-import { config } from "../../shared/config";
+import type { ModelStep } from "../../shared/config/models";
+import { stepChatModel } from "../../shared/llm/llm";
 import {
   enforceCitationCoverageTool,
   enforceUniquenessTool,
@@ -151,14 +151,14 @@ function toStringArray(value: unknown, max: number): string[] {
   return value.map((x) => String(x)).filter(Boolean).slice(0, max);
 }
 
-function selectModelForTask(params: {
+function selectStepForTask(params: {
   targetCount?: number;
   evidenceCount?: number;
-}): string {
+}): ModelStep {
   const targetCount = Number(params.targetCount || 0);
   const evidenceCount = Number(params.evidenceCount || 0);
   const isComplex = targetCount >= 6 || evidenceCount >= 14;
-  return isComplex ? config.llm.largeModel : config.llm.smallModel;
+  return isComplex ? "plan_autonomous_large" : "plan_autonomous_small";
 }
 
 function safeJsonParse(value: string): unknown {
@@ -451,15 +451,11 @@ async function executeAutonomousPlanningGraphImpl(params: {
     workspaceId: params.workspaceId,
     planId: params.planId,
   });
-  const modelName = selectModelForTask({
+  const step = selectStepForTask({
     targetCount: params.targetCount,
     evidenceCount: params.evidence.length,
   });
-  const llm = new ChatOpenAI({
-    apiKey: config.openai.apiKey,
-    model: modelName,
-    temperature: 0.2,
-  }).bindTools(buildToolSchemas(), { strict: false });
+  const llm = stepChatModel(step, { tools: true, parallelToolCalls: true }).bindTools(buildToolSchemas(), { strict: false });
 
   const coreTools = createCorePlanningToolRegistry();
   const knowledgeTools = createKnowledgeToolRegistry({

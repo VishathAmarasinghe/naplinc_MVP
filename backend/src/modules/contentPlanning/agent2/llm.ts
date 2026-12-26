@@ -1,21 +1,10 @@
-import OpenAI from "openai";
 import { config } from "../../../shared/config";
+import { openAiClient, OpenAINotConfiguredError, stepRequest } from "../../../shared/llm/llm";
 import type { Agent2Deps } from "./deps";
 import prisma from "../../../shared/database/prisma";
 import { embedTextsWithRetry } from "../contentPlanning.embedding";
 
-export class Agent2OpenAINotConfiguredError extends Error {
-  constructor() {
-    super("OPENAI_NOT_CONFIGURED");
-    this.name = "Agent2OpenAINotConfiguredError";
-  }
-}
-
-function getOpenAI(): OpenAI {
-  const key = config.openai.apiKey;
-  if (!key) throw new Agent2OpenAINotConfiguredError();
-  return new OpenAI({ apiKey: key });
-}
+export { OpenAINotConfiguredError as Agent2OpenAINotConfiguredError };
 
 function parseJsonContent(content: string): unknown {
   const trimmed = content.trim();
@@ -40,17 +29,16 @@ export function createDefaultAgent2Deps(): Agent2Deps {
     embedTexts: (texts) => embedTextsWithRetry(texts, 2),
     llm: {
       completeChat: async (args) => {
-        const client = getOpenAI();
-        const res = await client.chat.completions.create({
-          model: args.model,
-          temperature: args.temperature ?? 0.4,
+        const { params, options } = stepRequest(args.step);
+        const res = await openAiClient().chat.completions.create({
+          ...params,
           response_format: args.response_format,
           messages: args.messages,
-        });
+        }, options);
         const choice = res.choices[0];
         return {
           content: choice?.message?.content ?? "",
-          model: res.model || args.model,
+          model: res.model || params.model,
           finish_reason: choice?.finish_reason ?? null,
         };
       },
@@ -61,14 +49,4 @@ export function createDefaultAgent2Deps(): Agent2Deps {
 /** Parse JSON object from model response text (with markdown fences). */
 export function parseModelJson(content: string): unknown {
   return parseJsonContent(content);
-}
-
-/** Prefer config.llm.smallModel for summarization-style calls. */
-export function agent2SummaryModel(): string {
-  return config.llm.smallModel;
-}
-
-/** Larger model for global synthesizer if desired. */
-export function agent2LargeModel(): string {
-  return config.llm.largeModel;
 }

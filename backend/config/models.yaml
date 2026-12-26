@@ -1,0 +1,78 @@
+# Every AI model setting of the main app. Restart the backend after a change.
+# A wrong or missing entry stops the start with a clear message.
+# The API key is a secret and stays in .env (OPENAI_API_KEY).
+#
+# Models and efforts are the ones of carousel_BE/workspace/models.json (copied 2026-12-26).
+
+# A tier is a model with its settings.
+#   effort: low | medium | high. How long the model thinks. Leave it out for a model that does not reason.
+#   timeoutMs: how long one try may take. maxRetries: further tries after a timeout, a rate limit or a server error.
+# There is no temperature: gpt-6-luna refuses it when it reasons.
+tiers:
+  strong:
+    model: gpt-6-luna
+    effort: medium
+    timeoutMs: 150000
+    maxRetries: 2
+  cheap:
+    model: gpt-6-luna
+    effort: low
+    timeoutMs: 90000
+    maxRetries: 2
+  # Someone waits in front of the ideation chat.
+  chat:
+    model: gpt-6-luna
+    effort: low
+    timeoutMs: 90000
+    maxRetries: 1
+
+# Which tier each step uses. For one step alone, write for example:
+#   post_writer: { tier: strong, effort: high }
+steps:
+  # Post generation
+  post_brief: strong
+  post_writer: strong
+  quality_review: strong
+  quality_remediate: strong
+
+  # Ghostwriter
+  ghostwriter_question: strong
+  ghostwriter_context: strong
+  ghostwriter_summary: strong
+  ghostwriter_draft: strong
+
+  # Ideation chat
+  ideation_conversation_summary: chat
+  ideation_turn_state: chat
+  ideation_reply: chat
+  ideation_developed_summary: chat
+  ideation_draft: { tier: chat, effort: medium }
+
+  # Content planning
+  plan_autonomous_small: cheap
+  plan_autonomous_large: strong # 6 or more posts, or 14 or more pieces of evidence
+  plan_document_intelligence: cheap
+  plan_router: cheap
+  plan_strategy: strong
+  plan_content: { tier: strong, timeoutMs: 300000 } # writes many posts in one answer
+  plan_edit_chat: strong
+  chunk_summary: cheap # also used by the repurpose file analyst
+  section_summary: cheap
+  document_summary: strong
+  format_decision: cheap
+
+  # Repurpose documents, web pages and notes
+  repurpose_file_analyst: strong
+  repurpose_chat: strong
+  repurpose_merge: strong
+
+# Turns texts into vectors for the search. Vectors of two models cannot be compared:
+# after a change of the model, raise the version, so that content plans embed their texts again.
+# Repurpose sessions have to be analysed again.
+embedding:
+  model: text-embedding-3-small
+  version: v3
+
+# Only counts tokens when Docling cuts documents into chunks (a name tiktoken knows). Nothing is sent to this model.
+tokenizer:
+  model: gpt-4o

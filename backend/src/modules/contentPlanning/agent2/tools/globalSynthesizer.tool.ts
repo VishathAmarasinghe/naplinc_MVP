@@ -1,6 +1,6 @@
 import type { GlobalSynthesizerInput, GlobalSynthesizerOutput } from "../contracts";
 import type { Agent2Deps } from "../deps";
-import { agent2LargeModel, parseModelJson } from "../llm";
+import { parseModelJson } from "../llm";
 import { AGENT2_GLOBAL_SYNTHESIZER_SYSTEM } from "../prompts";
 
 /**
@@ -13,8 +13,7 @@ export async function executeGlobalSynthesizer(
   const sys = AGENT2_GLOBAL_SYNTHESIZER_SYSTEM;
 
   const res = await deps.llm.completeChat({
-    model: agent2LargeModel(),
-    temperature: 0.35,
+    step: "document_summary",
     response_format: { type: "json_object" },
     messages: [
       { role: "system", content: sys },

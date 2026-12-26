@@ -1,8 +1,6 @@
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
-import { ChatOpenAI } from '@langchain/openai';
 import { z } from 'zod';
-import { config } from '../../shared/config';
-import { OpenAINotConfiguredError } from './postGeneration.llm';
+import { stepChatModel } from '../../shared/llm/llm';
 import {
   POST_QUALITY_LINKEDIN_CHAR_MAX,
   POST_QUALITY_METRICS,
@@ -56,9 +54,6 @@ export async function runPostQualityRemediateLlm(params: {
   improvements: string[];
   brief?: unknown;
 }): Promise<PostQualityRemediateResult> {
-  if (!config.openai.apiKey) {
-    throw new OpenAINotConfiguredError();
-  }
 
   const trimmed = params.postText.trim();
   if (!trimmed) {
@@ -81,12 +76,7 @@ ${trimmed}
 
 Rewrite the full post now.`;
 
-  const modelName = config.llm.largeModel;
-  const model = new ChatOpenAI({
-    model: modelName,
-    temperature: 0.45,
-    apiKey: config.openai.apiKey,
-  });
+  const model = stepChatModel('quality_remediate');
 
   const structured = model.withStructuredOutput(postQualityRemediateOutputSchema, {
     name: 'linkedin_post_quality_remediate',

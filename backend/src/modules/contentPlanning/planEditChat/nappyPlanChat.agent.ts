@@ -1,6 +1,5 @@
-import { ChatOpenAI } from "@langchain/openai";
 import { createAgent, toolCallLimitMiddleware } from "langchain";
-import { config } from "../../../shared/config";
+import { stepChatModel } from "../../../shared/llm/llm";
 import { buildNappyPlanChatSystemPrompt } from "./nappyAgent.prompts";
 import { createNappyPlanChatTools } from "./nappyPlanChat.tools";
 import type { NappyPlanChatToolContext } from "./nappyPlanChat.toolContext";
@@ -15,12 +14,7 @@ export function createNappyPlanChatAgent(ctx: NappyPlanChatToolContext) {
     planId: ctx.planId,
     currentDateIso: ctx.nowIso(),
   });
-  const model = new ChatOpenAI({
-    model: config.llm.largeModel,
-    temperature: 0.25,
-    apiKey: config.openai.apiKey,
-    modelKwargs: { parallel_tool_calls: false },
-  });
+  const model = stepChatModel("plan_edit_chat", { tools: true });
   return createAgent({
     model,
     tools,

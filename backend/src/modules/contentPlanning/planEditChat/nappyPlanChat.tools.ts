@@ -166,7 +166,7 @@ export function createNappyPlanChatTools(ctx: NappyPlanChatToolContext) {
         return JSON.stringify({ hits: [], empty_reason: "QUERY_EMBED_FAILED" });
       }
       const chunks = await ctx.prisma.planKnowledgeChunk.findMany({
-        where: { workspaceId: ctx.workspaceId },
+        where: { workspaceId: ctx.workspaceId, embeddingModel: ctx.deps.embeddingModel },
         select: {
           id: true,
           planId: true,

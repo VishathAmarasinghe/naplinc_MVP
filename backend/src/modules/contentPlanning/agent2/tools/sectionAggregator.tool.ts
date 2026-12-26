@@ -1,6 +1,6 @@
 import type { SectionAggregatorInput, SectionAggregatorOutput } from "../contracts";
 import type { Agent2Deps } from "../deps";
-import { agent2SummaryModel, parseModelJson } from "../llm";
+import { parseModelJson } from "../llm";
 import { AGENT2_SECTION_AGGREGATOR_SYSTEM } from "../prompts";
 
 /**
@@ -18,8 +18,7 @@ export async function executeSectionAggregator(
   }).slice(0, 14000);
 
   const res = await deps.llm.completeChat({
-    model: agent2SummaryModel(),
-    temperature: 0.35,
+    step: "section_summary",
     response_format: { type: "json_object" },
     messages: [
       { role: "system", content: sys },

@@ -123,9 +123,9 @@ function writerSystemForIntake(intake: NormalizedTextPostIntake): string {
 export async function runWriterAgent(intake: NormalizedTextPostIntake, brief: PostBrief): Promise<WriterOutput> {
   const user = buildWriterUser(intake, brief);
   const raw = await chatJson({
+    step: 'post_writer',
     system: writerSystemForIntake(intake),
     user,
-    temperature: 0.65,
   });
   return coerceWriterOutput(raw);
 }
@@ -138,9 +138,9 @@ export async function runWriterAgentStreaming(
   const user = buildWriterUser(intake, brief);
   let lastSent = '';
   const raw = await chatJsonStream({
+    step: 'post_writer',
     system: writerSystemForIntake(intake),
     user,
-    temperature: 0.65,
     onChunk: (accumulated) => {
       const preview = extractPartialPostTextFromStreamingJson(accumulated);
       if (preview !== lastSent) {

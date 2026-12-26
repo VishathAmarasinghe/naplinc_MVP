@@ -1,20 +1,7 @@
-import OpenAI from 'openai';
-import { config } from '../../shared/config';
+import type { ModelStep } from '../../shared/config/models';
+import { openAiClient, stepRequest } from '../../shared/llm/llm';
 
-export class OpenAINotConfiguredError extends Error {
-  constructor() {
-    super('OPENAI_NOT_CONFIGURED');
-    this.name = 'OpenAINotConfiguredError';
-  }
-}
-
-function getClient(): OpenAI {
-  const key = config.openai.apiKey;
-  if (!key) {
-    throw new OpenAINotConfiguredError();
-  }
-  return new OpenAI({ apiKey: key });
-}
+export { OpenAINotConfiguredError } from '../../shared/llm/llm';
 
 function parseJsonFromModelText(text: string): unknown {
   const trimmed = text.trim();
@@ -26,21 +13,20 @@ function parseJsonFromModelText(text: string): unknown {
 }
 
 export async function chatJson(params: {
+  step: ModelStep;
   system: string;
   user: string;
-  temperature?: number;
 }): Promise<unknown> {
-  const client = getClient();
-  const model = config.openai.model;
+  const client = openAiClient();
+  const request = stepRequest(params.step);
   const res = await client.chat.completions.create({
-    model,
-    temperature: params.temperature ?? 0.45,
+    ...request.params,
     response_format: { type: 'json_object' },
     messages: [
       { role: 'system', content: params.system },
       { role: 'user', content: params.user },
     ],
-  });
+  }, request.options);
   const content = res.choices[0]?.message?.content;
   if (!content) {
     throw new Error('Model returned empty content');
@@ -53,23 +39,22 @@ export async function chatJson(params: {
  * so callers can surface partial `post_text` while the model is still writing.
  */
 export async function chatJsonStream(params: {
+  step: ModelStep;
   system: string;
   user: string;
-  temperature?: number;
   onChunk: (accumulatedRawJson: string) => void;
 }): Promise<unknown> {
-  const client = getClient();
-  const model = config.openai.model;
+  const client = openAiClient();
+  const request = stepRequest(params.step);
   const stream = await client.chat.completions.create({
-    model,
-    temperature: params.temperature ?? 0.45,
+    ...request.params,
     response_format: { type: 'json_object' },
     stream: true,
     messages: [
       { role: 'system', content: params.system },
       { role: 'user', content: params.user },
     ],
-  });
+  }, request.options);
 
   let full = '';
   for await (const chunk of stream) {

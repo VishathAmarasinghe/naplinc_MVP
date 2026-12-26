@@ -2,10 +2,9 @@
  * Document Intelligence agent — LangChain `createAgent` + `tool()` wrapping the DIA pipeline.
  * Orchestration with LangGraph can be added later at a higher level.
  */
-import { ChatOpenAI } from "@langchain/openai";
 import { createAgent, tool } from "langchain";
 import { z } from "zod";
-import { config } from "../../../shared/config";
+import { stepChatModel } from "../../../shared/llm/llm";
 import type { Agent2Deps } from "./deps";
 import { createDefaultAgent2Deps } from "./llm";
 import {
@@ -42,9 +41,6 @@ const pipelineInputSchema = z.object({
 
 export function createDocumentIntelligenceAgent(params?: {
   deps?: Agent2Deps;
-  /** Defaults to config.llm.smallModel */
-  model?: string;
-  temperature?: number;
 }) {
   const deps = params?.deps ?? createDefaultAgent2Deps();
 
@@ -82,11 +78,7 @@ export function createDocumentIntelligenceAgent(params?: {
     }
   );
 
-  const model = new ChatOpenAI({
-    model: params?.model ?? config.llm.smallModel,
-    temperature: params?.temperature ?? 0.2,
-    apiKey: config.openai.apiKey,
-  });
+  const model = stepChatModel("plan_document_intelligence", { tools: true, parallelToolCalls: true });
 
   return createAgent({
     model,
