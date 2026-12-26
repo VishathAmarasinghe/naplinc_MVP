@@ -192,6 +192,7 @@ enum PostEventType {
   CHANGES_REQUESTED
   APPROVAL_CANCELLED
   APPROVED_WITHOUT_REVIEW
+  STEP_SKIPPED
 }
 
 enum NotificationType {
@@ -1098,6 +1099,8 @@ model Post {
   qualityReview      Json?
   /// The version that may go out. Empty as soon as the content changes.
   approvedVersionId  String?
+  /// The place in its column of the board; the highest is on top.
+  boardRank          Float            @default(0)
   archivedAt         DateTime?
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt
@@ -1120,6 +1123,7 @@ model Post {
   approvalRounds   ApprovalRound[]
 
   @@index([workspaceId, archivedAt, updatedAt, id])
+  @@index([statusId, archivedAt, boardRank])
   @@map("posts")
 }
 
