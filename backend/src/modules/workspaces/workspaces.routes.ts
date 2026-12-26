@@ -8,6 +8,7 @@ import { workspacesController } from './workspaces.controller';
 import { postGenerationController } from '../postGeneration/postGeneration.controller';
 import { approvalSettingsRoutes } from '../approval/approvalSettings.routes';
 import { postsRoutes } from '../posts/posts.routes';
+import { statusesRoutes } from '../statuses/statuses.routes';
 import canvasProjectsRoutes from '../canvasProjects/canvasProjects.routes';
 import { canvasTemplatesRoutes } from '../canvasTemplates/canvasTemplates.routes';
 import { workspaceUploadsController } from '../workspaceUploads/workspaceUploads.controller';
@@ -135,6 +136,7 @@ router.get('/:workspaceId/post-generation-runs', (req, res) => postGenerationCon
 router.get('/:workspaceId/post-generation-runs/:runId', (req, res) => postGenerationController.get(req, res));
 router.use('/:workspaceId/posts', postsRoutes);
 router.use('/:workspaceId/approval-settings', approvalSettingsRoutes);
+router.use('/:workspaceId/statuses', statusesRoutes);
 router.use('/:workspaceId/canvas-projects', canvasProjectsRoutes);
 router.use('/:workspaceId/canvas-templates', canvasTemplatesRoutes);
 router.use('/:workspaceId/brand-kits', workspaceBrandKitsRoutes);

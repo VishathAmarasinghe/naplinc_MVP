@@ -1,6 +1,6 @@
 import prisma from '../../shared/database/prisma';
 import { HttpError } from '../../shared/http/httpError';
-import { ensureStatuses, nameOf } from '../posts/postRecords';
+import { ensureStatuses, lockStatuses, nameOf, readStatuses } from '../posts/postRecords';
 import { ROLE_LABEL } from '../workspaces/roleLabels';
 import { activeMembers, readApprovalRules, toApprover, toApproverRow } from './approvalRecords';
 import { normalizeApprovers, type ApproverInput } from './approvalRules';
@@ -54,12 +54,14 @@ export const approvalSettingsService = {
 
   /** Replaces everything. Open rounds keep the approvers they were started with. */
   async save(workspaceId: string, input: ApprovalSettingsInput): Promise<ApprovalSettingsDto> {
-    const statuses = (await ensureStatuses(workspaceId)).filter((status) => status.group === 'REVIEW');
+    await ensureStatuses(workspaceId);
     const sent = new Set(input.steps.map((step) => step.statusId));
-    if (sent.size !== input.steps.length || sent.size !== statuses.length || !statuses.every(({ id }) => sent.has(id))) {
-      throw new HttpError(400, 'The review steps have changed. Load the page again.');
-    }
     await prisma.$transaction(async (tx) => {
+      await lockStatuses(tx, workspaceId, 'SHARED');
+      const statuses = (await readStatuses(tx, workspaceId)).filter((status) => status.group === 'REVIEW');
+      if (sent.size !== input.steps.length || sent.size !== statuses.length || !statuses.every(({ id }) => sent.has(id))) {
+        throw new HttpError(400, 'The review steps have changed. Load the page again.');
+      }
       const members = await activeMembers(tx, workspaceId);
       const rows = input.steps.flatMap(({ statusId, approvers }) =>
         normalizeApprovers(approvers, members).map((approver, sequence) => {

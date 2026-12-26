@@ -10,6 +10,7 @@ import {
   firstStatus,
   loadForChange,
   lockPost,
+  readStatuses,
   StaleRevision,
   type PostViewer,
   type Tx,
@@ -47,8 +48,7 @@ export type ReviewActor = { kind: 'APP'; viewer: PostViewer } | { kind: 'LINK'; 
 type Author = { id: string; email: string } | null;
 const asAuthor = (author: Author) => author && { userId: author.id, email: author.email };
 
-const reviewStatuses = async (workspaceId: string) =>
-  (await ensureStatuses(workspaceId)).filter((status) => status.group === 'REVIEW');
+const reviewSteps = (statuses: PostStatus[]) => statuses.filter((status) => status.group === 'REVIEW');
 
 /** The default approvers, by review status. */
 async function defaultApprovers(tx: Tx, statuses: PostStatus[]): Promise<Map<string, ApproverInput[]>> {
@@ -99,7 +99,7 @@ export const approvalService = {
   /** What the request dialog starts with. */
   async proposal(viewer: PostViewer, workspaceId: string, postId: string) {
     const post = await loadForChange(prisma, viewer, workspaceId, postId);
-    const statuses = await reviewStatuses(workspaceId);
+    const statuses = reviewSteps(await ensureStatuses(workspaceId));
     const [rules, members, defaults] = await Promise.all([
       readApprovalRules(prisma, workspaceId),
       activeMembers(prisma, workspaceId),
@@ -130,9 +130,9 @@ export const approvalService = {
   },
 
   async request(viewer: PostViewer, workspaceId: string, postId: string, input: RequestInput): Promise<PostDetail> {
-    const statuses = await reviewStatuses(workspaceId);
     return postsService.change(viewer, workspaceId, postId, async (tx) => {
       const post = await loadPost(tx, viewer, workspaceId, postId, input.revision);
+      const statuses = reviewSteps(await readStatuses(tx, workspaceId));
       if (post.status.group === 'REVIEW') throw new HttpError(400, 'This post is in review already.');
       if (post.approvedVersionId) throw new HttpError(400, 'This post is approved already.');
       const content = contentOf(post);

@@ -14,6 +14,7 @@ import {
   firstStatus,
   loadForChange,
   lockPost,
+  lockStatuses,
   MEDIA,
   PERSON,
   postNotFound,
@@ -259,10 +260,11 @@ async function writeContent(
 export class PostsService {
   /** Creates posts in one transaction: all of them or none. */
   async createMany(viewer: PostViewer, workspaceId: string, inputs: CreatePostInput[]): Promise<string[]> {
-    const statuses = await ensureStatuses(workspaceId);
-    const statusId = statuses.find((status) => status.group === 'PREPARING')!.id;
+    await ensureStatuses(workspaceId);
     return prisma.$transaction(
       async (tx) => {
+        await lockStatuses(tx, workspaceId, 'SHARED');
+        const { id: statusId } = await firstStatus(tx, workspaceId, 'PREPARING');
         const ids: string[] = [];
         for (const input of inputs) {
           const { id } = await tx.post.create({

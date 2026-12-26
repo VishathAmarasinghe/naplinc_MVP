@@ -1,6 +1,7 @@
 import type { PostEventType, PostStatus, PostVersionReason, Prisma, WorkspaceMemberRole } from '@prisma/client';
 import prisma from '../../shared/database/prisma';
 import { HttpError } from '../../shared/http/httpError';
+import { inBoardOrder } from '../statuses/statusRules';
 import { canEditPost, DEFAULT_STATUSES, type PostContent } from './postRules';
 
 /** What posts and approvals share: reading and writing the rows of one post. */
@@ -41,8 +42,20 @@ export class StaleRevision extends Error {}
 
 export const postNotFound = () => new HttpError(404, 'This post does not exist or was deleted.');
 
+/**
+ * Keeps changes to the statuses of a workspace apart from changes to its posts: posts share the lock,
+ * whoever changes the statuses has it alone. It comes before every other lock, and statuses are read after it.
+ */
+export async function lockStatuses(tx: Tx, workspaceId: string, mode: 'SHARED' | 'EXCLUSIVE'): Promise<void> {
+  // The functions answer `void`, which only $executeRaw can take
+  if (mode === 'SHARED') await tx.$executeRaw`SELECT pg_advisory_xact_lock_shared(hashtextextended(${workspaceId}, 0))`;
+  else await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${workspaceId}, 0))`;
+}
+
 /** The first thing in every transaction that changes a post or its approval, so that they run one after another. */
 export async function lockPost(tx: Tx, postId: string): Promise<void> {
+  const post = await tx.post.findUnique({ where: { id: postId }, select: { workspaceId: true } });
+  if (post) await lockStatuses(tx, post.workspaceId, 'SHARED');
   await tx.$queryRaw`SELECT id FROM posts WHERE id = ${postId} FOR UPDATE`;
 }
 
@@ -81,14 +94,18 @@ export function firstStatus(tx: Tx, workspaceId: string, group: PostStatus['grou
   return tx.postStatus.findFirstOrThrow({ where: { workspaceId, group }, orderBy: { sequence: 'asc' } });
 }
 
+/** The statuses in board order. In a transaction that depends on them, after `lockStatuses`. */
+export async function readStatuses(tx: Tx, workspaceId: string): Promise<PostStatus[]> {
+  return inBoardOrder(await tx.postStatus.findMany({ where: { workspaceId }, orderBy: { sequence: 'asc' } }));
+}
+
 /** The statuses in board order. Creates the four default ones when the workspace has none. */
 export async function ensureStatuses(workspaceId: string): Promise<PostStatus[]> {
-  const read = () => prisma.postStatus.findMany({ where: { workspaceId }, orderBy: { sequence: 'asc' } });
-  const found = await read();
+  const found = await readStatuses(prisma, workspaceId);
   if (found.length) return found;
   await prisma.postStatus.createMany({
     data: DEFAULT_STATUSES.map((status) => ({ ...status, workspaceId })),
     skipDuplicates: true,
   });
-  return read();
+  return readStatuses(prisma, workspaceId);
 }
