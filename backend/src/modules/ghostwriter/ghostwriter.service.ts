@@ -177,6 +177,7 @@ function ghostwriterNormalizedIntake(
     locale: 'en',
     mustInclude: [],
     mustAvoid: [],
+    sourceContext: [],
     emojiPolicy: 'minimal',
     hashtagPolicy: 'few',
   };

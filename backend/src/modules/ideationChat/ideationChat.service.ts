@@ -217,6 +217,7 @@ function normalizedFromContext(ctx: IdeationChatExtractedContextDto): Normalized
     locale: 'en',
     mustInclude: [],
     mustAvoid: [],
+    sourceContext: [],
     emojiPolicy: 'minimal',
     hashtagPolicy: 'few',
   };

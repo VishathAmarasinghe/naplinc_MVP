@@ -115,9 +115,8 @@ function coerceWriterOutput(data: unknown): WriterOutput {
 }
 
 function writerSystemForIntake(intake: NormalizedTextPostIntake): string {
-  const templateAddendum = isPostTemplateId(intake.templateId ?? '')
-    ? getPostTemplateWriterAddendum(intake.templateId)
-    : '';
+  const templateId = intake.templateId ?? '';
+  const templateAddendum = isPostTemplateId(templateId) ? getPostTemplateWriterAddendum(templateId) : '';
   return `${WRITER_SYSTEM}${templateAddendum}`;
 }
 
