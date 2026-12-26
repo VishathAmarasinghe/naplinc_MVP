@@ -2,7 +2,9 @@
 
 import { AppSidebar } from '../components/Sidebar';
 import { Topbar } from '../components/Topbar';
-import { sampleMenuData } from '../components/Sidebar/sampleData';
+import { menuFor, sampleMenuData } from '../components/Sidebar/sampleData';
+import { useWaitingCount } from '../components/posts/approval/useWaitingCount';
+import { useWorkspaceRole } from '../components/posts/PostsList';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { getActiveIdsFromPath, navigateToMenuItem } from '../utils/routing';
@@ -39,6 +41,10 @@ function LayoutShell({ children }: LayoutWrapperProps) {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { user, loading, isAuthenticated, authInitialized } = useAppSelector(selectAuth);
+
+  const { workspaceId, isClient } = useWorkspaceRole();
+  const waiting = useWaitingCount(workspaceId);
+  const sections = useMemo(() => menuFor(isClient, waiting), [isClient, waiting]);
 
   // Initialize session (HttpOnly cookie from API domain)
   useEffect(() => {
@@ -143,7 +149,7 @@ function LayoutShell({ children }: LayoutWrapperProps) {
     >
       {!hideChrome ? (
         <AppSidebar
-          sections={sampleMenuData}
+          sections={sections}
           activeItemId={activeItemId}
           activeSubItemId={activeSubItemId}
           onItemClick={handleItemClick}

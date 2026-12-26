@@ -23,11 +23,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useLayoutChrome } from '@/contexts/LayoutChromeContext';
 import { LINKEDIN_POST_CHAR_MAX } from '@/lib/linkedinPreviewSpec';
 import { markdownEmphasisToLinkedInUnicode } from '@/lib/markdownLinkedInNormalize';
+import { approvalLine, listNames, outsideReaders } from '@/lib/posts/approvalText';
 import { postTitle, readyProblem } from '@/lib/posts/postText';
 import type { SaveState } from '@/lib/posts/saveQueue';
 import { cn } from '@/lib/utils';
 import { postsService, type PostDetail, type PostOptions } from '@/services/postsService';
 import { emitToast } from '@/utils/toastEvents';
+import { ApprovalActions } from './approval/ApprovalActions';
+import { ApprovalPanel } from './approval/ApprovalPanel';
+import { DecisionBar } from './approval/DecisionBar';
 import { ConflictDialog } from './ConflictDialog';
 import { LinkedInPreview } from './LinkedInPreview';
 import { AddMediaButton, PostMedia, usePostMediaUpload } from './PostMedia';
@@ -69,6 +73,9 @@ function SaveStatus({ state, onRetry }: { state: SaveState; onRetry: () => void 
   );
 }
 
+/** While an email is on its way, its state is asked for again. */
+const MAIL_CHECK_MS = 3000;
+
 function readOnlyReason(post: PostDetail): string | null {
   if (post.archivedAt) return 'This post is archived. Restore it in the list of posts to change it.';
   if (post.status.group === 'PUBLISHED') return 'This post is published and cannot be changed.';
@@ -91,7 +98,7 @@ export function PostEditor({
   const router = useRouter();
   const { setHideChrome } = useLayoutChrome();
   const editor = usePostEditor(workspaceId, initialPost);
-  const { post, setPost, draft, saveState, change, flush, retry, keepMine, takeServerPost } = editor;
+  const { post, setPost, draft, saveState, change, flush, retry, keepMine, takeServerPost, refresh } = editor;
   const upload = usePostMediaUpload(workspaceId, editor);
   const comments = usePostComments(workspaceId, initialPost.id);
   const textareaRef = React.useRef<HTMLTextAreaElement | null>(null);
@@ -105,14 +112,31 @@ export function PostEditor({
   }, [setHideChrome]);
 
   const lockedBecause = readOnlyReason(post);
-  const readOnly = lockedBecause !== null;
+  const readOnly = lockedBecause !== null || post.locked !== null;
+  const approvalText = post.archivedAt ? null : approvalLine(post);
+  const readers = outsideReaders(post.approval);
+
+  React.useEffect(() => {
+    const onFocus = () => void refresh();
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [refresh]);
+
+  const sending = Boolean(
+    post.approval.state === 'IN_REVIEW' &&
+      post.approval.round?.steps.some((step) => step.reviewers.some((r) => r.mail === 'PENDING')),
+  );
+  React.useEffect(() => {
+    if (!sending) return;
+    const timer = setInterval(() => void refresh(), MAIL_CHECK_MS);
+    return () => clearInterval(timer);
+  }, [sending, refresh]);
   const setText = (text: string) => change({ text });
   const setTextFromAi = (text: string) => change({ text: markdownEmphasisToLinkedInUnicode(text) }, 'now');
 
-  // Review comes with approval, Published only by posting: both cannot be chosen here
   const status = options.statuses.find((s) => s.id === draft.statusId) ?? post.status;
   const statuses = options.statuses.filter(
-    (s) => s.group === 'PREPARING' || s.group === 'READY' || s.id === status.id,
+    (s) => post.moves.includes(s.id) || s.id === status.id || s.id === post.status.id,
   );
   const setStatus = (statusId: string) => {
     const target = options.statuses.find((s) => s.id === statusId);
@@ -135,7 +159,7 @@ export function PostEditor({
           <ArrowLeftIcon />
         </Button>
         <h1 className="min-w-0 flex-1 basis-40 truncate text-base font-semibold">{postTitle(draft.text)}</h1>
-        {readOnly ? null : <SaveStatus state={saveState} onRetry={() => void retry()} />}
+        {readOnly && saveState.kind === 'saved' ? null : <SaveStatus state={saveState} onRetry={() => void retry()} />}
         {post.ideationSessionId && post.generationRunId && !readOnly ? (
           <Button variant="outline" size="sm" onClick={() => setChatOpen(true)}>
             <MessageSquareIcon data-icon="inline-start" />
@@ -166,13 +190,26 @@ export function PostEditor({
           }))}
           value={status.id}
           onValueChange={setStatus}
-          disabled={readOnly}
+          disabled={!post.moves.length}
         />
+        <ApprovalActions workspaceId={workspaceId} editor={editor} />
       </header>
 
       {lockedBecause ? (
         <p className="flex shrink-0 items-center gap-2 border-b bg-muted/50 px-4 py-2 text-sm sm:px-6">
           <LockIcon className="size-4 shrink-0" /> {lockedBecause}
+        </p>
+      ) : null}
+
+      {approvalText ? (
+        <p
+          className={cn(
+            'flex shrink-0 items-start gap-2 border-b bg-muted/50 px-4 py-2 text-sm sm:px-6',
+            (post.approval.state === 'CHANGES_REQUESTED' || post.approval.round?.overdue) && 'bg-warning/10',
+          )}
+        >
+          {post.locked ? <LockIcon className="mt-0.5 size-4 shrink-0" aria-hidden /> : null}
+          <span className="line-clamp-2 min-w-0 wrap-break-word">{approvalText}</span>
         </p>
       ) : null}
 
@@ -202,6 +239,7 @@ export function PostEditor({
           <Tabs defaultValue="preview">
             <TabsList className="mb-2 w-full">
               <TabsTrigger value="preview">Preview</TabsTrigger>
+              <TabsTrigger value="approval">Approval</TabsTrigger>
               <TabsTrigger value="comments">
                 Comments{comments.open ? ` (${comments.open})` : ''}
               </TabsTrigger>
@@ -216,12 +254,16 @@ export function PostEditor({
                 authorImageUrl={profile ? profile.avatarUrl : (post.author?.imageUrl ?? null)}
               />
             </TabsContent>
+            <TabsContent value="approval">
+              <ApprovalPanel workspaceId={workspaceId} post={post} onPost={takeServerPost} />
+            </TabsContent>
             <TabsContent value="comments">
               <PostComments
                 state={comments}
                 viewerId={viewerId}
                 canResolveAll={post.canEdit}
                 readOnly={Boolean(post.archivedAt)}
+                hint={readers.length ? `${listNames(readers)} can read what you write during this step.` : null}
               />
             </TabsContent>
             <TabsContent value="history">
@@ -230,6 +272,8 @@ export function PostEditor({
           </Tabs>
         </aside>
       </div>
+
+      <DecisionBar workspaceId={workspaceId} post={post} onPost={takeServerPost} />
 
       <footer className="flex shrink-0 flex-wrap items-center gap-x-1 gap-y-2 border-t px-3 py-2">
         {readOnly ? null : (

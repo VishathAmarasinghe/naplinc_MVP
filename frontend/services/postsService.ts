@@ -17,6 +17,78 @@ export type PostContent = {
   profileId: string | null;
 };
 
+export type WorkspaceRole = 'OWNER' | 'ADMIN' | 'CONTENT_MANAGER' | 'TEAM_MEMBER' | 'CLIENT';
+export type ApproverInput =
+  | { kind: 'MEMBER'; userId: string }
+  | { kind: 'ROLE'; role: WorkspaceRole }
+  | { kind: 'EMAIL'; email: string };
+export type ApprovalMember = { userId: string; name: string; email: string; role: WorkspaceRole };
+export type ReviewDecision = 'APPROVED' | 'CHANGES_REQUESTED';
+
+export type ApprovalReviewer = {
+  id: string;
+  name: string;
+  email: string;
+  /** Asked by email only, without an account. */
+  outside: boolean;
+  client: boolean;
+  decision: ReviewDecision | null;
+  decidedAt: string | null;
+  mail: 'PENDING' | 'SENT' | 'FAILED';
+  needed: boolean;
+  /** No longer in the workspace, or without the role they were asked for. */
+  gone: boolean;
+};
+
+export type ApprovalStep = {
+  name: string;
+  approved: number;
+  total: number;
+  approvers: string[];
+  reviewers: ApprovalReviewer[];
+};
+
+export type PostApproval = {
+  required: boolean;
+  state: 'NONE' | 'IN_REVIEW' | 'CHANGES_REQUESTED' | 'APPROVED' | 'APPROVED_WITHOUT_REVIEW';
+  round: {
+    id: string;
+    currentStep: number;
+    note: string | null;
+    dueAt: string | null;
+    overdue: boolean;
+    requestedBy: PostPerson | null;
+    createdAt: string;
+    steps: ApprovalStep[];
+    changes: { by: string; comment: string; at: string } | null;
+  } | null;
+  /** Set while this person is asked. */
+  mine: { roundId: string; step: number; decision: ReviewDecision | null; needed: boolean } | null;
+  actions: { request: boolean; edit: boolean; override: boolean; remind: boolean };
+};
+
+export type ApprovalProposal = {
+  steps: {
+    statusId: string;
+    name: string;
+    color: string;
+    approvers: ApproverInput[];
+    /** Default approvers that could not be used, in words. */
+    missing: string[];
+    mayChange: boolean;
+  }[];
+  members: ApprovalMember[];
+  roles: { role: WorkspaceRole; people: number }[];
+  dueAt: string | null;
+};
+
+export type ApprovalRequest = {
+  revision: number;
+  steps: { statusId: string; approvers: ApproverInput[] }[];
+  note: string | null;
+  dueAt: string | null;
+};
+
 export type PostDetail = PostContent & {
   id: string;
   revision: number;
@@ -31,6 +103,11 @@ export type PostDetail = PostContent & {
   qualityReview: PostQualityReviewDTO | null;
   planItem: { id: string; title: string; description: string } | null;
   canEdit: boolean;
+  /** The statuses that a save accepts now. */
+  moves: string[];
+  /** Why the content cannot be changed, whoever asks. */
+  locked: 'REVIEW' | 'APPROVED' | null;
+  approval: PostApproval;
   archivedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -59,6 +136,15 @@ export type PostListItem = {
   mediaCount: number;
   thumbnailUrl: string | null;
   commentCount: number;
+  approval: {
+    state: PostApproval['state'];
+    needsApproval: boolean;
+    approved: number;
+    total: number;
+    stepName: string | null;
+    dueAt: string | null;
+    overdue: boolean;
+  } | null;
   canEdit: boolean;
   updatedAt: string;
   archivedAt: string | null;
@@ -88,8 +174,28 @@ export type PostVersion = {
 
 export type PostEvent = {
   id: string;
-  type: 'CREATED' | 'EDITED' | 'STATUS_CHANGED' | 'RESTORED' | 'ARCHIVED' | 'UNARCHIVED';
-  data: { from?: string; to?: string; origin?: PostOrigin; versionCreatedAt?: string };
+  type:
+    | 'CREATED'
+    | 'EDITED'
+    | 'STATUS_CHANGED'
+    | 'RESTORED'
+    | 'ARCHIVED'
+    | 'UNARCHIVED'
+    | 'APPROVAL_REQUESTED'
+    | 'STEP_APPROVED'
+    | 'CHANGES_REQUESTED'
+    | 'APPROVAL_CANCELLED'
+    | 'APPROVED_WITHOUT_REVIEW';
+  data: {
+    from?: string;
+    to?: string;
+    origin?: PostOrigin;
+    versionCreatedAt?: string;
+    stepName?: string;
+    /** Done with the review link sent to this address; then there is no actor. */
+    linkEmail?: string;
+    reason?: string;
+  };
   actor: PostPerson | null;
   createdAt: string;
 };
@@ -98,6 +204,8 @@ export type PostComment = {
   id: string;
   parentId: string | null;
   author: PostPerson | null;
+  /** Written with the review link sent to this address. */
+  linkEmail: string | null;
   text: string;
   resolvedAt: string | null;
   createdAt: string;
@@ -127,6 +235,11 @@ export function conflictPost(error: unknown): ServerPost | null {
 
 export function errorStatus(error: unknown): number | null {
   return axios.isAxiosError(error) ? (error.response?.status ?? null) : null;
+}
+
+async function postApproval(workspaceId: string, postId: string, action: string, body: object): Promise<PostDetail> {
+  const { data } = await client.post<{ post: PostDetail }>(`${base(workspaceId)}/${postId}/approval/${action}`, body);
+  return data.post;
 }
 
 export const postsService = {
@@ -160,6 +273,42 @@ export const postsService = {
       SLOW
     );
     return data;
+  },
+
+  /** The posts that wait for this person's answer, the most urgent first. */
+  async waiting(workspaceId: string): Promise<{ items: PostListItem[]; count: number }> {
+    const { data } = await client.get<{ items: PostListItem[]; count: number }>(`${base(workspaceId)}/waiting`);
+    return data;
+  },
+
+  async approvalProposal(workspaceId: string, postId: string): Promise<ApprovalProposal> {
+    const { data } = await client.get<{ proposal: ApprovalProposal }>(`${base(workspaceId)}/${postId}/approval/proposal`);
+    return data.proposal;
+  },
+
+  requestApproval(workspaceId: string, postId: string, body: ApprovalRequest) {
+    return postApproval(workspaceId, postId, 'request', body);
+  },
+
+  decide(
+    workspaceId: string,
+    postId: string,
+    body: { roundId: string; step: number; decision: ReviewDecision; comment?: string },
+  ) {
+    return postApproval(workspaceId, postId, 'decision', body);
+  },
+
+  /** Opens a locked post for changes; ends its review or its approval. */
+  reopen(workspaceId: string, postId: string, revision: number) {
+    return postApproval(workspaceId, postId, 'edit', { revision });
+  },
+
+  approveWithoutReview(workspaceId: string, postId: string, revision: number, reason: string) {
+    return postApproval(workspaceId, postId, 'override', { revision, reason });
+  },
+
+  remind(workspaceId: string, postId: string, reviewerId: string) {
+    return postApproval(workspaceId, postId, `reviewers/${reviewerId}/remind`, {});
   },
 
   async get(workspaceId: string, postId: string): Promise<PostDetail> {

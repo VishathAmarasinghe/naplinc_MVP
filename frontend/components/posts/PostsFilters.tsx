@@ -109,7 +109,7 @@ export function PostsFilters({
     <div role="search" className="flex min-w-0 flex-wrap items-center gap-2">
       <SearchField value={filters.search ?? ''} onChange={(search) => onChange({ search: search || undefined })} />
       {select('statusId', 'Status', 'All statuses', options?.statuses ?? [])}
-      {select('authorId', 'Author', 'All authors', options?.authors ?? [])}
+      {options?.authors.length ? select('authorId', 'Author', 'All authors', options.authors) : null}
       {options?.profiles.length ? select('profileId', 'LinkedIn profile', 'All profiles', options.profiles) : null}
       <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
         Changed

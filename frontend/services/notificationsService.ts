@@ -3,11 +3,17 @@ import { API_CONFIG } from '@/config/api.config';
 
 export type AppNotification = {
   id: string;
-  type: 'POST_COMMENT';
+  type:
+    | 'POST_COMMENT'
+    | 'APPROVAL_REQUESTED'
+    | 'APPROVAL_REMINDER'
+    | 'APPROVAL_CANCELLED'
+    | 'POST_APPROVED'
+    | 'CHANGES_REQUESTED';
   postId: string | null;
   workspaceId: string;
   workspaceName: string;
-  data: { actorName: string; excerpt: string };
+  data: { actorName: string; excerpt: string; stepName?: string };
   readAt: string | null;
   createdAt: string;
 };

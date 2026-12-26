@@ -19,6 +19,8 @@ import { errorStatus, postsService, type PostDetail, type PostOptions } from '@/
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectAuth, switchWorkspace } from '@/store/slices/auth';
 import { PostEditor } from './PostEditor';
+import { useWorkspaceRole } from './PostsList';
+import { PostReview } from './PostReview';
 
 type Loaded =
   | { kind: 'loading' }
@@ -29,6 +31,7 @@ type Loaded =
 function LoadedPost({ workspaceId, postId, viewerId }: { workspaceId: string; postId: string; viewerId: string }) {
   const [loaded, setLoaded] = React.useState<Loaded>({ kind: 'loading' });
   const [attempt, setAttempt] = React.useState(0);
+  const { isClient } = useWorkspaceRole();
 
   React.useEffect(() => {
     let cancelled = false;
@@ -45,6 +48,9 @@ function LoadedPost({ workspaceId, postId, viewerId }: { workspaceId: string; po
     };
   }, [workspaceId, postId, attempt]);
 
+  if (loaded.kind === 'post' && isClient) {
+    return <PostReview workspaceId={workspaceId} initialPost={loaded.post} viewerId={viewerId} />;
+  }
   if (loaded.kind === 'post') {
     return (
       <PostEditor

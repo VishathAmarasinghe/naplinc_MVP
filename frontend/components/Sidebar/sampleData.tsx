@@ -3,6 +3,7 @@
 import { MenuSection } from './types';
 import {
   CalendarPlusIcon,
+  ClipboardCheckIcon,
   FilePlusIcon,
   FilesIcon,
   GalleryHorizontalEndIcon,
@@ -12,6 +13,19 @@ import {
   RefreshCwIcon,
   SettingsIcon,
 } from 'lucide-react';
+
+/** What clients have in the sidebar. */
+const CLIENT_ITEMS = ['approvals', 'posts-list', 'settings'];
+
+/** The menu for this person, with the number of posts that wait for them. */
+export function menuFor(isClient: boolean, waiting: number): MenuSection[] {
+  return sampleMenuData.flatMap((section) => {
+    const items = section.items
+      .filter((item) => !isClient || CLIENT_ITEMS.includes(item.id))
+      .map((item) => (item.id === 'approvals' && waiting ? { ...item, badge: waiting } : item));
+    return items.length ? [{ ...section, items }] : [];
+  });
+}
 
 export const sampleMenuData: MenuSection[] = [
   {
@@ -30,6 +44,12 @@ export const sampleMenuData: MenuSection[] = [
         icon: <FilesIcon />,
         path: '/posts',
         matchChildPaths: true,
+      },
+      {
+        id: 'approvals',
+        title: 'Waiting for me',
+        icon: <ClipboardCheckIcon />,
+        path: '/approvals',
       },
     ],
   },

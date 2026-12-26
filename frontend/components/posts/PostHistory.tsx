@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { approvalEventText, eventActor } from '@/lib/posts/approvalText';
 import { formatDateTime, postTitle } from '@/lib/posts/postText';
 import { APIService } from '@/services/api';
 import {
@@ -47,6 +48,8 @@ function describe({ type, data }: PostEvent): string {
       return 'archived the post';
     case 'UNARCHIVED':
       return 'took the post out of the archive';
+    default:
+      return approvalEventText({ type, data }) ?? 'changed the post';
   }
 }
 
@@ -173,8 +176,8 @@ export function PostHistory({
       <ol className="flex flex-col gap-1">
         {entries.map((entry) =>
           'event' in entry ? (
-            <li key={entry.event.id} className="px-2 py-1.5 text-sm">
-              <span className="font-semibold">{entry.event.actor?.name ?? 'A former member'}</span>{' '}
+            <li key={entry.event.id} className="px-2 py-1.5 text-sm wrap-break-word">
+              <span className="font-semibold">{eventActor(entry.event)}</span>{' '}
               {describe(entry.event)}
               <time dateTime={entry.at} className="block text-xs text-muted-foreground">
                 {formatDateTime(entry.at)}

@@ -76,6 +76,7 @@ export function usePostEditor(workspaceId: string, initialPost: PostDetail) {
       show({ ...draftOf(server), ...own });
     };
 
+    let isSaved = true;
     const saves = createSaveQueue({
       revision: initialPost.revision,
       save: async (revision, change) => {
@@ -91,7 +92,10 @@ export function usePostEditor(workspaceId: string, initialPost: PostDetail) {
       isRefused: (e) => errorStatus(e) === 400,
       matches,
       errorMessage: APIService.getErrorMessage,
-      onState: setSaveState,
+      onState: (state) => {
+        isSaved = state.kind === 'saved';
+        setSaveState(state);
+      },
       onRefused: (message, dropped) => {
         emitToast(message, 'error');
         show({
@@ -101,7 +105,7 @@ export function usePostEditor(workspaceId: string, initialPost: PostDetail) {
         });
       },
     });
-    return { ...saves, adopt, show, latest: () => latest };
+    return { ...saves, adopt, show, latest: () => latest, isSaved: () => isSaved };
   });
 
   /** Shows a change at once and saves it: after a pause in typing, or right away. */
@@ -125,6 +129,14 @@ export function usePostEditor(workspaceId: string, initialPost: PostDetail) {
     },
     [queue],
   );
+
+  /** Shows what happened elsewhere, for example an answer by email. Never replaces unsaved text. */
+  const refresh = React.useCallback(async () => {
+    if (!queue.isSaved()) return;
+    const before = queue.revision();
+    const server = await postsService.get(workspaceId, initialPost.id).catch(() => null);
+    if (server && queue.isSaved() && queue.revision() === before) takeServerPost(server);
+  }, [queue, takeServerPost, workspaceId, initialPost.id]);
 
   const keepMine = React.useCallback(
     (server: ServerPost) => {
@@ -161,6 +173,7 @@ export function usePostEditor(workspaceId: string, initialPost: PostDetail) {
     retry: queue.retry,
     keepMine,
     takeServerPost,
+    refresh,
   };
 }
 

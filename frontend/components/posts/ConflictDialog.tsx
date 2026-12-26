@@ -44,8 +44,9 @@ export function ConflictDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>This post was changed in the meantime</AlertDialogTitle>
           <AlertDialogDescription>
-            Another version was saved while you were editing. Choose which one goes on. If you still need something from
-            the other one, copy it first.
+            {server?.locked
+              ? 'It was sent to review or approved while you were editing, so your last change cannot be saved. Copy it first if you still need it.'
+              : 'Another version was saved while you were editing. Choose which one goes on. If you still need something from the other one, copy it first.'}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {server ? (
@@ -58,7 +59,7 @@ export function ConflictDialog({
               <Button variant="outline" onClick={() => onUseTheirs(server)}>
                 Use theirs
               </Button>
-              <Button onClick={() => onKeepMine(server)}>Keep mine</Button>
+              {server.locked ? null : <Button onClick={() => onKeepMine(server)}>Keep mine</Button>}
             </AlertDialogFooter>
           </>
         ) : null}

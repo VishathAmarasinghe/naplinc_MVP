@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { signInPath } from './lib/postLoginRedirect';
 
-const PUBLIC_PREFIXES = ['/signin', '/signup', '/reset-password'] as const;
+const PUBLIC_PREFIXES = ['/signin', '/signup', '/reset-password', '/review'] as const;
 
 function isPublicPath(pathname: string): boolean {
   return PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));

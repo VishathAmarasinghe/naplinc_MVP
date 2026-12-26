@@ -47,6 +47,7 @@ import { useAppSelector } from '@/store/hooks';
 import { selectAuth } from '@/store/slices/auth';
 import { emitToast } from '@/utils/toastEvents';
 import { FILTERS, PostsFilters, toQuery, type PostFilters } from './PostsFilters';
+import { ApprovalBadge } from './approval/ApprovalBadge';
 import { StatusDot } from './StatusDot';
 
 const PAGE_SIZE = 25;
@@ -88,6 +89,7 @@ function PostRow({
             <StatusDot color={post.status.color} />
             {post.status.name}
           </Badge>
+          <ApprovalBadge approval={post.approval} />
           <span>{post.author?.name ?? 'Former member'}</span>
           {post.profile ? <span>for {post.profile.name}</span> : null}
           <span>Changed {formatDateTime(post.updatedAt)}</span>
@@ -128,7 +130,7 @@ function PostRow({
   );
 }
 
-function List({ workspaceId }: { workspaceId: string }) {
+function List({ workspaceId, isClient }: { workspaceId: string; isClient: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -235,6 +237,8 @@ function List({ workspaceId }: { workspaceId: string }) {
         </EmptyContent>
       </Empty>
     );
+  } else if (isClient && !filtered && !page.items.length) {
+    body = <NoPostsForClient />;
   } else if (!page.items.length && !page.nextCursor) {
     body = (
       <Empty className="border">
@@ -283,16 +287,18 @@ function List({ workspaceId }: { workspaceId: string }) {
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
         <PostsFilters filters={filters} options={options} onChange={setFilters} />
-        <ToggleGroup
-          variant="outline"
-          spacing={0}
-          aria-label="Which posts"
-          value={[archived ? 'archived' : 'active']}
-          onValueChange={([next]) => next && setFilters({ archived: next === 'archived' ? 'true' : undefined })}
-        >
-          <ToggleGroupItem value="active">Active</ToggleGroupItem>
-          <ToggleGroupItem value="archived">Archived</ToggleGroupItem>
-        </ToggleGroup>
+        {isClient ? null : (
+          <ToggleGroup
+            variant="outline"
+            spacing={0}
+            aria-label="Which posts"
+            value={[archived ? 'archived' : 'active']}
+            onValueChange={([next]) => next && setFilters({ archived: next === 'archived' ? 'true' : undefined })}
+          >
+            <ToggleGroupItem value="active">Active</ToggleGroupItem>
+            <ToggleGroupItem value="archived">Archived</ToggleGroupItem>
+          </ToggleGroup>
+        )}
       </div>
       {body}
       <AlertDialog open={Boolean(toDelete)} onOpenChange={(open) => !open && setToDelete(null)}>
@@ -339,17 +345,22 @@ export function NoPostsForClient() {
   );
 }
 
-export function useWorkspaceRole(): { workspaceId: string | null; isClient: boolean } {
+export function useWorkspaceRole(): {
+  workspaceId: string | null;
+  isClient: boolean;
+  /** May change the settings of the workspace. */
+  isManager: boolean;
+} {
   const { user } = useAppSelector(selectAuth);
   const workspaceId = (user?.activeWorkspaceId as string | undefined) ?? null;
   const workspaces = (user?.workspaces ?? []) as { id: string; roleKey: string }[];
-  return { workspaceId, isClient: workspaces.find((w) => w.id === workspaceId)?.roleKey === 'CLIENT' };
+  const role = workspaces.find((w) => w.id === workspaceId)?.roleKey;
+  return { workspaceId, isClient: role === 'CLIENT', isManager: role === 'OWNER' || role === 'ADMIN' };
 }
 
 /** All posts of the active workspace, with search and filters. */
 export function PostsList() {
   const { workspaceId, isClient } = useWorkspaceRole();
   if (!workspaceId) return null;
-  if (isClient) return <NoPostsForClient />;
-  return <List key={workspaceId} workspaceId={workspaceId} />;
+  return <List key={workspaceId} workspaceId={workspaceId} isClient={isClient} />;
 }

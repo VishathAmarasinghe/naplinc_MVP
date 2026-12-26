@@ -11,6 +11,24 @@ import { notificationsService, type AppNotification } from '@/services/notificat
 
 const REFRESH_MS = 60_000;
 
+function sentence({ type, data }: AppNotification): string {
+  switch (type) {
+    case 'POST_COMMENT':
+      return `${data.actorName} commented on your post`;
+    case 'APPROVAL_REQUESTED':
+      return `${data.actorName} asks you to review a post`;
+    case 'APPROVAL_REMINDER':
+      return `${data.actorName} still waits for your review`;
+    case 'APPROVAL_CANCELLED':
+      // With a step it is for the writer: nobody was left to ask
+      return data.stepName ? 'The review of your post has stopped' : `${data.actorName} ended a review you were asked for`;
+    case 'POST_APPROVED':
+      return `${data.actorName} approved your post`;
+    case 'CHANGES_REQUESTED':
+      return `${data.actorName} asks for changes to your post`;
+  }
+}
+
 /** The number of unread notifications, kept fresh while the window is visible. */
 function useUnreadCount() {
   const [count, setCount] = React.useState(0);
@@ -127,7 +145,7 @@ export function NotificationBell() {
                   <span className="min-w-0 flex-1">
                     <span className={cn('block wrap-break-word', !item.readAt && 'font-medium')}>
                       {item.readAt ? null : <span className="sr-only">New: </span>}
-                      {item.data.actorName} commented on your post
+                      {sentence(item)}
                     </span>
                     <span className="line-clamp-2 block wrap-break-word text-muted-foreground">{item.data.excerpt}</span>
                     <span className="block text-xs text-muted-foreground">

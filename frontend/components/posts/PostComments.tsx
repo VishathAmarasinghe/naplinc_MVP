@@ -127,7 +127,7 @@ function CommentForm({
 }
 
 function CommentText({ comment }: { comment: PostComment }) {
-  const name = comment.author?.name ?? 'Former member';
+  const name = comment.author?.name ?? comment.linkEmail ?? 'Former member';
   return (
     <div className="flex gap-2.5">
       <Avatar className="size-7">
@@ -224,11 +224,14 @@ export function PostComments({
   viewerId,
   canResolveAll,
   readOnly,
+  hint,
 }: {
   state: ReturnType<typeof usePostComments>;
   viewerId: string;
   canResolveAll: boolean;
   readOnly: boolean;
+  /** Who else reads what is written now. */
+  hint?: string | null;
 }) {
   const { comments, failed, load, add, resolve } = state;
   if (!comments) {
@@ -265,12 +268,15 @@ export function PostComments({
         <p className="py-4 text-center text-sm text-muted-foreground">No comments yet.</p>
       )}
       {readOnly ? null : (
-        <CommentForm
-          label="New comment"
-          placeholder="Write a comment…"
-          button="Comment"
-          onSend={(text) => add(text)}
-        />
+        <div className="flex flex-col gap-2">
+          {hint ? <p className="text-sm text-muted-foreground">{hint}</p> : null}
+          <CommentForm
+            label="New comment"
+            placeholder="Write a comment…"
+            button="Comment"
+            onSend={(text) => add(text)}
+          />
+        </div>
       )}
     </div>
   );

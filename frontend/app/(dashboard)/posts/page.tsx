@@ -10,7 +10,7 @@ export default function Page() {
   return (
     <LayoutWrapper>
       <DashboardPageBox>
-        <PageTitle className="mb-5" title="Posts" description="Every post of this workspace, newest change first." />
+        <PageTitle className="mb-5" title="Posts" description="The posts of this workspace that you can see, newest change first." />
         <Suspense>
           <PostsList />
         </Suspense>

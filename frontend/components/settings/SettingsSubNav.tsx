@@ -12,6 +12,7 @@ import {
   BrainIcon,
   BriefcaseIcon,
   Building2Icon,
+  ClipboardCheckIcon,
   Columns3Icon,
   CreditCardIcon,
   EyeIcon,
@@ -28,6 +29,7 @@ import {
   UserIcon,
   UsersIcon,
 } from 'lucide-react';
+import { useWorkspaceRole } from '@/components/posts/PostsList';
 import { buttonVariants } from '@/components/ui/button';
 import {
   Select,
@@ -58,6 +60,8 @@ function navIconForItem(id: string) {
       return <Building2Icon className="size-4" />;
     case 'members':
       return <UsersIcon className="size-4" />;
+    case 'approvals':
+      return <ClipboardCheckIcon className="size-4" />;
     case 'connected-accounts':
       return <LinkIcon className="size-4" />;
     case 'language':
@@ -83,13 +87,15 @@ function navIconForItem(id: string) {
   }
 }
 
-const NAV_OPTIONS = SETTINGS_NAV_SECTIONS.flatMap((section) =>
-  section.items.map((item) => ({ value: getSettingsHref(item.segmentPath), label: item.label })),
-);
-
 export function SettingsSubNav() {
   const router = useRouter();
   const normalizedPath = usePathname().replace(/\/$/, '');
+  const { isClient } = useWorkspaceRole();
+  // The settings of the workspace are for the team
+  const sections = SETTINGS_NAV_SECTIONS.filter((section) => !isClient || section.id === 'account');
+  const navOptions = sections.flatMap((section) =>
+    section.items.map((item) => ({ value: getSettingsHref(item.segmentPath), label: item.label })),
+  );
 
   const renderItem = (item: SettingsNavItemConfig) => {
     const href = getSettingsHref(item.segmentPath);
@@ -114,14 +120,14 @@ export function SettingsSubNav() {
   };
 
   const currentHref =
-    NAV_OPTIONS.find((option) => option.value.replace(/\/$/, '') === normalizedPath)?.value ?? null;
+    navOptions.find((option) => option.value.replace(/\/$/, '') === normalizedPath)?.value ?? null;
 
   return (
     <nav className="shrink-0 bg-card" aria-label="Settings sections">
       {/* Narrow: one picker instead of a long strip of tabs. */}
       <div className="border-b p-3 @4xl/page:hidden">
         <Select
-          items={NAV_OPTIONS}
+          items={navOptions}
           value={currentHref}
           onValueChange={(href) => {
             if (href) router.push(href);
@@ -131,7 +137,7 @@ export function SettingsSubNav() {
             <SelectValue placeholder="Choose a section" />
           </SelectTrigger>
           <SelectContent>
-            {SETTINGS_NAV_SECTIONS.map((section) => (
+            {sections.map((section) => (
               <SelectGroup key={section.id}>
                 <SelectLabel>{section.title}</SelectLabel>
                 {section.items.map((item) => (
@@ -147,7 +153,7 @@ export function SettingsSubNav() {
       </div>
 
       <div className="hidden h-full w-56 flex-col gap-4 overflow-y-auto border-r p-3 @4xl/page:flex @6xl/page:w-60">
-        {SETTINGS_NAV_SECTIONS.map((section) => (
+        {sections.map((section) => (
           <div key={section.id}>
             <p className="px-2.5 pb-1 text-xs font-medium text-muted-foreground">{section.title}</p>
             <ul className="flex flex-col gap-0.5">{section.items.map(renderItem)}</ul>

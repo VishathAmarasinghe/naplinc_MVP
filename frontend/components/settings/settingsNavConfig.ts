@@ -46,6 +46,7 @@ export const SETTINGS_NAV_SECTIONS: SettingsNavSectionConfig[] = [
         segmentPath: 'workspace/workspace-profile',
       },
       { id: 'members', label: 'Members', segmentPath: 'workspace/members' },
+      { id: 'approvals', label: 'Approvals', segmentPath: 'workspace/approvals' },
       {
         id: 'connected-accounts',
         label: 'Connected Accounts',
