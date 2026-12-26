@@ -14,7 +14,7 @@ class Conflict extends Error {
 class Refused extends Error {}
 
 /** A queue whose saves are answered by hand. */
-function setup(delayMs = 1) {
+function setup(delayMs = 1, onlyMoved?: (server: ServerPost) => boolean) {
   const calls: {
     revision: number;
     change: PostChange;
@@ -23,6 +23,7 @@ function setup(delayMs = 1) {
   }[] = [];
   const states: SaveState[] = [];
   const refused: PostChange[] = [];
+  const moved: number[] = [];
   const queue = createSaveQueue({
     revision: 0,
     delayMs,
@@ -33,10 +34,12 @@ function setup(delayMs = 1) {
     isConflict: (e) => (e instanceof Conflict ? e.server : null),
     isRefused: (e) => e instanceof Refused,
     matches: (server, change) => change.text === undefined || server.text === change.text,
+    onlyMoved,
+    onMoved: (server) => moved.push(server.revision),
     onState: (state) => states.push(state),
     onRefused: (_message, change) => refused.push(change),
   });
-  return { queue, calls, states, refused, state: () => states[states.length - 1] };
+  return { queue, calls, states, refused, moved, state: () => states[states.length - 1] };
 }
 
 // Changes made during a save are joined into exactly one more; revisions go on
@@ -178,6 +181,70 @@ function setup(delayMs = 1) {
   calls[1].fail(new Refused('No'));
   await tick();
   assert.deepEqual(state(), { kind: 'error', message: 'No' });
+}
+
+// Someone moved the card while this person writes: no question, no lost text
+{
+  const known = 'old';
+  const moving = () => {
+    const setUp = setup(1, (server) => server.text === known && !server.locked);
+    const move = (call: number, revision: number, more: Partial<ServerPost> = {}) =>
+      setUp.calls[call].fail(new Conflict({ revision, text: known, locked: null, ...more }));
+    return { ...setUp, move, kinds: () => setUp.states.map((state) => state.kind) };
+  };
+
+  const once = moving();
+  once.queue.push({ text: 'mine' });
+  await tick();
+  once.move(0, 1);
+  await tick();
+  assert.deepEqual([once.calls[1].revision, once.calls[1].change], [1, { text: 'mine' }]);
+  assert.deepEqual(once.moved, [1]);
+  once.calls[1].ok(2);
+  await tick();
+  assert.equal(once.state().kind, 'saved');
+  assert.ok(!once.kinds().includes('conflict'));
+
+  // Moved twice, and typed on in between
+  const twice = moving();
+  twice.queue.push({ text: 'mine' });
+  await tick();
+  twice.queue.push({ text: 'mine too' });
+  twice.move(0, 1);
+  await tick();
+  twice.move(1, 2);
+  await tick();
+  assert.deepEqual([twice.calls[2].revision, twice.calls[2].change], [2, { text: 'mine too' }]);
+  twice.calls[2].ok(3);
+  await tick();
+  assert.equal(twice.state().kind, 'saved');
+  assert.ok(!twice.kinds().includes('conflict'));
+
+  // Everything else is a conflict as before
+  const conflicts: [PostChange, Partial<ServerPost>][] = [
+    [{ text: 'mine' }, { text: 'theirs' }],
+    [{ text: 'mine' }, { locked: 'REVIEW' }],
+    [{ text: 'mine', statusId: 's' }, {}],
+  ];
+  for (const [change, server] of conflicts) {
+    const { queue, move, state, calls } = moving();
+    queue.push(change);
+    await tick();
+    move(0, 1, server);
+    await tick();
+    assert.equal(state().kind, 'conflict');
+    assert.equal(calls.length, 1);
+    assert.deepEqual(queue.unsaved(), change);
+  }
+
+  // A status that was chosen while the save was on its way counts too
+  const late = moving();
+  late.queue.push({ text: 'mine' });
+  await tick();
+  late.queue.push({ statusId: 's' });
+  late.move(0, 1);
+  await tick();
+  assert.equal(late.state().kind, 'conflict');
 }
 
 console.log('saveQueue.spec: ok');

@@ -5,7 +5,7 @@ import { approvalEventText, approvalLine, editWarning, eventActor, listNames, ou
 const reviewer = (name: string, more: Partial<ApprovalReviewer> = {}) =>
   ({ id: name, name, email: name, outside: false, client: false, ...more }) as ApprovalReviewer;
 const step = (name: string, approved: number, total: number, reviewers: ApprovalReviewer[] = []) =>
-  ({ name, approved, total, approvers: [], reviewers });
+  ({ name, skipped: false, approved, total, approvers: [], reviewers });
 const round = (more: Partial<NonNullable<PostApproval['round']>> = {}): PostApproval['round'] => ({
   id: 'r',
   currentStep: 0,
@@ -57,6 +57,13 @@ assert.equal(eventActor({ type: 'EDITED', actor: null, data: {} }), 'A former me
 assert.equal(
   approvalEventText({ type: 'STEP_APPROVED', data: { stepName: 'In review', to: 'Client review' } }),
   'approved in In review. The post moved to Client review',
+);
+assert.equal(
+  approvalEventText({
+    type: 'STEP_SKIPPED',
+    data: { stepName: 'In review', to: 'Client review', reason: 'Client is in a hurry' },
+  }),
+  'skipped In review and asked Client review: Client is in a hurry',
 );
 assert.equal(approvalEventText({ type: 'EDITED', data: {} }), null);
 

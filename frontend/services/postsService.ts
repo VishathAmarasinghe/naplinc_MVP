@@ -42,6 +42,8 @@ export type ApprovalReviewer = {
 
 export type ApprovalStep = {
   name: string;
+  /** An owner or admin went on without the answers of this step. */
+  skipped: boolean;
   approved: number;
   total: number;
   approvers: string[];
@@ -185,7 +187,8 @@ export type PostEvent = {
     | 'STEP_APPROVED'
     | 'CHANGES_REQUESTED'
     | 'APPROVAL_CANCELLED'
-    | 'APPROVED_WITHOUT_REVIEW';
+    | 'APPROVED_WITHOUT_REVIEW'
+    | 'STEP_SKIPPED';
   data: {
     from?: string;
     to?: string;

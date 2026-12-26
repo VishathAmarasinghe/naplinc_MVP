@@ -95,6 +95,8 @@ export function approvalEventText({ type, data }: Pick<PostEvent, 'type' | 'data
     case 'APPROVAL_CANCELLED':
       if (data.reason === 'NOBODY_LEFT') return `ended the review: nobody is left to ask in ${step}`;
       return data.reason === 'ARCHIVED' ? 'ended the review by archiving the post' : 'ended the review to edit the post';
+    case 'STEP_SKIPPED':
+      return `skipped ${step} and asked ${data.to}: ${data.reason}`;
     case 'APPROVED_WITHOUT_REVIEW':
       return `approved without review: ${data.reason}`;
     default:

@@ -12,6 +12,10 @@ type Options = {
   isConflict: (e: unknown) => ServerPost | null;
   /** Whether the server's post already holds this change. */
   matches: (server: ServerPost, change: PostChange) => boolean;
+  /** Whether someone only moved the post on the board: its content is what this editor last knew, and it is open. */
+  onlyMoved?: (server: ServerPost) => boolean;
+  /** Such a move was taken over. The change is sent again on top of it. */
+  onMoved?: (server: ServerPost) => void;
   onState: (state: SaveState) => void;
   /** The server understood the change and will never accept it. */
   isRefused?: (e: unknown) => boolean;
@@ -97,6 +101,13 @@ export function createSaveQueue(options: Options) {
         (server.revision === revision + 1 && unconfirmed.some((sent) => matches(server, sent)));
       if (!own) {
         pending = { ...change, ...pending };
+        // Two choices of a status are a real conflict
+        if (pending.statusId === undefined && options.onlyMoved?.(server)) {
+          revision = server.revision;
+          unconfirmed = [];
+          options.onMoved?.(server);
+          return next();
+        }
         conflict = true;
         return stop({ kind: 'conflict', server });
       }

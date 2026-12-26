@@ -48,6 +48,10 @@ function matches(server: ServerPost, change: PostChange): boolean {
   );
 }
 
+/** Whether both hold the same content, whatever their status is. */
+const sameContent = (a: PostDetail, b: PostDetail) =>
+  matches(a, { text: b.text, media: b.media, mediaTitle: b.mediaTitle, profileId: b.profileId });
+
 const ignore = () => {};
 
 /** The post in the editor: the draft on the screen, and the queue that saves it. */
@@ -91,6 +95,8 @@ export function usePostEditor(workspaceId: string, initialPost: PostDetail) {
       isConflict: conflictPost,
       isRefused: (e) => errorStatus(e) === 400,
       matches,
+      onlyMoved: (server) => !server.locked && !server.archivedAt && server.canEdit && sameContent(server, known),
+      onMoved: (server) => adopt(server, saves.unsaved()),
       errorMessage: APIService.getErrorMessage,
       onState: (state) => {
         isSaved = state.kind === 'saved';

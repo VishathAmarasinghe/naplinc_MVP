@@ -65,6 +65,7 @@ function Reviewer({
 }
 
 function StepState({ step, position }: { step: ApprovalStep; position: 'before' | 'now' | 'after' }) {
+  if (step.skipped) return <Badge variant="outline">Skipped</Badge>;
   if (position === 'after') return <Badge variant="outline">Not started</Badge>;
   return (
     <Badge variant={position === 'now' ? 'default' : 'secondary'}>
