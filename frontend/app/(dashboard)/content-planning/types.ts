@@ -17,6 +17,8 @@ export interface ContentPlanItem {
   type: ContentPlanItemType;
   description: string;
   status: ContentPlanItemStatus;
+  /** The post that was written for this item. */
+  post?: { id: string; statusName: string; statusGroup: string } | null;
 }
 
 /** Agent2 orchestrator output persisted on `ContentPlanRun` and sent in SSE `done.final`. */

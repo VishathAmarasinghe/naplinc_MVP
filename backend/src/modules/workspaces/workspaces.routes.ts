@@ -132,9 +132,6 @@ router.post('/:workspaceId/post-generation-runs/:runId/quality-review', (req, re
 router.post('/:workspaceId/post-generation-runs', (req, res) => postGenerationController.create(req, res));
 router.get('/:workspaceId/post-generation-runs', (req, res) => postGenerationController.list(req, res));
 router.get('/:workspaceId/post-generation-runs/:runId', (req, res) => postGenerationController.get(req, res));
-router.patch('/:workspaceId/post-generation-runs/:runId', (req, res) =>
-  postGenerationController.patchDraft(req, res)
-);
 router.use('/:workspaceId/posts', postsRoutes);
 router.use('/:workspaceId/canvas-projects', canvasProjectsRoutes);
 router.use('/:workspaceId/canvas-templates', canvasTemplatesRoutes);

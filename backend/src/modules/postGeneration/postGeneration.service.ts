@@ -98,43 +98,6 @@ export class PostGenerationService {
   }
 
   /**
-   * Merge `postText` into persisted `final` JSON (keeps hookLine, ctaLine, variants, etc.).
-   */
-  async saveDraftPostText(userId: string, workspaceId: string, runId: string, body: unknown): Promise<{ savedAt: string }> {
-    await workspacesService.assertWorkspaceAccess(userId, workspaceId);
-
-    const o = body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
-    if (typeof o.postText !== 'string') {
-      throw new Error('Invalid draft: postText must be a string');
-    }
-    const postText = o.postText;
-
-    const run = await prisma.postGenerationRun.findFirst({
-      where: { id: runId, workspaceId, userId },
-    });
-    if (!run) {
-      throw new Error('Not found');
-    }
-
-    const prev =
-      run.final && typeof run.final === 'object' && !Array.isArray(run.final)
-        ? { ...(run.final as Record<string, unknown>) }
-        : {};
-
-    const nextFinal = {
-      ...prev,
-      postText,
-    };
-
-    const updated = await prisma.postGenerationRun.update({
-      where: { id: run.id },
-      data: { final: nextFinal as object },
-    });
-
-    return { savedAt: updated.updatedAt.toISOString() };
-  }
-
-  /**
    * Recent runs for the workspace (current user only), newest first — for generation history UI.
    */
   async listRuns(userId: string, workspaceId: string, opts?: { limit?: number }) {

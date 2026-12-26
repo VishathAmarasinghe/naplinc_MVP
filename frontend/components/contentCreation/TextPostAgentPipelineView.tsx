@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { Loader, Shimmer } from '@/components/ai';
 import { markdownEmphasisToLinkedInUnicode } from '@/lib/markdownLinkedInNormalize';
-import { TextPostEditorPreviewView } from './TextPostEditorPreviewView';
+import { OpenRunAsPost } from '@/components/posts/OpenRunAsPost';
 import {
   consumePostGenerationStream,
   type PostGenerationStreamEvent,
@@ -139,12 +139,8 @@ export type TextPostAgentPipelineViewProps = {
   onBack: () => void;
   /** Hides app chrome via parent; uses full viewport height for panels. */
   fullscreen?: boolean;
-  /** Fires when streaming finishes successfully — for refreshing persisted history lists. */
-  onPipelineComplete?: (info: {
-    runId: string;
-    final: Extract<PostGenerationStreamEvent, { type: 'done' }>['final'];
-    validation: Extract<PostGenerationStreamEvent, { type: 'done' }>['validation'];
-  }) => void;
+  /** The content plan item this post is written for. */
+  planItemId?: string;
 };
 
 export function TextPostAgentPipelineView({
@@ -152,12 +148,8 @@ export function TextPostAgentPipelineView({
   payload,
   onBack,
   fullscreen = false,
-  onPipelineComplete,
+  planItemId,
 }: TextPostAgentPipelineViewProps) {
-  const onPipelineCompleteRef = React.useRef(onPipelineComplete);
-  React.useEffect(() => {
-    onPipelineCompleteRef.current = onPipelineComplete;
-  }, [onPipelineComplete]);
   const abortRef = React.useRef<AbortController | null>(null);
   const activityScrollRef = React.useRef<HTMLDivElement | null>(null);
   const postTextareaRef = React.useRef<HTMLTextAreaElement | null>(null);
@@ -239,11 +231,6 @@ export function TextPostAgentPipelineView({
               setLivePostText(markdownEmphasisToLinkedInUnicode(evt.final.postText));
               STEPS.forEach((s) => mark(s.id, 'complete'));
               emitToast('Your Post Is Ready.', 'success');
-              onPipelineCompleteRef.current?.({
-                runId: evt.runId,
-                final: evt.final,
-                validation: evt.validation,
-              });
               return;
             }
             if (evt.type === 'error') {
@@ -300,41 +287,18 @@ export function TextPostAgentPipelineView({
   const rootClassName = cn(
     // On phones the panels stack and the page scrolls; from `md` they share the window height.
     fullscreen && 'flex h-full min-h-0 flex-1 flex-col overflow-auto md:overflow-hidden',
-    // The editor preview is edge to edge; the pipeline run keeps its padding.
-    fullscreen && !done && 'page-gutter py-4 sm:py-6',
+    fullscreen && 'page-gutter py-4 sm:py-6',
   );
   const panelMaxHeight = fullscreen ? 'md:max-h-full' : 'md:max-h-[min(70vh,720px)]';
 
   if (done) {
     return (
-      <div className={rootClassName}>
-        {streamError ? (
-          <Alert variant="destructive" className="m-4 shrink-0">
-            <CircleAlertIcon />
-            <AlertDescription>{streamError}</AlertDescription>
-            <AlertAction>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                aria-label="Dismiss"
-                onClick={() => setStreamError(null)}
-              >
-                <XIcon />
-              </Button>
-            </AlertAction>
-          </Alert>
-        ) : null}
-        <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
-          <TextPostEditorPreviewView
-            workspaceId={workspaceId}
-            runId={done.runId}
-            initialQualityReview={null}
-            initialPostText={done.final.postText}
-            validation={done.validation}
-            onBackToInputs={onBack}
-          />
-        </div>
-      </div>
+      <OpenRunAsPost
+        workspaceId={workspaceId}
+        runId={done.runId}
+        text={done.final.postText}
+        planItemId={planItemId}
+      />
     );
   }
 

@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { FileXIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import {
   Empty,
   EmptyContent,
@@ -96,9 +96,9 @@ export function PostMissing() {
         <EmptyTitle>This post does not exist or was deleted</EmptyTitle>
       </EmptyHeader>
       <EmptyContent>
-        <Button variant="outline" nativeButton={false} render={<Link href="/posts" />}>
+        <Link href="/posts" className={buttonVariants({ variant: 'outline' })}>
           All posts
-        </Button>
+        </Link>
       </EmptyContent>
     </Empty>
   );

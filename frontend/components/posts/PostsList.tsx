@@ -23,7 +23,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -247,9 +247,9 @@ function List({ workspaceId }: { workspaceId: string }) {
         </EmptyHeader>
         {filtered || archived ? null : (
           <EmptyContent>
-            <Button nativeButton={false} render={<Link href="/posts/new" />}>
+            <Link href="/posts/new" className={buttonVariants()}>
               Write post
-            </Button>
+            </Link>
           </EmptyContent>
         )}
       </Empty>

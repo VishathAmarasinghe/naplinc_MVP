@@ -5,6 +5,7 @@ import type { PostGenerationRunListItemDTO } from '@/services/postGenerationType
 import { postGenerationService } from '@/services/postGenerationService';
 import { emitToast } from '@/utils/toastEvents';
 import { APIService } from '@/services/api';
+import { OpenRunAsPost } from '@/components/posts/OpenRunAsPost';
 import { formatGenerationHistoryStamp } from './postGenerationHistoryUtils';
 import { ChevronRightIcon, HistoryIcon } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -14,14 +15,13 @@ export type PostGenerationHistoryPanelProps = {
   workspaceId: string;
   /** Bump to refetch runs from the API. */
   refreshToken: number;
-  onReadyOpenPreview?: (runId: string) => void;
 };
 
 export function PostGenerationHistoryPanel({
   workspaceId,
   refreshToken,
-  onReadyOpenPreview,
 }: PostGenerationHistoryPanelProps) {
+  const [openingId, setOpeningId] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [runs, setRuns] = React.useState<PostGenerationRunListItemDTO[]>([]);
 
@@ -45,6 +45,14 @@ export function PostGenerationHistoryPanel({
       cancelled = true;
     };
   }, [workspaceId, refreshToken]);
+
+  if (openingId) {
+    return (
+      <div className="flex rounded-xl border bg-card text-card-foreground">
+        <OpenRunAsPost workspaceId={workspaceId} runId={openingId} />
+      </div>
+    );
+  }
 
   return (
     <div className="border text-card-foreground flex flex-col overflow-hidden rounded-xl bg-card">
@@ -86,9 +94,7 @@ export function PostGenerationHistoryPanel({
                     type="button"
                     className="flex w-full items-start gap-2 px-4 py-2.5 text-left outline-none hover:bg-muted focus-visible:bg-muted disabled:pointer-events-none disabled:opacity-70"
                     disabled={disabled}
-                    onClick={() => {
-                      if (item.canOpenPreview && onReadyOpenPreview) onReadyOpenPreview(item.id);
-                    }}
+                    onClick={() => setOpeningId(item.id)}
                   >
                     <StackedHistoryTitle
                       title={subtitle}

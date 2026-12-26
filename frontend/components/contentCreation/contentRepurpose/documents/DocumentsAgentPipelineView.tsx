@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { Loader, Shimmer } from '@/components/ai';
-import { TextPostEditorPreviewView } from '@/components/contentCreation/TextPostEditorPreviewView';
+import { OpenRunAsPost } from '@/components/posts/OpenRunAsPost';
 import { emitToast } from '@/utils/toastEvents';
 import { consumeContentRepurposeGenerateStream } from '@/services/contentRepurposeStream';
 import type { StreamStepId, PostGenerationStreamEvent } from '@/services/postGenerationStream';
@@ -148,7 +148,6 @@ export function DocumentsAgentPipelineView({
   const [done, setDone] = React.useState<{
     runId: string;
     postText: string;
-    validation: { ok: boolean; issues: string[] };
   } | null>(null);
   const [feed, setFeed] = React.useState<FeedBlock[]>([]);
   const [livePostText, setLivePostText] = React.useState('');
@@ -231,7 +230,6 @@ export function DocumentsAgentPipelineView({
         setDone({
           runId: evt.runId,
           postText: evt.final.postText,
-          validation: evt.validation,
         });
         setLivePostText(evt.final.postText);
         DOCUMENTS_PIPELINE_STEPS.forEach((s) => mark(s.id, 'complete'));
@@ -303,42 +301,12 @@ export function DocumentsAgentPipelineView({
   const rootClassName = cn(
     // On phones the panels stack and the page scrolls; from `md` they share the window height.
     fullscreen && 'flex h-full min-h-0 flex-1 flex-col overflow-auto md:overflow-hidden',
-    // The editor preview is edge to edge; the pipeline run keeps its padding.
-    fullscreen && !done && 'page-gutter py-4 sm:py-6',
+    fullscreen && 'page-gutter py-4 sm:py-6',
   );
   const panelMaxHeight = fullscreen ? 'md:max-h-full' : 'md:max-h-[min(70vh,720px)]';
 
-  if (done?.runId) {
-    return (
-      <div className={rootClassName}>
-        {streamError ? (
-          <Alert variant="destructive" className="m-4 shrink-0">
-            <CircleAlertIcon />
-            <AlertDescription>{streamError}</AlertDescription>
-            <AlertAction>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                aria-label="Dismiss"
-                onClick={() => setStreamError(null)}
-              >
-                <XIcon />
-              </Button>
-            </AlertAction>
-          </Alert>
-        ) : null}
-        <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
-          <TextPostEditorPreviewView
-            workspaceId={workspaceId}
-            runId={done.runId}
-            initialQualityReview={null}
-            initialPostText={done.postText}
-            validation={done.validation}
-            onBackToInputs={onBack}
-          />
-        </div>
-      </div>
-    );
+  if (done) {
+    return <OpenRunAsPost workspaceId={workspaceId} runId={done.runId} text={done.postText} />;
   }
 
   return (

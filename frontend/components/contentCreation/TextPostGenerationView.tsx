@@ -8,15 +8,12 @@ import { useLayoutChrome } from '@/contexts/LayoutChromeContext';
 import { buildFromScratchPostPayload } from '@/services/postGenerationFromScratch';
 import type { TextPostGenerationPayload } from '@/services/postGenerationTypes';
 import { emitToast } from '@/utils/toastEvents';
-import { APIService } from '@/services/api';
+import { getContentPlan } from '@/services/contentPlanningApi';
+import { mapApiContentPlanDetail } from '@/app/(dashboard)/content-planning/planApiMappers';
 import { IDEA_INPUT_EXAMPLE, IDEA_INPUT_PROMPT } from './textPostConstants';
 import { AudienceField, PostLengthField, ToneField } from './GenerationSettingFields';
 import { TextPostAgentPipelineView } from './TextPostAgentPipelineView';
-import { TextPostEditorPreviewView } from './TextPostEditorPreviewView';
 import { PostGenerationHistoryPanel } from './PostGenerationHistoryPanel';
-import { postGenerationService } from '@/services/postGenerationService';
-import type { SavedRunPreviewState } from './postGenerationHistoryUtils';
-import { deriveFormDefaultsFromSavedRun, previewFromSavedRun } from './postGenerationHistoryUtils';
 import {
   FROM_SCRATCH_IMMERSIVE_PARAM,
   FROM_SCRATCH_IMMERSIVE_VALUE,
@@ -26,7 +23,7 @@ import { SparklesIcon } from 'lucide-react';
 import { PageTitle } from '@/components/layout/PageTitle';
 import { Button } from '@/components/ui/button';
 
-type UiPhase = 'form' | 'agents' | 'preview';
+type UiPhase = 'form' | 'agents';
 
 function IdeaInputSection({
   value,
@@ -75,7 +72,6 @@ export function TextPostGenerationView() {
   const [phase, setPhase] = React.useState<UiPhase>('form');
   const [streamKey, setStreamKey] = React.useState(0);
   const [agentPayload, setAgentPayload] = React.useState<TextPostGenerationPayload | null>(null);
-  const [previewState, setPreviewState] = React.useState<SavedRunPreviewState | null>(null);
   const [historyRefreshToken, setHistoryRefreshToken] = React.useState(0);
 
   const [idea, setIdea] = React.useState('');
@@ -83,7 +79,27 @@ export function TextPostGenerationView() {
   const [length, setLength] = React.useState('medium');
   const [audienceTags, setAudienceTags] = React.useState<string[]>([]);
 
-  /** Fullscreen chrome (no sidebar / top bar / breadcrumbs) when generating or editing the post. */
+  // Coming from a content plan: its item is the idea, and gets the post
+  const planId = searchParams.get('planId');
+  const planItemId = searchParams.get('planItemId') ?? undefined;
+  React.useEffect(() => {
+    if (!workspaceId || !planId || !planItemId) return;
+    let cancelled = false;
+    getContentPlan(workspaceId, planId).then(
+      ({ plan }) => {
+        const item = mapApiContentPlanDetail(plan).items.find(({ id }) => id === planItemId);
+        if (cancelled || !item) return;
+        // What the user already typed stays
+        setIdea((present) => present || [item.title, item.description].filter(Boolean).join('\n\n'));
+      },
+      () => !cancelled && emitToast('The content plan item could not be loaded. Please describe your idea.', 'warning'),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [workspaceId, planId, planItemId]);
+
+  /** Fullscreen chrome (no sidebar / top bar / breadcrumbs) while generating. */
   React.useLayoutEffect(() => {
     setHideChrome(phase !== 'form');
   }, [phase, setHideChrome]);
@@ -110,10 +126,6 @@ export function TextPostGenerationView() {
     return () => setHideChrome(false);
   }, [setHideChrome]);
 
-  const bumpHistoryRefresh = React.useCallback(() => {
-    setHistoryRefreshToken((t) => t + 1);
-  }, []);
-
   const handleStartAgents = () => {
     if (!workspaceId) {
       emitToast('Select A Workspace Before Generating A Post.', 'warning');
@@ -127,7 +139,6 @@ export function TextPostGenerationView() {
       length,
       audienceTags,
     });
-    setPreviewState(null);
     setAgentPayload(payload);
     setStreamKey((k) => k + 1);
     setPhase('agents');
@@ -135,61 +146,8 @@ export function TextPostGenerationView() {
 
   const handleBackFromAgents = () => {
     setPhase('form');
-    bumpHistoryRefresh();
+    setHistoryRefreshToken((t) => t + 1);
   };
-
-  const handleBackFromSavedPreview = () => {
-    setPhase('form');
-    setPreviewState(null);
-    bumpHistoryRefresh();
-  };
-
-  const handlePipelineComplete = React.useCallback(() => {
-    bumpHistoryRefresh();
-  }, [bumpHistoryRefresh]);
-
-  const handleOpenHistoryRun = React.useCallback(
-    async (runId: string) => {
-      if (!workspaceId) return;
-      try {
-        const run = await postGenerationService.getRun(workspaceId, runId);
-        const preview = previewFromSavedRun(run);
-        if (!preview) {
-          emitToast(
-            'This run cannot be opened — it may still be generating or ended without output.',
-            'info',
-          );
-          return;
-        }
-        const defaults = deriveFormDefaultsFromSavedRun(run);
-        setIdea(defaults.idea);
-        setTone(defaults.tone);
-        setLength(defaults.length);
-        setAudienceTags(defaults.audienceTags);
-        setPreviewState(preview);
-        setPhase('preview');
-      } catch (e: unknown) {
-        emitToast(APIService.getErrorMessage(e), 'error');
-      }
-    },
-    [workspaceId],
-  );
-
-  if (phase === 'preview' && workspaceId && previewState) {
-    return (
-      <div className="flex-1 min-h-0 min-w-0 h-full w-full max-w-full flex flex-col overflow-hidden">
-        <TextPostEditorPreviewView
-          key={previewState.runId}
-          workspaceId={workspaceId}
-          runId={previewState.runId}
-          initialQualityReview={previewState.initialQualityReview ?? null}
-          initialPostText={previewState.initialPostText}
-          validation={previewState.validation}
-          onBackToInputs={handleBackFromSavedPreview}
-        />
-      </div>
-    );
-  }
 
   if (phase === 'agents' && agentPayload && workspaceId) {
     return (
@@ -200,18 +158,14 @@ export function TextPostGenerationView() {
           payload={agentPayload}
           onBack={handleBackFromAgents}
           fullscreen
-          onPipelineComplete={handlePipelineComplete}
+          planItemId={planItemId}
         />
       </div>
     );
   }
 
   const historySection = workspaceId ? (
-    <PostGenerationHistoryPanel
-      workspaceId={workspaceId}
-      refreshToken={historyRefreshToken}
-      onReadyOpenPreview={handleOpenHistoryRun}
-    />
+    <PostGenerationHistoryPanel workspaceId={workspaceId} refreshToken={historyRefreshToken} />
   ) : (
     <div className="border bg-card text-card-foreground p-4 rounded-xl">
       <p className="text-sm text-muted-foreground leading-relaxed text-left">

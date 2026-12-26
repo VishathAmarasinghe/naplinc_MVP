@@ -63,18 +63,6 @@ export class PostGenerationController {
     }
   }
 
-  async patchDraft(req: Request, res: Response) {
-    try {
-      const userId = (req as any).user.id as string;
-      const { workspaceId, runId } = req.params;
-      const result = await postGenerationService.saveDraftPostText(userId, workspaceId, runId, req.body);
-      res.json(result);
-    } catch (e: unknown) {
-      const message = e instanceof Error ? e.message : 'Failed';
-      res.status(statusForError(message)).json({ error: message });
-    }
-  }
-
   async list(req: Request, res: Response) {
     try {
       const userId = (req as any).user.id as string;

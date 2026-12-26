@@ -1,21 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useAppSelector } from '@/store/hooks';
-import { useLayoutChrome } from '@/contexts/LayoutChromeContext';
-import {
-  FROM_SCRATCH_IMMERSIVE_PARAM,
-  FROM_SCRATCH_IMMERSIVE_VALUE,
-  isFromScratchImmersiveSearchParams,
-} from '@/components/contentCreation/postGenerationRoutes';
 import { selectAuth } from '@/store/slices/auth/authSelectors';
-import { postGenerationService } from '@/services/postGenerationService';
-import { APIService } from '@/services/api';
-import { emitToast } from '@/utils/toastEvents';
-import { TextPostEditorPreviewView } from '@/components/contentCreation/TextPostEditorPreviewView';
-import { previewFromSavedRun } from '@/components/contentCreation/postGenerationHistoryUtils';
-import type { SavedRunPreviewState } from '@/components/contentCreation/postGenerationHistoryUtils';
+import { OpenRunAsPost } from '@/components/posts/OpenRunAsPost';
 import { MAX_GHOSTWRITER_QUESTIONS } from './ghostwriterConstants';
 import { GhostwriterProgressSidebar } from './GhostwriterProgressSidebar';
 import { GhostwriterAiPrompt } from './GhostwriterAiPrompt';
@@ -25,50 +13,16 @@ import { GhostwriterCoreIdeaStep } from './steps/GhostwriterCoreIdeaStep';
 import { GhostwriterQuestionStep } from './steps/GhostwriterQuestionStep';
 import { GhostwriterSummaryStep } from './steps/GhostwriterSummaryStep';
 import { GhostwriterGeneratingStep } from './steps/GhostwriterGeneratingStep';
-import { GhostwriterCompleteStep } from './steps/GhostwriterCompleteStep';
 import { ArrowRightIcon } from 'lucide-react';
 import { PageTitle } from '@/components/layout/PageTitle';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 export function GhostwriterView() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const { setHideChrome } = useLayoutChrome();
   const { user } = useAppSelector(selectAuth);
   const workspaceId = user?.activeWorkspaceId as string | undefined;
   const [coreIdeaDraft, setCoreIdeaDraft] = React.useState('');
   const [isConfirmingPostType, setIsConfirmingPostType] = React.useState(false);
-  const [previewState, setPreviewState] = React.useState<SavedRunPreviewState | null>(null);
-
-  const isEditorOpen = Boolean(previewState);
-
-  React.useLayoutEffect(() => {
-    setHideChrome(isEditorOpen);
-  }, [isEditorOpen, setHideChrome]);
-
-  React.useLayoutEffect(() => {
-    const urlSaysImmersive = isFromScratchImmersiveSearchParams(searchParams);
-    if (isEditorOpen === urlSaysImmersive) return;
-
-    const next = new URLSearchParams(searchParams.toString());
-    if (isEditorOpen) {
-      next.set(FROM_SCRATCH_IMMERSIVE_PARAM, FROM_SCRATCH_IMMERSIVE_VALUE);
-      next.delete('view');
-    } else {
-      next.delete(FROM_SCRATCH_IMMERSIVE_PARAM);
-      next.delete('view');
-    }
-    const q = next.toString();
-    const href = q ? `${pathname}?${q}` : pathname;
-    router.replace(href, { scroll: false });
-  }, [isEditorOpen, pathname, router, searchParams]);
-
-  React.useEffect(() => {
-    return () => setHideChrome(false);
-  }, [setHideChrome]);
-
   const {
     state,
     postGenerationRunId,
@@ -80,7 +34,6 @@ export function GhostwriterView() {
     confirmSummaryAndGenerate,
     goBackToQuestions,
     regenerateSummary,
-    resetSession,
   } = useGhostwriterSession(workspaceId);
 
   const handlePostTypeContinue = async () => {
@@ -92,21 +45,6 @@ export function GhostwriterView() {
       setIsConfirmingPostType(false);
     }
   };
-
-  const handleOpenEditor = React.useCallback(async () => {
-    if (!workspaceId || !postGenerationRunId) return;
-    try {
-      const run = await postGenerationService.getRun(workspaceId, postGenerationRunId);
-      const preview = previewFromSavedRun(run);
-      if (!preview) {
-        emitToast('Could not open editor for this draft.', 'error');
-        return;
-      }
-      setPreviewState(preview);
-    } catch (e: unknown) {
-      emitToast(APIService.getErrorMessage(e), 'error');
-    }
-  }, [postGenerationRunId, workspaceId]);
 
   const handleCoreIdeaContinue = async () => {
     await submitCoreIdea(coreIdeaDraft);
@@ -160,17 +98,9 @@ export function GhostwriterView() {
         return <GhostwriterGeneratingStep />;
 
       case 'complete':
-        return (
-          <GhostwriterCompleteStep
-            draft={state.generatedDraft ?? ''}
-            onStartOver={() => {
-              setCoreIdeaDraft('');
-              setPreviewState(null);
-              resetSession();
-            }}
-            onOpenEditor={workspaceId && postGenerationRunId ? handleOpenEditor : undefined}
-          />
-        );
+        return workspaceId && postGenerationRunId ? (
+          <OpenRunAsPost workspaceId={workspaceId} runId={postGenerationRunId} />
+        ) : null;
 
       default:
         return null;
@@ -179,22 +109,6 @@ export function GhostwriterView() {
 
   const showPostTypeFooter = state.phase === 'post_type' && state.postType;
   const showCoreIdeaFooter = state.phase === 'core_idea';
-
-  if (previewState && workspaceId) {
-    return (
-      <div className="flex-1 min-h-0 min-w-0 h-full w-full max-w-full flex flex-col overflow-hidden">
-        <TextPostEditorPreviewView
-          key={previewState.runId}
-          workspaceId={workspaceId}
-          runId={previewState.runId}
-          initialPostText={previewState.initialPostText}
-          validation={previewState.validation}
-          initialQualityReview={previewState.initialQualityReview ?? null}
-          onBackToInputs={() => setPreviewState(null)}
-        />
-      </div>
-    );
-  }
 
   return (
     <div className="w-full">

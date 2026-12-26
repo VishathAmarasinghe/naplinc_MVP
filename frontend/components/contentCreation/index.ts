@@ -2,7 +2,6 @@ export { GhostwriterView } from './ghostwriter';
 export { ConversationView, IDEATION_CHAT_PRODUCT } from './conversation';
 export { TextPostGenerationView } from './TextPostGenerationView';
 export { TextPostAgentPipelineView } from './TextPostAgentPipelineView';
-export { TextPostEditorPreviewView } from './TextPostEditorPreviewView';
 export { PostGenerationView } from './PostGenerationView';
 export { ContentRepurposeView } from './ContentRepurposeView';
 export {

@@ -138,6 +138,7 @@ function mapApiItem(row: Record<string, unknown>, index: number): ContentPlanIte
     type: mapDbItemType(row.type),
     description: typeof row.description === 'string' ? row.description : '',
     status: mapDbItemStatus(row.status),
+    post: (row.post as ContentPlanItem['post']) ?? null,
   };
 }
 

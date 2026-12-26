@@ -18,7 +18,8 @@ import { NappyPlanEditChatPanel } from './NappyPlanEditChatPanel';
 import { readContentPlanFromRoute } from '../contentPlanSession';
 import { mockContentPlans } from '../mockData';
 import { mapApiContentPlanDetail } from '../planApiMappers';
-import type { ContentPlan, ContentPlanItem } from '../types';
+import type { ContentPlan } from '../types';
+import { PlanItemPostActions } from './PlanItemPostActions';
 import {
   PlanAgent2DetailAccordions,
   PlanAgent2StrategyPanel,
@@ -34,7 +35,6 @@ import {
   PanelRightIcon,
   PencilIcon,
   PinIcon,
-  RefreshCwIcon,
   SparklesIcon,
   TriangleAlertIcon,
   XIcon,
@@ -54,14 +54,6 @@ import { cn } from '@/lib/utils';
 
 interface PlanDetailViewProps {
   planId: string;
-}
-
-function nextStatus(current: ContentPlanItem['status']): ContentPlanItem['status'] {
-  if (current === 'idea') return 'writing';
-  if (current === 'writing') return 'ready';
-  if (current === 'ready') return 'scheduled';
-  if (current === 'scheduled') return 'published';
-  return 'published';
 }
 
 function formatDate(iso: string): string {
@@ -342,16 +334,6 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
     setManualBaseline(JSON.stringify(nextDraft));
     setManualEditMode(false);
   }, [plan]);
-
-  const updateItem = (itemId: string, updater: (item: ContentPlanItem) => ContentPlanItem) => {
-    setPlan((prev) => {
-      if (!prev) return prev;
-      return {
-        ...prev,
-        items: prev.items.map((item) => (item.id === itemId ? updater(item) : item)),
-      };
-    });
-  };
 
   const onStatusChange = async (next: ContentPlanStatusUpdateValue) => {
     if (!workspaceId || !plan) return;
@@ -929,54 +911,19 @@ export function PlanDetailView({ planId }: PlanDetailViewProps) {
                               </div>
                               <div className="flex gap-2 flex-wrap">
                                 <Badge variant="outline">{item.type}</Badge>
-                                <Badge variant="secondary" className="capitalize">
-                                  {item.status}
+                                <Badge variant="secondary" className={item.post ? undefined : 'capitalize'}>
+                                  {item.post?.statusName ?? item.status}
                                 </Badge>
                               </div>
                             </div>
                             <p className="text-sm text-muted-foreground leading-relaxed">
                               {item.description}
                             </p>
-                            <div className="flex flex-col sm:flex-row gap-2">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() =>
-                                  updateItem(item.id, (current) => ({
-                                    ...current,
-                                    title: `${current.title} (Edited)`,
-                                  }))
-                                }
-                              >
-                                <PencilIcon data-icon="inline-start" />
-                                Edit
-                              </Button>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() =>
-                                  updateItem(item.id, (current) => ({
-                                    ...current,
-                                    description:
-                                      'Regenerated idea in frontend mode. Backend endpoint will provide live output.',
-                                  }))
-                                }
-                              >
-                                <RefreshCwIcon data-icon="inline-start" />
-                                Regenerate
-                              </Button>
-                              <Button
-                                size="sm"
-                                onClick={() =>
-                                  updateItem(item.id, (current) => ({
-                                    ...current,
-                                    status: nextStatus(current.status),
-                                  }))
-                                }
-                              >
-                                Create Post
-                              </Button>
-                            </div>
+                            {workspaceId && plan.source === 'api' ? (
+                              <div className="flex">
+                                <PlanItemPostActions workspaceId={workspaceId} planId={plan.id} item={item} />
+                              </div>
+                            ) : null}
                           </div>
                         </div>
                       </Card>

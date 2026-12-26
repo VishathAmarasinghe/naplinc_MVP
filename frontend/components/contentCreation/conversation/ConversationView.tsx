@@ -1,16 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useAppSelector } from '@/store/hooks';
 import { selectAuth } from '@/store/slices/auth/authSelectors';
-import { useLayoutChrome } from '@/contexts/LayoutChromeContext';
-import {
-  FROM_SCRATCH_IMMERSIVE_PARAM,
-  FROM_SCRATCH_IMMERSIVE_VALUE,
-  isFromScratchImmersiveSearchParams,
-} from '@/components/contentCreation/postGenerationRoutes';
-import { TextPostEditorPreviewView } from '@/components/contentCreation/TextPostEditorPreviewView';
+import { OpenRunAsPost } from '@/components/posts/OpenRunAsPost';
 import { ConversationChatArea } from './ConversationChatArea';
 import { ConversationContextPanel } from './ConversationContextPanel';
 import { ConversationGeneratingView } from './ConversationGeneratingView';
@@ -24,10 +17,6 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
 export function ConversationView() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const { setHideChrome } = useLayoutChrome();
   const { user } = useAppSelector(selectAuth);
   const workspaceId = user?.activeWorkspaceId as string | undefined;
   const isMobile = useIsMobile();
@@ -38,42 +27,13 @@ export function ConversationView() {
 
   const {
     state,
-    previewState,
+    finishedRunId,
     sendMessage,
     openUnderstanding,
     continueChatting,
     confirmAndGenerate,
-    resetSession,
-    closeEditor,
     isBootstrapping,
   } = useConversationSession(workspaceId);
-
-  const isEditorOpen = Boolean(previewState && workspaceId);
-
-  React.useLayoutEffect(() => {
-    setHideChrome(isEditorOpen);
-  }, [isEditorOpen, setHideChrome]);
-
-  React.useLayoutEffect(() => {
-    const urlSaysImmersive = isFromScratchImmersiveSearchParams(searchParams);
-    if (isEditorOpen === urlSaysImmersive) return;
-
-    const next = new URLSearchParams(searchParams.toString());
-    if (isEditorOpen) {
-      next.set(FROM_SCRATCH_IMMERSIVE_PARAM, FROM_SCRATCH_IMMERSIVE_VALUE);
-      next.delete('view');
-    } else {
-      next.delete(FROM_SCRATCH_IMMERSIVE_PARAM);
-      next.delete('view');
-    }
-    const q = next.toString();
-    const href = q ? `${pathname}?${q}` : pathname;
-    router.replace(href, { scroll: false });
-  }, [isEditorOpen, pathname, router, searchParams]);
-
-  React.useEffect(() => {
-    return () => setHideChrome(false);
-  }, [setHideChrome]);
 
   const handleSend = React.useCallback(
     (text: string) => {
@@ -83,23 +43,8 @@ export function ConversationView() {
     [sendMessage],
   );
 
-  if (isEditorOpen && previewState && workspaceId) {
-    return (
-      <div className="flex-1 min-h-0 min-w-0 h-full w-full flex flex-col overflow-hidden">
-        <TextPostEditorPreviewView
-          key={previewState.runId}
-          workspaceId={workspaceId}
-          runId={previewState.runId}
-          initialPostText={previewState.initialPostText}
-          validation={previewState.validation}
-          initialQualityReview={previewState.initialQualityReview ?? null}
-          onBackToInputs={() => {
-            closeEditor();
-            resetSession();
-          }}
-        />
-      </div>
-    );
+  if (finishedRunId && workspaceId) {
+    return <OpenRunAsPost workspaceId={workspaceId} runId={finishedRunId} />;
   }
 
   if (state.phase === 'generating') {

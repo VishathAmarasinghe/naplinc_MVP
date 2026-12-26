@@ -51,10 +51,6 @@ export type PostGenerationRunListResponseDTO = {
 };
 
 /** PATCH …/post-generation-runs/:runId — autosave draft body */
-export type PostGenerationDraftSaveResponseDTO = {
-  savedAt: string;
-};
-
 export type PostQualityConfidence = 'high' | 'medium' | 'low';
 
 export type PostQualityMetricDTO = {

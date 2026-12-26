@@ -4,10 +4,7 @@ import * as React from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ideationChatService } from '@/services/ideationChatService';
 import { consumeIdeationChatMessageStream } from '@/services/ideationChatStream';
-import { postGenerationService } from '@/services/postGenerationService';
 import { APIService } from '@/services/api';
-import { previewFromSavedRun } from '@/components/contentCreation/postGenerationHistoryUtils';
-import type { SavedRunPreviewState } from '@/components/contentCreation/postGenerationHistoryUtils';
 import { emitToast } from '@/utils/toastEvents';
 import { sessionDtoToState } from './conversationSessionMapper';
 import type { ConversationSessionState } from './types';
@@ -39,7 +36,8 @@ export function useConversationSession(workspaceId: string | undefined) {
     sessionId: '',
     ...INITIAL_CLIENT_STATE,
   });
-  const [previewState, setPreviewState] = React.useState<SavedRunPreviewState | null>(null);
+  /** The run of the draft that was just generated. */
+  const [finishedRunId, setFinishedRunId] = React.useState<string | null>(null);
   const [isBootstrapping, setIsBootstrapping] = React.useState(false);
   const sessionIdRef = React.useRef(state.sessionId);
   sessionIdRef.current = state.sessionId;
@@ -54,13 +52,6 @@ export function useConversationSession(workspaceId: string | undefined) {
     },
     []
   );
-
-  /** Opening full-screen chat (?sessionId=) must exit the immersive editor on the same route. */
-  React.useEffect(() => {
-    if (!linkedSessionId) return;
-    setPreviewState(null);
-    setState((s) => (s.phase === 'complete' ? { ...s, phase: 'chat' } : s));
-  }, [linkedSessionId]);
 
   React.useEffect(() => {
     if (!workspaceId) {
@@ -213,55 +204,20 @@ export function useConversationSession(workspaceId: string | undefined) {
     try {
       const result = await ideationChatService.generateDraft(workspaceId, sessionId);
       applyDto(result.session);
-
-      const run = await postGenerationService.getRun(workspaceId, result.runId);
-      const preview = previewFromSavedRun(run);
-      if (!preview) {
-        emitToast('Could not open editor for this draft.', 'error');
-        setState((s) => ({ ...s, phase: 'understanding' }));
-        return;
-      }
-
-      setPreviewState(preview);
+      setFinishedRunId(result.runId);
     } catch (e: unknown) {
       emitToast(APIService.getErrorMessage(e), 'error');
       setState((s) => ({ ...s, phase: 'understanding' }));
     }
   }, [applyDto, workspaceId]);
 
-  const resetSession = React.useCallback(async () => {
-    streamAbortRef.current?.abort();
-    setPreviewState(null);
-    if (!workspaceId) {
-      setState({ sessionId: '', ...INITIAL_CLIENT_STATE });
-      return;
-    }
-
-    setIsBootstrapping(true);
-    try {
-      const dto = await ideationChatService.createSession(workspaceId);
-      applyDto(dto);
-    } catch (e: unknown) {
-      emitToast(APIService.getErrorMessage(e), 'error');
-    } finally {
-      setIsBootstrapping(false);
-    }
-  }, [applyDto, workspaceId]);
-
-  const closeEditor = React.useCallback(() => {
-    setPreviewState(null);
-    setState((s) => ({ ...s, phase: 'chat' }));
-  }, []);
-
   return {
     state,
-    previewState,
+    finishedRunId,
     isBootstrapping,
     sendMessage,
     openUnderstanding,
     continueChatting,
     confirmAndGenerate,
-    resetSession,
-    closeEditor,
   };
 }
