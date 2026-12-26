@@ -5,7 +5,6 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import passport from 'passport';
-import userRoutes from './modules/users/users.routes';
 import authRoutes from './modules/auth/auth.routes';
 import workspaceRoutes from './modules/workspaces/workspaces.routes';
 import { publicCanvasTemplatesRoutes } from './modules/canvasTemplates/canvasTemplates.routes';
@@ -57,7 +56,6 @@ app.use(passport.initialize());
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
 // Routes
-app.use('/api/users', userRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/workspaces', workspaceRoutes);
 app.use('/api/canvas-templates', publicCanvasTemplatesRoutes);
